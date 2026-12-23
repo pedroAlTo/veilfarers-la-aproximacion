@@ -35,6 +35,8 @@ Abre `dist/juego.html` con doble clic. No necesita servidor ni conexión.
 
 ## Desarrollo
 
+Decisiones, estado y pendientes: [HANDOVER.md](HANDOVER.md).
+
 `npm install`, `npm run dev`, `npm test`, `npm run build` (genera `dist/juego.html`).
 
 - `src/catalog.js`: armas, módulos, enemigos, regiones, rarezas y textos. **Aquí se ajusta casi todo.**
