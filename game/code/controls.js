@@ -1,19 +1,33 @@
 define(['exports'], (function (exports) { 'use strict';
 
+  // The finger as a stick, in plain numbers, so that it can be tested without a screen.
+  // Full speed is far from the start and grows with the screen: on a tablet the hand moves more than on a phone.
+  const FEELS = [['Calm', 1.4], ['Normal', 1], ['Quick', .65]];
+  const DEAD$1 = .12, CURVE = 1.4, LANE = .16; // still zone, how slowly it starts, and how much of an angle still counts as straight
+  const reachOf = (w, h, feel = 1) => Math.round(Math.max(56, Math.min(84, Math.min(w, h) * .11)) * FEELS[feel][1]);
+  function steer(dx, dy, reach) {
+    const d = Math.hypot(dx, dy), n = (d / reach - DEAD$1) / (1 - DEAD$1); if (n <= 0) return { x: 0, y: 0 };
+    const lane = v => Math.sign(v) * Math.max(0, Math.abs(v) - LANE), x = lane(dx / d), y = lane(dy / d), k = Math.min(1, n) ** CURVE / Math.hypot(x, y); return { x: x * k, y: y * k };
+  }
+  // Moves the finger. Past the edge the whole stick goes with it, so that turning back answers at once.
+  function drag(t, x, y) { t.dx = x - t.x; t.dy = y - t.y; const d = Math.hypot(t.dx, t.dy), k = t.reach / d; if (d > t.reach) { t.x += t.dx * (1 - k); t.y += t.dy * (1 - k); t.dx *= k; t.dy *= k; } return t; }
+
   // Keyboard, touch and what the gamepad says give the same answer: a direction and the Nova order.
   const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'nova', KeyX: 'nova' };
-  function createInput(surface) {
+  // `feel` is one of FEELS: how far the finger goes for full speed.
+  function createInput(surface, feel = 1) {
+    if (!FEELS[feel]) feel = 1;
     const held = new Set(); let touch = null, touched = false, nova = false;
     addEventListener('keydown', e => { const k = KEYS[e.code]; if (!k || e.ctrlKey || e.metaKey || e.target.closest?.('button')) return; e.preventDefault(); if (k === 'nova') nova ||= !e.repeat; else held.add(k); });
     addEventListener('keyup', e => held.delete(KEYS[e.code])); addEventListener('blur', () => held.clear());
     // Touch: a stick that appears wherever the finger lands.
-    surface.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || touch) return; touched = true; touch = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 }; try { surface.setPointerCapture(e.pointerId); } catch { /* the finger may be gone already */ } });
-    surface.addEventListener('pointermove', e => { if (touch?.id !== e.pointerId) return; touch.dx = e.clientX - touch.x; touch.dy = e.clientY - touch.y; const d = Math.hypot(touch.dx, touch.dy); if (d > 46) { touch.x += touch.dx * (1 - 46 / d); touch.y += touch.dy * (1 - 46 / d); touch.dx *= 46 / d; touch.dy *= 46 / d; } });
-    for (const type of ['pointerup', 'pointercancel']) surface.addEventListener(type, e => { if (touch?.id === e.pointerId) touch = null; });
+    surface.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || touch) return; touched = true; touch = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, reach: reachOf(innerWidth, innerHeight, feel) }; try { surface.setPointerCapture(e.pointerId); } catch { /* the finger may be gone already */ } });
+    surface.addEventListener('pointermove', e => { if (touch?.id === e.pointerId) drag(touch, e.clientX, e.clientY); });
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) surface.addEventListener(type, e => { if (touch?.id === e.pointerId) touch = null; });
     return {
-      press() { nova = true; }, reset() { nova = false; }, get touched() { return touched; }, get stick() { return touch; },
+      press() { nova = true; }, reset() { nova = false; }, get touched() { return touched; }, get stick() { return touch; }, get feel() { return feel; }, set feel(n) { feel = n; },
       // `q` is what the gamepad says in this frame (`src/controls/pad.js`).
-      read(q) { let x = held.has('right') - held.has('left') + q.x, y = held.has('down') - held.has('up') + q.y; if (touch) { x += touch.dx / 30; y += touch.dy / 30; } const out = { x, y, nova }; nova = false; return out; },
+      read(q) { let x = held.has('right') - held.has('left') + q.x, y = held.has('down') - held.has('up') + q.y; if (touch) { const s = steer(touch.dx, touch.dy, touch.reach); x += s.x; y += s.y; } const out = { x, y, nova }; nova = false; return out; },
     };
   }
 
@@ -75,8 +89,36 @@ define(['exports'], (function (exports) { 'use strict';
   }
   function pressFocus(root) { const b = document.activeElement; if (b?.closest?.('button') && root.contains(b)) { b.click(); return; } moveFocus(root, 'down'); }
 
+  // Phones and tablets: the whole screen for the game, and none of the gestures of the browser.
+  const handheld = () => matchMedia('(pointer:coarse)').matches;
+  // `leave` is called when the system takes the game out of full screen. The next tap on a button puts it back, unless it was turned off.
+  function createFullscreen({ on = true, leave }) {
+    const root = document.documentElement, ask = root.requestFullscreen || root.webkitRequestFullscreen, out = document.exitFullscreen || document.webkitExitFullscreen, now = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+    const can = handheld() && !!ask && !matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches; let until = 0;
+    const enter = () => { if (!can || !on || now()) return; until = performance.now() + 900; try { ask.call(root, { navigationUI: 'hide' })?.catch?.(() => {}); } catch { /* the browser says no */ } };
+    if (can) { addEventListener('click', e => { if (e.isTrusted && !e.target.closest?.('[data-go=full]')) enter(); }, true); for (const n of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(n, () => { if (!now() && on) leave(); }); }
+    return { can, get on() { return on; }, get busy() { return performance.now() < until; }, toggle() { on = !on; if (on) enter(); else if (now()) out.call(document)?.catch?.(() => {}); return on; } };
+  }
+  // On `glass` (what is touched while playing) nothing is left to the browser: no scroll, zoom, reload or going back. Its buttons answer to `pointerdown`.
+  function hushGestures(glass) {
+    const stop = e => { if (e.cancelable) e.preventDefault(); }, hard = { passive: false };
+    for (const el of glass) for (const n of ['touchstart', 'touchmove', 'touchend']) el.addEventListener(n, stop, hard);
+    for (const n of ['gesturestart', 'gesturechange', 'gestureend']) addEventListener(n, stop, hard);
+    addEventListener('touchmove', e => { if (e.touches.length > 1) stop(e); }, hard); addEventListener('contextmenu', e => { if (handheld()) stop(e); });
+  }
+  // The way back of the system: `back` says whether the game stays. Browsers only count it after a tap.
+  function holdBack(back) {
+    if (!handheld()) return; const arm = () => { try { if (!history.state?.vf) history.pushState({ vf: 1 }, ''); } catch { /* not allowed here */ } };
+    addEventListener('click', arm); addEventListener('popstate', () => { if (back()) arm(); });
+  }
+
+  exports.FEELS = FEELS;
+  exports.createFullscreen = createFullscreen;
   exports.createInput = createInput;
   exports.createPad = createPad;
+  exports.handheld = handheld;
+  exports.holdBack = holdBack;
+  exports.hushGestures = hushGestures;
   exports.moveFocus = moveFocus;
   exports.pressFocus = pressFocus;
 

@@ -9,6 +9,8 @@ import { createArt } from './draw/art.js';
 import { frame as picture } from './draw/pictures.js';
 import { createInput } from './controls/input.js';
 import { createPad, moveFocus, pressFocus } from './controls/pad.js';
+import { FEELS } from './controls/touch.js';
+import { handheld, createFullscreen, hushGestures, holdBack } from './controls/handheld.js';
 import { createAudio } from './sound/audio.js';
 import { $, read, load, save } from './screens/common.js';
 import { createTitle } from './screens/title.js';
@@ -24,9 +26,9 @@ import { createRoulette } from './screens/roulette.js';
 async function start() {
   const canvas = $('stage'), menu = $('menu'), view = createView(canvas, await createArt()), icons = Object.fromEntries(Object.entries(view.S.icons).map(([id, c]) => [id, c.toDataURL()]));
   // What all the screens share.
-  const ui = { g: null, view, menu, picture, won: [], shown: 'vanguard', usingPad: false, input: createInput(canvas), audio: createAudio(), pad: createPad({ load: read, save }), log: createLog(() => read('log'), v => save('log', v)), icon: id => `<img class="icon" src="${icons[id]}" alt="">`, extras: () => `<button data-go="mute" class="plain">${ui.audio.muted ? 'Sound on' : 'Mute'}</button><button data-go="pads" class="plain">Gamepad</button>` };
+  const ui = { g: null, view, menu, picture, won: [], shown: 'vanguard', usingPad: false, input: createInput(canvas, read('feel') == null ? 1 : load('feel')), full: createFullscreen({ on: read('full') !== '0', leave: () => pause() }), audio: createAudio(), pad: createPad({ load: read, save }), log: createLog(() => read('log'), v => save('log', v)), icon: id => `<img class="icon" src="${icons[id]}" alt="">`, extras: () => `<button data-go="mute" class="plain">${ui.audio.muted ? 'Sound on' : 'Mute'}</button><button data-go="pads" class="plain">Gamepad</button>${handheld() ? `<button data-go="feel" class="plain">Touch: ${FEELS[ui.input.feel][0].toLowerCase()}</button>` : ''}${ui.full.can ? `<button data-go="full" class="plain">Full screen: ${ui.full.on ? 'on' : 'off'}</button>` : ''}` };
   const { input, audio, pad, log } = ui, notices = ui.notices = createNotices(ui); ui.toast = notices.toast; const title = ui.title = createTitle(ui), upgrades = ui.upgrades = createUpgrades(ui), workshop = createWorkshop(ui), collection = createCollection(ui), results = createResults(ui), padScreen = createPadScreen(ui), hud = createHud(ui), roulette = createRoulette($('fx'), icons, e => audio.play(e));
-  const kept = read('fleet'); view.ship = ui.shown = kept in SHIPS && log.open(kept) ? kept : 'vanguard'; $('pilot').src = picture('pilot.webp'); view.setZoom(read('zoom') == null ? matchMedia('(pointer:coarse)').matches ? 1 : 2 : load('zoom'));
+  const kept = read('fleet'); view.ship = ui.shown = kept in SHIPS && log.open(kept) ? kept : 'vanguard'; $('pilot').src = picture('pilot.webp'); view.setZoom(read('zoom') == null ? handheld() && Math.min(innerWidth, innerHeight) < 600 ? 1 : 2 : load('zoom')); // only phones start closer
   let screen = 'title', acc = 0, last = 0, guard = 0, ending = 0, slow = 0, tally = 0, workFrom = 'title', demoDir = 0, wheel = 0, meet = 0, news = []; const cruise = () => { ui.g = newGame({ seed: 4, ship: view.ship }); view.reset(); }; cruise();
   const fit = () => view.resize(innerWidth, innerHeight); addEventListener('resize', fit); fit(); const focusOn = q => menu.querySelector(q)?.focus({ preventScroll: true });
   function zoomBy(d) { const was = view.zoom; if (view.setZoom(was + d) !== was) { save('zoom', view.zoom); if (screen === 'play') notices.banner(`Camera: ${ZOOMS[view.zoom][1].toLowerCase()}`, '', '', .9); if (screen === 'pause') $('zoomname').textContent = ZOOMS[view.zoom][1]; } }
@@ -43,6 +45,7 @@ async function start() {
   function launch(route) { ui.g = newGame({ seed: Math.floor(Math.random() * 1e6) + 1, route, ship: view.ship, perks: log.perks, found: log.found, known: { devourer: log.totals.devourer } }); ui.won = []; news = []; log.meet(ui.g); notices.clear(); notices.count('runs', 1); view.reset(); input.reset(); hud.reset(); acc = 0; tally = 0; for (const e of ui.g.events) notices.react(e); show('play'); }
   const ACTS = {
     mute() { audio.toggle(); refresh(); }, pads() { if (screen !== 'pads' && screen !== 'learn') padScreen.from = screen; pad.stop(); show('pads'); }, padback() { show(padScreen.from); focusOn('[data-go=pads]'); }, learn: () => show('learn'), forget() { pad.forget(); show('pads'); }, shake() { pad.shake = !pad.shake; refresh(); pad.rumble(.5, .5, 180); },
+    feel() { input.feel = (input.feel + 1) % FEELS.length; save('feel', input.feel); refresh(); }, full() { save('full', +ui.full.toggle()); refresh(); },
     collection() { workFrom = screen; show('collection'); }, collectback() { show(workFrom); focusOn('[data-go=collection]'); },
     workshop() { workFrom = screen; show('workshop'); }, workback() { show(workFrom); focusOn('[data-go=workshop]'); }, refund() { log.refund(); audio.play({ type: 'perk' }); show('workshop'); },
     zoom() { if (view.zoom === ZOOMS.length - 1) { view.setZoom(0); save('zoom', 0); $('zoomname').textContent = ZOOMS[0][1]; } else zoomBy(1); }, hangar() { cruise(); audio.resume(); show('title'); }, start: () => launch(), retry: () => launch(ui.g.route), resume() { audio.resume(); input.reset(); show('play'); },
@@ -53,8 +56,12 @@ async function start() {
   function choose(id) { ui.shown = id; if (log.open(id)) { view.ship = ui.g.ship = id; save('fleet', id); } const top = menu.scrollTop; show('title'); focusOn(`[data-ship=${id}]`); menu.scrollTop = top; }
   menu.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; if (roulette.busy) roulette.skip(); else if (b.dataset.ship) choose(b.dataset.ship); else if (b.dataset.perk) { audio.start(); if (workshop.buy(b.dataset.perk)) refresh(); } else if (b.dataset.buy) pick(+b.dataset.buy); else act(b.dataset.go); });
   menu.addEventListener('dblclick', e => { if (e.target.closest('[data-ship]') && log.open(ui.shown)) act('start'); });
-  const pause = () => { if (screen === 'play' && ui.g.state === 'play') { audio.pause(); show('pause'); } }; $('bpause').onclick = pause; $('nova').onclick = e => { input.press(); e.currentTarget.blur(); }; addEventListener('blur', pause); document.addEventListener('visibilitychange', () => document.hidden && pause());
+  const pause = () => { if (screen === 'play' && ui.g.state === 'play') { audio.pause(); show('pause'); } }; $('bpause').onclick = pause; $('nova').onclick = e => { input.press(); e.currentTarget.blur(); }; addEventListener('blur', () => ui.full.busy || pause());
+  // With a finger on the stick, the browser does not give the taps of another as clicks.
+  for (const [id, f] of [['bpause', pause], ['nova', () => input.press()]]) $(id).addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') f(); }); hushGestures([canvas, $('hud')]); document.addEventListener('visibilitychange', () => document.hidden && pause());
   const goBack = () => { if (screen === 'pause') act('resume'); else if (screen === 'pads') act('padback'); else if (screen === 'workshop') act('workback'); else if (screen === 'collection') act('collectback'); else if (screen === 'shop' && ui.g.taken) act('leave'); };
+
+  holdBack(() => { if (screen === 'title') return false; if (screen === 'play') pause(); else if (['pads', 'workshop', 'collection'].includes(screen)) goBack(); return true; });
 
   // The gamepad: in the menus a direction moves, the lower button accepts and the right one goes back.
   const RUMBLE = { hull: [.8, .5, 180], shield: [.3, .6, 120], nova: [.8, .8, 300], collapse: [.6, .3, 200], boss: [.6, .3, 350], phase: [.6, .5, 300], over: [1, 1, 600], gate: [.8, .8, 500], rail: [.7, .7, 160], found: [.2, .4, 900], unveil: [.7, .9, 350], revive: [1, 1, 500], cross: [.7, .9, 350], wake: [.9, .4, 900], beast: [1, .8, 1200], beastopen: [.8, .8, 300], slain: [1, 1, 1500] };
