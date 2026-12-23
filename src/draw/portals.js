@@ -7,7 +7,7 @@ const LAST = '#ffe17c', HIDDEN = '#c65cff', TORN = '#8dff5a', hex = h => [1, 3, 
 export const rimOf = o => o.secret ? HIDDEN : o.torn ? TORN : o.to === 'win' ? LAST : PLACES[o.to].rim;
 export const nameOf = o => o.secret ? '???' : o.to === 'win' ? 'The Prosperity' : STAGES[o.to].name;
 export function createPortalShow({ A, Nn, E, S, energy, ring, line, lamp, puff, X, Y, on }) {
-  const say = (text, x, y, size, color) => { for (const k of [A, E]) { k.font = `700 ${size}px "Roboto Condensed",sans-serif`; k.textAlign = 'center'; k.textBaseline = 'middle'; k.lineJoin = 'round'; k.lineWidth = size * .26; k.strokeStyle = k === A ? INK : '#000'; k.strokeText(text, x, y); k.fillStyle = color; k.fillText(text, x, y); } };
+  const say = (text, x, y, size, color) => { for (const k of [A, E]) { k.font = `700 ${size}px "Smooch Sans",sans-serif`; k.textAlign = 'center'; k.textBaseline = 'middle'; k.lineJoin = 'round'; k.lineWidth = size * .26; k.strokeStyle = k === A ? INK : '#000'; k.strokeText(text, x, y); k.fillStyle = color; k.fillText(text, x, y); } };
   const oval = (k, x, y, rx, ry) => { k.beginPath(); k.ellipse(x, y, rx, ry, 0, 0, 6.2832); };
   return (g, time, moving, U) => {
     for (const o of g.portals) {
