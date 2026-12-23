@@ -4,8 +4,8 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.9.2**, en `main`. El juego listo para abrir es `game/index.html`.
-- Ocho regiones, tres salas secretas, nueve jefes y el Devorador, 37 naves, once misiones, diez sucesos, 8 armas, 12 módulos, 7 evoluciones, taller y colección.
+- **Versión 0.10.0**, en `main`. El juego listo para abrir es `game/index.html`.
+- Once regiones, tres salas secretas, nueve jefes y el Devorador, 37 naves, once misiones, diez sucesos, 8 armas, 12 módulos, 7 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
 ## Decisiones del autor
@@ -21,6 +21,8 @@ No se cambian sin que lo pida.
 
 **Aspecto**
 - Sprites 2D de alta calidad con el estilo de las láminas de `art/`: la forma define el objeto y las líneas están bien delimitadas. Sin aspecto 3D y sin bloques homogéneos.
+- **La interfaz tiene dos estilos.** Fuera de la partida (título, taller, colección, mando y resultados), metal gris con mucha textura y detalle. Dentro (marcador, cartas, ruleta, avisos y pausa), la azul de marcos dibujados. Sustituye a la gris para todo de la 0.9.2.
+- Escenarios e iconos salen de los paquetes del autor (Fases, Suelo y Arsenal).
 - La nave roja es la de los jugadores. Al girar, la nave se voltea de golpe.
 - Los elementos fijos del escenario con fuego, energía o cristal están animados.
 - Un elemento de diamante lleva un brillo alrededor.
@@ -52,7 +54,7 @@ No se cambian sin que lo pida.
 Datos en `src/data/regions.js` (`STAGES`) y `src/data/routes.js`; reglas en `src/rules/routes.js`; dibujo en `src/draw/places.js` y `src/draw/portals.js`.
 
 - **Palabras del código.** `leg`: posición en el mapa. `kind`: qué región es (índice en `STAGES`, en `g.route[leg]`). `depth`: cuántas regiones se han superado; de él sale la dificultad, no de la región.
-- **Añadir una región:** una entrada en `STAGES`, con `at` (en qué pasos puede salir), sus enemigos y su jefe; su fondo en `places.js`. El orden de `STAGES` no se cambia: el progreso guardado usa el índice.
+- **Añadir una región:** una entrada en `STAGES`, con `at` (en qué pasos puede salir), sus enemigos y su jefe; su material, piezas y luz en `SETS` (`places.js`). El orden de `STAGES` no se cambia: el progreso guardado usa el índice.
 - **Salas secretas:** `SECRETS` dice qué regiones seguidas abren cada una.
 - Los portales son de ida. Desde la cuarta región, uno lleva al *Prosperity* y acaba la partida. Son decisiones mías.
 
@@ -80,7 +82,7 @@ Datos en `src/data/modules.js` (`FUSIONS`), reglas en `src/rules/fusions.js`, di
 
 *Turret Fire* es un arma nueva dictada por el autor; todavía no tiene evolución. Por eso sale la mitad que las demás y pega un 25 % más que en la 0.8. Al darle evolución, revisar las dos cosas.
 
-Para añadir una: una entrada en `FUSIONS`, su efecto en `fusions.js`, su icono en `src/draw/icons.js` y su línea en `docs/evoluciones/pieces.js`. `tests/list.test.js` avisa si la página y el juego no coinciden.
+Para añadir una: una entrada en `FUSIONS`, su efecto en `fusions.js`, su icono en `ICONS` (`scripts/cut.py`) y su línea en `docs/evoluciones/pieces.js`. `tests/list.test.js` avisa si la página y el juego no coinciden.
 
 ## Naves perdidas
 
@@ -109,13 +111,29 @@ Datos en `src/data/ships.js`: `UNVEIL` (tiempos), `FOUND_WORDS` y `WRECK_WORDS` 
 
 El decorado se reparte con dados propios (`dress` en `src/rules/world.js`): añadir un dibujo ya no mueve trampas ni enemigos.
 
+## Entornos
+
+Doce entornos del autor en `art/entornos/NN/` (fondo, bloques de suelo, material y cuatro piezas). Se recortan con `python3 scripts/cut.py grounds places-01 … places-12`.
+
+- **Suelo:** `src/draw/tiles.js`. Cada bloque elige su dibujo según sus vecinos (47 casos y variantes) y por dentro repite el material. `MATERIALS` tiene uno por entorno.
+- **Fondo:** `src/art/backdrops/NN.webp`, lejano, y `NN-near.webp`, la silueta cercana. Se mueven a distinta velocidad.
+- **Piezas:** `PROPS` en `src/draw/scenery.js` (`pNN_1` a `pNN_4`); `FLOOR` y `CEILING` en `src/rules/world.js` dicen dónde salen.
+- **Pasillos:** `src/data/passages.js` tiene 16 tramos sinuosos comprobados; salen en las regiones con `passages`.
+- **Regiones nuevas:** *Orbital Garden*, *Amber Hive* y *Abyssal Reef*. Usan enemigos y jefes que ya existían; faltaría darles los suyos. Tres combinaciones más llevan a salas secretas. Nombres y combinaciones son míos.
+
+## Iconos
+
+`art/iconos/arsenal.webp` guarda los 200 del autor a 96 px, y `arsenal.json` su clave y sus nombres, en el mismo orden. `ICONS` en `scripts/cut.py` dice cuál usa cada pieza; `python3 scripts/cut.py icons` escribe la hoja del juego.
+
+- `perk-…`: dibujo propio de una mejora del taller. `evo-…`: el de un arma evolucionada; estos siete los elegí yo.
+- Los demás no están en el juego. `docs/evoluciones/index.html` enseña los 200 numerados, para que el autor los pida por número, y la propuesta lleva uno sugerido para cada arma nueva.
+
 ## Aspecto de la interfaz
 
-Pedido por el autor con una lámina «Neo-skeuomorphic tactile system»: grafito mate, piezas en relieve o hundidas, aro de metal y cobre para lo importante.
-
-- Todo es CSS. Colores y relieves en `:root` de `src/styles/base.css`: `--slab` (chapa), `--metal` (aro), `--hot` (cobre), `--raise` (relieve), `--sink` (hueco).
-- Las cartas toman el color de su rareza de `--c` (`upgrades.css`). El escudo sigue azul y los núcleos verdes.
-- Los marcos dibujados de antes siguen en `src/art/interface/`, pero ya no se usan, salvo logo, piloto y osciloscopio.
+- **Dentro de la partida:** azul, con los marcos de `src/art/interface/`. Es lo que definen todos los estilos salvo `steel.css`.
+- **Fuera:** `src/styles/steel.css`, que solo actúa con la clase `steel` de `#menu`. La pone `show()` en `src/main.js` según desde dónde se abrió la pantalla: el mando abierto desde la pausa sigue azul.
+- **El metal** lo pinta `python3 scripts/metal.py` (`steel-*.webp`): chapa cepillada con arañazos, marco con tornillos, placas, huecos y botones. Se colocan con `border-image`, así que valen para cualquier tamaño.
+- Lo encendido (niveles, barras, tira del título) es cian, para unirlo con la interfaz de la partida. El cobre es lo importante.
 
 ## Móvil y tablet
 
@@ -136,12 +154,13 @@ Pedido por el autor con una lámina «Neo-skeuomorphic tactile system»: grafito
 
 En `src/data/`: `STAGES[].crowd` (enemigos al llegar y al final), `RISE` (cuánto crecen), `THREAT`, `LATE`, `FOES` y `SHIPS`. El daño de las balas está en `bullet`, en `src/rules/game.js`.
 
-Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del taller, por el recorrido de siempre: **8 victorias de 60**. La 0.7 daba 6 de 63. La 0.8 daba unas 7 de 228: *Turret Fire* ocupaba un hueco sin poder evolucionar. Eligiendo portal por el camino, con las regiones nuevas: 7 de 52. Con las evoluciones, quien pasaba de la segunda región ganaba casi siempre; por eso el casco de los enemigos crece ahora más al final.
+Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del taller, por el recorrido de siempre: **8 victorias de 60**. La 0.7 daba 6 de 63. La 0.8 daba unas 7 de 228: *Turret Fire* ocupaba un hueco sin poder evolucionar. Eligiendo portal por el camino, con las regiones de la 0.9: 7 de 52. **En la 0.10:** 6 de 30 por el recorrido de siempre y 5 de 52 pasando por el jardín, la colmena y el arrecife. Con las evoluciones, quien pasaba de la segunda región ganaba casi siempre; por eso el casco de los enemigos crece ahora más al final.
 
 ## Comprobado
 
 - `npm test` y `npm run build`: correctos.
 - En Chromium, abriendo `game/index.html` como archivo: título, taller, colección, ruleta, cartas, pausa, móvil vertical y horizontal, cruce de un portal, derrota, reintento y llegada; las regiones y salas nuevas, los rótulos de los portales, el Devorador cerrado y abierto, cada pieza de misión y la nave perdida en silueta, desvelándose y ya desvelada.
+- En la 0.10, sin errores de página: las catorce regiones y salas con su suelo y su fondo; los menús grises y la interfaz azul en PC, tablet y móvil en los dos sentidos; los iconos en taller, marcador, pausa y ruleta. Carga: unos 5 s sin tarjeta gráfica.
 
 ## Pendiente
 

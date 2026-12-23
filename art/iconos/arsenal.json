@@ -1,0 +1,1002 @@
+[
+[
+"items-module",
+"Module",
+"Módulo"
+],
+[
+"items-repair",
+"Repair",
+"Reparación"
+],
+[
+"items-pulse",
+"Magnetic Pulse",
+"Pulso magnético"
+],
+[
+"items-overdrive",
+"Overdrive",
+"Sobrecarga"
+],
+[
+"modules-hull",
+"Hull",
+"Casco"
+],
+[
+"modules-armour",
+"Armor",
+"Blindaje"
+],
+[
+"modules-shield",
+"Shields",
+"Escudos"
+],
+[
+"modules-speed",
+"Engines",
+"Motores"
+],
+[
+"modules-damage",
+"Base Damage",
+"Daño base"
+],
+[
+"modules-crit",
+"Critical",
+"Crítico"
+],
+[
+"modules-haste",
+"Fire Rate",
+"Cadencia"
+],
+[
+"modules-area",
+"Area",
+"Área"
+],
+[
+"modules-magnet",
+"Magnet",
+"Imán"
+],
+[
+"modules-luck",
+"Luck",
+"Suerte"
+],
+[
+"modules-learn",
+"Learning",
+"Aprendizaje"
+],
+[
+"modules-hope",
+"Hope",
+"Esperanza"
+],
+[
+"weapons-cannon",
+"Pulse Cannon",
+"Cañón de pulsos"
+],
+[
+"weapons-laser",
+"Laser",
+"Láser"
+],
+[
+"weapons-missile",
+"Missiles",
+"Misiles"
+],
+[
+"weapons-option",
+"Wingmen",
+"Escoltas"
+],
+[
+"weapons-field",
+"Veil Field",
+"Campo del Velo"
+],
+[
+"weapons-pearl",
+"Pearl",
+"Perla"
+],
+[
+"weapons-arc",
+"Ion Arc",
+"Arco iónico"
+],
+[
+"fusions-megamagnet",
+"Mega Magnet",
+"Megaimán"
+],
+[
+"fusions-reflector",
+"Energy Reflector",
+"Reflector de energía"
+],
+[
+"fusions-darkmatter",
+"Black Matter",
+"Materia negra"
+],
+[
+"fusions-lifesupport",
+"Advanced Life Support",
+"Soporte vital avanzado"
+],
+[
+"fusions-dynamic",
+"Dynamic Shields",
+"Escudos dinámicos"
+],
+[
+"fusions-megareload",
+"Mega Reload",
+"Megarrecarga"
+],
+[
+"drops-credit",
+"Credit",
+"Crédito"
+],
+[
+"drops-chest",
+"Chest",
+"Cofre"
+],
+[
+"drops-relic",
+"Relic",
+"Reliquia"
+],
+[
+"perks-hull",
+"Hull",
+"Casco"
+],
+[
+"perks-armour",
+"Armor",
+"Blindaje"
+],
+[
+"perks-shield",
+"Shields",
+"Escudos"
+],
+[
+"perks-regen",
+"Repair",
+"Reparación"
+],
+[
+"perks-damage",
+"Base Damage",
+"Daño base"
+],
+[
+"perks-haste",
+"Fire Rate",
+"Cadencia"
+],
+[
+"perks-crit",
+"Critical",
+"Crítico"
+],
+[
+"perks-critical",
+"Critical Damage",
+"Daño crítico"
+],
+[
+"perks-area",
+"Area",
+"Área"
+],
+[
+"perks-speed",
+"Engines",
+"Motores"
+],
+[
+"perks-magnet",
+"Magnet",
+"Imán"
+],
+[
+"perks-learn",
+"Learning",
+"Aprendizaje"
+],
+[
+"perks-luck",
+"Luck",
+"Suerte"
+],
+[
+"perks-hope",
+"Hope",
+"Esperanza"
+],
+[
+"perks-reroll",
+"Reroll",
+"Nueva tirada"
+],
+[
+"perks-greed",
+"Prospecting",
+"Prospección"
+],
+[
+"perks-revive",
+"Second Life",
+"Segunda vida"
+],
+[
+"drops-xp",
+"XP Crystal",
+"Cristal de experiencia"
+],
+[
+"weapons-railgun",
+"Railgun",
+"Cañón de riel"
+],
+[
+"weapons-rocket-battery",
+"Rocket Battery",
+"Batería de cohetes"
+],
+[
+"weapons-flak-gun",
+"Flak Gun",
+"Cañón de fragmentación"
+],
+[
+"weapons-acid-projector",
+"Acid Projector",
+"Proyector de ácido"
+],
+[
+"weapons-plasma-scythe",
+"Plasma Scythe",
+"Guadaña de plasma"
+],
+[
+"weapons-harpoon-gun",
+"Harpoon Gun",
+"Arpón de arrastre"
+],
+[
+"weapons-rotary-saw",
+"Rotary Saw",
+"Sierra circular"
+],
+[
+"weapons-cryo-cannon",
+"Cryo Cannon",
+"Cañón criogénico"
+],
+[
+"weapons-prism-splitter",
+"Prism Splitter",
+"Prisma divisor"
+],
+[
+"weapons-triple-mortar",
+"Triple Mortar",
+"Mortero triple"
+],
+[
+"ammo-heavy-torpedo",
+"Heavy Torpedo",
+"Torpedo pesado"
+],
+[
+"ammo-proximity-mine",
+"Proximity Mine",
+"Mina de proximidad"
+],
+[
+"ammo-venom-darts",
+"Venom Darts",
+"Dardos tóxicos"
+],
+[
+"ammo-ion-grenades",
+"Ion Grenades",
+"Granadas iónicas"
+],
+[
+"ammo-flare-dispenser",
+"Flare Dispenser",
+"Lanzabengalas"
+],
+[
+"ammo-flechette",
+"Flechette",
+"Flecha perforante"
+],
+[
+"ammo-corrosive-plasma",
+"Corrosive Plasma",
+"Plasma corrosivo"
+],
+[
+"ammo-cluster-bomb",
+"Cluster Bomb",
+"Bomba de racimo"
+],
+[
+"ammo-razor-disc",
+"Razor Disc",
+"Disco de cuchillas"
+],
+[
+"ammo-capture-net",
+"Capture Net",
+"Red de captura"
+],
+[
+"systems-intake-turbine",
+"Intake Turbine",
+"Turbina de admisión"
+],
+[
+"systems-radiator-bank",
+"Radiator Bank",
+"Radiadores"
+],
+[
+"systems-jump-ring",
+"Jump Ring",
+"Anillo de salto"
+],
+[
+"systems-fusion-reactor",
+"Fusion Reactor",
+"Reactor de fusión"
+],
+[
+"systems-solar-sail",
+"Solar Sail",
+"Vela solar"
+],
+[
+"systems-maneuvering-jets",
+"Maneuvering Jets",
+"Propulsores de maniobra"
+],
+[
+"systems-coolant-tanks",
+"Coolant Tanks",
+"Depósitos de refrigerante"
+],
+[
+"systems-battery-bank",
+"Battery Bank",
+"Banco de baterías"
+],
+[
+"systems-deflector-prow",
+"Deflector Prow",
+"Proa deflectora"
+],
+[
+"systems-cloaking-device",
+"Cloaking Device",
+"Dispositivo de camuflaje"
+],
+[
+"sensors-relay-dish",
+"Relay Dish",
+"Antena parabólica"
+],
+[
+"sensors-signal-jammer",
+"Signal Jammer",
+"Inhibidor de señal"
+],
+[
+"sensors-sweep-radar",
+"Sweep Radar",
+"Radar de barrido"
+],
+[
+"sensors-survey-probe",
+"Survey Probe",
+"Sonda de reconocimiento"
+],
+[
+"sensors-warning-beacon",
+"Warning Beacon",
+"Baliza de alarma"
+],
+[
+"drones-salvage-drone",
+"Salvage Drone",
+"Dron de recuperación"
+],
+[
+"drones-medical-drone",
+"Medical Drone",
+"Dron médico"
+],
+[
+"drones-attack-swarm",
+"Attack Swarm",
+"Enjambre de ataque"
+],
+[
+"drones-spy-drone",
+"Spy Drone",
+"Dron espía"
+],
+[
+"drones-cargo-tug",
+"Cargo Tug",
+"Remolcador de carga"
+],
+[
+"drones-shield-satellite",
+"Shield Satellite",
+"Satélite defensivo"
+],
+[
+"cargo-quantum-processor",
+"Quantum Processor",
+"Procesador cuántico"
+],
+[
+"cargo-flight-recorder",
+"Flight Recorder",
+"Caja negra"
+],
+[
+"cargo-access-key",
+"Access Key",
+"Tarjeta de acceso"
+],
+[
+"cargo-fuel-vial",
+"Fuel Vial",
+"Cápsula de combustible"
+],
+[
+"cargo-meteor-fragment",
+"Meteor Fragment",
+"Fragmento de meteorito"
+],
+[
+"cargo-alien-sample",
+"Alien Sample",
+"Muestra alienígena"
+],
+[
+"cargo-carapace-fragment",
+"Carapace Fragment",
+"Fragmento de caparazón"
+],
+[
+"cargo-puzzle-cube",
+"Puzzle Cube",
+"Cubo enigmático"
+],
+[
+"cargo-exotic-helix",
+"Exotic Helix",
+"Hélice exótica"
+],
+[
+"biotech-tusk-prow",
+"Tusk Prow",
+"Proa de colmillos"
+],
+[
+"biotech-compound-eye",
+"Compound Eye",
+"Ojo compuesto"
+],
+[
+"biotech-dorsal-plating",
+"Dorsal Plating",
+"Placas dorsales"
+],
+[
+"biotech-spore-pod",
+"Spore Pod",
+"Saco de esporas"
+],
+[
+"biotech-amber-wing",
+"Amber Wing",
+"Ala de ámbar"
+],
+[
+"biotech-crusher-claw",
+"Crusher Claw",
+"Pinza trituradora"
+],
+[
+"biotech-maw-cannon",
+"Maw Cannon",
+"Cañón de fauces"
+],
+[
+"biotech-bone-lance",
+"Bone Lance",
+"Lanza ósea"
+],
+[
+"biotech-arc-tendril",
+"Arc Tendril",
+"Tentáculo eléctrico"
+],
+[
+"biotech-venom-stinger",
+"Venom Stinger",
+"Aguijón venenoso"
+],
+[
+"specimens-hatching-egg",
+"Hatching Egg",
+"Huevo en eclosión"
+],
+[
+"specimens-nautilus-shell",
+"Nautilus Shell",
+"Concha de nautilo"
+],
+[
+"specimens-branch-coral",
+"Branch Coral",
+"Coral ramificado"
+],
+[
+"specimens-hive-resin",
+"Hive Resin",
+"Resina de colmena"
+],
+[
+"specimens-crystal-antlers",
+"Crystal Antlers",
+"Astas de cristal"
+],
+[
+"biotech-cardiac-pump",
+"Cardiac Pump",
+"Bomba cardiaca"
+],
+[
+"biotech-membrane-wing",
+"Membrane Wing",
+"Ala membranosa"
+],
+[
+"specimens-pale-larva",
+"Pale Larva",
+"Larva pálida"
+],
+[
+"biotech-iridescent-shell",
+"Iridescent Shell",
+"Coraza iridiscente"
+],
+[
+"specimens-volt-jellyfish",
+"Volt Jellyfish",
+"Medusa eléctrica"
+],
+[
+"specimens-symbiotic-cells",
+"Symbiotic Cells",
+"Células simbióticas"
+],
+[
+"biotech-quill-seed",
+"Quill Seed",
+"Semilla de púas"
+],
+[
+"specimens-amber-cocoon",
+"Amber Cocoon",
+"Capullo de ámbar"
+],
+[
+"biotech-neural-matrix",
+"Neural Matrix",
+"Matriz neuronal"
+],
+[
+"specimens-fanged-bloom",
+"Fanged Bloom",
+"Flor dentada"
+],
+[
+"energy-twin-crescents",
+"Twin Crescents",
+"Medias lunas gemelas"
+],
+[
+"energy-crimson-chain",
+"Crimson Chain",
+"Cadena carmesí"
+],
+[
+"energy-helix-bolt",
+"Helix Bolt",
+"Descarga helicoidal"
+],
+[
+"energy-light-spear",
+"Light Spear",
+"Lanza de luz"
+],
+[
+"energy-containment-prism",
+"Containment Prism",
+"Prisma de contención"
+],
+[
+"energy-ice-shuriken",
+"Ice Shuriken",
+"Estrella de hielo"
+],
+[
+"energy-meteor-volley",
+"Meteor Volley",
+"Salva de meteoros"
+],
+[
+"energy-acid-wave",
+"Acid Wave",
+"Ola ácida"
+],
+[
+"energy-entangled-beams",
+"Entangled Beams",
+"Rayos entrelazados"
+],
+[
+"energy-solar-loop",
+"Solar Loop",
+"Arco solar"
+],
+[
+"energy-rift-tear",
+"Rift Tear",
+"Desgarro del Velo"
+],
+[
+"energy-emerald-gate",
+"Emerald Gate",
+"Portal esmeralda"
+],
+[
+"energy-photon-cage",
+"Photon Cage",
+"Jaula de fotones"
+],
+[
+"energy-magma-shell",
+"Magma Shell",
+"Coraza de magma"
+],
+[
+"energy-atomic-orbit",
+"Atomic Orbit",
+"Órbita atómica"
+],
+[
+"energy-scatter-spike",
+"Scatter Spike",
+"Espina de metralla"
+],
+[
+"energy-nebula-comet",
+"Nebula Comet",
+"Cometa de nebulosa"
+],
+[
+"energy-magnetic-ripple",
+"Magnetic Ripple",
+"Onda magnética"
+],
+[
+"energy-ember-ring",
+"Ember Ring",
+"Anillo de brasas"
+],
+[
+"energy-eclipse-flare",
+"Eclipse Flare",
+"Fulgor de eclipse"
+],
+[
+"energy-arc-rod",
+"Arc Rod",
+"Vara de arco"
+],
+[
+"energy-tidal-vortex",
+"Tidal Vortex",
+"Vórtice de marea"
+],
+[
+"energy-light-salvo",
+"Light Salvo",
+"Salva de luz"
+],
+[
+"energy-fractured-shield",
+"Fractured Shield",
+"Escudo fracturado"
+],
+[
+"energy-binary-suns",
+"Binary Suns",
+"Soles binarios"
+],
+[
+"industry-docking-clamp",
+"Docking Clamp",
+"Pinza de atraque"
+],
+[
+"industry-power-cable",
+"Power Cable",
+"Cable de potencia"
+],
+[
+"industry-hydraulic-pistons",
+"Hydraulic Pistons",
+"Pistones hidráulicos"
+],
+[
+"industry-airlock",
+"Airlock",
+"Esclusa"
+],
+[
+"industry-welding-arm",
+"Welding Arm",
+"Brazo soldador"
+],
+[
+"industry-solar-array",
+"Solar Array",
+"Paneles solares"
+],
+[
+"industry-induction-coil",
+"Induction Coil",
+"Bobina de inducción"
+],
+[
+"industry-antimatter-flask",
+"Antimatter Flask",
+"Contenedor de antimateria"
+],
+[
+"industry-filter-unit",
+"Filter Unit",
+"Unidad de filtrado"
+],
+[
+"industry-flywheel-generator",
+"Flywheel Generator",
+"Generador de inercia"
+],
+[
+"cargo-alloy-bars",
+"Alloy Bars",
+"Lingotes de aleación"
+],
+[
+"cargo-veil-ore",
+"Veil Ore",
+"Mineral del Velo"
+],
+[
+"cargo-spare-parts",
+"Spare Parts",
+"Repuestos"
+],
+[
+"cargo-armor-weave",
+"Armor Weave",
+"Tejido blindado"
+],
+[
+"cargo-unstable-charge",
+"Unstable Charge",
+"Carga inestable"
+],
+[
+"rescue-vacuum-helmet",
+"Vacuum Helmet",
+"Casco de vacío"
+],
+[
+"rescue-stasis-capsule",
+"Stasis Capsule",
+"Cápsula de estasis"
+],
+[
+"rescue-rations",
+"Rations",
+"Raciones"
+],
+[
+"rescue-field-radio",
+"Field Radio",
+"Radio portátil"
+],
+[
+"rescue-dog-tags",
+"Dog Tags",
+"Placas de identificación"
+],
+[
+"navigation-star-chart",
+"Star Chart",
+"Carta estelar"
+],
+[
+"navigation-cipher-prism",
+"Cipher Prism",
+"Prisma cifrado"
+],
+[
+"navigation-orbital-sextant",
+"Orbital Sextant",
+"Sextante orbital"
+],
+[
+"navigation-flight-log",
+"Flight Log",
+"Diario de vuelo"
+],
+[
+"rescue-distress-rocket",
+"Distress Rocket",
+"Cohete de socorro"
+],
+[
+"weapons-twin-battery",
+"Twin Battery",
+"Batería doble"
+],
+[
+"weapons-coil-accelerator",
+"Coil Accelerator",
+"Acelerador de bobinas"
+],
+[
+"weapons-energy-crossbow",
+"Energy Crossbow",
+"Ballesta de energía"
+],
+[
+"weapons-void-driver",
+"Void Driver",
+"Impulsor de vacío"
+],
+[
+"weapons-plasma-torch",
+"Plasma Torch",
+"Antorcha de plasma"
+],
+[
+"weapons-siege-cannon",
+"Siege Cannon",
+"Cañón de asedio"
+],
+[
+"weapons-grapple-launcher",
+"Grapple Launcher",
+"Lanzagarfios"
+],
+[
+"weapons-storm-turret",
+"Storm Turret",
+"Torreta de tormenta"
+],
+[
+"weapons-wing-blade",
+"Wing Blade",
+"Cuchilla alar"
+],
+[
+"ammo-javelin-swarm",
+"Javelin Swarm",
+"Enjambre de jabalinas"
+],
+[
+"drones-stealth-bomber",
+"Stealth Bomber",
+"Bombardero furtivo"
+],
+[
+"drones-sentry-crawler",
+"Sentry Crawler",
+"Centinela de orugas"
+],
+[
+"drones-ring-drone",
+"Ring Drone",
+"Dron anular"
+],
+[
+"drones-spider-welder",
+"Spider Welder",
+"Araña soldadora"
+],
+[
+"drones-tanker-satellite",
+"Tanker Satellite",
+"Satélite cisterna"
+],
+[
+"drones-decoy-wing",
+"Decoy Wing",
+"Ala señuelo"
+],
+[
+"sensors-stealth-mast",
+"Stealth Mast",
+"Mástil furtivo"
+],
+[
+"systems-energy-bridge",
+"Energy Bridge",
+"Puente de energía"
+],
+[
+"systems-drone-bay",
+"Drone Bay",
+"Hangar de drones"
+],
+[
+"systems-boarding-ram",
+"Boarding Ram",
+"Ariete de abordaje"
+],
+[
+"exotic-time-stabilizer",
+"Time Stabilizer",
+"Estabilizador temporal"
+],
+[
+"exotic-planet-projector",
+"Planet Projector",
+"Proyector planetario"
+],
+[
+"exotic-gravity-anchor",
+"Gravity Anchor",
+"Ancla gravitatoria"
+],
+[
+"exotic-stellar-gyroscope",
+"Stellar Gyroscope",
+"Giroscopio estelar"
+],
+[
+"exotic-obelisk-shard",
+"Obelisk Shard",
+"Esquirla de obelisco"
+]
+]

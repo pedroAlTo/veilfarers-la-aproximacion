@@ -142,6 +142,33 @@ Propongo que cuenten solo las pantallas de esa partida, sin las salas secretas, 
 | **W19** | **Time Lance** | Detiene una franja de la pantalla. El daño que reciben los parados llega entero al final. | Duración, anchura y multiplicador. | Fire Rate | **Stolen Hour**: detiene la pantalla entera. |
 | **W20** | **Dying Star** | Una onda de luz que llena la pantalla. Cuanto menos casco tienes, más daño hace. | Daño y recarga. | Hull | **Last Star**: además te repara un poco de casco por cada baja. |
 
+### Icono propuesto para cada una
+
+Son de tu Arsenal. El número es el de `art/iconos/arsenal.json`, y se ven todos al final de `docs/evoluciones/index.html`. Cámbialos por número si prefieres otro.
+
+| Arma | Icono |
+|---|---|
+| **W1** | 180 · Antorcha de plasma |
+| **W2** | 051 · Cañón de riel |
+| **W3** | 062 · Mina de proximidad |
+| **W4** | 069 · Disco de cuchillas |
+| **W5** | 053 · Cañón de fragmentación |
+| **W6** | 198 · Ancla gravitatoria |
+| **W7** | 121 · Células simbióticas |
+| **W8** | 058 · Cañón criogénico |
+| **W9** | 054 · Proyector de ácido |
+| **W10** | 056 · Arpón de arrastre |
+| **W11** | 132 · Salva de meteoros |
+| **W12** | 055 · Guadaña de plasma |
+| **W13** | 141 · Espina de metralla |
+| **W14** | 143 · Onda magnética |
+| **W15** | 059 · Prisma divisor |
+| **W16** | 179 · Impulsor de vacío |
+| **W17** | 200 · Esquirla de obelisco |
+| **W18** | 136 · Desgarro del Velo |
+| **W19** | 196 · Estabilizador temporal |
+| **W20** | 145 · Fulgor de eclipse |
+
 ## 6. Decisiones que necesito
 
 **D1. Con 28 armas, ¿cómo evitamos que no salga nunca la que buscas?** Solo llevas 4, y cuantas más haya, más difícil es completar una evolución.

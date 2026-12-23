@@ -138,9 +138,6 @@ FRESH.update({
   'teeth': ('organico-bloques', (1159, 213, 1317, 287), 62), 'spikeball': ('organico-bloques', (387, 654, 472, 739), 32), 'isle': ('organico-bloques', (976, 526, 1102, 584), 54), 'isle2': ('organico-bloques', (1136, 526, 1302, 585), 70), 'valve': ('organico-bloques', (549, 658, 695, 736), 128),
   'glowcell': ('organico-variantes', (1100, 676, 1150, 728), 24), 'neuron': ('organico-variantes', (1259, 672, 1323, 736), 32), 'sac': ('organico-variantes', (609, 671, 650, 736), 18), 'grapes': ('organico-variantes', (670, 675, 710, 733), 18),
 })
-# Pictures for the walls, at full size: 32 pixels are one tile.
-def flat(n, box): FRESH['t_' + n[0]] = (n[1], box, (box[2] - box[0]) / 2.5)
-for n, s, box in [('floor', 'tuneles', (26, 150, 570, 182)), ('ceil', 'tuneles', (26, 41, 570, 73)), ('door', 'tuneles', (25, 226, 320, 367)), ('meat', 'organico-bloques', (851, 362, 997, 439)), ('meat2', 'organico-bloques', (1040, 362, 1157, 439)), ('meat3', 'organico-bloques', (1200, 362, 1317, 439)), ('bonefloor', 'organico-bloques', (27, 255, 186, 287)), ('boneceil', 'organico-bloques', (27, 128, 186, 160)), ('gut', 'organico-bloques', (27, 378, 181, 422)), ('growth', 'organico-bloques', (998, 658, 1076, 736)), ('skin', 'organico-bloques', (1118, 658, 1196, 736)), ('bonecross', 'organico-bloques', (1239, 658, 1317, 736)), ('grate', 'terreno', (642, 572, 705, 631)), ('gems', 'terreno', (717, 571, 764, 631)), ('veinrock', 'terreno', (316, 184, 436, 262))]: flat((n, s), box)
 for i, (x, y) in enumerate([(328, 166), (659, 155), (989, 155), (1319, 149)]): FRESH[f'dorsal{i}'] = ('nave', (x - 238, y - 92, x + 3, y + 84), 58, [(0, 233), (1344, 233), (1344, 260), (0, 260)])
 for i, (x, y) in enumerate([(328, 657), (658, 653), (989, 655), (1319, 656)]): FRESH[f'ventral{i}'] = ('nave', (x - 238, y - 92, x + 3, y + 84), 58, [(0, 714), (1344, 714), (1344, 756), (0, 756)])
 SHEETS = {}
@@ -205,7 +202,6 @@ DARK.update({
   'orb_vanguard': ('flota', (350, 154, 430, 224), 22), 'orb_bastion': ('flota', (780, 152, 860, 224), 22), 'orb_phantom': ('flota', (1210, 150, 1290, 224), 22), 'orb_solaris': ('flota', (354, 478, 432, 548), 22), 'orb_weaver': ('flota', (780, 476, 862, 548), 22), 'orb_prism': ('flota', (1210, 474, 1288, 548), 22),
   'bit_vanguard': ('flota', (362, 250, 418, 300), 20), 'bit_bastion': ('flota', (792, 250, 848, 300), 18), 'bit_phantom': ('flota', (1218, 248, 1282, 300), 22), 'bit_solaris': ('flota', (356, 578, 436, 624), 24), 'bit_weaver': ('flota', (790, 574, 850, 624), 20), 'bit_prism': ('flota', (1222, 574, 1280, 626), 18),
 })
-for n, box in {'cfloor': (26, 150, 570, 182), 'cceil': (26, 41, 570, 73), 'cdoor': (25, 226, 320, 367)}.items(): FRESH['t_' + n] = ('cristal', box, (box[2] - box[0]) / 2.5)
 def dark(name):
     """The black outline is the wall: what shines outside it becomes light, what is inside becomes the drawing."""
     n, box, units, *gone = DARK[name]; c = np.asarray(sheet(n).crop(box).convert('RGB'), 'float32').copy(); h, w = c.shape[:2]; yy, xx = np.mgrid[0:h, 0:w] / max(h, w); M = np.stack([np.ones_like(xx), xx, yy, xx * yy, xx * xx, yy * yy], -1)
@@ -228,14 +224,10 @@ def interface():
     save(U.crop((913, 519, 1071, 618)), 'panel'); save(U.crop((1086, 519, 1213, 577)), 'small'); save(U.crop((1273, 593, 1320, 641)), 'tile'); save(pill(25, 567, 160, 597), 'button'); save(pill(748, 103, 886, 135), 'button-hot'); save(U.crop((24, 152, 271, 188)), 'bar')
     save(wipe(U.crop((22, 64, 653, 123)), (14, 11, 213, 41), (242, 8, 404, 38), (246, 41, 386, 54), (424, 9, 616, 41)), 'header'); save(wipe(U.crop((298, 364, 652, 446)), (14, 7, 184, 21), (56, 30, 340, 52), (56, 55, 136, 72)), 'boss')
     save(wipe(U.crop((487, 518, 769, 584)), (56, 14, 226, 54)), 'warning'); save(wipe(U.crop((500, 594, 758, 674)), (28, 14, 230, 46), (66, 52, 200, 66)), 'clear'); save(U.crop((1072, 301, 1163, 395)), 'pilot'); save(U.crop((1170, 301, 1310, 395)), 'scope')
-    T = sheet('tuneles').convert('RGB')
-    O = sheet('organico-escenas'); im = Image.new('RGB', (646, 117), (30, 10, 18)); im.paste(O.crop((19, 598, 665, 715)), (0, 0), O.crop((19, 598, 665, 715))); im.crop((4, 2, 642, 115)).resize((1276, 226), Image.LANCZOS).filter(ImageFilter.GaussianBlur(.8)).save(ROOT / 'src/art/backdrops/backdrop3.webp', quality=84, method=6)
     for name, x, y in (('blue', 112, 62), ('purple', 697, 62), ('gold', 112, 381), ('diamond', 697, 381)): # frames of the offers, empty
         im = sheet('marcos').crop((x - 4, y - 4, x + 540, y + 280)); under = Image.new('RGBA', im.size, (0, 0, 0, 0))
         if name == 'diamond': ImageDraw.Draw(under).polygon([(34, 44), (510, 44), (528, 62), (528, 258), (510, 274), (34, 274), (16, 258), (16, 62)], fill=(12, 34, 50, 255)) # its glass is almost clear: something dark behind it
         under.alpha_composite(im); save(under, 'tier-' + name)
-    C = sheet('cristal').convert('RGB').crop((26, 596, 273, 736)); C.resize((C.width * 3, C.height * 3), Image.LANCZOS).filter(ImageFilter.GaussianBlur(1.2)).save(ROOT / 'src/art/backdrops/backdrop1.webp', quality=84, method=6)
-    for i, x in ((0, 25), (2, 547)): im = T.crop((x + 1, 596, x + 247, 735)); im.resize((im.width * 3, im.height * 3), Image.LANCZOS).filter(ImageFilter.GaussianBlur(1.2)).save(ROOT / f'src/art/backdrops/backdrop{i}.webp', quality=82, method=6)
 def one(n): return fresh(n) if n in FRESH else dark(n) if n in DARK else white(n)
 def main():
     cuts = {n: cut(n) for n in CUTS}; ships(cuts); art = {n: v if isinstance(v, np.ndarray) else split(v) for n, v in cuts.items()}; art['skarrh'] = skarrh(); T, Lc, Hv = art['titan'], art['leech'], art['harvester']; rnd = np.random.default_rng(3)
@@ -267,7 +259,7 @@ def main():
     for n in ('geyser', 'geyser2', 'torch', 'bluetorch', 'boiler'): art[n][..., 3:] *= np.clip(np.arange(art[n].shape[0]) / (art[n].shape[0] * .3), 0, 1)[:, None, None] ** 1.3 # smoke fades out at the top
     for i in range(4):
         for side in ('dorsal', 'ventral'): p = art[f'{side}{i}']; xx = np.linspace(0, 1, p.shape[1])[None, :].repeat(p.shape[0], 0); art[f'{side}{i}'] = ramp(p, RED, limit=62, keep=np.clip((xx - .10) * 14, 0, 1), gain=1.25)
-    for n in ('ship', 'armed', 'gloria', 'needle0', 'eater', 'maw', 'needle', 'trio', 'gem', 'leech', 'harvester', 't_growthx', 'neuron', 'fan', 'platform', 'truss', 'pillar', 'eggs', 'eggs2', 'riftmine', 'barrierblock', 'gemblock', 'bulkhead', 'floor', 'ceiling', 'farruin', 'fortress'): art.pop(n, None)
+    for n in ('ship', 'armed', 'gloria', 'needle0', 'eater', 'maw', 'needle', 'trio', 'gem', 'leech', 'harvester', 'neuron', 'fan', 'platform', 'truss', 'pillar', 'eggs', 'eggs2', 'riftmine', 'barrierblock', 'gemblock', 'bulkhead', 'floor', 'ceiling', 'farruin', 'fortress'): art.pop(n, None)
     art.update({n: shapes[n] for n in WHITE})
     interface(); groups = {}
     for n in art: groups.setdefault(home(n), []).append(n)
@@ -275,6 +267,7 @@ def main():
     for folder in ('ships', 'sheets'): (ROOT / 'src/art' / folder).mkdir(parents=True, exist_ok=True)
     jobs = [(file, names, {n: art[n] for n in names}) for file, names in sorted(groups.items())]
     with Pool(4) as pool: where = dict(zip([j[0] for j in jobs], pool.starmap(pack, jobs, 1)))
+    where['sheets/grounds'] = grounds(); icons()
     json.dump(where, open(ROOT / 'src/art/pieces.json', 'w'), indent=0, separators=(',', ':')); print({f: len(w) for f, w in where.items()})
 SHIPS = ['skarrh', 'bastion', 'phantom', 'solaris', 'weaver', 'prism', 'tempest', 'ironbore', 'seraph', 'devourer', 'cryos', 'eclipse', 'bulwark', 'ouroboros', 'ronin', 'bloom', 'helios', 'leviatan', 'singularity', 'magma', 'prismatic', 'mantis', 'chronos', 'scrap', 'railgun', 'hive', 'ark', 'orrery', 'nautilus', 'precursor', 'claw', 'diamond', 'loco', 'angler', 'crane', 'legion']
 BOSSES = ['titan', 'titan1', 'goliath', 'goliath2', 'sentinel', 'kraken', 'reaper', 'spore', 'spore2', 'escort']
@@ -288,6 +281,32 @@ PIECES = {
 }
 LIGHT.update(medic='g', freighter='c', racer='', derelict='o', lifepod='g', antenna='c', drinker='v', charge='o', pylon='c', reactor='o', emitter='c', strongbox='cv', spiral='co', crane2='co', vessel='co', dishrock='o', drillrock='o', gemmine='c', clutch='y', ribheart='p', drip='y', monolith='cv', ruinisle='v', gemarch='cv')
 FRESH.update({n: (sheet_, b[:4], b[4]) for sheet_, set_ in PIECES.values() for n, b in set_.items()}); WHERE = {n: 'sheets/' + g for g, (_, set_) in PIECES.items() for n in set_}
+# The places: twelve sets with their backdrop, their ground (64 blocks), a material that repeats and four large pieces.
+# What shines in each one, by tone: in its pieces and in its ground.
+PLACES = {'01': ('c', 'c'), '02': ('o', 'o'), '03': ('oy', ''), '04': ('v', 'v'), '05': ('c', ''), '06': ('o', 'o'), '07': ('c', ''), '08': ('o', ''), '09': ('o', 'o'), '10': ('cpv', 'cpv'), '11': ('cp', ''), '12': ('', '')}
+for n, (tones, _) in PLACES.items():
+    for i in range(1, 5):
+        f = f'entornos/{n}/pieza-{i}'; w, h = Image.open(ROOT / f'art/{f}.webp').size; id = f'p{n}_{i}'; FRESH[id] = (f, (0, 0, w, h), 92 * .88 * w / max(w, h)); WHERE[id] = 'sheets/places-' + n; LIGHT[id] = tones
+def grounds():
+    """The ground of each place at the size of the game: 32 pixels a block. The backdrop and the skyline are copied, lighter."""
+    art = {}
+    def glow(a, tones):
+        c = a[..., :3]; top = c.max(2); sat = top - c.min(2); hot = np.clip((top - 150) / 70, 0, 1) * np.clip((sat - 60) / 50, 0, 1) * (lit(c, top, sat, tones) if tones else 0); return np.dstack([a, c * hot[..., None] * .8 * a[..., 3:] / 255]).astype('float32')
+    for n, (_, tones) in PLACES.items():
+        at = lambda f: Image.open(ROOT / f'art/entornos/{n}/{f}.webp'); g = at('suelo').convert('RGBA'); s = Image.new('RGBA', (256, 256))
+        for i in range(64): x, y = i % 8, i // 8; s.paste(g.crop((x * 80, y * 80, x * 80 + 80, y * 80 + 80)).resize((32, 32), Image.LANCZOS), (x * 32, y * 32))
+        art['t_g' + n] = glow(np.asarray(s, 'float32'), tones); art['t_m' + n] = glow(np.asarray(at('material').convert('RGBA').resize((192, 192), Image.LANCZOS), 'float32'), tones)
+        (ROOT / f'src/art/backdrops/{n}.webp').write_bytes((ROOT / f'art/entornos/{n}/fondo.webp').read_bytes()); at('relieve').save(ROOT / f'src/art/backdrops/{n}-near.webp', quality=74, alpha_quality=80, method=6)
+    return pack('sheets/grounds', list(art), art)
+# The icons of the game, from the 200 of art/iconos/arsenal.webp: name in the game and name in that sheet. `perk-` is what the workshop
+# sells, when it has a drawing of its own, and `evo-` a weapon that has evolved. What is not here has the same name in both.
+ICONS = {'turret': 'weapons-twin-battery', 'cluster': 'ammo-cluster-bomb', 'trail': 'systems-cloaking-device', 'evo-cannon': 'ammo-flare-dispenser', 'evo-laser': 'energy-light-spear', 'evo-missile': 'weapons-rocket-battery', 'evo-option': 'drones-attack-swarm', 'evo-field': 'energy-tidal-vortex', 'evo-pearl': 'exotic-stellar-gyroscope', 'evo-arc': 'weapons-storm-turret'}
+def icons():
+    names = [q[0] for q in json.load(open(ROOT / 'art/iconos/arsenal.json', encoding='utf8'))]; im = Image.open(ROOT / 'art/iconos/arsenal.webp'); pick = dict(ICONS); own = {k.split('-', 1)[1] for k in names[:50] if not k.startswith('perks-')}
+    for k in names[:50]: group, id = k.split('-', 1); pick[f'perk-{id}' if group == 'perks' and id in own else id] = k
+    out = Image.new('RGBA', (960, -(-len(pick) // 10) * 96))
+    for i, k in enumerate(pick.values()): n = names.index(k); out.paste(im.crop((n % 10 * 96, n // 10 * 96, n % 10 * 96 + 96, n // 10 * 96 + 96)), (i % 10 * 96, i // 10 * 96))
+    out.save(ROOT / 'src/art/icons.webp', quality=90, alpha_quality=100, method=6); json.dump(list(pick), open(ROOT / 'src/art/icons.json', 'w'), indent=0)
 SCENERY = 'coil tube boiler crystals ruins obelisk roots column column2 catwalk crateface rubble cube amethyst rockbig rockmid debris torch virus cellgold cellviolet bone1 bone2 bone3 tentacles geyser geyser2 heart roe tumour glands strands teeth spikeball isle isle2 glowcell pillarcrystal icicles spikes bluetorch bluecube farcity satellite farhulk farship gemrock valve barrel sac grapes'.split() + list(WHITE)
 def home(n):
     """The file where a drawing goes."""
@@ -298,7 +317,7 @@ def home(n):
     if n == 'weaver_ship': s = 'weaver'
     if n.startswith(('dorsal', 'ventral')) or n == 'broken' or s == 'vanguard': return 'ships/vanguard'
     if s in SHIPS and not (n == 'weaver'): return 'ships/' + s
-    return 'sheets/' + ('walls' if n.startswith('t_') else 'bosses' if n in BOSSES else 'scenery' if n in SCENERY else 'items' if n in CUTS or n in ('chestgold', 'chestdiamond', 'coins') else 'enemies')
+    return 'sheets/' + ('bosses' if n in BOSSES else 'scenery' if n in SCENERY else 'items' if n in CUTS or n in ('chestgold', 'chestdiamond', 'coins') else 'enemies')
 def pack(file, names, art):
     W = max(max(art[n].shape[1] for n in names), 1100 if file.startswith('sheets') else 240); x = y = row = right = 0; where = {}
     for n in sorted(names, key=lambda n: -art[n].shape[0]):
@@ -310,12 +329,14 @@ def pack(file, names, art):
     # Direction of the surface: the shape swells towards its middle, and light tones stand out a little.
     al = big[..., 3] / 255; lum = blur((big[..., :3] @ np.array([.3, .59, .11], 'float32')) / 255 * al, .8); hi = blur(al, 2) * 3 + blur(al, 5) * 7 + blur(al, 11) * 12 + lum * 5; gy, gx = np.gradient(hi); nz = .75; ln = np.sqrt(gx ** 2 + gy ** 2 + nz * nz); nor = np.dstack([128 - gx / ln * 127, 128 - gy / ln * 127, np.full_like(gx, 200), np.full_like(gx, 255)])
     out = np.vstack([big[..., :4], nor, np.dstack([big[..., 4:], np.full_like(gx, 255)])]).clip(0, 255).astype('uint8'); Image.fromarray(out).save(ROOT / f'src/art/{file}.webp', quality=91, alpha_quality=100, method=6); return where
-GROUPS = ('giants', 'weapons', *PIECES)
+GROUPS = ('giants', 'weapons', *PIECES, *('places-' + n for n in PLACES))
 def only(names):
     """python3 scripts/cut.py tempest hive giants: cuts again only those ships, and the groups that are named."""
     where = json.load(open(ROOT / 'src/art/pieces.json'))
     for group in GROUPS:
         if group in names: one = [n for n in FRESH if home(n) == 'sheets/' + group]; where['sheets/' + group] = pack('sheets/' + group, one, {n: fresh(n) for n in one})
-    for n in [n for n in names if n not in GROUPS]: where['ships/' + n] = pack('ships/' + n, [n], {n: fresh(n)}); print('ships/' + n)
+    if 'grounds' in names: where['sheets/grounds'] = grounds()
+    if 'icons' in names: icons()
+    for n in [n for n in names if n not in (*GROUPS, 'grounds', 'icons')]: where['ships/' + n] = pack('ships/' + n, [n], {n: fresh(n)}); print('ships/' + n)
     json.dump(where, open(ROOT / 'src/art/pieces.json', 'w'), indent=0, separators=(',', ':'))
 if __name__ == '__main__': only(sys.argv[1:]) if len(sys.argv) > 1 else main()

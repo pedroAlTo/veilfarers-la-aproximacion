@@ -13,6 +13,11 @@ const LIFE = {
   heart: { kind: 'beat' },
   spiral: { kind: 'energy', step: 44 }, vessel: { kind: 'energy', step: 60 }, monolith: { kind: 'energy', step: 70 }, gemarch: { kind: 'crystal' }, ruinisle: { kind: 'crystal' }, gemmine: { kind: 'crystal' }, drillrock: { kind: 'breath' }, clutch: { kind: 'breath' }, drip: { kind: 'breath', drops: [[.5, .9]] }, reactor: { kind: 'breath' },
 };
+// The large pieces of each place: four, standing (pNN_1), small (pNN_1s) or hanging (pNN_1h). What does not say how it moves, breathes.
+const SETS = { '01': ['energy', '#59dcff'], '02': ['breath', '#ff9a3c'], '03': ['breath', '#ffb03c'], '04': ['crystal', '#a45cff'], '05': ['crystal', '#58c8ff'], '06': ['breath', '#ff7a2a'], '07': ['breath', '#5affd0'], '08': ['breath', '#ffc860'], '09': ['breath', '#ff9a2a'], '10': ['energy', '#ff5ad8'], '11': ['breath', '#5ae0ff'], '12': [null, null] };
+export const PROPS = Object.keys(SETS).flatMap(n => [1, 2, 3, 4].map(i => `p${n}_${i}`));
+export const PROP_GLOW = Object.fromEntries(PROPS.flatMap(id => { const c = SETS[id.slice(1, 3)][1]; if (!c || id.startsWith('p08') && !id.endsWith('4')) return []; const l = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255 * 1.1); return [[id, [...l, 90]], [id + 's', [...l, 60]], [id + 'h', [...l, 80]]]; }));
+for (const id of PROPS) { const kind = SETS[id.slice(1, 3)][0]; if (kind) LIFE[id] = { kind, step: 56 }; }
 const read = c => c.getContext('2d').getImageData(0, 0, c.width, c.height), write = d => { const c = canvas(d.width, d.height); c.getContext('2d').putImageData(d, 0, 0); return c; };
 const copy = d => new ImageData(new Uint8ClampedArray(d.data), d.width, d.height);
 // How much of each point is light: vivid blue, violet or cyan paint, or what already shines.

@@ -16,6 +16,9 @@ export const SECRETS = [
   { path: ['graveyard', 'eater', 'storm'], to: 'cradle' },
   { path: ['storm', 'graveyard'], to: 'hour' },
   { path: ['forge', 'eater'], to: 'cradle' },
+  { path: ['garden', 'hive'], to: 'cradle' },
+  { path: ['hollow', 'reef'], to: 'vault' },
+  { path: ['hive', 'reef'], to: 'hour' },
 ];
 // The Devourer: seconds of the run when it arrives (`at`), what each region left behind adds to them (`extra`, and `perk` more for
 // each level of Cold Trail in the workshop), and how its hide works. Closed, it takes `closed` of the damage and heals.
