@@ -11,7 +11,7 @@ export const RICH = { chance: .005, offers: 5, boost: 2 };
 export const POWER = .12; // Extra damage for each level gained above the maximum.
 
 // `levels[i]` holds the values of level i+1 and `say[i]` what the shop shows for it.
-// A weapon at level 5 becomes its `evolution` if the ship carries the module `needs`.
+// A weapon at level 5 becomes its `evolution` if the ship carries the module `needs`. Turret Fire has none yet.
 export const WEAPONS = {
   cannon: { name: 'Pulse Cannon', text: 'Fires straight ahead.', needs: 'haste',
     levels: [{ shots: 1, dmg: 12, cd: .26 }, { shots: 2, dmg: 11, cd: .26 }, { shots: 2, dmg: 15, cd: .25 }, { shots: 3, dmg: 15, cd: .25 }, { shots: 3, dmg: 19, cd: .23, pierce: 1 }],
@@ -41,4 +41,7 @@ export const WEAPONS = {
     levels: [{ jumps: 3, dmg: 16, cd: 1.4, reach: 110 }, { jumps: 4, dmg: 18, cd: 1.4, reach: 115 }, { jumps: 4, dmg: 28, cd: 1.3, reach: 120 }, { jumps: 6, dmg: 30, cd: 1.3, reach: 125 }, { jumps: 7, dmg: 36, cd: 1.05, reach: 130 }],
     say: ['', '+1 jump', '+10 damage', '+2 jumps', 'Faster reload, +1 jump'],
     evolution: { name: 'Veil Lightning', text: 'Jumps across fourteen enemies.', jumps: 14, dmg: 46, cd: .75, reach: 170 } },
+  turret: { name: 'Turret Fire', text: 'A turret runs round the hull and fires very fast where you are heading.',
+    levels: [{ barrels: 1, dmg: 4, cd: .1 }, { barrels: 1, dmg: 5.5, cd: .1 }, { barrels: 1, dmg: 6, cd: .08 }, { barrels: 2, dmg: 6, cd: .08 }, { barrels: 2, dmg: 8, cd: .072 }],
+    say: ['', '+1.5 damage', 'Faster fire', 'Second barrel', '+2 damage, faster fire'] },
 };

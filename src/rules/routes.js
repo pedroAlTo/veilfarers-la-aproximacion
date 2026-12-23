@@ -1,0 +1,42 @@
+// The way of the run: which two portals open after each boss, and what happens on going through one.
+// `g.route[leg]` is the region of each leg, and `g.depths[leg]` its step: how hard it is. The way back does not exist.
+import { STAGES, STAGE, FOES, BOSS_HP, WAY, SECRETS, OPTIONS, crowdAt, bossAt, gradeAt } from '../data/index.js';
+import { buildRegion, wipe, flow, solidAt, LEGS, REGION_W, TILE, MID, ROOM } from './world.js';
+import { emit, settle, solid } from './game.js';
+import { setMission, STEPS } from './missions.js';
+import { shake } from './devourer.js';
+// `hold`: seconds inside before it takes the ship, so that whoever flies past at full speed does not go in by accident.
+export const PORTAL = { w: 34, h: 58, wait: 1.1, hold: .45 };
+export const MAIN = [0, 1, 2, 3]; // The way a test or a tool takes when it does not say.
+export const home = (g, leg = g.here) => STAGES[g.route[leg]];
+export const depth = (g, leg = g.here) => g.depths[leg], grade = (g, leg = g.here) => gradeAt(g.depths[leg]), crowdOf = g => home(g).room ? [0, 0] : crowdAt(depth(g));
+export const bossLife = (kind, d) => FOES[kind].hp * bossAt(d) / BOSS_HP[Math.min(FOES[kind].at, 3)];
+const regions = route => route.filter(k => !STAGES[k].room);
+export const depthsOf = route => route.map((_, i) => STAGES[route[i]].room ? regions(route.slice(0, i)).length : regions(route.slice(0, i + 1)).length - 1);
+const dice = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+// The secret way that the regions taken so far have opened, if there is one that has not been used.
+export function secretOf(route) { const names = regions(route).map(k => STAGES[k].id), hit = SECRETS.find(s => !route.includes(STAGE[s.to]) && s.path.length <= names.length && s.path.every((id, i) => names[names.length - s.path.length + i] === id)); return hit && !STAGES[route.at(-1)].room ? STAGE[hit.to] : null; }
+// Where the two portals of this leg lead: { to: region or 'win', secret }.
+export function choices(g) {
+  const route = g.route, next = regions(route).length, r = dice(g.seed * 97 + next * 13 + 5), last = regions(route).slice(-2), fits = s => s.at && (next < WAY ? s.at.includes(next) : s.at.some(n => n > 0)) || s.needs && g.known[s.needs] && next > WAY;
+  if (route.length >= LEGS - 2) return [{ to: 'win' }]; let pool = STAGES.map((s, i) => i).filter(i => !STAGES[i].room && fits(STAGES[i])), fresh = pool.filter(i => !last.includes(i)); if (fresh.length >= OPTIONS) pool = fresh; for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  // The secret region comes first of all once it is open. If a step had a single region, any other one fills the gap.
+  pool.sort((a, b) => !!STAGES[b].needs && !route.includes(b) ? 1 : !!STAGES[a].needs && !route.includes(a) ? -1 : 0); if (pool.length < OPTIONS) pool.push(...STAGES.map((s, i) => i).filter(i => STAGES[i].at && !STAGES[i].at.includes(0) && !pool.includes(i)));
+  const out = next < WAY ? pool.slice(0, OPTIONS).map(to => ({ to })) : [{ to: 'win' }, { to: pool[0] }], hidden = secretOf(route); if (hidden != null) out[1] = { to: hidden, secret: true }; return r() < .5 ? out : out.reverse();
+}
+export function openPortals(g, leg = g.here) { const x = (leg * REGION_W + (home(g, leg).room ? ROOM.x1 - 7 : 203)) * TILE, all = choices(g), gap = home(g, leg).room ? 7 : 13; all.forEach((o, i) => g.portals.push({ ...o, x, y: (MID + (all.length > 1 ? (i ? gap : -gap) : 0)) * TILE, leg, t: 0 })); }
+// A portal in the open, near a point the ship can reach.
+export function tearPortal(g, to, x, y) { const p = g.player, m = g.flow; let best = null; for (let i = 0; i < 90; i++) { const a = i * 2.4, d = 60 + i * 3, px = x + Math.cos(a) * d, py = y + Math.sin(a) * d * .8, tx = Math.floor(px / TILE) - m.x0, ty = Math.floor(py / TILE) - m.y0, k = tx >= 0 && ty >= 0 && tx < m.W && ty < m.H ? m.dist[ty * m.W + tx] : -1; if (k < 0 || solid(g, px, py - 40) || solid(g, px, py + 40) || Math.hypot(px - p.x, py - p.y) < 90) continue; best = [px, py]; break; } best ||= [p.x + p.dir * 100, p.y]; g.portals.push({ to, secret: false, torn: true, x: best[0], y: best[1], leg: g.here, t: 0 }); }
+export function stepPortals(g, dt) { const p = g.player; for (const o of g.portals) { o.t += dt; const inside = o.t > PORTAL.wait && ((p.x - o.x) / PORTAL.w) ** 2 + ((p.y - o.y) / PORTAL.h) ** 2 < .9; o.held = inside ? (o.held || 0) + dt : Math.max(0, (o.held || 0) - dt * 2); if (o.held > PORTAL.hold) { cross(g, o); return; } } }
+// Everything of the leg that is left behind disappears, and the next one is built.
+export function cross(g, o) {
+  const p = g.player; if (o.to === 'win') { g.state = 'win'; emit(g, 'win'); return; } if (!home(g).room) shake(g); const old = g.here, leg = old + 1, beast = g.beast; g.route.push(o.to); g.depths = depthsOf(g.route); const s = STAGES[o.to];
+  buildRegion(g.world, leg, o.to); wipe(g.world, old); g.here = leg; g.stage = leg; g.portals.length = 0; g.foes.length = g.shots.length = g.bullets.length = g.items.length = g.lines.length = g.beams.length = g.lashes.length = g.zones.length = g.darks.length = 0;
+  p.x = (leg * REGION_W + (s.room ? ROOM.x0 + 4 : 12)) * TILE; p.y = MID * TILE; p.dir = 1; p.vx = 54; p.vy = 0; p.inv = Math.max(p.inv, 1.4); p.trail.length = 0; for (const q of [...g.options, ...g.allies]) { q.x = p.x - 20; q.y = p.y; } g.shards = g.shards.filter(q => q.pulled); for (const q of g.shards) { q.x = p.x - 60 - g.rng() * 60; q.y = p.y + (g.rng() - .5) * 90; }
+  Object.assign(g, { stay: 0, eventWait: 16, event: null, dark: 0, cargo: 0, load: null, hauler: null, depot: null, decoy: null, pull: 0, warned: false, note: 0, spawnWait: 1.2 }); g.round[leg] = g.beacons[leg] = g.bossOf[leg] = 0; g.flow = flow(g.world, Math.floor(p.x / TILE), MID, 42, 30); g.flowWait = .22;
+  if (beast && !beast.gone) { g.beast = null; g.scent = { hp: beast.hp, t: beast.t, crack: beast.crack, wait: 6 }; }
+  settle(g, leg); emit(g, 'cross', { x: p.x, y: p.y, to: o.to, secret: !!o.secret }); emit(g, 'stage', { index: leg, kind: o.to, depth: g.depths[leg] }); arrive(g, leg);
+}
+// What a leg starts with: its first mission, or in a secret room the portals at its end.
+export function arrive(g, leg) { if (home(g, leg).room) { g.bossOf[leg] = 2; g.beacons[leg] = STEPS; openPortals(g, leg); } else setMission(g, leg); }
+export const nextPortal = g => g.portals.reduce((a, b) => !a || Math.hypot(b.x - g.player.x, b.y - g.player.y) < Math.hypot(a.x - g.player.x, a.y - g.player.y) ? b : a, null);

@@ -2,7 +2,7 @@
 // Nobody knows the colour of a frame until it stops.
 import { TIERS } from '../data/index.js';
 const COLOURS = { blue: ['#2b7be0', '#6fc6ff', '#e4f6ff'], purple: ['#7a2ad8', '#c77dff', '#f6e8ff'], gold: ['#d07a10', '#ffcf4a', '#fffbe0'], diamond: ['#37b8d8', '#b8fbff', '#ffffff'] }, RAINBOW = ['#ff6f8f', '#ffcf4a', '#7dffb0', '#6fd8ff', '#c77dff'];
-const TIME = { level: [.65, .95, 1.3], chest: [1.35, 1.95, 2.65], relic: [1.6, 2.4, 3.3], reroll: [.45, .65, .9] };
+const TIME = { level: [.65, .95, 1.3], chest: [1.35, 1.95, 2.65], relic: [1.6, 2.4, 3.3], jewel: [1.6, 2.4, 3.3], reroll: [.45, .65, .9] };
 export function createRoulette(canvas, icons, sound) {
   const k = canvas.getContext('2d'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let run = null, bits = [], time = 0, W = 0, H = 0, ratio = 1;
   const pick = l => l[Math.random() * l.length | 0], spark = (x, y, c, v = 300, n = 1) => { for (let i = 0; i < n && bits.length < 420; i++) { const a = Math.random() * 6.283, s = v * (.25 + Math.random()); bits.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - v * .15, t: 0, life: .5 + Math.random() * .8, c: pick(c), w: 1.5 + Math.random() * 2.5 }); } };

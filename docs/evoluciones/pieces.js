@@ -8,6 +8,7 @@ window.PIECES = [
     field: ['Veil Field', 'Campo del Velo', 'Daña lo que se acerca. Al subir: más ancho y más daño.'],
     pearl: ['Pearl', 'Perla', 'Gira a tu alrededor, hace daño y para balas. Al subir: más perlas y más daño.'],
     arc: ['Ion Arc', 'Arco iónico', 'Un relámpago que salta entre enemigos. Al subir: más saltos, más daño y recarga antes.'],
+    turret: ['Turret Fire', 'Torreta', 'Da la vuelta al casco y dispara muy rápido hacia donde va la nave. Al subir: más daño, más cadencia y un segundo cañón. Aún no tiene evolución propia.'],
   }],
   ['Módulos', {
     hull: ['Hull', 'Casco', '+25 de casco por nivel.'],
@@ -26,11 +27,13 @@ window.PIECES = [
   ['Evoluciones', {
     megamagnet: ['Mega Magnet', 'Mega imán', 'Luck + Magnet.'], reflector: ['Energy Reflector', 'Reflector de energía', 'Hull + Armor.'], darkmatter: ['Black Matter', 'Materia negra', 'Base Damage + Critical.'],
     lifesupport: ['Advanced Life Support', 'Sistemas vitales avanzados', 'Hope + Learning.'], dynamic: ['Dynamic Shields', 'Escudos dinámicos', 'Engines + Shields.'], megareload: ['Mega Reload', 'Mega recarga', 'Area + Fire Rate.'],
+    cluster: ['Cluster Launchers', 'Lanzadores de racimo', 'Missiles + Wingmen.'],
   }],
 ];
 // What is already in the game: pieces, name, what it does and what each rank improves.
 window.DONE = [
-  ['Tus seis evoluciones de módulos', 'Hacen falta los dos módulos a nivel 5. Se conservan los dos y la evolución tiene 5 rangos propios.', {
+  ['Tus siete evoluciones', 'Hacen falta las dos piezas a nivel 5. Se conservan las dos y la evolución tiene 5 rangos propios.', {
+    cluster: [['missile', 'option'], 'Cluster Launchers', 'Las escoltas lanzan misiles que explotan en área y sueltan dos micro-misiles, que vuelven a explotar y a dividirse. Solo se dividen si aciertan.', 'Daño: 24, 30, 37, 45 y 56. Ramificaciones: 2, 3, 4, 5 y 5. También crece el área.'],
     megamagnet: [['luck', 'magnet'], 'Mega Magnet', 'Cada cristal de experiencia que recoges suelta un pulso que hace daño.', 'Daño del pulso: 9, 14, 20, 28 y 38. También crece el alcance.'],
     reflector: [['hull', 'armour'], 'Energy Reflector', 'Absorbe parte de cada golpe y lo devuelve al enemigo más cercano; de ahí salta a otros.', 'Absorbe 15, 20, 26, 32 y 40 %. Alcanza a 4, 8, 12, 16 y 20 enemigos.'],
     darkmatter: [['damage', 'crit'], 'Black Matter', 'Los críticos abren una explosión de energía oscura que se queda en el sitio.', 'Daño: 10, 15, 21, 28 y 37. Dura de 2 a 4 segundos. También crece el área. Como mucho hay 8 a la vez.'],

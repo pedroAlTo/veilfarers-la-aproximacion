@@ -1,7 +1,8 @@
 // What has to be done in each region before its boss shows up. Three steps in all of them: `g.beacons[region]` counts them.
-import { REGION_TIME, MISSIONS, STAGES, ACES, RISE, FOES, CORES } from '../data/index.js';
-import { flow, downhill, slide, MID, TILE, REGION_W } from './world.js';
+import { REGION_TIME, MISSIONS, ACES, RISE, FOES, CORES } from '../data/index.js';
+import { flow, downhill, slide, MID, TILE, REGION_W, LEGS } from './world.js';
 import { spawn, shard, clock, emit, one, earn, hurt, blast } from './game.js';
+import { home, depth, grade } from './routes.js';
 export const STEPS = 3, RELAY = { reach: 120, time: 9 }, MAST = { reach: 170, time: 13 }, PROBE = { reach: 200, need: r => 7 + r * 8 };
 export const dock = r => ({ x: (r * REGION_W + 170) * TILE, y: MID * TILE }); // Where the shuttle waits and the freighter goes.
 const away = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -10,19 +11,19 @@ export const ROUNDS = 2; // missions in each region
 // Two different missions in each region, never the same one twice in a row. The first of all is a simple one.
 export function pickMissions(rng) {
   const all = Object.keys(MISSIONS), mix = list => { for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; } return list; };
-  const first = mix(all.filter(id => MISSIONS[id].first))[0]; const out = [first]; let bag = mix(all.filter(id => id !== first)); while (out.length < 4 * ROUNDS) { if (!bag.length) bag = mix([...all]); const i = Math.max(0, bag.findIndex(id => id !== out.at(-1) && (out.length !== 1 || MISSIONS[id].first))); out.push(bag.splice(i, 1)[0]); } return out;
+  const first = mix(all.filter(id => MISSIONS[id].first))[0]; const out = [first]; let bag = mix(all.filter(id => id !== first)); while (out.length < LEGS * ROUNDS) { if (!bag.length) bag = mix([...all]); const i = Math.max(0, bag.findIndex(id => id !== out.at(-1) && (out.length !== 1 || MISSIONS[id].first))); out.push(bag.splice(i, 1)[0]); } return out;
 }
 // Places what the current mission of a region needs.
 export function setMission(g, region) {
-  g.missions[region] = g.plan[region * ROUNDS + g.round[region]]; const names = g.names.length ? g.names : (g.names = [...ACES]); {
+  g.missions[region] = g.plan[(region * ROUNDS + g.round[region]) % g.plan.length]; const since = depth(g, region) * REGION_TIME, names = g.names.length ? g.names : (g.names = [...ACES]); {
     const id = g.missions[region], sites = g.world.marks.filter(m => m.kind === 'beacon' && m.region === region && m.turn === g.round[region]);
     for (const m of sites) {
       const at = { x: m.x, y: m.y, region, t: 0, still: true };
       if (id === 'beacons') g.items.push({ ...at, kind: 'beacon' }); if (id === 'relay') g.items.push({ ...at, kind: 'relay', charge: 0 }); if (id === 'rescue') g.items.push({ ...at, kind: 'capsule' }); if (id === 'escort') g.items.push({ ...at, kind: g.rng() < .5 ? 'repair' : 'pulse' });
-      if (id === 'defend') { const hp = 150 * Math.sqrt(RISE.hp(region * REGION_TIME)); g.items.push({ ...at, kind: 'mast', charge: 0, hp, maxHp: hp, lost: 0, flash: 0 }); } if (id === 'harvest') g.items.push({ ...at, kind: 'probe', charge: 0 }); if (id === 'charge') g.items.push({ ...at, kind: 'bomb' });
+      if (id === 'defend') { const hp = 150 * Math.sqrt(RISE.hp(since)); g.items.push({ ...at, kind: 'mast', charge: 0, hp, maxHp: hp, lost: 0, flash: 0 }); } if (id === 'harvest') g.items.push({ ...at, kind: 'probe', charge: 0 }); if (id === 'charge') g.items.push({ ...at, kind: 'bomb' });
       if (id === 'courier') spawn(g, 'courier', m.x, m.y, { region, goal: true, plain: true }); if (id === 'rifts') spawn(g, 'rift', m.x, m.y, { region, goal: true, shut: true });
       if (id === 'sabotage') spawn(g, 'generator', m.x, m.y, { region, goal: true });
-      if (id === 'hunt') { const f = spawn(g, one(g, STAGES[region].elites), m.x, m.y, { region, goal: true, asleep: true }); f.name = names.splice(Math.floor(g.rng() * names.length), 1)[0] || 'As'; f.hp = f.maxHp = FOES[f.kind].hp * RISE.hp(region * REGION_TIME + 45) * 1.15; }
+      if (id === 'hunt') { const f = spawn(g, one(g, home(g, region).elites), m.x, m.y, { region, goal: true, asleep: true }); f.name = names.splice(Math.floor(g.rng() * names.length), 1)[0] || 'As'; f.hp = f.maxHp = FOES[f.kind].hp * RISE.hp(since + 45) * 1.15; }
     }
     // The shuttle waits by the gate; for the unstable charges, in the empty place that is nearest to all of them.
     if (id === 'charge') { const free = g.world.marks.filter(m => m.kind === 'beacon' && m.region === region && m.turn !== g.round[region]), far = m => sites.reduce((n, q) => n + away(m, q), 0); g.depot = free.length ? free.reduce((a, b) => far(b) < far(a) ? b : a) : dock(region); for (const o of g.items) if (o.lit && away(o, g.depot) < 20) o.gone = true; }
@@ -30,7 +31,7 @@ export function setMission(g, region) {
   }
 }
 export function advance(g, region, x, y) {
-  const n = ++g.beacons[region]; g.steps++; for (let i = 0; i < 8; i++) shard(g, x + (g.rng() - .5) * 30, y + (g.rng() - .5) * 20, 1.5 + region * 2); g.credits += 3; earn(g, CORES.step, x, y); if (n === STEPS) { earn(g, CORES.mission, x, y); emit(g, 'missiondone', { id: g.missions[region] }); } emit(g, 'beacon', { x, y, count: n, mission: g.missions[region] });
+  const n = ++g.beacons[region]; g.steps++; for (let i = 0; i < 8; i++) shard(g, x + (g.rng() - .5) * 30, y + (g.rng() - .5) * 20, 1.5 + grade(g, region) * 2); g.credits += 3; earn(g, CORES.step, x, y); if (n === STEPS) { earn(g, CORES.mission, x, y); emit(g, 'missiondone', { id: g.missions[region] }); } emit(g, 'beacon', { x, y, count: n, mission: g.missions[region] });
   if (n >= STEPS && g.round[region] < ROUNDS - 1) { g.round[region]++; g.beacons[region] = 0; g.hauler = null; setMission(g, region); emit(g, 'mission', { region, id: g.missions[region] }); }
 }
 // Items of the missions. True when the item is one of them.
@@ -54,8 +55,8 @@ export function stepLoad(g, dt) { const l = g.load; if (!l) return; if ((l.t += 
 // What enemies go for instead of the ship: the freighter, or the mast that is being defended.
 export const ward = g => g.hauler ? g.hauler.lost > 0 ? null : g.hauler : g.missions[g.here] === 'defend' && g.items.find(o => o.kind === 'mast' && o.near && !o.lit && !(o.lost > 0)) || null;
 export function hitMast(g, o, amount) { o.hp -= amount; o.flash = .1; if (o.hp <= 0) { o.lost = 4; o.charge = 0; emit(g, 'boom', { x: o.x, y: o.y, r: 26, kind: 'cargo' }); emit(g, 'fallen'); } }
-// Whoever dies in the circle of a probe charges it.
-export function reap(g, f) { if (g.missions[g.here] !== 'harvest' || !FOES[f.kind].xp) return; const o = g.items.find(q => q.kind === 'probe' && !q.lit && away(q, f) < PROBE.reach); if (!o) return; o.charge += (FOES[f.kind].elite ? 6 : f.champ ? 3 : 1) / PROBE.need(o.region); emit(g, 'reap', { x: f.x, y: f.y, to: o }); }
+// Whoever dies in the circle of a probe charges it. Those that fall further away, with the ship inside, count less: strong ships let nobody come close.
+export function reap(g, f) { if (g.missions[g.here] !== 'harvest' || !FOES[f.kind].xp) return; const o = g.items.find(q => q.kind === 'probe' && !q.lit && (q.near || away(q, f) < PROBE.reach)); if (!o) return; o.charge += (away(o, f) < PROBE.reach ? 1 : .35) * (FOES[f.kind].elite ? 6 : f.champ ? 3 : 1) / PROBE.need(grade(g)); emit(g, 'reap', { x: f.x, y: f.y, to: o }); }
 // The freighter of the escort: it follows the open way to the gate while the ship is near.
 export function stepHauler(g, dt) {
   const r = g.here, h = g.hauler; if (g.missions[r] !== 'escort' || g.beacons[r] >= STEPS) { if (h && h.region !== r) g.hauler = null; return; }

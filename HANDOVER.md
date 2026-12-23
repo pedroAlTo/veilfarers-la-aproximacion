@@ -4,8 +4,8 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.7.0**, en `main`. El juego listo para abrir es `game/index.html`.
-- Cuatro regiones, cinco jefes, 37 naves, once misiones, diez sucesos, 7 armas, 12 módulos, 6 evoluciones de módulos, taller y colección.
+- **Versión 0.8.0**, en `main`. El juego listo para abrir es `game/index.html`.
+- Ocho regiones, tres salas secretas, nueve jefes y el Devorador, 37 naves, once misiones, diez sucesos, 8 armas, 12 módulos, 7 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
 ## Decisiones del autor
@@ -35,13 +35,35 @@ No se cambian sin que lo pida.
 - La ruleta no enseña el color ni la mejora hasta que para.
 - Los recursos ganados se cambian por mejoras permanentes en el taller.
 
+**Recorrido y Devorador**
+- Al superar una región **se abren siempre 2 opciones** y se elige una. Ciertas combinaciones llevan a salas secretas. El autor irá añadiendo fases.
+- A los 30 minutos llega el Devorador. Tiene vida, pero matarlo es casi imposible en una partida normal y posible con la combinación correcta. Matarlo abre su nave secreta y una pantalla secreta.
+- **Cada pantalla superada da siempre 10 minutos más** antes de que llegue, y eso se mejora en el taller.
+
 **Evoluciones**
 - **Ocurren durante la partida**, al tener los dos módulos al máximo. No en el taller.
 - «Mantienen los rangos básicos y añaden uno nuevo que es evolucionable»: los dos módulos se quedan y la evolución tiene 5 rangos propios.
 - El autor dictará el resto. Las diseña en `docs/evoluciones/index.html`, que es una herramienta suya y no va en el juego.
 - En el juego, la colección (*Upgrades*) enseña las obtenidas y tapa las demás.
 
-## Las seis evoluciones
+## Recorrido
+
+Datos en `src/data/regions.js` (`STAGES`) y `src/data/routes.js`; reglas en `src/rules/routes.js`; dibujo en `src/draw/places.js` y `src/draw/portals.js`.
+
+- **Palabras del código.** `leg`: posición en el mapa. `kind`: qué región es (índice en `STAGES`, en `g.route[leg]`). `depth`: cuántas regiones se han superado; de él sale la dificultad, no de la región.
+- **Añadir una región:** una entrada en `STAGES`, con `at` (en qué pasos puede salir), sus enemigos y su jefe; su fondo en `places.js`. El orden de `STAGES` no se cambia: el progreso guardado usa el índice.
+- **Salas secretas:** `SECRETS` dice qué regiones seguidas abren cada una.
+- Los portales son de ida. Desde la cuarta región, uno lleva al *Prosperity* y acaba la partida. Son decisiones mías.
+
+## El Devorador
+
+Datos en `DEVOURER` (`src/data/routes.js`) y `FOES.devourer`; reglas en `src/rules/devourer.js`.
+
+- Tiene la piel cerrada. Al recibir mucho daño seguido se agrieta y queda abierto unos segundos, que es cuando se le puede quitar vida. Las explosiones de Black Matter y los rayos devueltos por Energy Reflector lo agrietan antes.
+- Medido con el piloto, con todo al máximo: un equipo normal no llega a abrirlo; medio equipo le deja entre el 42 y el 87 %; el bueno lo mata en 2 de 6.
+- **Consecuencia de los +10 minutos:** cada región dura unos 90 segundos, así que quien avanza no llega a encontrarlo. Solo lo ve quien se queda. En la propuesta (D2) hay una solución; falta que el autor elija.
+
+## Las siete evoluciones
 
 Datos en `src/data/modules.js` (`FUSIONS`), reglas en `src/rules/fusions.js`, dibujo en `src/draw/fusion-show.js`.
 
@@ -53,6 +75,9 @@ Datos en `src/data/modules.js` (`FUSIONS`), reglas en `src/rules/fusions.js`, di
 | Advanced Life Support | Hope + Learning | 0,01 % por cristal y rango, tal como se pidió. Es poco |
 | Dynamic Shields | Engines + Shields | Se pierde si un muro frena la nave más de 0,35 s |
 | Mega Reload | Area + Fire Rate | Tope de 15 a 40 % |
+| Cluster Launchers | Missiles + Wingmen | De 2 a 5 divisiones; 70 micro-misiles vivos como mucho; solo se dividen si aciertan |
+
+*Turret Fire* es un arma nueva dictada por el autor; todavía no tiene evolución.
 
 Para añadir una: una entrada en `FUSIONS`, su efecto en `fusions.js`, su icono en `src/draw/icons.js` y su línea en `docs/evoluciones/pieces.js`. `tests/list.test.js` avisa si la página y el juego no coinciden.
 
@@ -67,16 +92,16 @@ Para añadir una: una entrada en `FUSIONS`, su efecto en `fusions.js`, su icono 
 
 En `src/data/`: `STAGES[].crowd` (enemigos al llegar y al final), `RISE` (cuánto crecen), `THREAT`, `LATE`, `FOES` y `SHIPS`. El daño de las balas está en `bullet`, en `src/rules/game.js`.
 
-Medido con el piloto automático, Vanguard, eligiendo con cabeza: **6 victorias de 24** sin nada del taller, en 7 a 11 minutos; 3 de 3 con el taller completo. Al azar, 0 de 6. Con las evoluciones, quien pasaba de la segunda región ganaba casi siempre; por eso el casco de los enemigos crece ahora más al final.
+Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del taller: 2 victorias de 28, y 5 de 40 con la versión 0.7 en la misma tanda. Llega a la tercera región una de cada cuatro partidas en las dos versiones, así que la dificultad no ha cambiado de forma apreciable. Son pocas partidas para afinar más. Con las evoluciones, quien pasaba de la segunda región ganaba casi siempre; por eso el casco de los enemigos crece ahora más al final.
 
 ## Comprobado
 
 - `npm test` y `npm run build`: correctos.
-- En Chromium, abriendo `game/index.html` como archivo: título, taller, colección, mando, ruleta, cartas y aviso de evolución, pausa, móvil vertical y horizontal, seis evoluciones en partida y los poderes de las naves salvo Prismatic.
+- En Chromium, abriendo `game/index.html` como archivo: título, taller, colección, ruleta, cartas, pausa, móvil vertical y horizontal, cruce de un portal, derrota, reintento y llegada; las regiones y salas nuevas, los rótulos de los portales y el Devorador cerrado y abierto.
 
 ## Pendiente
 
-- Que el autor dicte el resto de evoluciones.
+- **Respuesta del autor a `docs/propuestas/evoluciones-y-armas.md`** (evoluciones, evoluciones de evoluciones y armas por pantallas superadas). No programar nada de eso hasta que conteste.
 - Mando físico: todo se ha probado con uno simulado.
 - Fluidez en una tarjeta gráfica real y sonidos de oído.
 
@@ -85,7 +110,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza: **6 victorias 
 - `npm install`, `npm run dev`, `npm test`, `npm run build`. Antes de cerrar un cambio, ejecuta los dos últimos y guarda también `game/`.
 - `src/rules/` no dibuja ni suena, y por eso se prueba en Node. Mantenerlo así.
 - `src/controls/pad.js` es igual en el metroidvania salvo dos textos en español; si se cambia, copiarlo.
-- En la consola del navegador, `game` permite probar cosas: `game.fresh({ seed, stage, ship, missions })`, `game.event(game.g, 'storm')`, `game.step(60, { x: 1 })`.
+- En la consola del navegador, `game` permite probar cosas: `game.fresh({ seed, route: [0, 4, 5], ship, missions, known: { devourer: 1 } })`, `game.event(game.g, 'storm')`, `game.step(60, { x: 1 })`.
 - El progreso se guarda en `localStorage` con el prefijo `vf-aprox-`. No cambiarlo: se perderían las partidas.
 - El empaquetado hace un script por carpeta de `src/`. Dos carpetas no pueden importarse la una a la otra en círculo: el empaquetado falla y lo dice.
 - Archivos en UTF-8.

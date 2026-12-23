@@ -22,3 +22,6 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:5px 18px;font-size:17px}dt{co
 @media(max-width:760px){.shelves ul{grid-template-columns:1fr}.shelves{max-height:none;overflow:visible}}
 .title .go{gap:8px}.title .go button{padding-left:17px;padding-right:17px;font-size:18px}.title .go button:first-child{padding-left:24px;padding-right:24px;font-size:20px}
 .title .card{max-width:548px}.title .card>*:not(.go){max-width:500px}
+.way{display:flex;flex-wrap:wrap;gap:6px 8px;list-style:none;margin:12px 0;padding:0;font-size:16px;justify-content:flex-start}.way li{padding:3px 10px;border:1px solid var(--rim);border-left-width:4px;color:var(--soft);background:#0d1b28}.way li[aria-current]{color:#fff;background:#17324a}.way .next{display:flex;gap:8px;align-items:center;border:1px dashed var(--soft)}.way .next span{color:var(--rim);font-weight:700}.way .next i{font-style:normal}
+.hangar .secret{position:relative}.hangar .secret img,.unknown{filter:brightness(0)!important;opacity:.55}.hangar .secret::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font-size:34px;font-weight:800;color:#8dff5a}
+.hunt{color:#a8e88a}.hunt b{color:#d8ffb8}

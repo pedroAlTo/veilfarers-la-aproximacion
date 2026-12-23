@@ -120,6 +120,7 @@ FRESH = {
   'ironclad': ('mecanicos', (52, 206, 300, 350), 58), 'bomber': ('mecanicos', (392, 204, 632, 346), 60), 'barrier': ('mecanicos', (730, 206, 960, 346), 56), 'stalker': ('mecanicos', (1070, 204, 1286, 348), 54, [(1060, 330), (1060, 296), (1076, 298), (1080, 316)], [(1112, 350), (1112, 326), (1146, 326), (1150, 350)]),
   'dread': ('mecanicos', (48, 408, 432, 573), 138), 'walker': ('mecanicos', (532, 390, 832, 573), 112), 'fortress': ('mecanicos', (922, 386, 1304, 573), 182),
   'laserturret': ('mecanicos', (122, 632, 236, 723), 32), 'flak': ('mecanicos', (424, 628, 578, 728), 40), 'rail': ('mecanicos', (730, 624, 948, 728), 56), 'emp': ('mecanicos', (1118, 618, 1230, 728), 28),
+  'turretgun': ('mecanicos', (424, 628, 578, 706), 40, [(424, 670), (424, 706), (578, 706), (578, 692), (560, 688), (540, 694), (520, 690), (494, 690), (478, 672)]),
   'swarmer': ('velo', (54, 62, 186, 136), 30), 'finned': ('velo', (203, 54, 300, 147), 25), 'spinner2': ('velo', (546, 42, 694, 152), 36), 'beetle': ('velo', (790, 44, 947, 151), 38), 'parasite': ('velo', (1069, 86, 1158, 120), 26),
   'reaper': ('velo', (52, 222, 322, 334), 108), 'weaver': ('velo', (438, 224, 698, 330), 66), 'carrier': ('velo', (784, 220, 956, 336), 44), 'plasma': ('velo', (1088, 222, 1290, 334), 56),
   'cruiser': ('velo', (50, 402, 458, 558), 140), 'frigate': ('velo', (498, 388, 892, 559), 140), 'behemoth': ('velo', (950, 404, 1300, 559), 126),
@@ -270,10 +271,15 @@ def main():
     json.dump(where, open(ROOT / 'src/art/pieces.json', 'w'), indent=0, separators=(',', ':')); print({f: len(w) for f, w in where.items()})
 SHIPS = ['skarrh', 'bastion', 'phantom', 'solaris', 'weaver', 'prism', 'tempest', 'ironbore', 'seraph', 'devourer', 'cryos', 'eclipse', 'bulwark', 'ouroboros', 'ronin', 'bloom', 'helios', 'leviatan', 'singularity', 'magma', 'prismatic', 'mantis', 'chronos', 'scrap', 'railgun', 'hive', 'ark', 'orrery', 'nautilus', 'precursor', 'claw', 'diamond', 'loco', 'angler', 'crane', 'legion']
 BOSSES = ['titan', 'titan1', 'goliath', 'goliath2', 'sentinel', 'kraken', 'reaper', 'spore', 'spore2', 'escort']
+# Giants: the same pictures as some ships, and the heart, at the size of a boss.
+FRESH.update({f'big_{n}': (FRESH[k][0], FRESH[k][1], w, *FRESH[k][3:]) for n, k, w in (('scrap', 'scrap', 236), ('quartz', 'prismatic', 226), ('engine', 'orrery', 252), ('devourer', 'devourer', 330), ('heart', 'heart', 236))})
+ARMS = ['turretgun'] # What the weapons of the ship are made of.
 SCENERY = 'coil tube boiler crystals ruins obelisk roots column column2 catwalk crateface rubble cube amethyst rockbig rockmid debris torch virus cellgold cellviolet bone1 bone2 bone3 tentacles geyser geyser2 heart roe tumour glands strands teeth spikeball isle isle2 glowcell pillarcrystal icicles spikes bluetorch bluecube farcity satellite farhulk farship gemrock valve barrel sac grapes'.split() + list(WHITE)
 def home(n):
     """The file where a drawing goes."""
     s = n.split('_')[-1].replace('weaver_ship', 'weaver') if n.startswith(('orb_', 'bit_')) or n == 'weaver_ship' else n
+    if n.startswith('big_'): return 'sheets/giants'
+    if n in ARMS: return 'sheets/weapons'
     if n == 'weaver_ship': s = 'weaver'
     if n.startswith(('dorsal', 'ventral')) or n == 'broken' or s == 'vanguard': return 'ships/vanguard'
     if s in SHIPS and not (n == 'weaver'): return 'ships/' + s
@@ -290,8 +296,10 @@ def pack(file, names, art):
     al = big[..., 3] / 255; lum = blur((big[..., :3] @ np.array([.3, .59, .11], 'float32')) / 255 * al, .8); hi = blur(al, 2) * 3 + blur(al, 5) * 7 + blur(al, 11) * 12 + lum * 5; gy, gx = np.gradient(hi); nz = .75; ln = np.sqrt(gx ** 2 + gy ** 2 + nz * nz); nor = np.dstack([128 - gx / ln * 127, 128 - gy / ln * 127, np.full_like(gx, 200), np.full_like(gx, 255)])
     out = np.vstack([big[..., :4], nor, np.dstack([big[..., 4:], np.full_like(gx, 255)])]).clip(0, 255).astype('uint8'); Image.fromarray(out).save(ROOT / f'src/art/{file}.webp', quality=91, alpha_quality=100, method=6); return where
 def only(names):
-    """python3 scripts/cut.py tempest hive: cuts again only those ships."""
+    """python3 scripts/cut.py tempest hive giants: cuts again only those ships, and the giants or the weapons if they are named."""
     where = json.load(open(ROOT / 'src/art/pieces.json'))
-    for n in names: where['ships/' + n] = pack('ships/' + n, [n], {n: fresh(n)}); print('ships/' + n)
+    for group in ('giants', 'weapons'):
+        if group in names: one = [n for n in FRESH if home(n) == 'sheets/' + group]; where['sheets/' + group] = pack('sheets/' + group, one, {n: fresh(n) for n in one})
+    for n in [n for n in names if n not in ('giants', 'weapons')]: where['ships/' + n] = pack('ships/' + n, [n], {n: fresh(n)}); print('ships/' + n)
     json.dump(where, open(ROOT / 'src/art/pieces.json', 'w'), indent=0, separators=(',', ':'))
 if __name__ == '__main__': only(sys.argv[1:]) if len(sys.argv) > 1 else main()

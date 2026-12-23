@@ -5,6 +5,13 @@ let data = { mine: [], notes: {}, own: [] }, picked = [];
 try { data = { ...data, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; localStorage.setItem(KEY, JSON.stringify(data)); } catch { $('nosave').hidden = false; }
 // Pieces that the author makes up: they are not in the game yet.
 const learn = () => { for (const o of data.own) ALL[o.id] = [o.name, o.name, o.what, true]; }; learn();
+// What the author asked for and is now in the game leaves the list of new ones. The text is kept in `old`.
+function settle() {
+  const known = Object.fromEntries(PIECES.flatMap(p => Object.entries(p[1])).map(([id, p]) => [p[0].toLowerCase(), id])), made = DONE.flatMap(d => Object.values(d[2])).map(v => [...v[0]].sort().join()), old = [];
+  for (const o of data.own) { const id = known[o.name.trim().toLowerCase()]; if (id) { old.push(o); for (const c of data.mine) c.parts = c.parts.map(p => p === o.id ? id : p); } }
+  old.push(...data.mine.filter(c => made.includes([...c.parts].sort().join()))); if (!old.length) return; data.old = [...(data.old || []), ...old]; data.own = data.own.filter(o => !old.includes(o)); data.mine = data.mine.filter(c => !old.includes(c));
+}
+settle();
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { /* the page already says so */ } $('count').textContent = data.mine.length || ''; if (!$('out').hidden) $('text').value = text(); };
 const names = parts => parts.map(id => ALL[id][0] + (ALL[id][3] ? ' (pieza nueva)' : '')).join(' + '), gloss = parts => parts.map(id => ALL[id][1]).join(' + '), parts = list => `<div class="parts">${list.map(icon).join('<span>+</span>')}</div>`;
 const uses = id => [...DONE.flatMap(d => Object.values(d[2])).filter(v => v[0].includes(id)).map(v => v[1]), ...data.mine.filter(c => c.parts.includes(id)).map(c => c.name || 'nueva, sin nombre')];

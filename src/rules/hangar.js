@@ -1,7 +1,7 @@
 // What is remembered between games: totals of all of them, which ships they open, the cores and what was bought with them.
-import { SHIPS, PERKS, MISSIONS, WEAPONS, MODULES, FUSIONS, perkCost } from '../data/index.js';
+import { SHIPS, STAGES, PERKS, MISSIONS, WEAPONS, MODULES, FUSIONS, perkCost } from '../data/index.js';
 export function createLog(read, write) {
-  const log = { kills: 0, secrets: 0, wins: 0, runs: 0, boss0: 0, boss1: 0, boss2: 0, boss3: 0, missions: 0, kinds: 0, bosses: 0, diamonds: 0, cores: 0 }; for (const id of Object.keys(MISSIONS)) log['done_' + id] = 0; for (const [id, s] of Object.entries(SHIPS)) if (s.found != null) log['ship_' + id] = 0; for (const id of Object.keys(PERKS)) log['perk_' + id] = 0;
+  const log = { kills: 0, secrets: 0, wins: 0, runs: 0, devourer: 0, rooms: 0, deepest: 0, missions: 0, kinds: 0, bosses: 0, diamonds: 0, cores: 0 }; STAGES.forEach((s, i) => { log['boss' + i] = 0; }); for (const id of Object.keys(MISSIONS)) log['done_' + id] = 0; for (const [id, s] of Object.entries(SHIPS)) if (s.found != null) log['ship_' + id] = 0; for (const id of Object.keys(PERKS)) log['perk_' + id] = 0;
   // The best level reached with each upgrade of the runs: what was never carried stays hidden in the collection.
   for (const id of Object.keys(WEAPONS)) log['weapon_' + id] = log['evolution_' + id] = 0; for (const id of Object.keys(MODULES)) log['module_' + id] = 0; for (const id of Object.keys(FUSIONS)) log['fusion_' + id] = 0;
   try { for (const [k, v] of Object.entries(JSON.parse(read() || '{}'))) if (k in log) log[k] = Math.max(0, Number(v) || 0); } catch { /* a broken record starts again */ }
