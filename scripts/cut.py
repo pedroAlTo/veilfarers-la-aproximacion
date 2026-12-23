@@ -1,13 +1,15 @@
-"""Cuts the drawings out of art/lamina.webp and packs them in src/atlas.webp (colour + shape), src/atlas-glow.webp
-(what shines by itself) and src/atlas.json (where each one is). Needs Python with Pillow and numpy.
+"""Cuts the drawings out of the sheets in art/ and writes them in src/art: one picture for each ship (ships/) and one
+for each subject (sheets/). Each picture holds three panels, one under the other: colour, direction of the surface and
+glow. src/art/pieces.json says where each drawing is. Needs Python with Pillow and numpy.
 The dark outline of each drawing marks what is solid. What shines outside the outline becomes light."""
 import json, sys
+from multiprocessing import Pool
 from collections import deque
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 ROOT = Path(__file__).resolve().parent.parent
-SHEET = Image.open(ROOT / 'art/lamina.webp').convert('RGB'); UP = 3
+SHEET = Image.open(ROOT / 'art/sheets/lamina.webp').convert('RGB'); UP = 3
 # name: (box in the sheet, mode, scale). ink = closed by its outline; glow = made of light or without outline.
 CUTS = {
   'ship': ((84, 252, 236, 342), 'ink', 1), 'armed': ((86, 356, 238, 454), 'ink', 1), 'broken': ((258, 358, 430, 455), 'ink', 1),
@@ -108,7 +110,7 @@ def ships(art):
     for n in ('ship', 'armed', 'broken'):
         p = split(art[n]); h, w = p.shape[:2]; xx = np.linspace(0, 1, w)[None, :].repeat(h, 0); art[n] = ramp(p, RED, keep=np.clip((xx - (.13 if n != 'broken' else 0)) * 14, 0, 1) if n != 'broken' else .75, gain=1.12)
 def skarrh():
-    im = Image.open(ROOT / 'art/crimson-skarrh.webp').convert('RGBA').crop((99, 24, 380, 178)); k = 152 / im.width; a = np.asarray(im, 'float32'); p = np.dstack([a, np.zeros(a.shape[:2] + (3,), 'float32')]); p = resize(p, k); c = blank(p.shape[1] + 6, p.shape[0] + 6); edge = blank(*c.shape[1::-1]); put(edge, p, c.shape[1] / 2, c.shape[0] / 2); m = edge[..., 3] > 120
+    im = Image.open(ROOT / 'art/sheets/crimson-skarrh.webp').convert('RGBA').crop((99, 24, 380, 178)); k = 152 / im.width; a = np.asarray(im, 'float32'); p = np.dstack([a, np.zeros(a.shape[:2] + (3,), 'float32')]); p = resize(p, k); c = blank(p.shape[1] + 6, p.shape[0] + 6); edge = blank(*c.shape[1::-1]); put(edge, p, c.shape[1] / 2, c.shape[0] / 2); m = edge[..., 3] > 120
     c[..., 3] = grow(m, 1) * 255; c[..., :3] = (10, 8, 16); put(c, edge, c.shape[1] / 2, c.shape[0] / 2); body = c[..., :3]; mean = body @ np.array([.3, .59, .11], 'float32'); soft = blur(mean, 2); c[..., :3] = (body * .92 + (mean - soft)[..., None] * .9).clip(0, 255)
     return c
 # ---- The other sheets come with a transparent background. ----
@@ -142,7 +144,7 @@ for i, (x, y) in enumerate([(328, 166), (659, 155), (989, 155), (1319, 149)]): F
 for i, (x, y) in enumerate([(328, 657), (658, 653), (989, 655), (1319, 656)]): FRESH[f'ventral{i}'] = ('nave', (x - 238, y - 92, x + 3, y + 84), 58, [(0, 714), (1344, 714), (1344, 756), (0, 756)])
 SHEETS = {}
 def sheet(n):
-    if n not in SHEETS: SHEETS[n] = Image.open(ROOT / f'art/{n}.webp').convert('RGBA')
+    if n not in SHEETS: SHEETS[n] = Image.open(ROOT / (f'art/{n}.webp' if '/' in n else f'art/sheets/{n}.webp')).convert('RGBA')
     return SHEETS[n]
 def fresh(name):
     n, box, units, *gone = FRESH[name]; a = np.asarray(sheet(n).crop(box), 'float32').copy(); h, w = a.shape[:2]
@@ -162,6 +164,33 @@ DARK = {
   'chestgold': ('recompensas', (406, 702, 458, 750), 26), 'chestdiamond': ('recompensas', (465, 702, 519, 750), 28), 'coins': ('recompensas', (767, 708, 806, 746), 13),
   'pillarcrystal': ('cristal', (738, 226, 808, 368), 40), 'icicles': ('cristal', (832, 226, 902, 286), 38), 'spikes': ('cristal', (832, 298, 902, 368), 38), 'bluetorch': ('cristal', (656, 410, 808, 552), 62), 'bluecube': ('cristal', (1056, 488, 1124, 554), 25),
 }
+# Thirty more ships, one in each picture. Their flames and smoke are erased.
+RECT = lambda x0, y0, x1, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+FRESH.update({
+  'tempest': ('ships/tempest', (290, 108, 1178, 658), 64), 'ironbore': ('ships/ironbore', (188, 100, 1258, 666), 72, [(325, 80), (526, 80), (505, 180), (470, 206), (430, 206), (385, 180), (330, 130)]), 'seraph': ('ships/seraph', (250, 90, 1242, 672), 66, RECT(240, 305, 284, 455)),
+  'devourer': ('ships/devourer', (96, 101, 1220, 665), 72), 'cryos': ('ships/cryos', (238, 118, 1264, 640), 68, RECT(230, 240, 299, 366), RECT(230, 392, 299, 520)), 'eclipse': ('ships/eclipse', (194, 126, 1224, 654), 64, RECT(190, 285, 259, 356), RECT(190, 356, 230, 450), RECT(194, 595, 278, 640), RECT(430, 150, 496, 190)),
+  'bulwark': ('ships/bulwark', (134, 105, 1286, 638), 92, RECT(130, 270, 170, 334), RECT(130, 530, 170, 600)), 'ouroboros': ('ships/ouroboros', (303, 55, 1168, 700), 76, RECT(300, 275, 322, 330), RECT(300, 425, 322, 480)), 'ronin': ('ships/ronin', (285, 113, 1100, 652), 62, RECT(280, 325, 304, 425)), 'bloom': ('ships/bloom', (296, 114, 1222, 645), 70, RECT(290, 180, 344, 305), RECT(290, 455, 344, 560)),
+})
+FRESH.update({
+  'helios': ('ships/solaris', (183, 62, 1180, 698), 74, RECT(180, 285, 279, 480), RECT(1178, 350, 1290, 460)), 'leviatan': ('ships/leviatan', (135, 88, 1220, 668), 84, RECT(20, 340, 180, 420), RECT(290, 280, 407, 345), RECT(290, 418, 407, 480)), 'singularity': ('ships/singularity', (306, 66, 1162, 692), 66, RECT(100, 250, 308, 364), RECT(100, 396, 308, 500)),
+  'magma': ('ships/magma', (196, 178, 1252, 582), 78, RECT(350, 120, 500, 212), RECT(760, 185, 820, 250), RECT(1165, 130, 1215, 218), RECT(410, 548, 500, 600), RECT(1189, 500, 1235, 552), RECT(30, 330, 197, 440), RECT(90, 230, 233, 320), RECT(90, 440, 233, 530)), 'prismatic': ('ships/prismatic', (255, 47, 1253, 712), 74, RECT(80, 285, 299, 355), RECT(80, 405, 299, 475)),
+  'mantis': ('ships/mantis', (214, 117, 1260, 656), 70, RECT(60, 270, 222, 365), RECT(60, 365, 220, 470)), 'chronos': ('ships/chronos', (252, 105, 1212, 650), 70, RECT(50, 320, 262, 435), RECT(1178, 352, 1290, 408)), 'scrap': ('ships/scrap', (230, 134, 1192, 627), 74, [(130, 195), (238, 195), (238, 272), (130, 272)], RECT(370, 165, 434, 216), RECT(505, 588, 580, 640), RECT(30, 325, 230, 445), RECT(120, 455, 283, 520)),
+  'railgun': ('ships/railgun', (205, 140, 1274, 621), 80, RECT(0, 300, 221, 349), RECT(0, 349, 206, 416), RECT(0, 416, 221, 465)), 'hive': ('ships/hive', (173, 89, 1256, 609), 84, RECT(10, 338, 206, 396), RECT(60, 396, 242, 440), RECT(1226, 440, 1300, 465)),
+})
+FRESH.update({
+  'ark': ('ships/ark', (110, 60, 1250, 690), 80, RECT(50, 310, 272, 430)), 'orrery': ('ships/orrery', (185, 45, 1265, 712), 88, RECT(20, 290, 222, 338), RECT(20, 338, 187, 420), RECT(20, 420, 222, 470)), 'nautilus': ('ships/nautilus', (150, 45, 1240, 710), 88, RECT(10, 306, 227, 456)),
+  'precursor': ('ships/obelisk', (235, 90, 1202, 678), 84, RECT(20, 240, 246, 350), RECT(20, 415, 246, 520), RECT(1056, 346, 1344, 412)), 'claw': ('ships/claw', (222, 120, 1242, 642), 84, RECT(30, 170, 264, 312), RECT(30, 312, 224, 450), RECT(30, 450, 264, 560), RECT(236, 304, 288, 333), RECT(236, 431, 288, 461)),
+  'diamond': ('ships/diamond', (284, 68, 1112, 690), 70, RECT(20, 286, 311, 468), RECT(1080, 220, 1120, 340), RECT(1080, 420, 1120, 530)), 'loco': ('ships/loco', (230, 138, 1232, 694), 84, [(330, 40), (760, 40), (760, 201), (640, 201), (560, 196), (500, 190), (450, 160), (330, 130)], [(60, 215), (240, 215), (290, 262), (325, 300), (350, 335), (344, 366), (60, 366)], RECT(60, 366, 283, 466), RECT(60, 466, 344, 600)),
+  'angler': ('ships/angler', (150, 90, 1240, 676), 86, RECT(10, 296, 235, 464)), 'crane': ('ships/crane', (286, 88, 1256, 680), 72, [(60, 262), (290, 268), (322, 300), (322, 362), (60, 362)], RECT(60, 412, 322, 510)), 'legion': ('ships/legion', (290, 86, 1108, 680), 78, RECT(80, 292, 309, 345), RECT(80, 345, 291, 412), RECT(80, 412, 309, 484), RECT(200, 130, 306, 175), RECT(200, 588, 306, 628), RECT(1050, 334, 1344, 424)),
+})
+# Blocks of crystal, painted on white paper with a grid.
+WHITE = {
+  'islebig': (806, 488, 938, 580), 'islemid': (696, 512, 788, 580), 'pedestal': (680, 641, 737, 734), 'pedestal2': (755, 641, 831, 734), 'gemfloat': (600, 650, 662, 724), 'glasspillar': (383, 330, 429, 428), 'glasspillar2': (455, 330, 505, 428), 'arch': (400, 487, 488, 583), 'gemfloor': (41, 672, 128, 734), 'gemceil': (137, 642, 228, 701),
+}
+def white(name):
+    """The paper is what can be reached from the edge without crossing the black outline."""
+    a = np.asarray(sheet('cristal-bloques').convert('RGB').crop(WHITE[name]), 'float32').copy(); h, w = a.shape[:2]; top = a.max(2); sat = top - a.min(2); paper = (a.min(2) > 176) & (sat < 46); out = flood(paper); soft = blur(out.astype('float32'), .7); al = np.clip(1 - soft * 1.5, 0, 1) * 255; al[out] = 0
+    edge = grow(out, 1) & ~out & (top > 150); al[edge] *= .35; hot = np.clip((top - 170) / 60, 0, 1) * np.clip((sat - 45) / 50, 0, 1) * (al / 255); p = np.dstack([a, al, a * hot[..., None] * .5]).astype('float32'); return p
 # The fleet of the players: a ship, its orb and its drone for each class. The flames are left out, the game draws its own.
 DARK.update({
   'bastion': ('flota', (528, 150, 766, 322), 62), 'phantom': ('flota', (936, 156, 1200, 318), 60, [(930, 204), (956, 204), (956, 266), (930, 266)]), 'solaris': ('flota', (98, 476, 334, 648), 58, [(90, 470), (117, 470), (117, 606), (90, 606)]), 'weaver_ship': ('flota', (478, 474, 769, 648), 68), 'prism': ('flota', (936, 474, 1196, 648), 60, [(930, 538), (974, 538), (974, 598), (930, 598)]),
@@ -181,7 +210,7 @@ def dark(name):
     top = c.max(2); s2 = top - c.min(2); hot = np.clip((top - 165) / 60, 0, 1) * np.clip((s2 - 60) / 50, 0, 1) * keep; e = c * hot[..., None] * .55 + light * .8; colour = np.where(keep[..., None], c, 0); p = np.dstack([colour, al, e]).astype('float32'); z = units * 2.5 / w; return resize(p, z) if z < 1 else p
 def interface():
     """Frames, bars and icons of the menus. The texts painted on them are covered, because the game writes its own."""
-    U = sheet('interfaz'); out = ROOT / 'src/ui'; out.mkdir(exist_ok=True); save = lambda im, n: im.save(out / f'{n}.webp', quality=92, method=6)
+    U = sheet('interfaz'); out = ROOT / 'src/art/interface'; out.mkdir(exist_ok=True); save = lambda im, n: im.save(out / f'{n}.webp', quality=92, method=6)
     def wipe(im, *boxes):
         a = np.asarray(im).copy()
         for x0, y0, x1, y1 in boxes: z = a[y0:y1, x0:x1].reshape(-1, 4); dark = z[z[:, :3].max(1) < 62]; a[y0:y1, x0:x1] = np.median(dark if len(dark) else z, 0)
@@ -192,13 +221,14 @@ def interface():
     save(wipe(U.crop((22, 64, 653, 123)), (14, 11, 213, 41), (242, 8, 404, 38), (246, 41, 386, 54), (424, 9, 616, 41)), 'header'); save(wipe(U.crop((298, 364, 652, 446)), (14, 7, 184, 21), (56, 30, 340, 52), (56, 55, 136, 72)), 'boss')
     save(wipe(U.crop((487, 518, 769, 584)), (56, 14, 226, 54)), 'warning'); save(wipe(U.crop((500, 594, 758, 674)), (28, 14, 230, 46), (66, 52, 200, 66)), 'clear'); save(U.crop((1072, 301, 1163, 395)), 'pilot'); save(U.crop((1170, 301, 1310, 395)), 'scope')
     T = sheet('tuneles').convert('RGB')
-    O = sheet('organico-escenas'); im = Image.new('RGB', (646, 117), (30, 10, 18)); im.paste(O.crop((19, 598, 665, 715)), (0, 0), O.crop((19, 598, 665, 715))); im.crop((4, 2, 642, 115)).resize((1276, 226), Image.LANCZOS).filter(ImageFilter.GaussianBlur(.8)).save(ROOT / 'src/deep3.webp', quality=84, method=6)
+    O = sheet('organico-escenas'); im = Image.new('RGB', (646, 117), (30, 10, 18)); im.paste(O.crop((19, 598, 665, 715)), (0, 0), O.crop((19, 598, 665, 715))); im.crop((4, 2, 642, 115)).resize((1276, 226), Image.LANCZOS).filter(ImageFilter.GaussianBlur(.8)).save(ROOT / 'src/art/backdrops/backdrop3.webp', quality=84, method=6)
     for name, x, y in (('blue', 112, 62), ('purple', 697, 62), ('gold', 112, 381), ('diamond', 697, 381)): # frames of the offers, empty
         im = sheet('marcos').crop((x - 4, y - 4, x + 540, y + 280)); under = Image.new('RGBA', im.size, (0, 0, 0, 0))
         if name == 'diamond': ImageDraw.Draw(under).polygon([(34, 44), (510, 44), (528, 62), (528, 258), (510, 274), (34, 274), (16, 258), (16, 62)], fill=(12, 34, 50, 255)) # its glass is almost clear: something dark behind it
         under.alpha_composite(im); save(under, 'tier-' + name)
-    C = sheet('cristal').convert('RGB').crop((26, 596, 273, 736)); C.resize((C.width * 3, C.height * 3), Image.LANCZOS).filter(ImageFilter.GaussianBlur(1.2)).save(ROOT / 'src/deep1.webp', quality=84, method=6)
-    for i, x in ((0, 25), (2, 547)): im = T.crop((x + 1, 596, x + 247, 735)); im.resize((im.width * 3, im.height * 3), Image.LANCZOS).filter(ImageFilter.GaussianBlur(1.2)).save(ROOT / f'src/deep{i}.webp', quality=82, method=6)
+    C = sheet('cristal').convert('RGB').crop((26, 596, 273, 736)); C.resize((C.width * 3, C.height * 3), Image.LANCZOS).filter(ImageFilter.GaussianBlur(1.2)).save(ROOT / 'src/art/backdrops/backdrop1.webp', quality=84, method=6)
+    for i, x in ((0, 25), (2, 547)): im = T.crop((x + 1, 596, x + 247, 735)); im.resize((im.width * 3, im.height * 3), Image.LANCZOS).filter(ImageFilter.GaussianBlur(1.2)).save(ROOT / f'src/art/backdrops/backdrop{i}.webp', quality=82, method=6)
+def one(n): return fresh(n) if n in FRESH else dark(n) if n in DARK else white(n)
 def main():
     cuts = {n: cut(n) for n in CUTS}; ships(cuts); art = {n: v if isinstance(v, np.ndarray) else split(v) for n, v in cuts.items()}; art['skarrh'] = skarrh(); T, Lc, Hv = art['titan'], art['leech'], art['harvester']; rnd = np.random.default_rng(3)
     # Star-Eater: a ring of jaws that close towards the middle, tentacles outside, and a burning core.
@@ -222,23 +252,46 @@ def main():
     s = blank(480, 212); hull = warm(ramp(resize(Hv, 2.25, 1.75), GOLD, 74, gain=1.25)); plane = split(cut('ship')); wings = [ramp(flipx(resize(poly(plane, q), 2.3)), GOLD, 60, gain=1.2) for q in ([(13, 4), (30, 5), (56, 26), (74, 33), (24, 33)], [(1, 85), (22, 85), (70, 62), (26, 62)])]
     put(s, wings[0], 372, 40, .9); put(s, wings[1], 372, 172, .9); put(s, resize(gun, 1.25), 150, 42, .85); put(s, hull, 262, 106); put(s, resize(gun, 1.35), 168, 168); put(s, resize(flipy(gun), .9), 300, 34, .95); art['gloria'] = s
     art['big'] = resize(T, 1.32); del art['titan']; art['titan'] = art.pop('big')
-    for n in FRESH: art[n] = fresh(n)
+    with Pool(4) as pool: shapes = pool.map(one, [*FRESH, *DARK, *WHITE], 4) # the pieces do not depend on each other
+    shapes = dict(zip([*FRESH, *DARK, *WHITE], shapes)); art.update({n: shapes[n] for n in FRESH})
     art['titan1'] = art.pop('titan')
-    for n in DARK: art[n] = dark(n)
+    art.update({n: shapes[n] for n in DARK})
     for n in ('geyser', 'geyser2', 'torch', 'bluetorch', 'boiler'): art[n][..., 3:] *= np.clip(np.arange(art[n].shape[0]) / (art[n].shape[0] * .3), 0, 1)[:, None, None] ** 1.3 # smoke fades out at the top
     for i in range(4):
         for side in ('dorsal', 'ventral'): p = art[f'{side}{i}']; xx = np.linspace(0, 1, p.shape[1])[None, :].repeat(p.shape[0], 0); art[f'{side}{i}'] = ramp(p, RED, limit=62, keep=np.clip((xx - .10) * 14, 0, 1), gain=1.25)
     for n in ('ship', 'armed', 'gloria', 'needle0', 'eater', 'maw', 'needle', 'trio', 'gem', 'leech', 'harvester', 't_growthx', 'neuron', 'fan', 'platform', 'truss', 'pillar', 'eggs', 'eggs2', 'riftmine', 'barrierblock', 'gemblock', 'bulkhead', 'floor', 'ceiling', 'farruin', 'fortress'): art.pop(n, None)
-    interface(); W = 1400; x = y = row = 0; where = {}
-    for n in sorted(art, key=lambda n: -art[n].shape[0]):
+    art.update({n: shapes[n] for n in WHITE})
+    interface(); groups = {}
+    for n in art: groups.setdefault(home(n), []).append(n)
+    where = {}
+    for folder in ('ships', 'sheets'): (ROOT / 'src/art' / folder).mkdir(parents=True, exist_ok=True)
+    jobs = [(file, names, {n: art[n] for n in names}) for file, names in sorted(groups.items())]
+    with Pool(4) as pool: where = dict(zip([j[0] for j in jobs], pool.starmap(pack, jobs, 1)))
+    json.dump(where, open(ROOT / 'src/art/pieces.json', 'w'), indent=0, separators=(',', ':')); print({f: len(w) for f, w in where.items()})
+SHIPS = ['skarrh', 'bastion', 'phantom', 'solaris', 'weaver', 'prism', 'tempest', 'ironbore', 'seraph', 'devourer', 'cryos', 'eclipse', 'bulwark', 'ouroboros', 'ronin', 'bloom', 'helios', 'leviatan', 'singularity', 'magma', 'prismatic', 'mantis', 'chronos', 'scrap', 'railgun', 'hive', 'ark', 'orrery', 'nautilus', 'precursor', 'claw', 'diamond', 'loco', 'angler', 'crane', 'legion']
+BOSSES = ['titan', 'titan1', 'goliath', 'goliath2', 'sentinel', 'kraken', 'reaper', 'spore', 'spore2', 'escort']
+SCENERY = 'coil tube boiler crystals ruins obelisk roots column column2 catwalk crateface rubble cube amethyst rockbig rockmid debris torch virus cellgold cellviolet bone1 bone2 bone3 tentacles geyser geyser2 heart roe tumour glands strands teeth spikeball isle isle2 glowcell pillarcrystal icicles spikes bluetorch bluecube farcity satellite farhulk farship gemrock valve barrel sac grapes'.split() + list(WHITE)
+def home(n):
+    """The file where a drawing goes."""
+    s = n.split('_')[-1].replace('weaver_ship', 'weaver') if n.startswith(('orb_', 'bit_')) or n == 'weaver_ship' else n
+    if n == 'weaver_ship': s = 'weaver'
+    if n.startswith(('dorsal', 'ventral')) or n == 'broken' or s == 'vanguard': return 'ships/vanguard'
+    if s in SHIPS and not (n == 'weaver'): return 'ships/' + s
+    return 'sheets/' + ('walls' if n.startswith('t_') else 'bosses' if n in BOSSES else 'scenery' if n in SCENERY else 'items' if n in CUTS or n in ('chestgold', 'chestdiamond', 'coins') else 'enemies')
+def pack(file, names, art):
+    W = max(max(art[n].shape[1] for n in names), 1100 if file.startswith('sheets') else 240); x = y = row = right = 0; where = {}
+    for n in sorted(names, key=lambda n: -art[n].shape[0]):
         h, w = art[n].shape[:2]
-        if x + w > W: x = 0; y += row + 2; row = 0
-        where[n] = [x, y, w, h]; x += w + 2; row = max(row, h)
-    H = y + row; big = blank(W, H)
+        if x + w > W: x = 0; y += row + 4; row = 0
+        where[n] = [x, y, w, h]; x += w + 4; right = max(right, x - 4); row = max(row, h)
+    W = right; H = y + row; big = blank(W, H)
     for n, (px, py, w, h) in where.items(): big[py:py + h, px:px + w] = art[n]
     # Direction of the surface: the shape swells towards its middle, and light tones stand out a little.
-    al = big[..., 3] / 255; lum = blur((big[..., :3] @ np.array([.3, .59, .11], 'float32')) / 255 * al, .8); hi = blur(al, 2) * 3 + blur(al, 5) * 7 + blur(al, 11) * 12 + lum * 5; gy, gx = np.gradient(hi); nz = .75; ln = np.sqrt(gx ** 2 + gy ** 2 + nz * nz); nor = np.dstack([128 - gx / ln * 127, 128 - gy / ln * 127, np.full_like(gx, 200)])
-    Image.fromarray(nor.clip(0, 255).astype('uint8')).save(ROOT / 'src/atlas-shape.webp', quality=88, method=6)
-    Image.fromarray(big[..., :4].astype('uint8')).save(ROOT / 'src/atlas.webp', quality=93, alpha_quality=100, method=6); Image.fromarray(big[..., 4:].astype('uint8')).save(ROOT / 'src/atlas-glow.webp', quality=88, method=6); json.dump(where, open(ROOT / 'src/atlas.json', 'w'))
-    print(W, H, len(where))
-if __name__ == '__main__': main()
+    al = big[..., 3] / 255; lum = blur((big[..., :3] @ np.array([.3, .59, .11], 'float32')) / 255 * al, .8); hi = blur(al, 2) * 3 + blur(al, 5) * 7 + blur(al, 11) * 12 + lum * 5; gy, gx = np.gradient(hi); nz = .75; ln = np.sqrt(gx ** 2 + gy ** 2 + nz * nz); nor = np.dstack([128 - gx / ln * 127, 128 - gy / ln * 127, np.full_like(gx, 200), np.full_like(gx, 255)])
+    out = np.vstack([big[..., :4], nor, np.dstack([big[..., 4:], np.full_like(gx, 255)])]).clip(0, 255).astype('uint8'); Image.fromarray(out).save(ROOT / f'src/art/{file}.webp', quality=91, alpha_quality=100, method=6); return where
+def only(names):
+    """python3 scripts/cut.py tempest hive: cuts again only those ships."""
+    where = json.load(open(ROOT / 'src/art/pieces.json'))
+    for n in names: where['ships/' + n] = pack('ships/' + n, [n], {n: fresh(n)}); print('ships/' + n)
+    json.dump(where, open(ROOT / 'src/art/pieces.json', 'w'), indent=0, separators=(',', ':'))
+if __name__ == '__main__': only(sys.argv[1:]) if len(sys.argv) > 1 else main()

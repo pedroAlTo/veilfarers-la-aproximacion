@@ -1,0 +1,77 @@
+define(['./rules', './data', './draw', './controls', './sound', './screens'], (function (rules, data, draw, controls, sound, screens) { 'use strict';
+
+  // Starts the game and passes from one screen to another. Each screen is in screens/, the rules in rules/,
+  // the numbers in data/ and everything that is seen in draw/.
+
+  async function start() {
+    const canvas = screens.$('stage'), menu = screens.$('menu'), view = draw.createView(canvas, await draw.createArt()), icons = Object.fromEntries(Object.entries(view.S.icons).map(([id, c]) => [id, c.toDataURL()]));
+    // What all the screens share.
+    const ui = { g: null, view, menu, picture: draw.frame, won: [], shown: 'vanguard', usingPad: false, input: controls.createInput(canvas), audio: sound.createAudio(), pad: controls.createPad({ load: screens.read, save: screens.save }), log: rules.createLog(() => screens.read('log'), v => screens.save('log', v)), icon: id => `<img class="icon" src="${icons[id]}" alt="">`, extras: () => `<button data-go="mute" class="plain">${ui.audio.muted ? 'Sound on' : 'Mute'}</button><button data-go="pads" class="plain">Gamepad</button>` };
+    const { input, audio, pad, log } = ui, notices = ui.notices = screens.createNotices(ui); ui.toast = notices.toast; const title = ui.title = screens.createTitle(ui), upgrades = ui.upgrades = screens.createUpgrades(ui), workshop = screens.createWorkshop(ui), collection = screens.createCollection(ui), results = screens.createResults(ui), padScreen = screens.createPadScreen(ui), hud = screens.createHud(ui), roulette = screens.createRoulette(screens.$('fx'), icons, e => audio.play(e));
+    const kept = screens.read('fleet'); view.ship = ui.shown = kept in data.SHIPS && log.open(kept) ? kept : 'vanguard'; screens.$('pilot').src = draw.frame('pilot.webp'); view.setZoom(screens.read('zoom') == null ? matchMedia('(pointer:coarse)').matches ? 1 : 2 : screens.load('zoom'));
+    let screen = 'title', acc = 0, last = 0, guard = 0, ending = 0, slow = 0, tally = 0, workFrom = 'title', demoDir = 0, wheel = 0, meet = 0, news = []; const cruise = () => { ui.g = rules.newGame({ seed: 4, ship: view.ship }); view.reset(); }; cruise();
+    const fit = () => view.resize(innerWidth, innerHeight); addEventListener('resize', fit); fit(); const focusOn = q => menu.querySelector(q)?.focus({ preventScroll: true });
+    function zoomBy(d) { const was = view.zoom; if (view.setZoom(was + d) !== was) { screens.save('zoom', view.zoom); if (screen === 'play') notices.banner(`Camera: ${draw.ZOOMS[view.zoom][1].toLowerCase()}`, '', '', .9); if (screen === 'pause') screens.$('zoomname').textContent = draw.ZOOMS[view.zoom][1]; } }
+
+    const PAGES = { title: () => title.html(), workshop: () => workshop.html(), collection: () => collection.html(), pads: () => padScreen.html(), learn: () => padScreen.lesson(), pause: () => results.pause(), over: () => results.over(), win: () => results.win(), shop: () => upgrades.html() };
+    function show(name, spin) {
+      if (name !== 'shop') roulette.stop(); pad.hush(); screen = name; const cover = name === 'pads' || name === 'learn' ? padScreen.from : name === 'workshop' || name === 'collection' ? workFrom : name; screens.$('hud').hidden = cover === 'title'; menu.className = name; screens.$('banner').hidden = name !== 'play'; if (name === 'play') { menu.innerHTML = ''; return; }
+      if (name === 'win' && (!screens.load('best') || ui.g.time < screens.load('best'))) screens.save('best', ui.g.time); menu.innerHTML = PAGES[name](); if (name === 'pause') view.map(screens.$('bigmap'), ui.g, ui.g.here, 4); if (name === 'learn') padScreen.learn(() => { show('pads'); ui.toast('Buttons saved'); });
+      if (name === 'shop') { if (spin) roulette.start(menu.querySelector('.store'), spin, ui.g.offers, () => { guard = performance.now() + 260; focusOn('.offer'); }, ui.g.rich); else roulette.stop(); } focusOn('button:not(.plain):not(:disabled)'); menu.scrollTop = 0;
+    }
+    // Draws the screen again and leaves the chosen button where it was.
+    function refresh() { const d = document.activeElement?.dataset || {}, at = d.go ? `[data-go=${d.go}]` : d.ship ? `[data-ship=${d.ship}]` : d.perk ? `[data-perk=${d.perk}]` : '', top = menu.scrollTop; show(screen); if (at) focusOn(at); menu.scrollTop = top; }
+    function look(on) { if (on === ui.usingPad) return; ui.usingPad = on; document.body.classList.toggle('pad', on); if (screen === 'title') refresh(); }
+    function launch(stage) { ui.g = rules.newGame({ seed: Math.floor(Math.random() * 1e6) + 1, stage, ship: view.ship, perks: log.perks, found: log.found }); ui.won = []; news = []; log.meet(ui.g); notices.clear(); notices.count('runs', 1); view.reset(); input.reset(); hud.reset(); acc = 0; tally = 0; for (const e of ui.g.events) notices.react(e); show('play'); }
+    const ACTS = {
+      mute() { audio.toggle(); refresh(); }, pads() { if (screen !== 'pads' && screen !== 'learn') padScreen.from = screen; pad.stop(); show('pads'); }, padback() { show(padScreen.from); focusOn('[data-go=pads]'); }, learn: () => show('learn'), forget() { pad.forget(); show('pads'); }, shake() { pad.shake = !pad.shake; refresh(); pad.rumble(.5, .5, 180); },
+      collection() { workFrom = screen; show('collection'); }, collectback() { show(workFrom); focusOn('[data-go=collection]'); },
+      workshop() { workFrom = screen; show('workshop'); }, workback() { show(workFrom); focusOn('[data-go=workshop]'); }, refund() { log.refund(); audio.play({ type: 'perk' }); show('workshop'); },
+      zoom() { if (view.zoom === draw.ZOOMS.length - 1) { view.setZoom(0); screens.save('zoom', 0); screens.$('zoomname').textContent = draw.ZOOMS[0][1]; } else zoomBy(1); }, hangar() { cruise(); audio.resume(); show('title'); }, start: () => launch(0), retry: () => launch(ui.g.stage), resume() { audio.resume(); input.reset(); show('play'); },
+      reroll() { if (rules.reroll(ui.g)) { audio.play({ type: 'item', kind: 'credit' }); show('shop', 'reroll'); } }, leave() { rules.leaveShop(ui.g); show('play'); },
+    };
+    const act = go => { audio.start(); ACTS[go]?.(); };
+    function pick(i) { if (screen !== 'shop' || performance.now() < guard) return; if (roulette.busy) { roulette.skip(); return; } const o = ui.g.offers?.[i]; ui.g.events = []; if (!rules.buy(ui.g, i)) return; news.push(...ui.g.events); ui.g.events = []; log.meet(ui.g); if (o.tier === 3) notices.count('diamonds', 1); audio.play({ type: 'item', kind: 'module' }); input.reset(); show(ui.g.state === 'play' ? 'play' : 'shop'); guard = performance.now() + 180; }
+    function choose(id) { ui.shown = id; if (log.open(id)) { view.ship = ui.g.ship = id; screens.save('fleet', id); } const top = menu.scrollTop; show('title'); focusOn(`[data-ship=${id}]`); menu.scrollTop = top; }
+    menu.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; if (roulette.busy) roulette.skip(); else if (b.dataset.ship) choose(b.dataset.ship); else if (b.dataset.perk) { audio.start(); if (workshop.buy(b.dataset.perk)) refresh(); } else if (b.dataset.buy) pick(+b.dataset.buy); else act(b.dataset.go); });
+    menu.addEventListener('dblclick', e => { if (e.target.closest('[data-ship]') && log.open(ui.shown)) act('start'); });
+    const pause = () => { if (screen === 'play' && ui.g.state === 'play') { audio.pause(); show('pause'); } }; screens.$('bpause').onclick = pause; screens.$('nova').onclick = e => { input.press(); e.currentTarget.blur(); }; addEventListener('blur', pause); document.addEventListener('visibilitychange', () => document.hidden && pause());
+    const goBack = () => { if (screen === 'pause') act('resume'); else if (screen === 'pads') act('padback'); else if (screen === 'workshop') act('workback'); else if (screen === 'collection') act('collectback'); else if (screen === 'shop' && ui.g.taken) act('leave'); };
+
+    // The gamepad: in the menus a direction moves, the lower button accepts and the right one goes back.
+    const RUMBLE = { hull: [.8, .5, 180], shield: [.3, .6, 120], nova: [.8, .8, 300], collapse: [.6, .3, 200], boss: [.6, .3, 350], phase: [.6, .5, 300], over: [1, 1, 600], gate: [.8, .8, 500], rail: [.7, .7, 160], found: [.5, .8, 400], revive: [1, 1, 500] };
+    function usePad(dt) {
+      const q = pad.poll(dt), hit = i => q.down.has(i); if (screen === 'pads') padScreen.frame();
+      if (q.left) { ui.toast('Gamepad disconnected'); if (screen === 'learn' || screen === 'pads') show('pads'); if (ui.usingPad) pause(); look(false); return q; }
+      if (q.used) look(true); if (q.joined) { ui.toast(pad.standard || pad.learned ? 'Gamepad connected' : 'Gamepad connected. If a button is wrong, change it in Gamepad'); if (screen === 'title' || screen === 'pads') refresh(); } if (q.down.size) audio.start(); if (screen === 'learn') return q;
+      if (screen === 'play') { if (hit(9)) pause(); else if (hit(4)) zoomBy(1); else if (hit(5)) zoomBy(-1); else if (hit(0) || hit(2) || hit(7)) input.press(); return q; } const was = screen;
+      if (roulette.busy) { if (q.down.size) roulette.skip(); } else if (q.nav) controls.moveFocus(menu, q.nav); else if (hit(0)) controls.pressFocus(menu); else if (hit(1) || hit(9) && was !== 'shop') goBack(); return q;
+    }
+    for (const n of ['pointerdown', 'pointermove']) addEventListener(n, e => { if (n === 'pointerdown' || Math.abs(e.movementX) + Math.abs(e.movementY) > 3) look(false); });
+    const WAY = { ArrowRight: 'right', KeyD: 'right', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowUp: 'up', KeyW: 'up' };
+    addEventListener('keydown', e => {
+      look(false); if (e.repeat && !WAY[e.code]) return; if (e.code === 'KeyM') { audio.toggle(); return; } if (['-', '+', '=', '−'].includes(e.key)) { zoomBy(e.key === '-' || e.key === '−' ? 1 : -1); return; } const out = ['KeyP', 'Escape', 'Tab'].includes(e.code);
+      if (screen === 'play') { if (out) { e.preventDefault(); pause(); } return; } if (screen === 'pause' && out) { e.preventDefault(); act('resume'); return; } if (e.code === 'Escape' && screen === 'learn') { act('pads'); return; } if (e.code === 'Escape' && screen !== 'shop') { goBack(); return; }
+      if (screen === 'shop' && roulette.busy) { e.preventDefault(); roulette.skip(); return; } if (screen === 'shop' && /^(Digit|Numpad)[1-5]$/.test(e.code)) { pick(+e.code.slice(-1) - 1); return; } if (WAY[e.code]) { e.preventDefault(); controls.moveFocus(menu, WAY[e.code]); }
+    });
+    addEventListener('wheel', e => { if (screen !== 'play' || performance.now() < wheel) return; wheel = performance.now() + 160; zoomBy(Math.sign(e.deltaY)); }, { passive: true });
+
+    function play(dt, q) {
+      const g = ui.g; if ((meet -= dt) <= 0) { meet = 1; log.meet(g); } slow += ((dt > .026) - slow) * .015; if (slow > .7) { slow = 0; view.lower(); }
+      // On fast screens some frames have no step: the order waits.
+      acc += dt; const ask = acc >= rules.STEP ? input.read(q) : null, all = news; news = []; let n = 0; while (acc >= rules.STEP && n++ < 5) { rules.step(g, ask); ask.nova = false; all.push(...g.events); acc -= rules.STEP; if (g.state !== 'play') { acc = 0; break; } } if (acc > .1) acc = 0;
+      for (const e of all) { if (ui.usingPad && RUMBLE[e.type]) pad.rumble(...RUMBLE[e.type]); notices.react(e); } g.events = all; view.draw(g, dt); g.events = []; hud.frame(dt); notices.frame(dt);
+      const over = g.state === 'over' || g.state === 'win'; if (g.kills - tally >= 25 || over && g.kills > tally) { notices.count('kills', g.kills - tally); tally = g.kills; }
+      if (g.state === 'shop' && screen === 'play') { guard = performance.now() + 250; show('shop', g.shop); } if (over && !ending) ending = g.state === 'over' ? 1.5 : .3; if (ending > 0 && (ending -= dt) <= 0) { ending = 0; show(g.state); }
+    }
+    // Behind the title the ship cruises through the first station.
+    function demo(dt) { let g = ui.g; Object.assign(g, { pending: [], state: 'play', spawnWait: 99, crateWait: 99, eventWait: 99, fear: 0, stay: 5, ship: view.ship, weapons: data.SHIPS[view.ship].start }); g.player.inv = 9; demoDir += dt; rules.step(g, { x: .5, y: Math.sin(demoDir * .8) * .35 + (g.player.hitWall & 1 ? Math.sign(Math.sin(demoDir)) : 0) }, dt || rules.STEP); g.events = []; if (g.player.x > 2500) { cruise(); g = ui.g; } view.draw(g, dt); }
+    function frame(now) {
+      requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; const q = usePad(dt); notices.always(dt); if (screen === 'shop') roulette.frame(dt); if (screen === 'title') { demo(dt); return; }
+      if (screen === 'play' || ending > 0) play(dt, q); else view.draw(ui.g, dt, false); audio.mood(screens.$('hud').hidden ? 0 : rules.boss(ui.g) ? 2 : 1);
+    }
+    window.game = { get g() { return ui.g; }, set g(v) { ui.g = v; }, step: (n, ask) => { for (let i = 0; i < n; i++) rules.step(ui.g, ask); }, show, view, log, roulette, target: rules.target, event: rules.startEvent, fresh: o => { ui.g = rules.newGame(o); view.reset(); } }; show('title'); requestAnimationFrame(frame);
+  }
+  start().catch(e => { screens.$('menu').innerHTML = `<p style="margin:auto;max-width:40ch">The game could not start. Try Chrome, Edge or Firefox.<br><small>${String(e.message || e)}</small></p>`; throw e; });
+
+}));

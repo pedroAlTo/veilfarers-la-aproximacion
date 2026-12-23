@@ -1,0 +1,64 @@
+define(['exports'], (function (exports) { 'use strict';
+
+  // All sound is synthesised: no files to download or license.
+  function createAudio() {
+    let ctx, master, music, noise, muted = false, beat = 0, next = 0, mood = 0;
+    try { muted = localStorage.getItem('vf-aprox-mute') === '1'; } catch { /* storage can be blocked */ }
+    function start() {
+      if (ctx) { ctx.resume(); return; }
+      const Context = window.AudioContext || window.webkitAudioContext; if (!Context) return;
+      ctx = new Context(); master = ctx.createGain(); master.gain.value = muted ? 0 : .5; const comp = ctx.createDynamicsCompressor(); master.connect(comp).connect(ctx.destination);
+      music = ctx.createGain(); music.gain.value = .42; music.connect(master);
+      noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      next = ctx.currentTime + .1; setInterval(schedule, 60);
+    }
+    function tone(type, from, to, length, volume, at = 0, out = master, cut = 0) {
+      const t = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + length);
+      g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(volume, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + length);
+      if (cut) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut; o.connect(f).connect(g); } else o.connect(g); g.connect(out); o.start(t); o.stop(t + length + .03);
+    }
+    function hiss(length, volume, from, to, at = 0, out = master, type = 'lowpass') {
+      const t = ctx.currentTime + at, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise; s.loop = true; f.type = type; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + length);
+      g.gain.setValueAtTime(volume, t); g.gain.exponentialRampToValueAtTime(.0001, t + length); s.connect(f).connect(g).connect(out); s.start(t, Math.random()); s.stop(t + length + .03);
+    }
+    const NOTE = n => 55 * 2 ** (n / 12), ROOTS = [0, 0, -4, -4, 3, 3, -2, -5];
+    function schedule() {
+      if (!ctx || ctx.state !== 'running') return; if (next < ctx.currentTime - .3) next = ctx.currentTime + .05;
+      const step = 60 / (mood === 2 ? 138 : 116) / 4;
+      while (next < ctx.currentTime + .16) {
+        const at = next - ctx.currentTime, i = beat % 16, root = ROOTS[Math.floor(beat / 16) % 8], tense = mood === 2;
+        if (mood > 0) {
+          if ([0, 3, 6, 8, 11, 14].includes(i) || tense) tone('sawtooth', NOTE(root), NOTE(root), .16, .28, at, music, tense ? 700 : 420);
+          if (i % 4 === 0) tone('sine', 130, 38, .2, .75, at, music); if (i % 8 === 4) hiss(.14, .24, 3500, 900, at, music); if (i % 2) hiss(.03, .07, 9000, 8000, at, music, 'highpass');
+          const arp = [0, 7, 12, 15, 19, 15, 12, 7]; if (tense || beat % 128 > 47) tone('square', NOTE(24 + root + arp[beat % 8]), NOTE(24 + root + arp[beat % 8]), .11, .05, at, music, 2400);
+        }
+        if (i === 0) for (const n of [12, 19, tense ? 22 : 24, 27]) tone('sawtooth', NOTE(n + root) * (1 + n * .0002), NOTE(n + root), step * 17, mood ? .045 : .07, at, music, 760);
+        beat++; next += step;
+      }
+    }
+    const notes = (list, type, length, volume, gap) => list.forEach((f, i) => tone(type, f, f, length, volume, i * gap));
+    const FX = {
+      shot: () => tone('square', 980, 330, .05, .03), laser: () => { tone('sawtooth', 1300, 180, .22, .12); hiss(.16, .1, 7000, 900); }, missile: () => hiss(.4, .1, 900, 4200), arc: () => hiss(.14, .16, 9000, 2500, 0, master, 'highpass'),
+      boom: e => { const s = Math.min(4, e.r / 8); hiss(.16 + s * .2, .1 + s * .09, 2600, 90); tone('square', 150, 38, .1 + s * .14, .07 + s * .06); }, blast: () => { hiss(.22, .16, 1800, 100); }, block: () => tone('square', 1500, 1900, .04, .05), crumble: () => { hiss(.18, .2, 1200, 200); tone('square', 120, 60, .1, .1); },
+      shield: () => { hiss(.25, .3, 6000, 700); notes([880, 587, 392], 'square', .1, .12, .05); }, recharge: () => notes([392, 587], 'square', .08, .07, .06), hull: () => { hiss(.35, .4, 1800, 120); tone('square', 190, 50, .3, .22); }, nova: () => { hiss(1, .5, 7000, 80); tone('sawtooth', 60, 900, .5, .25); tone('sine', 120, 30, .9, .5); },
+      xp: () => { const n = [659, 784, 988, 1319][pitch++ % 4]; tone('square', n, n, .04, .025); }, levelup: e => e.tier === 3 ? notes([523, 659, 784, 1047, 1319, 1568, 2093], 'square', .3, .13, .07) : notes(e.tier ? [523, 659, 784, 1047, 1319] : [523, 659, 784, 1047], 'square', .14, .11, .07), item: e => notes(e.kind === 'credit' ? [1319, 1760] : [659, 880, 1319], 'square', .09, .08, .05),
+      tick: e => tone('square', 520 + e.u * 420, 500 + e.u * 420, .028, .035), land: e => { hiss(.12, .16, 3200, 500); notes([[392, 523], [440, 659], [523, 784, 1047], [659, 988, 1319, 1976]][e.tier], 'square', .16, .11 + e.tier * .02, .05); },
+      burst: e => { if (e.look === 'bolt') hiss(.2, .2, 9000, 1500, 0, master, 'highpass'); else hiss(.22, .16, 1500, 120); }, event: () => notes([330, 330, 440], 'sawtooth', .13, .15, .13), late: () => [0, .5].forEach(t => tone('sawtooth', 92, 61, .6, .3, t)), capsule: () => notes([523, 784], 'triangle', .16, .16, .07), dropped: () => notes([330, 247], 'square', .14, .12, .1), relay: () => notes([880, 1175, 880], 'sine', .1, .12, .09), lost: () => notes([330, 262, 196], 'triangle', .3, .2, .16), collapse: () => { hiss(1, .5, 3000, 60); tone('sine', 160, 28, .9, .5); },
+      beacon: () => notes([392, 523, 784, 1047], 'triangle', .35, .22, .1), gate: () => { hiss(1.2, .3, 400, 1600); notes([262, 392, 523, 784], 'triangle', .5, .2, .14); }, locked: () => notes([196, 165], 'square', .18, .12, .16), ambush: () => notes([311, 294, 311, 294], 'sawtooth', .16, .2, .17), boss: () => [0, .36, .72].forEach(t => { tone('sawtooth', 147, 139, .3, .28, t); tone('sawtooth', 208, 196, .3, .18, t); }),
+      signal: () => [0, .55, 1.1].forEach(t => { tone('sine', 1047, 1047, .12, .14, t); tone('sine', 784, 784, .2, .12, t + .16); }), found: () => notes([392, 523, 659, 784, 1047, 1319, 1568], 'triangle', .5, .2, .09), revive: () => { hiss(1, .3, 300, 6000); notes([262, 392, 523, 784, 1047], 'triangle', .4, .2, .08); }, cores: () => notes([1568, 2093, 2637], 'sine', .1, .08, .045), perk: () => { notes([523, 784, 1047, 1568], 'square', .12, .09, .06); hiss(.2, .12, 5000, 900); },
+      fusion: e => { hiss(1.1, .28, 300, 8000); notes(e.rank > 1 ? [523, 784, 1047] : [262, 392, 523, 659, 784, 1047, 1319, 1568], 'triangle', .5, .2, .08); }, pulsing: () => { tone('sine', 420, 900, .1, .07); }, reflect: () => { hiss(.18, .2, 9000, 1800, 0, master, 'highpass'); tone('square', 1200, 420, .12, .08); },
+      mast: () => notes([440, 660, 880], 'triangle', .14, .14, .08), fallen: () => { hiss(.6, .4, 2000, 100); notes([330, 247, 196], 'sawtooth', .2, .16, .12); }, probe: () => tone('sine', 220, 880, .5, .16), loaded: () => [0, .16, .32].forEach(t => tone('square', 988, 988, .06, .11, t)), burnt: () => { hiss(1, .5, 3000, 60); tone('sine', 140, 28, .8, .45); }, courier: () => notes([659, 880, 659, 880], 'square', .07, .09, .07), rift: () => { tone('sawtooth', 70, 420, .5, .14, 0, master, 900); hiss(.4, .14, 500, 5000); }, missiondone: () => notes([523, 659, 784, 1047, 784, 1047], 'triangle', .22, .18, .09),
+      rail: () => { hiss(.7, .5, 9000, 120); tone('sawtooth', 1800, 60, .4, .25); tone('sine', 110, 30, .6, .5); }, slash: () => { hiss(.14, .22, 1200, 9000, 0, master, 'highpass'); }, flare: () => { hiss(.35, .22, 2600, 300); tone('sine', 180, 70, .3, .18); }, rich: () => { hiss(1.4, .16, 1500, 11000, 0, master, 'highpass'); notes([523, 659, 784, 1047, 1319, 1568, 2093, 2637], 'triangle', .45, .17, .085); },
+      gravity: () => tone('sawtooth', 60, 170, 1.4, .25, 0, master, 500), warn: () => tone('square', 700, 700, .07, .08), lash: () => { hiss(.35, .35, 1500, 200); tone('sine', 220, 45, .35, .4); }, over: () => notes([392, 330, 262, 196], 'triangle', .5, .25, .24), win: () => notes([392, 523, 659, 784, 1047], 'triangle', .7, .22, .18),
+    };
+    let pitch = 0; const last = {}, GAP = { shot: .05, xp: .045, boom: .04, block: .06, blast: .06, item: .05, crumble: .05, arc: .1, burst: .07, cores: .12, slash: .1, pulsing: .12, reflect: .1, courier: 1 };
+    return {
+      start, play(e) { if (!ctx || ctx.state !== 'running' || !FX[e.type]) return; const now = ctx.currentTime; if (now - (last[e.type] ?? -1) < (GAP[e.type] || 0)) return; last[e.type] = now; FX[e.type](e); },
+      mood(value) { mood = value; }, pause() { ctx?.suspend(); }, resume() { ctx?.resume(); },
+      get muted() { return muted; }, toggle() { muted = !muted; if (master) master.gain.value = muted ? 0 : .5; try { localStorage.setItem('vf-aprox-mute', muted ? '1' : '0'); } catch { /* storage can be blocked */ } return muted; },
+    };
+  }
+
+  exports.createAudio = createAudio;
+
+}));

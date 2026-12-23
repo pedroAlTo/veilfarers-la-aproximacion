@@ -1,0 +1,44 @@
+// Weapons and rarity. Every number to tune is in this folder.
+// Distances are in world units: a tile is 16 and the default view is 960 × 540.
+export const MAX_LEVEL = 5, WEAPON_SLOTS = 4;
+
+// Rarity of each offer. `gain`: levels it gives. `odds`: weight in the first region.
+export const TIERS = [
+  { id: 'blue', name: 'Common', gain: 1, odds: 70 }, { id: 'purple', name: 'Rare', gain: 2, odds: 23.5 }, { id: 'gold', name: 'Epic', gain: 3, odds: 6 }, { id: 'diamond', name: 'Diamond', gain: 5, odds: .5 },
+];
+// The rarest reward: any level or chest can turn into a diamond chest. More offers, and the high rarities `boost` times as likely.
+export const RICH = { chance: .005, offers: 5, boost: 2 };
+export const POWER = .12; // Extra damage for each level gained above the maximum.
+
+// `levels[i]` holds the values of level i+1 and `say[i]` what the shop shows for it.
+// A weapon at level 5 becomes its `evolution` if the ship carries the module `needs`.
+export const WEAPONS = {
+  cannon: { name: 'Pulse Cannon', text: 'Fires straight ahead.', needs: 'haste',
+    levels: [{ shots: 1, dmg: 12, cd: .26 }, { shots: 2, dmg: 11, cd: .26 }, { shots: 2, dmg: 15, cd: .25 }, { shots: 3, dmg: 15, cd: .25 }, { shots: 3, dmg: 19, cd: .23, pierce: 1 }],
+    say: ['', '+1 shot', '+4 damage', '+1 shot', '+4 damage, pierces one enemy'],
+    evolution: { name: 'Skarrh Barrage', text: 'A fan of five piercing shots.', shots: 5, dmg: 22, cd: .22, pierce: 3, fan: .34 } },
+  laser: { name: 'Laser', text: 'A beam that pierces everything in line.', needs: 'damage',
+    levels: [{ dmg: 26, cd: 2.4, width: 6 }, { dmg: 38, cd: 2.3, width: 7 }, { dmg: 42, cd: 1.8, width: 8 }, { dmg: 54, cd: 1.8, width: 13 }, { dmg: 60, cd: 1.6, width: 13, rear: true }],
+    say: ['', '+12 damage', 'Faster reload', 'Wider beam, +12 damage', 'Also fires backwards'],
+    evolution: { name: 'Particle Lance', text: 'A constant beam that never shuts off.', dmg: 17, cd: .12, width: 15, steady: true } },
+  missile: { name: 'Missiles', text: 'They seek targets and explode.', needs: 'crit',
+    levels: [{ shots: 1, dmg: 20, cd: 1.5, blast: 18 }, { shots: 2, dmg: 20, cd: 1.5, blast: 18 }, { shots: 2, dmg: 30, cd: 1.4, blast: 20 }, { shots: 3, dmg: 32, cd: 1.4, blast: 22 }, { shots: 4, dmg: 38, cd: 1.3, blast: 28 }],
+    say: ['', '+1 missile', '+10 damage', '+1 missile', '+1 missile, bigger blast'],
+    evolution: { name: 'Nova Swarm', text: 'Eight missiles per salvo.', shots: 8, dmg: 38, cd: 1.05, blast: 28 } },
+  option: { name: 'Wingmen', text: 'Small ships that follow you and fire.', needs: 'speed',
+    levels: [{ count: 1, dmg: 8, cd: .5 }, { count: 2, dmg: 8, cd: .5 }, { count: 2, dmg: 12, cd: .45 }, { count: 3, dmg: 13, cd: .42 }, { count: 4, dmg: 15, cd: .4 }],
+    say: ['', '+1 wingman', '+4 damage', '+1 wingman', '+1 wingman, +2 damage'],
+    evolution: { name: 'Red Squadron', text: 'Four wingmen that aim on their own and pierce.', count: 4, dmg: 24, cd: .34, pierce: 2, aim: true } },
+  field: { name: 'Veil Field', text: 'Damages whatever comes close.', needs: 'area',
+    levels: [{ radius: 34, dmg: 6, cd: .4 }, { radius: 42, dmg: 7, cd: .4 }, { radius: 44, dmg: 11, cd: .4 }, { radius: 54, dmg: 12, cd: .36 }, { radius: 58, dmg: 17, cd: .34 }],
+    say: ['', 'Wider field', '+4 damage', 'Wider field', '+5 damage'],
+    evolution: { name: 'Veil Tempest', text: 'A huge field that also slows.', radius: 80, dmg: 24, cd: .32, slow: .5 } },
+  pearl: { name: 'Pearl', text: 'Circles you, deals damage and stops bullets.', needs: 'shield',
+    levels: [{ count: 1, dmg: 14, radius: 36, spin: 3 }, { count: 2, dmg: 14, radius: 36, spin: 3 }, { count: 2, dmg: 22, radius: 40, spin: 3.3 }, { count: 3, dmg: 24, radius: 42, spin: 3.4 }, { count: 4, dmg: 30, radius: 46, spin: 3.6 }],
+    say: ['', '+1 pearl', '+8 damage', '+1 pearl', '+1 pearl, +6 damage'],
+    evolution: { name: 'Pearl Crown', text: 'Two rings of pearls turning opposite ways.', count: 7, dmg: 40, radius: 44, spin: 3.8, double: true } },
+  arc: { name: 'Ion Arc', text: 'Lightning that jumps between enemies.', needs: 'armour',
+    levels: [{ jumps: 3, dmg: 16, cd: 1.4, reach: 110 }, { jumps: 4, dmg: 18, cd: 1.4, reach: 115 }, { jumps: 4, dmg: 28, cd: 1.3, reach: 120 }, { jumps: 6, dmg: 30, cd: 1.3, reach: 125 }, { jumps: 7, dmg: 36, cd: 1.05, reach: 130 }],
+    say: ['', '+1 jump', '+10 damage', '+2 jumps', 'Faster reload, +1 jump'],
+    evolution: { name: 'Veil Lightning', text: 'Jumps across fourteen enemies.', jumps: 14, dmg: 46, cd: .75, reach: 170 } },
+};

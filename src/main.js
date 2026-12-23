@@ -1,121 +1,93 @@
-import '@fontsource/roboto-condensed/latin-600.css';
-import '@fontsource/roboto-condensed/latin-800.css';
-import './style.css';
-import logo from './logo.png';
-import pilot from './ui/pilot.webp';
-import { newGame, step, buy, reroll, leaveShop, stats, needFor, boss, rerollCost, extraCost, STEP, BEACONS, target } from './game.js';
-import { startEvent } from './events.js';
-import { WEAPONS, MODULES, FOES, STAGES, ITEMS, TIERS, POWER, MAX_LEVEL, SHIPS, MISSIONS, EVENTS, LATE } from './catalog.js';
-import { createView, ZOOMS } from './view.js';
-import { createLog } from './hangar.js';
-import { createRoulette } from './roulette.js';
-import { createArt } from './art.js';
-import { createInput } from './input.js';
-import { createPad, moveFocus, pressFocus } from './pad.js';
-import { version } from '../package.json';
-import { createAudio } from './audio.js';
+// Starts the game and passes from one screen to another. Each screen is in screens/, the rules in rules/,
+// the numbers in data/ and everything that is seen in draw/.
+import { newGame, step, buy, reroll, leaveShop, boss, STEP, target } from './rules/game.js';
+import { startEvent } from './rules/events.js';
+import { createLog } from './rules/hangar.js';
+import { SHIPS } from './data/index.js';
+import { createView, ZOOMS } from './draw/view.js';
+import { createArt } from './draw/art.js';
+import { frame as picture } from './draw/pictures.js';
+import { createInput } from './controls/input.js';
+import { createPad, moveFocus, pressFocus } from './controls/pad.js';
+import { createAudio } from './sound/audio.js';
+import { $, read, load, save } from './screens/common.js';
+import { createTitle } from './screens/title.js';
+import { createWorkshop } from './screens/workshop.js';
+import { createCollection } from './screens/collection.js';
+import { createUpgrades } from './screens/upgrades.js';
+import { createResults } from './screens/results.js';
+import { createPadScreen } from './screens/gamepad.js';
+import { createNotices } from './screens/notices.js';
+import { createHud } from './screens/hud.js';
+import { createRoulette } from './screens/roulette.js';
 
-const $ = id => document.getElementById(id), canvas = $('stage'), view = createView(canvas, await createArt()), input = createInput(canvas), audio = createAudio(), menu = $('menu'), hud = $('hud'), CAT = id => WEAPONS[id] || MODULES[id];
-const load = key => { try { return Number(localStorage.getItem('vf-aprox-' + key)) || 0; } catch { return 0; } }, save = (key, value) => { try { localStorage.setItem('vf-aprox-' + key, value); } catch { /* storage can be blocked */ } };
-const icons = Object.fromEntries(Object.entries(view.S.icons).map(([id, c]) => [id, c.toDataURL()])), icon = id => `<img class="icon" src="${icons[id]}" alt="">`;
-const read = key => { try { return localStorage.getItem('vf-aprox-' + key); } catch { return null; } }, pad = createPad({ load: read, save }), log = createLog(() => read('log'), v => save('log', v)), roulette = createRoulette($('fx'), icons, e => audio.play(e)), FLEET = Object.keys(SHIPS);
-view.ship = log.open(read('fleet') in SHIPS ? read('fleet') : 'vanguard') && read('fleet') in SHIPS ? read('fleet') : 'vanguard'; let shown = view.ship, won = []; $('pilot').src = pilot; view.setZoom(read('zoom') == null ? matchMedia('(pointer:coarse)').matches ? 1 : 2 : load('zoom'));
-function zoomBy(d) { const was = view.zoom; if (view.setZoom(was + d) !== was) { save('zoom', view.zoom); if (screen === 'play') { banner(`Cámara: ${ZOOMS[view.zoom][1].toLowerCase()}`); bannerTime = .9; } if (screen === 'pause') $('zoomname').textContent = ZOOMS[view.zoom][1]; } }
-let usingPad = false, padFrom = 'title', toastTime = 0; const kbd = i => `<kbd>${pad.name(i)}</kbd>`, toast = s => { $('toast').textContent = s; $('toast').hidden = false; toastTime = 4; }, focusOn = q => menu.querySelector(q)?.focus({ preventScroll: true });
-const count = (stat, n) => { for (const id of log.add(stat, n)) { won.push(id); news.push(id); } }, news = [];
-let g = newGame({ seed: 4, ship: view.ship }), screen = 'title', acc = 0, last = 0, bannerTime = 0, logTime = 0, guard = 0, lastKit = '';
-const time = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-const fit = () => view.resize(innerWidth, innerHeight); addEventListener('resize', fit); fit();
+async function start() {
+  const canvas = $('stage'), menu = $('menu'), view = createView(canvas, await createArt()), icons = Object.fromEntries(Object.entries(view.S.icons).map(([id, c]) => [id, c.toDataURL()]));
+  // What all the screens share.
+  const ui = { g: null, view, menu, picture, won: [], shown: 'vanguard', usingPad: false, input: createInput(canvas), audio: createAudio(), pad: createPad({ load: read, save }), log: createLog(() => read('log'), v => save('log', v)), icon: id => `<img class="icon" src="${icons[id]}" alt="">`, extras: () => `<button data-go="mute" class="plain">${ui.audio.muted ? 'Sound on' : 'Mute'}</button><button data-go="pads" class="plain">Gamepad</button>` };
+  const { input, audio, pad, log } = ui, notices = ui.notices = createNotices(ui); ui.toast = notices.toast; const title = ui.title = createTitle(ui), upgrades = ui.upgrades = createUpgrades(ui), workshop = createWorkshop(ui), collection = createCollection(ui), results = createResults(ui), padScreen = createPadScreen(ui), hud = createHud(ui), roulette = createRoulette($('fx'), icons, e => audio.play(e));
+  const kept = read('fleet'); view.ship = ui.shown = kept in SHIPS && log.open(kept) ? kept : 'vanguard'; $('pilot').src = picture('pilot.webp'); view.setZoom(read('zoom') == null ? matchMedia('(pointer:coarse)').matches ? 1 : 2 : load('zoom'));
+  let screen = 'title', acc = 0, last = 0, guard = 0, ending = 0, slow = 0, tally = 0, workFrom = 'title', demoDir = 0, wheel = 0, meet = 0, news = []; const cruise = () => { ui.g = newGame({ seed: 4, ship: view.ship }); view.reset(); }; cruise();
+  const fit = () => view.resize(innerWidth, innerHeight); addEventListener('resize', fit); fit(); const focusOn = q => menu.querySelector(q)?.focus({ preventScroll: true });
+  function zoomBy(d) { const was = view.zoom; if (view.setZoom(was + d) !== was) { save('zoom', view.zoom); if (screen === 'play') notices.banner(`Camera: ${ZOOMS[view.zoom][1].toLowerCase()}`, '', '', .9); if (screen === 'pause') $('zoomname').textContent = ZOOMS[view.zoom][1]; } }
 
-function banner(title, text = '', look = '') { const b = $('banner'); b.className = look; b.innerHTML = `<strong>${title}</strong>${text ? `<span>${text}</span>` : ''}`; bannerTime = 2.8; }
-const padControls = all => `<dl><dt>Mover</dt><dd>Palanca o cruceta. La nave no se para nunca; hacia atrás, da la vuelta</dd><dt>Disparar</dt><dd>Automático</dd><dt>Poder</dt><dd>${kbd(0)}, ${kbd(2)} o ${kbd(7)}. Se carga con Hope al destruir enemigos</dd><dt>Alejar o acercar</dt><dd>${kbd(4)} · ${kbd(5)}</dd><dt>Pausa y mapa</dt><dd>${kbd(9)}</dd>${all ? `<dt>En los menús</dt><dd>${kbd(0)} acepta · ${kbd(1)} vuelve</dd>` : ''}</dl>`;
-const controls = () => usingPad ? padControls() : input.touched || matchMedia('(pointer:coarse)').matches
-  ? '<dl><dt>Mover</dt><dd>Desliza el dedo. La nave no se para nunca; hacia atrás, da la vuelta</dd><dt>Disparar</dt><dd>Automático</dd><dt>Nova</dt><dd>Botón. Se carga con Hope al destruir enemigos</dd></dl>'.replace('<dt>Nova', '<dt>Poder')
-  : '<dl><dt>Mover</dt><dd>Flechas o WASD. La nave no se para nunca; hacia atrás, da la vuelta</dd><dt>Disparar</dt><dd>Automático</dd><dt>Poder</dt><dd>Espacio. Se carga con Hope al destruir enemigos</dd><dt>Acercar o alejar</dt><dd>Rueda del ratón, + o −</dd><dt>Pausa y mapa</dt><dd>P o Esc</dd></dl>';
-function results() { return `<ul class="stats"><li><b>${time(g.time)}</b>tiempo</li><li><b>${g.level}</b>nivel</li><li><b>${g.kills}</b>destruidos</li><li><b>${g.secrets}/${g.secretTotal}</b>secretos</li></ul>${won.length ? `<div class="prize">${won.map(id => `<p><img src="${view.S.poster[id]}" alt=""><b>${SHIPS[id].name}</b> ya está en el hangar</p>`).join('')}</div>` : ''}`; }
-const meter = (name, n) => `<li>${name}<i>${'<b class="on"></b>'.repeat(n)}${'<b></b>'.repeat(6 - n)}</i></li>`;
-function hangar() {
-  const s = SHIPS[shown], open = log.open(shown), [n, need] = log.progress(shown), guns = Object.keys(s.start).map(id => `${icon(id)}<span>${WEAPONS[id].name}</span>`).join('');
-  return `<div class="hangar" role="group" aria-label="Nave">${FLEET.map(id => `<button class="plain${log.open(id) ? '' : ' shut'}" data-ship="${id}" aria-pressed="${shown === id}" aria-label="${SHIPS[id].name}${log.open(id) ? '' : ', bloqueada'}"><img src="${view.S.poster[id]}" alt=""></button>`).join('')}</div><div class="sheet${open ? '' : ' shut'}"><div><h2>${s.name}</h2><small>${s.role}</small><img class="model" src="${view.S.poster[shown]}" alt=""></div><div>${open ? `<ul class="bars">${meter('Velocidad', s.bars[0])}${meter('Casco', s.bars[1])}${meter('Ataque', s.bars[2])}</ul><p class="guns">${guns}</p><p>${s.passive}</p><p><b>${s.power.name}.</b> ${s.power.text}</p>` : `<p class="lock">${s.unlock.text}</p>${need > 1 ? `<i class="count"><b style="width:${n / need * 100}%"></b></i><p>${n} de ${need}</p>` : ''}<p><b>${s.power.name}.</b> ${s.power.text}</p>`}</div></div>`;
-}
-function show(name, spin) {
-  if (name !== 'shop') roulette.stop(); pad.hush(); screen = name; hud.hidden = name === 'title' || (name === 'pads' || name === 'learn') && padFrom === 'title'; menu.className = name; $('banner').hidden = name !== 'play'; if (name === 'play') { menu.innerHTML = ''; return; } const mute = `<button data-go="mute" class="plain">${audio.muted ? 'Activar sonido' : 'Silenciar'}</button>${pad.live ? '<button data-go="pads" class="plain">Mando</button>' : ''}`;
-  if (name === 'title') menu.innerHTML = `<div class="card"><img class="logo" src="${logo}" alt="VeilFarers"><h1>La aproximación</h1><p>El mercante Prosperity desapareció hace seis meses. Ha vuelto a aparecer a la deriva, al otro lado de una tormenta. Llega hasta él.</p><div class="go"><button data-go="start" ${log.open(shown) ? '' : 'disabled'}>Despegar</button>${mute}</div>${hangar()}${controls()}${load('best') ? `<p class="best">Mejor tiempo: ${time(load('best'))}</p>` : ''}<p class="version">Versión ${version.replace(/\.0$/, '')}</p></div>`;
-  if (name === 'pause') { menu.innerHTML = `<div class="card wide"><h1>Pausa</h1><canvas id="bigmap" aria-label="Mapa de la región"></canvas><p>${STAGES[g.here].name}. Misión ${g.round[g.here] + 1} de 2, ${mission().name.toLowerCase()}: ${Math.min(BEACONS, g.beacons[g.here])} de ${BEACONS}. ${mission().text} Secretos ${g.secrets} de ${g.secretTotal}.</p>${build()}<div class="go"><button data-go="resume">Seguir</button><button data-go="start" class="plain">Empezar de nuevo</button><button data-go="hangar" class="plain">Cambiar de nave</button><button data-go="zoom" class="plain">Cámara: <span id="zoomname">${ZOOMS[view.zoom][1]}</span></button>${mute}</div></div>`; view.map($('bigmap'), g, g.here, 4); }
-  if (name === 'pads') menu.innerHTML = `<div class="card wide"><h1>Mando</h1>${padControls(true)}<p style="margin-top:12px">${pad.learned ? 'Usas tu propia configuración.' : pad.standard ? 'El navegador reconoce este mando.' : 'El navegador no reconoce del todo este mando. Si algún botón no cuadra, cámbialo aquí.'}</p><div class="go"><button data-go="padback">Volver</button><button data-go="learn" class="plain">Cambiar botones</button>${pad.learned ? '<button data-go="forget" class="plain">Quitar mis cambios</button>' : ''}${pad.shakes ? `<button data-go="shake" class="plain">Vibración: ${pad.shake ? 'sí' : 'no'}</button>` : ''}</div></div>`;
-  if (name === 'learn') { menu.innerHTML = '<div class="card wide"><h1>Cambiar botones</h1><p>Pulsa en el mando el botón para:</p><p id="asked"></p><div class="go"><button data-go="pads" class="plain">Cancelar</button></div></div>'; pad.learn(LEARN.map(l => l[0]), i => { $('asked').textContent = LEARN.find(l => l[0] === i)[1]; }, () => { show('pads'); toast('Botones guardados'); }); }
-  if (name === 'over') menu.innerHTML = `<div class="card"><h1>Nave perdida</h1><p>${STAGES[g.stage].name}</p>${results()}<div class="go">${g.stage ? '<button data-go="retry">Reintentar esta región</button><button data-go="start" class="plain">Empezar de nuevo</button>' : '<button data-go="start">Otra partida</button>'}<button data-go="hangar" class="plain">Cambiar de nave</button></div></div>`;
-  if (name === 'win') { if (!load('best') || g.time < load('best')) save('best', g.time); menu.innerHTML = `<div class="card"><h1>Prosperity a la vista</h1><p>El mercante está intacto. Las luces siguen encendidas y nadie contesta. La escotilla se abre sola.</p>${results()}${build()}<div class="go"><button data-go="start">Otra partida</button><button data-go="hangar" class="plain">Cambiar de nave</button></div></div>`; }
-  if (name === 'shop') shop(spin); menu.querySelector('button:not(.plain)')?.focus({ preventScroll: true });
-}
-const pips = (n, evolved) => evolved ? '<span class="evo">Evolucionada</span>' : `<span class="pips">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(MAX_LEVEL - n)}</span>`;
-function build() { return `<div class="build">${[...Object.keys(g.weapons), ...Object.keys(g.modules)].map(id => { const w = WEAPONS[id], n = g.weapons[id] || g.modules[id]; return `<div>${icon(id)}<p><b>${g.evolved[id] ? w.evolution.name : CAT(id).name}</b>${pips(n, g.evolved[id])}${w && !g.evolved[id] ? `<small>Evoluciona con ${MODULES[w.needs].name}</small>` : ''}</p></div>`; }).join('')}</div>`; }
-function offerText(o) {
-  if (o.kind === 'evolution') return WEAPONS[o.id].evolution.text; const c = CAT(o.id), lines = o.kind === 'module' ? sum(o) : c.say.slice(Math.max(1, o.from), o.to).filter(Boolean); if (!o.from) lines.unshift(c.text); if (o.power) lines.push(`+${Math.round(o.power * POWER * 100)} % de daño`); return lines.join('<br>');
-}
-// «+10 % de daño» three times reads better as «+30 % de daño».
-function sum(o) { const c = MODULES[o.id], list = c.say.slice(o.from, o.to), n = list.length; if (o.id === 'magnet') return [list.at(-1)]; return o.id === 'shield' ? [list.at(-1), ...(n > 1 ? list.slice(0, -1).filter(t => t.startsWith('Recarga') && !list.at(-1).startsWith('Recarga')).slice(-1) : [])] : [list[0].replace(/\d+/g, d => d * n)]; }
-const mission = (r = g.here) => MISSIONS[g.missions[r]];
-function shop(spin) {
-  const kind = g.shop, paid = g.taken, title = kind === 'chest' ? 'Cofre' : kind === 'relic' ? 'Reliquia precursora' : g.level === 1 ? 'Prepara la nave' : `Nivel ${g.level}`;
-  menu.innerHTML = `<div class="store"><h1>${title}</h1><p>${paid ? `Puedes comprar otra por ${extraCost(g)} créditos` : 'Elige una mejora'}</p><div class="offers">${g.offers.map((o, i) => { const c = CAT(o.id), tier = TIERS[o.tier], evo = o.kind === 'evolution'; const mate = c.needs || partner(o.id); return `<button data-buy="${i}" class="offer ${tier.id}" ${o.sold ? 'disabled' : ''}><span class="frame"><strong>${evo ? c.evolution.name : c.name}</strong><span class="big">${icon(o.id)}</span><span class="slot">${evo ? '★' : `<i>Nv</i>${o.to}`}</span><span class="slot up">${evo ? 'Evo' : `+${TIERS[o.tier].gain}`}</span><span class="slot">${mate && !g.evolved[o.id] ? icon(mate) : ''}</span><em>${o.sold ? 'Instalada' : `<kbd>${i + 1}</kbd> ${evo ? 'Evolución' : tier.name}`}</em></span><span class="step">${evo ? c.name : !o.from ? 'Nueva' : o.from === o.to ? 'Más potencia' : `Nivel ${o.from} → ${o.to}`}</span><span class="text">${offerText(o)}</span>${c.needs && !evo && !g.evolved[o.id] ? `<small>Evoluciona con ${MODULES[c.needs].name}</small>` : o.kind === 'module' ? hint(o.id) : ''}</button>`; }).join('')}</div><div class="go">${paid ? '<button data-go="leave">Seguir</button>' : `<button data-go="reroll" class="plain" ${g.credits < rerollCost(g) ? 'disabled' : ''}>Cambiar opciones: ${rerollCost(g)} créditos</button>`}<span class="purse">Tienes ${g.credits}</span></div></div>`; if (spin) roulette.start(menu.querySelector('.store'), spin, g.offers, () => { guard = performance.now() + 260; menu.querySelector('.offer')?.focus({ preventScroll: true }); }); else roulette.stop();
-}
-const partner = id => Object.keys(g.weapons).find(k => WEAPONS[k].needs === id && !g.evolved[k]);
-const hint = id => { const w = Object.keys(g.weapons).filter(k => WEAPONS[k].needs === id && !g.evolved[k]); return w.length ? `<small class="good">Evoluciona: ${WEAPONS[w[0]].name}</small>` : ''; };
-const LEARN = [[0, 'Poder y aceptar'], [1, 'Volver'], [4, 'Alejar la cámara'], [5, 'Acercar la cámara'], [9, 'Pausa']];
-const refresh = () => { const d = document.activeElement?.dataset || {}, at = d.go ? `[data-go=${d.go}]` : d.ship ? `[data-ship=${d.ship}]` : ''; show(screen); if (at) focusOn(at); };
-function look(on) { if (on === usingPad) return; usingPad = on; document.body.classList.toggle('pad', on); if (screen === 'title') refresh(); }
-function act(go) {
-  audio.start(); if (go === 'mute') { audio.toggle(); refresh(); return; } if (go === 'pads') { if (screen !== 'pads' && screen !== 'learn') padFrom = screen; pad.stop(); show('pads'); return; } if (go === 'padback') { show(padFrom); focusOn('[data-go=pads]'); return; } if (go === 'learn') { show('learn'); return; } if (go === 'forget') { pad.forget(); show('pads'); return; } if (go === 'shake') { pad.shake = !pad.shake; refresh(); pad.rumble(.5, .5, 180); return; } if (go === 'zoom') { if (view.zoom === ZOOMS.length - 1) { view.setZoom(0); save('zoom', 0); $('zoomname').textContent = ZOOMS[0][1]; } else zoomBy(1); return; } if (go === 'hangar') { g = newGame({ seed: 4, ship: view.ship }); view.reset(); audio.resume(); show('title'); return; }
-  if (go === 'start' || go === 'retry') { g = newGame({ seed: Math.floor(Math.random() * 1e6) + 1, stage: go === 'retry' ? g.stage : 0, ship: view.ship }); won = []; news.length = 0; count('runs', 1); view.reset(); input.reset(); acc = 0; lastKit = ''; $('log').className = ''; for (const e of g.events) react(e); show('play'); }
-  if (go === 'resume') { audio.resume(); input.reset(); show('play'); } if (go === 'reroll' && reroll(g)) { audio.play({ type: 'item', kind: 'credit' }); show('shop', 'reroll'); } if (go === 'leave') { leaveShop(g); show('play'); }
-}
-function pick(i) { if (screen !== 'shop' || performance.now() < guard) return; if (roulette.busy) { roulette.skip(); return; } if (!buy(g, i)) return; audio.play({ type: 'item', kind: 'module' }); input.reset(); if (g.state === 'play') show('play'); else show('shop'); guard = performance.now() + 180; }
-menu.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; if (roulette.busy) { roulette.skip(); return; } if (b.dataset.ship) { shown = b.dataset.ship; if (log.open(shown)) { view.ship = g.ship = shown; save('fleet', shown); } show('title'); menu.querySelector(`[data-ship=${shown}]`).focus(); } else if (b.dataset.buy) pick(+b.dataset.buy); else act(b.dataset.go); });
-const pause = () => { if (screen === 'play' && g.state === 'play') { audio.pause(); show('pause'); } }; $('bpause').onclick = pause; $('nova').onclick = e => { input.press(); e.currentTarget.blur(); }; addEventListener('blur', pause); document.addEventListener('visibilitychange', () => document.hidden && pause());
-const RUMBLE = { hull: [.8, .5, 180], shield: [.3, .6, 120], nova: [.8, .8, 300], collapse: [.6, .3, 200], boss: [.6, .3, 350], phase: [.6, .5, 300], over: [1, 1, 600], gate: [.8, .8, 500] };
-const goBack = () => { if (screen === 'pause') act('resume'); else if (screen === 'pads') act('padback'); else if (screen === 'shop' && g.taken) act('leave'); };
-// The gamepad: in the menus a direction moves, the lower button accepts and the right one goes back.
-function usePad(dt) {
-  const q = pad.poll(dt), hit = i => q.down.has(i); if (toastTime > 0 && (toastTime -= dt) <= 0) $('toast').hidden = true;
-  if (q.left) { toast('Mando desconectado'); if (screen === 'learn' || screen === 'pads') show(screen === 'learn' ? 'pads' : screen); if (usingPad) pause(); look(false); return q; }
-  if (q.used) look(true); if (q.joined) { toast(pad.standard || pad.learned ? 'Mando conectado' : 'Mando conectado. Si algún botón no cuadra, cámbialo en Mando'); if (screen === 'title') refresh(); } if (q.down.size) audio.start(); if (screen === 'learn') return q;
-  if (screen === 'play') { if (hit(9)) pause(); else if (hit(4)) zoomBy(1); else if (hit(5)) zoomBy(-1); else if (hit(0) || hit(2) || hit(7)) input.press(); return q; } const was = screen;
-  if (roulette.busy) { if (q.down.size) roulette.skip(); } else if (q.nav) moveFocus(menu, q.nav); else if (hit(0)) pressFocus(menu); else if (hit(1) || hit(9) && was !== 'shop') goBack(); return q;
-}
-for (const n of ['pointerdown', 'pointermove']) addEventListener(n, e => { if (n === 'pointerdown' || Math.abs(e.movementX) + Math.abs(e.movementY) > 3) look(false); });
-addEventListener('keydown', e => { look(false); if (e.repeat) return; if (e.code === 'KeyM') { audio.toggle(); return; } if (['Minus', 'NumpadSubtract', 'Equal', 'NumpadAdd', 'BracketRight', 'Slash'].includes(e.code) && ['-', '+', '=', '−'].includes(e.key)) { zoomBy(e.key === '-' || e.key === '−' ? 1 : -1); return; } if (screen === 'play') { if (['KeyP', 'Escape', 'Tab'].includes(e.code)) { e.preventDefault(); pause(); } return; } if (screen === 'pause' && ['KeyP', 'Escape', 'Tab'].includes(e.code)) { e.preventDefault(); act('resume'); return; } if (e.code === 'Escape' && (screen === 'pads' || screen === 'learn')) { act(screen === 'pads' ? 'padback' : 'pads'); return; } if (screen === 'shop' && roulette.busy) { e.preventDefault(); roulette.skip(); return; } if (screen === 'shop' && /^(Digit|Numpad)[1-3]$/.test(e.code)) { pick(+e.code.slice(-1) - 1); return; } const d = { ArrowRight: 'right', KeyD: 'right', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowUp: 'up', KeyW: 'up' }[e.code]; if (d) { e.preventDefault(); moveFocus(menu, d); } });
+  const PAGES = { title: () => title.html(), workshop: () => workshop.html(), collection: () => collection.html(), pads: () => padScreen.html(), learn: () => padScreen.lesson(), pause: () => results.pause(), over: () => results.over(), win: () => results.win(), shop: () => upgrades.html() };
+  function show(name, spin) {
+    if (name !== 'shop') roulette.stop(); pad.hush(); screen = name; const cover = name === 'pads' || name === 'learn' ? padScreen.from : name === 'workshop' || name === 'collection' ? workFrom : name; $('hud').hidden = cover === 'title'; menu.className = name; $('banner').hidden = name !== 'play'; if (name === 'play') { menu.innerHTML = ''; return; }
+    if (name === 'win' && (!load('best') || ui.g.time < load('best'))) save('best', ui.g.time); menu.innerHTML = PAGES[name](); if (name === 'pause') view.map($('bigmap'), ui.g, ui.g.here, 4); if (name === 'learn') padScreen.learn(() => { show('pads'); ui.toast('Buttons saved'); });
+    if (name === 'shop') { if (spin) roulette.start(menu.querySelector('.store'), spin, ui.g.offers, () => { guard = performance.now() + 260; focusOn('.offer'); }, ui.g.rich); else roulette.stop(); } focusOn('button:not(.plain):not(:disabled)'); menu.scrollTop = 0;
+  }
+  // Draws the screen again and leaves the chosen button where it was.
+  function refresh() { const d = document.activeElement?.dataset || {}, at = d.go ? `[data-go=${d.go}]` : d.ship ? `[data-ship=${d.ship}]` : d.perk ? `[data-perk=${d.perk}]` : '', top = menu.scrollTop; show(screen); if (at) focusOn(at); menu.scrollTop = top; }
+  function look(on) { if (on === ui.usingPad) return; ui.usingPad = on; document.body.classList.toggle('pad', on); if (screen === 'title') refresh(); }
+  function launch(stage) { ui.g = newGame({ seed: Math.floor(Math.random() * 1e6) + 1, stage, ship: view.ship, perks: log.perks, found: log.found }); ui.won = []; news = []; log.meet(ui.g); notices.clear(); notices.count('runs', 1); view.reset(); input.reset(); hud.reset(); acc = 0; tally = 0; for (const e of ui.g.events) notices.react(e); show('play'); }
+  const ACTS = {
+    mute() { audio.toggle(); refresh(); }, pads() { if (screen !== 'pads' && screen !== 'learn') padScreen.from = screen; pad.stop(); show('pads'); }, padback() { show(padScreen.from); focusOn('[data-go=pads]'); }, learn: () => show('learn'), forget() { pad.forget(); show('pads'); }, shake() { pad.shake = !pad.shake; refresh(); pad.rumble(.5, .5, 180); },
+    collection() { workFrom = screen; show('collection'); }, collectback() { show(workFrom); focusOn('[data-go=collection]'); },
+    workshop() { workFrom = screen; show('workshop'); }, workback() { show(workFrom); focusOn('[data-go=workshop]'); }, refund() { log.refund(); audio.play({ type: 'perk' }); show('workshop'); },
+    zoom() { if (view.zoom === ZOOMS.length - 1) { view.setZoom(0); save('zoom', 0); $('zoomname').textContent = ZOOMS[0][1]; } else zoomBy(1); }, hangar() { cruise(); audio.resume(); show('title'); }, start: () => launch(0), retry: () => launch(ui.g.stage), resume() { audio.resume(); input.reset(); show('play'); },
+    reroll() { if (reroll(ui.g)) { audio.play({ type: 'item', kind: 'credit' }); show('shop', 'reroll'); } }, leave() { leaveShop(ui.g); show('play'); },
+  };
+  const act = go => { audio.start(); ACTS[go]?.(); };
+  function pick(i) { if (screen !== 'shop' || performance.now() < guard) return; if (roulette.busy) { roulette.skip(); return; } const o = ui.g.offers?.[i]; ui.g.events = []; if (!buy(ui.g, i)) return; news.push(...ui.g.events); ui.g.events = []; log.meet(ui.g); if (o.tier === 3) notices.count('diamonds', 1); audio.play({ type: 'item', kind: 'module' }); input.reset(); show(ui.g.state === 'play' ? 'play' : 'shop'); guard = performance.now() + 180; }
+  function choose(id) { ui.shown = id; if (log.open(id)) { view.ship = ui.g.ship = id; save('fleet', id); } const top = menu.scrollTop; show('title'); focusOn(`[data-ship=${id}]`); menu.scrollTop = top; }
+  menu.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; if (roulette.busy) roulette.skip(); else if (b.dataset.ship) choose(b.dataset.ship); else if (b.dataset.perk) { audio.start(); if (workshop.buy(b.dataset.perk)) refresh(); } else if (b.dataset.buy) pick(+b.dataset.buy); else act(b.dataset.go); });
+  menu.addEventListener('dblclick', e => { if (e.target.closest('[data-ship]') && log.open(ui.shown)) act('start'); });
+  const pause = () => { if (screen === 'play' && ui.g.state === 'play') { audio.pause(); show('pause'); } }; $('bpause').onclick = pause; $('nova').onclick = e => { input.press(); e.currentTarget.blur(); }; addEventListener('blur', pause); document.addEventListener('visibilitychange', () => document.hidden && pause());
+  const goBack = () => { if (screen === 'pause') act('resume'); else if (screen === 'pads') act('padback'); else if (screen === 'workshop') act('workback'); else if (screen === 'collection') act('collectback'); else if (screen === 'shop' && ui.g.taken) act('leave'); };
 
-let wheel = 0; addEventListener('wheel', e => { if (screen !== 'play' || performance.now() < wheel) return; wheel = performance.now() + 160; zoomBy(Math.sign(e.deltaY)); }, { passive: true });
-const PHASE = { kryx: ['Marca líneas con la proa', 'Suelta anillos. Busca el hueco.'], kraken: ['Te arrastra con más fuerza', 'Llama a los rayos'], goliath: ['Abre el hangar', 'Su escudo para los disparos de frente. Rodéalo.'], titan: ['Núcleo expuesto: recibe más daño', 'Ataca con los tentáculos'], sentinel: ['Núcleo abierto: te atrae y recibe más daño', 'Sus disparos se paran en el tiempo'] };
-const SAY = { repair: '+30 de casco', pulse: 'Atraes toda la experiencia cercana', overdrive: 'Doble cadencia durante 9 segundos' };
-function react(e) {
-  if (usingPad && RUMBLE[e.type]) pad.rumble(...RUMBLE[e.type]);
-  if (e.type !== 'levelup') audio.play(e); if (e.type === 'stage') { const m = mission(e.index); banner(STAGES[e.index].name, `Misión 1: ${m.text}<br><small>${STAGES[e.index].text}</small>`); bannerTime = 4.2; }
-  if (e.type === 'event') { const v = EVENTS[e.id]; banner(v.name, v.text, v.good ? 'good' : 'danger'); bannerTime = 2.2; } if (e.type === 'late') banner(e.left ? 'Algo te busca' : 'El Segador', e.left ? 'Llevas demasiado tiempo aquí. Termina la misión.' : 'No se le puede matar. Huye al portal.', 'danger'); if (e.type === 'mission') { const m = MISSIONS[e.id]; banner(`Misión 2: ${m.name}`, m.text, 'good'); bannerTime = 3.6; } if (e.type === 'dropped') { banner('Cápsula suelta', 'Vuelve a por ella.', 'danger'); bannerTime = 1.6; } if (e.type === 'capsule') { banner(`Cápsula ${e.count} a bordo`, 'Llévala a la lanzadera.', 'good'); bannerTime = 1.6; } if (e.type === 'relay') { banner('Transmitiendo', 'No salgas del círculo.', 'good'); bannerTime = 1.6; } if (e.type === 'lost') banner('Carguero perdido', 'Sale otro desde el último tramo.', 'danger'); if (e.type === 'gate') count('boss' + e.region, 1); if (e.type === 'win') count('wins', 1); if (e.type === 'item' && e.secret) count('secrets', 1); if (e.type === 'boss') banner(FOES[e.kind].boss, '', 'danger'); if (e.type === 'ambush') banner(e.name || FOES[e.kind].name, e.name ? `${FOES[e.kind].name}. Lleva un cofre.` : 'Emboscada del Keeper. Lleva un cofre.', 'danger'); if (e.type === 'threat') { banner(`Amenaza ${e.level}`, 'Los enemigos aguantan y pegan más.'); bannerTime = 1.6; } if (e.type === 'phase') banner(`Fase ${e.level}`, PHASE[e.kind]?.[e.level - 2] || '', 'danger'); if (e.type === 'locked') banner('Portal cerrado', `Misión ${g.round[g.here] + 1} de 2, ${MISSIONS[e.mission].name.toLowerCase()}: faltan ${e.left}`);
-  if (e.type === 'beacon') banner(`${MISSIONS[e.mission].done} ${e.count} de ${BEACONS}`, e.count === BEACONS ? 'Misiones cumplidas. El portal responde.' : '', 'good'); if (e.type === 'gate') banner('Portal abierto', 'Puedes seguir, o volver a explorar.', 'good'); if (e.type === 'nova') { banner(SHIPS[e.ship].power.name, '', 'good'); bannerTime = 1.2; }
-  if (e.type === 'item') { if (e.text) { $('logtext').textContent = e.text; $('log').className = 'on'; logTime = 8; } if (e.secret) banner('Secreto encontrado', `${g.secrets} de ${g.secretTotal}`, 'good'); else if (e.kind === 'module') banner(e.gain ? (e.gain.kind === 'evolution' ? WEAPONS[e.gain.id].evolution.name : CAT(e.gain.id).name) : ITEMS.module.name, e.gain ? e.gain.to > e.gain.from ? `Sube a nivel ${e.gain.to}` : 'Más potencia' : '', 'good'); else if (SAY[e.kind]) banner(ITEMS[e.kind].name, SAY[e.kind], 'good'); }
+  // The gamepad: in the menus a direction moves, the lower button accepts and the right one goes back.
+  const RUMBLE = { hull: [.8, .5, 180], shield: [.3, .6, 120], nova: [.8, .8, 300], collapse: [.6, .3, 200], boss: [.6, .3, 350], phase: [.6, .5, 300], over: [1, 1, 600], gate: [.8, .8, 500], rail: [.7, .7, 160], found: [.5, .8, 400], revive: [1, 1, 500] };
+  function usePad(dt) {
+    const q = pad.poll(dt), hit = i => q.down.has(i); if (screen === 'pads') padScreen.frame();
+    if (q.left) { ui.toast('Gamepad disconnected'); if (screen === 'learn' || screen === 'pads') show('pads'); if (ui.usingPad) pause(); look(false); return q; }
+    if (q.used) look(true); if (q.joined) { ui.toast(pad.standard || pad.learned ? 'Gamepad connected' : 'Gamepad connected. If a button is wrong, change it in Gamepad'); if (screen === 'title' || screen === 'pads') refresh(); } if (q.down.size) audio.start(); if (screen === 'learn') return q;
+    if (screen === 'play') { if (hit(9)) pause(); else if (hit(4)) zoomBy(1); else if (hit(5)) zoomBy(-1); else if (hit(0) || hit(2) || hit(7)) input.press(); return q; } const was = screen;
+    if (roulette.busy) { if (q.down.size) roulette.skip(); } else if (q.nav) moveFocus(menu, q.nav); else if (hit(0)) pressFocus(menu); else if (hit(1) || hit(9) && was !== 'shop') goBack(); return q;
+  }
+  for (const n of ['pointerdown', 'pointermove']) addEventListener(n, e => { if (n === 'pointerdown' || Math.abs(e.movementX) + Math.abs(e.movementY) > 3) look(false); });
+  const WAY = { ArrowRight: 'right', KeyD: 'right', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowUp: 'up', KeyW: 'up' };
+  addEventListener('keydown', e => {
+    look(false); if (e.repeat && !WAY[e.code]) return; if (e.code === 'KeyM') { audio.toggle(); return; } if (['-', '+', '=', '−'].includes(e.key)) { zoomBy(e.key === '-' || e.key === '−' ? 1 : -1); return; } const out = ['KeyP', 'Escape', 'Tab'].includes(e.code);
+    if (screen === 'play') { if (out) { e.preventDefault(); pause(); } return; } if (screen === 'pause' && out) { e.preventDefault(); act('resume'); return; } if (e.code === 'Escape' && screen === 'learn') { act('pads'); return; } if (e.code === 'Escape' && screen !== 'shop') { goBack(); return; }
+    if (screen === 'shop' && roulette.busy) { e.preventDefault(); roulette.skip(); return; } if (screen === 'shop' && /^(Digit|Numpad)[1-5]$/.test(e.code)) { pick(+e.code.slice(-1) - 1); return; } if (WAY[e.code]) { e.preventDefault(); moveFocus(menu, WAY[e.code]); }
+  });
+  addEventListener('wheel', e => { if (screen !== 'play' || performance.now() < wheel) return; wheel = performance.now() + 160; zoomBy(Math.sign(e.deltaY)); }, { passive: true });
+
+  function play(dt, q) {
+    const g = ui.g; if ((meet -= dt) <= 0) { meet = 1; log.meet(g); } slow += ((dt > .026) - slow) * .015; if (slow > .7) { slow = 0; view.lower(); }
+    // On fast screens some frames have no step: the order waits.
+    acc += dt; const ask = acc >= STEP ? input.read(q) : null, all = news; news = []; let n = 0; while (acc >= STEP && n++ < 5) { step(g, ask); ask.nova = false; all.push(...g.events); acc -= STEP; if (g.state !== 'play') { acc = 0; break; } } if (acc > .1) acc = 0;
+    for (const e of all) { if (ui.usingPad && RUMBLE[e.type]) pad.rumble(...RUMBLE[e.type]); notices.react(e); } g.events = all; view.draw(g, dt); g.events = []; hud.frame(dt); notices.frame(dt);
+    const over = g.state === 'over' || g.state === 'win'; if (g.kills - tally >= 25 || over && g.kills > tally) { notices.count('kills', g.kills - tally); tally = g.kills; }
+    if (g.state === 'shop' && screen === 'play') { guard = performance.now() + 250; show('shop', g.shop); } if (over && !ending) ending = g.state === 'over' ? 1.5 : .3; if (ending > 0 && (ending -= dt) <= 0) { ending = 0; show(g.state); }
+  }
+  // Behind the title the ship cruises through the first station.
+  function demo(dt) { let g = ui.g; Object.assign(g, { pending: [], state: 'play', spawnWait: 99, crateWait: 99, eventWait: 99, fear: 0, stay: 5, ship: view.ship, weapons: SHIPS[view.ship].start }); g.player.inv = 9; demoDir += dt; step(g, { x: .5, y: Math.sin(demoDir * .8) * .35 + (g.player.hitWall & 1 ? Math.sign(Math.sin(demoDir)) : 0) }, dt || STEP); g.events = []; if (g.player.x > 2500) { cruise(); g = ui.g; } view.draw(g, dt); }
+  function frame(now) {
+    requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; const q = usePad(dt); notices.always(dt); if (screen === 'shop') roulette.frame(dt); if (screen === 'title') { demo(dt); return; }
+    if (screen === 'play' || ending > 0) play(dt, q); else view.draw(ui.g, dt, false); audio.mood($('hud').hidden ? 0 : boss(ui.g) ? 2 : 1);
+  }
+  window.game = { get g() { return ui.g; }, set g(v) { ui.g = v; }, step: (n, ask) => { for (let i = 0; i < n; i++) step(ui.g, ask); }, show, view, log, roulette, target, event: startEvent, fresh: o => { ui.g = newGame(o); view.reset(); } }; show('title'); requestAnimationFrame(frame);
 }
-let mapWait = 0;
-function drawHud(dt) {
-  const p = g.player, s = stats(g), b = boss(g); $('xp').firstChild.style.width = g.xp / needFor(g.level) * 100 + '%'; $('level').textContent = `Nv ${g.level}`; $('hull').style.width = p.hull / s.hull * 100 + '%'; $('hulltext').textContent = `${Math.ceil(p.hull)}/${s.hull}`; $('fear').style.width = g.fear + '%'; $('money').textContent = g.credits === 1 ? '1 crédito' : `${g.credits} créditos`; $('clock').textContent = time(g.time); $('threat').textContent = g.threat; if ($('place').textContent !== STAGES[g.here].name) $('place').textContent = STAGES[g.here].name;
-  $('shield').innerHTML = !s.charges ? '<em>Sin escudo</em>' : Array.from({ length: s.charges }, (_, i) => `<i><b style="width:${i < p.charges ? 100 : i === p.charges ? Math.max(0, 1 - p.recharge / s.recharge) * 100 : 0}%" class="${i < p.charges ? 'full' : ''}"></b></i>`).join('');
-  const near = g.items.find(o => o.kind === 'relay' && o.near && !o.lit), goal = g.bossOf[g.here] === 2 ? 'Portal abierto' : b ? '' : g.beacons[g.here] >= BEACONS ? 'Ve al portal' : near ? `Transmitiendo ${Math.floor(near.charge * 100)} %` : g.cargo ? `A bordo ${g.cargo}. ${mission().goal} ${g.beacons[g.here]}/${BEACONS}` : `${mission().goal} ${g.beacons[g.here]}/${BEACONS}`;
-  const ev = g.event, late = !b && g.bossOf[g.here] < 2 && g.stay > LATE - 30 && g.time > 5; $('event').hidden = !ev && !late; if (ev || late) { const name = ev ? EVENTS[ev.id].name : g.stay < LATE ? `El Segador llega en ${Math.ceil(LATE - g.stay)} s` : 'El Segador te persigue'; if ($('eventname').textContent !== name) $('eventname').textContent = name; $('event').className = ev && EVENTS[ev.id].good ? 'good' : ''; $('eventtime').style.width = (ev ? 1 - ev.t / ev.life : g.stay < LATE ? (LATE - g.stay) / 30 : 1) * 100 + '%'; }
-  const label = SHIPS[g.ship].power.name; if ($('novaname').textContent !== label) $('novaname').textContent = label; if (g.special) $('nova').style.setProperty('--left', 1 - g.special.t / g.special.life);
-  const text = goal && !b && g.bossOf[g.here] < 2 && g.beacons[g.here] < BEACONS ? `Misión ${g.round[g.here] + 1} de 2. ${goal}` : goal; if ($('goal').textContent !== text) $('goal').textContent = text; $('bossbar').hidden = !b; if (b) { $('bossname').textContent = FOES[b.kind].boss; $('bosshp').style.width = Math.max(0, b.hp / b.maxHp * 100) + '%'; }
-  const ready = g.hope >= 100; $('nova').className = ready ? 'ready' : ''; $('nova').firstChild.style.width = (g.special ? (1 - g.special.t / g.special.life) * 100 : g.hope) * .9 + '%'; const kit = JSON.stringify([g.weapons, g.modules, g.evolved]); if (kit !== lastKit) { lastKit = kit; $('kit').innerHTML = [g.weapons, g.modules].map(group => `<div>${Object.entries(group).map(([id, n]) => `<span class="${g.evolved[id] ? 'evolved' : ''}">${icon(id)}<b>${g.evolved[id] ? '★' : n}</b></span>`).join('')}</div>`).join(''); }
-  if (news.length && bannerTime < .5) { const id = news.shift(); banner('Nave nueva', `${SHIPS[id].name} te espera en el hangar.`, 'good'); bannerTime = 3.4; audio.play({ type: 'levelup', tier: 3 }); } if ((mapWait -= dt) <= 0) { mapWait = .2; view.map($('minimap'), g, g.here); } if (bannerTime > 0 && (bannerTime -= dt) <= 0) $('banner').className = 'gone'; if (logTime > 0 && (logTime -= dt) <= 0) $('log').className = ''; const t = input.stick, k = $('stick'); k.hidden = !t; if (t) { k.style.left = t.x + 'px'; k.style.top = t.y + 'px'; k.firstChild.style.transform = `translate(${t.dx}px,${t.dy}px)`; }
-}
-let ending = 0, slow = 0, tally = 0;
-function frame(now) {
-  requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; const q = usePad(dt);
-  if (screen === 'shop') roulette.frame(dt);
-  if (screen === 'title') { demo(dt); return; } if (screen === 'play' || ending > 0) {
-    slow += ((dt > .026) - slow) * .015; if (slow > .7) { slow = 0; view.lower(); } acc += dt; const ask = acc >= STEP ? input.read(q) : null; let n = 0; /* on fast screens some frames have no step: the order waits */ const all = []; while (acc >= STEP && n++ < 5) { step(g, ask); ask.nova = false; all.push(...g.events); acc -= STEP; if (g.state !== 'play') { acc = 0; break; } } if (acc > .1) acc = 0; for (const e of all) react(e); g.events = all; view.draw(g, dt); g.events = []; drawHud(dt);
-    if (g.state === 'shop' && screen === 'play') { guard = performance.now() + 250; show('shop', g.shop); } if (g.kills < tally) tally = 0; if (g.kills - tally >= 25 || (g.state !== 'play' && g.state !== 'shop' && g.kills > tally)) { count('kills', g.kills - tally); tally = g.kills; } if ((g.state === 'over' || g.state === 'win') && !ending) ending = g.state === 'over' ? 1.5 : .3; if (ending > 0 && (ending -= dt) <= 0) { ending = 0; show(g.state); }
-  } else view.draw(g, dt, false); audio.mood(screen === 'title' ? 0 : boss(g) ? 2 : 1);
-}
-// Behind the title the ship cruises through the first station.
-let demoDir = 0; function demo(dt) { g.player.inv = 9; g.pending = []; g.state = 'play'; g.spawnWait = 99; g.crateWait = 99; g.eventWait = 99; g.fear = 0; g.stay = 5; g.ship = view.ship; g.weapons = SHIPS[view.ship].start; demoDir += dt; step(g, { x: .5, y: Math.sin(demoDir * .8) * .35 + (g.player.hitWall & 1 ? Math.sign(Math.sin(demoDir)) : 0) }, dt || STEP); g.events = []; if (g.player.x > 2500) { g = newGame({ seed: 4, ship: view.ship }); view.reset(); } view.draw(g, dt); }
-window.juego = { get g() { return g; }, set g(v) { g = v; }, step: (n, ask) => { for (let i = 0; i < n; i++) step(g, ask); }, show, view, log, roulette, target, event: startEvent, fresh: o => { g = newGame(o); view.reset(); } }; show('title'); requestAnimationFrame(frame);
+start().catch(e => { $('menu').innerHTML = `<p style="margin:auto;max-width:40ch">The game could not start. Try Chrome, Edge or Firefox.<br><small>${String(e.message || e)}</small></p>`; throw e; });

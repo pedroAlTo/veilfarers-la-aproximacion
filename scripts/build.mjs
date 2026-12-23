@@ -1,0 +1,48 @@
+// Writes the finished game in game/: a page, and folders for the code, the styles and the art.
+// It opens with a double click, without a server. Browsers do not let a page opened that way load modules or read the
+// pixels of a loose picture, so the code goes as plain scripts, one for each folder of src, and the drawings travel inside .js files.
+import { rollup } from 'rollup';
+import { readFile, writeFile, mkdir, rm, readdir, copyFile } from 'node:fs/promises';
+import { dirname, relative, resolve, sep } from 'node:path';
+const ROOT = resolve(import.meta.dirname, '..'), OUT = resolve(ROOT, 'game'), at = (...p) => resolve(ROOT, ...p), put = async (file, text) => { const to = resolve(OUT, file); await mkdir(dirname(to), { recursive: true }); await writeFile(to, text); };
+const { version } = JSON.parse(await readFile(at('package.json'), 'utf8')); await rm(OUT, { recursive: true, force: true });
+
+// ── Code ──
+const json = { name: 'json', transform: (code, id) => id.endsWith('.json') ? { code: id.endsWith('package.json') ? `export const version = ${JSON.stringify(version)};` : `export default ${code};`, map: null } : null };
+const home = id => { const p = relative(at('src'), id).split(sep); return id.endsWith('package.json') ? 'screens' : p[0] === 'art' ? 'draw' : p.length > 1 ? p[0] : 'main'; };
+const bundle = await rollup({ input: { main: at('src/main.js') }, plugins: [json], onwarn: w => { if (w.code !== 'CIRCULAR_DEPENDENCY' || new Set(w.ids.map(home)).size > 1) throw new Error(w.message); } }); // files of one folder may call each other
+const { output } = await bundle.generate({ format: 'amd', manualChunks: id => home(id) === 'main' ? undefined : home(id), entryFileNames: '[name].js', chunkFileNames: '[name].js', generatedCode: 'es2015' });
+const order = [], add = c => { for (const d of c.imports) add(output.find(o => o.fileName === d)); if (!order.includes(c)) order.push(c); }; add(output.find(o => o.isEntry));
+for (const c of order) await put(`code/${c.fileName}`, c.code);
+await put('code/loader.js', `// Joins the scripts of this folder: each one leaves here what the next ones need.
+{ const done = {}; window.define = (needs, make) => { const out = {}, name = document.currentScript.src.split('/').pop().replace(/\\.js.*$/, ''); done[name] = out; make(...needs.map(n => n === 'exports' ? out : done[n.replace('./', '')])); }; }
+`);
+
+// ── Styles, with the letters inside ──
+const imports = async file => [...(await readFile(at(file), 'utf8')).matchAll(/@import '(.+?)'/g)].map(m => m[1]), sheets = (await imports('src/styles/index.css')).map(f => f.replace('./', ''));
+for (const name of sheets) {
+  if (name !== 'font.css') { await put('styles/' + name, await readFile(at('src/styles', name), 'utf8')); continue; }
+  let css = ''; for (const f of await imports('src/styles/font.css')) { const from = at('node_modules', f), text = await readFile(from, 'utf8'), [, file] = text.match(/url\(\.\/(.+?\.woff2)\)/), weight = text.match(/font-weight: (\d+)/)[1]; css += `@font-face{font-family:"Roboto Condensed";font-weight:${weight};font-display:block;src:url(data:font/woff2;base64,${(await readFile(resolve(dirname(from), 'files', file.split('/').pop()))).toString('base64')}) format("woff2")}\n`; }
+  await put('styles/font.css', css);
+}
+
+// ── Art ──
+const art = []; for (const folder of ['backdrops', 'sheets', 'ships']) for (const f of (await readdir(at('src/art', folder))).sort()) { const name = `${folder}/${f.replace('.webp', '')}`; art.push(`art/${name}.js`); await put(`art/${name}.js`, `(window.ART ??= {})['${name}'] = 'data:image/webp;base64,${(await readFile(at('src/art', folder, f))).toString('base64')}';\n`); }
+await mkdir(resolve(OUT, 'art/interface'), { recursive: true }); for (const f of await readdir(at('src/art/interface'))) await copyFile(at('src/art/interface', f), resolve(OUT, 'art/interface', f));
+
+// ── Page ──
+const swap = (text, from, to) => { if (!text.includes(from)) throw new Error('index.html has no ' + from); return text.replace(from, () => to); }, script = f => `<script defer src="${f}"></script>`;
+let page = await readFile(at('index.html'), 'utf8'); page = swap(page, '<link rel="stylesheet" href="/src/styles/index.css">\n', ''); page = swap(page, '</head>', sheets.map(f => `<link rel="stylesheet" href="styles/${f}">`).join('\n') + '\n</head>'); page = swap(page, '/src/art/interface/logo.png', 'art/interface/logo.png');
+page = swap(page, '<script type="module" src="/src/main.js"></script>', ['code/loader.js', ...art, ...order.map(c => `code/${c.fileName}`)].map(script).join('\n')); await put('index.html', page);
+await put('README.txt', `VeilFarers: The Approach. Version ${version}
+
+To play, open index.html with Chrome, Edge or Firefox. No internet or installation needed.
+If you got it in a zip, extract the whole folder first: it does not work from inside the zip.
+
+index.html   the page
+code/        rules, data, drawing, screens, gamepad and sound
+styles/      colors, sizes and font
+art/         ships, enemies, scenery, backdrops and interface
+`);
+let total = 0; for (const f of await readdir(OUT, { recursive: true, withFileTypes: true })) if (f.isFile()) total += (await readFile(resolve(f.parentPath, f.name))).length;
+console.log(`game/ ${version}: ${order.map(c => c.fileName).join(', ')}; ${sheets.length} styles, ${art.length} pieces of art, ${(total / 1e6).toFixed(1)} MB`);

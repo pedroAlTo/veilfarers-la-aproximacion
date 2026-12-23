@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Evoluciones de Veilfarers Survivors</title>
+<link rel="stylesheet" href="../../game/styles/font.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Evoluciones</h1>
+  <p class="lead">Marca dos o tres piezas y pulsa <b>Crear evolución</b>. Escribe qué hace y, cuando termines, copia el texto y pégalo en el chat. Esta página es para diseñar: no forma parte del juego.</p>
+  <p id="nosave" class="warn" hidden>Aquí no se puede guardar. Copia el texto antes de cerrar la página.</p>
+  <section id="pieces"></section>
+  <section><h2>Tus combinaciones nuevas <em id="count"></em></h2><div id="mine"></div></section>
+  <section id="done"></section>
+  <section id="out" hidden><h2>Texto para el chat</h2><textarea id="text" readonly rows="14" aria-label="Texto para el chat"></textarea></section>
+</main>
+<footer><div id="picked" aria-live="polite"></div><div class="go"><button id="make" class="main" disabled>Crear evolución</button><button id="copy">Copiar todo</button><button id="save">Descargar</button></div></footer>
+<script src="pieces.js"></script>
+<script src="list.js"></script>
+</body>
+</html>
