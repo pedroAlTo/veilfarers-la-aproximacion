@@ -21,7 +21,8 @@ No se cambian sin que lo pida.
 
 **Aspecto**
 - Sprites 2D de alta calidad con el estilo de las láminas de `art/`: la forma define el objeto y las líneas están bien delimitadas. Sin aspecto 3D y sin bloques homogéneos.
-- **La interfaz tiene dos estilos.** Fuera de la partida (título, taller, colección, mando y resultados), metal gris con mucha textura y detalle. Dentro (marcador, cartas, ruleta, avisos y pausa), la azul de marcos dibujados. Sustituye a la gris para todo de la 0.9.2.
+- **La interfaz es el kit del autor** (`art/interfaz-kit/`): metal, cristal oscuro, cian para lo encendido y ámbar para lo elegido, igual fuera y dentro de la partida. Sigue sus ejemplos de menú, hangar, taller, mejoras, marcador y pausa. **Única excepción: la elección de objetos** (cartas azul, morada, dorada y diamante, con su ruleta) se queda como estaba. Lo pidió dos veces. Sustituye a los dos estilos de la 0.9.2 y la 0.10.
+- El móvil no es prioritario: no gastar esfuerzo en él.
 - Escenarios e iconos salen de los paquetes del autor (Fases, Suelo y Arsenal).
 - La nave roja es la de los jugadores. Al girar, la nave se voltea de golpe.
 - Los elementos fijos del escenario con fuego, energía o cristal están animados.
@@ -125,17 +126,19 @@ Doce entornos del autor en `art/entornos/NN/` (fondo, bloques de suelo, material
 
 `art/iconos/arsenal.webp` guarda los 200 del autor a 256 px, y `arsenal.json` su clave y sus nombres, en el mismo orden. `ICONS` en `scripts/cut.py` dice cuál usa cada pieza; `python3 scripts/cut.py icons` escribe la hoja del juego.
 
-- El juego los lleva a 192 px. `src/draw/icons.js` dibuja cada uno al tamaño exacto de su hueco en esa pantalla, y `src/screens/icons.js` lo pone. No volver a dejar que los encoja el navegador: el autor los vio borrosos.
+- El juego los lleva a 256 px. `src/draw/icons.js` dibuja cada uno al tamaño exacto de su hueco en esa pantalla, y `src/screens/icons.js` lo pone. No volver a dejar que los encoja el navegador: el autor los vio borrosos.
 - `perk-…`: dibujo propio de una mejora del taller. `evo-…`: el de un arma evolucionada; estos siete los elegí yo.
 - Los demás no están en el juego. `docs/evoluciones/index.html` enseña los 200 numerados, para que el autor los pida por número, y la propuesta lleva uno sugerido para cada arma nueva.
 
 ## Aspecto de la interfaz
 
-- **Dentro de la partida:** azul, con los marcos de `src/art/interface/`. Es lo que definen todos los estilos salvo `steel.css`.
-- **Fuera:** `src/styles/steel.css`, que solo actúa con la clase `steel` de `#menu`. La pone `show()` en `src/main.js` según desde dónde se abrió la pantalla: el mando abierto desde la pausa sigue azul.
-- **El metal** lo pinta `python3 scripts/metal.py` (`steel-*.webp`): chapa cepillada con arañazos, marco con tornillos, placas, huecos y botones. Se colocan con `border-image`, así que valen para cualquier tamaño.
-- **Taller:** el hangar del autor (`art/sheets/taller.webp`), con la nave elegida flotando sobre la plataforma. Las naves en grande son `ship-*.webp`, de `python3 scripts/cut.py portraits`. En pantallas de menos de 1000 px solo queda el fondo.
-- Lo encendido (niveles, barras, tira del título) es cian, para unirlo con la interfaz de la partida. El cobre es lo importante.
+- **Piezas:** `src/styles/kit.css` (botones, placas, cristal con marco, visor redondo, luces) y `src/styles/menus.css` (cada pantalla). Solo actúan con la clase `kit` de `#menu`, que `show()` pone en todas menos en la elección de objetos. Esa usa `base.css` y `upgrades.css`.
+- **Medida:** `1rem` son diez puntos de una pantalla de 1600 × 900, así que los menús crecen con la ventana. El marcador (`hud.css`) sigue en píxeles.
+- **Dibujos:** `python3 scripts/kit.py` lleva los originales a `src/art/interface/kit-*.webp`. Si cambia un tamaño, hay que cambiar también los cortes de `border-image`.
+- **Pantallas:** el título (`title.js`), con la nave elegida sobre la plataforma; la Vanguard usa el dibujo de frente del autor (`hangar-vanguard.webp`) y las demás el suyo de lado. El hangar es ahora una pantalla propia (`fleet.js`). Hangar, taller y mejoras tienen placas a la izquierda y ficha a la derecha.
+- **Elegir:** con flechas o mando, la placa a la que llegas se muestra sola, y aceptar sobre ella hace lo principal (despegar o comprar). Con ratón se compra en la ficha. Devolver las mejoras pide confirmación.
+- `Change ship` lleva al hangar. Detrás del título ya no se simula ninguna partida.
+- Comprobado en 0.11.0: las cartas tienen los mismos estilos y posiciones que en 0.10.1 (1600 × 900 y 390 × 844), y los menús responden al teclado y a un mando simulado.
 
 ## Móvil y tablet
 

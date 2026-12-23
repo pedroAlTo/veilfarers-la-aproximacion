@@ -2,8 +2,8 @@
 @import './font.css';
 @import './base.css';
 @import './hud.css';
+@import './kit.css';
 @import './menus.css';
 @import './upgrades.css';
 @import './gamepad.css';
 @import './small-screens.css';
-@import './steel.css';

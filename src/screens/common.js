@@ -4,3 +4,8 @@ export const $ = id => document.getElementById(id), CAT = id => WEAPONS[id] || M
 export const read = key => { try { return localStorage.getItem('vf-aprox-' + key); } catch { return null; } }, load = key => Number(read(key)) || 0, save = (key, value) => { try { localStorage.setItem('vf-aprox-' + key, value); } catch { /* storage can be blocked */ } };
 export const time = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 export const cores = n => n === 1 ? '1 core' : `${n} cores`;
+// The pieces of the kit that several screens share: a row of lights, the scope with something in it, and the bar on top.
+export const ticks = (n, max) => `<span class="ticks">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(Math.max(0, max - n))}</span>`;
+export const scope = inside => `<div class="scope"><i></i>${inside}</div>`;
+export const bank = n => `<p class="bank"><i class="gem"></i><b>${n}</b> ${n === 1 ? 'core' : 'cores'}</p>`;
+export const bar = (title, note, back, total, extra = '') => `<header class="bar-top"><button data-go="${back}" class="plain slim"><span aria-hidden="true">‹</span> Back</button><h1>${title}</h1><p class="note">${note}</p><i class="ribs"></i>${extra}${bank(total)}</header>`;

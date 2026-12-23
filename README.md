@@ -1,4 +1,4 @@
-# Veilfarers Survivors: The Approach (0.10)
+# Veilfarers Survivors: The Approach (0.11)
 
 Juego de naves en 2D con exploración y mejoras al estilo de *Vampire Survivors*. Se juega en local. **Los textos del juego están en inglés**; esta documentación, en español.
 
@@ -52,13 +52,13 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 
 Decisiones, estado y pendientes: [HANDOVER.md](HANDOVER.md).
 
-`npm install`, `npm run dev`, `npm test`, `npm run build`. Para volver a recortar las láminas: `python3 scripts/cut.py` (Pillow y numpy, alrededor de un minuto) y `python3 scripts/metal.py` para el metal de los menús.
+`npm install`, `npm run dev`, `npm test`, `npm run build`. Para volver a recortar las láminas: `python3 scripts/cut.py` (Pillow y numpy, alrededor de un minuto) y `python3 scripts/kit.py` para el metal de los menús.
 
 `node tests/bot.js 1 8 1 1 vanguard`: el piloto automático juega las semillas 1 a 8. Con el cuarto número a 0 elige las mejoras al azar; el último dato es la nave.
 
 ## Origen
 
-- Los dibujos salen de las láminas aportadas por el autor (carpeta `art/`). El metal de los menús lo pinta `scripts/metal.py`.
+- Los dibujos salen de las láminas aportadas por el autor (carpeta `art/`). Las piezas de la interfaz, también del autor, las prepara `scripts/kit.py`.
 - La Crimson Skarrh es el plano de la nave que usa el VTT.
 - Mapas, efectos y sonidos se generan por código. La letra es Roboto Condensed (licencia OFL).
 - Los jefes, las regiones y los diarios son añadidos: *The Derelict's Secret* solo describe el campo de asteroides y el *Prosperity*.
