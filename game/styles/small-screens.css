@@ -7,3 +7,5 @@
 @media(prefers-reduced-motion:reduce){.landed .frame,.opened *,.offer.diamond .frame:before,.offer.diamond .frame:after,.rich h1{animation:none!important}#banner.gone{transition:none}}
 @media(max-width:1000px){#menu.title{flex-direction:column;align-items:stretch}.title .card{flex:none;margin:0 auto;width:100%}.side{flex:none;width:100%;max-width:540px;margin:0 auto}.version{position:static}.hangar{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}.perks{grid-template-columns:1fr}}
 @media(max-width:760px) and (min-height:481px){.offers[data-n="5"]{--w:min(250px,70vw,21vh)}.offers[data-n="5"] .text,.offers[data-n="5"] .step{display:none}}
+@media(max-width:760px){#beastbar{top:200px;width:92vw;padding:6px 10px;gap:3px 10px}#beastbar span{font-size:14px}}
+@media(max-height:480px){#beastbar{top:92px;left:62px;transform:none;width:calc(100vw - 236px);padding:5px 10px;gap:2px 10px}#beastbar span{font-size:14px}#beastbar i{height:9px}#beastbar .crack{height:5px}}

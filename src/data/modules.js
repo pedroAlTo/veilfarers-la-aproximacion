@@ -14,7 +14,7 @@ export const MODULES = {
   learn: { name: 'Learning', text: 'You level up sooner.', say: Array(5).fill('+10% experience') },
   hope: { name: 'Hope', text: 'Your ship power charges sooner.', say: Array(5).fill('+12% Hope') },
 };
-// Evolutions of two modules. When both reach the top level this one is offered. The two of them stay as they are and the
+// Evolutions of two upgrades: modules, weapons or one of each. When both reach the top level this one is offered. They stay as they are and the
 // evolution adds a new rank of its own, from 1 to 5: `ranks[i]` holds its values at rank i+1 and `say[i]` what is shown.
 // To add one: a line here, what it does in rules/fusions.js, an icon in draw/art.js and how it looks in draw/fusion-show.js.
 export const FUSIONS = {
@@ -23,6 +23,7 @@ export const FUSIONS = {
   darkmatter: { name: 'Black Matter', of: ['damage', 'crit'], text: 'Critical hits open a burst of dark energy that stays there and keeps exploding.', ranks: [{ dmg: 10, area: 34, life: 2 }, { dmg: 15, area: 40, life: 2.5 }, { dmg: 21, area: 46, life: 3 }, { dmg: 28, area: 53, life: 3.5 }, { dmg: 37, area: 60, life: 4 }], say: ['10 damage per blast for 2 s', '15 damage for 2.5 s, wider', '21 damage for 3 s, wider', '28 damage for 3.5 s, wider', '37 damage for 4 s, wider'] },
   lifesupport: { name: 'Advanced Life Support', of: ['hope', 'learn'], text: 'Every experience crystal you pick up repairs the hull.', ranks: [{ heal: .0001 }, { heal: .0002 }, { heal: .0003 }, { heal: .0004 }, { heal: .0005 }], say: ['0.01% of the hull per crystal', '0.02% of the hull per crystal', '0.03% of the hull per crystal', '0.04% of the hull per crystal', '0.05% of the hull per crystal'] },
   dynamic: { name: 'Dynamic Shields', of: ['speed', 'shield'], text: 'The farther you fly without stopping, the faster your shields recharge.', ranks: [{ most: .5 }, { most: .9 }, { most: 1.3 }, { most: 1.7 }, { most: 2.2 }], say: ['Up to 50% faster', 'Up to 90% faster', 'Up to 130% faster', 'Up to 170% faster', 'Up to 220% faster'] },
+  cluster: { name: 'Cluster Launchers', of: ['missile', 'option'], text: 'Your wingmen launch missiles that burst into micro-missiles, and those burst again.', ranks: [{ dmg: 24, splits: 2, blast: 22 }, { dmg: 30, splits: 3, blast: 25 }, { dmg: 37, splits: 4, blast: 28 }, { dmg: 45, splits: 5, blast: 32 }, { dmg: 56, splits: 5, blast: 38 }], say: ['24 damage, bursts 2 times', '30 damage, bursts 3 times, wider', '37 damage, bursts 4 times, wider', '45 damage, bursts 5 times, wider', '56 damage, bursts 5 times, much wider'] },
   megareload: { name: 'Mega Reload', of: ['area', 'haste'], text: 'Each area attack that hits several enemies adds 0.1% fire rate and area for the rest of the run.', ranks: [{ most: .15 }, { most: .2 }, { most: .25 }, { most: .3 }, { most: .4 }], say: ['Up to +15%', 'Up to +20%', 'Up to +25%', 'Up to +30%', 'Up to +40%'] },
 };
 export const FAR = 2400; // Distance without stopping at which Dynamic Shields give their most: 150 tiles.

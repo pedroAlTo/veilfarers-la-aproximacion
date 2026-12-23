@@ -1,4 +1,4 @@
-# Veilfarers Survivors: The Approach (0.7)
+# Veilfarers Survivors: The Approach (0.8)
 
 Juego de naves en 2D con exploración y mejoras al estilo de *Vampire Survivors*. Se juega en local. **Los textos del juego están en inglés**; esta documentación, en español.
 
@@ -19,12 +19,14 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 
 ## Cómo funciona
 
-- **La nave nunca se para.** Al pulsar hacia atrás da la vuelta. Se puede volver a cualquier región ya abierta.
-- **Cuatro regiones.** Dos misiones en cada una; después, el jefe y el portal.
+- **La nave nunca se para.** Al pulsar hacia atrás da la vuelta.
+- **Ocho regiones y tres salas secretas.** Dos misiones en cada región; después, el jefe y los portales.
+- **Siempre dos portales.** Tras cada jefe se elige entre dos caminos, y no se vuelve atrás. Desde la cuarta región uno de los dos acaba la partida y el otro sigue. Ciertas combinaciones de regiones abren un portal a una sala secreta.
+- **El Devorador (*The Devourer*).** Llega a los 30 minutos y persigue a la nave. Cada región superada lo retrasa 10 minutos, o más con *Cold Trail* en el taller. Matarlo es casi imposible sin la combinación adecuada; quien lo logra abre su nave y una región nueva.
 - **Once misiones.** Balizas, sabotaje, rescate, transmisión, caza de ases, escolta, repetidores, sondas, carga explosiva, mensajeros y grietas.
-- **37 naves**, cada una con arma inicial, ventaja y poder. Unas se abren con lo hecho en todas las partidas; otras están perdidas en el mapa, tras un muro que se rompe.
+- **8 armas y 37 naves**, cada una con arma inicial, ventaja y poder. Unas se abren con lo hecho en todas las partidas; otras están perdidas en el mapa, tras un muro que se rompe.
 - **Mejoras.** Al subir de nivel o abrir un cofre gira la ruleta y se elige una. Azul da 1 nivel, morado 2, dorado 3 y diamante 5. Se llevan hasta 6 módulos.
-- **Evoluciones.** Dos módulos a nivel 5 dan una evolución, que se suma a ellos y tiene 5 rangos. Un arma a nivel 5 evoluciona si llevas su módulo.
+- **Evoluciones.** Dos piezas a nivel 5 (módulos o armas) dan una evolución, que se suma a ellas y tiene 5 rangos. Un arma a nivel 5 evoluciona si llevas su módulo.
 - **Cofre diamante.** Un 0,5 % de los cofres: cinco opciones y el doble de probabilidad de calidad alta.
 - **Taller (*Workshop*).** Los núcleos que sueltan élites, jefes y misiones se cambian por mejoras permanentes.
 - ***Upgrades*.** Desde el título: todo lo que has llevado alguna vez. Lo que falta sale tapado.
@@ -42,6 +44,7 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 | `src/controls/`, `src/sound/`, `src/styles/` | Mando y teclado, sonido, estilos |
 | `src/art/` | Dibujos ya recortados. Los escribe `scripts/cut.py` |
 | `art/` | Láminas y naves originales |
+| `docs/propuestas/` | Ideas por aprobar. Nada de lo que hay ahí está en el juego |
 | `docs/evoluciones/` | Página para diseñar evoluciones (abrir `index.html`). No forma parte del juego |
 | `tests/` | Pruebas y piloto automático |
 

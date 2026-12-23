@@ -13,7 +13,7 @@ define(['exports'], (function (exports) { 'use strict';
   const POWER = .12; // Extra damage for each level gained above the maximum.
 
   // `levels[i]` holds the values of level i+1 and `say[i]` what the shop shows for it.
-  // A weapon at level 5 becomes its `evolution` if the ship carries the module `needs`.
+  // A weapon at level 5 becomes its `evolution` if the ship carries the module `needs`. Turret Fire has none yet.
   const WEAPONS = {
     cannon: { name: 'Pulse Cannon', text: 'Fires straight ahead.', needs: 'haste',
       levels: [{ shots: 1, dmg: 12, cd: .26 }, { shots: 2, dmg: 11, cd: .26 }, { shots: 2, dmg: 15, cd: .25 }, { shots: 3, dmg: 15, cd: .25 }, { shots: 3, dmg: 19, cd: .23, pierce: 1 }],
@@ -43,6 +43,9 @@ define(['exports'], (function (exports) { 'use strict';
       levels: [{ jumps: 3, dmg: 16, cd: 1.4, reach: 110 }, { jumps: 4, dmg: 18, cd: 1.4, reach: 115 }, { jumps: 4, dmg: 28, cd: 1.3, reach: 120 }, { jumps: 6, dmg: 30, cd: 1.3, reach: 125 }, { jumps: 7, dmg: 36, cd: 1.05, reach: 130 }],
       say: ['', '+1 jump', '+10 damage', '+2 jumps', 'Faster reload, +1 jump'],
       evolution: { name: 'Veil Lightning', text: 'Jumps across fourteen enemies.', jumps: 14, dmg: 46, cd: .75, reach: 170 } },
+    turret: { name: 'Turret Fire', text: 'A turret runs round the hull and fires very fast where you are heading.',
+      levels: [{ barrels: 1, dmg: 4, cd: .1 }, { barrels: 1, dmg: 5.5, cd: .1 }, { barrels: 1, dmg: 6, cd: .08 }, { barrels: 2, dmg: 6, cd: .08 }, { barrels: 2, dmg: 8, cd: .072 }],
+      say: ['', '+1.5 damage', 'Faster fire', 'Second barrel', '+2 damage, faster fire'] },
   };
 
   // Modules: they improve the whole ship while a run lasts. Each one has five levels.
@@ -61,7 +64,7 @@ define(['exports'], (function (exports) { 'use strict';
     learn: { name: 'Learning', text: 'You level up sooner.', say: Array(5).fill('+10% experience') },
     hope: { name: 'Hope', text: 'Your ship power charges sooner.', say: Array(5).fill('+12% Hope') },
   };
-  // Evolutions of two modules. When both reach the top level this one is offered. The two of them stay as they are and the
+  // Evolutions of two upgrades: modules, weapons or one of each. When both reach the top level this one is offered. They stay as they are and the
   // evolution adds a new rank of its own, from 1 to 5: `ranks[i]` holds its values at rank i+1 and `say[i]` what is shown.
   // To add one: a line here, what it does in rules/fusions.js, an icon in draw/art.js and how it looks in draw/fusion-show.js.
   const FUSIONS = {
@@ -70,6 +73,7 @@ define(['exports'], (function (exports) { 'use strict';
     darkmatter: { name: 'Black Matter', of: ['damage', 'crit'], text: 'Critical hits open a burst of dark energy that stays there and keeps exploding.', ranks: [{ dmg: 10, area: 34, life: 2 }, { dmg: 15, area: 40, life: 2.5 }, { dmg: 21, area: 46, life: 3 }, { dmg: 28, area: 53, life: 3.5 }, { dmg: 37, area: 60, life: 4 }], say: ['10 damage per blast for 2 s', '15 damage for 2.5 s, wider', '21 damage for 3 s, wider', '28 damage for 3.5 s, wider', '37 damage for 4 s, wider'] },
     lifesupport: { name: 'Advanced Life Support', of: ['hope', 'learn'], text: 'Every experience crystal you pick up repairs the hull.', ranks: [{ heal: .0001 }, { heal: .0002 }, { heal: .0003 }, { heal: .0004 }, { heal: .0005 }], say: ['0.01% of the hull per crystal', '0.02% of the hull per crystal', '0.03% of the hull per crystal', '0.04% of the hull per crystal', '0.05% of the hull per crystal'] },
     dynamic: { name: 'Dynamic Shields', of: ['speed', 'shield'], text: 'The farther you fly without stopping, the faster your shields recharge.', ranks: [{ most: .5 }, { most: .9 }, { most: 1.3 }, { most: 1.7 }, { most: 2.2 }], say: ['Up to 50% faster', 'Up to 90% faster', 'Up to 130% faster', 'Up to 170% faster', 'Up to 220% faster'] },
+    cluster: { name: 'Cluster Launchers', of: ['missile', 'option'], text: 'Your wingmen launch missiles that burst into micro-missiles, and those burst again.', ranks: [{ dmg: 24, splits: 2, blast: 22 }, { dmg: 30, splits: 3, blast: 25 }, { dmg: 37, splits: 4, blast: 28 }, { dmg: 45, splits: 5, blast: 32 }, { dmg: 56, splits: 5, blast: 38 }], say: ['24 damage, bursts 2 times', '30 damage, bursts 3 times, wider', '37 damage, bursts 4 times, wider', '45 damage, bursts 5 times, wider', '56 damage, bursts 5 times, much wider'] },
     megareload: { name: 'Mega Reload', of: ['area', 'haste'], text: 'Each area attack that hits several enemies adds 0.1% fire rate and area for the rest of the run.', ranks: [{ most: .15 }, { most: .2 }, { most: .25 }, { most: .3 }, { most: .4 }], say: ['Up to +15%', 'Up to +20%', 'Up to +25%', 'Up to +30%', 'Up to +40%'] },
   };
   const FAR = 2400; // Distance without stopping at which Dynamic Shields give their most: 150 tiles.
@@ -77,7 +81,9 @@ define(['exports'], (function (exports) { 'use strict';
   // Threat: enemies grow stronger with the clock. One level every THREAT seconds.
   const THREAT = 45, REGION_TIME = 150; // seconds that a region is expected to take
   const LATE = 270; // Seconds in a region before the Reaper comes for the ship.
-  const RISE = { hp: t => 1 + t / 92 + (t / 160) ** 2, dmg: .056, speed: .018, haste: .035, champion: .013 }; // by second, and by level of threat
+  // By second, and by level of threat. From LONG seconds on their life grows in a straight line, and from level HARD their blows grow half as fast.
+  const LONG = 620, HARD = 14, life = t => 1 + t / 92 + (t / 160) ** 2;
+  const RISE = { hp: t => t < LONG ? life(t) : life(LONG) * (1 + (t - LONG) / 640), blow: n => 1 + .056 * (n < HARD ? n : HARD + (n - HARD) * .5), speed: .018, haste: .035, champion: .013 };
 
   // hp, r: collision radius, dmg: contact damage, xp: size of the shard it drops. `mind`: how it behaves (game.js).
   // gun: { n: bullets, fan: angle between them, v: speed, wait: seconds, gap: distance it keeps }.
@@ -109,22 +115,70 @@ define(['exports'], (function (exports) { 'use strict';
     // Pieces of the missions and events.
     generator: { hp: 210, r: 19, dmg: 10, speed: 0, xp: 12, fixed: true, mind: 'generator', gun: { n: 10, fan: .628, v: 88, wait: 2.6 } }, cargo: { hp: 95, r: 16, dmg: 0, speed: 74, xp: 4, mind: 'cargo' },
     courier: { hp: 74, r: 11, dmg: 9, speed: 122, xp: 10, mind: 'courier' }, rift: { hp: 190, r: 22, dmg: 12, speed: 0, xp: 14, fixed: true, mind: 'rift', veil: true },
-    keeper: { name: 'The Reaper', hp: 1e9, r: 24, dmg: 34, speed: 84, xp: 0, mind: 'keeper', veil: true, parts: [-30, 10] },
-    kryx: { hp: 1300, r: 20, dmg: 13, speed: 40, xp: 80, boss: 'Precursor Rift Titan', parts: [-50, -26, 0, 24, 48] },
-    goliath: { hp: 9500, r: 26, dmg: 22, speed: 36, xp: 120, boss: 'Iron Goliath', parts: [-84, -50, -14, 22, 58, 88] },
-    kraken: { hp: 25000, r: 30, dmg: 23, speed: 36, xp: 120, boss: 'Void Kraken', parts: [-46, -12, 20], veil: true },
-    titan: { hp: 27000, r: 34, dmg: 24, speed: 34, xp: 150, boss: 'Abyssal Rift Titan', parts: [-70, -30, 12, 54, 94], veil: true },
-    sentinel: { hp: 88000, r: 32, dmg: 26, speed: 34, xp: 150, boss: 'Temporal Sentinel', parts: [-88, -40, 0, 40, 84], veil: true },
+    // `lone`: nothing holds it, slows it or finishes it off, walls do not stop it, and it follows through the portals.
+    keeper: { name: 'The Reaper', lone: true, hp: 1e9, r: 24, dmg: 34, speed: 84, xp: 0, mind: 'keeper', veil: true, parts: [-30, 10] },
+    devourer: { name: 'The Devourer', lone: true, hp: 6e5, r: 34, dmg: 26, speed: 74, xp: 400, mind: 'devourer', veil: true, parts: [-110, -66, -22, 22, 66, 112] },
+    // Bosses. `at`: the step of the run their life is meant for; found at another, it changes (routes.js).
+    kryx: { hp: 1300, at: 0, r: 20, dmg: 13, speed: 40, xp: 80, boss: 'Precursor Rift Titan', parts: [-50, -26, 0, 24, 48] },
+    goliath: { hp: 9500, at: 1, r: 26, dmg: 22, speed: 36, xp: 120, boss: 'Iron Goliath', parts: [-84, -50, -14, 22, 58, 88] },
+    colossus: { hp: 9200, at: 1, r: 34, dmg: 22, speed: 36, xp: 120, boss: 'Scrap Colossus', parts: [-78, -40, 0, 40, 78] },
+    kraken: { hp: 25000, at: 2, r: 30, dmg: 23, speed: 36, xp: 120, boss: 'Void Kraken', parts: [-46, -12, 20], veil: true },
+    titan: { hp: 27000, at: 2, r: 34, dmg: 24, speed: 34, xp: 150, boss: 'Abyssal Rift Titan', parts: [-70, -30, 12, 54, 94], veil: true },
+    quartz: { hp: 25500, at: 2, r: 28, dmg: 23, speed: 40, xp: 150, boss: 'Quartz Sovereign', parts: [-74, -36, 0, 36, 74], veil: true },
+    sentinel: { hp: 88000, at: 3, r: 32, dmg: 26, speed: 34, xp: 150, boss: 'Temporal Sentinel', parts: [-88, -40, 0, 40, 84], veil: true },
+    engine: { hp: 86000, at: 3, r: 36, dmg: 26, speed: 34, xp: 150, boss: 'Celestial Engine', parts: [-80, -40, 0, 40, 80] },
+    heart: { hp: 105000, at: 3, r: 46, dmg: 26, speed: 0, xp: 220, boss: 'Heart of the Devourer', parts: [-36, 0, 36], veil: true },
   };
 
-  // One region each. `crowd`: enemies kept alive around the ship on arrival and after `length` seconds (the director
-  // refills it, so the faster they fall the more come). `mix`: [weight, threat from which it appears]. `rush`: who comes in a swarm. `guns`: what waits on floors, on ceilings, floating, and what explodes.
+  // The regions, in no order: which ones follow each other is in routes.js. To add one, write it at the end of the list.
+  //   `at`: steps of the run where a portal may lead to it (0 is the first region). Without it, only a secret way does.
+  //   `crowd` and the strength of its boss depend on the step, not on the region (routes.js).
+  //   `mix`: who lives there: [weight, threat from which it appears]. `rush`: who comes in a swarm.
+  //   `guns`: what waits on floors, on ceilings, floating, and what explodes. `beam`: colour of its lasers.
+  //   `stuff`: material (0 steel, 1 rock, 2 rusty wreck, 3 Veil crystal, 4 living flesh). `built`: made of rooms, not of caves.
+  //   `wrecks`: how many of its structures are wrecks. `float`: scenery adrift. `veil`: creatures, not machines.
+  //   `sky`: which of the first four lends its events. `room`: a secret room, with what is in it: [what, columns, rows] from its centre.
+  //   How it looks (sky, colours, what is far away) is in src/draw/places.js.
   const STAGES = [
-    { name: 'Threshold Station', text: 'The locks are rigged with lasers. Pass when they go dark.', crowd: [5, 40], length: 160, rush: 'blade', beam: 'red', boss: 'kryx', elites: ['walker'], guns: ['flak', 'laserturret', 'emp', 'barrel'], mix: { scout: [6, 0], blade: [2.6, 0], ironclad: [.7, 2], wasp: [2.5, 3], layer: [.8, 3], dart: [1.6, 4], disk: [2, 5], stalker: [1.2, 6], barrier: [1, 7] } },
-    { name: 'Asteroid Belt', text: 'A rock canyon splits the belt in two.', crowd: [16, 90], length: 160, rush: 'dart', beam: 'gold', boss: 'goliath', elites: ['dread', 'gunner'], guns: [['rail', 'artillery'], 'laserturret', 'emp', 'barrel'], mix: { scout: [4, 0], wasp: [2.5, 0], rock: [3, 0], dart: [2.4, 0], ironclad: [1.2, 0], boulder: [.5, 0], disk: [1.6, 0], mechabug: [2.2, 4], sentry: [1, 4], layer: [.6, 4], bomber: [.8, 5], skimmer: [1.3, 5], strike: [1.3, 7] } },
-    { name: 'Inside the Star-Eater', text: 'The walls breathe. The acid rises in bursts.', crowd: [34, 145], length: 160, rush: 'parasite', beam: 'acid', boss: ['titan', 'titan', 'kraken'], elites: ['behemoth', 'brooder'], guns: ['cannon', 'bioturret', 'spike', 'sac'], mix: { swarmer: [6, 0], virus: [3, 0], parasite: [2.6, 0], finned: [2.5, 5], beetle: [1.6, 0], mosquito: [1.6, 5], carapace: [.7, 6], reaper: [1.2, 6], spikeball: [.6, 0], weaver: [1, 7], carrier: [.8, 8] } },
-    { name: 'Veil Storm', text: 'The crystal discharges. Something huge moves inside.', crowd: [54, 230], length: 160, rush: 'parasite', beam: 'rose', boss: 'sentinel', elites: ['frigate', 'cruiser', 'leviathan', 'golem'], guns: [['cannon', 'pillarlaser'], 'bioturret', 'crystalmine', 'sac'], mix: { swarmer: [5, 0], finned: [4, 0], brood: [3, 0], parasite: [2.4, 0], spinner2: [2, 0], fang: [1, 0], xiphos: [1.4, 0], reaper: [1.4, 0], krill: [.8, 0], weaver: [1, 9], carrier: [1, 9], plasma: [1.6, 10] } },
+    { id: 'threshold', at: [0], name: 'Threshold Station', text: 'The locks are rigged with lasers. Pass when they go dark.', stuff: 0, built: true, sky: 0, float: ['debris', 'debris', 'rockmid'], rush: 'blade', beam: 'red', boss: 'kryx', elites: ['walker'], guns: ['flak', 'laserturret', 'emp', 'barrel'], mix: { scout: [6, 0], blade: [2.6, 0], ironclad: [.7, 2], wasp: [2.5, 3], layer: [.8, 3], dart: [1.6, 4], disk: [2, 5], stalker: [1.2, 6], barrier: [1, 7] } },
+    { id: 'belt', at: [1], name: 'Asteroid Belt', text: 'A rock canyon splits the belt in two.', stuff: 1, sky: 1, float: ['rockbig', 'rockmid', 'rockmid', 'debris'], rush: 'dart', beam: 'gold', boss: 'goliath', elites: ['dread', 'gunner'], guns: [['rail', 'artillery'], 'laserturret', 'emp', 'barrel'], mix: { scout: [4, 0], wasp: [2.5, 0], rock: [3, 0], dart: [2.4, 0], ironclad: [1.2, 0], boulder: [.5, 0], disk: [1.6, 0], mechabug: [2.2, 4], sentry: [1, 4], layer: [.6, 4], bomber: [.8, 5], skimmer: [1.3, 5], strike: [1.3, 7] } },
+    { id: 'eater', at: [2], name: 'Inside the Star-Eater', text: 'The walls breathe. The acid rises in bursts.', stuff: 4, sky: 2, wrecks: .42, alive: true, heart: true, veil: true, float: ['cellgold', 'cellviolet', 'bone1', 'bone2', 'bone3', 'glowcell', 'glowcell', 'isle', 'isle2'], rush: 'parasite', beam: 'acid', boss: ['titan', 'titan', 'kraken'], elites: ['behemoth', 'brooder'], guns: ['cannon', 'bioturret', 'spike', 'sac'], mix: { swarmer: [6, 0], virus: [3, 0], parasite: [2.6, 0], finned: [2.5, 5], beetle: [1.6, 0], mosquito: [1.6, 5], carapace: [.7, 6], reaper: [1.2, 6], spikeball: [.6, 0], weaver: [1, 7], carrier: [.8, 8] } },
+    { id: 'storm', at: [3], name: 'Veil Storm', text: 'The crystal discharges. Something huge moves inside.', stuff: 3, sky: 3, wall: 0, veil: true, float: ['gemrock', 'islemid', 'islebig', 'gemfloat', 'rockmid'], rush: 'parasite', beam: 'rose', boss: 'sentinel', elites: ['frigate', 'cruiser', 'leviathan', 'golem'], guns: [['cannon', 'pillarlaser'], 'bioturret', 'crystalmine', 'sac'], mix: { swarmer: [5, 0], finned: [4, 0], brood: [3, 0], parasite: [2.4, 0], spinner2: [2, 0], fang: [1, 0], xiphos: [1.4, 0], reaper: [1.4, 0], krill: [.8, 0], weaver: [1, 9], carrier: [1, 9], plasma: [1.6, 10] } },
+    { id: 'graveyard', at: [1], name: 'Ship Graveyard', text: 'Hundreds of hulls, and something that builds with them.', stuff: 2, sky: 0, wrecks: .78, float: ['debris', 'debris', 'debris', 'rockmid', 'cube'], rush: 'blade', beam: 'gold', boss: 'colossus', elites: ['walker', 'dread'], guns: [['flak', 'rail'], 'laserturret', 'emp', 'barrel'], mix: { blade: [4, 0], scout: [3, 0], disk: [2.4, 0], mechabug: [2.4, 0], ironclad: [1.2, 0], layer: [.9, 0], boulder: [.4, 0], barrier: [1.1, 4], stalker: [1.3, 4], bomber: [1, 5], sentry: [1, 5], spinner2: [1, 7] } },
+    { id: 'hollow', at: [2], name: 'Crystal Hollow', text: 'The crystal hears you. It answers with light.', stuff: 3, sky: 3, veil: true, float: ['islemid', 'gemfloat', 'gemfloat', 'islebig', 'gemrock'], rush: 'dart', beam: 'rose', boss: 'quartz', elites: ['golem', 'leviathan'], guns: [['pillarlaser', 'cannon'], 'bioturret', 'crystalmine', 'sac'], mix: { brood: [5, 0], spinner2: [2.6, 0], dart: [2, 0], disk: [2, 0], hunter: [1.6, 0], fang: [1.4, 0], mosquito: [1.4, 5], xiphos: [1.2, 5], krill: [.7, 6], beetle: [1.2, 0], plasma: [.9, 8] } },
+    { id: 'forge', at: [3], name: 'Precursor Forge', text: 'The machines never stopped. They have orders about you.', stuff: 0, built: true, sky: 1, wrecks: .12, float: ['debris', 'cube', 'debris'], rush: 'dart', beam: 'red', boss: 'engine', elites: ['cruiser', 'frigate', 'gunner'], guns: [['rail', 'artillery'], 'laserturret', 'emp', 'barrel'], mix: { blade: [4, 0], disk: [3.4, 0], mechabug: [3.4, 0], wasp: [3, 0], stalker: [1.4, 0], sentry: [1.3, 0], skimmer: [1.5, 0], strike: [1.4, 0], barrier: [1.2, 0], bomber: [1, 9], plasma: [1.2, 10] } },
+    // The secret region: the way in opens where the Devourer falls. After that, a portal of the depths may lead to it.
+    { id: 'maw', needs: 'devourer', name: 'The Maw', text: 'It ate a whole world once. You are inside what is left.', stuff: 4, sky: 2, wrecks: .3, alive: true, veil: true, float: ['cellviolet', 'bone1', 'bone2', 'bone3', 'glowcell', 'isle2'], rush: 'parasite', beam: 'acid', boss: 'heart', elites: ['behemoth', 'brooder', 'leviathan'], guns: ['cannon', 'bioturret', 'spike', 'sac'], mix: { swarmer: [5, 0], parasite: [3, 0], finned: [3, 0], virus: [2, 0], reaper: [2, 0], xiphos: [1.6, 0], mosquito: [2, 0], carapace: [.8, 0], weaver: [1.2, 0], carrier: [1.2, 0], plasma: [1.4, 0], spikeball: [.6, 0] } },
+    { id: 'vault', name: 'Precursor Vault', text: 'It is on no chart. Its keepers are asleep.', stuff: 0, built: true, sky: 0, float: ['cube', 'debris'], beam: 'red', elites: ['cruiser', 'frigate'], room: [['relic', 0, 0], ['chest', -4, 0], ['chest', 4, 0], ['guard', -16, -6], ['guard', 18, 6]] },
+    { id: 'hour', name: 'The Frozen Hour', text: 'Everything here has already happened. Take what was left.', stuff: 3, sky: 3, veil: true, float: ['gemfloat', 'islemid', 'gemrock'], beam: 'rose', elites: ['golem'], room: [['jewel', 0, 0], ['core', -4, 0], ['core', 4, 0], ['guard', 19, 0]] },
+    { id: 'cradle', name: 'The Shed Skin', text: 'Something huge grew here, and left. It will be back.', stuff: 4, sky: 2, alive: true, veil: true, float: ['bone1', 'bone2', 'bone3', 'cellviolet'], beam: 'acid', elites: ['brooder', 'behemoth'], room: [['scale', 0, 0], ['chest', -4, 0], ['core', 4, 0], ['guard', -16, 6], ['guard', 18, -6]] },
   ];
+  const STAGE = Object.fromEntries(STAGES.map((s, i) => [s.id, i]));
+
+  // The way of a run. After each boss two portals open and the player takes one of them.
+  const OPTIONS = 2;
+  // The first regions of a run: whoever crosses this many may leave for the Prosperity, or go deeper for as long as they last.
+  const WAY = 4;
+  // What a step asks for: enemies alive around the ship on arrival and after LENGTH seconds, and the life of its boss.
+  const CROWDS = [[5, 40], [16, 90], [34, 145], [54, 230]], LENGTH = 160, BOSS_HP = [1300, 9500, 27000, 88000];
+  const crowdAt = d => d < WAY ? CROWDS[d] : [54 + (d - 3) * 6, Math.min(290, 230 + (d - 3) * 6)];
+  const bossAt = d => d < WAY ? BOSS_HP[d] : BOSS_HP[3] * (1 + (d - 3) * .4);
+  // How hard shots, lasers and the like hit: one more for each step at first, a third of that afterwards.
+  const gradeAt = d => d < WAY ? d : 3 + (d - 3) * .3;
+  // Secret ways: whoever takes these regions one after another finds that one of the two portals leads somewhere else.
+  // `path`: the last regions of the run. `to`: the secret room. After it, the two portals that were due open again.
+  const SECRETS = [
+    { path: ['graveyard', 'hollow'], to: 'vault' },
+    { path: ['belt', 'hollow', 'forge'], to: 'hour' },
+    { path: ['graveyard', 'eater', 'storm'], to: 'cradle' },
+    { path: ['storm', 'graveyard'], to: 'hour' },
+    { path: ['forge', 'eater'], to: 'cradle' },
+  ];
+  // The Devourer: seconds of the run when it arrives (`at`), what each region left behind adds to them (`extra`, and `perk` more for
+  // each level of Cold Trail in the workshop), and how its hide works. Closed, it takes `closed` of the damage and heals.
+  // Critical hits (`crit`), Black Matter (`dark`) and the Energy Reflector (`bite`) crack it; left alone, it mends by `mend` a second.
+  // Full of cracks, it stays open for `open` seconds. The others keep away from it: only `crowd` of them come.
+  const DEVOURER = { at: 1800, extra: 600, perk: 60, warn: 60, closed: .06, heal: .0022, crit: .011, dark: .035, bite: .05, mend: .055, open: 7, scale: 1.6, crowd: .4 };
 
   // What opens the way to the boss. Each run draws eight different ones; `first`: it can be the first of all.
   const MISSIONS = {
@@ -158,7 +212,7 @@ define(['exports'], (function (exports) { 'use strict';
 
   // The ships. `start`: weapons it brings. `bars`: speed, armour and fire on the title screen, from 1 to 6.
   // `power` takes the place of the Nova: it is charged with Hope. `unlock`: what has to be reached, over all the games.
-  // A ship with `found` waits adrift in that region, behind a wall that breaks, one in each game. The others open with bosses, totals or missions (`done_` and the mission).
+  // A ship with `secret` shows only that hint until it opens. A ship with `found` waits adrift in that region, behind a wall that breaks, one in each game. The others open with bosses, totals or missions (`done_` and the mission).
   const SHIPS = {
     vanguard: { name: 'VF-01 Vanguard', role: 'Balanced', tone: 'cyan', hull: 100, speed: 1, damage: 1, start: { cannon: 1 }, bars: [4, 3, 3], passive: '+10% experience', power: { name: 'Nova', text: 'Clears the screen of bullets and damages everyone.', life: 0 } },
     skarrh: { name: 'Crimson Skarrh', role: 'Assault', tone: 'gold', hull: 92, speed: 1.08, damage: 1.08, start: { cannon: 1, option: 2 }, bars: [4, 2, 4], passive: '+8% critical chance', power: { name: 'Broadside', text: 'Three seconds of fire in every direction.', life: 3.2 } },
@@ -176,22 +230,22 @@ define(['exports'], (function (exports) { 'use strict';
     cryos: { name: 'VF-10 Cryos', role: 'Ice fighter', tone: 'cyan', hull: 92, speed: 1.04, damage: 1, start: { cannon: 2, pearl: 1 }, bars: [5, 3, 4], passive: 'One hit in five slows the enemy', power: { name: 'Blizzard', text: 'Five seconds of cold: everything is slow but you.', life: 5 }, unlock: { stat: 'done_harvest', need: 2, text: 'Complete 2 Harvest missions' } },
     seraph: { name: 'VF-11 Seraph', role: 'Light interceptor', tone: 'cyan', hull: 86, speed: 1.18, damage: 1, start: { cannon: 2, option: 1 }, bars: [6, 2, 4], passive: 'Repairs 20 hull on level up instead of 6', power: { name: 'Wings of Light', text: 'Five seconds of feathers of light that seek enemies.', life: 5 }, unlock: { stat: 'done_rescue', need: 2, text: 'Complete 2 Rescue missions' } },
     ronin: { name: 'VF-12 Ronin', role: 'Duelist', tone: 'cyan', hull: 80, speed: 1.16, damage: 1.06, start: { cannon: 1, arc: 1 }, bars: [6, 1, 5], passive: 'Critical hits deal triple damage', power: { name: 'Thousand Cuts', text: 'Jumps from prey to prey and cuts them down.', life: 1.9 }, unlock: { stat: 'done_hunt', need: 2, text: 'Complete 2 Hunt missions' } },
-    devourer: { name: 'Kryx Devourer', role: 'Biomechanical beast', tone: 'green', hull: 108, speed: .96, damage: 1.04, start: { laser: 2, cannon: 1 }, bars: [4, 4, 5], passive: 'The less hull it has, the harder it hits: up to +50%', power: { name: 'Green Breath', text: 'Three seconds of a huge beam straight ahead.', life: 3 }, unlock: { stat: 'done_rifts', need: 2, text: 'Complete 2 Rifts missions' } },
+    devourer: { name: 'Kryx Devourer', role: 'Biomechanical beast', tone: 'green', hull: 108, speed: .96, damage: 1.04, start: { laser: 2, cannon: 1 }, bars: [4, 4, 5], passive: 'The less hull it has, the harder it hits: up to +50%', power: { name: 'Green Breath', text: 'Three seconds of a huge beam straight ahead.', life: 3 }, secret: 'Something hunts whoever stays too long in the Veil.', unlock: { stat: 'devourer', need: 1, text: 'Kill the Devourer' } },
     scrap: { name: 'Scrapper', role: 'Built from wrecks', tone: 'orange', hull: 112, speed: .92, damage: 1.02, start: { laser: 1, missile: 1 }, bars: [3, 5, 4], passive: '+40% cores', power: { name: 'Electromagnet', text: 'Four seconds: enemy bullets turn into experience and every pickup flies to you.', life: 4 }, found: 0, unlock: { stat: 'ship_scrap', need: 1, text: 'Adrift in Threshold Station. Follow its signal and break the wall' } },
     magma: { name: 'USC Forge', role: 'Flying foundry', tone: 'orange', hull: 135, speed: .82, damage: 1.02, start: { missile: 1, field: 1 }, bars: [2, 6, 4], passive: 'Whoever sticks to it burns', power: { name: 'Lava Flow', text: 'Six seconds leaving a trail of lava that burns whoever touches it.', life: 6 }, found: 1, unlock: { stat: 'ship_magma', need: 1, text: 'Buried in the Asteroid Belt. Follow its signal and break the wall' } },
     hive: { name: 'Kryx Hive', role: 'Biomechanical nest', tone: 'gold', hull: 116, speed: .9, damage: 1, start: { option: 2, field: 1 }, bars: [3, 5, 4], passive: 'Wingmen fire 25% faster', power: { name: 'Swarm', text: 'Releases ten wasps that chase enemies for eight seconds.', life: 8 }, found: 2, unlock: { stat: 'ship_hive', need: 1, text: 'Trapped inside the Star-Eater. Follow its signal and break the wall' } },
     leviatan: { name: 'Leviathan', role: 'Abyssal predator', tone: 'cyan', hull: 118, speed: .96, damage: 1.02, start: { arc: 1, pearl: 1 }, bars: [4, 5, 4], passive: 'Finishes off small enemies below 20% health', power: { name: 'Abyssal Song', text: 'Three seconds of waves that push and shatter what is ahead.', life: 3 }, found: 2, unlock: { stat: 'ship_leviatan', need: 1, text: 'Trapped inside the Star-Eater. Follow its signal and break the wall' } },
-    singularity: { name: 'Singularity', role: 'Gravity fighter', tone: 'rose', hull: 90, speed: 1.06, damage: 1.05, start: { field: 2, cannon: 1 }, bars: [5, 2, 5], passive: 'One enemy in ten implodes when it dies', power: { name: 'Three Black Suns', text: 'Three black holes circle you and swallow bullets and enemies.', life: 4.5 }, found: 3, unlock: { stat: 'ship_singularity', need: 1, text: 'Lost in the Veil Storm. Follow its signal and break the wall' } },
+    singularity: { name: 'Singularity', role: 'Gravity fighter', tone: 'rose', hull: 90, speed: 1.06, damage: 1.05, start: { field: 2, cannon: 1 }, bars: [5, 2, 5], passive: 'One enemy in ten implodes when it dies', power: { name: 'Three Black Suns', text: 'Three black holes circle you and swallow bullets and enemies.', life: 4.5 }, found: 5, unlock: { stat: 'ship_singularity', need: 1, text: 'Lost in the Crystal Hollow. Follow its signal and break the wall' } },
     railgun: { name: 'VF-13 Railgun', role: 'Rail cannon', tone: 'cyan', hull: 94, speed: 1, damage: 1.08, start: { laser: 2 }, bars: [4, 3, 6], passive: 'Shots pierce one more enemy', power: { name: 'Rail Shot', text: 'Three shots that pierce everything, walls included.', life: 1.6 }, unlock: { stat: 'done_defend', need: 2, text: 'Complete 2 Defense missions' } },
     mantis: { name: 'VF-14 Mantis', role: 'Close combat', tone: 'green', hull: 98, speed: 1.14, damage: 1.02, start: { cannon: 1, field: 1 }, bars: [6, 3, 5], passive: '+30% damage to nearby enemies', power: { name: 'Scythes', text: 'Three seconds of huge slashes on both sides.', life: 3 }, unlock: { stat: 'done_courier', need: 2, text: 'Complete 2 Interception missions' } },
     chronos: { name: 'Chronos', role: 'Clockwork engine', tone: 'cyan', hull: 96, speed: 1.02, damage: 1, start: { pearl: 1, cannon: 1 }, bars: [4, 3, 4], passive: 'Power charges 25% sooner', power: { name: 'Rewind', text: 'Returns to where you were five seconds ago, with the hull you had. Everyone else stands still.', life: 2.6 }, unlock: { stat: 'done_charge', need: 2, text: 'Complete 2 Unstable Cargo missions' } },
     helios: { name: 'VF-15 Helios', role: 'Solar sailer', tone: 'gold', hull: 88, speed: 1.12, damage: 1.02, start: { missile: 1, laser: 1 }, bars: [5, 2, 5], passive: 'Fires 15% faster with a full hull', power: { name: 'Solar Eruption', text: 'Five seconds of flares that sweep everything nearby.', life: 5 }, unlock: { stat: 'done_beacons', need: 3, text: 'Complete 3 Beacons missions' } },
     prismatic: { name: 'Quartz Wing', role: 'Crystal resonance', tone: 'rose', hull: 88, speed: 1.1, damage: 1.02, start: { arc: 1, laser: 1 }, bars: [5, 2, 5], passive: '+10% critical chance', power: { name: 'Refraction', text: 'Four seconds of six beams turning around you.', life: 4 }, unlock: { stat: 'done_sabotage', need: 3, text: 'Complete 3 Sabotage missions' } },
     ark: { name: 'Green Ark', role: 'Wandering greenhouse', tone: 'green', hull: 124, speed: .94, damage: 1, start: { field: 1, option: 1 }, bars: [3, 5, 3], passive: 'Some enemies drop repairs', power: { name: 'Roots', text: 'Five seconds: ties down the enemies around you and drains them.', life: 5 }, found: 0, unlock: { stat: 'ship_ark', need: 1, text: 'Adrift in Threshold Station. Follow its signal and break the wall' } },
-    claw: { name: 'Scrap Crab', role: 'Salvage tug', tone: 'orange', hull: 132, speed: .9, damage: 1.02, start: { missile: 1, cannon: 1 }, bars: [3, 6, 4], passive: 'Credits count double', power: { name: 'Pincers', text: 'Four seconds: grabs enemies one after another and smashes them in front of you.', life: 4.5 }, found: 1, unlock: { stat: 'ship_claw', need: 1, text: 'Buried in the Asteroid Belt. Follow its signal and break the wall' } },
+    claw: { name: 'Scrap Crab', role: 'Salvage tug', tone: 'orange', hull: 132, speed: .9, damage: 1.02, start: { missile: 1, cannon: 1 }, bars: [3, 6, 4], passive: 'Credits count double', power: { name: 'Pincers', text: 'Four seconds: grabs enemies one after another and smashes them in front of you.', life: 4.5 }, found: 4, unlock: { stat: 'ship_claw', need: 1, text: 'Adrift in the Ship Graveyard. Follow its signal and break the wall' } },
     angler: { name: 'Abyss', role: 'Deep-sea hunter', tone: 'cyan', hull: 110, speed: 1, damage: 1.04, start: { pearl: 2, arc: 1 }, bars: [4, 4, 5], passive: 'Its lure shows secrets on the map', power: { name: 'Jaws', text: 'Bites whatever is ahead. Each prey repairs its hull.', life: 4 }, found: 2, unlock: { stat: 'ship_angler', need: 1, text: 'Trapped inside the Star-Eater. Follow its signal and break the wall' } },
     nautilus: { name: 'Nautilus', role: 'Biomechanical cephalopod', tone: 'violet', hull: 114, speed: .98, damage: 1.02, start: { arc: 1, field: 1 }, bars: [4, 4, 4], passive: 'When hit, its ink slows everyone and erases bullets', power: { name: 'Tentacles', text: 'Five seconds: six tentacles strike and drag the nearest enemies.', life: 5 }, found: 2, unlock: { stat: 'ship_nautilus', need: 1, text: 'Trapped inside the Star-Eater. Follow its signal and break the wall' } },
-    obelisk: { name: 'Obelisk', role: 'Precursor relic', tone: 'cyan', hull: 104, speed: 1, damage: 1, start: { laser: 1, pearl: 1 }, bars: [4, 4, 4], passive: '+2.5% damage for each mission goal completed', power: { name: 'Judgment', text: 'Four seconds: columns of light fall on the strongest enemies.', life: 4 }, found: 3, unlock: { stat: 'ship_obelisk', need: 1, text: 'Lost in the Veil Storm. Follow its signal and break the wall' } },
+    obelisk: { name: 'Obelisk', role: 'Precursor relic', tone: 'cyan', hull: 104, speed: 1, damage: 1, start: { laser: 1, pearl: 1 }, bars: [4, 4, 4], passive: '+2.5% damage for each mission goal completed', power: { name: 'Judgment', text: 'Four seconds: columns of light fall on the strongest enemies.', life: 4 }, found: 6, unlock: { stat: 'ship_obelisk', need: 1, text: 'Asleep in the Precursor Forge. Follow its signal and break the wall' } },
     orrery: { name: 'Astrolabe', role: 'Celestial machine', tone: 'gold', hull: 96, speed: 1.02, damage: 1, start: { pearl: 2 }, bars: [4, 3, 4], passive: 'You choose from four upgrades instead of three', power: { name: 'Alignment', text: 'Six seconds with five planets in orbit that crush everything.', life: 6 }, unlock: { stat: 'secrets', need: 24, text: 'Find 24 secrets' } },
     loco: { name: 'Void Express', role: 'Star locomotive', tone: 'orange', hull: 128, speed: .9, damage: 1, start: { missile: 1, laser: 1 }, bars: [3, 5, 5], passive: 'Builds up steam: up to +30% speed and damage while it is not hit', power: { name: 'Full Steam', text: 'A five-second charge, taking no damage, with six cars behind that run enemies over.', life: 5 }, unlock: { stat: 'missions', need: 12, text: 'Complete 12 missions' } },
     crane: { name: 'White Crane', role: 'Folding fighter', tone: 'gold', hull: 84, speed: 1.16, damage: 1.04, start: { cannon: 2 }, bars: [6, 2, 5], passive: 'Critical hits charge its power', power: { name: 'Thousand Folds', text: 'Four seconds: eight blades spin out and back around you.', life: 4 }, unlock: { stat: 'bosses', need: 10, text: 'Defeat 10 bosses' } },
@@ -204,46 +258,61 @@ define(['exports'], (function (exports) { 'use strict';
     hull: { name: 'Hull', say: '+10 hull', max: 5, cost: 8 }, armour: { name: 'Armor', say: '−1 damage taken per hit', max: 4, cost: 14 }, shield: { name: 'Shields', say: '+1 shield charge', max: 2, cost: 45 }, regen: { name: 'Repair', say: '+1 hull every 10 seconds', max: 3, cost: 18 },
     damage: { name: 'Base Damage', say: '+6% damage', max: 5, cost: 12 }, haste: { name: 'Fire Rate', say: '−4% reload time', max: 5, cost: 12 }, crit: { name: 'Critical', say: '+3% critical chance', max: 5, cost: 10 }, critical: { name: 'Critical Damage', say: '+20% critical damage', max: 3, cost: 16 },
     area: { name: 'Area', say: '+5% area', max: 4, cost: 10 }, speed: { name: 'Engines', say: '+4% speed', max: 3, cost: 10 }, magnet: { name: 'Magnet', say: '+25% reach', max: 4, cost: 6 }, learn: { name: 'Learning', say: '+5% experience', max: 4, cost: 12 },
-    luck: { name: 'Luck', say: '+20% rare upgrades', max: 3, cost: 18 }, hope: { name: 'Hope', say: 'Power charges 10% sooner', max: 3, cost: 14 }, reroll: { name: 'Reroll', say: 'One free reroll per run', max: 3, cost: 9 }, greed: { name: 'Prospecting', say: '+15% cores', max: 3, cost: 15 }, revive: { name: 'Second Life', say: 'Once per run, return with half hull', max: 1, cost: 90 },
+    luck: { name: 'Luck', say: '+20% rare upgrades', max: 3, cost: 18 }, hope: { name: 'Hope', say: 'Power charges 10% sooner', max: 3, cost: 14 }, reroll: { name: 'Reroll', say: 'One free reroll per run', max: 3, cost: 9 }, greed: { name: 'Prospecting', say: '+15% cores', max: 3, cost: 15 }, trail: { name: 'Cold Trail', say: '+1 minute per region until the Devourer', max: 5, cost: 10 }, revive: { name: 'Second Life', say: 'Once per run, return with half hull', max: 1, cost: 90 },
   };
   const perkCost = (id, level) => Math.round(PERKS[id].cost * (1 + level * .8));
   // Cores that each thing leaves. They are kept even when the ship is lost.
-  const CORES = { elite: 3, boss: 12, step: 1, mission: 4, cache: 10, champ: .3 };
+  const CORES = { elite: 3, boss: 12, step: 1, mission: 4, cache: 10, champ: .3, devourer: 60 };
 
   const ITEMS = {
     module: { name: 'Module', weight: 4 }, repair: { name: 'Repair', weight: 3 }, pulse: { name: 'Magnetic Pulse', weight: 2 }, overdrive: { name: 'Overdrive', weight: 2.5 },
   };
+  // One for each region, in the order of regions.js.
   const LOGS = [
     'Log of the Prosperity, day 1. We brought an artifact aboard. It is not in any catalog.',
     'Log of the Prosperity, day 1. Lisa Park says she already fixed this same engine today.',
     'Log of the Prosperity, day 1. The clocks read the same time as yesterday. As always.',
     'Log of the Prosperity, day 1. If anyone reads this: do not rescue us twice.',
+    'Log of the Prosperity, day 1. We passed a graveyard of ships. One of them has our name.',
+    'Log of the Prosperity, day 1. The crystal hums at night. The cook hums along and does not notice.',
+    'Log of the Prosperity, day 1. A machine asked for our orders. We gave it the ones it gave us yesterday.',
+    'Log of the Prosperity, day 1. Something follows us. It is always thirty minutes behind.',
   ];
 
   exports.ACES = ACES;
+  exports.BOSS_HP = BOSS_HP;
   exports.CORES = CORES;
+  exports.DEVOURER = DEVOURER;
   exports.EVENTS = EVENTS;
   exports.FAR = FAR;
   exports.FOES = FOES;
   exports.FUSIONS = FUSIONS;
   exports.ITEMS = ITEMS;
   exports.LATE = LATE;
+  exports.LENGTH = LENGTH;
   exports.LOGS = LOGS;
   exports.MAX_LEVEL = MAX_LEVEL;
   exports.MISSIONS = MISSIONS;
   exports.MODULES = MODULES;
   exports.MODULE_SLOTS = MODULE_SLOTS;
+  exports.OPTIONS = OPTIONS;
   exports.PERKS = PERKS;
   exports.POWER = POWER;
   exports.REGION_TIME = REGION_TIME;
   exports.RICH = RICH;
   exports.RISE = RISE;
+  exports.SECRETS = SECRETS;
   exports.SHIPS = SHIPS;
+  exports.STAGE = STAGE;
   exports.STAGES = STAGES;
   exports.THREAT = THREAT;
   exports.TIERS = TIERS;
+  exports.WAY = WAY;
   exports.WEAPONS = WEAPONS;
   exports.WEAPON_SLOTS = WEAPON_SLOTS;
+  exports.bossAt = bossAt;
+  exports.crowdAt = crowdAt;
+  exports.gradeAt = gradeAt;
   exports.perkCost = perkCost;
 
 }));

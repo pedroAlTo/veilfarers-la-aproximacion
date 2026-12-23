@@ -22,12 +22,12 @@ define(['./rules', './data', './draw', './controls', './sound', './screens'], (f
     // Draws the screen again and leaves the chosen button where it was.
     function refresh() { const d = document.activeElement?.dataset || {}, at = d.go ? `[data-go=${d.go}]` : d.ship ? `[data-ship=${d.ship}]` : d.perk ? `[data-perk=${d.perk}]` : '', top = menu.scrollTop; show(screen); if (at) focusOn(at); menu.scrollTop = top; }
     function look(on) { if (on === ui.usingPad) return; ui.usingPad = on; document.body.classList.toggle('pad', on); if (screen === 'title') refresh(); }
-    function launch(stage) { ui.g = rules.newGame({ seed: Math.floor(Math.random() * 1e6) + 1, stage, ship: view.ship, perks: log.perks, found: log.found }); ui.won = []; news = []; log.meet(ui.g); notices.clear(); notices.count('runs', 1); view.reset(); input.reset(); hud.reset(); acc = 0; tally = 0; for (const e of ui.g.events) notices.react(e); show('play'); }
+    function launch(route) { ui.g = rules.newGame({ seed: Math.floor(Math.random() * 1e6) + 1, route, ship: view.ship, perks: log.perks, found: log.found, known: { devourer: log.totals.devourer } }); ui.won = []; news = []; log.meet(ui.g); notices.clear(); notices.count('runs', 1); view.reset(); input.reset(); hud.reset(); acc = 0; tally = 0; for (const e of ui.g.events) notices.react(e); show('play'); }
     const ACTS = {
       mute() { audio.toggle(); refresh(); }, pads() { if (screen !== 'pads' && screen !== 'learn') padScreen.from = screen; pad.stop(); show('pads'); }, padback() { show(padScreen.from); focusOn('[data-go=pads]'); }, learn: () => show('learn'), forget() { pad.forget(); show('pads'); }, shake() { pad.shake = !pad.shake; refresh(); pad.rumble(.5, .5, 180); },
       collection() { workFrom = screen; show('collection'); }, collectback() { show(workFrom); focusOn('[data-go=collection]'); },
       workshop() { workFrom = screen; show('workshop'); }, workback() { show(workFrom); focusOn('[data-go=workshop]'); }, refund() { log.refund(); audio.play({ type: 'perk' }); show('workshop'); },
-      zoom() { if (view.zoom === draw.ZOOMS.length - 1) { view.setZoom(0); screens.save('zoom', 0); screens.$('zoomname').textContent = draw.ZOOMS[0][1]; } else zoomBy(1); }, hangar() { cruise(); audio.resume(); show('title'); }, start: () => launch(0), retry: () => launch(ui.g.stage), resume() { audio.resume(); input.reset(); show('play'); },
+      zoom() { if (view.zoom === draw.ZOOMS.length - 1) { view.setZoom(0); screens.save('zoom', 0); screens.$('zoomname').textContent = draw.ZOOMS[0][1]; } else zoomBy(1); }, hangar() { cruise(); audio.resume(); show('title'); }, start: () => launch(), retry: () => launch(ui.g.route), resume() { audio.resume(); input.reset(); show('play'); },
       reroll() { if (rules.reroll(ui.g)) { audio.play({ type: 'item', kind: 'credit' }); show('shop', 'reroll'); } }, leave() { rules.leaveShop(ui.g); show('play'); },
     };
     const act = go => { audio.start(); ACTS[go]?.(); };
@@ -39,7 +39,7 @@ define(['./rules', './data', './draw', './controls', './sound', './screens'], (f
     const goBack = () => { if (screen === 'pause') act('resume'); else if (screen === 'pads') act('padback'); else if (screen === 'workshop') act('workback'); else if (screen === 'collection') act('collectback'); else if (screen === 'shop' && ui.g.taken) act('leave'); };
 
     // The gamepad: in the menus a direction moves, the lower button accepts and the right one goes back.
-    const RUMBLE = { hull: [.8, .5, 180], shield: [.3, .6, 120], nova: [.8, .8, 300], collapse: [.6, .3, 200], boss: [.6, .3, 350], phase: [.6, .5, 300], over: [1, 1, 600], gate: [.8, .8, 500], rail: [.7, .7, 160], found: [.5, .8, 400], revive: [1, 1, 500] };
+    const RUMBLE = { hull: [.8, .5, 180], shield: [.3, .6, 120], nova: [.8, .8, 300], collapse: [.6, .3, 200], boss: [.6, .3, 350], phase: [.6, .5, 300], over: [1, 1, 600], gate: [.8, .8, 500], rail: [.7, .7, 160], found: [.5, .8, 400], revive: [1, 1, 500], cross: [.7, .9, 350], wake: [.9, .4, 900], beast: [1, .8, 1200], beastopen: [.8, .8, 300], slain: [1, 1, 1500] };
     function usePad(dt) {
       const q = pad.poll(dt), hit = i => q.down.has(i); if (screen === 'pads') padScreen.frame();
       if (q.left) { ui.toast('Gamepad disconnected'); if (screen === 'learn' || screen === 'pads') show('pads'); if (ui.usingPad) pause(); look(false); return q; }

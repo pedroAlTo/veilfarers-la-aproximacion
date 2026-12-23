@@ -3,6 +3,7 @@ export * from './weapons.js';
 export * from './modules.js';
 export * from './enemies.js';
 export * from './regions.js';
+export * from './routes.js';
 export * from './missions.js';
 export * from './ships.js';
 export * from './workshop.js';

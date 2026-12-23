@@ -13,7 +13,7 @@ test('las 37 naves tienen dibujo, datos completos y una forma de conseguirse', (
   const ids = Object.keys(SHIPS), log = memory(); assert.equal(ids.length, 37);
   for (const id of ids) { const s = SHIPS[id]; assert.ok(id === 'vanguard' || FLEET[id], id + ' sin dibujo'); assert.ok(s.name && s.role && s.passive && s.power.name && s.power.text && s.bars.length === 3 && s.hull > 0, id); for (const w of Object.keys(s.start)) assert.ok(WEAPONS[w], id); if (s.unlock) assert.ok(s.unlock.stat in log.totals && s.unlock.text, id); if (s.found != null) assert.equal(s.unlock.stat, 'ship_' + id); }
   assert.equal(new Set(ids.map(id => SHIPS[id].name)).size, 37); assert.equal(new Set(ids.map(id => SHIPS[id].power.name)).size, 37); assert.equal(new Set(ids.map(id => SHIPS[id].passive)).size, 37);
-  for (let r = 0; r < 4; r++) assert.ok(ids.filter(id => SHIPS[id].found === r).length >= 3, 'región ' + r);
+  STAGES.forEach((s, r) => { if (!s.room && !s.needs) assert.ok(ids.some(id => SHIPS[id].found === r), s.name); }); const secret = ids.filter(id => SHIPS[id].secret); assert.deepEqual(secret, ['devourer']); assert.equal(SHIPS.devourer.unlock.stat, 'devourer');
 });
 test('cada poder hace daño o protege, se gasta y termina', () => {
   for (const ship of Object.keys(SHIPS)) {
@@ -22,7 +22,7 @@ test('cada poder hace daño o protege, se gasta y termina', () => {
   }
 });
 test('una nave perdida aparece en cada región hasta que se encuentran todas', () => {
-  for (let r = 0; r < 4; r++) { const here = Object.keys(SHIPS).filter(id => SHIPS[id].found === r), seen = []; for (;;) { const g = newGame({ seed: 4, found: seen }), hulk = g.items.find(o => o.kind === 'hulk' && o.region === r); if (!hulk) { assert.ok(g.items.some(o => o.kind === 'cache' && o.region === r)); break; } assert.ok(here.includes(hulk.ship) && !seen.includes(hulk.ship)); seen.push(hulk.ship); } assert.equal(seen.length, here.length); }
+  for (let r = 0; r < 8; r++) { const here = Object.keys(SHIPS).filter(id => SHIPS[id].found === r), seen = []; for (;;) { const g = newGame({ seed: 4, route: [r], found: seen }), hulk = g.items.find(o => o.kind === 'hulk'); if (!hulk) { assert.ok(g.items.some(o => o.kind === 'cache')); break; } assert.ok(here.includes(hulk.ship) && !seen.includes(hulk.ship)); seen.push(hulk.ship); } assert.equal(seen.length, here.length); }
 });
 test('las pasivas de las naves nuevas', () => {
   const offers = quiet({ ship: 'orrery' }); offers.pending = ['level']; openShop(offers); assert.equal(offers.offers.length, offers.rich ? 5 : 4);
@@ -40,5 +40,5 @@ test('el taller cobra, mejora de verdad y devuelve todo', () => {
   const g = quiet({ perks: { revive: 1 } }); g.player.inv = 0; g.player.shield = 0; hurt(g, 999, 'test'); assert.notEqual(g.state, 'over'); assert.ok(g.player.hull > 0); g.player.inv = 0; g.player.shield = 0; hurt(g, 999, 'test'); assert.equal(g.state, 'over');
 });
 test('hacer misiones abre las naves que las piden', () => {
-  const log = memory(), byMission = Object.keys(SHIPS).filter(id => SHIPS[id].unlock?.stat.startsWith('done_')); assert.equal(byMission.length, 11); for (const id of byMission) { const u = SHIPS[id].unlock; assert.ok(MISSIONS[u.stat.slice(5)], id); assert.ok(log.add(u.stat, u.need).includes(id), id); }
+  const log = memory(), byMission = Object.keys(SHIPS).filter(id => SHIPS[id].unlock?.stat.startsWith('done_')); assert.equal(byMission.length, 10); for (const id of byMission) { const u = SHIPS[id].unlock; assert.ok(MISSIONS[u.stat.slice(5)], id); assert.ok(log.add(u.stat, u.need).includes(id), id); }
 });

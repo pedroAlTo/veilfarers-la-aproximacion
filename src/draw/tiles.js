@@ -2,7 +2,7 @@
 // to tile without repeating. Gives colour, surface direction and glow, like the sprites.
 import { Z, sheet, toCanvases } from './pixel.js';
 import { at, soft, rough, rock, shard } from './noise.js';
-import { TILE, SOLID, CRACKED, PANEL, GATE } from '../rules/world.js';
+import { TILE, SOLID, CRACKED, PANEL } from '../rules/world.js';
 const T = TILE * Z, mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), ramp = list => { const c = list.map(hex); return Array.from({ length: 12 }, (_, i) => { const u = i / 11 * (c.length - 1), k = Math.min(c.length - 2, Math.floor(u)); return mix(c[k], c[k + 1], u - k); }); };
 export const MATERIALS = [
   { c: ramp(['#0f1521', '#273241', '#4a5a69', '#7d8f9b', '#cfdde0']), back: ramp(['#0b1020', '#141d35', '#1f2c4a', '#31456a']), light: hex('#ffd27a'), map: '#6b8c9e' }, { c: ramp(['#1a1420', '#3a2b38', '#63505a', '#967e79', '#d8c1a4']), back: ramp(['#0f0b16', '#1a1422', '#271e30', '#382b3f']), light: hex('#ffb35a'), map: '#8a7270' },
@@ -11,7 +11,6 @@ export const MATERIALS = [
 ];
 // Painted walls: a strip for floors and one for ceilings, 32 pixels deep, and what fills the inside. Without `skin`, drawn by hand.
 const TEX = {}, SKIN = { 0: { floor: 'floor', ceil: 'ceil', gain: [1.2, 1.24, 1.3], block: 'grate', round: 5 }, 2: { floor: 'floor', ceil: 'ceil', gain: [1.5, 1.05, .86], block: 'grate', round: 6, rough: 5 }, 3: { floor: 'cfloor', ceil: 'cceil', fill: 'veinrock', gain: [1.16, 1.06, 1.4], block: 'gems', round: 9, rough: 5 }, 4: { floor: 'bonefloor', ceil: 'boneceil', fill: 'meat', gain: [1.05, 1.02, 1.05], block: 'growth', round: 13, rough: 4 } };
-export const matOf = region => [0, 1, 4, 3][region];
 export function setTextures(raw) { for (const [id, r] of Object.entries(raw)) if (id.startsWith('t_')) { const read = c => c.getContext('2d').getImageData(0, 0, c.width, c.height).data; TEX[id.slice(2)] = { a: read(r.a), e: read(r.e), w: r.a.width, h: r.a.height }; } }
 const fold = (v, n) => { v = (v % (2 * n) + 2 * n) % (2 * n); return v < n ? v : 2 * n - 1 - v; }, texel = (id, x, y) => { const t = TEX[id]; return [t, ((y | 0) * t.w + (x | 0)) * 4]; };
 const hash = (x, y) => { let n = x * 374761393 + y * 668265263; n = (n ^ n >>> 13) * 1274126177; return (n ^ n >>> 16) >>> 0; };
@@ -19,7 +18,8 @@ const CRACK = [[8, 0, 7, 4], [7, 4, 9, 7], [9, 7, 6, 11], [6, 11, 7, 16], [9, 7,
 const toLine = (x, y, [ax, ay, bx, by]) => { const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - ax - dx * t, y - ay - dy * t); };
 
 // `w` answers code(x,y), back(x,y), mat(x,y), worn(x,y) for tiles. Paints `cols` × `rows` tiles from (tx0, ty0).
-export function paint(w, tx0, ty0, cols, rows) {
+// `tone`: { c: colour, k: how much of it }, to paint a material in another colour.
+export function paint(w, tx0, ty0, cols, rows, tone) {
   const W = cols * T, H = rows * T, out = sheet(W, H), height = new Float32Array(W * H), metal = new Uint8Array(W * H);
   for (let ty = 0; ty < rows; ty++) for (let tx = 0; tx < cols; tx++) {
     const gx = tx0 + tx, gy = ty0 + ty, code = w.code(gx, gy), back = w.back(gx, gy); if (!code && !back) continue; const m = w.mat(gx, gy), M = MATERIALS[m], hard = m === 0 || m === 2, seed = hash(gx, gy), n = (x, y) => w.code(gx + x, gy + y), solid = code > 0, open = (x, y) => solid ? !n(x, y) : n(x, y) > 0;
@@ -36,7 +36,7 @@ export function paint(w, tx0, ty0, cols, rows) {
         if (skin.fill && (!edge || dep > 13)) { const t = TEX[skin.fill], [, k] = texel(skin.fill, fold(wx, t.w), fold(wy, t.h)), deep = edge ? 1 : .74, f = [t.a[k] * deep, t.a[k + 1] * deep, t.a[k + 2] * deep], w = edge ? Math.min(1, (dep - 13) / 10) : 1; pick = pick ? mix(pick, f, w) : f; const z = [t.e[k], t.e[k + 1], t.e[k + 2]]; if (w > .5 && z[2] > 60) glow = z.map(q => q * .7); }
         if (pick) { h = Math.min(e, 10) * .8 + (pick[0] + pick[1] + pick[2]) / 85; shiny = m === 4 ? 1 : pick[2] > 90 ? 1 : 0; const q = e < 1.6 ? .3 : 1; put([pick[0] * skin.gain[0] * q, pick[1] * skin.gain[1] * q, pick[2] * skin.gain[2] * q]); continue; }
       }
-      if (solid && code !== PANEL && code !== GATE) {
+      if (solid && code !== PANEL) {
         const R = hard ? 7 : 20; if (bx < R && by < R) e = Math.min(e, R - Math.hypot(R - bx, R - by)); if (!hard) e -= at(rough, wx * 1.4 | 0, wy * 1.4 | 0) * 9 - 1.5; if (e <= 0) { if (back) backdrop(); continue; } // outside the rounded or broken edge
         if (hard) {
           shiny = 1; const cx = (wx + (gy & 1) * 24) % 64, inner = e > 9; h = Math.min(e, 6) * 1.5; v = 4.6 + (hash((wx + (gy & 1) * 24) >> 6, gy) % 100) / 70 + (g - .5) * 1.1; if (m === 2) { const rust = at(soft, wx * 2, wy * 2); v += (rust - .5) * 6; if (rust < .36) col = [58, 26, 24]; }
@@ -54,8 +54,6 @@ export function paint(w, tx0, ty0, cols, rows) {
         if (code === CRACKED) { let q = 9; for (const line of CRACK) q = Math.min(q, toLine(fx / Z, fy / Z, line)); q += (g - .5) * .5; v += 1.3; if (q < .55) { v = 0; h -= 6; glow = worn ? [255, 140, 60] : [120, 62, 26]; } else if (q < 1.1) v = 9; if (worn && s > .52) v -= 3; }
       } else if (code === PANEL) {
         shiny = 1; const c = fx % 11, y = fy % 11; h = 4; const sheen = ((wx + wy * .6) % 90) / 90; col = mix([22, 34, 96], [70, 128, 236], sheen * sheen * .9 + (fy < 4 ? .2 : 0)); if (c === 0 || y === 0) { col = [12, 16, 44]; h = 2; } else if (c === 1 || y === 1) col = mix(col, [150, 200, 255], .4); if (e < 4) { col = null; v = e < 1.2 ? 0 : fy < 4 && u ? 10 : 6; h = 7; } if (worn) { const q = toLine(fx / Z, fy / Z, CRACK[(seed % 5) * 2]); if (q < .8) { col = [8, 8, 18]; h = 0; } if (s > .57) glow = [255, 150, 60]; }
-      } else if (code === GATE) {
-        shiny = 1; const c = Math.abs(wx % (3 * T) - 1.5 * T); h = 8 - c * .05; col = (wx + wy) % 24 < 12 ? [226, 168, 48] : [36, 30, 40]; if (c > 38) { col = null; v = c > 45 ? 1 : 7; } if (c < 7) { col = [20, 14, 26]; h = 0; if (c < 4) glow = [255, 66, 48]; } if (fy < 2) { col = [14, 12, 20]; }
       } else { backdrop(); continue; }
       put(col || M.c[Math.max(0, Math.min(11, Math.round(v)))]);
       function put(c, dark = 1) { out.a[p] = c[0] * dark; out.a[p + 1] = c[1] * dark; out.a[p + 2] = c[2] * dark; out.a[p + 3] = 255; height[i] = h; metal[i] = shiny ? 255 : 90; if (glow) { out.e[p] = glow[0]; out.e[p + 1] = glow[1]; out.e[p + 2] = glow[2]; } out.e[p + 3] = 255; }
@@ -69,6 +67,7 @@ export function paint(w, tx0, ty0, cols, rows) {
       }
     }
   }
+  if (tone) for (const map of [out.a, out.e]) for (let p = 0; p < map.length; p += 4) { if (!map[p + 3]) continue; const l = (map[p] * .34 + map[p + 1] * .42 + map[p + 2] * .24) * 1.34; for (let q = 0; q < 3; q++) map[p + q] = Math.min(255, map[p + q] * (1 - tone.k) + l * tone.c[q] * tone.k); }
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, p = i * 4; if (!out.a[p + 3]) continue; const c = height[i], f = (a, b) => a >= 0 && b >= 0 && a < W && b < H && out.a[(b * W + a) * 4 + 3] ? height[b * W + a] : c, nx = f(x - 1, y) - f(x + 1, y), ny = f(x, y - 1) - f(x, y + 1), l = Math.hypot(nx, ny, 3.2); out.n[p] = 128 - nx / l * 127; out.n[p + 1] = 128 - ny / l * 127; out.n[p + 2] = metal[i]; out.n[p + 3] = 255; }
   return toCanvases(out);
 }

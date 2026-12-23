@@ -1,10 +1,11 @@
-// The evolutions of two modules. Their numbers are in data/modules.js; the drawing, in draw/fusion-show.js.
-import { FUSIONS, MODULES, MAX_LEVEL, FAR } from '../data/index.js';
+// The evolutions of two upgrades. Their numbers are in data/modules.js; the drawing, in draw/fusion-show.js.
+import { FUSIONS, FOES, MAX_LEVEL, FAR } from '../data/index.js';
 import { emit, strike, closest, near, stats } from './game.js';
-// What an evolution gives now, or null. `ready`: its two modules are at the top and it can be offered.
+// What an evolution gives now, or null. `levelOf`: of anything on board. `ready`: its two parts are at the top and it can be offered. `mates`: what each part makes, and with whom.
+export const levelOf = (g, id) => g.weapons[id] || g.modules[id] || g.fused[id] || 0;
 export const rank = (g, id) => g.fused[id] ? FUSIONS[id].ranks[g.fused[id] - 1] : null;
-export const ready = (g, id) => !g.fused[id] && FUSIONS[id].of.every(m => g.modules[m] === MAX_LEVEL);
-export const mates = id => MODULES[id] ? Object.keys(FUSIONS).filter(f => FUSIONS[f].of.includes(id)).map(f => [f, FUSIONS[f].of.find(m => m !== id)]) : [];
+export const ready = (g, id) => !g.fused[id] && FUSIONS[id].of.every(m => levelOf(g, m) === MAX_LEVEL);
+export const mates = id => Object.keys(FUSIONS).filter(f => FUSIONS[f].of.includes(id)).map(f => [f, FUSIONS[f].of.find(m => m !== id)]);
 const strength = g => 1 + g.level * .085;
 
 // Mega Reload: an area attack that hits several adds 0.1 %, up to what its rank allows.
@@ -23,7 +24,16 @@ export function travel(g, moved, dt) { if (moved < 26 * dt) { if ((g.stuck += dt
 // Every crystal picked up. The pulses of those that come together become one, stronger.
 export function gather(g) { const r = rank(g, 'lifesupport'); if (r) { const p = g.player, most = stats(g).hull; p.hull = Math.min(most, p.hull + most * r.heal); } if (g.fused.megamagnet) g.gulp++; }
 
+// Cluster Launchers: two wingmen in turn launch a missile each. What it hits makes it burst into two smaller ones, which seek
+// another enemy and burst too, as many times as its rank allows (`left`). There is a limit to how many fly at once.
+const SALVO = 2.4, MICRO = { most: 70, dmg: .5, blast: .72, fade: .85 };
+function launch(g, r) { const p = g.player; for (let i = 0; i < 2; i++) { const o = g.options[(g.salvo + i) % g.options.length] || p; g.shots.push({ id: 'cluster', kind: 'missile', x: o.x, y: o.y, a: (p.dir > 0 ? 0 : Math.PI) + (i ? 1 : -1) * .8, speed: 110, vx: 0, vy: 0, r: 4, dmg: r.dmg, blast: r.blast, life: 3.4, left: r.splits }); } g.salvo += 2; emit(g, 'missile'); }
+export function split(g, q) {
+  if (g.shots.reduce((n, o) => n + (o.id === 'micro'), 0) >= MICRO.most) return; const first = q.id !== 'micro', turn = g.rng() * 6.2832, near = closest(g, q.x, q.y, 60), skip = new Set(near && FOES[near.kind].hp < 900 ? [near] : []);
+  for (let i = 0; i < 2; i++) g.shots.push({ id: 'micro', kind: 'missile', x: q.x, y: q.y, a: turn + i * 3.1416, speed: 190, vx: 0, vy: 0, r: 3, dmg: q.dmg * (first ? MICRO.dmg : MICRO.fade), blast: q.blast * (first ? MICRO.blast : 1), life: 1.1, arm: .16, left: q.left - 1, skip });
+}
 export function stepFusions(g, dt) {
+  const cluster = rank(g, 'cluster'); if (cluster && (g.salvoWait -= dt) <= 0) { g.salvoWait = SALVO * stats(g).cooldown; launch(g, cluster); }
   const magnet = rank(g, 'megamagnet'), p = g.player; g.gulpWait -= dt;
   if (magnet && g.gulp && g.gulpWait <= 0) { const reach = magnet.reach * stats(g).area, k = Math.min(5, g.gulp); g.gulp = 0; g.gulpWait = .12; let n = 0; for (const f of [...g.foes]) if (!f.gone && near(f, p.x, p.y, reach)) { n++; strike(g, f, magnet.dmg * k, 'pulse', true); } several(g, n); emit(g, 'pulsing', { x: p.x, y: p.y, r: reach }); }
   for (const d of g.darks) { d.t += dt; if (d.t >= d.life) { d.gone = true; continue; } if (d.t < d.beat) continue; d.beat = d.t + .32; d.n++; d.last = d.t; let n = 0; for (const f of [...g.foes]) if (!f.gone && near(f, d.x, d.y, d.r)) { n++; strike(g, f, d.dmg, 'dark', true); } several(g, n); }
