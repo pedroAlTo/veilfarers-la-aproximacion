@@ -5,58 +5,86 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
   const read = key => { try { return localStorage.getItem('vf-aprox-' + key); } catch { return null; } }, load = key => Number(read(key)) || 0, save = (key, value) => { try { localStorage.setItem('vf-aprox-' + key, value); } catch { /* storage can be blocked */ } };
   const time = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const cores = n => n === 1 ? '1 core' : `${n} cores`;
+  // The pieces of the kit that several screens share: a row of lights, the scope with something in it, and the bar on top.
+  const ticks = (n, max) => `<span class="ticks">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(Math.max(0, max - n))}</span>`;
+  const scope = inside => `<div class="scope"><i></i>${inside}</div>`;
+  const bank = n => `<p class="bank"><i class="gem"></i><b>${n}</b> ${n === 1 ? 'core' : 'cores'}</p>`;
+  const bar = (title, note, back, total, extra = '') => `<header class="bar-top"><button data-go="${back}" class="plain slim"><span aria-hidden="true">‹</span> Back</button><h1>${title}</h1><p class="note">${note}</p><i class="ribs"></i>${extra}${bank(total)}</header>`;
 
-  const version = "0.10.1";
-
-  // The first screen: the hangar with all the ships and how to play.
-  const FLEET = Object.keys(data.SHIPS), meter = (name, n) => `<li>${name}<i>${'<b class="on"></b>'.repeat(n)}${'<b></b>'.repeat(6 - n)}</i></li>`;
-  function createTitle(ui) {
-    const { log, view, icon, pad } = ui, kbd = i => `<kbd>${pad.name(i)}</kbd>`;
+  // The hangar: all the ships, and beside them what the chosen one does.
+  const FLEET = Object.keys(data.SHIPS), ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
+  const meters = s => `<ul class="meters">${['Speed', 'Hull', 'Attack'].map((name, i) => `<li>${name}${ticks(s.bars[i], 6)}</li>`).join('')}</ul>`;
+  const guns = (ui, s) => `<p class="guns">${Object.entries(s.start).map(([w, n]) => `<span>${ui.icon(w)}${data.WEAPONS[w].name} <b>${ROMAN[n]}</b></span>`).join('')}</p>`;
+  function createFleet(ui) {
+    const { log, view } = ui;
+    const tile = (id, i) => { const open = log.open(id), secret = !open && data.SHIPS[id].secret, name = open ? data.SHIPS[id].name : secret ? 'Secret ship, locked' : data.SHIPS[id].name + ', locked'; return `<button class="tile bay${open ? '' : ' shut'}${secret ? ' secret' : ''}" data-ship="${id}" aria-pressed="${ui.shown === id}" aria-label="${name}"><img src="${view.S.poster[id]}" alt=""><small>${String(i + 1).padStart(2, '0')}</small>${open ? '' : `<em>${secret ? '?' : '×'}</em>`}</button>`; };
     function sheet(id) {
-      const s = data.SHIPS[id], open = log.open(id); if (!open && s.secret) return `<div class="sheet shut"><div><h2>Unknown ship</h2><small>Secret</small><img class="model unknown" src="${view.S.poster[id]}" alt=""></div><div><p class="lock">${s.secret}</p></div></div>`; const [n, need] = log.progress(id), power = `<p><b>${s.power.name}.</b> ${s.power.text}</p>`;
-      const known = `<ul class="bars">${meter('Speed', s.bars[0])}${meter('Hull', s.bars[1])}${meter('Attack', s.bars[2])}</ul><p class="guns">${Object.keys(s.start).map(w => `${icon(w)}<span>${data.WEAPONS[w].name}</span>`).join('')}</p><p>${s.passive}</p>${power}`;
-      const shut = `<p class="lock">${s.unlock?.text}</p>${need > 1 ? `<i class="count"><b style="width:${n / need * 100}%"></b></i><p>${n} of ${need}</p>` : ''}${power}`;
-      return `<div class="sheet${open ? '' : ' shut'}"><div><h2>${s.name}</h2><small>${s.role}</small><img class="model" src="${view.S.poster[id]}" alt=""></div><div>${open ? known : shut}</div></div>`;
+      const s = data.SHIPS[id], open = log.open(id), secret = !open && s.secret, [n, need] = log.progress(id), power = `<p><b>${s.power.name}</b> · ${s.power.text}</p>`;
+      return `<small>${open ? `Selected / ${s.role}` : secret ? 'Secret' : `Locked / ${s.role}`}</small><h2>${secret ? 'Unknown ship' : s.name}</h2><div class="model${open ? '' : ' shut'}">${scope('')}<img src="${ui.picture(view.S.portrait(id))}" alt=""></div><div class="facts">${open ? `${meters(s)}${guns(ui, s)}<p>${s.passive}</p>${power}`
+      : secret ? `<p class="lock">${s.secret}</p>` : `<p class="lock">${s.unlock?.text}</p>${need > 1 ? `<i class="count"><b style="width:${n / need * 100}%"></b></i><p>${n} of ${need}</p>` : ''}${power}`}</div><div class="go">${open ? '<button data-go="start">Launch</button>' : '<button disabled>Locked</button>'}</div>`;
     }
-    const hangar = () => `<p class="tally2">Hangar: ${FLEET.filter(log.open).length} of ${FLEET.length} ships</p><div class="hangar" role="group" aria-label="Ship">${FLEET.map(id => `<button class="plain${log.open(id) ? '' : data.SHIPS[id].secret ? ' shut secret' : ' shut'}" data-ship="${id}" aria-pressed="${ui.shown === id}" aria-label="${log.open(id) ? data.SHIPS[id].name : data.SHIPS[id].secret ? 'Secret ship, locked' : data.SHIPS[id].name + ', locked'}"><img src="${view.S.poster[id]}" alt=""></button>`).join('')}</div>`;
+    return { html: () => `<div class="deck">${bar('Hangar', `${FLEET.filter(log.open).length} / ${FLEET.length} ships available`, 'home', log.totals.cores)}<div class="split"><div class="grid bays" data-scroll role="group" aria-label="Ship">${FLEET.map(tile).join('')}</div><aside class="glass dossier">${sheet(ui.shown)}</aside></div></div>` };
+  }
+
+  const version = "0.11.0";
+
+  // The first screen, over the hangar, and how to play.
+  function createTitle(ui) {
+    const { log, view, pad } = ui, kbd = i => `<kbd>${pad.name(i)}</kbd>`;
     const padControls = all => `<dl><dt>Move</dt><dd>Stick or D-pad. The ship never stops; pull back to turn around</dd><dt>Fire</dt><dd>Automatic</dd><dt>Power</dt><dd>${kbd(0)}, ${kbd(2)} or ${kbd(7)}. Hope charges it as you destroy enemies</dd><dt>Zoom</dt><dd>${kbd(4)} · ${kbd(5)}</dd><dt>Pause and map</dt><dd>${kbd(9)}</dd>${all ? `<dt>In menus</dt><dd>${kbd(0)} accepts · ${kbd(1)} goes back</dd>` : ''}</dl>`;
     const controls = () => ui.usingPad ? padControls() : ui.input.touched || matchMedia('(pointer:coarse)').matches
       ? '<dl><dt>Move</dt><dd>Slide your finger: the further, the faster. The ship never stops; pull well back to turn around</dd><dt>Fire</dt><dd>Automatic</dd><dt>Power</dt><dd>Button. Hope charges it as you destroy enemies</dd></dl>'
       : `<dl><dt>Move</dt><dd>Arrows or WASD. The ship never stops; press back to turn around</dd><dt>Fire</dt><dd>Automatic</dd><dt>Power</dt><dd>Space. Hope charges it as you destroy enemies</dd><dt>Camera</dt><dd>Mouse wheel, + or −</dd><dt>Pause and map</dt><dd>P or Esc</dd><dt>Gamepad</dt><dd>${pad.live ? 'Connected' : 'Plug it in and press a button. If nothing happens, open Gamepad'}</dd></dl>`;
+    // The ship over the platform. The delay keeps it going when the page is written again.
+    const dock = () => { const front = view.ship === 'vanguard', src = ui.picture(front ? 'hangar-vanguard.webp' : view.S.portrait(view.ship)), late = `style="animation-delay:-${(performance.now() / 1000 % 60).toFixed(2)}s"`; return `<div class="dock${front ? ' front' : ''}" aria-hidden="true"><div><i ${late}></i><img class="mirror" ${late} src="${src}" alt=""><img ${late} src="${src}" alt=""></div></div>`; };
+    const KEYS = [['start', 'Launch'], ['fleet', 'Select ship'], ['workshop', 'Workshop'], ['collection', 'Upgrades']];
     return {
       padControls,
-      html: () => `<div class="card"><img class="logo" src="${ui.picture('logo.png')}" alt="VeilFarers"><h1>The Approach</h1><p>The freighter Prosperity vanished six months ago. It is back, adrift on the far side of a storm. Reach it.</p><div class="go"><button data-go="start" ${log.open(ui.shown) ? '' : 'disabled'}>Launch</button><button data-go="workshop" class="plain">Workshop: ${log.totals.cores}<i class="gem"></i></button><button data-go="collection" class="plain">Upgrades</button>${ui.extras()}</div>${sheet(ui.shown)}${controls()}${load('best') || log.totals.deepest > 1 ? `<p class="best">${load('best') ? `Best time: ${time(load('best'))}. ` : ''}${log.totals.deepest > 1 ? `Furthest: region ${log.totals.deepest}.` : ''}${log.totals.rooms ? ` Secret rooms: ${log.totals.rooms}.` : ''}</p>` : ''}</div><div class="side">${hangar()}</div><p class="version">Version ${version.replace(/\.0$/, '')}</p>`,
+      html() {
+        const s = data.SHIPS[view.ship], t = log.totals, best = [load('best') && `Best time ${time(load('best'))}`, t.deepest > 1 && `Furthest: region ${t.deepest}`, t.rooms && `Secret rooms ${t.rooms}`].filter(Boolean).join(' · ');
+        return `${dock()}<div class="deck home"><div class="tools">${bank(t.cores)}<button data-go="controls" class="plain slim">Controls</button>${ui.extras('slim')}</div>
+        <section class="lobby"><img class="logo" src="${ui.picture('logo.png')}" alt="VeilFarers"><h1>The Approach</h1><p>The <b>Prosperity</b> vanished six months ago. Its signal is back, on the far side of the storm. Reach the freighter.</p><nav>${KEYS.map(([go, name], i) => `<button data-go="${go}" class="key${i ? ' plain' : ''}"><small>0${i + 1}</small>${name}</button>`).join('')}</nav></section>
+        <div class="readout panel">${scope(`<img src="${view.S.poster[view.ship]}" alt="">`)}<div><small>Active ship / ${s.role}</small><strong>${s.name}</strong></div>${meters(s)}<div><small>Starting ${Object.keys(s.start).length > 1 ? 'weapons' : 'weapon'}</small>${guns(ui, s)}</div><div><small>Special power</small><strong class="power">${s.power.name}</strong></div></div><p class="version">${best ? best + ' · ' : ''}Version ${version.replace(/\.0$/, '')}</p></div>`;
+      },
+      controls: () => `<div class="card"><h1>Flight controls</h1>${controls()}<div class="go"><button data-go="home">Close</button><button data-go="pads" class="plain">Gamepad</button></div></div>`,
     };
   }
 
   // The workshop: cores in exchange for improvements that stay for ever.
+  const ALL = Object.keys(data.PERKS);
   function createWorkshop(ui) {
-    const { log } = ui;
-    // The hangar behind it, with the chosen ship floating over the platform. The delay keeps it going when the page is written again.
-    const dock = () => { const src = ui.picture(ui.view.S.portrait(ui.view.ship)), late = `style="animation-delay:-${(performance.now() / 1000 % 60).toFixed(2)}s"`; return `<div class="dock" aria-hidden="true"><div><i ${late}></i><img class="mirror" ${late} src="${src}" alt=""><img ${late} src="${src}" alt=""></div></div>`; };
+    const { log } = ui; let shown = ALL[0], sure = false;
+    const tile = id => { const p = data.PERKS[id], n = log.level(id), c = log.cost(id); return `<button data-pick="${id}" class="tile unit${c ? c > log.totals.cores ? ' far' : '' : ' full'}" aria-pressed="${id === shown}" aria-label="${p.name}, level ${n} of ${p.max}. ${p.say}. ${c ? `Costs ${cores(c)}` : 'Complete'}">${ui.icon(id, 'perk-')}<span><b>${p.name}</b>${ticks(n, p.max)}</span><em>${c ? `${c}<i class="gem"></i>` : 'Max'}</em></button>`; };
+    function sheet(id) {
+      const p = data.PERKS[id], n = log.level(id), c = log.cost(id), short = c - log.totals.cores;
+      return `<small>Workshop / ${String(ALL.indexOf(id) + 1).padStart(2, '0')}</small>${scope(ui.icon(id, 'perk-'))}<h2>${p.name}</h2><div class="facts"><p>${p.say}${p.max > 1 ? ' per level' : ''}</p>${ticks(n, p.max)}<small>Level ${n} / ${p.max}</small></div><div class="go">${!c ? '<button disabled>Complete</button>' : short > 0 ? `<button disabled>Need ${cores(short)} more</button>` : `<button data-perk="${id}">Buy level ${n + 1}: ${cores(c)}</button>`}</div>`;
+    }
+    const refund = () => `<div class="shade"><div class="card"><h1>Refund everything?</h1><p>You get ${cores(log.spent)} back and all the workshop levels go to zero.</p><div class="go"><button data-go="workshop" class="plain">Cancel</button><button data-go="refund">Refund</button></div></div></div>`;
     return {
-      html: () => `${dock()}<div class="card wide workshop"><h1>Workshop</h1><p class="purse2">You have <b>${cores(log.totals.cores)}</b><i class="gem"></i></p><p>Cores drop from elites, bosses and missions, and you keep them even if you lose the ship. These upgrades last forever.</p><div class="perks">${Object.entries(data.PERKS).map(([id, p]) => {
-      const n = log.level(id), c = log.cost(id); return `<button data-perk="${id}" class="plain perk${c ? '' : ' full'}${c && c <= log.totals.cores ? '' : ' far'}" aria-label="${p.name}, level ${n} of ${p.max}. ${p.say}. ${c ? `Costs ${cores(c)}` : 'Complete'}">${ui.icon(id, 'perk-')}<span><b>${p.name}</b><small>${p.say}</small><span class="pips">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(p.max - n)}</span></span><em>${c ? `${c}<i class="gem"></i>` : 'Complete'}</em></button>`;
-    }).join('')}</div><div class="go"><button data-go="workback">Back</button>${log.spent ? `<button data-go="refund" class="plain">Refund everything: ${cores(log.spent)}</button>` : ''}</div></div>`,
+      get shown() { return shown; }, set shown(id) { shown = id; }, get sure() { return sure; }, set sure(v) { sure = v; },
+      html: () => `<div class="deck"${sure ? ' inert' : ''}>${bar('Workshop', 'Permanent upgrades', 'workback', log.totals.cores, log.spent ? `<button data-go="review" class="plain slim warm">Refund: ${log.spent}</button>` : '')}<div class="split"><div class="grid units" data-scroll>${ALL.map(tile).join('')}</div><aside class="glass">${sheet(shown)}</aside></div></div>${sure ? refund() : ''}`,
       buy(id) { if (log.buy(id)) { ui.audio.play({ type: 'perk' }); return true; } ui.toast(log.cost(id) ? `You need ${cores(log.cost(id) - log.totals.cores)} more` : 'Already complete'); ui.audio.play({ type: 'locked' }); return false; },
     };
   }
 
   // Everything that has been carried at least once, over all the runs. What has never been carried stays hidden.
   function createCollection(ui) {
-    const { log, icon } = ui, pips = (n, max) => `<span class="pips">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(Math.max(0, max - n))}</span>`;
-    const known = (id, name, text, n, max, set) => `<li>${icon(id, set)}<p><b>${name}</b><small>${text}</small>${max > 1 ? pips(n, max) : ''}</p></li>`, hidden = '<li class="hidden" aria-label="Not found yet"><i>?</i><p><b>Not found yet</b></p></li>';
-    function part(title, note, list) { const have = list.filter(q => q.n); return [have.length, list.length, `<section><h2>${title} <em>${have.length}/${list.length}</em></h2><p>${note}</p><ul>${list.map(q => q.n ? known(q.id, q.name, q.text, q.n, q.max, q.set) : hidden).join('')}</ul></section>`]; }
+    const { log, icon } = ui; let tab = 0, item = 0;
+    function shelves() {
+      const t = log.totals; return [
+        ['Evolutions', 'Evolution', Object.entries(data.FUSIONS).map(([id, f]) => ({ id, name: f.name, text: f.text, of: f.of, n: t['fusion_' + id], max: data.MAX_LEVEL, how: 'Two upgrades at the top level become something new. Find this one in a run.' }))],
+        ['Evolved weapons', 'Evolved weapon', Object.entries(data.WEAPONS).filter(([, w]) => w.evolution).map(([id, w]) => ({ id, name: w.evolution.name, text: w.evolution.text, of: [id, w.needs], n: t['evolution_' + id], max: 1, set: 'evo-', how: 'A weapon at the top level and the module it needs. Find this one in a run.' }))],
+        ['Weapons', 'Weapon', Object.entries(data.WEAPONS).map(([id, w]) => ({ id, name: w.name, text: w.text, n: t['weapon_' + id], max: data.MAX_LEVEL, how: 'Carry this weapon in a run to see it here.' }))],
+        ['Modules', 'Module', Object.entries(data.MODULES).map(([id, m]) => ({ id, name: m.name, text: m.text, n: t['module_' + id], max: data.MAX_LEVEL, how: 'Carry this module in a run to see it here.' }))],
+        ['Workshop', 'Permanent upgrade', Object.entries(data.PERKS).map(([id, p]) => ({ id, name: p.name, text: p.say, n: log.level(id), max: p.max, set: 'perk-', own: true, how: 'Buy this upgrade in the workshop.' }))]];
+    }
+    const tile = (q, i) => q.n ? `<button class="tile find" data-item="${i}" aria-pressed="${i === item}">${icon(q.id, q.set)}<b>${q.name}</b></button>` : `<button class="tile find hidden" data-item="${i}" aria-pressed="${i === item}" aria-label="Not found yet"><i>?</i><b>Not found yet</b></button>`;
+    const sheet = (q, kind) => `<small>${kind} / ${String(item + 1).padStart(2, '0')}</small>${scope(q.n ? icon(q.id, q.set) : '<b>?</b>')}<h2>${q.n ? q.name : 'Not found yet'}</h2><div class="facts"><p>${q.n ? q.text : q.how}</p>${q.n && q.of ? `<p class="recipe">${q.of.map(id => `<span>${icon(id)}${CAT(id).name}</span>`).join('<b>+</b>')}</p>` : ''}${q.n && q.max > 1 ? `${ticks(q.n, q.max)}<small>${q.own ? 'Level' : 'Best level'} ${q.n} / ${q.max}</small>` : ''}</div>`;
     return {
+      get tab() { return tab; }, set tab(i) { tab = i; item = 0; }, get item() { return item; }, set item(i) { item = i; },
       html() {
-        const t = log.totals, parts = [
-          part('Evolutions', 'Two upgrades at the top level become something new.', Object.entries(data.FUSIONS).map(([id, f]) => ({ id, name: f.name, text: `${f.of.map(m => CAT(m).name).join(' + ')}. ${f.text}`, n: t['fusion_' + id], max: data.MAX_LEVEL }))),
-          part('Evolved weapons', 'A weapon at the top level and the module it needs.', Object.entries(data.WEAPONS).filter(([, w]) => w.evolution).map(([id, w]) => ({ id, name: w.evolution.name, text: `${w.name} + ${data.MODULES[w.needs].name}. ${w.evolution.text}`, n: t['evolution_' + id], max: 1, set: 'evo-' }))),
-          part('Weapons', 'The best level you have reached with each one.', Object.entries(data.WEAPONS).map(([id, w]) => ({ id, name: w.name, text: w.text, n: t['weapon_' + id], max: data.MAX_LEVEL }))),
-          part('Modules', 'The best level you have reached with each one.', Object.entries(data.MODULES).map(([id, m]) => ({ id, name: m.name, text: m.text, n: t['module_' + id], max: data.MAX_LEVEL }))),
-          part('Workshop', 'Permanent upgrades you have bought.', Object.entries(data.PERKS).map(([id, p]) => ({ id, name: p.name, text: p.say, n: log.level(id), max: p.max, set: 'perk-' }))),
-        ], sum = i => parts.reduce((n, q) => n + q[i], 0);
-        return `<div class="card wide collection"><h1>Upgrades</h1><p class="purse2">Found <b>${sum(0)}</b> of ${sum(1)}</p><div class="shelves" tabindex="0">${parts.map(q => q[2]).join('')}</div><div class="go"><button data-go="collectback">Back</button></div></div>`;
+        const all = shelves(), have = list => list.filter(q => q.n).length, [, kind, list] = all[tab], sum = f => all.reduce((n, s) => n + f(s[2]), 0);
+        return `<div class="deck">${bar('Upgrades', `${sum(have)} / ${sum(l => l.length)} found`, 'collectback', log.totals.cores)}<div class="tabs">${all.map(([name,, l], i) => `<button class="tile" data-tab="${i}" aria-pressed="${i === tab}">${name} <small>${have(l)}/${l.length}</small></button>`).join('')}</div><div class="split"><div class="grid finds" data-scroll>${list.map(tile).join('')}</div><aside class="glass">${sheet(list[item], kind)}</aside></div></div>`;
       },
     };
   }
@@ -93,10 +121,9 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     // The regions of the run so far, and the portals that are open.
     const way = () => { const g = ui.g; return `<ol class="way" aria-label="Route">${g.route.map((k, i) => `<li${i === g.here ? ' aria-current="step"' : ''} style="--rim:${draw.PLACES[k].rim}">${data.STAGES[k].name}</li>`).join('')}${g.portals.length ? `<li class="next">${g.portals.map(o => `<span style="--rim:${draw.rimOf(o)}">${draw.nameOf(o)}</span>`).join('<i>or</i>')}</li>` : ''}</ol>`; };
     const hunt = () => { const g = ui.g, n = Math.max(0, Math.ceil(g.doom - g.time)); return g.slain ? '' : `<p class="hunt">${g.beast || g.scent ? 'The Devourer is after you' : `The Devourer arrives in <b>${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}</b>. Each region you pass puts it further away.`}</p>`; };
-    const task = () => { const g = ui.g; return rules.home(g).room ? rules.home(g).text : `Mission ${g.round[g.here] + 1} of 2, ${mission().name}: ${Math.min(rules.BEACONS, g.beacons[g.here])} of ${rules.BEACONS}. ${mission().text}`; };
     const work = () => `<button data-go="workshop" class="plain">Workshop: ${ui.log.totals.cores}<i class="gem"></i></button>`;
     return {
-      pause: () => { const g = ui.g; return `<div class="card wide"><h1>Paused</h1><canvas id="bigmap" aria-label="Map of the region"></canvas>${way()}${hunt()}<p>${task()} Secrets ${g.secrets} of ${g.secretTotal}. Cores ${g.cores}.</p>${ui.upgrades.build()}<div class="go"><button data-go="resume">Resume</button><button data-go="start" class="plain">Start over</button><button data-go="hangar" class="plain">Change ship</button><button data-go="zoom" class="plain">Camera: <span id="zoomname">${draw.ZOOMS[ui.view.zoom][1]}</span></button>${ui.extras()}</div></div>`; },
+      pause: () => { const g = ui.g; return `<div class="card wide paused"><div class="top"><h1>Paused</h1><p class="note">Tactical map / ${rules.home(g).name}</p></div><canvas id="bigmap" aria-label="Map of the region"></canvas>${way()}<div class="top"><p class="note">${rules.home(g).room ? 'Secret room' : `Mission ${g.round[g.here] + 1} of 2 · ${mission().name} ${Math.min(rules.BEACONS, g.beacons[g.here])}/${rules.BEACONS}`}</p><p class="sums">Secrets ${g.secrets}/${g.secretTotal}<span>Cores ${g.cores}</span></p></div><p>${rules.home(g).room ? rules.home(g).text : mission().text}</p>${hunt()}${ui.upgrades.build()}<div class="go"><button data-go="resume">Resume</button><button data-go="start" class="plain">Start over</button><button data-go="hangar" class="plain">Change ship</button><button data-go="zoom" class="plain">Camera: <span id="zoomname">${draw.ZOOMS[ui.view.zoom][1]}</span></button>${ui.extras()}</div></div>`; },
       over: () => `<div class="card"><h1>Ship lost</h1>${way()}${totals()}<div class="go">${ui.g.stage ? '<button data-go="retry">Retry this region</button><button data-go="start" class="plain">Start over</button>' : '<button data-go="start">New run</button>'}${work()}<button data-go="hangar" class="plain">Change ship</button></div></div>`,
       win: () => `<div class="card"><h1>Prosperity in Sight</h1><p>The freighter is intact. The lights are still on and nobody answers. The hatch opens by itself.</p>${way()}${totals()}${ui.upgrades.build()}<div class="go"><button data-go="start">New run</button>${work()}<button data-go="hangar" class="plain">Change ship</button></div></div>`,
     };
@@ -251,6 +278,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
 
   exports.$ = $;
   exports.createCollection = createCollection;
+  exports.createFleet = createFleet;
   exports.createHud = createHud;
   exports.createIcons = createIcons;
   exports.createNotices = createNotices;

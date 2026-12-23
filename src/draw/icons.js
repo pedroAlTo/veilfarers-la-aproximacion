@@ -1,7 +1,7 @@
-// The icons of the equipment, 192 × 192, all in one sheet, ten in a row. scripts/cut.py says which drawing each one has.
+// The icons of the equipment, 256 × 256, all in one sheet, ten in a row. scripts/cut.py says which drawing each one has.
 import names from '../art/icons.json';
 import { canvas } from './pictures.js';
-const SIDE = 192, ROW = 10;
+const SIDE = 256, ROW = 10;
 // Each icon is drawn at the exact size of its place on the screen: one that the browser shrinks by itself comes out blurred.
 export function equipment(sheet) {
   const made = {}, at = new Map(names.map((id, i) => [id, i]));

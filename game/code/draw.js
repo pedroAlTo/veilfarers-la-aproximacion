@@ -2744,8 +2744,8 @@ void main(){ vec2 u = uv; if (wave.w > 0.) { vec2 d = (uv - wave.xy) * res; floa
   "xp"
   ];
 
-  // The icons of the equipment, 192 × 192, all in one sheet, ten in a row. scripts/cut.py says which drawing each one has.
-  const SIDE = 192, ROW = 10;
+  // The icons of the equipment, 256 × 256, all in one sheet, ten in a row. scripts/cut.py says which drawing each one has.
+  const SIDE = 256, ROW = 10;
   // Each icon is drawn at the exact size of its place on the screen: one that the browser shrinks by itself comes out blurred.
   function equipment(sheet) {
     const made = {}, at = new Map(names.map((id, i) => [id, i]));

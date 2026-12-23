@@ -213,7 +213,7 @@ def dark(name):
     al = keep.astype('float32') * 255; light = np.clip(d, 0, 255) * (1 - keep[..., None]); light[light.max(2) < 10] = 0
     top = c.max(2); s2 = top - c.min(2); hot = np.clip((top - 165) / 60, 0, 1) * np.clip((s2 - 60) / 50, 0, 1) * keep; e = c * hot[..., None] * .55 + light * .8; colour = np.where(keep[..., None], c, 0); p = np.dstack([colour, al, e]).astype('float32'); z = units * 2.5 / w; return resize(p, z) if z < 1 else p
 def interface():
-    """Frames, bars and icons of the menus. The texts painted on them are covered, because the game writes its own."""
+    """Buttons and frames of the offers, and the messages (the rest is the kit: scripts/kit.py). The texts painted on them are covered, because the game writes its own."""
     U = sheet('interfaz'); out = ROOT / 'src/art/interface'; out.mkdir(exist_ok=True); save = lambda im, n: im.save(out / f'{n}.webp', quality=92, method=6)
     def wipe(im, *boxes):
         a = np.asarray(im).copy()
@@ -221,8 +221,7 @@ def interface():
         return Image.fromarray(a)
     def pill(x0, y0, x1, y1, end=26):
         a = np.asarray(U.crop((x0, y0, x1, y1))); return Image.fromarray(np.hstack([a[:, :end], np.repeat(a[:, end - 1:end], 8, 1), a[:, -end:]]))
-    save(U.crop((913, 519, 1071, 618)), 'panel'); save(U.crop((1086, 519, 1213, 577)), 'small'); save(U.crop((1273, 593, 1320, 641)), 'tile'); save(pill(25, 567, 160, 597), 'button'); save(pill(748, 103, 886, 135), 'button-hot'); save(U.crop((24, 152, 271, 188)), 'bar')
-    save(wipe(U.crop((22, 64, 653, 123)), (14, 11, 213, 41), (242, 8, 404, 38), (246, 41, 386, 54), (424, 9, 616, 41)), 'header'); save(wipe(U.crop((298, 364, 652, 446)), (14, 7, 184, 21), (56, 30, 340, 52), (56, 55, 136, 72)), 'boss')
+    save(pill(25, 567, 160, 597), 'button'); save(pill(748, 103, 886, 135), 'button-hot')
     save(wipe(U.crop((487, 518, 769, 584)), (56, 14, 226, 54)), 'warning'); save(wipe(U.crop((500, 594, 758, 674)), (28, 14, 230, 46), (66, 52, 200, 66)), 'clear'); save(U.crop((1072, 301, 1163, 395)), 'pilot'); save(U.crop((1170, 301, 1310, 395)), 'scope')
     for name, x, y in (('blue', 112, 62), ('purple', 697, 62), ('gold', 112, 381), ('diamond', 697, 381)): # frames of the offers, empty
         im = sheet('marcos').crop((x - 4, y - 4, x + 540, y + 280)); under = Image.new('RGBA', im.size, (0, 0, 0, 0))
@@ -315,9 +314,9 @@ ICONS = {'turret': 'weapons-twin-battery', 'cluster': 'ammo-cluster-bomb', 'trai
 def icons():
     names = [q[0] for q in json.load(open(ROOT / 'art/iconos/arsenal.json', encoding='utf8'))]; im = Image.open(ROOT / 'art/iconos/arsenal.webp'); pick = dict(ICONS); own = {k.split('-', 1)[1] for k in names[:50] if not k.startswith('perks-')}
     for k in names[:50]: group, id = k.split('-', 1); pick[f'perk-{id}' if group == 'perks' and id in own else id] = k
-    out = Image.new('RGBA', (1920, -(-len(pick) // 10) * 192))
-    for i, k in enumerate(pick.values()): n = names.index(k); out.paste(im.crop((n % 10 * 256, n // 10 * 256, n % 10 * 256 + 256, n // 10 * 256 + 256)).resize((192, 192), Image.LANCZOS), (i % 10 * 192, i // 10 * 192))
-    out.save(ROOT / 'src/art/icons.webp', quality=90, alpha_quality=100, method=6); json.dump(list(pick), open(ROOT / 'src/art/icons.json', 'w'), indent=0)
+    out = Image.new('RGBA', (2560, -(-len(pick) // 10) * 256))
+    for i, k in enumerate(pick.values()): n = names.index(k); out.paste(im.crop((n % 10 * 256, n // 10 * 256, n % 10 * 256 + 256, n // 10 * 256 + 256)), (i % 10 * 256, i // 10 * 256))
+    out.save(ROOT / 'src/art/icons.webp', quality=86, alpha_quality=100, method=6); json.dump(list(pick), open(ROOT / 'src/art/icons.json', 'w'), indent=0)
 SCENERY = 'coil tube boiler crystals ruins obelisk roots column column2 catwalk crateface rubble cube amethyst rockbig rockmid debris torch virus cellgold cellviolet bone1 bone2 bone3 tentacles geyser geyser2 heart roe tumour glands strands teeth spikeball isle isle2 glowcell pillarcrystal icicles spikes bluetorch bluecube farcity satellite farhulk farship gemrock valve barrel sac grapes'.split() + list(WHITE)
 def home(n):
     """The file where a drawing goes."""

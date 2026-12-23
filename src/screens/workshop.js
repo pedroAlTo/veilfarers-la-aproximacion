@@ -1,14 +1,18 @@
 // The workshop: cores in exchange for improvements that stay for ever.
 import { PERKS } from '../data/index.js';
-import { cores } from './common.js';
+import { cores, bar, ticks, scope } from './common.js';
+const ALL = Object.keys(PERKS);
 export function createWorkshop(ui) {
-  const { log } = ui;
-  // The hangar behind it, with the chosen ship floating over the platform. The delay keeps it going when the page is written again.
-  const dock = () => { const src = ui.picture(ui.view.S.portrait(ui.view.ship)), late = `style="animation-delay:-${(performance.now() / 1000 % 60).toFixed(2)}s"`; return `<div class="dock" aria-hidden="true"><div><i ${late}></i><img class="mirror" ${late} src="${src}" alt=""><img ${late} src="${src}" alt=""></div></div>`; };
+  const { log } = ui; let shown = ALL[0], sure = false;
+  const tile = id => { const p = PERKS[id], n = log.level(id), c = log.cost(id); return `<button data-pick="${id}" class="tile unit${c ? c > log.totals.cores ? ' far' : '' : ' full'}" aria-pressed="${id === shown}" aria-label="${p.name}, level ${n} of ${p.max}. ${p.say}. ${c ? `Costs ${cores(c)}` : 'Complete'}">${ui.icon(id, 'perk-')}<span><b>${p.name}</b>${ticks(n, p.max)}</span><em>${c ? `${c}<i class="gem"></i>` : 'Max'}</em></button>`; };
+  function sheet(id) {
+    const p = PERKS[id], n = log.level(id), c = log.cost(id), short = c - log.totals.cores;
+    return `<small>Workshop / ${String(ALL.indexOf(id) + 1).padStart(2, '0')}</small>${scope(ui.icon(id, 'perk-'))}<h2>${p.name}</h2><div class="facts"><p>${p.say}${p.max > 1 ? ' per level' : ''}</p>${ticks(n, p.max)}<small>Level ${n} / ${p.max}</small></div><div class="go">${!c ? '<button disabled>Complete</button>' : short > 0 ? `<button disabled>Need ${cores(short)} more</button>` : `<button data-perk="${id}">Buy level ${n + 1}: ${cores(c)}</button>`}</div>`;
+  }
+  const refund = () => `<div class="shade"><div class="card"><h1>Refund everything?</h1><p>You get ${cores(log.spent)} back and all the workshop levels go to zero.</p><div class="go"><button data-go="workshop" class="plain">Cancel</button><button data-go="refund">Refund</button></div></div></div>`;
   return {
-    html: () => `${dock()}<div class="card wide workshop"><h1>Workshop</h1><p class="purse2">You have <b>${cores(log.totals.cores)}</b><i class="gem"></i></p><p>Cores drop from elites, bosses and missions, and you keep them even if you lose the ship. These upgrades last forever.</p><div class="perks">${Object.entries(PERKS).map(([id, p]) => {
-      const n = log.level(id), c = log.cost(id); return `<button data-perk="${id}" class="plain perk${c ? '' : ' full'}${c && c <= log.totals.cores ? '' : ' far'}" aria-label="${p.name}, level ${n} of ${p.max}. ${p.say}. ${c ? `Costs ${cores(c)}` : 'Complete'}">${ui.icon(id, 'perk-')}<span><b>${p.name}</b><small>${p.say}</small><span class="pips">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(p.max - n)}</span></span><em>${c ? `${c}<i class="gem"></i>` : 'Complete'}</em></button>`;
-    }).join('')}</div><div class="go"><button data-go="workback">Back</button>${log.spent ? `<button data-go="refund" class="plain">Refund everything: ${cores(log.spent)}</button>` : ''}</div></div>`,
+    get shown() { return shown; }, set shown(id) { shown = id; }, get sure() { return sure; }, set sure(v) { sure = v; },
+    html: () => `<div class="deck"${sure ? ' inert' : ''}>${bar('Workshop', 'Permanent upgrades', 'workback', log.totals.cores, log.spent ? `<button data-go="review" class="plain slim warm">Refund: ${log.spent}</button>` : '')}<div class="split"><div class="grid units" data-scroll>${ALL.map(tile).join('')}</div><aside class="glass">${sheet(shown)}</aside></div></div>${sure ? refund() : ''}`,
     buy(id) { if (log.buy(id)) { ui.audio.play({ type: 'perk' }); return true; } ui.toast(log.cost(id) ? `You need ${cores(log.cost(id) - log.totals.cores)} more` : 'Already complete'); ui.audio.play({ type: 'locked' }); return false; },
   };
 }
