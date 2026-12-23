@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VeilFarers: The Approach</title>
+<meta name="claude:search" content="2D spaceship game in English, a mix of arcade shooter and Vampire Survivors, set in the VeilFarers universe. A large map to explore with eleven missions, events, breakable walls and secrets; thirty-seven ships, each with its own power; automatic weapons and modules that level up and evolve; common, rare, epic and diamond upgrades; permanent upgrades in the workshop; four bosses.">
+<link rel="icon" href="art/interface/logo.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="styles/font.css">
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/hud.css">
+<link rel="stylesheet" href="styles/menus.css">
+<link rel="stylesheet" href="styles/upgrades.css">
+<link rel="stylesheet" href="styles/gamepad.css">
+<link rel="stylesheet" href="styles/small-screens.css">
+</head>
+<body>
+<canvas id="stage" aria-label="Game screen"></canvas>
+<div id="hud" hidden>
+  <div id="xp"><b></b></div>
+  <div id="head">
+    <div class="vitals"><div class="row"><svg class="sign red" viewBox="0 0 16 16" aria-label="Hull"><path d="M8 14 2 8V4l3-2 3 2 3-2 3 2v4z"/></svg><i class="bar hull"><b id="hull"></b><em id="hulltext"></em></i></div><div class="row"><svg class="sign" viewBox="0 0 16 16" aria-label="Shield"><path d="m8 1 6 2v5l-6 7-6-7V3z"/></svg><div id="shield"></div></div></div>
+    <div class="middle"><p><span id="level">Lv 1</span><span id="clock">0:00</span></p><small id="place"></small></div>
+    <div class="tally"><p class="threat"><svg viewBox="0 0 16 16"><path d="M8 1 15 14H1zM7 6v4h2V6zm0 5v2h2v-2z"/></svg>Threat <b id="threat">1</b></p><p class="money"><span id="money"></span> · <b id="corenum">0</b><i class="gem" title="Cores"></i></p></div>
+  </div>
+  <div class="right"><canvas id="minimap" aria-label="Map of the region"></canvas><p id="goal"></p><div class="row"><span class="tag">Fear</span><i class="bar fear"><b id="fear"></b></i></div></div>
+  <div id="event" hidden><span id="eventname"></span><i><b id="eventtime"></b></i></div>
+  <div id="kit"></div>
+  <div id="bossbar" hidden><span id="bossname"></span><i><b id="bosshp"></b></i></div>
+  <button id="nova" aria-label="Ship power"><b></b><span id="novaname">Nova</span></button>
+  <button id="bpause" aria-label="Pause"><svg viewBox="0 0 8 8"><path d="M1 1h2v6H1zM5 1h2v6H5z"/></svg></button>
+</div>
+<div id="stick" hidden><i></i></div>
+<div id="banner" role="status"></div><div id="log" role="status"><img id="pilot" alt=""><p id="logtext"></p><i id="scope"></i></div>
+<p id="toast" role="status" hidden></p>
+<canvas id="fx" hidden aria-hidden="true"></canvas>
+<main id="menu" class="title"><p style="margin:auto">Loading…</p></main>
+<script defer src="code/loader.js"></script>
+<script defer src="art/backdrops/backdrop0.js"></script>
+<script defer src="art/backdrops/backdrop1.js"></script>
+<script defer src="art/backdrops/backdrop2.js"></script>
+<script defer src="art/backdrops/backdrop3.js"></script>
+<script defer src="art/sheets/bosses.js"></script>
+<script defer src="art/sheets/enemies.js"></script>
+<script defer src="art/sheets/items.js"></script>
+<script defer src="art/sheets/scenery.js"></script>
+<script defer src="art/sheets/walls.js"></script>
+<script defer src="art/ships/angler.js"></script>
+<script defer src="art/ships/ark.js"></script>
+<script defer src="art/ships/bastion.js"></script>
+<script defer src="art/ships/bloom.js"></script>
+<script defer src="art/ships/bulwark.js"></script>
+<script defer src="art/ships/chronos.js"></script>
+<script defer src="art/ships/claw.js"></script>
+<script defer src="art/ships/crane.js"></script>
+<script defer src="art/ships/cryos.js"></script>
+<script defer src="art/ships/devourer.js"></script>
+<script defer src="art/ships/diamond.js"></script>
+<script defer src="art/ships/eclipse.js"></script>
+<script defer src="art/ships/helios.js"></script>
+<script defer src="art/ships/hive.js"></script>
+<script defer src="art/ships/ironbore.js"></script>
+<script defer src="art/ships/legion.js"></script>
+<script defer src="art/ships/leviatan.js"></script>
+<script defer src="art/ships/loco.js"></script>
+<script defer src="art/ships/magma.js"></script>
+<script defer src="art/ships/mantis.js"></script>
+<script defer src="art/ships/nautilus.js"></script>
+<script defer src="art/ships/orrery.js"></script>
+<script defer src="art/ships/ouroboros.js"></script>
+<script defer src="art/ships/phantom.js"></script>
+<script defer src="art/ships/precursor.js"></script>
+<script defer src="art/ships/prism.js"></script>
+<script defer src="art/ships/prismatic.js"></script>
+<script defer src="art/ships/railgun.js"></script>
+<script defer src="art/ships/ronin.js"></script>
+<script defer src="art/ships/scrap.js"></script>
+<script defer src="art/ships/seraph.js"></script>
+<script defer src="art/ships/singularity.js"></script>
+<script defer src="art/ships/skarrh.js"></script>
+<script defer src="art/ships/solaris.js"></script>
+<script defer src="art/ships/tempest.js"></script>
+<script defer src="art/ships/vanguard.js"></script>
+<script defer src="art/ships/weaver.js"></script>
+<script defer src="code/data.js"></script>
+<script defer src="code/rules.js"></script>
+<script defer src="code/draw.js"></script>
+<script defer src="code/controls.js"></script>
+<script defer src="code/sound.js"></script>
+<script defer src="code/screens.js"></script>
+<script defer src="code/main.js"></script>
+</body>
+</html>

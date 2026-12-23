@@ -1,12 +1,12 @@
-# Handover — VeilFarers: la aproximación
+# Handover — Veilfarers Survivors: The Approach
 
-Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se juega, las reglas y qué hace cada archivo; aquí están las decisiones, el estado y lo pendiente. Al cambiar algo, actualiza este documento en el mismo commit.
+Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se juega y qué hay en cada carpeta; aquí están las decisiones, el estado y lo pendiente. Al cambiar algo, actualiza este documento en el mismo commit.
 
 ## Estado
 
-- **Versión 0.6.0**, en `main`. El juego listo para abrir es `dist/juego.html`.
-- Una partida completa funciona de principio a fin: cuatro regiones, cinco jefes, siete naves, seis misiones, diez sucesos y ruleta de mejoras.
-- **El autor no ha dicho nada todavía de la 0.5.** La dificultad está ajustada solo con el piloto automático.
+- **Versión 0.7.0**, en `main`. El juego listo para abrir es `game/index.html`.
+- Cuatro regiones, cinco jefes, 37 naves, once misiones, diez sucesos, 7 armas, 12 módulos, 6 evoluciones de módulos, taller y colección.
+- El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
 ## Decisiones del autor
 
@@ -14,89 +14,78 @@ No se cambian sin que lo pida.
 
 **Qué es**
 - Fusión de juego de naves y *Vampire Survivors*, en 2D. Es un proyecto aparte del VTT.
-- Se juega en local: un solo archivo HTML con doble clic, sin servidor ni conexión. No se sube a Netlify.
+- Se juega en local con doble clic, sin servidor. No se sube a Netlify.
+- **El juego está en inglés.** La documentación y el trato con el autor, en español.
+- **Ordenado en carpetas**, tanto el código como el juego terminado. Nada de meterlo todo en un HTML (sustituye al `juego.html` único de antes).
+- Quiere pasarlo a Godot y venderlo en Steam. No empezar el paso sin que lo pida.
 
 **Aspecto**
-- Sprites 2D de alta calidad con el estilo de las láminas de `art/`: la forma define el objeto y las líneas están bien delimitadas. Sin aspecto 3D y sin bloques homogéneos de grises y rojos.
-- La nave roja es la de los jugadores.
-- Los marcos de recompensa de las láminas son para nuestras mejoras, no para su contenido original.
-- Al girar, la nave se voltea de golpe, sin animación de giro.
+- Sprites 2D de alta calidad con el estilo de las láminas de `art/`: la forma define el objeto y las líneas están bien delimitadas. Sin aspecto 3D y sin bloques homogéneos.
+- La nave roja es la de los jugadores. Al girar, la nave se voltea de golpe.
+- Los elementos fijos del escenario con fuego, energía o cristal están animados.
+- Un elemento de diamante lleva un brillo alrededor.
 
 **Cómo se juega**
 - No hay calor (Heat). Los escudos se tienen que entender a simple vista.
-- La nave siempre avanza, pero puede dar la vuelta y volver. El mapa se recorre en todas las direcciones, tiene secretos y las construcciones son obstáculos.
-- Al subir de nivel se elige 1 de 3 y se pueden comprar más. Cuatro calidades: azul, morado, dorado y diamante, que es rarísimo.
-- Los objetos dan mejoras y las armas suben de nivel y evolucionan. La Perla es una opción más. Hay un imán para la experiencia.
+- La nave siempre avanza, pero puede dar la vuelta. El mapa se recorre en todas las direcciones, tiene secretos y obstáculos.
+- Cuatro calidades: azul, morado, dorado y diamante, que es rarísimo. El **0,5 %** de los cofres es de diamante: 5 opciones y doble probabilidad de calidad alta.
 - Más enemigos cuanto más avanzas, y más fuertes con el tiempo. La dificultad sigue el arco de *Vampire Survivors* y es alta.
 - Cámara lejana (se pidió alejarla dos veces).
-- Naves desbloqueables con poderes propios, misiones distintas y sucesos.
-- Al subir de nivel o abrir un cofre sale una ruleta con luces y destellos. **No se sabe el color ni la mejora hasta que para**; entonces las opciones se abren brillando.
+- Naves con poderes propios. Unas se abren con misiones y otras **encontrándolas en el mapa**.
+- La ruleta no enseña el color ni la mejora hasta que para.
+- Los recursos ganados se cambian por mejoras permanentes en el taller.
 
-## Cambios de la 0.6
+**Evoluciones**
+- **Ocurren durante la partida**, al tener los dos módulos al máximo. No en el taller.
+- «Mantienen los rangos básicos y añaden uno nuevo que es evolucionable»: los dos módulos se quedan y la evolución tiene 5 rangos propios.
+- El autor dictará el resto. Las diseña en `docs/evoluciones/index.html`, que es una herramienta suya y no va en el juego.
+- En el juego, la colección (*Upgrades*) enseña las obtenidas y tapa las demás.
 
-Mando completo, pedido por el autor para los dos juegos.
+## Las seis evoluciones
 
-- `src/pad.js`: el mismo archivo que en el metroidvania; si se cambia, copiarlo al otro. Tipo y nombres de botones, zona muerta, mandos que el navegador no reconoce, botones a gusto (guardados por modelo), vibración y foco en los menús.
-- `usePad()` en `src/main.js` reparte lo pulsado. `hush()` se llama al cambiar de pantalla: lo que ya estaba pulsado no cuenta hasta soltarlo. Antes, aceptar «Seguir» con A gastaba también el poder.
-- El poder ya no se pierde en pantallas de más de 60 Hz si se pulsa en un fotograma sin paso de reglas.
-- Las flechas del teclado se mueven por los menús según la posición de los botones.
-- La versión se ve en el título.
+Datos en `src/data/modules.js` (`FUSIONS`), reglas en `src/rules/fusions.js`, dibujo en `src/draw/fusion-show.js`.
 
-## Cambios de la 0.5
+| Evolución | Módulos | Límites que puse yo |
+| --- | --- | --- |
+| Mega Magnet | Luck + Magnet | Los cristales recogidos casi a la vez se juntan en un pulso |
+| Energy Reflector | Hull + Armor | Absorbe de 15 a 40 %; de 4 a 20 enemigos |
+| Black Matter | Base Damage + Critical | 8 explosiones a la vez; no se encadenan solas |
+| Advanced Life Support | Hope + Learning | 0,01 % por cristal y rango, tal como se pidió. Es poco |
+| Dynamic Shields | Engines + Shields | Se pierde si un muro frena la nave más de 0,35 s |
+| Mega Reload | Area + Fire Rate | Tope de 15 a 40 % |
 
-| Qué | Dónde |
-| --- | --- |
-| Mapa de 910×64 casillas, relieve, túneles y láseres | `src/world.js` |
-| Dos misiones por región | `src/missions.js` |
-| Sucesos | `src/events.js` |
-| Poder de cada nave | `src/powers.js` |
-| Progreso guardado y desbloqueos | `src/hangar.js` |
-| Ruleta | `src/roulette.js` |
-| Horda por región, Segador y trampas | `src/game.js` (`quota`, `direct`, `hazards`) |
-| Cuatro distancias de cámara | `src/view.js` (`ZOOMS`) |
-| Hangar, avisos y marcador | `src/main.js`, `src/style.css` |
+Para añadir una: una entrada en `FUSIONS`, su efecto en `fusions.js`, su icono en `src/draw/icons.js` y su línea en `docs/evoluciones/pieces.js`. `tests/list.test.js` avisa si la página y el juego no coinciden.
+
+## Añadir una nave
+
+1. El dibujo en `art/ships/` y su nombre en `scripts/cut.py`; ejecutar el recorte.
+2. Sus datos y cómo se abre en `src/data/ships.js`.
+3. Tamaño, color y motores en `src/draw/ships.js`.
+4. Su poder en `src/rules/powers.js` y cómo se ve en `src/draw/power-show.js`.
 
 ## Dificultad
 
-Todo está en `src/catalog.js`:
+En `src/data/`: `STAGES[].crowd` (enemigos al llegar y al final), `RISE` (cuánto crecen), `THREAT`, `LATE`, `FOES` y `SHIPS`. El daño de las balas está en `bullet`, en `src/rules/game.js`.
 
-- `STAGES[].crowd`: enemigos al empezar y al final de cada región. `length`: segundos que tarda en llegar al máximo.
-- `RISE`: cuánto crecen los enemigos con el tiempo. `THREAT`: segundos por nivel de amenaza (45). `LATE`: segundos hasta el Segador (270).
-- `FOES`: casco de enemigos y jefes. `SHIPS`: datos de las naves.
-- El daño de las balas es lo único que está fuera, en `bullet` de `src/game.js`.
-
-Medido con `node tests/bot.js`, el piloto automático:
-
-| Nave | Mejoras | Victorias |
-| --- | --- | --- |
-| Vanguard | Con cabeza | 3 de 16 |
-| Vanguard | Al azar | 0 de 16 |
-| Solaris | Con cabeza | 2 de 6 |
-| Skarrh, Bastion | Con cabeza | 1 de 6 cada una |
-| Phantom, Void Weaver, Star Prism | Con cabeza | 0 de 6 cada una |
-
-Una victoria con la Vanguard dura entre 8 y 9 minutos. El objetivo era ganar una o dos de cada ocho con cabeza y ninguna al azar. Seis partidas por nave son pocas: sirven para ver si una nave arrasa o no pasa del principio, no para compararlas con detalle.
+Medido con el piloto automático, Vanguard, eligiendo con cabeza: **6 victorias de 24** sin nada del taller, en 7 a 11 minutos; 3 de 3 con el taller completo. Al azar, 0 de 6. Con las evoluciones, quien pasaba de la segunda región ganaba casi siempre; por eso el casco de los enemigos crece ahora más al final.
 
 ## Comprobado
 
-- `npm test`: 36 pruebas, todas pasan. `npm run build`: correcto.
-- Mando simulado en Chromium: título, tienda, partida, cámara, poder, pausa, cambio de botones y desconexión.
-- En Chromium, a mano con capturas: título y hangar, ruleta, seis poderes, siete sucesos, las seis misiones, jefes salvo el Void Kraken, Segador, pausa, victoria, derrota, desbloqueos, móvil vertical y horizontal, y dentro de un marco sin permisos.
-- Las reglas cuestan 0,42 ms por paso con 380 enemigos.
+- `npm test` y `npm run build`: correctos.
+- En Chromium, abriendo `game/index.html` como archivo: título, taller, colección, mando, ruleta, cartas y aviso de evolución, pausa, móvil vertical y horizontal, seis evoluciones en partida y los poderes de las naves salvo Prismatic.
 
 ## Pendiente
 
-- **Que lo juegue una persona.** Sobre todo: si el primer jefe es justo, si la ruleta se hace larga y si el arranque es demasiado duro (la Phantom cae pronto en varias partidas del piloto).
-- Fluidez en una tarjeta gráfica real. Aquí solo se ha dibujado por software, a unos 336 ms por imagen, casi igual que la 0.4.
-- Sonidos nuevos (ruleta, sucesos, poderes): nadie los ha escuchado.
-- Mando: probado de principio a fin con uno simulado, también la vibración. Falta uno real.
-- Void Kraken con tres fases, el poder Nova con la cámara nueva y los sucesos enjambre, cerco y marea de cristal: pasan las pruebas, pero no se han revisado en pantalla.
+- Que el autor dicte el resto de evoluciones.
+- Mando físico: todo se ha probado con uno simulado.
+- Fluidez en una tarjeta gráfica real y sonidos de oído.
 
 ## Para trabajar
 
-- `npm install`, `npm run dev`, `npm test`, `npm run build`. Antes de cerrar un cambio, ejecuta los dos últimos y guarda también `dist/juego.html`; el resto de `dist/` no se guarda.
-- `src/game.js` y los módulos de reglas no dibujan ni suenan, y por eso se prueban en Node. Mantenerlo así.
-- En la consola del navegador, `juego` permite probar cosas: `juego.fresh({ seed, stage, ship, missions })` empieza donde quieras, `juego.event(juego.g, 'storm')` lanza un suceso y `juego.step(60, { x: 1 })` avanza un segundo.
-- El progreso se guarda en `localStorage` con el prefijo `vf-aprox-`. Para empezar de cero, borra `vf-aprox-log`.
-- Las láminas se recortan con `python3 scripts/cut.py`. Si se añade una, su caja va en `DARK` o `FRESH`.
-- Archivos en UTF-8. Los textos del juego están en español.
+- `npm install`, `npm run dev`, `npm test`, `npm run build`. Antes de cerrar un cambio, ejecuta los dos últimos y guarda también `game/`.
+- `src/rules/` no dibuja ni suena, y por eso se prueba en Node. Mantenerlo así.
+- `src/controls/pad.js` es igual en el metroidvania salvo dos textos en español; si se cambia, copiarlo.
+- En la consola del navegador, `game` permite probar cosas: `game.fresh({ seed, stage, ship, missions })`, `game.event(game.g, 'storm')`, `game.step(60, { x: 1 })`.
+- El progreso se guarda en `localStorage` con el prefijo `vf-aprox-`. No cambiarlo: se perderían las partidas.
+- El empaquetado hace un script por carpeta de `src/`. Dos carpetas no pueden importarse la una a la otra en círculo: el empaquetado falla y lo dice.
+- Archivos en UTF-8.

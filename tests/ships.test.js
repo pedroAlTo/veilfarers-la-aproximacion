@@ -1,0 +1,44 @@
+// The fleet, the workshop, the missions one by one and the diamond chest.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { newGame, step, spawn, hurt, stats, openShop, makeOffers } from '../src/rules/game.js';
+import { SHIPS, PERKS, MISSIONS, RICH, WEAPONS, STAGES } from '../src/data/index.js';
+import { createLog } from '../src/rules/hangar.js';
+import { FLEET } from '../src/draw/ships.js';
+const quiet = o => { const g = newGame(o); g.pending = []; g.spawnWait = g.crateWait = g.eventWait = 1e9; return g; };
+const run = (g, s, ask = {}) => { for (let i = 0; i < s * 60; i++) { g.pending = []; g.state = 'play'; step(g, ask); } };
+const memory = () => { let saved = null; return createLog(() => saved, v => { saved = v; }); };
+
+test('las 37 naves tienen dibujo, datos completos y una forma de conseguirse', () => {
+  const ids = Object.keys(SHIPS), log = memory(); assert.equal(ids.length, 37);
+  for (const id of ids) { const s = SHIPS[id]; assert.ok(id === 'vanguard' || FLEET[id], id + ' sin dibujo'); assert.ok(s.name && s.role && s.passive && s.power.name && s.power.text && s.bars.length === 3 && s.hull > 0, id); for (const w of Object.keys(s.start)) assert.ok(WEAPONS[w], id); if (s.unlock) assert.ok(s.unlock.stat in log.totals && s.unlock.text, id); if (s.found != null) assert.equal(s.unlock.stat, 'ship_' + id); }
+  assert.equal(new Set(ids.map(id => SHIPS[id].name)).size, 37); assert.equal(new Set(ids.map(id => SHIPS[id].power.name)).size, 37); assert.equal(new Set(ids.map(id => SHIPS[id].passive)).size, 37);
+  for (let r = 0; r < 4; r++) assert.ok(ids.filter(id => SHIPS[id].found === r).length >= 3, 'región ' + r);
+});
+test('cada poder hace daño o protege, se gasta y termina', () => {
+  for (const ship of Object.keys(SHIPS)) {
+    const g = quiet({ ship, seed: 3 }); g.weapons = {}; for (let i = 0; i < 10; i++) spawn(g, 'scout', g.player.x + 60 + i * 11, g.player.y + (i % 3 - 1) * 12); const all = [...g.foes], hp = () => all.reduce((n, f) => n + (f.gone ? 0 : Math.max(0, f.hp)), 0), before = hp(); g.hope = 100; step(g, { nova: true }); assert.ok(g.hope < 60, ship); assert.equal(!!g.special, SHIPS[ship].power.life > 0, ship);
+    let safe = false; for (let i = 0; i < SHIPS[ship].power.life * 60 + 30; i++) { g.pending = []; g.state = 'play'; step(g, {}); safe ||= g.player.inv > 0 || !!g.decoy || g.player.shield > 0; } assert.equal(g.special, null, ship); assert.ok(hp() < before || safe, ship);
+  }
+});
+test('una nave perdida aparece en cada región hasta que se encuentran todas', () => {
+  for (let r = 0; r < 4; r++) { const here = Object.keys(SHIPS).filter(id => SHIPS[id].found === r), seen = []; for (;;) { const g = newGame({ seed: 4, found: seen }), hulk = g.items.find(o => o.kind === 'hulk' && o.region === r); if (!hulk) { assert.ok(g.items.some(o => o.kind === 'cache' && o.region === r)); break; } assert.ok(here.includes(hulk.ship) && !seen.includes(hulk.ship)); seen.push(hulk.ship); } assert.equal(seen.length, here.length); }
+});
+test('las pasivas de las naves nuevas', () => {
+  const offers = quiet({ ship: 'orrery' }); offers.pending = ['level']; openShop(offers); assert.equal(offers.offers.length, offers.rich ? 5 : 4);
+  const loco = quiet({ ship: 'loco' }), slow = stats(loco).speed; loco.player.inv = 99; run(loco, 20); assert.ok(stats(loco).speed > slow * 1.1); loco.player.inv = 0; loco.player.shield = 0; hurt(loco, 5, 'test'); assert.ok(loco.steam < .001);
+  const legion = quiet({ ship: 'legion' }), calm = stats(legion).speed; legion.player.hull = 10; assert.ok(stats(legion).speed > calm * 1.2);
+  const ink = quiet({ ship: 'nautilus' }); for (let i = 0; i < 5; i++) ink.bullets.push({ x: ink.player.x + 40, y: ink.player.y, vx: 0, vy: 0, t: 0 }); ink.player.inv = 0; ink.player.shield = 0; hurt(ink, 5, 'test'); assert.ok(ink.bullets.every(b => b.gone));
+});
+test('el cofre diamante sale un 0,5 % de las veces, con cinco opciones distintas y mejores', () => {
+  assert.equal(RICH.chance, .005); let rich = 0; const n = 24000, g = quiet({ seed: 11 }); for (let i = 0; i < n; i++) { g.pending = ['level']; openShop(g); if (g.rich) { rich++; assert.equal(g.offers.length, 5); assert.equal(new Set(g.offers.map(o => o.kind + o.id)).size, 5); } else assert.equal(g.offers.length, 3); } assert.ok(rich / n > .0035 && rich / n < .0066, String(rich / n));
+  const high = boost => { let k = 0, all = 0; for (let i = 0; i < 3000; i++) for (const o of makeOffers(g, 3, 0, boost)) { all++; k += o.tier >= 2; } return k / all; }, a = high(1), b = high(RICH.boost); assert.ok(b > a * 1.6 && b < a * 2.4, `${a} ${b}`);
+});
+test('el taller cobra, mejora de verdad y devuelve todo', () => {
+  const log = memory(); assert.equal(log.buy('hull'), false); log.add('cores', 5000); for (const id of Object.keys(PERKS)) { for (let i = 0; i < PERKS[id].max; i++) assert.ok(log.buy(id), id); assert.equal(log.buy(id), false); assert.equal(log.cost(id), 0); }
+  const a = stats(newGame({})), b = stats(newGame({ perks: log.perks })); for (const k of ['hull', 'damage', 'speed', 'reach', 'area']) assert.ok(b[k] > a[k], k); const spent = log.spent; assert.equal(spent + log.totals.cores, 5000); log.refund(); assert.equal(log.totals.cores, 5000); assert.equal(log.level('hull'), 0);
+  const g = quiet({ perks: { revive: 1 } }); g.player.inv = 0; g.player.shield = 0; hurt(g, 999, 'test'); assert.notEqual(g.state, 'over'); assert.ok(g.player.hull > 0); g.player.inv = 0; g.player.shield = 0; hurt(g, 999, 'test'); assert.equal(g.state, 'over');
+});
+test('hacer misiones abre las naves que las piden', () => {
+  const log = memory(), byMission = Object.keys(SHIPS).filter(id => SHIPS[id].unlock?.stat.startsWith('done_')); assert.equal(byMission.length, 11); for (const id of byMission) { const u = SHIPS[id].unlock; assert.ok(MISSIONS[u.stat.slice(5)], id); assert.ok(log.add(u.stat, u.need).includes(id), id); }
+});
