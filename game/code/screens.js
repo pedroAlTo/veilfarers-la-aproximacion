@@ -6,7 +6,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
   const time = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const cores = n => n === 1 ? '1 core' : `${n} cores`;
 
-  const version = "0.9.1";
+  const version = "0.9.2";
 
   // The first screen: the hangar with all the ships and how to play.
   const FLEET = Object.keys(data.SHIPS), meter = (name, n) => `<li>${name}<i>${'<b class="on"></b>'.repeat(n)}${'<b></b>'.repeat(6 - n)}</i></li>`;

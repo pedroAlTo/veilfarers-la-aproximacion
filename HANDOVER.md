@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.9.1**, en `main`. El juego listo para abrir es `game/index.html`.
+- **Versión 0.9.2**, en `main`. El juego listo para abrir es `game/index.html`.
 - Ocho regiones, tres salas secretas, nueve jefes y el Devorador, 37 naves, once misiones, diez sucesos, 8 armas, 12 módulos, 7 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -108,6 +108,14 @@ Datos en `src/data/ships.js`: `UNVEIL` (tiempos), `FOUND_WORDS` y `WRECK_WORDS` 
 | Monolito, isla, arco | Tormenta, gruta y sala The Frozen Hour |
 
 El decorado se reparte con dados propios (`dress` en `src/rules/world.js`): añadir un dibujo ya no mueve trampas ni enemigos.
+
+## Aspecto de la interfaz
+
+Pedido por el autor con una lámina «Neo-skeuomorphic tactile system»: grafito mate, piezas en relieve o hundidas, aro de metal y cobre para lo importante.
+
+- Todo es CSS. Colores y relieves en `:root` de `src/styles/base.css`: `--slab` (chapa), `--metal` (aro), `--hot` (cobre), `--raise` (relieve), `--sink` (hueco).
+- Las cartas toman el color de su rareza de `--c` (`upgrades.css`). El escudo sigue azul y los núcleos verdes.
+- Los marcos dibujados de antes siguen en `src/art/interface/`, pero ya no se usan, salvo logo, piloto y osciloscopio.
 
 ## Móvil y tablet
 
