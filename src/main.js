@@ -18,15 +18,16 @@ import { createWorkshop } from './screens/workshop.js';
 import { createCollection } from './screens/collection.js';
 import { createUpgrades } from './screens/upgrades.js';
 import { createResults } from './screens/results.js';
+import { createIcons } from './screens/icons.js';
 import { createPadScreen } from './screens/gamepad.js';
 import { createNotices } from './screens/notices.js';
 import { createHud } from './screens/hud.js';
 import { createRoulette } from './screens/roulette.js';
 
 async function start() {
-  const canvas = $('stage'), menu = $('menu'), view = createView(canvas, await createArt()), icons = Object.fromEntries(Object.entries(view.S.icons).map(([id, c]) => [id, c.toDataURL()]));
+  const canvas = $('stage'), menu = $('menu'), view = createView(canvas, await createArt()), icons = createIcons(view.S.icons);
   // What all the screens share.
-  const ui = { g: null, view, menu, picture, won: [], shown: 'vanguard', usingPad: false, input: createInput(canvas, read('feel') == null ? 1 : load('feel')), full: createFullscreen({ on: read('full') !== '0', leave: () => pause() }), audio: createAudio(), pad: createPad({ load: read, save }), log: createLog(() => read('log'), v => save('log', v)), icon: (id, set = '') => `<img class="icon" src="${icons[set + id] || icons[id]}" alt="">`, extras: () => `<button data-go="mute" class="plain">${ui.audio.muted ? 'Sound on' : 'Mute'}</button><button data-go="pads" class="plain">Gamepad</button>${handheld() ? `<button data-go="feel" class="plain">Touch: ${FEELS[ui.input.feel][0].toLowerCase()}</button>` : ''}${ui.full.can ? `<button data-go="full" class="plain">Full screen: ${ui.full.on ? 'on' : 'off'}</button>` : ''}` };
+  const ui = { g: null, view, menu, picture, won: [], shown: 'vanguard', usingPad: false, input: createInput(canvas, read('feel') == null ? 1 : load('feel')), full: createFullscreen({ on: read('full') !== '0', leave: () => pause() }), audio: createAudio(), pad: createPad({ load: read, save }), log: createLog(() => read('log'), v => save('log', v)), icon: icons.html, extras: () => `<button data-go="mute" class="plain">${ui.audio.muted ? 'Sound on' : 'Mute'}</button><button data-go="pads" class="plain">Gamepad</button>${handheld() ? `<button data-go="feel" class="plain">Touch: ${FEELS[ui.input.feel][0].toLowerCase()}</button>` : ''}${ui.full.can ? `<button data-go="full" class="plain">Full screen: ${ui.full.on ? 'on' : 'off'}</button>` : ''}` };
   const { input, audio, pad, log } = ui, notices = ui.notices = createNotices(ui); ui.toast = notices.toast; const title = ui.title = createTitle(ui), upgrades = ui.upgrades = createUpgrades(ui), workshop = createWorkshop(ui), collection = createCollection(ui), results = createResults(ui), padScreen = createPadScreen(ui), hud = createHud(ui), roulette = createRoulette($('fx'), icons, e => audio.play(e));
   const kept = read('fleet'); view.ship = ui.shown = kept in SHIPS && log.open(kept) ? kept : 'vanguard'; $('pilot').src = picture('pilot.webp'); view.setZoom(read('zoom') == null ? handheld() && Math.min(innerWidth, innerHeight) < 600 ? 1 : 2 : load('zoom')); // only phones start closer
   let screen = 'title', acc = 0, last = 0, guard = 0, ending = 0, slow = 0, tally = 0, workFrom = 'title', demoDir = 0, wheel = 0, meet = 0, news = []; const cruise = () => { ui.g = newGame({ seed: 4, ship: view.ship }); view.reset(); }; cruise();
@@ -40,11 +41,11 @@ async function start() {
     if (name === 'shop') { if (spin) roulette.start(menu.querySelector('.store'), spin, ui.g.offers, () => { guard = performance.now() + 260; focusOn('.offer'); }, ui.g.rich); else roulette.stop(); } focusOn('button:not(.plain):not(:disabled)'); menu.scrollTop = 0;
   }
   // Draws the screen again and leaves the chosen button where it was.
-  function refresh() { const d = document.activeElement?.dataset || {}, at = d.go ? `[data-go=${d.go}]` : d.ship ? `[data-ship=${d.ship}]` : d.perk ? `[data-perk=${d.perk}]` : '', top = menu.scrollTop; show(screen); if (at) focusOn(at); menu.scrollTop = top; }
+  function refresh() { const d = document.activeElement?.dataset || {}, at = d.go ? `[data-go=${d.go}]` : d.ship ? `[data-ship=${d.ship}]` : d.perk ? `[data-perk=${d.perk}]` : '', top = menu.scrollTop, list = menu.querySelector('.perks')?.scrollTop; show(screen); if (at) focusOn(at); menu.scrollTop = top; if (list) menu.querySelector('.perks').scrollTop = list; }
   function look(on) { if (on === ui.usingPad) return; ui.usingPad = on; document.body.classList.toggle('pad', on); if (screen === 'title') refresh(); }
   function launch(route) { ui.g = newGame({ seed: Math.floor(Math.random() * 1e6) + 1, route, ship: view.ship, perks: log.perks, found: log.found, known: { devourer: log.totals.devourer } }); ui.won = []; news = []; log.meet(ui.g); notices.clear(); notices.count('runs', 1); view.reset(); input.reset(); hud.reset(); acc = 0; tally = 0; for (const e of ui.g.events) notices.react(e); show('play'); }
   const ACTS = {
-    mute() { audio.toggle(); refresh(); }, pads() { if (screen !== 'pads' && screen !== 'learn') padScreen.from = screen; pad.stop(); show('pads'); }, padback() { show(padScreen.from); focusOn('[data-go=pads]'); }, learn: () => show('learn'), forget() { pad.forget(); show('pads'); }, shake() { pad.shake = !pad.shake; refresh(); pad.rumble(.5, .5, 180); },
+    mute() { audio.toggle(); refresh(); }, pads() { if (screen !== 'pads' && screen !== 'learn') padScreen.from = screen; pad.stop(); show('pads'); }, padback() { show(padScreen.from); focusOn('[data-go=pads]'); }, learn: () => show('learn'), padreport: () => padScreen.copy(), forget() { pad.forget(); show('pads'); }, shake() { pad.shake = !pad.shake; refresh(); pad.rumble(.5, .5, 180); },
     feel() { input.feel = (input.feel + 1) % FEELS.length; save('feel', input.feel); refresh(); }, full() { save('full', +ui.full.toggle()); refresh(); },
     collection() { workFrom = screen; show('collection'); }, collectback() { show(workFrom); focusOn('[data-go=collection]'); },
     workshop() { workFrom = screen; show('workshop'); }, workback() { show(workFrom); focusOn('[data-go=workshop]'); }, refund() { log.refund(); audio.play({ type: 'perk' }); show('workshop'); },

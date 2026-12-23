@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.10.0**, en `main`. El juego listo para abrir es `game/index.html`.
+- **Versión 0.10.1**, en `main`. El juego listo para abrir es `game/index.html`.
 - Once regiones, tres salas secretas, nueve jefes y el Devorador, 37 naves, once misiones, diez sucesos, 8 armas, 12 módulos, 7 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -123,8 +123,9 @@ Doce entornos del autor en `art/entornos/NN/` (fondo, bloques de suelo, material
 
 ## Iconos
 
-`art/iconos/arsenal.webp` guarda los 200 del autor a 96 px, y `arsenal.json` su clave y sus nombres, en el mismo orden. `ICONS` en `scripts/cut.py` dice cuál usa cada pieza; `python3 scripts/cut.py icons` escribe la hoja del juego.
+`art/iconos/arsenal.webp` guarda los 200 del autor a 256 px, y `arsenal.json` su clave y sus nombres, en el mismo orden. `ICONS` en `scripts/cut.py` dice cuál usa cada pieza; `python3 scripts/cut.py icons` escribe la hoja del juego.
 
+- El juego los lleva a 192 px. `src/draw/icons.js` dibuja cada uno al tamaño exacto de su hueco en esa pantalla, y `src/screens/icons.js` lo pone. No volver a dejar que los encoja el navegador: el autor los vio borrosos.
 - `perk-…`: dibujo propio de una mejora del taller. `evo-…`: el de un arma evolucionada; estos siete los elegí yo.
 - Los demás no están en el juego. `docs/evoluciones/index.html` enseña los 200 numerados, para que el autor los pida por número, y la propuesta lleva uno sugerido para cada arma nueva.
 
@@ -133,6 +134,7 @@ Doce entornos del autor en `art/entornos/NN/` (fondo, bloques de suelo, material
 - **Dentro de la partida:** azul, con los marcos de `src/art/interface/`. Es lo que definen todos los estilos salvo `steel.css`.
 - **Fuera:** `src/styles/steel.css`, que solo actúa con la clase `steel` de `#menu`. La pone `show()` en `src/main.js` según desde dónde se abrió la pantalla: el mando abierto desde la pausa sigue azul.
 - **El metal** lo pinta `python3 scripts/metal.py` (`steel-*.webp`): chapa cepillada con arañazos, marco con tornillos, placas, huecos y botones. Se colocan con `border-image`, así que valen para cualquier tamaño.
+- **Taller:** el hangar del autor (`art/sheets/taller.webp`), con la nave elegida flotando sobre la plataforma. Las naves en grande son `ship-*.webp`, de `python3 scripts/cut.py portraits`. En pantallas de menos de 1000 px solo queda el fondo.
 - Lo encendido (niveles, barras, tira del título) es cian, para unirlo con la interfaz de la partida. El cobre es lo importante.
 
 ## Móvil y tablet
@@ -165,7 +167,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 ## Pendiente
 
 - **Respuesta del autor a `docs/propuestas/evoluciones-y-armas.md`** (evoluciones, evoluciones de evoluciones y armas por pantallas superadas). No programar nada de eso hasta que conteste.
-- Mando físico: todo se ha probado con uno simulado.
+- **Mando: el autor dice que sigue sin funcionarle** (dos veces) y no sabemos la causa. Con uno simulado va, y abrir el juego como archivo no lo impide. *Gamepad* avisa ahora si solo llegan teclas (Steam suele convertir el mando en teclado) y tiene *Copy report*: hace falta ese texto para seguir.
 - Fluidez en una tarjeta gráfica real y sonidos de oído.
 
 ## Para trabajar

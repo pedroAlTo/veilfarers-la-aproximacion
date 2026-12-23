@@ -109,8 +109,8 @@ def warm(p):
 def ships(art):
     for n in ('ship', 'armed', 'broken'):
         p = split(art[n]); h, w = p.shape[:2]; xx = np.linspace(0, 1, w)[None, :].repeat(h, 0); art[n] = ramp(p, RED, keep=np.clip((xx - (.13 if n != 'broken' else 0)) * 14, 0, 1) if n != 'broken' else .75, gain=1.12)
-def skarrh():
-    im = Image.open(ROOT / 'art/sheets/crimson-skarrh.webp').convert('RGBA').crop((99, 24, 380, 178)); k = 152 / im.width; a = np.asarray(im, 'float32'); p = np.dstack([a, np.zeros(a.shape[:2] + (3,), 'float32')]); p = resize(p, k); c = blank(p.shape[1] + 6, p.shape[0] + 6); edge = blank(*c.shape[1::-1]); put(edge, p, c.shape[1] / 2, c.shape[0] / 2); m = edge[..., 3] > 120
+def skarrh(wide=152):
+    im = Image.open(ROOT / 'art/sheets/crimson-skarrh.webp').convert('RGBA').crop((99, 24, 380, 178)); k = wide / im.width; a = np.asarray(im, 'float32'); p = np.dstack([a, np.zeros(a.shape[:2] + (3,), 'float32')]); p = resize(p, k); c = blank(p.shape[1] + 6, p.shape[0] + 6); edge = blank(*c.shape[1::-1]); put(edge, p, c.shape[1] / 2, c.shape[0] / 2); m = edge[..., 3] > 120
     c[..., 3] = grow(m, 1) * 255; c[..., :3] = (10, 8, 16); put(c, edge, c.shape[1] / 2, c.shape[0] / 2); body = c[..., :3]; mean = body @ np.array([.3, .59, .11], 'float32'); soft = blur(mean, 2); c[..., :3] = (body * .92 + (mean - soft)[..., None] * .9).clip(0, 255)
     return c
 # ---- The other sheets come with a transparent background. ----
@@ -229,6 +229,17 @@ def interface():
         if name == 'diamond': ImageDraw.Draw(under).polygon([(34, 44), (510, 44), (528, 62), (528, 258), (510, 274), (34, 274), (16, 258), (16, 62)], fill=(12, 34, 50, 255)) # its glass is almost clear: something dark behind it
         under.alpha_composite(im); save(under, 'tier-' + name)
 def one(n): return fresh(n) if n in FRESH else dark(n) if n in DARK else white(n)
+def portrait(n):
+    """A ship as large as its original allows, for the hangar of the workshop."""
+    if n == 'skarrh': p = skarrh(281)
+    else:
+        book = FRESH if n in FRESH else DARK; was = book[n]; f, box, _, *gone = was
+        if n == 'dorsal0': gone = [*gone, RECT(80, 112, 98, 190)] # what is left of its flames
+        book[n] = (f, box, min(480, box[2] - box[0]) / 2.5, *gone); p = one(n); book[n] = was
+        if n == 'dorsal0': p = ramp(p, RED, limit=62, keep=np.clip((np.linspace(0, 1, p.shape[1])[None, :].repeat(p.shape[0], 0) - .10) * 14, 0, 1), gain=1.25)
+    al = np.maximum(p[..., 3:4] / 255, p[..., 4:].max(2, keepdims=True) / 255 * .7).clip(0, 1); c = (p[..., :3] * p[..., 3:4] / 255 + p[..., 4:] * .7) / np.maximum(al, .01); im = Image.fromarray(np.dstack([c, al * 255]).clip(0, 255).astype('uint8')); im.crop(im.getchannel('A').point(lambda v: 255 * (v > 20)).getbbox()).save(ROOT / f'src/art/interface/ship-{n}.webp', quality=90, alpha_quality=100, method=6)
+def portraits():
+    with Pool(4) as pool: pool.map(portrait, ['dorsal0', *('weaver_ship' if n == 'weaver' else n for n in SHIPS)])
 def main():
     cuts = {n: cut(n) for n in CUTS}; ships(cuts); art = {n: v if isinstance(v, np.ndarray) else split(v) for n, v in cuts.items()}; art['skarrh'] = skarrh(); T, Lc, Hv = art['titan'], art['leech'], art['harvester']; rnd = np.random.default_rng(3)
     # Star-Eater: a ring of jaws that close towards the middle, tentacles outside, and a burning core.
@@ -267,7 +278,7 @@ def main():
     for folder in ('ships', 'sheets'): (ROOT / 'src/art' / folder).mkdir(parents=True, exist_ok=True)
     jobs = [(file, names, {n: art[n] for n in names}) for file, names in sorted(groups.items())]
     with Pool(4) as pool: where = dict(zip([j[0] for j in jobs], pool.starmap(pack, jobs, 1)))
-    where['sheets/grounds'] = grounds(); icons()
+    where['sheets/grounds'] = grounds(); icons(); portraits()
     json.dump(where, open(ROOT / 'src/art/pieces.json', 'w'), indent=0, separators=(',', ':')); print({f: len(w) for f, w in where.items()})
 SHIPS = ['skarrh', 'bastion', 'phantom', 'solaris', 'weaver', 'prism', 'tempest', 'ironbore', 'seraph', 'devourer', 'cryos', 'eclipse', 'bulwark', 'ouroboros', 'ronin', 'bloom', 'helios', 'leviatan', 'singularity', 'magma', 'prismatic', 'mantis', 'chronos', 'scrap', 'railgun', 'hive', 'ark', 'orrery', 'nautilus', 'precursor', 'claw', 'diamond', 'loco', 'angler', 'crane', 'legion']
 BOSSES = ['titan', 'titan1', 'goliath', 'goliath2', 'sentinel', 'kraken', 'reaper', 'spore', 'spore2', 'escort']
@@ -304,8 +315,8 @@ ICONS = {'turret': 'weapons-twin-battery', 'cluster': 'ammo-cluster-bomb', 'trai
 def icons():
     names = [q[0] for q in json.load(open(ROOT / 'art/iconos/arsenal.json', encoding='utf8'))]; im = Image.open(ROOT / 'art/iconos/arsenal.webp'); pick = dict(ICONS); own = {k.split('-', 1)[1] for k in names[:50] if not k.startswith('perks-')}
     for k in names[:50]: group, id = k.split('-', 1); pick[f'perk-{id}' if group == 'perks' and id in own else id] = k
-    out = Image.new('RGBA', (960, -(-len(pick) // 10) * 96))
-    for i, k in enumerate(pick.values()): n = names.index(k); out.paste(im.crop((n % 10 * 96, n // 10 * 96, n % 10 * 96 + 96, n // 10 * 96 + 96)), (i % 10 * 96, i // 10 * 96))
+    out = Image.new('RGBA', (1920, -(-len(pick) // 10) * 192))
+    for i, k in enumerate(pick.values()): n = names.index(k); out.paste(im.crop((n % 10 * 256, n // 10 * 256, n % 10 * 256 + 256, n // 10 * 256 + 256)).resize((192, 192), Image.LANCZOS), (i % 10 * 192, i // 10 * 192))
     out.save(ROOT / 'src/art/icons.webp', quality=90, alpha_quality=100, method=6); json.dump(list(pick), open(ROOT / 'src/art/icons.json', 'w'), indent=0)
 SCENERY = 'coil tube boiler crystals ruins obelisk roots column column2 catwalk crateface rubble cube amethyst rockbig rockmid debris torch virus cellgold cellviolet bone1 bone2 bone3 tentacles geyser geyser2 heart roe tumour glands strands teeth spikeball isle isle2 glowcell pillarcrystal icicles spikes bluetorch bluecube farcity satellite farhulk farship gemrock valve barrel sac grapes'.split() + list(WHITE)
 def home(n):
@@ -337,6 +348,7 @@ def only(names):
         if group in names: one = [n for n in FRESH if home(n) == 'sheets/' + group]; where['sheets/' + group] = pack('sheets/' + group, one, {n: fresh(n) for n in one})
     if 'grounds' in names: where['sheets/grounds'] = grounds()
     if 'icons' in names: icons()
-    for n in [n for n in names if n not in (*GROUPS, 'grounds', 'icons')]: where['ships/' + n] = pack('ships/' + n, [n], {n: fresh(n)}); print('ships/' + n)
+    if 'portraits' in names: portraits()
+    for n in [n for n in names if n not in (*GROUPS, 'grounds', 'icons', 'portraits')]: where['ships/' + n] = pack('ships/' + n, [n], {n: fresh(n)}); print('ships/' + n)
     json.dump(where, open(ROOT / 'src/art/pieces.json', 'w'), indent=0, separators=(',', ':'))
 if __name__ == '__main__': only(sys.argv[1:]) if len(sys.argv) > 1 else main()

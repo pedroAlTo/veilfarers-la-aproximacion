@@ -6,7 +6,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
   const time = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const cores = n => n === 1 ? '1 core' : `${n} cores`;
 
-  const version = "0.10.0";
+  const version = "0.10.1";
 
   // The first screen: the hangar with all the ships and how to play.
   const FLEET = Object.keys(data.SHIPS), meter = (name, n) => `<li>${name}<i>${'<b class="on"></b>'.repeat(n)}${'<b></b>'.repeat(6 - n)}</i></li>`;
@@ -32,8 +32,10 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
   // The workshop: cores in exchange for improvements that stay for ever.
   function createWorkshop(ui) {
     const { log } = ui;
+    // The hangar behind it, with the chosen ship floating over the platform. The delay keeps it going when the page is written again.
+    const dock = () => { const src = ui.picture(ui.view.S.portrait(ui.view.ship)), late = `style="animation-delay:-${(performance.now() / 1000 % 60).toFixed(2)}s"`; return `<div class="dock" aria-hidden="true"><div><i ${late}></i><img class="mirror" ${late} src="${src}" alt=""><img ${late} src="${src}" alt=""></div></div>`; };
     return {
-      html: () => `<div class="card wide workshop"><h1>Workshop</h1><p class="purse2">You have <b>${cores(log.totals.cores)}</b><i class="gem"></i></p><p>Cores drop from elites, bosses and missions, and you keep them even if you lose the ship. These upgrades last forever.</p><div class="perks">${Object.entries(data.PERKS).map(([id, p]) => {
+      html: () => `${dock()}<div class="card wide workshop"><h1>Workshop</h1><p class="purse2">You have <b>${cores(log.totals.cores)}</b><i class="gem"></i></p><p>Cores drop from elites, bosses and missions, and you keep them even if you lose the ship. These upgrades last forever.</p><div class="perks">${Object.entries(data.PERKS).map(([id, p]) => {
       const n = log.level(id), c = log.cost(id); return `<button data-perk="${id}" class="plain perk${c ? '' : ' full'}${c && c <= log.totals.cores ? '' : ' far'}" aria-label="${p.name}, level ${n} of ${p.max}. ${p.say}. ${c ? `Costs ${cores(c)}` : 'Complete'}">${ui.icon(id, 'perk-')}<span><b>${p.name}</b><small>${p.say}</small><span class="pips">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(p.max - n)}</span></span><em>${c ? `${c}<i class="gem"></i>` : 'Complete'}</em></button>`;
     }).join('')}</div><div class="go"><button data-go="workback">Back</button>${log.spent ? `<button data-go="refund" class="plain">Refund everything: ${cores(log.spent)}</button>` : ''}</div></div>`,
       buy(id) { if (log.buy(id)) { ui.audio.play({ type: 'perk' }); return true; } ui.toast(log.cost(id) ? `You need ${cores(log.cost(id) - log.totals.cores)} more` : 'Already complete'); ui.audio.play({ type: 'locked' }); return false; },
@@ -100,22 +102,37 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     };
   }
 
+  // The icons on the screens. Whoever writes `<img data-icon="laser">` gets the drawing at the exact size of that place, before it is seen.
+  function createIcons({ names, name, picture }) {
+    const paint = (img, id = img.dataset.icon) => { if (!id) return; img.dataset.icon = id; const to = picture(id, (img.clientWidth - (parseFloat(getComputedStyle(img).paddingLeft) || 0) * 2 || 64) * (devicePixelRatio || 1)); if (img.src !== to) img.src = to; };
+    const all = root => { if (root.matches?.('img[data-icon]')) paint(root); root.querySelectorAll?.('img[data-icon]').forEach(i => paint(i)); };
+    new MutationObserver(list => { for (const m of list) for (const n of m.addedNodes) all(n); }).observe(document.body, { childList: true, subtree: true }); let wait = 0; addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(() => all(document), 200); });
+    return { names, paint, html: (id, set) => `<img class="icon" data-icon="${name(id, set)}" alt="">` };
+  }
+
   // The gamepad screen: what the browser sees right now, what each button does and how to change it.
   const LEARN = [[0, 'Power and accept'], [1, 'Back'], [4, 'Zoom out'], [5, 'Zoom in'], [9, 'Pause']];
   const safe = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
   // The words for each case. Also used by the tests.
-  function diagnose({ state, pads }) {
+  function diagnose({ state, pads, secure = true, keys = [] }) {
+    if (state !== 'ok' && !secure) return { look: 'bad', text: 'Browsers only allow gamepads on pages that are on this computer or use https. Open <b>index.html</b> from its folder.' };
     if (state === 'blocked') return { look: 'bad', text: 'This window does not allow gamepads. Open <b>index.html</b> in Chrome, Edge or Firefox, not in a preview.' };
     if (state === 'missing') return { look: 'bad', text: 'This browser does not support gamepads. Open <b>index.html</b> in Chrome, Edge or Firefox.' };
-    if (!pads.length) return { look: 'wait', text: 'Nothing yet. Press a button on the gamepad: browsers hide it until then.', steps: ['Check that it is on and connected, by cable or Bluetooth.', 'Click on this page and press a button, not just the stick.', 'Close Steam: it can take over the gamepad and turn it into a keyboard.', 'If you just plugged it in, reload the page.'] };
+    if (!pads.length && keys.length) return { look: 'wait', text: `The browser receives keys (${keys.join(', ')}) but no gamepad.`, steps: ['If you are pressing the gamepad and not the keyboard, another program is turning it into a keyboard. It is usually Steam: close it from its icon next to the clock.', 'In Steam you can also turn it off for good: Settings, Controller, Steam Input.', 'Then reload the page and press a button.'] };
+    if (!pads.length) return { look: 'wait', text: 'Nothing yet. Press a button on the gamepad: browsers hide it until then.', steps: ['Check that it is on and connected, by cable or Bluetooth.', 'Click on this page and press a button, not just the stick.', 'Close Steam: it can take over the gamepad and turn it into a keyboard.', 'If you just plugged it in, reload the page.', 'If it stays the same, press Copy report.'] };
     return { look: 'good', text: pads.length > 1 ? 'The browser sees several gamepads. The last one you touch is in charge.' : 'The browser sees the gamepad.' };
   }
   function createPadScreen(ui) {
-    const { pad } = ui; let from = 'title', shot = '';
-    const live = () => { const r = pad.report(), d = diagnose(r); return `<div class="seen ${d.look}"><p>${d.text}</p>${d.steps ? `<ol>${d.steps.map(s => `<li>${s}</li>`).join('')}</ol>` : ''}${r.pads.map(p => `<div class="padrow${p.mine ? ' mine' : ''}"><b>${safe(p.id).slice(0, 70)}</b>${p.mine ? '<em>In use</em>' : ''}<span>Buttons: ${p.on.length ? p.on.map(n => `<kbd>${n}</kbd>`).join(' ') : 'none pressed'}</span><span class="axes">${p.axes.slice(0, 4).map(v => `<i><b style="left:${50 + v * 44}%"></b></i>`).join('')}</span></div>`).join('')}</div>`; };
+    const { pad } = ui; let from = 'title', shot = '', keys = [], events = 0;
+    // Some programs turn the gamepad into a keyboard: what arrives while this screen is open is shown.
+    addEventListener('gamepadconnected', () => events++); addEventListener('keydown', e => { if (document.getElementById('seen') && !e.repeat && e.code) keys = [...keys.filter(k => k !== e.code), e.code].slice(-5); }, true);
+    const look = () => ({ ...pad.report(), secure: isSecureContext, keys });
+    const report = () => { const r = look(); return ['VeilFarers gamepad report', `Browser: ${navigator.userAgent}`, `Page: ${location.protocol} ${r.secure ? 'secure' : 'not secure'}${window.top === window ? '' : ', inside another page'}${document.hasFocus() ? '' : ', without focus'}`, `Gamepads: ${r.state}, ${r.pads.length} seen, ${events} connected`, ...r.pads.map(p => `- ${p.id} | ${p.standard ? 'standard' : 'unknown layout'} | ${p.mine ? 'in use' : 'not in use'} | on: ${p.on.join(' ') || 'none'} | axes: ${p.axes.join(' ')}`), `Keys: ${keys.join(' ') || 'none'}`].join('\n'); };
+    const live = () => { const r = look(), d = diagnose(r); return `<div class="seen ${d.look}"><p>${d.text}</p>${d.steps ? `<ol>${d.steps.map(s => `<li>${s}</li>`).join('')}</ol>` : ''}${r.pads.map(p => `<div class="padrow${p.mine ? ' mine' : ''}"><b>${safe(p.id).slice(0, 70)}</b>${p.mine ? '<em>In use</em>' : ''}<span>Buttons: ${p.on.length ? p.on.map(n => `<kbd>${n}</kbd>`).join(' ') : 'none pressed'}</span><span class="axes">${p.axes.slice(0, 4).map(v => `<i><b style="left:${50 + v * 44}%"></b></i>`).join('')}</span></div>`).join('')}</div>`; };
     return {
       get from() { return from; }, set from(v) { from = v; },
-      html: () => { shot = live(); return `<div class="card wide"><h1>Gamepad</h1><div id="seen">${shot}</div>${ui.title.padControls(true)}${pad.live ? `<p style="margin-top:12px">${pad.learned ? 'You are using your own setup.' : pad.standard ? 'The buttons are recognized.' : 'The browser does not fully recognize this gamepad. If a button is wrong, change it here.'}</p>` : ''}<div class="go"><button data-go="padback">Back</button>${pad.live ? '<button data-go="learn" class="plain">Change buttons</button>' : ''}${pad.learned ? '<button data-go="forget" class="plain">Undo my changes</button>' : ''}${pad.shakes ? `<button data-go="shake" class="plain">Vibration: ${pad.shake ? 'on' : 'off'}</button>` : ''}</div></div>`; },
+      async copy() { const text = report(), box = document.getElementById('report'); box.hidden = false; box.value = text; box.select(); let done = false; try { await navigator.clipboard.writeText(text); done = true; } catch { done = document.execCommand('copy'); } ui.toast(done ? 'Report copied' : 'Select the text and copy it'); },
+      html: () => { shot = live(); return `<div class="card wide"><h1>Gamepad</h1><div id="seen">${shot}</div>${ui.title.padControls(true)}${pad.live ? `<p style="margin-top:12px">${pad.learned ? 'You are using your own setup.' : pad.standard ? 'The buttons are recognized.' : 'The browser does not fully recognize this gamepad. If a button is wrong, change it here.'}</p>` : ''}<textarea id="report" readonly hidden rows="6" aria-label="Report"></textarea><div class="go"><button data-go="padback">Back</button><button data-go="padreport" class="plain">Copy report</button>${pad.live ? '<button data-go="learn" class="plain">Change buttons</button>' : ''}${pad.learned ? '<button data-go="forget" class="plain">Undo my changes</button>' : ''}${pad.shakes ? `<button data-go="shake" class="plain">Vibration: ${pad.shake ? 'on' : 'off'}</button>` : ''}</div></div>`; },
       // While it is open, what the browser says is shown as it changes.
       frame() { const now = live(), box = document.getElementById('seen'); if (box && now !== shot) { shot = now; box.innerHTML = now; } },
       lesson: () => '<div class="card wide"><h1>Change buttons</h1><p>Press the button on the gamepad for:</p><p id="asked"></p><div class="go"><button data-go="pads" class="plain">Cancel</button></div></div>',
@@ -189,17 +206,17 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     const k = canvas.getContext('2d'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let run = null, bits = [], time = 0, W = 0, H = 0, ratio = 1;
     const pick = l => l[Math.random() * l.length | 0], spark = (x, y, c, v = 300, n = 1) => { for (let i = 0; i < n && bits.length < 420; i++) { const a = Math.random() * 6.283, s = v * (.25 + Math.random()); bits.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - v * .15, t: 0, life: .5 + Math.random() * .8, c: pick(c), w: 1.5 + Math.random() * 2.5 }); } };
     const places = () => { for (const c of run.cards) { const b = c.el.querySelector('.frame').getBoundingClientRect(); Object.assign(c, { x: b.x, y: b.y, w: b.width, h: b.height }); } };
-    function dress(c, tier, id) { if (c.look !== tier) { c.el.classList.remove(...data.TIERS.map(t => t.id)); c.el.classList.add(tier); c.look = tier; } if (id) c.icon.src = icons[id]; }
+    function dress(c, tier, id) { if (c.look !== tier) { c.el.classList.remove(...data.TIERS.map(t => t.id)); c.el.classList.add(tier); c.look = tier; } if (id) icons.paint(c.icon, id); }
     function stop(c) {
-      c.done = true; dress(c, c.tier); c.icon.src = c.real; c.el.classList.remove('turning'); c.el.classList.add('landed'); const n = data.TIERS.findIndex(t => t.id === c.tier); c.flash = 1; sound({ type: 'land', tier: n }); const list = c.tier === 'diamond' ? [...RAINBOW, '#ffffff'] : COLOURS[c.tier]; if (!calm) for (const [u, v] of [[0, 0], [1, 0], [0, 1], [1, 1], [.5, .5]]) spark(c.x + c.w * u, c.y + c.h * v, list, 220 + n * 110, 5 + n * 9);
+      c.done = true; dress(c, c.tier); icons.paint(c.icon, c.real); c.el.classList.remove('turning'); c.el.classList.add('landed'); const n = data.TIERS.findIndex(t => t.id === c.tier); c.flash = 1; sound({ type: 'land', tier: n }); const list = c.tier === 'diamond' ? [...RAINBOW, '#ffffff'] : COLOURS[c.tier]; if (!calm) for (const [u, v] of [[0, 0], [1, 0], [0, 1], [1, 1], [.5, .5]]) spark(c.x + c.w * u, c.y + c.h * v, list, 220 + n * 110, 5 + n * 9);
     }
     function open() { run.open = true; run.root.classList.remove('spinning'); run.root.classList.add('opened'); const best = Math.max(...run.cards.map(c => data.TIERS.findIndex(t => t.id === c.tier))); sound({ type: 'levelup', tier: best }); run.best = best; run.after = 0; if (!calm) for (const c of run.cards) spark(c.x + c.w / 2, c.y + c.h * .5, COLOURS[c.tier], 420, 14); run.done(); }
     return {
       get busy() { return !!run && !run.open; },
       // `root` holds the cards already drawn with their final look; they are hidden until they stop.
       start(root, kind, offers, done, rich = false) {
-        const cards = [...root.querySelectorAll('.offer')].map((el, i) => { const icon = el.querySelector('.big img'); return { el, icon, real: icon.src, tier: data.TIERS[offers[i].tier].id, look: data.TIERS[offers[i].tier].id, next: 0, flash: 0 }; }); const [first, , end] = TIME[rich ? 'relic' : kind] || TIME.level, n = cards.length, stops = cards.map((_, i) => first + (end * (rich ? 1.35 : 1) - first) * (n > 1 ? i / (n - 1) : 0)); if (offers.at(-1)?.tier > 1) stops[n - 1] += .55; // the last one takes longer when it is a good one
-        run = { root, kind, rich, cards, stops: calm ? cards.map(() => .05) : stops, t: 0, done, open: false, after: 0, ids: Object.keys(icons) }; bits = []; root.classList.add('spinning'); for (const c of cards) { c.el.classList.add('turning'); dress(c, 'blue'); } canvas.hidden = false; if (rich) { sound({ type: 'rich' }); if (!calm) for (let i = 0; i < 9; i++) spark(innerWidth * i / 8, innerHeight * .5, RAINBOW, 700, 22); }
+        const cards = [...root.querySelectorAll('.offer')].map((el, i) => { const icon = el.querySelector('.big img'); return { el, icon, real: icon.dataset.icon, tier: data.TIERS[offers[i].tier].id, look: data.TIERS[offers[i].tier].id, next: 0, flash: 0 }; }); const [first, , end] = TIME[rich ? 'relic' : kind] || TIME.level, n = cards.length, stops = cards.map((_, i) => first + (end * (rich ? 1.35 : 1) - first) * (n > 1 ? i / (n - 1) : 0)); if (offers.at(-1)?.tier > 1) stops[n - 1] += .55; // the last one takes longer when it is a good one
+        run = { root, kind, rich, cards, stops: calm ? cards.map(() => .05) : stops, t: 0, done, open: false, after: 0, ids: icons.names }; bits = []; root.classList.add('spinning'); for (const c of cards) { c.el.classList.add('turning'); dress(c, 'blue'); } canvas.hidden = false; if (rich) { sound({ type: 'rich' }); if (!calm) for (let i = 0; i < 9; i++) spark(innerWidth * i / 8, innerHeight * .5, RAINBOW, 700, 22); }
       },
       // Any key ends the draw at once.
       skip() { if (run && !run.open && run.t > .25) run.t = 99; }, stop() { run = null; bits = []; canvas.hidden = true; },
@@ -235,6 +252,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
   exports.$ = $;
   exports.createCollection = createCollection;
   exports.createHud = createHud;
+  exports.createIcons = createIcons;
   exports.createNotices = createNotices;
   exports.createPadScreen = createPadScreen;
   exports.createResults = createResults;

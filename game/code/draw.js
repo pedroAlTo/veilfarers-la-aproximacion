@@ -2744,9 +2744,19 @@ void main(){ vec2 u = uv; if (wave.w > 0.) { vec2 d = (uv - wave.xy) * res; floa
   "xp"
   ];
 
-  // The icons of the equipment, 96 × 96, all in one sheet, ten in a row. scripts/cut.py says which drawing each one has.
-  const SIDE = 96, ROW = 10;
-  const equipment = sheet => Object.fromEntries(names.map((id, i) => { const c = canvas(SIDE, SIDE); c.getContext('2d').drawImage(sheet, i % ROW * SIDE, Math.floor(i / ROW) * SIDE, SIDE, SIDE, 0, 0, SIDE, SIDE); return [id, c]; }));
+  // The icons of the equipment, 192 × 192, all in one sheet, ten in a row. scripts/cut.py says which drawing each one has.
+  const SIDE = 192, ROW = 10;
+  // Each icon is drawn at the exact size of its place on the screen: one that the browser shrinks by itself comes out blurred.
+  function equipment(sheet) {
+    const made = {}, at = new Map(names.map((id, i) => [id, i]));
+    // Half and half again, so that no line is lost on the way, and then the edges a little firmer.
+    function draw(id, px) {
+      const i = at.get(id); let c = canvas(SIDE, SIDE), side = SIDE; c.getContext('2d').drawImage(sheet, i % ROW * SIDE, Math.floor(i / ROW) * SIDE, SIDE, SIDE, 0, 0, SIDE, SIDE); if (px >= SIDE) return c;
+      while (side !== px) { const to = side / 2 >= px ? side / 2 : px, n = canvas(to, to), k = n.getContext('2d'); k.imageSmoothingQuality = 'high'; k.drawImage(c, 0, 0, to, to); c = n; side = to; }
+      const k = c.getContext('2d'), p = k.getImageData(0, 0, px, px), d = p.data, s = d.slice(), w = px * 4, much = .22; for (let y = 1; y < px - 1; y++) for (let x = 1; x < px - 1; x++) { const o = y * w + x * 4; if (s[o + 3] < 200 || s[o - 1] < 200 || s[o + 7] < 200 || s[o - w + 3] < 200 || s[o + w + 3] < 200) continue; for (let q = o; q < o + 3; q++) d[q] = s[q] + (s[q] * 4 - s[q - 4] - s[q + 4] - s[q - w] - s[q + w]) * much; } k.putImageData(p, 0, 0); return c;
+    }
+    return { names, name: (id, set = '') => at.has(set + id) ? set + id : id, picture(id, px) { px = Math.max(16, Math.min(SIDE, Math.round(px))); return made[id + px] ||= draw(id, px).toDataURL(); } };
+  }
 
   // The ships of the players. To add one: its picture in art/ships, its box in scripts/cut.py, a line here and its data in src/data/ships.js.
   // `w`: width in the world. `back`: how far behind the centre the engines are. `wave`: a body that moves, from the tail (or from the front, with a fifth number). `loose`: made of parts that float. `smoke`: where it comes out.
@@ -2809,6 +2819,7 @@ void main(){ vec2 u = uv; if (wave.w > 0.) { vec2 d = (uv - wave.xy) * res; floa
     // The freighter is built with the same metal as the stations: # hull, o window, P cargo panel, - inner wall.
     const HULL = ['.......####.............', '....###oooo###PPPPPPPP##', '#######-oo-###--------##', '..#####oooooo#PPPPPPPP##', '.....#######........###.'], cell = (x, y) => HULL[y]?.[x] || '.', freighter = paint({ code: (x, y) => ({ '#': 1, P: 3 })[cell(x, y)] || 0, back: (x, y) => ({ o: 2, '-': 1 })[cell(x, y)] || 0, mat: () => 0 }, 0, 0, 24, 5); S.prosperity = { w: freighter.w, h: freighter.h, right: [freighter], left: [freighter], hit: [freighter], hitLeft: [freighter] };
     S.poster = Object.fromEntries([['vanguard', 'dorsal0'], ...Object.entries(FLEET).map(([id, f]) => [id, f.art || id])].map(([id, art]) => { const r = raw[art], c = canvas(r.a.width, r.a.height), k = c.getContext('2d'); k.drawImage(r.a, 0, 0); k.globalCompositeOperation = 'lighter'; k.globalAlpha = .7; k.drawImage(r.e, 0, 0); return [id, c.toDataURL()]; }));
+    S.portrait = id => `ship-${id === 'vanguard' ? 'dorsal0' : FLEET[id].art || id}.webp`; // the large one, for the workshop
     S.icons = equipment(sheet); return S;
   }
 
