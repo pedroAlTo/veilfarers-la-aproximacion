@@ -1,0 +1,121 @@
+// The map: four regions in a row, each one a grid of places where structures are built. The gaps
+// between places always stay open, so everything can be reached. No drawing here.
+export const TILE = 16, REGION_W = 216, MAP_W = REGION_W * 4 + 46, MAP_H = 64, MID = MAP_H / 2, TOP = 8, SLOT_W = 24, SLOT_H = 16;
+export const EMPTY = 0, SOLID = 1, CRACKED = 2, PANEL = 3, GATE = 4;
+export const WORLD_W = MAP_W * TILE, WORLD_H = MAP_H * TILE;
+export const arena = r => ({ x0: (r * REGION_W + 168) * TILE, x1: (r * REGION_W + 212) * TILE, y0: 3 * TILE, y1: (MAP_H - 3) * TILE });
+
+// '#' wall, 'C' wall that breaks, 'P' panel that breaks, '.' inside, 'W' window, 'T' turret, '$' secret, 'B' beacon, '*' credits.
+const STATION = [
+  ['  ############  ', ' #WWWW....WWWW# ', '##............##', '......*..*......', '......*..*......', '##............##', ' #WW...TT...WW# ', '  ############  '],
+  ['PPPPP      PPPPP', 'PPPPP      PPPPP', 'PPPPP######PPPPP', '     #WWWW#     ', '     #WWWW#     ', 'PPPPP######PPPPP', 'PPPPP      PPPPP', 'PPPPP      PPPPP'],
+  ['####################', '#WW....#..WW..#...W#', '#......#......#....#', '.......C..**..C.....', '.......C..**..C.....', '#......#......#....#', '#WW.T..#..WW..#..T.#', '####################'],
+  ['      ####      ', '      #WW#      ', '  #####..#####  ', '  #WW......WW#  ', '  .....TT.....  ', '  ............  ', '  #WW......WW#  ', '  #####..#####  ', '      #WW#      ', '      ####      '],
+  ['#######      #######', '#WWWWW#PPPPPP#WWWWW#', '#.....#      #.....#', '#..*..#      #..*..#', '#.....#      #.....#', '###.###      ###.###', '  #.#          #.#  ', '  ...    TT    ...  ', '  #.#   ####   #.#  '],
+  ['PPPPPPPP', 'PPPPPPPP', '  ##    ', '  ##    ', '  ######', '  ##    ', '  ##    ', 'PPPPPPPP', 'PPPPPPPP'],
+];
+const WRECK = [
+  ['        ########    ', '   ######WW..WW####  ', ' ###..............##', '##....#.......#.....', '......#..***..#.....', '##....#.......#.....', ' ###..........T...##', '   #####  ########  '],
+  ['####            ', '##W###       ## ', '##...####  ###W#', ' ##......####.##', '  #.............', '  ##..T.........', '   ####..**..###', '      #######   '],
+  ['  ##########        ', '###WWWWWWWW###      ', '#............######  ', '#....**....C......## ', '#....**....C.......##', '#............######  ', '###..T...T.###       ', '  ###....###        '],
+  ['   ####   ####   ', '   #WW#   #WW#   ', '####..#####..####', '.................', '.......***.......', '####..#####..####', '   #WW#   #WW#   ', '   ####   ####   '],
+];
+const BEACON = ['#####    #####', '#WWW......WWW#', '#............#', '              ', '      B       ', '              ', '#............#', '#WWW......WWW#', '#####    #####'];
+const VAULT = ['################', '#WWWW#....#WWWW#', '#....#....#....#', '#....C.$..C....#', 'C....C....C....C', 'C....#....#....C', '#WWWW#.TT.#WWWW#', '################'];
+const NICHE = ['  ########## ', ' ##WWWWWWWW##', ' #..........#', ' C....$.....#', ' C..........#', ' ##..WWWW..##', '  ########## '];
+
+// What each region is made of: 0 steel, 1 rock, 2 rusty wreck, 3 Veil crystal, 4 living flesh.
+export const STUFF = [0, 1, 4, 3];
+const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const shuffle = (list, r) => { for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; } return list; };
+// Rocks and Veil crystal are grown, not drawn: a rough blob with a tunnel or a closed cave.
+function blob(r, theme, hidden) {
+  const w = 12 + Math.floor(r() * 7), h = 7 + Math.floor(r() * 4), rows = [], phase = r() * 6, cx = (w - 1) / 2, cy = (h - 1) / 2, tunnel = !hidden && r() < .55, bend = r() * 3;
+  for (let y = 0; y < h; y++) { let row = ''; for (let x = 0; x < w; x++) { const u = (x - cx) / (w / 2), v = (y - cy) / (h / 2), a = Math.atan2(v, u), d = theme === 3 ? Math.abs(u) * .8 + Math.abs(v) * .75 : Math.hypot(u, v), edge = .92 + Math.sin(a * 3 + phase) * .1 + Math.sin(a * 5 + phase * 2) * .07; let c = d < edge ? '#' : ' '; if (c === '#' && tunnel && Math.abs(y - cy - Math.sin(x * .5 + bend) * 1.2) < 1.3) c = '.'; if (hidden && Math.abs(x - cx) < 3 && Math.abs(y - cy) < 1.6) c = '.'; row += c; } rows.push(row); }
+  if (hidden) { const y = Math.round(cy), side = r() < .5; let row = [...rows[y]], next = [...rows[Math.min(h - 1, y + 1)]]; for (const line of [row, next]) for (let x = side ? 0 : Math.floor(cx); x <= (side ? Math.ceil(cx) : w - 1); x++) if (line[x] === '#') line[x] = 'C'; row[Math.round(cx)] = '$'; rows[y] = row.join(''); if (y + 1 < h) rows[y + 1] = next.join(''); }
+  else if (tunnel && r() < .7) { const y = Math.round(cy + Math.sin(cx * .5 + bend) * 1.2), row = [...rows[y]], x = Math.round(cx); row[x] = row[x - 1] = '*'; rows[y] = row.join(''); } return rows;
+}
+// Scenery that does not block the way: [drawing, width, height] in tiles, by material. It stands on floors or hangs from ceilings.
+const FLOOR = { 0: [['coil', 3, 4], ['tube', 3, 4], ['boiler', 4, 4], ['torch', 4, 4], ['cube', 2, 2], ['crateface', 2, 2]], 1: [['crystals', 3, 4], ['ruins', 4, 4], ['amethyst', 2, 2], ['rubble', 2, 2], ['rubble', 2, 2]], 2: [['torch', 4, 4], ['rubble', 2, 2], ['cube', 2, 2]], 3: [['crystals', 3, 4], ['spikes', 3, 3], ['spikes', 3, 3], ['bluetorch', 4, 4], ['bluecube', 2, 2], ['obelisk', 4, 4], ['ruins', 4, 4], ['amethyst', 2, 2]], 4: [['teeth', 4, 2], ['tentacles', 3, 4], ['geyser', 3, 4], ['geyser2', 3, 4], ['roe', 3, 2], ['tumour', 3, 2]] };
+const CEILING = { 0: [['column', 3, 5], ['column2', 3, 5], ['catwalk', 6, 4]], 1: [['roots', 5, 5]], 2: [['catwalk', 6, 4]], 3: [['icicles', 3, 3], ['icicles', 3, 3], ['column2', 3, 5]], 4: [['glands', 4, 2], ['glands', 4, 2]] };
+const FLOAT = [['debris', 'debris', 'rockmid'], ['rockbig', 'rockmid', 'rockmid', 'debris'], ['cellgold', 'cellviolet', 'bone1', 'bone2', 'bone3', 'glowcell', 'glowcell', 'isle', 'isle2'], ['gemrock', 'rockmid', 'gemrock']];
+// Also places what does matter there: turrets on floors and ceilings, mines, and things that explode.
+function dress(w, r) {
+  const decor = [], used = new Uint8Array(MAP_W * MAP_H), at = (x, y) => x < 0 || y < 0 || x >= MAP_W || y >= MAP_H ? SOLID : w.tiles[y * MAP_W + x], pick = list => list[Math.floor(r() * list.length)], open = (x0, y0, W, H) => { for (let y = y0; y < y0 + H; y++) for (let x = x0; x < x0 + W; x++) if (at(x, y) || used[y * MAP_W + x]) return false; return true; }, take = (x0, y0, W, H) => { for (let y = y0; y < y0 + H; y++) for (let x = x0; x < x0 + W; x++) used[y * MAP_W + x] = 1; }, whole = (x0, y, W) => { for (let x = x0; x < x0 + W; x++) if (at(x, y) !== SOLID) return false; return true; };
+  // A place for something W × H tiles on a floor (side 1) or under a ceiling (side -1).
+  const spot = (region, side, sizeOf) => { for (let i = 0; i < 50; i++) { const x = region * REGION_W + (region ? 6 : 26) + Math.floor(r() * (region ? 200 : 180)); let y = 2 + Math.floor(r() * (MAP_H - 4)); while (y > 0 && y < MAP_H - 1 && !at(x, y)) y += side; if (at(x, y) !== SOLID || at(x, y - side)) continue; const s = sizeOf(w.mat[y * MAP_W + x]); if (!s) continue; const [kind, W, H] = s, top = side > 0 ? y - H : y + 1; if (!whole(x, y, W) || !open(x, top, W, H)) continue; take(x, top, W, H); return { kind, x: (x + W / 2) * TILE, y: (side > 0 ? y : y + 1) * TILE, side, region, phase: r() }; } return null; };
+  for (let region = 0; region < 4; region++) {
+    const add = (n, side, kind, W, H) => { for (let i = 0; i < n; i++) { const o = spot(region, side, () => [kind, W, H]); if (o) w.marks.push(o); } }; add(9, 1, 'floorgun', 3, 3); add(8, -1, 'ceilgun', 3, 3); add(11, 1, 'barrel', 1, 2); if (region > 1) add(3, 1, 'nest', 3, 3);
+    for (let i = 0; i < 15; i++) { const x = region * REGION_W + 30 + Math.floor(r() * 170), y = 4 + Math.floor(r() * (MAP_H - 8)); if (open(x - 1, y - 1, 3, 3)) { take(x - 1, y - 1, 3, 3); w.marks.push({ kind: 'mine', x: (x + .5) * TILE, y: (y + .5) * TILE, region }); } }
+    for (let i = 0; i < 56; i++) { const o = spot(region, 1, m => pick(FLOOR[m])); if (o) decor.push(o); } for (let i = 0; i < 40; i++) { const o = spot(region, -1, m => pick(CEILING[m])); if (o) decor.push(o); }
+    for (let i = 0; i < 52; i++) { const x = region * REGION_W + r() * REGION_W, y = 4 + r() * (MAP_H - 8); if (open(Math.floor(x) - 2, Math.floor(y) - 1, 5, 3)) decor.push({ kind: pick(FLOAT[region]), x: x * TILE, y: y * TILE, side: 0, region, phase: r() }); }
+  }
+  // Beams that go on and off: from a floor to the ceiling right above it, a few in each region.
+  for (let region = 0; region < 4; region++) for (let i = 0, n = 0; i < 260 && n < 5; i++) { const x = region * REGION_W + 34 + Math.floor(r() * 126); let y = 3 + Math.floor(r() * (MAP_H - 6)); if (at(x, y)) continue; let a = y, b = y; while (!at(x, a - 1)) a--; while (!at(x, b + 1)) b++; const h = b - a + 1; if (h < 5 || h > 15 || at(x, a - 1) !== SOLID || at(x, b + 1) !== SOLID || w.traps.some(t => Math.abs(t.x / TILE - x) < 9)) continue; n++; w.traps.push({ x: (x + .5) * TILE, y0: a * TILE, y1: (b + 1) * TILE, region, phase: r() }); }
+  decor.push({ kind: 'heart', x: (REGION_W * 2 + 190) * TILE, y: MID * TILE, side: 0, region: 2, phase: 0 });
+  return decor.sort((a, b) => a.x - b.x);
+}
+// The middle of each region is one large piece that has to be crossed: a lock with lasers, or a mass with tunnels.
+function middle(region, r, set, back, mat, traps) {
+  const x0 = region * REGION_W + 73, doors = [0, 1, 2].map(i => TOP + 8 + i * SLOT_H), dig = (x, y) => { set(x, y, EMPTY); back[y * MAP_W + x] = 1; mat[y * MAP_W + x] = STUFF[region]; }, trap = (x, a, b) => traps.push({ x: (x + .5) * TILE, y0: a * TILE, y1: b * TILE, region, phase: r() });
+  if (!region) {
+    const skip = Math.floor(r() * 3), other = (skip + 1 + Math.floor(r() * 2)) % 3;
+    for (const [x, shut] of [[x0 + 1, skip], [x0 + 17, other]]) { for (let y = 2; y < MAP_H - 2; y++) for (let i = 0; i < 4; i++) set(x + i, y, SOLID); doors.forEach((d, i) => { if (i === shut) { for (let y = d - 2; y < d + 2; y++) for (let q = 0; q < 4; q++) set(x + q, y, CRACKED); return; } for (let y = d - 4; y < d + 4; y++) for (let q = 0; q < 4; q++) dig(x + q, y); trap(x + 1, d - 4, d + 4); }); }
+    return;
+  }
+  const W = 21, bend = r() * 6; for (let x = 0; x < W; x++) for (let y = 2; y < MAP_H - 2; y++) set(x0 + x, y, SOLID);
+  doors.forEach((d, i) => { const wide = 3.4 + r() * 1.4, amp = 1.5 + r() * 2.5, mouth = x => wide + Math.max(0, 3 - Math.min(x, W - 1 - x)) * .9; let from = 0, to = 0; for (let x = 0; x < W; x++) { const c = d + Math.sin(x * .32 + bend + i * 2) * amp, a = Math.round(c - mouth(x)), b = Math.round(c + mouth(x)); for (let y = a; y < b; y++) dig(x0 + x, y); if (x === (i % 2 ? 6 : 13)) { from = a; to = b; } } trap(x0 + (i % 2 ? 6 : 13), from, to); });
+  // Short cuts between tunnels, closed with walls that break.
+  for (let i = 0; i < 2; i++) { const x = x0 + 8 + Math.floor(r() * 4); for (let y = doors[i]; y < doors[i + 1]; y++) for (let q = 0; q < 3; q++) set(x + q, y, CRACKED_IF); }
+}
+const CRACKED_IF = 99; // Becomes a cracked wall only where there was rock.
+// The floor and the ceiling are not flat: steps of steel in the station, rough rock, flesh or crystal in the rest.
+function relief(region, r, set) {
+  const a = r() * 6, b = r() * 6; let high = 0, low = 0, left = 0;
+  for (let i = 0; i < REGION_W - 4; i++) { const x = region * REGION_W + i, edge = Math.min(1, i / 14, Math.max(.25, (REGION_W - 10 - i) / 40)); if (!region) { if (left-- <= 0) { left = 5 + Math.floor(r() * 9); high = Math.floor(r() * 5); low = Math.floor(r() * 5); } } else { const wave = p => 2.6 + Math.sin(i * .11 + p) * 1.6 + Math.sin(i * .31 + p * 2) * 1.1 + (region === 3 ? Math.abs((i * .13 + p) % 2 - 1) * 2 - 1 : 0); high = Math.round(wave(a)); low = Math.round(wave(b)); } if (!region && i < 20) continue; for (let y = 0; y < Math.min(5, Math.round(high * edge)); y++) set(x, 2 + y, SOLID); for (let y = 0; y < Math.min(5, Math.round(low * edge)); y++) set(x, MAP_H - 3 - y, SOLID); }
+}
+// `plain`: only the buildings, for the far background.
+export function createWorld(seed = 7, plain = false) {
+  const r = rng(seed * 7919 + 3), tiles = new Uint8Array(MAP_W * MAP_H), back = new Uint8Array(MAP_W * MAP_H), mat = new Uint8Array(MAP_W * MAP_H).map((_, i) => STUFF[Math.min(3, Math.floor(i % MAP_W / REGION_W))]), hp = new Map(), marks = [], traps = [], set = (x, y, v) => { if (v === CRACKED_IF) { if (tiles[y * MAP_W + x] !== SOLID) return; v = CRACKED; back[y * MAP_W + x] = 1; } tiles[y * MAP_W + x] = v; if (v === CRACKED) hp.set(y * MAP_W + x, 45); if (v === PANEL) hp.set(y * MAP_W + x, 22); };
+  const stamp = (rows, x0, y0, region, extra, made) => rows.forEach((row, y) => [...row].forEach((c, x) => {
+    const i = (y0 + y) * MAP_W + x0 + x, px = (x0 + x + .5) * TILE, py = (y0 + y + .5) * TILE; if (c === ' ') return; mat[i] = made; if (c === '#') set(x0 + x, y0 + y, SOLID); else if (c === 'C') { set(x0 + x, y0 + y, CRACKED); back[i] = 1; } else if (c === 'P') set(x0 + x, y0 + y, PANEL); else if (c !== 'B' || rows !== BEACON) back[i] = c === 'W' ? 2 : 1;
+    if (c === 'T') marks.push({ kind: 'turret', x: px, y: py, region }); if (c === '*') marks.push({ kind: 'credit', x: px, y: py, region }); if (c === 'B') marks.push({ kind: 'beacon', x: px, y: py, region, turn: extra === 'second' ? 1 : 0 }); if (c === '$') marks.push({ kind: extra, x: px, y: py, region, secret: true });
+  }));
+  for (let y = 0; y < MAP_H; y++) for (let x = 0; x < MAP_W; x++) if (y < 2 || y >= MAP_H - 2 || x < 2 || x >= MAP_W - 2) set(x, y, SOLID);
+  for (let region = 0; region < 4; region++) {
+    const x0 = region * REGION_W, taken = new Map(), rows = shuffle([0, 1, 2], r), key = (c, l) => c * 3 + l; if (!region) taken.set(key(0, 1), null); if (!plain) { relief(region, r, set); middle(region, r, set, back, mat, traps); } for (let i = 0; i < 3; i++) taken.set(key(3, i), null); // column 3 is the large piece
+    rows.forEach((row, i) => taken.set(key([1, 4, 6][i] + (i < 2 && r() < .5 ? 1 : 0), row), 'beacon'));
+    // Three more places for the second mission of the region.
+    for (const cols of [[0, 1, 2], [4, 5], [5, 6]]) { const spots = shuffle(cols.flatMap(c => [0, 1, 2].map(l => key(c, l))).filter(k => !taken.has(k)), r); if (spots.length) taken.set(spots[0], 'second'); }
+    let free = shuffle(Array.from({ length: 21 }, (_, i) => i).filter(i => !taken.has(i)), r); ['chest', 'relic', 'log'].forEach((kind, i) => taken.set(free[i], kind)); free.slice(3).forEach(i => taken.set(i, r() < (plain ? .42 : .82) ? 'build' : null));
+    const bag = shuffle([0, 1, 2, 3, 4, 5], r); let n = 0;
+    for (const [slot, use] of taken) {
+      if (!use) continue; let art, steel = false, rusty = false; const natural = region > 0;
+      if (use === 'beacon' || use === 'second') art = BEACON; else if (use === 'chest') art = natural ? blob(r, region, true) : VAULT; else if (use !== 'build') art = natural ? blob(r, region, true) : NICHE; else if (natural) if (region === 2 && r() < .42) { art = WRECK[n++ % WRECK.length]; rusty = true; } else if (r() < .22 && region !== 2) { art = STATION[bag[n++ % 6]]; steel = true; } else art = blob(r, region); else art = STATION[bag[n++ % 6] % STATION.length];
+      if (r() < .5 && (!natural || rusty) && art !== BEACON) art = art.map(row => [...row].reverse().join('')); const w = Math.max(...art.map(a => a.length)); art = art.map(a => a.padEnd(w)); const gapX = SLOT_W - w - 4, gapY = SLOT_H - art.length - 4;
+      stamp(art, x0 + Math.floor(slot / 3) * SLOT_W + 2 + Math.floor(r() * (gapX + 1)), TOP + (slot % 3) * SLOT_H + 2 + Math.floor(r() * (gapY + 1)), region, use, art === BEACON || !natural || steel ? 0 : rusty ? 2 : STUFF[region]);
+    }
+    for (let y = 2; y < MAP_H - 2; y++) for (let x = x0 + 212; x < x0 + 215; x++) { set(x, y, y >= MID - 4 && y < MID + 4 ? GATE : SOLID); mat[y * MAP_W + x] = region === 2 ? 4 : 0; }
+  }
+  const decor = dress({ tiles, mat, marks, traps }, rng(seed * 104729 + 11));
+  return { seed, tiles, back, mat, hp, marks, decor, traps, version: 0, open: [false, false, false, false], changed: [] };
+}
+export const tile = (w, tx, ty) => tx < 0 || ty < 0 || tx >= MAP_W || ty >= MAP_H ? SOLID : w.tiles[ty * MAP_W + tx];
+export const solidAt = (w, x, y) => tile(w, Math.floor(x / TILE), Math.floor(y / TILE)) !== EMPTY;
+export const boxHits = (w, x, y, hw, hh) => { for (let ty = Math.floor((y - hh) / TILE); ty <= Math.floor((y + hh) / TILE); ty++) for (let tx = Math.floor((x - hw) / TILE); tx <= Math.floor((x + hw) / TILE); tx++) if (tile(w, tx, ty)) return true; return false; };
+// Moves a box and slides along walls. Returns which sides touched.
+export function slide(w, o, dx, dy, hw, hh) { let hit = 0; if (dx) { if (!boxHits(w, o.x + dx, o.y, hw, hh)) o.x += dx; else hit |= 1; } if (dy) { if (!boxHits(w, o.x, o.y + dy, hw, hh)) o.y += dy; else hit |= 2; } return hit; }
+export function sight(w, x0, y0, x1, y1) { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 7); for (let i = 1; i < n; i++) if (solidAt(w, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n)) return false; return true; }
+export function rayLength(w, x, y, dir, max) { for (let d = 0; d < max; d += 4) if (solidAt(w, x + dir * d, y)) return d; return max; }
+export function clearTile(w, i) { w.tiles[i] = EMPTY; w.hp.delete(i); w.version++; w.changed.push(i); }
+export function openGate(w, region) { w.open[region] = true; for (let y = MID - 4; y < MID + 4; y++) for (let x = 212; x < 215; x++) clearTile(w, y * MAP_W + region * REGION_W + x); }
+// Steps to reach a tile from every tile near it: enemies use it to go round walls.
+export function flow(w, tx, ty, rx = 34, ry = 26, out) {
+  const x0 = Math.max(0, tx - rx), y0 = Math.max(0, ty - ry), W = Math.min(MAP_W, tx + rx + 1) - x0, H = Math.min(MAP_H, ty + ry + 1) - y0, dist = out?.dist?.length === W * H ? out.dist : new Int16Array(W * H), queue = []; dist.fill(-1); const s = (ty - y0) * W + tx - x0; dist[s] = 0; queue.push(s);
+  for (let q = 0; q < queue.length; q++) { const i = queue[q], x = i % W, y = (i - x) / W, d = dist[i] + 1; if (x && dist[i - 1] < 0 && !w.tiles[(y0 + y) * MAP_W + x0 + x - 1]) { dist[i - 1] = d; queue.push(i - 1); } if (x < W - 1 && dist[i + 1] < 0 && !w.tiles[(y0 + y) * MAP_W + x0 + x + 1]) { dist[i + 1] = d; queue.push(i + 1); } if (y && dist[i - W] < 0 && !w.tiles[(y0 + y - 1) * MAP_W + x0 + x]) { dist[i - W] = d; queue.push(i - W); } if (y < H - 1 && dist[i + W] < 0 && !w.tiles[(y0 + y + 1) * MAP_W + x0 + x]) { dist[i + W] = d; queue.push(i + W); } }
+  return { x0, y0, W, H, dist };
+}
+export function downhill(f, x, y) { // Direction of the next step, or null.
+  const tx = Math.floor(x / TILE) - f.x0, ty = Math.floor(y / TILE) - f.y0, at = (a, b) => a < 0 || b < 0 || a >= f.W || b >= f.H ? -1 : f.dist[b * f.W + a]; let best = at(tx, ty), go = null; if (best <= 0) return null;
+  for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const d = at(tx + a, ty + b); if (d >= 0 && d < best) { best = d; go = [tx + a, ty + b]; } } if (!go) return null; const dx = (go[0] + f.x0 + .5) * TILE - x, dy = (go[1] + f.y0 + .5) * TILE - y, l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l];
+}
