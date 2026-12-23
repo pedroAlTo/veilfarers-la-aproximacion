@@ -28,6 +28,7 @@ for (const name of sheets) {
 
 // ── Art ──
 const art = []; for (const folder of ['backdrops', 'sheets', 'ships']) for (const f of (await readdir(at('src/art', folder))).sort()) { const name = `${folder}/${f.replace('.webp', '')}`; art.push(`art/${name}.js`); await put(`art/${name}.js`, `(window.ART ??= {})['${name}'] = 'data:image/webp;base64,${(await readFile(at('src/art', folder, f))).toString('base64')}';\n`); }
+art.push('art/icons.js'); await put('art/icons.js', `(window.ART ??= {}).icons = 'data:image/webp;base64,${(await readFile(at('src/art/icons.webp'))).toString('base64')}';\n`);
 await mkdir(resolve(OUT, 'art/interface'), { recursive: true }); for (const f of await readdir(at('src/art/interface'))) await copyFile(at('src/art/interface', f), resolve(OUT, 'art/interface', f));
 
 // ── Page ──

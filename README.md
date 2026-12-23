@@ -1,4 +1,4 @@
-# Veilfarers Survivors: The Approach (0.9)
+# Veilfarers Survivors: The Approach (0.10)
 
 Juego de naves en 2D con exploración y mejoras al estilo de *Vampire Survivors*. Se juega en local. **Los textos del juego están en inglés**; esta documentación, en español.
 
@@ -20,7 +20,7 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 ## Cómo funciona
 
 - **La nave nunca se para.** Al pulsar hacia atrás da la vuelta.
-- **Ocho regiones y tres salas secretas.** Dos misiones en cada región; después, el jefe y los portales.
+- **Once regiones y tres salas secretas.** Dos misiones en cada región; después, el jefe y los portales.
 - **Siempre dos portales.** Tras cada jefe se elige entre dos caminos, y no se vuelve atrás. Desde la cuarta región uno de los dos acaba la partida y el otro sigue. Ciertas combinaciones de regiones abren un portal a una sala secreta.
 - **El Devorador (*The Devourer*).** Llega a los 30 minutos y persigue a la nave. Cada región superada lo retrasa 10 minutos, o más con *Cold Trail* en el taller. Matarlo es casi imposible sin la combinación adecuada; quien lo logra abre su nave y una región nueva.
 - **Once misiones.** Balizas, sabotaje, rescate, transmisión, caza de ases, escolta, repetidores, sondas, carga explosiva, mensajeros y grietas.
@@ -43,7 +43,7 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 | `src/screens/` | Título, taller, colección, mejoras, marcador, avisos, pausa y mando |
 | `src/controls/`, `src/sound/`, `src/styles/` | Mando y teclado, sonido, estilos |
 | `src/art/` | Dibujos ya recortados. Los escribe `scripts/cut.py` |
-| `art/` | Láminas y naves originales |
+| `art/` | Láminas, naves, entornos e iconos originales |
 | `docs/propuestas/` | Ideas por aprobar. Nada de lo que hay ahí está en el juego |
 | `docs/evoluciones/` | Página para diseñar evoluciones (abrir `index.html`). No forma parte del juego |
 | `tests/` | Pruebas y piloto automático |
@@ -52,13 +52,13 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 
 Decisiones, estado y pendientes: [HANDOVER.md](HANDOVER.md).
 
-`npm install`, `npm run dev`, `npm test`, `npm run build`. Para volver a recortar las láminas: `python3 scripts/cut.py` (Pillow y numpy, unos 35 segundos).
+`npm install`, `npm run dev`, `npm test`, `npm run build`. Para volver a recortar las láminas: `python3 scripts/cut.py` (Pillow y numpy, alrededor de un minuto) y `python3 scripts/metal.py` para el metal de los menús.
 
 `node tests/bot.js 1 8 1 1 vanguard`: el piloto automático juega las semillas 1 a 8. Con el cuarto número a 0 elige las mejoras al azar; el último dato es la nave.
 
 ## Origen
 
-- Los dibujos salen de las láminas aportadas por el autor (carpeta `art/`). Parte de los iconos de módulos y evoluciones está dibujada por código.
+- Los dibujos salen de las láminas aportadas por el autor (carpeta `art/`). El metal de los menús lo pinta `scripts/metal.py`.
 - La Crimson Skarrh es el plano de la nave que usa el VTT.
 - Mapas, efectos y sonidos se generan por código. La letra es Roboto Condensed (licencia OFL).
 - Los jefes, las regiones y los diarios son añadidos: *The Derelict's Secret* solo describe el campo de asteroides y el *Prosperity*.

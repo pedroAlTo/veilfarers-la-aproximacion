@@ -29,19 +29,23 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   const VAULT = ['################', '#WWWW#....#WWWW#', '#....#....#....#', '#....C.$..C....#', 'C....C....C....C', 'C....#....#....C', '#WWWW#.TT.#WWWW#', '################'];
   const NICHE = ['  ########## ', ' ##WWWWWWWW##', ' #..........#', ' C....$.....#', ' C..........#', ' ##..WWWW..##', '  ########## '];
 
-  // Materials: 0 steel, 1 rock, 2 rusty wreck, 3 Veil crystal, 4 living flesh.
+  // Materials: 0 steel, 1 rock, 2 rusty wreck, 3 Veil crystal, 4 living flesh, 5 ice, 6 lava rock, 7 moss, 8 marble, 9 hive, 10 data, 11 reef.
+  const sharp = stuff => stuff === 3 || stuff === 5;
   const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const shuffle = (list, r) => { for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; } return list; };
   // Rocks and Veil crystal are grown, not drawn: a rough blob with a tunnel or a closed cave.
   function blob(r, stuff, hidden) {
     const w = 12 + Math.floor(r() * 7), h = 7 + Math.floor(r() * 4), rows = [], phase = r() * 6, cx = (w - 1) / 2, cy = (h - 1) / 2, tunnel = !hidden && r() < .55, bend = r() * 3;
-    for (let y = 0; y < h; y++) { let row = ''; for (let x = 0; x < w; x++) { const u = (x - cx) / (w / 2), v = (y - cy) / (h / 2), a = Math.atan2(v, u), d = stuff === 3 ? Math.abs(u) * .8 + Math.abs(v) * .75 : Math.hypot(u, v), edge = .92 + Math.sin(a * 3 + phase) * .1 + Math.sin(a * 5 + phase * 2) * .07; let c = d < edge ? '#' : ' '; if (c === '#' && tunnel && Math.abs(y - cy - Math.sin(x * .5 + bend) * 1.2) < 1.3) c = '.'; if (hidden && Math.abs(x - cx) < 3 && Math.abs(y - cy) < 1.6) c = '.'; row += c; } rows.push(row); }
+    for (let y = 0; y < h; y++) { let row = ''; for (let x = 0; x < w; x++) { const u = (x - cx) / (w / 2), v = (y - cy) / (h / 2), a = Math.atan2(v, u), d = sharp(stuff) ? Math.abs(u) * .8 + Math.abs(v) * .75 : Math.hypot(u, v), edge = .92 + Math.sin(a * 3 + phase) * .1 + Math.sin(a * 5 + phase * 2) * .07; let c = d < edge ? '#' : ' '; if (c === '#' && tunnel && Math.abs(y - cy - Math.sin(x * .5 + bend) * 1.2) < 1.3) c = '.'; if (hidden && Math.abs(x - cx) < 3 && Math.abs(y - cy) < 1.6) c = '.'; row += c; } rows.push(row); }
     if (hidden) { const y = Math.round(cy), side = r() < .5; let row = [...rows[y]], next = [...rows[Math.min(h - 1, y + 1)]]; for (const line of [row, next]) for (let x = side ? 0 : Math.floor(cx); x <= (side ? Math.ceil(cx) : w - 1); x++) if (line[x] === '#') line[x] = 'C'; row[Math.round(cx)] = '$'; rows[y] = row.join(''); if (y + 1 < h) rows[y + 1] = next.join(''); }
     else if (tunnel && r() < .7) { const y = Math.round(cy + Math.sin(cx * .5 + bend) * 1.2), row = [...rows[y]], x = Math.round(cx); row[x] = row[x - 1] = '*'; rows[y] = row.join(''); } return rows;
   }
   // Scenery that does not block the way: [drawing, width, height] in tiles, by material. It stands on floors or hangs from ceilings.
-  const FLOOR = { 0: [['coil', 3, 4], ['tube', 3, 4], ['boiler', 4, 4], ['torch', 4, 4], ['cube', 2, 2], ['crateface', 2, 2], ['spiral', 4, 5], ['crane2', 5, 5], ['vessel', 5, 4]], 1: [['crystals', 3, 4], ['ruins', 4, 4], ['amethyst', 2, 2], ['rubble', 2, 2], ['rubble', 2, 2]], 2: [['torch', 4, 4], ['rubble', 2, 2], ['cube', 2, 2]], 3: [['crystals', 3, 4], ['spikes', 3, 3], ['gemfloor', 3, 2], ['bluetorch', 4, 4], ['bluecube', 2, 2], ['obelisk', 4, 4], ['arch', 3, 4], ['pedestal', 2, 3], ['pedestal2', 3, 3], ['glasspillar', 2, 4], ['glasspillar2', 2, 4], ['amethyst', 2, 2], ['monolith', 5, 6], ['gemarch', 6, 5]], 4: [['teeth', 4, 2], ['tentacles', 3, 4], ['geyser', 3, 4], ['geyser2', 3, 4], ['roe', 3, 2], ['tumour', 3, 2], ['clutch', 5, 4]] };
-  const CEILING = { 0: [['column', 3, 5], ['column2', 3, 5], ['catwalk', 6, 4]], 1: [['roots', 5, 5]], 2: [['catwalk', 6, 4]], 3: [['icicles', 3, 3], ['gemceil', 3, 2], ['gemceil', 3, 2], ['column2', 3, 5]], 4: [['glands', 4, 2], ['glands', 4, 2], ['drip', 5, 5]] };
+  const FLOOR = { 0: [['coil', 3, 4], ['tube', 3, 4], ['boiler', 4, 4], ['torch', 4, 4], ['cube', 2, 2], ['crateface', 2, 2], ['spiral', 4, 5], ['crane2', 5, 5], ['vessel', 5, 4]], 1: [['crystals', 3, 4], ['ruins', 4, 4], ['amethyst', 2, 2], ['rubble', 2, 2], ['rubble', 2, 2]], 2: [['torch', 4, 4], ['rubble', 2, 2], ['cube', 2, 2]], 3: [['crystals', 3, 4], ['spikes', 3, 3], ['gemfloor', 3, 2], ['bluetorch', 4, 4], ['bluecube', 2, 2], ['obelisk', 4, 4], ['arch', 3, 4], ['pedestal', 2, 3], ['pedestal2', 3, 3], ['glasspillar', 2, 4], ['glasspillar2', 2, 4], ['amethyst', 2, 2], ['monolith', 5, 6], ['gemarch', 6, 5]], 4: [['teeth', 4, 2], ['tentacles', 3, 4], ['geyser', 3, 4], ['geyser2', 3, 4], ['roe', 3, 2], ['tumour', 3, 2], ['clutch', 5, 4]], 5: [['spikes', 3, 3], ['glasspillar', 2, 4], ['crystals', 3, 4]], 6: [['torch', 4, 4], ['boiler', 4, 4]], 7: [], 8: [], 9: [['clutch', 5, 4]], 10: [['coil', 3, 4], ['tube', 3, 4], ['bluecube', 2, 2]], 11: [] };
+  const CEILING = { 0: [['column', 3, 5], ['column2', 3, 5], ['catwalk', 6, 4]], 1: [['roots', 5, 5]], 2: [['catwalk', 6, 4]], 3: [['icicles', 3, 3], ['gemceil', 3, 2], ['gemceil', 3, 2], ['column2', 3, 5]], 4: [['glands', 4, 2], ['glands', 4, 2], ['drip', 5, 5]], 5: [['icicles', 3, 3], ['icicles', 3, 3]], 6: [], 7: [['roots', 5, 5]], 8: [['column', 3, 5]], 9: [['glands', 4, 2]], 10: [['column2', 3, 5]], 11: [] };
+  // The four large pieces of each place (art/entornos), by material: as they are, small, and hanging from the ceiling.
+  const ART = ['01', '02', '12', '04', '03', '05', '06', '07', '08', '09', '10', '11'];
+  ART.forEach((n, m) => { for (let i = 1; i < 5; i++) { FLOOR[m].push([`p${n}_${i}`, 5, 5], [`p${n}_${i}`, 5, 5], [`p${n}_${i}s`, 3, 3]); if (m !== 8) CEILING[m].push([`p${n}_${i}h`, 4, 5]); } });
   // Large pieces that float behind everything, with the room they need. Each region says which ones it has (`large`).
   const LARGE = { dishrock: [8, 7], drillrock: [9, 8], gemmine: [8, 7], ruinisle: [8, 8] };
   // Also places what does matter there: turrets on floors and ceilings, mines, and things that explode.
@@ -77,7 +81,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   // The floor and the ceiling are not flat: steps of steel in the station, rough rock, flesh or crystal in the rest.
   function relief(region, home, r, set) {
     const a = r() * 6, b = r() * 6; let high = 0, low = 0, left = 0;
-    for (let i = 2; i < REGION_W - 4; i++) { const x = region * REGION_W + i, edge = Math.min(1, i / 14, Math.max(.25, (REGION_W - 10 - i) / 40)); if (home.built) { if (left-- <= 0) { left = 5 + Math.floor(r() * 9); high = Math.floor(r() * 5); low = Math.floor(r() * 5); } } else { const wave = p => 2.6 + Math.sin(i * .11 + p) * 1.6 + Math.sin(i * .31 + p * 2) * 1.1 + (home.stuff === 3 ? Math.abs((i * .13 + p) % 2 - 1) * 2 - 1 : 0); high = Math.round(wave(a)); low = Math.round(wave(b)); } if (i < 20) continue; for (let y = 0; y < Math.min(5, Math.round(high * edge)); y++) set(x, 2 + y, SOLID); for (let y = 0; y < Math.min(5, Math.round(low * edge)); y++) set(x, MAP_H - 3 - y, SOLID); }
+    for (let i = 2; i < REGION_W - 4; i++) { const x = region * REGION_W + i, edge = Math.min(1, i / 14, Math.max(.25, (REGION_W - 10 - i) / 40)); if (home.built) { if (left-- <= 0) { left = 5 + Math.floor(r() * 9); high = Math.floor(r() * 5); low = Math.floor(r() * 5); } } else { const wave = p => 2.6 + Math.sin(i * .11 + p) * 1.6 + Math.sin(i * .31 + p * 2) * 1.1 + (sharp(home.stuff) ? Math.abs((i * .13 + p) % 2 - 1) * 2 - 1 : 0); high = Math.round(wave(a)); low = Math.round(wave(b)); } if (i < 20) continue; for (let y = 0; y < Math.min(5, Math.round(high * edge)); y++) set(x, 2 + y, SOLID); for (let y = 0; y < Math.min(5, Math.round(low * edge)); y++) set(x, MAP_H - 3 - y, SOLID); }
   }
   // An empty map: everything is solid until a region is built.
   function createWorld(seed = 7, kinds = [0], from = 0, plain = false) {
@@ -102,7 +106,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
     const bag = shuffle([0, 1, 2, 3, 4, 5], r); let n = 0;
     for (const [slot, use] of taken) {
       if (!use) continue; let art, steel = false, rusty = false;
-      if (use === 'beacon' || use === 'second') art = BEACON; else if (use === 'chest') art = natural ? blob(r, stuff, true) : VAULT; else if (use !== 'build') art = natural ? blob(r, stuff, true) : NICHE; else if (natural) if (r() < (home.wrecks || 0)) { art = WRECK[n++ % WRECK.length]; rusty = true; } else if (!home.alive && r() < .22) { art = STATION[bag[n++ % 6]]; steel = true; } else art = blob(r, stuff); else if (r() < (home.wrecks || 0)) { art = WRECK[n++ % WRECK.length]; rusty = true; } else art = STATION[bag[n++ % 6] % STATION.length];
+      if (use === 'beacon' || use === 'second') art = BEACON; else if (use === 'chest') art = natural ? blob(r, stuff, true) : VAULT; else if (use !== 'build') art = natural ? blob(r, stuff, true) : NICHE; else if (natural) if (r() < (home.wrecks || 0)) { art = WRECK[n++ % WRECK.length]; rusty = true; } else if (home.passages && r() < .4) art = data.PASSAGES[Math.floor(r() * data.PASSAGES.length)]; else if (!home.alive && r() < .22) { art = STATION[bag[n++ % 6]]; steel = true; } else art = blob(r, stuff); else if (r() < (home.wrecks || 0)) { art = WRECK[n++ % WRECK.length]; rusty = true; } else art = STATION[bag[n++ % 6] % STATION.length];
       if (r() < .5 && (!natural || rusty) && art !== BEACON) art = art.map(row => [...row].reverse().join('')); const w = Math.max(...art.map(a => a.length)); art = art.map(a => a.padEnd(w)); const gapX = SLOT_W - w - 4, gapY = SLOT_H - art.length - 4;
       stamp(art, x0 + Math.floor(slot / 3) * SLOT_W + 2 + Math.floor(r() * (gapX + 1)), TOP + (slot % 3) * SLOT_H + 2 + Math.floor(r() * (gapY + 1)), use, art === BEACON || steel ? 0 : rusty ? 2 : stuff);
     }
@@ -789,14 +793,12 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   exports.PROBE = PROBE;
   exports.REGION_W = REGION_W;
   exports.RELAY = RELAY;
-  exports.SOLID = SOLID;
   exports.STEP = STEP;
   exports.TILE = TILE;
   exports.WORLD_H = WORLD_H;
   exports.boss = boss;
   exports.buy = buy;
   exports.createLog = createLog;
-  exports.createWorld = createWorld;
   exports.extraCost = extraCost;
   exports.home = home;
   exports.leaveShop = leaveShop;
