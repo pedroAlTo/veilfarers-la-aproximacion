@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>VeilFarers: la aproximación</title>
+<meta name="claude:search" content="Juego de naves en 2D en español, mezcla de matamarcianos y Vampire Survivors, ambientado en VeilFarers. Mapa grande para explorar con seis misiones, sucesos, muros que se rompen y secretos; siete naves con poder propio; armas automáticas que suben de nivel y evolucionan; mejoras con rareza azul, morada, dorada y diamante; cuatro jefes.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+</head>
+<body>
+<canvas id="stage" aria-label="Pantalla de juego"></canvas>
+<div id="hud" hidden>
+  <div id="xp"><b></b></div>
+  <div id="head">
+    <div class="vitals"><div class="row"><svg class="sign red" viewBox="0 0 16 16" aria-label="Casco"><path d="M8 14 2 8V4l3-2 3 2 3-2 3 2v4z"/></svg><i class="bar hull"><b id="hull"></b><em id="hulltext"></em></i></div><div class="row"><svg class="sign" viewBox="0 0 16 16" aria-label="Escudo"><path d="m8 1 6 2v5l-6 7-6-7V3z"/></svg><div id="shield"></div></div></div>
+    <div class="middle"><p><span id="level">Nv 1</span><span id="clock">0:00</span></p><small id="place"></small></div>
+    <div class="tally"><p class="threat"><svg viewBox="0 0 16 16"><path d="M8 1 15 14H1zM7 6v4h2V6zm0 5v2h2v-2z"/></svg>Amenaza <b id="threat">1</b></p><p class="money" id="money"></p></div>
+  </div>
+  <div class="right"><canvas id="minimap" aria-label="Mapa de la región"></canvas><p id="goal"></p><div class="row"><span class="tag">Fear</span><i class="bar fear"><b id="fear"></b></i></div></div>
+  <div id="event" hidden><span id="eventname"></span><i><b id="eventtime"></b></i></div>
+  <div id="kit"></div>
+  <div id="bossbar" hidden><span id="bossname"></span><i><b id="bosshp"></b></i></div>
+  <button id="nova" aria-label="Poder de la nave"><b></b><span id="novaname">Nova</span></button>
+  <button id="bpause" aria-label="Pausa"><svg viewBox="0 0 8 8"><path d="M1 1h2v6H1zM5 1h2v6H5z"/></svg></button>
+</div>
+<div id="stick" hidden><i></i></div>
+<div id="banner" role="status"></div><div id="log" role="status"><img id="pilot" alt=""><p id="logtext"></p><i id="scope"></i></div>
+<canvas id="fx" hidden aria-hidden="true"></canvas>
+<main id="menu" class="title"><p style="margin:auto">Cargando…</p></main>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

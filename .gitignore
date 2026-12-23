@@ -1,0 +1,5 @@
+node_modules/
+__pycache__/
+# Solo se guarda el juego en un archivo, listo para abrir.
+dist/*
+!dist/juego.html
