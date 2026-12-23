@@ -1,8 +1,8 @@
 // The fleet, the workshop, the missions one by one and the diamond chest.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newGame, step, spawn, hurt, stats, openShop, makeOffers } from '../src/rules/game.js';
-import { SHIPS, PERKS, MISSIONS, RICH, WEAPONS, STAGES } from '../src/data/index.js';
+import { newGame, step, spawn, hurt, stats, openShop, makeOffers, unveiling } from '../src/rules/game.js';
+import { SHIPS, PERKS, MISSIONS, RICH, WEAPONS, STAGES, UNVEIL, CORES, FOUND_WORDS, WRECK_WORDS } from '../src/data/index.js';
 import { createLog } from '../src/rules/hangar.js';
 import { FLEET } from '../src/draw/ships.js';
 const quiet = o => { const g = newGame(o); g.pending = []; g.spawnWait = g.crateWait = g.eventWait = 1e9; return g; };
@@ -22,7 +22,15 @@ test('cada poder hace daño o protege, se gasta y termina', () => {
   }
 });
 test('una nave perdida aparece en cada región hasta que se encuentran todas', () => {
-  for (let r = 0; r < 8; r++) { const here = Object.keys(SHIPS).filter(id => SHIPS[id].found === r), seen = []; for (;;) { const g = newGame({ seed: 4, route: [r], found: seen }), hulk = g.items.find(o => o.kind === 'hulk'); if (!hulk) { assert.ok(g.items.some(o => o.kind === 'cache')); break; } assert.ok(here.includes(hulk.ship) && !seen.includes(hulk.ship)); seen.push(hulk.ship); } assert.equal(seen.length, here.length); }
+  for (let r = 0; r < 8; r++) { const here = Object.keys(SHIPS).filter(id => SHIPS[id].found === r), seen = []; for (;;) { const g = newGame({ seed: 4, route: [r], found: seen }), hulk = g.items.find(o => o.kind === 'hulk'); assert.ok(hulk); if (!hulk.ship) break; assert.ok(here.includes(hulk.ship) && !seen.includes(hulk.ship)); seen.push(hulk.ship); } assert.equal(seen.length, here.length); }
+});
+test('una nave perdida es una silueta hasta que se toca: se desvela, se guarda y se va', () => {
+  const g = quiet({ seed: 4, route: [1] }), o = g.items.find(q => q.kind === 'hulk'), seen = [], go = n => { for (let i = 0; i < n; i++) { g.pending = []; g.state = 'play'; g.player.x = o.x; g.player.y = o.y; step(g, {}); seen.push(...g.events.map(e => e.type)); g.events = []; } };
+  assert.equal(o.shown, undefined); assert.ok(!unveiling(g)); go(1); assert.ok(g.found.includes(o.ship) && unveiling(g) && seen.includes('found')); assert.ok(!seen.includes('unveil')); go(Math.ceil(UNVEIL.at * 60) + 1); assert.ok(seen.includes('unveil') && !unveiling(g) && g.items.includes(o)); go(Math.ceil(UNVEIL.leave * 60)); assert.ok(seen.includes('depart') && !g.items.includes(o)); assert.equal(seen.filter(t => t === 'found').length, 1);
+});
+test('si ya no queda ninguna nave en la región hay un pecio con núcleos, que se queda', () => {
+  const g = quiet({ seed: 4, route: [1], found: Object.keys(SHIPS) }), o = g.items.find(q => q.kind === 'hulk'); let given = 0; assert.ok(o && !o.ship);
+  for (let i = 0; i < 300; i++) { g.pending = []; g.state = 'play'; g.player.x = o.x; g.player.y = o.y; step(g, {}); for (const e of g.events) if (e.type === 'cores') given += e.n; g.events = []; } assert.equal(given, CORES.wreck); assert.ok(g.items.includes(o)); assert.ok(FOUND_WORDS.length > 3 && WRECK_WORDS.length > 3);
 });
 test('las pasivas de las naves nuevas', () => {
   const offers = quiet({ ship: 'orrery' }); offers.pending = ['level']; openShop(offers); assert.equal(offers.offers.length, offers.rich ? 5 : 4);

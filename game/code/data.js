@@ -44,8 +44,8 @@ define(['exports'], (function (exports) { 'use strict';
       say: ['', '+1 jump', '+10 damage', '+2 jumps', 'Faster reload, +1 jump'],
       evolution: { name: 'Veil Lightning', text: 'Jumps across fourteen enemies.', jumps: 14, dmg: 46, cd: .75, reach: 170 } },
     turret: { name: 'Turret Fire', text: 'A turret runs round the hull and fires very fast where you are heading.',
-      levels: [{ barrels: 1, dmg: 4, cd: .1 }, { barrels: 1, dmg: 5.5, cd: .1 }, { barrels: 1, dmg: 6, cd: .08 }, { barrels: 2, dmg: 6, cd: .08 }, { barrels: 2, dmg: 8, cd: .072 }],
-      say: ['', '+1.5 damage', 'Faster fire', 'Second barrel', '+2 damage, faster fire'] },
+      levels: [{ barrels: 1, dmg: 5, cd: .1 }, { barrels: 1, dmg: 7, cd: .1 }, { barrels: 1, dmg: 7.5, cd: .08 }, { barrels: 2, dmg: 7.5, cd: .08 }, { barrels: 2, dmg: 10, cd: .072 }],
+      say: ['', '+2 damage', 'Faster fire', 'Second barrel', '+2.5 damage, faster fire'] },
   };
 
   // Modules: they improve the whole ship while a run lasts. Each one has five levels.
@@ -141,16 +141,16 @@ define(['exports'], (function (exports) { 'use strict';
   //   How it looks (sky, colours, what is far away) is in src/draw/places.js.
   const STAGES = [
     { id: 'threshold', at: [0], name: 'Threshold Station', text: 'The locks are rigged with lasers. Pass when they go dark.', stuff: 0, built: true, sky: 0, float: ['debris', 'debris', 'rockmid'], rush: 'blade', beam: 'red', boss: 'kryx', elites: ['walker'], guns: ['flak', 'laserturret', 'emp', 'barrel'], mix: { scout: [6, 0], blade: [2.6, 0], ironclad: [.7, 2], wasp: [2.5, 3], layer: [.8, 3], dart: [1.6, 4], disk: [2, 5], stalker: [1.2, 6], barrier: [1, 7] } },
-    { id: 'belt', at: [1], name: 'Asteroid Belt', text: 'A rock canyon splits the belt in two.', stuff: 1, sky: 1, float: ['rockbig', 'rockmid', 'rockmid', 'debris'], rush: 'dart', beam: 'gold', boss: 'goliath', elites: ['dread', 'gunner'], guns: [['rail', 'artillery'], 'laserturret', 'emp', 'barrel'], mix: { scout: [4, 0], wasp: [2.5, 0], rock: [3, 0], dart: [2.4, 0], ironclad: [1.2, 0], boulder: [.5, 0], disk: [1.6, 0], mechabug: [2.2, 4], sentry: [1, 4], layer: [.6, 4], bomber: [.8, 5], skimmer: [1.3, 5], strike: [1.3, 7] } },
+    { id: 'belt', at: [1], name: 'Asteroid Belt', text: 'A rock canyon splits the belt in two.', stuff: 1, sky: 1, float: ['rockbig', 'rockmid', 'rockmid', 'debris'], large: ['dishrock', 'drillrock', 'gemmine'], rush: 'dart', beam: 'gold', boss: 'goliath', elites: ['dread', 'gunner'], guns: [['rail', 'artillery'], 'laserturret', 'emp', 'barrel'], mix: { scout: [4, 0], wasp: [2.5, 0], rock: [3, 0], dart: [2.4, 0], ironclad: [1.2, 0], boulder: [.5, 0], disk: [1.6, 0], mechabug: [2.2, 4], sentry: [1, 4], layer: [.6, 4], bomber: [.8, 5], skimmer: [1.3, 5], strike: [1.3, 7] } },
     { id: 'eater', at: [2], name: 'Inside the Star-Eater', text: 'The walls breathe. The acid rises in bursts.', stuff: 4, sky: 2, wrecks: .42, alive: true, heart: true, veil: true, float: ['cellgold', 'cellviolet', 'bone1', 'bone2', 'bone3', 'glowcell', 'glowcell', 'isle', 'isle2'], rush: 'parasite', beam: 'acid', boss: ['titan', 'titan', 'kraken'], elites: ['behemoth', 'brooder'], guns: ['cannon', 'bioturret', 'spike', 'sac'], mix: { swarmer: [6, 0], virus: [3, 0], parasite: [2.6, 0], finned: [2.5, 5], beetle: [1.6, 0], mosquito: [1.6, 5], carapace: [.7, 6], reaper: [1.2, 6], spikeball: [.6, 0], weaver: [1, 7], carrier: [.8, 8] } },
-    { id: 'storm', at: [3], name: 'Veil Storm', text: 'The crystal discharges. Something huge moves inside.', stuff: 3, sky: 3, wall: 0, veil: true, float: ['gemrock', 'islemid', 'islebig', 'gemfloat', 'rockmid'], rush: 'parasite', beam: 'rose', boss: 'sentinel', elites: ['frigate', 'cruiser', 'leviathan', 'golem'], guns: [['cannon', 'pillarlaser'], 'bioturret', 'crystalmine', 'sac'], mix: { swarmer: [5, 0], finned: [4, 0], brood: [3, 0], parasite: [2.4, 0], spinner2: [2, 0], fang: [1, 0], xiphos: [1.4, 0], reaper: [1.4, 0], krill: [.8, 0], weaver: [1, 9], carrier: [1, 9], plasma: [1.6, 10] } },
-    { id: 'graveyard', at: [1], name: 'Ship Graveyard', text: 'Hundreds of hulls, and something that builds with them.', stuff: 2, sky: 0, wrecks: .78, float: ['debris', 'debris', 'debris', 'rockmid', 'cube'], rush: 'blade', beam: 'gold', boss: 'colossus', elites: ['walker', 'dread'], guns: [['flak', 'rail'], 'laserturret', 'emp', 'barrel'], mix: { blade: [4, 0], scout: [3, 0], disk: [2.4, 0], mechabug: [2.4, 0], ironclad: [1.2, 0], layer: [.9, 0], boulder: [.4, 0], barrier: [1.1, 4], stalker: [1.3, 4], bomber: [1, 5], sentry: [1, 5], spinner2: [1, 7] } },
-    { id: 'hollow', at: [2], name: 'Crystal Hollow', text: 'The crystal hears you. It answers with light.', stuff: 3, sky: 3, veil: true, float: ['islemid', 'gemfloat', 'gemfloat', 'islebig', 'gemrock'], rush: 'dart', beam: 'rose', boss: 'quartz', elites: ['golem', 'leviathan'], guns: [['pillarlaser', 'cannon'], 'bioturret', 'crystalmine', 'sac'], mix: { brood: [5, 0], spinner2: [2.6, 0], dart: [2, 0], disk: [2, 0], hunter: [1.6, 0], fang: [1.4, 0], mosquito: [1.4, 5], xiphos: [1.2, 5], krill: [.7, 6], beetle: [1.2, 0], plasma: [.9, 8] } },
+    { id: 'storm', at: [3], name: 'Veil Storm', text: 'The crystal discharges. Something huge moves inside.', stuff: 3, sky: 3, wall: 0, veil: true, float: ['gemrock', 'islemid', 'islebig', 'gemfloat', 'rockmid'], large: ['ruinisle'], rush: 'parasite', beam: 'rose', boss: 'sentinel', elites: ['frigate', 'cruiser', 'leviathan', 'golem'], guns: [['cannon', 'pillarlaser'], 'bioturret', 'crystalmine', 'sac'], mix: { swarmer: [5, 0], finned: [4, 0], brood: [3, 0], parasite: [2.4, 0], spinner2: [2, 0], fang: [1, 0], xiphos: [1.4, 0], reaper: [1.4, 0], krill: [.8, 0], weaver: [1, 9], carrier: [1, 9], plasma: [1.6, 10] } },
+    { id: 'graveyard', at: [1], name: 'Ship Graveyard', text: 'Hundreds of hulls, and something that builds with them.', stuff: 2, sky: 0, wrecks: .78, float: ['debris', 'debris', 'debris', 'rockmid', 'cube'], large: ['dishrock'], rush: 'blade', beam: 'gold', boss: 'colossus', elites: ['walker', 'dread'], guns: [['flak', 'rail'], 'laserturret', 'emp', 'barrel'], mix: { blade: [4, 0], scout: [3, 0], disk: [2.4, 0], mechabug: [2.4, 0], ironclad: [1.2, 0], layer: [.9, 0], boulder: [.4, 0], barrier: [1.1, 4], stalker: [1.3, 4], bomber: [1, 5], sentry: [1, 5], spinner2: [1, 7] } },
+    { id: 'hollow', at: [2], name: 'Crystal Hollow', text: 'The crystal hears you. It answers with light.', stuff: 3, sky: 3, veil: true, float: ['islemid', 'gemfloat', 'gemfloat', 'islebig', 'gemrock'], large: ['ruinisle', 'gemmine'], rush: 'dart', beam: 'rose', boss: 'quartz', elites: ['golem', 'leviathan'], guns: [['pillarlaser', 'cannon'], 'bioturret', 'crystalmine', 'sac'], mix: { brood: [5, 0], spinner2: [2.6, 0], dart: [2, 0], disk: [2, 0], hunter: [1.6, 0], fang: [1.4, 0], mosquito: [1.4, 5], xiphos: [1.2, 5], krill: [.7, 6], beetle: [1.2, 0], plasma: [.9, 8] } },
     { id: 'forge', at: [3], name: 'Precursor Forge', text: 'The machines never stopped. They have orders about you.', stuff: 0, built: true, sky: 1, wrecks: .12, float: ['debris', 'cube', 'debris'], rush: 'dart', beam: 'red', boss: 'engine', elites: ['cruiser', 'frigate', 'gunner'], guns: [['rail', 'artillery'], 'laserturret', 'emp', 'barrel'], mix: { blade: [4, 0], disk: [3.4, 0], mechabug: [3.4, 0], wasp: [3, 0], stalker: [1.4, 0], sentry: [1.3, 0], skimmer: [1.5, 0], strike: [1.4, 0], barrier: [1.2, 0], bomber: [1, 9], plasma: [1.2, 10] } },
     // The secret region: the way in opens where the Devourer falls. After that, a portal of the depths may lead to it.
     { id: 'maw', needs: 'devourer', name: 'The Maw', text: 'It ate a whole world once. You are inside what is left.', stuff: 4, sky: 2, wrecks: .3, alive: true, veil: true, float: ['cellviolet', 'bone1', 'bone2', 'bone3', 'glowcell', 'isle2'], rush: 'parasite', beam: 'acid', boss: 'heart', elites: ['behemoth', 'brooder', 'leviathan'], guns: ['cannon', 'bioturret', 'spike', 'sac'], mix: { swarmer: [5, 0], parasite: [3, 0], finned: [3, 0], virus: [2, 0], reaper: [2, 0], xiphos: [1.6, 0], mosquito: [2, 0], carapace: [.8, 0], weaver: [1.2, 0], carrier: [1.2, 0], plasma: [1.4, 0], spikeball: [.6, 0] } },
     { id: 'vault', name: 'Precursor Vault', text: 'It is on no chart. Its keepers are asleep.', stuff: 0, built: true, sky: 0, float: ['cube', 'debris'], beam: 'red', elites: ['cruiser', 'frigate'], room: [['relic', 0, 0], ['chest', -4, 0], ['chest', 4, 0], ['guard', -16, -6], ['guard', 18, 6]] },
-    { id: 'hour', name: 'The Frozen Hour', text: 'Everything here has already happened. Take what was left.', stuff: 3, sky: 3, veil: true, float: ['gemfloat', 'islemid', 'gemrock'], beam: 'rose', elites: ['golem'], room: [['jewel', 0, 0], ['core', -4, 0], ['core', 4, 0], ['guard', 19, 0]] },
+    { id: 'hour', name: 'The Frozen Hour', text: 'Everything here has already happened. Take what was left.', stuff: 3, sky: 3, veil: true, float: ['gemfloat', 'islemid', 'gemrock'], large: ['ruinisle'], beam: 'rose', elites: ['golem'], room: [['jewel', 0, 0], ['core', -4, 0], ['core', 4, 0], ['guard', 19, 0]] },
     { id: 'cradle', name: 'The Shed Skin', text: 'Something huge grew here, and left. It will be back.', stuff: 4, sky: 2, alive: true, veil: true, float: ['bone1', 'bone2', 'bone3', 'cellviolet'], beam: 'acid', elites: ['brooder', 'behemoth'], room: [['scale', 0, 0], ['chest', -4, 0], ['core', 4, 0], ['guard', -16, 6], ['guard', 18, -6]] },
   ];
   const STAGE = Object.fromEntries(STAGES.map((s, i) => [s.id, i]));
@@ -253,6 +253,16 @@ define(['exports'], (function (exports) { 'use strict';
     diamond: { name: 'Diamond', role: 'Mythic', tone: 'rose', hull: 92, speed: 1.08, damage: 1.06, start: { laser: 1, arc: 1 }, bars: [5, 3, 6], passive: 'The diamond chest shows up ten times as often', power: { name: 'Spectrum', text: 'Four seconds: seven beams of color that pierce everything.', life: 4 }, unlock: { stat: 'diamonds', need: 5, text: 'Install 5 diamond upgrades' } },
   };
 
+  // A ship adrift is only a silhouette until it is touched. Then a light crosses it: seconds it takes (`at`, with time almost stopped)
+  // and when it leaves for the hangar (`leave`). If the ship of that region was found in another run, a wreck waits there, with cores.
+  const UNVEIL = { at: .55, leave: 2.6, slow: .35 };
+  // What is said when it is seen at last. One of each list, never the same twice in a row.
+  const FOUND_WORDS = [
+    'This is not the ship you were looking for. It will do.', 'The ship you seek is not in this galaxy. This one is.', 'Engine still warm. Nobody aboard.', 'It has been waiting longer than you have been alive.', 'Somebody left the keys in. Nobody left the crew.',
+    'Wrong ship. Right time.', 'Its log ends with your name.', 'Law of the Veil: whoever finds it, flies it.', 'You came for the Prosperity. This came for you.',
+  ];
+  const WRECK_WORDS = ['The ship you seek is not in this galaxy.', 'Sorry, pilot. Your ship is in another galaxy.', 'You already took the good one.', 'This one will never fly again. Its cores will.', 'Not this one. Not here. Keep looking.'];
+
   // The workshop: what is bought between games with cores, and stays. `each`: what one level gives; `cost`: of the first level, and each one costs more.
   const PERKS = {
     hull: { name: 'Hull', say: '+10 hull', max: 5, cost: 8 }, armour: { name: 'Armor', say: '−1 damage taken per hit', max: 4, cost: 14 }, shield: { name: 'Shields', say: '+1 shield charge', max: 2, cost: 45 }, regen: { name: 'Repair', say: '+1 hull every 10 seconds', max: 3, cost: 18 },
@@ -262,7 +272,7 @@ define(['exports'], (function (exports) { 'use strict';
   };
   const perkCost = (id, level) => Math.round(PERKS[id].cost * (1 + level * .8));
   // Cores that each thing leaves. They are kept even when the ship is lost.
-  const CORES = { elite: 3, boss: 12, step: 1, mission: 4, cache: 10, champ: .3, devourer: 60 };
+  const CORES = { elite: 3, boss: 12, step: 1, mission: 4, wreck: 10, champ: .3, devourer: 60 };
 
   const ITEMS = {
     module: { name: 'Module', weight: 4 }, repair: { name: 'Repair', weight: 3 }, pulse: { name: 'Magnetic Pulse', weight: 2 }, overdrive: { name: 'Overdrive', weight: 2.5 },
@@ -286,6 +296,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.EVENTS = EVENTS;
   exports.FAR = FAR;
   exports.FOES = FOES;
+  exports.FOUND_WORDS = FOUND_WORDS;
   exports.FUSIONS = FUSIONS;
   exports.ITEMS = ITEMS;
   exports.LATE = LATE;
@@ -307,9 +318,11 @@ define(['exports'], (function (exports) { 'use strict';
   exports.STAGES = STAGES;
   exports.THREAT = THREAT;
   exports.TIERS = TIERS;
+  exports.UNVEIL = UNVEIL;
   exports.WAY = WAY;
   exports.WEAPONS = WEAPONS;
   exports.WEAPON_SLOTS = WEAPON_SLOTS;
+  exports.WRECK_WORDS = WRECK_WORDS;
   exports.bossAt = bossAt;
   exports.crowdAt = crowdAt;
   exports.gradeAt = gradeAt;

@@ -40,3 +40,13 @@ export const SHIPS = {
   legion: { name: 'Legion', role: 'Modular swarm', tone: 'violet', hull: 100, speed: 1.04, damage: 1.02, start: { option: 2, arc: 1 }, bars: [4, 4, 4], passive: 'Below half hull: +25% speed and fire rate', power: { name: 'Dispersion', text: 'Five seconds: splits into eight modules joined by cutting lightning.', life: 5 }, unlock: { stat: 'kinds', need: 11, text: 'Complete one mission of each kind' } },
   diamond: { name: 'Diamond', role: 'Mythic', tone: 'rose', hull: 92, speed: 1.08, damage: 1.06, start: { laser: 1, arc: 1 }, bars: [5, 3, 6], passive: 'The diamond chest shows up ten times as often', power: { name: 'Spectrum', text: 'Four seconds: seven beams of color that pierce everything.', life: 4 }, unlock: { stat: 'diamonds', need: 5, text: 'Install 5 diamond upgrades' } },
 };
+
+// A ship adrift is only a silhouette until it is touched. Then a light crosses it: seconds it takes (`at`, with time almost stopped)
+// and when it leaves for the hangar (`leave`). If the ship of that region was found in another run, a wreck waits there, with cores.
+export const UNVEIL = { at: .55, leave: 2.6, slow: .35 };
+// What is said when it is seen at last. One of each list, never the same twice in a row.
+export const FOUND_WORDS = [
+  'This is not the ship you were looking for. It will do.', 'The ship you seek is not in this galaxy. This one is.', 'Engine still warm. Nobody aboard.', 'It has been waiting longer than you have been alive.', 'Somebody left the keys in. Nobody left the crew.',
+  'Wrong ship. Right time.', 'Its log ends with your name.', 'Law of the Veil: whoever finds it, flies it.', 'You came for the Prosperity. This came for you.',
+];
+export const WRECK_WORDS = ['The ship you seek is not in this galaxy.', 'Sorry, pilot. Your ship is in another galaxy.', 'You already took the good one.', 'This one will never fly again. Its cores will.', 'Not this one. Not here. Keep looking.'];

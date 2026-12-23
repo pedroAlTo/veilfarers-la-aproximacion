@@ -1,9 +1,9 @@
 // Starts the game and passes from one screen to another. Each screen is in screens/, the rules in rules/,
 // the numbers in data/ and everything that is seen in draw/.
-import { newGame, step, buy, reroll, leaveShop, boss, STEP, target } from './rules/game.js';
+import { newGame, step, buy, reroll, leaveShop, boss, STEP, target, unveiling } from './rules/game.js';
 import { startEvent } from './rules/events.js';
 import { createLog } from './rules/hangar.js';
-import { SHIPS } from './data/index.js';
+import { SHIPS, UNVEIL } from './data/index.js';
 import { createView, ZOOMS } from './draw/view.js';
 import { createArt } from './draw/art.js';
 import { frame as picture } from './draw/pictures.js';
@@ -57,7 +57,7 @@ async function start() {
   const goBack = () => { if (screen === 'pause') act('resume'); else if (screen === 'pads') act('padback'); else if (screen === 'workshop') act('workback'); else if (screen === 'collection') act('collectback'); else if (screen === 'shop' && ui.g.taken) act('leave'); };
 
   // The gamepad: in the menus a direction moves, the lower button accepts and the right one goes back.
-  const RUMBLE = { hull: [.8, .5, 180], shield: [.3, .6, 120], nova: [.8, .8, 300], collapse: [.6, .3, 200], boss: [.6, .3, 350], phase: [.6, .5, 300], over: [1, 1, 600], gate: [.8, .8, 500], rail: [.7, .7, 160], found: [.5, .8, 400], revive: [1, 1, 500], cross: [.7, .9, 350], wake: [.9, .4, 900], beast: [1, .8, 1200], beastopen: [.8, .8, 300], slain: [1, 1, 1500] };
+  const RUMBLE = { hull: [.8, .5, 180], shield: [.3, .6, 120], nova: [.8, .8, 300], collapse: [.6, .3, 200], boss: [.6, .3, 350], phase: [.6, .5, 300], over: [1, 1, 600], gate: [.8, .8, 500], rail: [.7, .7, 160], found: [.2, .4, 900], unveil: [.7, .9, 350], revive: [1, 1, 500], cross: [.7, .9, 350], wake: [.9, .4, 900], beast: [1, .8, 1200], beastopen: [.8, .8, 300], slain: [1, 1, 1500] };
   function usePad(dt) {
     const q = pad.poll(dt), hit = i => q.down.has(i); if (screen === 'pads') padScreen.frame();
     if (q.left) { ui.toast('Gamepad disconnected'); if (screen === 'learn' || screen === 'pads') show('pads'); if (ui.usingPad) pause(); look(false); return q; }
@@ -77,7 +77,7 @@ async function start() {
   function play(dt, q) {
     const g = ui.g; if ((meet -= dt) <= 0) { meet = 1; log.meet(g); } slow += ((dt > .026) - slow) * .015; if (slow > .7) { slow = 0; view.lower(); }
     // On fast screens some frames have no step: the order waits.
-    acc += dt; const ask = acc >= STEP ? input.read(q) : null, all = news; news = []; let n = 0; while (acc >= STEP && n++ < 5) { step(g, ask); ask.nova = false; all.push(...g.events); acc -= STEP; if (g.state !== 'play') { acc = 0; break; } } if (acc > .1) acc = 0;
+    acc += unveiling(g) ? dt * UNVEIL.slow : dt; const ask = acc >= STEP ? input.read(q) : null, all = news; news = []; let n = 0; while (acc >= STEP && n++ < 5) { step(g, ask); ask.nova = false; all.push(...g.events); acc -= STEP; if (g.state !== 'play') { acc = 0; break; } } if (acc > .1) acc = 0;
     for (const e of all) { if (ui.usingPad && RUMBLE[e.type]) pad.rumble(...RUMBLE[e.type]); notices.react(e); } g.events = all; view.draw(g, dt); g.events = []; hud.frame(dt); notices.frame(dt);
     const over = g.state === 'over' || g.state === 'win'; if (g.kills - tally >= 25 || over && g.kills > tally) { notices.count('kills', g.kills - tally); tally = g.kills; }
     if (g.state === 'shop' && screen === 'play') { guard = performance.now() + 250; show('shop', g.shop); } if (over && !ending) ending = g.state === 'over' ? 1.5 : .3; if (ending > 0 && (ending -= dt) <= 0) { ending = 0; show(g.state); }

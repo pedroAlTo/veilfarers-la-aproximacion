@@ -366,33 +366,38 @@ void main(){ vec2 u = uv; if (wave.w > 0.) { vec2 d = (uv - wave.xy) * res; floa
   }
 
   // The pieces of the missions, the lost ships and what is carried. The rules are in rules/missions.js.
-  const OWN = ['relay', 'capsule', 'shuttle', 'mast', 'probe', 'bomb', 'hulk', 'cache', 'core'];
+  const OWN = ['relay', 'capsule', 'shuttle', 'mast', 'probe', 'bomb', 'hulk', 'core'];
   const isPiece = o => OWN.includes(o.kind);
   function createMissionShow({ A, Nn, E, S, energy, ring, line, disc, box, block, lamp, sprite, puff, X, Y, on }) {
     // A circle on the ground: how far it reaches and how much is done.
     const area = (x, y, R, c, done, time) => { ring(x, y, R, c, 1.5, 0, 1, 1, .55); for (let i = 0; i < 12; i++) { const a = i / 12 + time * .03; ring(x, y, R, c, 3, a % 1, a % 1 + .03); } if (done > .005) { ring(x, y, R - 5, c, 4, 0, done); E.globalAlpha = .07; disc(E, x, y, R, c); E.globalAlpha = 1; } };
     const waves = (x, y, c, time, r = 60) => { for (let i = 0; i < 3; i++) { const u = (time * .7 + i / 3) % 1; ring(x, y, u * r, c, 1.5, 0, 1, 1, .7 - u * .7); } }, life = (x, y, u, c) => { block(x - 27, y, 54, 6, INK); block(x - 26, y + 1, 52 * Math.max(0, u), 4, c); };
     const SHOW = {
-      relay(o, x, y, { time }) { const c = o.lit ? '#5fdcff' : o.near ? '#7dffb0' : '#ffcf6a'; sprite(S.beacon, 0, x, y, 1); block(x - 3, y - 15, 6, 6, c); if (!o.lit) area(x, y, rules.RELAY.reach, c, o.charge, time); if (o.near && !o.lit) waves(x, y - 12, c, time); lamp(o.x, o.y - 10, 140, o.lit ? [.35, 1.1, 1.5] : o.near ? [.5, 1.5, .8] : [1.4, 1, .4]); },
-      capsule(o, x, y, { time }) { sprite(S.capsule, 0, x, y + Math.sin(time * 3) * 2, 1); const u = time * .8 % 1; ring(x, y, 12 + u * 26, '#7dffb0', 1.5, 0, 1, 1, 1 - u); lamp(o.x, o.y, 100, [.5, 1.5, .9]); },
-      shuttle(o, x, y, { g, time }) { sprite(S.shuttle, 0, x, y + Math.sin(time) * 3, -1); ring(x, y, 60, '#7dffb0', 1.5, 0, 1, 1, g.cargo || g.load ? .5 + Math.sin(time * 7) * .4 : .3); lamp(o.x, o.y, 130, [.5, 1.3, .9]); },
+      relay(o, x, y, { time }) { const c = o.lit ? '#5fdcff' : o.near ? '#7dffb0' : '#ffcf6a'; const b = y + Math.sin(time * 1.4) * 2; sprite(S.relay, 0, x, b, 1); energy.burst(o.lit ? 'cyan' : o.near ? 'green' : 'gold', x + 14, b - 22, o.near || o.lit ? 12 : 6, time, .9); if (!o.lit) area(x, y, rules.RELAY.reach, c, o.charge, time); if (o.near || o.lit) waves(x + 14, b - 22, c, time, o.lit ? 34 : 60); lamp(o.x, o.y - 10, 140, o.lit ? [.35, 1.1, 1.5] : o.near ? [.5, 1.5, .8] : [1.4, 1, .4]); },
+      capsule(o, x, y, { time }) { sprite(S.capsule, 0, x, y + Math.sin(time * 3) * 2, 1); energy.burst('green', x, y + Math.sin(time * 3) * 2, 11 + Math.sin(time * 5) * 2, time, .5); const u = time * .8 % 1; ring(x, y, 18 + u * 26, '#7dffb0', 1.5, 0, 1, 1, 1 - u); lamp(o.x, o.y, 100, [.5, 1.5, .9]); },
+      shuttle(o, x, y, { g, time }) { const b = y + Math.sin(time) * 3; for (const q of [-6, 9]) energy.fire('green', x - 40, b + q, 1, 12 + Math.sin(time * 9 + q) * 3, 5); sprite(S.shuttle, 0, x, b, 1); ring(x, y, 60, '#7dffb0', 1.5, 0, 1, 1, g.cargo || g.load ? .5 + Math.sin(time * 7) * .4 : .3); lamp(o.x, o.y, 130, [.55, .95, .75]); },
       // The mast that is being defended, with its life.
-      mast(o, x, y, { time }) { const down = o.lost > 0, c = o.lit ? '#5fdcff' : down ? '#7a1a2c' : o.near ? '#7dffb0' : '#ffcf6a'; if (down) A.globalAlpha = Nn.globalAlpha = .45; sprite(S.mast, 0, x, y, 1, o.flash > 0 ? .6 : 0); A.globalAlpha = Nn.globalAlpha = 1; if (!o.lit && !down) area(x, y, rules.MAST.reach, c, o.charge, time); if (o.near && !o.lit && !down) waves(x, y, c, time); if (!o.lit) life(x, y - 38, o.hp / o.maxHp, '#7dffb0'); if (down && Math.random() < .3) puff({ look: 'smoke', x: o.x + (Math.random() - .5) * 30, y: o.y, r: 6, life: .8, vy: -24 }); lamp(o.x, o.y, 150, o.lit ? [.35, 1.1, 1.5] : down ? [1.2, .3, .2] : [.7, 1.4, .9]); },
+      mast(o, x, y, { time }) { const down = o.lost > 0, c = o.lit ? '#5fdcff' : down ? '#7a1a2c' : o.near ? '#7dffb0' : '#ffcf6a'; if (down) A.globalAlpha = Nn.globalAlpha = .45; sprite(S.mast, 0, x, y + Math.sin(time * 1.7) * 2, 1, o.flash > 0 ? .6 : 0); if (!down) energy.burst('cyan', x, y + Math.sin(time * 1.7) * 2, o.lit ? 30 + Math.sin(time * 4) * 3 : 13 + o.charge * 16, time, .7); A.globalAlpha = Nn.globalAlpha = 1; if (!o.lit && !down) area(x, y, rules.MAST.reach, c, o.charge, time); if (o.near && !o.lit && !down) waves(x, y, c, time); if (!o.lit) life(x, y - 42, o.hp / o.maxHp, '#7dffb0'); if (down && Math.random() < .3) puff({ look: 'smoke', x: o.x + (Math.random() - .5) * 30, y: o.y, r: 6, life: .8, vy: -24 }); lamp(o.x, o.y, 150, o.lit ? [.35, 1.1, 1.5] : down ? [1.2, .3, .2] : [.7, 1.4, .9]); },
       // The probe drinks from whoever dies in its circle.
-      probe(o, x, y, { time }) { const c = o.lit ? '#5fdcff' : o.near ? '#d58aff' : '#ffcf6a'; if (!o.lit) area(x, y, rules.PROBE.reach, c, o.charge, time); sprite(S.probe, time * (o.lit ? 3 : 10), x, y + Math.sin(time * 2) * 3, 1); energy.burst(o.lit ? 'cyan' : 'violet', x, y, 14 + Math.min(1, o.charge) * 22 + Math.sin(time * 6) * 2, time * 2, .7); lamp(o.x, o.y, 150, o.lit ? [.35, 1.1, 1.5] : [1.1, .6, 1.6]); },
-      bomb(o, x, y, { time }) { const u = time * 1.2 % 1; sprite(S.bomb, time * 6, x, y, 1); ring(x, y, 12 + u * 26, '#ff9a3c', 1.8, 0, 1, 1, 1 - u); energy.burst('orange', x, y, 17 + Math.sin(time * 9) * 3, time * 3, .6); lamp(o.x, o.y, 110, [1.7, .9, .3]); },
-      // A ship adrift, almost dark, that calls for help.
-      hulk(o, x, y, { time }) { const s = S.ships[o.ship]; sprite(s.whole, s.living ? time * 3 : 3, x, y + Math.sin(time) * 3, 1); for (let i = 0; i < 2; i++) { const u = (time * .45 + i / 2) % 1; ring(x, y, 20 + u * 90, '#ffe08a', 2, 0, 1, .8, (1 - u) * .8); } for (let i = 0; i < 5; i++) { const a = time * .7 + i * 1.257; energy.burst('gold', x + Math.cos(a) * 46, y + Math.sin(a) * 34, 5 + Math.sin(time * 5 + i * 2) * 3, time * 2, .9); } lamp(o.x, o.y, 190, [1.7, 1.4, .7]); },
-      cache(o, x, y, { time }) { shine(x, y, time, 24); sprite(S.cache, 0, x, y + Math.sin(time * 3) * 2, 1); lamp(o.x, o.y, 120, [.9, 1.5, 1.7]); },
+      probe(o, x, y, { time }) { const c = o.lit ? '#5fdcff' : o.near ? '#d58aff' : '#ffcf6a'; if (!o.lit) area(x, y, rules.PROBE.reach, c, o.charge, time); sprite(S.probe, time * (o.lit ? 3 : 7), x, y + Math.sin(time * 2) * 3, 1); energy.burst(o.lit ? 'cyan' : 'violet', x, y, 12 + Math.min(1, o.charge) * 24 + Math.sin(time * 6) * 2, time * 2, .5); lamp(o.x, o.y, 150, o.lit ? [.35, 1.1, 1.5] : [1.1, .6, 1.6]); },
+      bomb(o, x, y, { time }) { const u = time * 1.2 % 1; sprite(S.bomb, time * 5, x, y, 1); ring(x, y, 16 + u * 26, '#ff9a3c', 1.8, 0, 1, 1, 1 - u); energy.burst('orange', x, y, 13 + Math.sin(time * 9) * 3, time * 3, .35); lamp(o.x, o.y, 110, [1.7, .9, .3]); },
+      // A ship adrift: only its outline, calling for help, until it is touched. Then a light crosses it and shows what it is.
+      hulk(o, x, y, { time }) {
+        const s = o.ship && S.ships[o.ship], full = s ? s.whole : S.wreck, half = full.w / 2, tall = full.h / 2 + 8, b = y + Math.sin(time) * 3, clip = (from, to, draw) => { for (const c of [A, Nn, E]) { c.save(); c.beginPath(); c.rect(from, b - tall, to - from, tall * 2); c.clip(); } draw(); for (const c of [A, Nn, E]) c.restore(); }, show = (px = x, z = 1) => sprite(full, s ? s.living ? time * 3 : 3 : 0, px, b, 1, 0, z);
+        if (o.shown == null) { sprite(S.shade(o.ship), 0, x, b, 1); for (let i = 0; i < 2; i++) { const u = (time * .45 + i / 2) % 1; ring(x, b, 24 + u * 90, '#ffe08a', 2, 0, 1, .8, (1 - u) * .8); } lamp(o.x, o.y, 150, [.35, .5, .65]); return; }
+        const u = o.shown / data.UNVEIL.at; if (u < 1) { const cut = x - half - 6 + (full.w + 12) * u * u * (3 - 2 * u); clip(x - half - 12, cut, show); clip(cut, x + half + 12, () => sprite(S.shade(o.ship), 0, x, b, 1)); line(E, cut, b - tall, cut, b + tall, '#ffffff', 3); energy.burst('gold', cut, b, 26, time * 3); energy.burst('cyan', cut, b - tall, 12, time * 4); energy.burst('cyan', cut, b + tall, 12, -time * 4); lamp(o.x + cut - x, o.y, 220, [2, 1.9, 1.5]); return; }
+        const v = o.shown - data.UNVEIL.at, flash = Math.exp(-v * 5), go = s ? Math.max(0, o.shown - data.UNVEIL.leave + .55) : 0, far = go * go * 1500; if (far) for (const [fy, k] of s.exhaust?.length ? s.exhaust : [[0, 1]]) energy.fire(s.tone || 'cyan', x + far - s.back, b + fy, 1, 60 + go * 260, 7 * k);
+        show(x + far); if (v < 1) { ring(x, b, 30 + v * 150, '#ffe08a', 4 * (1 - v), 0, 1, .8, 1 - v); ring(x, b, 20 + v * 90, '#9fe8ff', 3 * (1 - v), 0, 1, .8, 1 - v); energy.burst('gold', x, b, 150 * flash, time, flash); }
+        if (s && !go) for (let i = 0; i < 5; i++) { const a = time * .7 + i * 1.257; energy.burst('gold', x + Math.cos(a) * (half + 6), b + Math.sin(a) * tall, 5 + Math.sin(time * 5 + i * 2) * 3, time * 2, .9); } if (!s) { const on = time % 1.4 < .7; energy.burst('orange', x + 28, b - 26, on ? 13 : 4, time, .9); lamp(o.x + 28, o.y - 26, 90, on ? [1.6, .8, .2] : [.3, .15, .05]); } lamp(o.x + far, o.y, 190, [1.1 + flash * 2, 1 + flash * 2, .8 + flash * 1.6]);
+      },
       core(o, x, y, { time }) { sprite(S.core, o.t * 7, x, y + Math.sin(o.t * 4) * 2, 1); ring(x, y, 11, '#7dfff0', 1.4, time % 1, time % 1 + .55, 1, .9); lamp(o.x, o.y, 60, [.4, 1.5, 1.4]); },
     };
-    function shine(x, y, time, r) { for (let i = 0; i < 8; i++) { const a = time * .6 + i * .785; line(E, x + Math.cos(a) * r * .5, y + Math.sin(a) * r * .5, x + Math.cos(a) * r * (i % 2 ? 1 : 1.35), y + Math.sin(a) * r * (i % 2 ? 1 : 1.35), ['#ff9ac8', '#ffe08a', '#9affc8', '#8fe6ff'][i % 4], 2.2); } }
     return (g, { px, py, time }) => {
       const p = g.player; for (const o of g.items) if (SHOW[o.kind] && on(o.x, o.y, 210)) SHOW[o.kind](o, X(o.x), Y(o.y), { g, time });
       for (let i = 0; i < g.cargo; i++) { const q = p.trail[Math.min(p.trail.length - 1, 14 + i * 9)]; if (q) { sprite(S.capsule, 0, X(q[0]) - p.dir * 22, Y(q[1]), p.dir, 0, .85); lamp(q[0], q[1], 60, [.4, 1.2, .7]); } }
       // The charge on board beats faster as its time runs out.
       if (g.load) { const u = 1 - g.load.t / g.load.life, x = px - p.dir * 40, y = py + 14, c = u < .3 ? '#ff4433' : '#ffb23c'; line(E, px - p.dir * 16, py + 4, x, y, '#8a93a8', 1.5); sprite(S.bomb, time * 6, x, y, 1); ring(x, y, 17, c, 3, 0, u); energy.burst('orange', x, y, 13 + Math.abs(Math.sin(time * (3 + (1 - u) * 14))) * 12, time * 4, .8); lamp(p.x - p.dir * 40, p.y + 14, 100, u < .3 ? [2, .4, .3] : [1.6, 1, .3]); }
-      const h = g.hauler; if (h && !(h.lost > 0) && on(h.x, h.y, 90)) { const x = X(h.x), y = Y(h.y); energy.fire('cyan', x - h.dir * 42, y + 2, h.dir, h.moving ? 34 : 12, 7); sprite(S.hauler, 0, x, y, h.dir, h.flash > 0 ? .5 : 0); block(x - 31, y - 36, 62, 6, INK); block(x - 30, y - 35, 60 * Math.max(0, h.hp / h.maxHp), 4, '#7dffb0'); if (!h.moving) ring(x, y, 270, '#7dffb0', 1.5, 0, 1, 1, .35); lamp(h.x, h.y - 10, 120, [.8, .95, .9]); }
+      const h = g.hauler; if (h && !(h.lost > 0) && on(h.x, h.y, 90)) { const x = X(h.x), y = Y(h.y); for (const q of [-7, 10]) energy.fire('cyan', x - h.dir * 52, y + q, h.dir, h.moving ? 34 : 12, 6); sprite(S.hauler, 0, x, y, h.dir, h.flash > 0 ? .5 : 0); block(x - 31, y - 40, 62, 6, INK); block(x - 30, y - 39, 60 * Math.max(0, h.hp / h.maxHp), 4, '#7dffb0'); if (!h.moving) ring(x, y, 270, '#7dffb0', 1.5, 0, 1, 1, .35); lamp(h.x, h.y - 10, 120, [.8, .95, .9]); }
     };
   }
 
@@ -437,7 +442,7 @@ void main(){ vec2 u = uv; if (wave.w > 0.) { vec2 d = (uv - wave.xy) * res; floa
   // Everything here uses world units; the pictures have R pixels for each unit (2.5, or less on slow machines).
   const hash = (x, y) => { let n = x * 374761393 + y * 668265263; n = (n ^ n >>> 13) * 1274126177; return (n ^ n >>> 16) >>> 0; }, times = (c, k) => c.map(v => v * k);
   const BULLET = { ember: ['#c01f2c', '#ff7a3c', '#fff3c8', [1, .35, .12]], veil: ['#8a1f8a', '#ff7ad8', '#ffffff', [.9, .25, .9]] };
-  const GLOW = { coil: [.3, 1, 1.5], tube: [.5, .7, 1.5], torch: [1.7, .8, .25], bluetorch: [.8, 1, 1.1], geyser: [.8, 1.3, .2], geyser2: [.8, .35, 1.2], crystals: [.6, .5, 1.5], obelisk: [.5, .45, 1.3], spikes: [.35, .6, 1.4], icicles: [.35, .6, 1.4], glands: [.6, 1, .15], glowcell: [.2, 1.1, 1, 70], roe: [1, .5, .35], heart: [1.3, .3, .3, 150], amethyst: [.6, .3, 1.1, 60], boiler: [.5, .35, 1.1, 60], column: [.4, .4, 1.3], column2: [.4, .4, 1.3], pillarcrystal: [.4, .7, 1.4], gemrock: [.4, .6, 1.2, 60], islebig: [.4, .6, 1.3], islemid: [.45, .45, 1.2, 70], gemfloat: [.3, 1, 1.4, 70], pedestal: [.3, 1.1, 1.4], pedestal2: [.8, .5, 1.4], glasspillar: [.3, 1, 1.4], glasspillar2: [.8, .4, 1.3], gemfloor: [.5, .6, 1.4], gemceil: [.7, .5, 1.4], arch: [.3, .8, 1.2, 70] };
+  const GLOW = { spiral: [.3, 1, 1.5], vessel: [.25, .7, 1.5], monolith: [.35, .9, 1.4], gemarch: [.6, .55, 1.4], ruinisle: [.35, .2, .8], gemmine: [.15, .5, .7], drillrock: [.6, .25, .08], clutch: [.8, 1.2, .2], drip: [.6, 1, .15], coil: [.3, 1, 1.5], tube: [.5, .7, 1.5], torch: [1.7, .8, .25], bluetorch: [.8, 1, 1.1], geyser: [.8, 1.3, .2], geyser2: [.8, .35, 1.2], crystals: [.6, .5, 1.5], obelisk: [.5, .45, 1.3], spikes: [.35, .6, 1.4], icicles: [.35, .6, 1.4], glands: [.6, 1, .15], glowcell: [.2, 1.1, 1, 70], roe: [1, .5, .35], heart: [1.3, .3, .3, 150], amethyst: [.6, .3, 1.1, 60], boiler: [.5, .35, 1.1, 60], column: [.4, .4, 1.3], column2: [.4, .4, 1.3], pillarcrystal: [.4, .7, 1.4], gemrock: [.4, .6, 1.2, 60], islebig: [.4, .6, 1.3], islemid: [.45, .45, 1.2, 70], gemfloat: [.3, 1, 1.4, 70], pedestal: [.3, 1.1, 1.4], pedestal2: [.8, .5, 1.4], glasspillar: [.3, 1, 1.4], glasspillar2: [.8, .4, 1.3], gemfloor: [.5, .6, 1.4], gemceil: [.7, .5, 1.4], arch: [.3, .8, 1.2, 70] };
   const FIRE = { torch: '#ffb347', bluetorch: '#8fe6ff', geyser: '#d8ff4a', geyser2: '#e08aff' };
   // How much of the map fits in the width of the screen, in world units.
   const ZOOMS = [[760, 'Near'], [960, 'Medium'], [1160, 'Far'], [1360, 'Very far']];
@@ -517,7 +522,7 @@ void main(){ vec2 u = uv; if (wave.w > 0.) { vec2 d = (uv - wave.xy) * res; floa
 
         for (const o of g.items) {
           if (!on(o.x, o.y)) continue; if (isPiece(o)) continue; const bob = o.kind === 'beacon' ? 0 : Math.sin(o.t * 4) * 2, x = X(o.x), y = Y(o.y) + bob;
-          if (o.kind === 'beacon') { const c = o.lit ? '#5fdcff' : time % 1 < .5 ? '#ff4433' : '#7a1a2c'; if (o.lit) { const t = E.createLinearGradient(0, y - 90, 0, y - 12); t.addColorStop(0, '#5fdcff00'); t.addColorStop(1, '#5fdcff88'); E.fillStyle = t; E.fillRect(x - 5, y - 90, 10, 78); } sprite(S.beacon, 0, x, y, 1); block(x - 3, y - 15, 6, 6, c); block(x - 1, y - 13, 2, 2, '#ffffff'); lamp(o.x, o.y - 12, o.lit ? 110 : 80, o.lit ? [.35, 1.1, 1.5] : time % 1 < .5 ? [1.4, .3, .2] : [.4, .1, .1]); for (let i = 0; i < 2; i++) { const u = (time * .5 + i / 2) % 1; ring(x, y - 2, 10 + u * 24, o.lit ? '#5fdcff' : '#ff6fa8', 1, 0, 1, 1, (1 - u) * .8); } continue; }
+          if (o.kind === 'beacon') { o.lit ? '#5fdcff' : time % 1 < .5 ? '#ff4433' : '#7a1a2c'; if (o.lit) { const t = E.createLinearGradient(0, y - 90, 0, y - 12); t.addColorStop(0, '#5fdcff00'); t.addColorStop(1, '#5fdcff88'); E.fillStyle = t; E.fillRect(x - 5, y - 100, 10, 80); } sprite(S.beacon, 0, x, y, 1); energy.burst(o.lit ? 'cyan' : 'rose', x, y - 9, o.lit ? 17 + Math.sin(time * 5) * 2 : time % 1 < .5 ? 11 : 5, time, o.lit ? 1 : .8); lamp(o.x, o.y - 12, o.lit ? 110 : 80, o.lit ? [.35, 1.1, 1.5] : time % 1 < .5 ? [1.4, .3, .2] : [.4, .1, .1]); for (let i = 0; i < 2; i++) { const u = (time * .5 + i / 2) % 1; ring(x, y - 2, 10 + u * 24, o.lit ? '#5fdcff' : '#ff6fa8', 1, 0, 1, 1, (1 - u) * .8); } continue; }
           if (o.kind === 'jewel' || o.kind === 'scale') { const c = o.kind === 'scale' ? '#8dff5a' : ['#ff6fa8', '#ffe17c', '#5fdcff', '#c65cff'][Math.floor(time * 5) % 4]; for (let i = 0; i < 12; i++) { const a = time * .7 + i * .5236; line(E, x + Math.cos(a) * 20, y + Math.sin(a) * 20, x + Math.cos(a) * (34 + (i % 2) * 14), y + Math.sin(a) * (34 + (i % 2) * 14), c, 3); } energy.burst(o.kind === 'scale' ? 'green' : 'cyan', x, y, 40, time, .6); lamp(o.x, o.y, 190, o.kind === 'scale' ? [.7, 1.8, .4] : [1.2, 1.5, 1.9]); } else if (o.kind === 'chest' || o.kind === 'relic') { const gold = o.kind === 'relic'; for (let i = 0; i < 6; i++) { const a = time * .5 + i * 1.047; line(E, x + Math.cos(a) * 12, y + Math.sin(a) * 12, x + Math.cos(a) * 24, y + Math.sin(a) * 24, gold ? '#8d6a1c' : '#5a3a92', 2.5); } lamp(o.x, o.y, 100, gold ? [1.5, 1.2, .5] : [1, .6, 1.5]); } else if (o.kind !== 'credit') lamp(o.x, o.y, 44, [.8, .8, .8]); sprite(S[o.kind], o.t * 8, x, y, 1);
         }
         fusions.under(g, time);
@@ -2127,6 +2132,154 @@ void main(){ vec2 u = uv; if (wave.w > 0.) { vec2 d = (uv - wave.xy) * res; floa
   100,
   51
   ]
+  },
+  "sheets/missions":{
+  "pylon":[
+  0,
+  0,
+  105,
+  150
+  ],
+  "medic":[
+  109,
+  0,
+  210,
+  147
+  ],
+  "reactor":[
+  323,
+  0,
+  135,
+  147
+  ],
+  "derelict":[
+  462,
+  0,
+  270,
+  145
+  ],
+  "emitter":[
+  736,
+  0,
+  145,
+  139
+  ],
+  "antenna":[
+  885,
+  0,
+  195,
+  129
+  ],
+  "freighter":[
+  0,
+  154,
+  275,
+  126
+  ],
+  "drinker":[
+  279,
+  154,
+  105,
+  107
+  ],
+  "lifepod":[
+  388,
+  154,
+  52,
+  83
+  ],
+  "charge":[
+  444,
+  154,
+  78,
+  75
+  ],
+  "strongbox":[
+  526,
+  154,
+  95,
+  62
+  ],
+  "racer":[
+  625,
+  154,
+  130,
+  58
+  ]
+  },
+  "sheets/places":{
+  "ribheart":[
+  0,
+  0,
+  310,
+  310
+  ],
+  "ruinisle":[
+  314,
+  0,
+  290,
+  288
+  ],
+  "drillrock":[
+  608,
+  0,
+  295,
+  287
+  ],
+  "gemmine":[
+  0,
+  314,
+  265,
+  260
+  ],
+  "dishrock":[
+  269,
+  314,
+  270,
+  235
+  ],
+  "gemarch":[
+  543,
+  314,
+  260,
+  221
+  ],
+  "monolith":[
+  807,
+  314,
+  210,
+  220
+  ],
+  "spiral":[
+  0,
+  578,
+  165,
+  178
+  ],
+  "crane2":[
+  169,
+  578,
+  190,
+  171
+  ],
+  "drip":[
+  363,
+  578,
+  195,
+  165
+  ],
+  "vessel":[
+  562,
+  578,
+  170,
+  156
+  ],
+  "clutch":[
+  736,
+  578,
+  185,
+  143
+  ]
   }
   };
 
@@ -2162,6 +2315,7 @@ void main(){ vec2 u = uv; if (wave.w > 0.) { vec2 d = (uv - wave.xy) * res; floa
     islebig: { kind: 'crystal' }, islemid: { kind: 'crystal' }, pedestal: { kind: 'crystal' }, pedestal2: { kind: 'crystal' }, gemfloat: { kind: 'crystal' }, glasspillar: { kind: 'energy', step: 44 }, glasspillar2: { kind: 'energy', step: 44 }, arch: { kind: 'crystal' }, gemfloor: { kind: 'crystal' }, gemceil: { kind: 'crystal' },
     roe: { kind: 'breath' }, tumour: { kind: 'breath' }, cellgold: { kind: 'breath' }, cellviolet: { kind: 'breath' }, glowcell: { kind: 'breath' }, strands: { kind: 'breath' }, glands: { kind: 'breath', drops: [[.2, .74], [.49, .86], [.8, .72]] },
     heart: { kind: 'beat' },
+    spiral: { kind: 'energy', step: 44 }, vessel: { kind: 'energy', step: 60 }, monolith: { kind: 'energy', step: 70 }, gemarch: { kind: 'crystal' }, ruinisle: { kind: 'crystal' }, gemmine: { kind: 'crystal' }, drillrock: { kind: 'breath' }, clutch: { kind: 'breath' }, drip: { kind: 'breath', drops: [[.5, .9]] }, reactor: { kind: 'breath' },
   };
   const read = c => c.getContext('2d').getImageData(0, 0, c.width, c.height), write = d => { const c = canvas(d.width, d.height); c.getContext('2d').putImageData(d, 0, 0); return c; };
   const copy = d => new ImageData(new Uint8ClampedArray(d.data), d.width, d.height);
@@ -2275,14 +2429,19 @@ void main(){ vec2 u = uv; if (wave.w > 0.) { vec2 d = (uv - wave.xy) * res; floa
     const turning = (r, n = 8) => range(n, u => spin(r, u * 6.2832));
     for (const [id, art, w] of [['virus', 'virus', 34], ['spikeball', 'spikeball', 36], ['spore', 'spore2', 24], ['emp', 'emp', 28], ['spike', 'spike', 28], ['crystalmine', 'crystalmine', 32]]) S[id] = pack(turning(raw[art]), w, true); S.rock = pack(turning(raw.rockmid, 10), 21, true); S.boulder = pack(turning(raw.rockbig, 12), 46, true);
     S.brood = pack(wave(raw.crystalling, 6, 4, .4), 31, true); S.swarmer = pack(wave(raw.swarmer, 8, 5, .4), 30, true); S.weaver = pack(wave(raw.weaver, 8, 7, .35), 66, true); S.krill = pack(wave(raw.jelly, 8, 5, .3), 42, true); S.xiphos = pack(wave(raw.fangmaw, 8, 5, .4), 52, true); S.behemoth = pack(wave(raw.behemoth, 8, 5, .4, .8), 128, true, true); S.leviathan = pack(wave(raw.leviathan, 8, 9, .3, 1), 140, true, true);
-    S.option = pack(range(8, u => spin(raw.droneA, u * 1.5708)), 17); S.crate = pack([raw.node], 25); S.chest = pack([raw.chestgold], 28); S.relic = pack([raw.chestdiamond], 30); S.log = pack([raw.card], 18); S.repair = pack([raw.R], 19); S.overdrive = pack([raw.S], 19); S.module = pack([raw.M], 19); S.pulse = pack([raw.pod], 23); S.credit = pack([raw.coins], 13); S.shard = pack([dull(raw.x2, .35), raw.x1], 9); S.pearl = pack(range(8, u => spin(raw.rings, u * 1.5708)), 17); S.missile = pack([raw.missile], 17); S.turretgun = pack([raw.turretgun], 21, true);
-    S.generator = pack([raw.node], 40, true); S.cargo = pack([raw.farhulk], 58, true); S.hauler = pack([raw.farship], 92, true); S.shuttle = pack([raw.satellite], 66, true); S.capsule = pack([raw.droneB], 25); S.courier = pack([raw.jet], 40, true); S.mast = pack([raw.satellite], 60, true); S.probe = pack(range(8, u => spin(raw.droneA, u * 1.5708)), 30, true); S.bomb = pack(range(8, u => spin(raw.emp, u * 6.2832)), 24, true); S.core = pack(range(8, u => spin(raw.glowcell, u * 6.2832)), 17); S.cache = pack([raw.chestdiamond], 28); S.keeper = pack([raw.reaper], 158, true, true); S.wing = pack([raw.dorsal0], 44);
+    S.option = pack(range(8, u => spin(raw.droneA, u * 1.5708)), 17); S.crate = pack([raw.node], 25); S.chest = pack([raw.strongbox], 35); S.relic = pack([raw.chestdiamond], 30); S.log = pack([raw.card], 18); S.repair = pack([raw.R], 19); S.overdrive = pack([raw.S], 19); S.module = pack([raw.M], 19); S.pulse = pack([raw.pod], 23); S.credit = pack([raw.coins], 13); S.shard = pack([dull(raw.x2, .35), raw.x1], 9); S.pearl = pack(range(8, u => spin(raw.rings, u * 1.5708)), 17); S.missile = pack([raw.missile], 17); S.turretgun = pack([raw.turretgun], 21, true);
+    S.beacon = pack([raw.pylon], 42); S.relay = pack([raw.antenna], 78); S.generator = pack(animate(raw.reactor, 'reactor').frames, 56); S.cargo = pack([raw.freighter], 74); S.hauler = pack([raw.freighter], 110); S.shuttle = pack([raw.medic], 86); S.capsule = pack([raw.lifepod], 21); S.courier = pack([raw.racer], 52); S.mast = pack([raw.emitter], 60); S.probe = pack(turning(raw.drinker, 12), 46); S.bomb = pack(turning(raw.charge, 12), 31); S.wreck = pack([raw.derelict], 108);
+    // What is not known yet: only the outline of a ship, with a line of light around it. Each one is made the first time it is asked for.
+    const shades = {}; S.shade = id => shades[id] ||= shade((id ? S.ships[id].whole : S.wreck).right);
+    function shade(list) { const f = list[Math.min(3, list.length - 1)], p = 5, w = f.a.width, h = f.a.height, W = w + p * 2, H = h + p * 2, flat = c => { const o = canvas(w, h), k = o.getContext('2d'); k.drawImage(f.a, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = c; k.fillRect(0, 0, w, h); return o; }, on = paint => { const o = canvas(W, H); paint(o.getContext('2d')); return o; }, dark = flat('#05080f'), rim = flat('#9fe8ff'), out = { w: f.w * W / w, h: f.h * H / h, a: on(k => k.drawImage(dark, p, p)), n: on(k => k.drawImage(f.n, p, p)), e: on(k => { for (let i = 0; i < 16; i++) k.drawImage(rim, p + Math.cos(i * .3927) * 3, p + Math.sin(i * .3927) * 3); k.drawImage(flat('#000000'), p, p); }) }; return { w: out.w, h: out.h, right: [out], left: [out] }; }
+    S.core = pack(range(8, u => spin(raw.glowcell, u * 6.2832)), 17); S.keeper = pack([raw.reaper], 158, true, true); S.wing = pack([raw.dorsal0], 44);
     S.kryx = pack(wave(raw.titan1, 8, 13, .42, .7), 152, true, true); S.goliath = pack([raw.goliath], 214, true, true); S.goliath2 = pack([raw.goliath2], 214, true, true); S.kraken = pack(wave(raw.kraken, 8, 20, .32, 1), 196, true, true); S.sentinel = pack(wave(raw.sentinel, 8, 9, .72, .8), 290, true, true); S.titan = pack(wave(raw.titan, 8, 14, .45, .8), 290, true, true);
     // The giants: ships of this universe that somebody else flies, or that nobody does.
     const beat = r => range(8, u => { const z = .93 + .07 * Math.max(0, Math.cos(u * 6.2832)) ** 3 + .03 * Math.max(0, Math.cos(u * 6.2832 - 1.4)) ** 5; return remake(r, r.a.width, r.a.height, (k, i, w, h) => k.drawImage(i, w * (1 - z) / 2, h * (1 - z) / 2, w * z, h * z)); });
     S.colossus = pack([raw.big_scrap], 236, false, true); S.quartz = pack([raw.big_quartz], 226, false, true); S.engine = pack([raw.big_engine], 252, false, true); S.heart = pack(beat(raw.big_heart), 236, false, true); S.devourer = pack(wave(mirror(raw.big_devourer), 8, 15, .48, .55).map(mirror), 330, false, true); S.jewel = pack([raw.chestdiamond], 44); S.scale = pack([raw.x1], 26);
-    // Scenery.
-    const moving = (id, w) => { const { frames, fps } = animate(raw[id], id); return { frames: frames.map(f => size(f, w)), fps }; }; S.decor = {}; for (const [id, w] of Object.entries({ coil: 48, tube: 48, boiler: 54, torch: 62, cube: 25, crateface: 20, crystals: 50, ruins: 62, amethyst: 22, rubble: 25, obelisk: 56, teeth: 62, tentacles: 44, geyser: 42, geyser2: 38, roe: 36, tumour: 34, column: 38, column2: 38, catwalk: 93, roots: 80, glands: 52, strands: 150, debris: 22, rockmid: 20, rockbig: 42, cellgold: 22, cellviolet: 21, bone1: 18, bone2: 20, bone3: 16, glowcell: 24, isle: 54, isle2: 70, gemrock: 35, heart: 120, pillarcrystal: 40, icicles: 38, spikes: 38, bluetorch: 62, bluecube: 25, islebig: 72, islemid: 50, pedestal: 29, pedestal2: 38, gemfloat: 30, glasspillar: 25, glasspillar2: 27, arch: 45, gemfloor: 45, gemceil: 46 })) S.decor[id] = id === 'tentacles' ? { frames: range(8, u => size(remake(raw[id], raw[id].a.width, raw[id].a.height, (k, i, W, H) => { for (let y = 0; y < H; y += 2) k.drawImage(i, 0, y, W, 2, Math.round(Math.sin(u * 6.2832 + y * .05) * (1 - y / H) * 5), y, W, 2); }), w)) } : moving(id, w);
+    // Scenery. The large pieces float far behind: they are darker, so that nobody takes them for a wall.
+    const dim = (r, z) => three(q => { const c = canvas(r.a.width, r.a.height), k = c.getContext('2d'); if (q !== 'n') k.filter = `brightness(${q === 'e' ? Math.min(1, z * 1.35) : z})`; k.drawImage(r[q], 0, 0); return c; }); raw.heart = raw.ribheart; for (const id of ['dishrock', 'drillrock', 'gemmine', 'ruinisle']) raw[id] = dim(raw[id], .5);
+    const moving = (id, w) => { const { frames, fps } = animate(raw[id], id); return { frames: frames.map(f => size(f, w)), fps }; }; S.decor = {}; for (const [id, w] of Object.entries({ coil: 48, tube: 48, boiler: 54, torch: 62, cube: 25, crateface: 20, crystals: 50, ruins: 62, amethyst: 22, rubble: 25, obelisk: 56, teeth: 62, tentacles: 44, geyser: 42, geyser2: 38, roe: 36, tumour: 34, column: 38, column2: 38, catwalk: 93, roots: 80, glands: 52, strands: 150, debris: 22, rockmid: 20, rockbig: 42, cellgold: 22, cellviolet: 21, bone1: 18, bone2: 20, bone3: 16, glowcell: 24, isle: 54, isle2: 70, gemrock: 35, heart: 124, pillarcrystal: 40, icicles: 38, spikes: 38, bluetorch: 62, bluecube: 25, islebig: 72, islemid: 50, pedestal: 29, pedestal2: 38, gemfloat: 30, glasspillar: 25, glasspillar2: 27, arch: 45, gemfloor: 45, gemceil: 46, spiral: 64, crane2: 76, vessel: 68, dishrock: 108, drillrock: 118, gemmine: 106, ruinisle: 116, clutch: 74, drip: 78, monolith: 80, gemarch: 96 })) S.decor[id] = id === 'tentacles' ? { frames: range(8, u => size(remake(raw[id], raw[id].a.width, raw[id].a.height, (k, i, W, H) => { for (let y = 0; y < H; y += 2) k.drawImage(i, 0, y, W, 2, Math.round(Math.sin(u * 6.2832 + y * .05) * (1 - y / H) * 5), y, W, 2); }), w)) } : moving(id, w);
     // The freighter is built with the same metal as the stations: # hull, o window, P cargo panel, - inner wall.
     const HULL = ['.......####.............', '....###oooo###PPPPPPPP##', '#######-oo-###--------##', '..#####oooooo#PPPPPPPP##', '.....#######........###.'], cell = (x, y) => HULL[y]?.[x] || '.', freighter = paint({ code: (x, y) => ({ '#': 1, P: 3 })[cell(x, y)] || 0, back: (x, y) => ({ o: 2, '-': 1 })[cell(x, y)] || 0, mat: () => 0 }, 0, 0, 24, 5); S.prosperity = { w: freighter.w, h: freighter.h, right: [freighter], left: [freighter], hit: [freighter], hitLeft: [freighter] };
     S.poster = Object.fromEntries([['vanguard', 'dorsal0'], ...Object.entries(FLEET).map(([id, f]) => [id, f.art || id])].map(([id, art]) => { const r = raw[art], c = canvas(r.a.width, r.a.height), k = c.getContext('2d'); k.drawImage(r.a, 0, 0); k.globalCompositeOperation = 'lighter'; k.globalAlpha = .7; k.drawImage(r.e, 0, 0); return [id, c.toDataURL()]; }));

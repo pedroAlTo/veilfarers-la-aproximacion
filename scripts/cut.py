@@ -147,11 +147,18 @@ SHEETS = {}
 def sheet(n):
     if n not in SHEETS: SHEETS[n] = Image.open(ROOT / (f'art/{n}.webp' if '/' in n else f'art/sheets/{n}.webp')).convert('RGBA')
     return SHEETS[n]
+# What shines in some drawings, by tone: cyan, violet, green, yellow, pink and orange. Orange counts only when it is very bright.
+LIGHT, TONES = {}, {'c': (158, 216), 'v': (250, 305), 'g': (118, 158), 'y': (48, 82), 'p': (318, 352), 'o': (4, 52)}
+def lit(c, top, sat, tones):
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]; d = np.maximum(sat, 1); hue = np.where(top == r, (g - b) / d % 6, np.where(top == g, (b - r) / d + 2, (r - g) / d + 4)) * 60; out = np.zeros_like(top)
+    for t in tones: a, z = TONES[t]; out = np.maximum(out, ((hue > a) & (hue < z)) * (np.clip((top - 222) / 22, 0, 1) * np.clip((sat - 120) / 40, 0, 1) if t == 'o' else 1))
+    return out
 def fresh(name):
     n, box, units, *gone = FRESH[name]; a = np.asarray(sheet(n).crop(box), 'float32').copy(); h, w = a.shape[:2]
     if n in ('organico-bloques', 'organico-variantes') and name not in ('glowcell', 'neuron'): a[(a[..., 2] > a[..., 0] + 8) & (a[..., 1] > a[..., 0] - 4)] = 0 # blue lines of the grid
     for z in gone: m = Image.new('L', (w, h)); ImageDraw.Draw(m).polygon([(x - box[0], y - box[1]) for x, y in z], fill=255); a[np.asarray(m) > 0] = 0
     al = a[..., 3]; al[al < 6] = 0; c = a[..., :3]; top = c.max(2); sat = top - c.min(2); hot = np.clip((top - 150) / 70, 0, 1) * np.clip((sat - 50) / 50, 0, 1); near = grow((hot > .5) & (al > 40), 4); hot = np.maximum(hot, np.clip((top - 205) / 35, 0, 1) * near)
+    if name in LIGHT: hot *= lit(c, top, sat, LIGHT[name]); al *= pieces(al > 40, 600) # vivid paint is not light
     thin = np.clip((235 - al) / 60, 0, 1); e = c * hot[..., None] * al[..., None] / 255 * (.55 + .45 * thin[..., None]); al = al * (1 - hot * thin); p = np.dstack([c, al, e]).astype('float32'); k = units * 2.5 / w; return resize(p, k) if k < 1 else p
 # ---- Sheets painted on a dark background. name: (sheet, box, width in units, zones to erase) ----
 DARK = {
@@ -274,12 +281,20 @@ BOSSES = ['titan', 'titan1', 'goliath', 'goliath2', 'sentinel', 'kraken', 'reape
 # Giants: the same pictures as some ships, and the heart, at the size of a boss.
 FRESH.update({f'big_{n}': (FRESH[k][0], FRESH[k][1], w, *FRESH[k][3:]) for n, k, w in (('scrap', 'scrap', 236), ('quartz', 'prismatic', 226), ('engine', 'orrery', 252), ('devourer', 'devourer', 330), ('heart', 'heart', 236))})
 ARMS = ['turretgun'] # What the weapons of the ship are made of.
+# Two sheets with a transparent background: the pieces of the missions, and one set of large scenery for each kind of place.
+PIECES = {
+  'missions': ('misiones', {'medic': (22, 80, 330, 296, 84), 'freighter': (346, 98, 718, 268, 110), 'racer': (736, 116, 1062, 262, 52), 'derelict': (1074, 90, 1436, 284, 108), 'lifepod': (88, 384, 280, 686, 21), 'antenna': (340, 398, 716, 646, 78), 'drinker': (760, 386, 1050, 682, 42), 'charge': (1118, 386, 1412, 672, 31), 'pylon': (80, 734, 288, 1032, 42), 'reactor': (404, 734, 676, 1030, 54), 'emitter': (748, 734, 1064, 1036, 58), 'strongbox': (1096, 774, 1436, 996, 38)}),
+  'places': ('escenario', {'spiral': (44, 6, 352, 338, 66), 'crane2': (388, 40, 720, 338, 76), 'vessel': (744, 48, 1060, 338, 68), 'dishrock': (28, 398, 352, 680, 108), 'drillrock': (364, 366, 716, 708, 118), 'gemmine': (732, 382, 1056, 700, 106), 'clutch': (8, 762, 360, 1034, 74), 'ribheart': (368, 722, 712, 1066, 124), 'drip': (720, 728, 1088, 1040, 78), 'monolith': (20, 1074, 356, 1426, 84), 'ruinisle': (364, 1086, 708, 1428, 116), 'gemarch': (692, 1090, 1080, 1420, 104)}),
+}
+LIGHT.update(medic='g', freighter='c', racer='', derelict='o', lifepod='g', antenna='c', drinker='v', charge='o', pylon='c', reactor='o', emitter='c', strongbox='cv', spiral='co', crane2='co', vessel='co', dishrock='o', drillrock='o', gemmine='c', clutch='y', ribheart='p', drip='y', monolith='cv', ruinisle='v', gemarch='cv')
+FRESH.update({n: (sheet_, b[:4], b[4]) for sheet_, set_ in PIECES.values() for n, b in set_.items()}); WHERE = {n: 'sheets/' + g for g, (_, set_) in PIECES.items() for n in set_}
 SCENERY = 'coil tube boiler crystals ruins obelisk roots column column2 catwalk crateface rubble cube amethyst rockbig rockmid debris torch virus cellgold cellviolet bone1 bone2 bone3 tentacles geyser geyser2 heart roe tumour glands strands teeth spikeball isle isle2 glowcell pillarcrystal icicles spikes bluetorch bluecube farcity satellite farhulk farship gemrock valve barrel sac grapes'.split() + list(WHITE)
 def home(n):
     """The file where a drawing goes."""
     s = n.split('_')[-1].replace('weaver_ship', 'weaver') if n.startswith(('orb_', 'bit_')) or n == 'weaver_ship' else n
     if n.startswith('big_'): return 'sheets/giants'
     if n in ARMS: return 'sheets/weapons'
+    if n in WHERE: return WHERE[n]
     if n == 'weaver_ship': s = 'weaver'
     if n.startswith(('dorsal', 'ventral')) or n == 'broken' or s == 'vanguard': return 'ships/vanguard'
     if s in SHIPS and not (n == 'weaver'): return 'ships/' + s
@@ -295,11 +310,12 @@ def pack(file, names, art):
     # Direction of the surface: the shape swells towards its middle, and light tones stand out a little.
     al = big[..., 3] / 255; lum = blur((big[..., :3] @ np.array([.3, .59, .11], 'float32')) / 255 * al, .8); hi = blur(al, 2) * 3 + blur(al, 5) * 7 + blur(al, 11) * 12 + lum * 5; gy, gx = np.gradient(hi); nz = .75; ln = np.sqrt(gx ** 2 + gy ** 2 + nz * nz); nor = np.dstack([128 - gx / ln * 127, 128 - gy / ln * 127, np.full_like(gx, 200), np.full_like(gx, 255)])
     out = np.vstack([big[..., :4], nor, np.dstack([big[..., 4:], np.full_like(gx, 255)])]).clip(0, 255).astype('uint8'); Image.fromarray(out).save(ROOT / f'src/art/{file}.webp', quality=91, alpha_quality=100, method=6); return where
+GROUPS = ('giants', 'weapons', *PIECES)
 def only(names):
-    """python3 scripts/cut.py tempest hive giants: cuts again only those ships, and the giants or the weapons if they are named."""
+    """python3 scripts/cut.py tempest hive giants: cuts again only those ships, and the groups that are named."""
     where = json.load(open(ROOT / 'src/art/pieces.json'))
-    for group in ('giants', 'weapons'):
+    for group in GROUPS:
         if group in names: one = [n for n in FRESH if home(n) == 'sheets/' + group]; where['sheets/' + group] = pack('sheets/' + group, one, {n: fresh(n) for n in one})
-    for n in [n for n in names if n not in ('giants', 'weapons')]: where['ships/' + n] = pack('ships/' + n, [n], {n: fresh(n)}); print('ships/' + n)
+    for n in [n for n in names if n not in GROUPS]: where['ships/' + n] = pack('ships/' + n, [n], {n: fresh(n)}); print('ships/' + n)
     json.dump(where, open(ROOT / 'src/art/pieces.json', 'w'), indent=0, separators=(',', ':'))
 if __name__ == '__main__': only(sys.argv[1:]) if len(sys.argv) > 1 else main()

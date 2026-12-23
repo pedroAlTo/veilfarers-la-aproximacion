@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.8.0**, en `main`. El juego listo para abrir es `game/index.html`.
+- **Versión 0.9.0**, en `main`. El juego listo para abrir es `game/index.html`.
 - Ocho regiones, tres salas secretas, nueve jefes y el Devorador, 37 naves, once misiones, diez sucesos, 8 armas, 12 módulos, 7 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -32,6 +32,7 @@ No se cambian sin que lo pida.
 - Más enemigos cuanto más avanzas, y más fuertes con el tiempo. La dificultad sigue el arco de *Vampire Survivors* y es alta.
 - Cámara lejana (se pidió alejarla dos veces).
 - Naves con poderes propios. Unas se abren con misiones y otras **encontrándolas en el mapa**.
+- Una nave perdida **solo enseña su silueta**. Al llegar a ella se desvela y dice una frase del tipo «la nave que buscas no está en esta galaxia».
 - La ruleta no enseña el color ni la mejora hasta que para.
 - Los recursos ganados se cambian por mejoras permanentes en el taller.
 
@@ -77,9 +78,36 @@ Datos en `src/data/modules.js` (`FUSIONS`), reglas en `src/rules/fusions.js`, di
 | Mega Reload | Area + Fire Rate | Tope de 15 a 40 % |
 | Cluster Launchers | Missiles + Wingmen | De 2 a 5 divisiones; 70 micro-misiles vivos como mucho; solo se dividen si aciertan |
 
-*Turret Fire* es un arma nueva dictada por el autor; todavía no tiene evolución.
+*Turret Fire* es un arma nueva dictada por el autor; todavía no tiene evolución. Por eso sale la mitad que las demás y pega un 25 % más que en la 0.8. Al darle evolución, revisar las dos cosas.
 
 Para añadir una: una entrada en `FUSIONS`, su efecto en `fusions.js`, su icono en `src/draw/icons.js` y su línea en `docs/evoluciones/pieces.js`. `tests/list.test.js` avisa si la página y el juego no coinciden.
+
+## Naves perdidas
+
+Datos en `src/data/ships.js`: `UNVEIL` (tiempos), `FOUND_WORDS` y `WRECK_WORDS` (frases). Reglas en `unveil` (`src/rules/game.js`), dibujo en `hulk` (`src/draw/mission-show.js`) y `S.shade` (`src/draw/art.js`).
+
+- Se guarda en el hangar al tocarla, aunque la partida acabe antes de que se desvele. El tiempo va al 35 % mientras la cruza la luz; después sale volando.
+- Si ya se tienen todas las de la región, en su lugar hay un pecio con 10 núcleos y una frase de burla. Es idea mía; antes había un cofre de núcleos.
+
+## Láminas de misiones y escenario
+
+`art/sheets/misiones.webp` y `escenario.webp`, recortadas con `python3 scripts/cut.py missions places` (tabla `PIECES`). `LIGHT` dice qué tonos de cada dibujo son luz; lo demás es pintura y no brilla.
+
+| Dibujo | Dónde sale |
+| --- | --- |
+| Nave médica, cápsula verde | Rescate |
+| Carguero | Escolta y convoy |
+| Caza azul | Mensajeros |
+| Satélite, tótem, aro de cristal | Antenas, balizas y repetidores |
+| Orbe violeta, disco amarillo, reactor | Sondas, cargas y generadores |
+| Cofre violeta | Todos los cofres normales |
+| Nave rota con tentáculos | Pecio |
+| Bobina, brazo, caldera | Estación y forja |
+| Rocas con antena, taladro y cristales | Cinturón, cementerio y gruta; flotan al fondo, oscurecidas para que no parezcan muros |
+| Huevos, corazón con costillas, glándula | Devorador de Estrellas, The Maw y sala The Shed Skin |
+| Monolito, isla, arco | Tormenta, gruta y sala The Frozen Hour |
+
+El decorado se reparte con dados propios (`dress` en `src/rules/world.js`): añadir un dibujo ya no mueve trampas ni enemigos.
 
 ## Añadir una nave
 
@@ -92,12 +120,12 @@ Para añadir una: una entrada en `FUSIONS`, su efecto en `fusions.js`, su icono 
 
 En `src/data/`: `STAGES[].crowd` (enemigos al llegar y al final), `RISE` (cuánto crecen), `THREAT`, `LATE`, `FOES` y `SHIPS`. El daño de las balas está en `bullet`, en `src/rules/game.js`.
 
-Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del taller: 2 victorias de 28, y 5 de 40 con la versión 0.7 en la misma tanda. Llega a la tercera región una de cada cuatro partidas en las dos versiones, así que la dificultad no ha cambiado de forma apreciable. Son pocas partidas para afinar más. Con las evoluciones, quien pasaba de la segunda región ganaba casi siempre; por eso el casco de los enemigos crece ahora más al final.
+Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del taller, por el recorrido de siempre: **8 victorias de 60**. La 0.7 daba 6 de 63. La 0.8 daba unas 7 de 228: *Turret Fire* ocupaba un hueco sin poder evolucionar. Eligiendo portal por el camino, con las regiones nuevas: 7 de 52. Con las evoluciones, quien pasaba de la segunda región ganaba casi siempre; por eso el casco de los enemigos crece ahora más al final.
 
 ## Comprobado
 
 - `npm test` y `npm run build`: correctos.
-- En Chromium, abriendo `game/index.html` como archivo: título, taller, colección, ruleta, cartas, pausa, móvil vertical y horizontal, cruce de un portal, derrota, reintento y llegada; las regiones y salas nuevas, los rótulos de los portales y el Devorador cerrado y abierto.
+- En Chromium, abriendo `game/index.html` como archivo: título, taller, colección, ruleta, cartas, pausa, móvil vertical y horizontal, cruce de un portal, derrota, reintento y llegada; las regiones y salas nuevas, los rótulos de los portales, el Devorador cerrado y abierto, cada pieza de misión y la nave perdida en silueta, desvelándose y ya desvelada.
 
 ## Pendiente
 

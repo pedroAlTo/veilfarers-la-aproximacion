@@ -1,6 +1,6 @@
 // The rules, without drawing or sound, so tests and the balance pilot run them in Node.
 // World units are pixels; y grows downwards. The ship always moves forward, in the direction `player.dir`.
-import { WEAPONS, MODULES, FUSIONS, FOES, STAGES, ITEMS, TIERS, POWER, LOGS, SHIPS, CORES, RICH, DEVOURER, MAX_LEVEL, WEAPON_SLOTS, MODULE_SLOTS, THREAT, RISE, LATE, LENGTH, REGION_TIME } from '../data/index.js';
+import { WEAPONS, MODULES, FUSIONS, FOES, STAGES, ITEMS, TIERS, POWER, LOGS, SHIPS, CORES, RICH, DEVOURER, UNVEIL, MAX_LEVEL, WEAPON_SLOTS, MODULE_SLOTS, THREAT, RISE, LATE, LENGTH, REGION_TIME } from '../data/index.js';
 import { createWorld, arena, solidAt, slide, sight, rayLength, clearTile, flow, downhill, boxHits, within, LEGS, TILE, MAP_W, MAP_H, REGION_W, WORLD_H, PANEL, MID } from './world.js';
 import { MAIN, home, depth, grade, crowdOf, bossLife, depthsOf, openPortals, stepPortals, arrive, nextPortal } from './routes.js';
 import { stepHunt, crack, slay, THINK as BEASTS } from './devourer.js';
@@ -40,7 +40,7 @@ export function settle(g, leg) {
     if (m.region !== leg || m.kind === 'beacon') continue; if (m.secret) g.secretTotal++;
     if (m.kind === 'turret') { if (!guns || g.foes.some(f => Math.abs(f.x - m.x) < 40 && Math.abs(f.y - m.y) < 24)) continue; if (solidAt(world, m.x, m.y + TILE)) seat(one(g, guns[0]), m.x, m.y + TILE / 2, 1); else if (solidAt(world, m.x, m.y - TILE)) seat(guns[1], m.x, m.y - TILE / 2, -1); else spawn(g, 'turret', m.x, m.y); }
     else if (m.kind in GUN) seat(one(g, guns[GUN[m.kind]]), m.x, m.y, m.side || 0); else if (m.kind === 'nest') seat('spores', m.x, m.y, 1); else if (m.kind === 'guard') { const f = spawn(g, one(g, elites), m.x, m.y, { asleep: true, region: leg }); f.hp = f.maxHp = FOES[f.kind].hp * RISE.hp(depth(g, leg) * REGION_TIME) * 1.2; }
-    else if (m.kind === 'hulk') { const id = Object.keys(SHIPS).find(k => SHIPS[k].found === g.route[leg] && !g.found.includes(k)); g.items.push({ ...m, t: 0, still: true, ...(id ? { ship: id } : { kind: 'cache' }) }); } else g.items.push({ ...m, t: 0, still: true, value: 5 });
+    else if (m.kind === 'hulk') { const id = Object.keys(SHIPS).find(k => SHIPS[k].found === g.route[leg] && !g.found.includes(k)); g.items.push({ ...m, t: 0, still: true, ...(id ? { ship: id } : {}) }); } else g.items.push({ ...m, t: 0, still: true, value: 5 });
   }
 }
 
@@ -61,7 +61,7 @@ export const weaponStats = (g, id) => g.evolved[id] ? WEAPONS[id].evolution : WE
 export function rollTier(g, least = 0, boost = 1) { const odds = TIERS.map((t, i) => i < least ? 0 : t.odds * (i ? (1 + Math.min(4, grade(g)) * .3) * (g.ship === 'prism' ? 2 : 1) * (1 + .2 * (g.perks.luck || 0)) * (1 + .15 * mod(g, 'luck')) * boost : 1) * (least && i === 3 ? 8 : 1)); let n = g.rng() * odds.reduce((a, b) => a + b, 0); for (let i = 0; i < 4; i++) if ((n -= odds[i]) <= 0 && odds[i]) return i; return least; }
 export function makeOffers(g, count = 3, least = 0, boost = 1) {
   const pool = [], owned = Object.keys(g.weapons), fitted = Object.keys(g.modules);
-  for (const [id, w] of Object.entries(WEAPONS)) { const level = g.weapons[id] || 0; if (level === MAX_LEVEL && !g.evolved[id] && g.modules[w.needs]) pool.push([{ kind: 'evolution', id }, 40]); else if (level) pool.push([{ kind: 'weapon', id }, level < MAX_LEVEL ? 3.2 : .7]); else if (owned.length < WEAPON_SLOTS) pool.push([{ kind: 'weapon', id }, owned.length < 3 ? 2.4 : 1.2]); }
+  for (const [id, w] of Object.entries(WEAPONS)) { const level = g.weapons[id] || 0; if (level === MAX_LEVEL && !g.evolved[id] && g.modules[w.needs]) pool.push([{ kind: 'evolution', id }, 40]); else if (level) pool.push([{ kind: 'weapon', id }, level < MAX_LEVEL ? 3.2 : .7]); else if (owned.length < WEAPON_SLOTS) pool.push([{ kind: 'weapon', id }, (owned.length < 3 ? 2.4 : 1.2) * (w.evolution ? 1 : .5)]); }
   for (const id of Object.keys(MODULES)) { const level = g.modules[id] || 0, wanted = owned.some(w => WEAPONS[w].needs === id); if (level && level < MAX_LEVEL) pool.push([{ kind: 'module', id }, mates(id).some(([, m]) => levelOf(g, m)) ? 2.3 : 1.7]); else if (!level && fitted.length < stats(g).slots) pool.push([{ kind: 'module', id }, wanted ? 2.2 : id === 'magnet' ? 1.8 : 1]); }
   for (const id of Object.keys(FUSIONS)) if (ready(g, id)) pool.push([{ kind: 'fusion', id }, 40]); else if (g.fused[id] < MAX_LEVEL) pool.push([{ kind: 'fusion', id }, 2.4]);
   const out = [];
@@ -259,6 +259,9 @@ function direct(g, dt) {
   if (g.spawnWait < 1e6 && !fight && g.bossOf[here] < 2) reaper(g, LATE);
   stepEvents(g, dt, !!fight || !!g.beast);
 }
+// A ship adrift that has been touched: the light that shows what it is, and its way to the hangar. A wreck stays where it is.
+function unveil(g, o, dt) { const was = o.shown; o.shown += dt; if (was < UNVEIL.at && o.shown >= UNVEIL.at) emit(g, 'unveil', { ship: o.ship, x: o.x, y: o.y }); if (o.ship && o.shown > UNVEIL.leave) { o.gone = true; emit(g, 'depart', { x: o.x, y: o.y }); } }
+export const unveiling = g => g.items.some(o => o.shown < UNVEIL.at);
 // Whoever stays too long in one place is found by the Reaper. The Devourer leaves nothing for it.
 function reaper(g, late) { if (g.beast) return; if (g.stay > late - 30 && !g.warned) { g.warned = true; emit(g, 'late', { left: 30 }); } if (g.stay > late && !g.foes.some(f => f.kind === 'keeper')) { const at = edge(g, 'hunter'); if (at) { spawn(g, 'keeper', ...at); emit(g, 'late', { left: 0 }); } } }
 // Beams that go on and off, and circles that burst: both hurt everybody.
@@ -290,9 +293,10 @@ export function step(g, input, dt = STEP) {
     if (d < 13) { q.gone = true; g.xp += q.value * s.learn * (g.fever > 0 ? 2 : 1); emit(g, 'xp'); gather(g); while (g.xp >= needFor(g.level)) { g.xp -= needFor(g.level); g.level++; g.pending.push('level'); p.hull = Math.min(s.hull, p.hull + (g.ship === 'seraph' ? 20 : 6)); } }
   }
   for (const o of g.items) {
-    o.t += dt; const dx = p.x - o.x, dy = p.y - o.y, d = Math.hypot(dx, dy) || 1; if (missionItem(g, o, dt)) continue; if (o.kind === 'hulk' && !o.heard && d < 520 && g.stay > 5) { o.heard = true; emit(g, 'signal', { x: o.x, y: o.y }); }
-    if (!o.still && d < s.reach * 1.2) { o.x += dx / d * 190 * dt; o.y += dy / d * 190 * dt; } if (d > (o.kind === 'hulk' ? 26 : o.still ? 19 : 15)) continue; o.gone = true; let gain = null;
-    if (o.secret) g.secrets++; if (o.kind === 'credit') g.credits += g.ship === 'claw' ? 2 : 1; if (o.kind === 'core') earn(g, o.value, o.x, o.y); if (o.kind === 'cache') earn(g, CORES.cache, o.x, o.y); if (o.kind === 'hulk') emit(g, 'found', { ship: o.ship, x: o.x, y: o.y }); if (o.kind === 'repair') p.hull = Math.min(s.hull, p.hull + 30); if (o.kind === 'pulse') for (const q of g.shards) if (Math.hypot(q.x - p.x, q.y - p.y) < 900) q.pulled = true; if (o.kind === 'overdrive') g.over = 9; if (o.kind === 'chest' || o.kind === 'relic' || o.kind === 'jewel') g.pending.unshift(o.kind); if (o.kind === 'scale') g.scale = true; if (o.kind === 'log') g.credits += 12;
+    o.t += dt; const dx = p.x - o.x, dy = p.y - o.y, d = Math.hypot(dx, dy) || 1; if (missionItem(g, o, dt)) continue; if (o.kind === 'hulk' && !o.heard && o.shown == null && d < 520 && g.stay > 5) { o.heard = true; emit(g, 'signal', { x: o.x, y: o.y }); }
+    if (o.shown != null) { unveil(g, o, dt); continue; }
+    if (!o.still && d < s.reach * 1.2) { o.x += dx / d * 190 * dt; o.y += dy / d * 190 * dt; } if (d > (o.kind === 'hulk' ? 34 : o.still ? 19 : 15)) continue; let gain = null; if (o.kind === 'hulk') { o.shown = 0; if (o.ship) g.found = [...g.found, o.ship]; else earn(g, CORES.wreck, o.x, o.y); } else o.gone = true;
+    if (o.secret) g.secrets++; if (o.kind === 'credit') g.credits += g.ship === 'claw' ? 2 : 1; if (o.kind === 'core') earn(g, o.value, o.x, o.y); if (o.kind === 'hulk') emit(g, 'found', { ship: o.ship, x: o.x, y: o.y }); if (o.kind === 'repair') p.hull = Math.min(s.hull, p.hull + 30); if (o.kind === 'pulse') for (const q of g.shards) if (Math.hypot(q.x - p.x, q.y - p.y) < 900) q.pulled = true; if (o.kind === 'overdrive') g.over = 9; if (o.kind === 'chest' || o.kind === 'relic' || o.kind === 'jewel') g.pending.unshift(o.kind); if (o.kind === 'scale') g.scale = true; if (o.kind === 'log') g.credits += 12;
     if (o.kind === 'module') { const list = makeOffers(g, 30).filter(q => q.from > 0 || q.kind === 'evolution' || q.kind === 'fusion'), grand = q => q.kind === 'evolution' || q.kind === 'fusion' && !q.from; gain = list.find(grand) || list[Math.floor(g.rng() * list.length)] || null; if (gain) apply(g, gain); } emit(g, 'item', { kind: o.kind, x: o.x, y: o.y, gain, secret: o.secret, text: o.kind === 'log' ? LOGS[g.route[o.region]] : null });
   }
   for (const key of ['foes', 'shots', 'bullets', 'shards', 'items', 'lines', 'beams', 'lashes', 'zones']) if (g[key].some(o => o.gone)) g[key] = g[key].filter(o => !o.gone);

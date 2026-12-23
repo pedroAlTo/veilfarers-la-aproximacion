@@ -7,4 +7,4 @@ export const PERKS = {
 };
 export const perkCost = (id, level) => Math.round(PERKS[id].cost * (1 + level * .8));
 // Cores that each thing leaves. They are kept even when the ship is lost.
-export const CORES = { elite: 3, boss: 12, step: 1, mission: 4, cache: 10, champ: .3, devourer: 60 };
+export const CORES = { elite: 3, boss: 12, step: 1, mission: 4, wreck: 10, champ: .3, devourer: 60 };
