@@ -1,6 +1,6 @@
 /* The look follows the art sheet: dark blue panels with cut corners, thin steel-blue lines, condensed letters. */
 :root{--ink:#08111a;--panel:#122230;--panel2:#1a3144;--line:#4d83a0;--dim:#2c4d62;--text:#e9f4fa;--soft:#a3bccb;--gold:#ffc24a;--cyan:#52d6ff;--red:#f0484f;--blue:#4b9dff;--purple:#b673ff;--diamond:#b8fbff;color-scheme:dark}
-*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--text);font:600 18px/1.35 "Roboto Condensed",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--text);font:600 18px/1.35 "Roboto Condensed",system-ui,sans-serif;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}img{-webkit-user-drag:none}
 #stage{position:fixed;inset:0;touch-action:none}p,h1,ul,dl,dd{margin:0;padding:0}h1{font-weight:800;line-height:1.05;text-wrap:balance;text-transform:uppercase;letter-spacing:.02em}
 /* A panel with cut corners: ::before is the line, ::after the inside. */
 .plate,button,.offer,#log,.card.wide,#minimapbox{--cut:12px;--edge:var(--line);--fill:var(--panel);position:relative;isolation:isolate;border:0;background:none}

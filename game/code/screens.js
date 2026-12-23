@@ -6,7 +6,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
   const time = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const cores = n => n === 1 ? '1 core' : `${n} cores`;
 
-  const version = "0.9.0";
+  const version = "0.9.1";
 
   // The first screen: the hangar with all the ships and how to play.
   const FLEET = Object.keys(data.SHIPS), meter = (name, n) => `<li>${name}<i>${'<b class="on"></b>'.repeat(n)}${'<b></b>'.repeat(6 - n)}</i></li>`;
@@ -21,7 +21,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     const hangar = () => `<p class="tally2">Hangar: ${FLEET.filter(log.open).length} of ${FLEET.length} ships</p><div class="hangar" role="group" aria-label="Ship">${FLEET.map(id => `<button class="plain${log.open(id) ? '' : data.SHIPS[id].secret ? ' shut secret' : ' shut'}" data-ship="${id}" aria-pressed="${ui.shown === id}" aria-label="${log.open(id) ? data.SHIPS[id].name : data.SHIPS[id].secret ? 'Secret ship, locked' : data.SHIPS[id].name + ', locked'}"><img src="${view.S.poster[id]}" alt=""></button>`).join('')}</div>`;
     const padControls = all => `<dl><dt>Move</dt><dd>Stick or D-pad. The ship never stops; pull back to turn around</dd><dt>Fire</dt><dd>Automatic</dd><dt>Power</dt><dd>${kbd(0)}, ${kbd(2)} or ${kbd(7)}. Hope charges it as you destroy enemies</dd><dt>Zoom</dt><dd>${kbd(4)} · ${kbd(5)}</dd><dt>Pause and map</dt><dd>${kbd(9)}</dd>${all ? `<dt>In menus</dt><dd>${kbd(0)} accepts · ${kbd(1)} goes back</dd>` : ''}</dl>`;
     const controls = () => ui.usingPad ? padControls() : ui.input.touched || matchMedia('(pointer:coarse)').matches
-      ? '<dl><dt>Move</dt><dd>Slide your finger. The ship never stops; pull back to turn around</dd><dt>Fire</dt><dd>Automatic</dd><dt>Power</dt><dd>Button. Hope charges it as you destroy enemies</dd></dl>'
+      ? '<dl><dt>Move</dt><dd>Slide your finger: the further, the faster. The ship never stops; pull well back to turn around</dd><dt>Fire</dt><dd>Automatic</dd><dt>Power</dt><dd>Button. Hope charges it as you destroy enemies</dd></dl>'
       : `<dl><dt>Move</dt><dd>Arrows or WASD. The ship never stops; press back to turn around</dd><dt>Fire</dt><dd>Automatic</dd><dt>Power</dt><dd>Space. Hope charges it as you destroy enemies</dd><dt>Camera</dt><dd>Mouse wheel, + or −</dd><dt>Pause and map</dt><dd>P or Esc</dd><dt>Gamepad</dt><dd>${pad.live ? 'Connected' : 'Plug it in and press a button. If nothing happens, open Gamepad'}</dd></dl>`;
     return {
       padControls,
@@ -176,7 +176,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
         put('goal', goal(g, b)); $('goal').className = g.load && g.load.life - g.load.t < 8 ? 'hot' : ''; const q = g.beast; $('beastbar').hidden = !q; if (q) { $('beasthp').style.width = Math.max(0, q.hp / q.maxHp * 100) + '%'; $('beastbar').className = q.open > 0 ? 'open' : ''; $('beastcrack').style.width = (q.open > 0 ? q.open / data.DEVOURER.open : q.crack) * 100 + '%'; put('beaststate', q.open > 0 ? 'Open' : 'Hide'); } $('bossbar').hidden = !b; if (b) { put('bossname', data.FOES[b.kind].boss); $('bosshp').style.width = Math.max(0, b.hp / b.maxHp * 100) + '%'; }
         put('novaname', data.SHIPS[g.ship].power.name); $('nova').className = g.hope >= 100 ? 'ready' : ''; $('nova').firstChild.style.width = (g.special ? (1 - g.special.t / g.special.life) * 100 : g.hope) * .9 + '%';
         const kit = JSON.stringify([g.weapons, g.modules, g.evolved, g.fused]); if (kit !== lastKit) { lastKit = kit; $('kit').innerHTML = [g.fused, g.weapons, g.modules].filter(o => Object.keys(o).length).map(group => `<div>${Object.entries(group).map(([id, n]) => `<span class="${g.evolved[id] || g.fused[id] ? 'evolved' : ''}">${ui.icon(id)}<b>${g.evolved[id] ? '★' : n}</b></span>`).join('')}</div>`).join(''); }
-        if ((mapWait -= dt) <= 0) { mapWait = .2; ui.view.map($('minimap'), g, g.here); } const t = ui.input.stick, k = $('stick'); k.hidden = !t; if (t) { k.style.left = t.x + 'px'; k.style.top = t.y + 'px'; k.firstChild.style.transform = `translate(${t.dx}px,${t.dy}px)`; }
+        if ((mapWait -= dt) <= 0) { mapWait = .2; ui.view.map($('minimap'), g, g.here); } const t = ui.input.stick, k = $('stick'); k.hidden = !t; if (t) { k.style.left = t.x + 'px'; k.style.top = t.y + 'px'; k.style.setProperty('--r', t.reach + 'px'); k.firstChild.style.transform = `translate(${t.dx}px,${t.dy}px)`; }
       },
     };
   }

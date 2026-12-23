@@ -8,7 +8,7 @@ Abre `game/index.html` con doble clic en Chrome, Edge o Firefox. No necesita ser
 
 | | Teclado | Mando | Móvil |
 | --- | --- | --- | --- |
-| Mover | Flechas o WASD | Palanca o cruceta | Deslizar el dedo |
+| Mover | Flechas o WASD | Palanca o cruceta | Deslizar el dedo: más lejos, más rápido |
 | Disparar | Automático | Automático | Automático |
 | Poder de la nave | Espacio o X | A, X o RT | Botón |
 | Acercar o alejar | Rueda del ratón, + o − | LB, RB | Desde la pausa |

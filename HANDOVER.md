@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.9.0**, en `main`. El juego listo para abrir es `game/index.html`.
+- **Versión 0.9.1**, en `main`. El juego listo para abrir es `game/index.html`.
 - Ocho regiones, tres salas secretas, nueve jefes y el Devorador, 37 naves, once misiones, diez sucesos, 8 armas, 12 módulos, 7 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -108,6 +108,14 @@ Datos en `src/data/ships.js`: `UNVEIL` (tiempos), `FOUND_WORDS` y `WRECK_WORDS` 
 | Monolito, isla, arco | Tormenta, gruta y sala The Frozen Hour |
 
 El decorado se reparte con dados propios (`dress` en `src/rules/world.js`): añadir un dibujo ya no mueve trampas ni enemigos.
+
+## Móvil y tablet
+
+- **Palanca** (`src/controls/touch.js`): velocidad máxima a 56 px en móvil y 84 en tablet (antes 30), zona muerta y arranque suave. Para dar la vuelta hay que tirar claramente hacia atrás. *Touch* cambia entre calm, normal y quick.
+- **Pantalla completa y gestos** (`src/controls/handheld.js`): entra al tocar un botón. Si el sistema la quita, el juego se pausa y vuelve con *Resume*. *Full screen* la desactiva. El gesto de atrás pausa en vez de salir.
+- Pausa y poder responden a `pointerdown`, para que sirvan con otro dedo en la palanca.
+- Las tablets empiezan con la cámara *Far*, como el PC.
+- Probado con toques simulados en Chromium; falta una tablet real. El iPhone puede no dejar poner una página a pantalla completa.
 
 ## Añadir una nave
 
