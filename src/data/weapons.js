@@ -42,6 +42,6 @@ export const WEAPONS = {
     say: ['', '+1 jump', '+10 damage', '+2 jumps', 'Faster reload, +1 jump'],
     evolution: { name: 'Veil Lightning', text: 'Jumps across fourteen enemies.', jumps: 14, dmg: 46, cd: .75, reach: 170 } },
   turret: { name: 'Turret Fire', text: 'A turret runs round the hull and fires very fast where you are heading.',
-    levels: [{ barrels: 1, dmg: 4, cd: .1 }, { barrels: 1, dmg: 5.5, cd: .1 }, { barrels: 1, dmg: 6, cd: .08 }, { barrels: 2, dmg: 6, cd: .08 }, { barrels: 2, dmg: 8, cd: .072 }],
-    say: ['', '+1.5 damage', 'Faster fire', 'Second barrel', '+2 damage, faster fire'] },
+    levels: [{ barrels: 1, dmg: 5, cd: .1 }, { barrels: 1, dmg: 7, cd: .1 }, { barrels: 1, dmg: 7.5, cd: .08 }, { barrels: 2, dmg: 7.5, cd: .08 }, { barrels: 2, dmg: 10, cd: .072 }],
+    say: ['', '+2 damage', 'Faster fire', 'Second barrel', '+2.5 damage, faster fire'] },
 };

@@ -11,6 +11,7 @@ const LIFE = {
   islebig: { kind: 'crystal' }, islemid: { kind: 'crystal' }, pedestal: { kind: 'crystal' }, pedestal2: { kind: 'crystal' }, gemfloat: { kind: 'crystal' }, glasspillar: { kind: 'energy', step: 44 }, glasspillar2: { kind: 'energy', step: 44 }, arch: { kind: 'crystal' }, gemfloor: { kind: 'crystal' }, gemceil: { kind: 'crystal' },
   roe: { kind: 'breath' }, tumour: { kind: 'breath' }, cellgold: { kind: 'breath' }, cellviolet: { kind: 'breath' }, glowcell: { kind: 'breath' }, strands: { kind: 'breath' }, glands: { kind: 'breath', drops: [[.2, .74], [.49, .86], [.8, .72]] },
   heart: { kind: 'beat' },
+  spiral: { kind: 'energy', step: 44 }, vessel: { kind: 'energy', step: 60 }, monolith: { kind: 'energy', step: 70 }, gemarch: { kind: 'crystal' }, ruinisle: { kind: 'crystal' }, gemmine: { kind: 'crystal' }, drillrock: { kind: 'breath' }, clutch: { kind: 'breath' }, drip: { kind: 'breath', drops: [[.5, .9]] }, reactor: { kind: 'breath' },
 };
 const read = c => c.getContext('2d').getImageData(0, 0, c.width, c.height), write = d => { const c = canvas(d.width, d.height); c.getContext('2d').putImageData(d, 0, 0); return c; };
 const copy = d => new ImageData(new Uint8ClampedArray(d.data), d.width, d.height);
