@@ -1,4 +1,4 @@
-# VeilFarers: la aproximación (0.5)
+# VeilFarers: la aproximación (0.6)
 
 Juego de naves en 2D con exploración y mejoras al estilo de *Vampire Survivors*. Se juega en local.
 
@@ -10,10 +10,13 @@ Abre `dist/juego.html` con doble clic. No necesita servidor ni conexión.
 | --- | --- | --- | --- |
 | Mover | Flechas o WASD | Palanca o cruceta | Deslizar el dedo |
 | Disparar | Automático | Automático | Automático |
-| Poder de la nave | Espacio o X | A o X | Botón |
-| Acercar o alejar | Rueda del ratón, + o − | | Desde la pausa |
-| Elegir mejora | 1, 2, 3 o flechas y Intro | Cruceta y A | Tocar |
-| Pausa y mapa | P, Esc o Tab | Start | Botón |
+| Poder de la nave | Espacio o X | A, X o RT | Botón |
+| Acercar o alejar | Rueda del ratón, + o − | LB, RB | Desde la pausa |
+| Elegir mejora | 1, 2, 3 o flechas y Intro | Palanca o cruceta y A | Tocar |
+| Pausa y mapa | P, Esc o Tab | Menú | Botón |
+| En los menús | Flechas, Intro | Dirección, A acepta, B vuelve | Tocar |
+
+Para usar un mando, conéctalo por cable o Bluetooth y pulsa cualquier botón con el juego abierto. Los textos usan los nombres de tu mando (Xbox, PlayStation o Nintendo). En *Mando* se cambian los botones y la vibración.
 
 ## Cómo funciona
 

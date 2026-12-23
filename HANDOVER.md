@@ -4,9 +4,9 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.5.0**, en `main`. El juego listo para abrir es `dist/juego.html`.
+- **Versión 0.6.0**, en `main`. El juego listo para abrir es `dist/juego.html`.
 - Una partida completa funciona de principio a fin: cuatro regiones, cinco jefes, siete naves, seis misiones, diez sucesos y ruleta de mejoras.
-- **Nadie ha jugado todavía la 0.5.** La dificultad está ajustada solo con el piloto automático.
+- **El autor no ha dicho nada todavía de la 0.5.** La dificultad está ajustada solo con el piloto automático.
 
 ## Decisiones del autor
 
@@ -31,6 +31,16 @@ No se cambian sin que lo pida.
 - Cámara lejana (se pidió alejarla dos veces).
 - Naves desbloqueables con poderes propios, misiones distintas y sucesos.
 - Al subir de nivel o abrir un cofre sale una ruleta con luces y destellos. **No se sabe el color ni la mejora hasta que para**; entonces las opciones se abren brillando.
+
+## Cambios de la 0.6
+
+Mando completo, pedido por el autor para los dos juegos.
+
+- `src/pad.js`: el mismo archivo que en el metroidvania; si se cambia, copiarlo al otro. Tipo y nombres de botones, zona muerta, mandos que el navegador no reconoce, botones a gusto (guardados por modelo), vibración y foco en los menús.
+- `usePad()` en `src/main.js` reparte lo pulsado. `hush()` se llama al cambiar de pantalla: lo que ya estaba pulsado no cuenta hasta soltarlo. Antes, aceptar «Seguir» con A gastaba también el poder.
+- El poder ya no se pierde en pantallas de más de 60 Hz si se pulsa en un fotograma sin paso de reglas.
+- Las flechas del teclado se mueven por los menús según la posición de los botones.
+- La versión se ve en el título.
 
 ## Cambios de la 0.5
 
@@ -69,7 +79,8 @@ Una victoria con la Vanguard dura entre 8 y 9 minutos. El objetivo era ganar una
 
 ## Comprobado
 
-- `npm test`: 26 pruebas, todas pasan. `npm run build`: correcto.
+- `npm test`: 36 pruebas, todas pasan. `npm run build`: correcto.
+- Mando simulado en Chromium: título, tienda, partida, cámara, poder, pausa, cambio de botones y desconexión.
 - En Chromium, a mano con capturas: título y hangar, ruleta, seis poderes, siete sucesos, las seis misiones, jefes salvo el Void Kraken, Segador, pausa, victoria, derrota, desbloqueos, móvil vertical y horizontal, y dentro de un marco sin permisos.
 - Las reglas cuestan 0,42 ms por paso con 380 enemigos.
 
@@ -78,7 +89,7 @@ Una victoria con la Vanguard dura entre 8 y 9 minutos. El objetivo era ganar una
 - **Que lo juegue una persona.** Sobre todo: si el primer jefe es justo, si la ruleta se hace larga y si el arranque es demasiado duro (la Phantom cae pronto en varias partidas del piloto).
 - Fluidez en una tarjeta gráfica real. Aquí solo se ha dibujado por software, a unos 336 ms por imagen, casi igual que la 0.4.
 - Sonidos nuevos (ruleta, sucesos, poderes): nadie los ha escuchado.
-- Mando: programado, sin probar con uno real.
+- Mando: probado de principio a fin con uno simulado, también la vibración. Falta uno real.
 - Void Kraken con tres fases, el poder Nova con la cámara nueva y los sucesos enjambre, cerco y marea de cristal: pasan las pruebas, pero no se han revisado en pantalla.
 
 ## Para trabajar
