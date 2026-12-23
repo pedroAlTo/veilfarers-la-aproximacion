@@ -45,7 +45,7 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 | `src/art/` | Dibujos ya recortados. Los escribe `scripts/cut.py` |
 | `art/` | Láminas, naves, entornos e iconos originales |
 | `docs/propuestas/` | Ideas por aprobar. Nada de lo que hay ahí está en el juego |
-| `docs/evoluciones/` | Página para diseñar evoluciones (abrir `index.html`). No forma parte del juego |
+| `docs/evoluciones/` | Kit para diseñar armas, módulos y evoluciones (abrir `index.html`). No forma parte del juego |
 | `tests/` | Pruebas y piloto automático |
 
 ## Desarrollo
@@ -60,5 +60,5 @@ Decisiones, estado y pendientes: [HANDOVER.md](HANDOVER.md).
 
 - Los dibujos salen de las láminas aportadas por el autor (carpeta `art/`). Las piezas de la interfaz, también del autor, las prepara `scripts/kit.py`.
 - La Crimson Skarrh es el plano de la nave que usa el VTT.
-- Mapas, efectos y sonidos se generan por código. La letra es Roboto Condensed (licencia OFL).
+- Mapas, efectos y sonidos se generan por código. Las letras son Michroma y Smooch Sans (licencia OFL).
 - Los jefes, las regiones y los diarios son añadidos: *The Derelict's Secret* solo describe el campo de asteroides y el *Prosperity*.

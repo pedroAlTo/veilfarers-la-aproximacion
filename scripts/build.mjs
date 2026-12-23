@@ -22,7 +22,7 @@ await put('code/loader.js', `// Joins the scripts of this folder: each one leave
 const imports = async file => [...(await readFile(at(file), 'utf8')).matchAll(/@import '(.+?)'/g)].map(m => m[1]), sheets = (await imports('src/styles/index.css')).map(f => f.replace('./', ''));
 for (const name of sheets) {
   if (name !== 'font.css') { await put('styles/' + name, await readFile(at('src/styles', name), 'utf8')); continue; }
-  let css = ''; for (const f of await imports('src/styles/font.css')) { const from = at('node_modules', f), text = await readFile(from, 'utf8'), [, file] = text.match(/url\(\.\/(.+?\.woff2)\)/), weight = text.match(/font-weight: (\d+)/)[1]; css += `@font-face{font-family:"Roboto Condensed";font-weight:${weight};font-display:block;src:url(data:font/woff2;base64,${(await readFile(resolve(dirname(from), 'files', file.split('/').pop()))).toString('base64')}) format("woff2")}\n`; }
+  let css = ''; for (const f of await imports('src/styles/font.css')) { const from = at('node_modules', f), text = await readFile(from, 'utf8'), [, file] = text.match(/url\(\.\/(.+?\.woff2)\)/), weight = text.match(/font-weight: (\d+)/)[1], family = text.match(/font-family: '(.+?)'/)[1]; css += `@font-face{font-family:"${family}";font-weight:${weight};font-display:block;src:url(data:font/woff2;base64,${(await readFile(resolve(dirname(from), 'files', file.split('/').pop()))).toString('base64')}) format("woff2")}\n`; }
   await put('styles/font.css', css);
 }
 

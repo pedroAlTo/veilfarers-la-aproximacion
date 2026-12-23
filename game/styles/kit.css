@@ -1,15 +1,15 @@
 /* The author's interface kit (art/interfaz-kit), for everything but the offers: metal buttons, framed glass, plates and the scope.
    1rem is ten points of a 1600 × 900 screen, so that the menus grow and shrink with the window. */
 html{font-size:max(7.4px,min(.625vw,1.1111vh))}
-#menu.kit{--panel:#132738;--soft:#b4c6d2;--gold:#ffbf31;--cyan:#6fe6fa;--dark:#030d18;padding:0;display:block;color:#f2f7fa;font-size:2.1rem;line-height:1.28;scrollbar-color:#4d6779 #071019;text-shadow:0 1px 3px #000}
-.kit h1{color:#fff}.kit small{font-size:1.65rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan)}.kit p b{color:var(--gold)}
+#menu.kit{--panel:#132738;--soft:#b4c6d2;--gold:#ffbf31;--cyan:#6fe6fa;--dark:#030d18;padding:0;display:block;color:#f2f7fa;font-size:2.46rem;line-height:1.28;scrollbar-color:#4d6779 #071019;text-shadow:0 1px 3px #000}
+.kit h1{color:#fff}.kit small{font-size:1.93rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan)}.kit p b{color:var(--gold)}
 /* Buttons: the bolts and the stripes on their ends are never stretched. --h is the height. */
-#menu.kit button{--h:6.2rem;position:relative;height:var(--h);min-height:0;padding:0 calc(var(--h)*.62) .1em;font-size:2.1rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#f4f8fb;white-space:nowrap;transition:filter .15s,translate .15s;border-radius:0}
+#menu.kit button{--h:6.2rem;position:relative;height:var(--h);min-height:0;padding:0 calc(var(--h)*.62) .1em;font-size:2.46rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#f4f8fb;white-space:nowrap;transition:filter .15s,translate .15s;border-radius:0}
 #menu.kit button:not(.plain,.tile){color:#150f02;text-shadow:0 1px 0 #ffeb9a}
 #menu.kit button:not(.tile):before{content:"";display:block;position:absolute;inset:0;z-index:-1;background:none;clip-path:none;border:solid;border-width:calc(var(--h)*.2) calc(var(--h)*.59) calc(var(--h)*.2) calc(var(--h)*.55);border-image:url(../art/interface/kit-button-launch.webp) 33 98 33 92 fill/calc(var(--h)*.2) calc(var(--h)*.59) calc(var(--h)*.2) calc(var(--h)*.55)!important;filter:drop-shadow(0 .4rem .4rem #0009)}
 #menu.kit button.plain:not(.tile):before{border-image-source:url(../art/interface/kit-button-steel.webp)!important}#menu.kit button.warm:before{border-image-source:url(../art/interface/kit-button-amber.webp)!important}
 #menu.kit button:disabled{opacity:1}#menu.kit button:disabled:not(.tile){color:#8b9aa6;text-shadow:0 1px 2px #000}#menu.kit button:disabled:before{border-image-source:url(../art/interface/kit-button-off.webp)!important}
-#menu.kit button.slim{--h:5.2rem;font-size:1.75rem}#menu.kit button:after{display:none}
+#menu.kit button.slim{--h:5.2rem;font-size:2.05rem}#menu.kit button:after{display:none}
 #menu.kit button:hover:not(:disabled){filter:brightness(1.22);translate:0 -.2rem}#menu.kit button:active:not(:disabled){translate:0 .2rem;filter:brightness(.92)}
 #menu.kit button:focus-visible{outline:.2rem solid #ecfdff;outline-offset:.3rem;filter:brightness(1.18)}
 /* Plates: what can be chosen, and the bars. The chosen one is amber. */
@@ -20,8 +20,8 @@ html{font-size:max(7.4px,min(.625vw,1.1111vh))}
 .kit .glass,.kit .card{position:relative;border:solid #0000;border-width:3.6rem;border-image:url(../art/interface/kit-display.webp) 65 fill/4.4rem;background:none;filter:drop-shadow(0 1rem 2rem #000a)}
 /* The scope: rings, marks and a light that goes round. */
 .kit .card{padding:.8rem 1.4rem}
-.kit .scope{position:relative;display:grid;place-items:center;width:var(--w,12.7rem);aspect-ratio:1/1.014;flex:none;background:url(../art/interface/kit-dial.webp) 0 0/100% 100%}.kit .scope>i{position:absolute;inset:14%;border-radius:50%;background:conic-gradient(#0000 62%,#00e7ff30 99%,#52f8ff80 100%);animation:sweep 7s linear infinite}@keyframes sweep{to{rotate:360deg}}.kit .scope>:not(i){position:relative}.kit .scope>img{width:66%;height:60%;object-fit:contain;filter:drop-shadow(0 .4rem .5rem #000b)}.kit .scope>b{font-size:9rem;line-height:1;color:#53707f}
+.kit .scope{position:relative;display:grid;place-items:center;width:var(--w,12.7rem);aspect-ratio:1/1.014;flex:none;background:url(../art/interface/kit-dial.webp) 0 0/100% 100%}.kit .scope>i{position:absolute;inset:14%;border-radius:50%;background:conic-gradient(#0000 62%,#00e7ff30 99%,#52f8ff80 100%);animation:sweep 7s linear infinite}@keyframes sweep{to{rotate:360deg}}.kit .scope>:not(i){position:relative}.kit .scope>img{width:66%;height:60%;object-fit:contain;filter:drop-shadow(0 .4rem .5rem #000b)}.kit .scope>b{font-size:10.53rem;line-height:1;color:#53707f}
 /* Rows of lights. */
 .kit .ticks,.kit .pips{display:flex;gap:.4rem}.kit .ticks i,.kit .pips i{flex:1;height:1rem;min-width:0;transform:skew(-12deg);background:#263743;box-shadow:0 1px #415563,inset 0 .2rem .2rem #0006}.kit .ticks .on,.kit .pips .on{background:linear-gradient(#cafaff,#4adcec 55%,#1899bf);box-shadow:0 0 .8rem #15a7d86e}.kit .meters li:last-child .on{background:linear-gradient(#ffe49b,#ffb51f 55%,#dc7707);box-shadow:0 0 .8rem #ffa01a55}
-.kit .bank{display:flex;align-items:center;gap:1rem;height:6rem;padding:0 .9rem;font-size:2.6rem;font-weight:800;text-transform:uppercase;color:#d8fff8;white-space:nowrap;font-variant-numeric:tabular-nums}.kit .bank b{color:#95ffea}.kit .gem{margin:0;filter:none}.kit .go .gem{margin-left:.7rem}.kit .bank .gem{width:1.9rem;height:2.4rem}
+.kit .bank{display:flex;align-items:center;gap:1rem;height:6rem;padding:0 .9rem;font-size:3.04rem;font-weight:800;text-transform:uppercase;color:#d8fff8;white-space:nowrap;font-variant-numeric:tabular-nums}.kit .bank b{color:#95ffea}.kit .gem{margin:0;filter:none}.kit .go .gem{margin-left:.7rem}.kit .bank .gem{width:1.9rem;height:2.4rem}
 @media(prefers-reduced-motion:reduce){.kit .scope>i{animation:none}#menu.kit button{transition:none}}

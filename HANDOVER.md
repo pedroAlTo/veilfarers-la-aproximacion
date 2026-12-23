@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.10.1**, en `main`. El juego listo para abrir es `game/index.html`.
+- **Versión 0.11.1**, en `main`. El juego listo para abrir es `game/index.html`.
 - Once regiones, tres salas secretas, nueve jefes y el Devorador, 37 naves, once misiones, diez sucesos, 8 armas, 12 módulos, 7 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -22,6 +22,7 @@ No se cambian sin que lo pida.
 **Aspecto**
 - Sprites 2D de alta calidad con el estilo de las láminas de `art/`: la forma define el objeto y las líneas están bien delimitadas. Sin aspecto 3D y sin bloques homogéneos.
 - **La interfaz es el kit del autor** (`art/interfaz-kit/`): metal, cristal oscuro, cian para lo encendido y ámbar para lo elegido, igual fuera y dentro de la partida. Sigue sus ejemplos de menú, hangar, taller, mejoras, marcador y pausa. **Única excepción: la elección de objetos** (cartas azul, morada, dorada y diamante, con su ruleta) se queda como estaba. Lo pidió dos veces. Sustituye a los dos estilos de la 0.9.2 y la 0.10.
+- **Letras:** *Michroma* en los títulos y *Smooch Sans* en el resto. Smooch Sans sustituye a Sansation, que pidió antes.
 - El móvil no es prioritario: no gastar esfuerzo en él.
 - Escenarios e iconos salen de los paquetes del autor (Fases, Suelo y Arsenal).
 - La nave roja es la de los jugadores. Al girar, la nave se voltea de golpe.
@@ -47,7 +48,7 @@ No se cambian sin que lo pida.
 **Evoluciones**
 - **Ocurren durante la partida**, al tener los dos módulos al máximo. No en el taller.
 - «Mantienen los rangos básicos y añaden uno nuevo que es evolucionable»: los dos módulos se quedan y la evolución tiene 5 rangos propios.
-- El autor dictará el resto. Las diseña en `docs/evoluciones/index.html`, que es una herramienta suya y no va en el juego.
+- El autor dictará el resto. Las diseña en el **kit de evoluciones** (`docs/evoluciones/index.html`), una herramienta suya que no va en el juego: junta dos piezas, enseña el árbol y edita icono, nombre, descripción y mejoras. Guarda en el navegador y en un archivo `.json`; *Copiar para el chat* da el texto que nos pasa.
 - En el juego, la colección (*Upgrades*) enseña las obtenidas y tapa las demás.
 
 ## Recorrido
@@ -83,7 +84,9 @@ Datos en `src/data/modules.js` (`FUSIONS`), reglas en `src/rules/fusions.js`, di
 
 *Turret Fire* es un arma nueva dictada por el autor; todavía no tiene evolución. Por eso sale la mitad que las demás y pega un 25 % más que en la 0.8. Al darle evolución, revisar las dos cosas.
 
-Para añadir una: una entrada en `FUSIONS`, su efecto en `fusions.js`, su icono en `ICONS` (`scripts/cut.py`) y su línea en `docs/evoluciones/pieces.js`. `tests/list.test.js` avisa si la página y el juego no coinciden.
+Para añadir una: una entrada en `FUSIONS`, su efecto en `fusions.js`, su icono en `ICONS` (`scripts/cut.py`) y su línea en `docs/evoluciones/pieces.js` (y en `GAME_ICONS`, de `proposal.js`). `tests/list.test.js` avisa si el kit y el juego no coinciden.
+
+Ideas del kit, ninguna en el juego: `proposal.js` es la primera propuesta (20 armas y 58 evoluciones) y `ideas.js` la segunda: *Bouncing Laser* (del autor), 20 armas, 20 módulos y 20, 10 y 10 evoluciones de nivel 1, 2 y 3. Las reglas del kit están en `model.js` y la pantalla en `kit.js`. No programar ninguna hasta que diga cuáles quiere.
 
 ## Naves perdidas
 
@@ -128,7 +131,7 @@ Doce entornos del autor en `art/entornos/NN/` (fondo, bloques de suelo, material
 
 - El juego los lleva a 256 px. `src/draw/icons.js` dibuja cada uno al tamaño exacto de su hueco en esa pantalla, y `src/screens/icons.js` lo pone. No volver a dejar que los encoja el navegador: el autor los vio borrosos.
 - `perk-…`: dibujo propio de una mejora del taller. `evo-…`: el de un arma evolucionada; estos siete los elegí yo.
-- Los demás no están en el juego. `docs/evoluciones/index.html` enseña los 200 numerados, para que el autor los pida por número, y la propuesta lleva uno sugerido para cada arma nueva.
+- Los demás no están en el juego. El kit de evoluciones enseña los 200 numerados y deja elegirlos.
 
 ## Aspecto de la interfaz
 
@@ -165,6 +168,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 
 - `npm test` y `npm run build`: correctos.
 - En Chromium, abriendo `game/index.html` como archivo: título, taller, colección, ruleta, cartas, pausa, móvil vertical y horizontal, cruce de un portal, derrota, reintento y llegada; las regiones y salas nuevas, los rótulos de los portales, el Devorador cerrado y abierto, cada pieza de misión y la nave perdida en silueta, desvelándose y ya desvelada.
+- En la 0.11.1, con las letras nuevas, a 1600 × 900 (todas las pantallas) y en tamaño tablet (las principales): sin errores de página. Kit de evoluciones: crear, elegir icono, guardar, reabrir, deshacer, archivo de ida y vuelta, arrastrar una pieza sobre otra y recuperar los datos de la página anterior.
 - En la 0.10, sin errores de página: las catorce regiones y salas con su suelo y su fondo; los menús grises y la interfaz azul en PC, tablet y móvil en los dos sentidos; los iconos en taller, marcador, pausa y ruleta. Carga: unos 5 s sin tarjeta gráfica.
 
 ## Pendiente

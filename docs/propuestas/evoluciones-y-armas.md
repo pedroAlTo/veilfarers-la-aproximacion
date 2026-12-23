@@ -1,6 +1,6 @@
 # Veilfarers Survivors: propuesta de evoluciones y armas
 
-Para revisar. Nada de esta propuesta está en el juego: solo entrará lo que tú elijas.
+Para revisar. También está, con las ideas nuevas, en el kit: `docs/evoluciones/index.html`. Nada de esta propuesta está en el juego: solo entrará lo que tú elijas.
 
 **Cómo responder:** por código, con lo que quieras cambiar. Al final hay una plantilla para copiar.
 Los nombres van en inglés, como el juego. Los números son un punto de partida y se ajustan probando.

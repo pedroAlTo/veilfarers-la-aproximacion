@@ -3,24 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Evoluciones de Veilfarers Survivors</title>
+<title>Kit de evoluciones de Veilfarers Survivors</title>
 <link rel="stylesheet" href="../../game/styles/font.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
-  <h1>Evoluciones</h1>
-  <p class="lead">Marca dos o tres piezas y pulsa <b>Crear evolución</b>. Escribe qué hace y, cuando termines, copia el texto y pégalo en el chat. Esta página es para diseñar: no forma parte del juego.</p>
-  <p id="nosave" class="warn" hidden>Aquí no se puede guardar. Copia el texto antes de cerrar la página.</p>
-  <section id="pieces"></section>
-  <section><h2>Tus combinaciones nuevas <em id="count"></em></h2><div id="mine"></div></section>
-  <section id="done"></section>
-  <section id="out" hidden><h2>Texto para el chat</h2><textarea id="text" readonly rows="14" aria-label="Texto para el chat"></textarea></section>
-  <section id="arsenal"></section>
-</main>
-<footer><div id="picked" aria-live="polite"></div><div class="go"><button id="make" class="main" disabled>Crear evolución</button><button id="copy">Copiar todo</button><button id="save">Descargar</button></div></footer>
+<header id="top">
+  <h1>Kit de evoluciones</h1><p id="state" role="status"></p>
+  <div class="go"><button id="undo" disabled>Deshacer</button><button id="open">Abrir archivo</button><button id="save">Guardar archivo</button><button id="copy" class="main">Copiar para el chat</button></div>
+  <input id="file" type="file" accept=".json,application/json" hidden>
+</header>
+<div id="desk">
+  <section id="shelf" aria-label="Piezas">
+    <div id="tabs"></div>
+    <div class="find"><input id="search" type="search" placeholder="Buscar" aria-label="Buscar"><select id="only" aria-label="Mostrar"><option value="all">Todas</option><option value="yes">Elegidas</option><option value="open">Sin decidir</option><option value="mine">Mías o cambiadas</option><option value="game">Ya en el juego</option><option value="no">Descartadas</option></select></div>
+    <p id="asking" hidden></p>
+    <div id="list"></div>
+    <div class="go" id="new"></div>
+  </section>
+  <section id="tree" aria-label="Árbol"><div id="modes"></div><div id="branches"></div></section>
+  <aside id="sheet" aria-label="Ficha"></aside>
+</div>
+<dialog id="icons"><div class="bar"><h2>Elige un icono</h2><input id="iconsearch" type="search" placeholder="Nombre o número" aria-label="Buscar icono"><button id="iconclose">Cerrar</button></div><div id="iconlist"></div></dialog>
+<dialog id="text"><div class="bar"><h2>Texto para el chat</h2><button id="textclose">Cerrar</button></div><p>Cópialo y pégalo en el chat.</p><textarea readonly rows="18" aria-label="Texto para el chat"></textarea></dialog>
 <script src="pieces.js"></script>
-<script src="list.js"></script>
 <script src="iconos.js"></script>
+<script src="proposal.js"></script>
+<script src="ideas.js"></script>
+<script src="model.js"></script>
+<script src="kit.js"></script>
 </body>
 </html>
