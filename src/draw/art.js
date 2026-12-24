@@ -3,6 +3,7 @@
 import { mirror, white } from './pixel.js';
 import { createSprites } from './sprites.js';
 import { paint, setTextures } from './tiles.js';
+import { loadWalls } from './walls.js';
 import { canvas, load, loadPieces, stages } from './pictures.js';
 import { animate, loose, PROPS } from './scenery.js';
 import { alive, JOINTS } from './rig.js';
@@ -15,7 +16,7 @@ import { BESTIARY } from '../data/index.js';
 const three = f => ({ a: f('a'), n: f('n'), e: f('e') });
 
 export async function createArt() {
-  const S = createSprites(), [raw, sheet] = await Promise.all([loadPieces(), load('icons')]); setTextures(raw); S.behind = await backdrops(load);
+  const S = createSprites(), [raw, sheet] = await Promise.all([loadPieces(), load('icons'), loadWalls(load)]); setTextures(raw); S.behind = await backdrops(load);
   // `paint(k, picture, w, h)` draws one of the three pictures again, in another way.
   const remake = (r, w, h, paint) => three(q => { const c = canvas(w, h), k = c.getContext('2d'); k.imageSmoothingQuality = 'high'; paint(k, r[q], r.a.width, r.a.height, q); return c; });
   const size = (r, width) => Object.assign({}, r, { w: width, h: width * r.a.height / r.a.width });
