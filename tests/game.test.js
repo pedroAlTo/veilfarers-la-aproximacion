@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, step, buy, leaveShop, reroll, makeOffers, openShop, rollTier, spawn, hurt, stats, weaponStats, needFor, boss, extraCost, quota, trapState, target } from '../src/rules/game.js';
-import { MODULE_SLOTS, WEAPONS, MODULES, FUSIONS, TIERS, MISSIONS, EVENTS, SHIPS, STAGES, LATE, FOES } from '../src/data/index.js';
+import { perkCost, MODULE_SLOTS, WEAPONS, MODULES, FUSIONS, TIERS, MISSIONS, EVENTS, SHIPS, STAGES, LATE, FOES } from '../src/data/index.js';
 import { createWorld, flow, arena, solidAt, REGION_W, MID, TILE, MAP_W, MAP_H, CRACKED } from '../src/rules/world.js';
 import { pickMissions } from '../src/rules/missions.js';
 import { startEvent } from '../src/rules/events.js';
@@ -31,8 +31,14 @@ test('todas las armas hacen daño, normales y evolucionadas', () => { for (const
 test('el escudo absorbe el golpe entero y se recarga', () => { const g = quiet(); g.xp = -1e6; g.modules.shield = 1; g.player.charges = 1; g.player.inv = 0; hurt(g, 50); assert.equal(g.player.hull, 100); assert.equal(g.player.charges, 0); g.player.inv = 0; hurt(g, 20); assert.equal(g.player.hull, 80); g.foes = []; run(g, stats(g).recharge + .2); assert.equal(g.player.charges, 1); });
 test('el jefe solo aparece con la misión cumplida y al vencerlo se abren dos portales', () => { const g = quiet(), a = arena(0); g.player.x = a.x0 + 200; g.player.y = MID * TILE; step(g, {}); assert.equal(boss(g), null); g.beacons[0] = 3; step(g, {}); assert.ok(boss(g)); assert.equal(g.portals.length, 0); boss(g).hp = 1; boss(g).x = g.player.x + 120; g.hope = 100; step(g, { nova: true }); assert.equal(boss(g), null); assert.equal(g.portals.length, 2); assert.ok(g.portals.every(o => !solidAt(g.world, o.x, o.y))); });
 test('cada región trae más enemigos que la anterior', () => { const at = [0, 1, 2, 3].map(stage => { const g = newGame({ stage }); g.pending = []; let n = 0, seen = 0; for (let i = 0; i < 1800; i++) { g.player.inv = 9; g.pending = []; g.state = 'play'; step(g, { y: Math.sin(i / 50) }); if (g.ids > seen) { n += g.ids - seen; seen = g.ids; } } return n; }); assert.ok(at[1] > at[0] * .8 && at[2] > at[1] * 1.2 && at[3] > at[1] * 1.2, at.join()); });
+test('los anclajes del taller dejan llevar una pieza más por nivel, arma o módulo', () => {
+  assert.deepEqual([0, 1, 2, 3, 4].map(n => perkCost('slots', n)), [50, 100, 200, 400, 800]);
+  for (const n of [0, 1, 3, 5]) { const g = quiet({ seed: 9 + n, perks: { slots: n } }); g.tier = 4; g.weapons = {}; g.modules = {}; for (let i = 0; i < 40; i++) { const o = makeOffers(g, 40).find(q => !q.from && (q.kind === 'weapon' || q.kind === 'module') && !(i % 2 && q.kind === 'weapon')) || makeOffers(g, 60).find(q => !q.from && (q.kind === 'weapon' || q.kind === 'module')); if (!o) break; (o.kind === 'weapon' ? g.weapons : g.modules)[o.id] = 1; } assert.equal(Object.keys(g.weapons).length + Object.keys(g.modules).length, 4 + MODULE_SLOTS + n); }
+});
 test('lo que ya no sube no se ofrece, y sin mejoras quedan casco o créditos', () => {
   const g = quiet(); g.weapons = Object.fromEntries(['cannon', 'missile', 'laser', 'arc'].map(id => [id, 5])); g.evolved = { cannon: 10, laser: 10 }; g.modules = {}; for (let i = 0; i < 300; i++) for (const o of makeOffers(g, 5)) assert.notEqual(o.kind, 'weapon');
   g.modules = Object.fromEntries(['calm', 'stasis', 'targeting', 'hunter', 'salvage', 'learn', 'luck', 'evasion'].slice(0, stats(g).slots).map(id => [id, 5])); for (const id of Object.keys(FUSIONS)) g.fused[id] = 10; g.evolved = { cannon: 10, missile: 10, laser: 10, arc: 10 }; g.tier = 4;
-  g.pending = ['level', 'level']; openShop(g); assert.deepEqual(g.offers.map(o => o.id), ['repair', 'credit']); assert.equal(reroll(g), false); g.player.hull = 5; assert.ok(buy(g, 0)); assert.ok(g.player.hull > 30); openShop(g); const had = g.credits; assert.ok(buy(g, 1)); assert.ok(g.credits > had); assert.equal(g.state, 'play');
+  g.pending = ['level', 'level']; openShop(g); assert.deepEqual(g.offers.map(o => o.id), ['repair', 'credit']); assert.equal(reroll(g), false); g.player.hull = 5; assert.ok(buy(g, 0)); assert.ok(g.player.hull > 30); openShop(g); const had = g.credits; assert.ok(buy(g, 1)); assert.ok(g.credits > had); assert.equal(g.state, 'play');  // Always the same, without stopping; a full hull takes credits; and as soon as something can go up, it asks again.
+  const quietly = () => { g.pending = ['level']; g.events = []; openShop(g); }; g.auto = 'repair'; g.player.hull = 5; quietly(); assert.equal(g.state, 'play'); assert.equal(g.pending.length, 0); assert.ok(g.player.hull > 30); assert.ok(!g.events.some(e => e.type === 'levelup')); g.player.hull = stats(g).hull; const purse = g.credits; quietly(); assert.ok(g.credits > purse);
+  g.evolved.cannon = 9; quietly(); assert.equal(g.state, 'shop'); assert.equal(g.offers[0].id, 'cannon');
 });
