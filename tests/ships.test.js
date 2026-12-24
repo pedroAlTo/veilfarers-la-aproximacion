@@ -43,8 +43,8 @@ test('el cofre diamante sale un 0,5 % de las veces, con cinco opciones distintas
   const high = boost => { let k = 0, all = 0; for (let i = 0; i < 3000; i++) for (const o of makeOffers(g, 3, 0, boost)) { all++; k += o.tier >= 2; } return k / all; }, a = high(1), b = high(RICH.boost); assert.ok(b > a * 1.6 && b < a * 2.4, `${a} ${b}`);
 });
 test('el taller cobra, mejora de verdad y devuelve todo', () => {
-  const log = memory(); assert.equal(log.buy('hull'), false); log.add('cores', 5000); for (const id of Object.keys(PERKS)) { for (let i = 0; i < PERKS[id].max; i++) assert.ok(log.buy(id), id); assert.equal(log.buy(id), false); assert.equal(log.cost(id), 0); }
-  const a = stats(newGame({})), b = stats(newGame({ perks: log.perks })); for (const k of ['hull', 'damage', 'speed', 'reach', 'area']) assert.ok(b[k] > a[k], k); const spent = log.spent; assert.equal(spent + log.totals.cores, 5000); log.refund(); assert.equal(log.totals.cores, 5000); assert.equal(log.level('hull'), 0);
+  const log = memory(); assert.equal(log.buy('hull'), false); log.add('cores', 6000); for (const id of Object.keys(PERKS)) { for (let i = 0; i < PERKS[id].max; i++) assert.ok(log.buy(id), id); assert.equal(log.buy(id), false); assert.equal(log.cost(id), 0); }
+  const a = stats(newGame({})), b = stats(newGame({ perks: log.perks })); for (const k of ['hull', 'damage', 'speed', 'reach', 'area']) assert.ok(b[k] > a[k], k); const spent = log.spent; assert.equal(spent + log.totals.cores, 6000); log.refund(); assert.equal(log.totals.cores, 6000); assert.equal(log.level('hull'), 0);
   const g = quiet({ perks: { revive: 1 } }); g.player.inv = 0; g.player.shield = 0; hurt(g, 999, 'test'); assert.notEqual(g.state, 'over'); assert.ok(g.player.hull > 0); g.player.inv = 0; g.player.shield = 0; hurt(g, 999, 'test'); assert.equal(g.state, 'over');
 });
 test('hacer misiones abre las naves que las piden', () => {

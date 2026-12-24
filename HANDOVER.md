@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.14.1**, en `main`. El juego listo para abrir es `game/index.html`.
+- **Versión 0.14.2**, en `main`. El juego listo para abrir es `game/index.html`.
 - Once regiones, tres salas secretas, nueve jefes y el Devorador, 57 naves, once misiones, diez sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -41,6 +41,8 @@ No se cambian sin que lo pida.
 - **Bubblefin**, la nave de burbujas, es un guiño a los clásicos de recreativa: se abre con el **código Konami en el hangar** (↑↑↓↓←→←→ B A). Lo pidió el autor. Dentro del juego solo hay una pista, sin nombrar el código.
 - **No se ofrece nada que ya no pueda subir.** Si no quedan mejoras, las cartas dan casco o créditos (0.14).
 - **El selector de los menús es una mira de cuatro esquinas** metálicas con luz cian, que se desliza (`src/screens/aim.js`, estilo en `gamepad.css`). Sustituye al recuadro blanco, que al autor le pareció cutre. En las cartas toma su color.
+- **Suministros automáticos (0.14.2):** cuando ya no queda nada que mejorar se puede elegir *Always repairs* o *Always credits*. Desde entonces subir de nivel (o coger un cofre) lo da sin parar ni ruleta. Con el casco lleno, *repairs* da créditos (idea mía). Se cambia en la pausa, dura esa partida, y si vuelve a haber algo que mejorar se pregunta otra vez. Está en `g.auto`.
+- ***Hardpoints*, en el taller (0.14.2):** 5 niveles a 50, 100, 200, 400 y 800 núcleos (precios del autor). Cada uno deja llevar una pieza más, arma o módulo a elección, sobre las 4 armas y 6 módulos de siempre. Lo entendí así de «número de mejoras máximas disponibles a la vez»; las opciones de cada subida siguen siendo tres.
 - La ruleta no enseña el color ni la mejora hasta que para.
 - Los recursos ganados se cambian por mejoras permanentes en el taller.
 
@@ -200,6 +202,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 
 - En la 0.14.0: los 20 poderes en imagen y con pruebas de daño, el código tecleado en el navegador y las cartas de casco y créditos. Sin probar: el código con un mando de verdad.
 - En la 0.14.1: el selector en portada, taller, hangar, colección y cartas, en imagen. Reparto nuevo de armas: 28 partidas automáticas antes y después con el segundo tier abierto, 1 victoria en cada caso y avance parecido.
+- En la 0.14.2: suministros automáticos (elegir, subir sin parar, cambiar en la pausa), compra de *Hardpoints* y tira de piezas con 14 evoluciones, en navegador; topes de piezas con 0, 1, 3 y 5 niveles, en pruebas. Sin medir cuánto baja la dificultad con *Hardpoints* al máximo.
 
 ## Pendiente
 

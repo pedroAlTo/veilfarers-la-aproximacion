@@ -3262,6 +3262,7 @@ void main(){ vec2 u = uv; if (wave.w > 0.) { vec2 d = (uv - wave.xy) * res; floa
   "credit": 30,
   "chest": 31,
   "relic": 32,
+  "perk-slots": 155,
   "perk-hull": 33,
   "perk-armour": 34,
   "perk-shield": 35,

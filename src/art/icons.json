@@ -41,6 +41,7 @@
 "credit": 30,
 "chest": 31,
 "relic": 32,
+"perk-slots": 155,
 "perk-hull": 33,
 "perk-armour": 34,
 "perk-shield": 35,
