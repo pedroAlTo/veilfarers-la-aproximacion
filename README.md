@@ -30,7 +30,7 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 - **Cofre diamante.** Un 0,5 % de los cofres: cinco opciones y el doble de probabilidad de calidad alta.
 - **Taller (*Workshop*).** Los núcleos que sueltan élites, jefes y misiones se cambian por mejoras permanentes.
 - ***Upgrades*.** Desde el título: todo lo que has llevado alguna vez. Lo que falta sale tapado.
-- **Amenaza.** Los enemigos crecen con el reloj. A los 270 segundos en una región aparece el Reaper, que no muere.
+- **Amenaza.** Los enemigos crecen con el reloj. A los 390 segundos en una región aparece el Reaper, que no muere.
 
 ## Carpetas
 

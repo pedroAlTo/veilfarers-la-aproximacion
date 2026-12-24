@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.15.1**, en `main`. El juego listo para abrir es `game/index.html`.
+- **Versión 0.15.2**, en `main`. El juego listo para abrir es `game/index.html`.
 - Once regiones, tres salas secretas, nueve jefes y el Devorador, 57 naves, once misiones, diez sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -46,7 +46,7 @@ No se cambian sin que lo pida.
 - **Recetas ocultas (0.15.0):** ni las cartas ni la pausa dicen con qué evoluciona una pieza hasta haber hecho esa evolución alguna vez. La primera vez, la animación dice *New evolution discovered*. Sustituye a la pista anterior, que salía al llevar la otra mitad.
 - **Evolucionar consume las dos piezas (0.15.0):** salen de la tira y de la pausa, dejan su hueco y no sirven para otra evolución, pero siguen dando su mejora (`g.spent` y `free/spend/raise` en `src/rules/fusions.js`). Ninguna evolución ocupa hueco, tampoco las armas evolucionadas. Al subir la evolución suben sus dos piezas lo mismo, hasta su tope. Excepción mía: 7 evoluciones llevan la misma pieza por los dos lados, y ahí puede usarse dos veces (`TWICE`). `docs/evoluciones` todavía calcula los huecos con la regla antigua.
 - **Amplificadores (0.15.0):** daño, regeneración, suerte, área, duración y frecuencia. 10 niveles: 1, 2, 4… 512 %; el número es el total de ese nivel, no se suma a los anteriores. No ocupan hueco (`src/data/amps.js`, `g.amps`). Decisiones mías: el área cuenta como superficie (512 % es unas 2,5 veces más ancho), el de reparación da además 0,2 de casco por segundo, y la rareza da niveles como en lo demás.
-- **Flechas en el borde (0.15.1):** dorada con rombo para un tesoro cercano fuera de la pantalla (cofre, reliquia, joya, escama o nave perdida, también los escondidos), y cian para el objetivo solo tras 5 minutos sin completar nada de él. Antes la del objetivo salía siempre. Reglas en `src/rules/guide.js`, dibujo en `pointer()` de `view.js`. El autor ve bien la dificultad: a partir del tercer escenario cuesta bastante, y es lo esperado. Ojo: el Reaper llega a los 4:30 en cada región (`LATE`), así que la ayuda sale con él ya encima.
+- **Flechas en el borde (0.15.1):** dorada con rombo para un tesoro cercano fuera de la pantalla (cofre, reliquia, joya, escama o nave perdida, también los escondidos), y cian para el objetivo solo tras 5 minutos sin completar nada de él. Antes la del objetivo salía siempre. Reglas en `src/rules/guide.js`, dibujo en `pointer()` de `view.js`. El autor ve bien la dificultad: a partir del tercer escenario cuesta bastante, y es lo esperado. El Reaper pasa de 4:30 a 6:30 por región (`LATE`, 0.15.2, aprobado por el autor) para que la flecha llegue antes que él.
 - La ruleta no enseña el color ni la mejora hasta que para.
 - Los recursos ganados se cambian por mejoras permanentes en el taller.
 
@@ -209,6 +209,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - En la 0.14.2: suministros automáticos (elegir, subir sin parar, cambiar en la pausa), compra de *Hardpoints* y tira de piezas con 14 evoluciones, en navegador; topes de piezas con 0, 1, 3 y 5 niveles, en pruebas. Sin medir cuánto baja la dificultad con *Hardpoints* al máximo.
 - En la 0.15.0: cartas, animación, tira, pausa y colección en navegador; las 86 evoluciones se pueden montar con piezas que se consumen, en pruebas. Con todo al máximo un paso de reglas tarda 0,6 ms de media y 4,5 como mucho. Partidas automáticas: 5 victorias de 76 (antes entre 2 y 4 de 56) y, con el segundo tier, 1 de 28, igual que antes. El piloto no elige como una persona: no prueba que siga siendo difícil.
 - En la 0.15.1: las dos flechas, en navegador y en `tests/guide.test.js`.
+- En la 0.15.2: 81 partidas automáticas con el Reaper más tarde; ganan las mismas semillas que antes (16, 21, 27, 61, 82 y 101).
 
 ## Pendiente
 - **Parada para evaluar (lo pidió el autor tras la 0.15.0):** no añadir más hasta hacerla.

@@ -2,10 +2,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, step } from '../src/rules/game.js';
+import { LATE } from '../src/data/index.js';
 import { GUIDE, lost, treasure } from '../src/rules/guide.js';
 const quiet = () => { const g = newGame({ seed: 5 }); g.pending = []; g.spawnWait = g.crateWait = g.eventWait = 1e9; g.foes = []; return g; }, wait = (g, secs) => { g.time += secs; g.pending = []; g.state = 'play'; g.player.hull = 100; step(g, {}); };
 test('la flecha del objetivo sale a los 5 minutos sin completar nada, y se va al avanzar', () => {
-  assert.equal(GUIDE.lost, 300); const g = quiet(); step(g, {}); assert.ok(!lost(g)); wait(g, 299); assert.ok(!lost(g)); wait(g, 2); assert.ok(lost(g));
+  assert.equal(GUIDE.lost, 300); assert.ok(LATE >= GUIDE.lost + 60, 'the arrow comes well before the Reaper'); const g = quiet(); step(g, {}); assert.ok(!lost(g)); wait(g, 299); assert.ok(!lost(g)); wait(g, 2); assert.ok(lost(g));
   g.beacons[0] = 1; wait(g, 0); assert.ok(!lost(g)); wait(g, 200); g.cargo = 1; wait(g, 0); wait(g, 200); assert.ok(!lost(g)); g.cargo = 0; wait(g, 101); assert.ok(lost(g), 'losing a pod is no progress'); g.bossOf[0] = 1; wait(g, 0); assert.ok(!lost(g));
 });
 test('la flecha del tesoro solo mira los que están cerca y son tesoro', () => {
