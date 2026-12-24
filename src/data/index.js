@@ -11,6 +11,7 @@ export * from './lane-rigs.js';
 export * from './bosses.js';
 export * from './routes.js';
 export * from './missions.js';
+export * from './doors.js';
 export * from './ships.js';
 export * from './workshop.js';
 export * from './items.js';

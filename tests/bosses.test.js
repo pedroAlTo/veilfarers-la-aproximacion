@@ -5,9 +5,9 @@ import { newGame, step, spawn, strike, boss, stats } from '../src/rules/game.js'
 import { FOES, STAGE, WEAK, EVENTS } from '../src/data/index.js';
 import { partsOf, soak, tell, isPart } from '../src/rules/weakness.js';
 import { startEvent } from '../src/rules/events.js';
-import { arena } from '../src/rules/world.js';
+import { arena, MID, TILE } from '../src/rules/world.js';
 const ALL = ['kryx', 'goliath', 'colossus', 'kraken', 'titan', 'quartz', 'sentinel', 'engine', 'heart'];
-function meet(kind, side = -1) { const g = newGame({ seed: 4, route: [0, STAGE.belt] }); g.pending = []; g.spawnWait = g.eventWait = g.crateWait = 1e9; g.foes = []; g.weapons = {}; const a = arena(1), x = (a.x0 + a.x1) / 2; g.player.x = x + side * 240; g.player.y = 300; g.bossOf[1] = 1; const f = spawn(g, kind, x, 512, { region: 1 }); f.dir = side; return [g, f]; }
+function meet(kind, side = -1) { const g = newGame({ seed: 4, route: [0, STAGE.belt] }); g.pending = []; g.spawnWait = g.eventWait = g.crateWait = 1e9; g.foes = []; g.weapons = {}; const a = arena(1), x = (a.x0 + a.x1) / 2; g.player.x = x + side * 240; g.player.y = MID * TILE - 212; g.bossOf[1] = 1; const f = spawn(g, kind, x, MID * TILE, { region: 1 }); f.dir = side; return [g, f]; }
 const run = (g, s, each) => { for (let i = 0; i < s * 60; i++) { g.pending = []; g.state = 'play'; g.player.inv = 9; g.player.hull = 90; each?.(); step(g, {}); } }, hit = (g, f, n = 100) => { const was = f.hp; strike(g, f, n, 'cannon'); return was - f.hp; };
 test('ninguna fase se salta, por muy fuerte que sea el golpe, y todos se pueden matar', () => {
   assert.deepEqual(Object.keys(FOES).filter(k => FOES[k].boss && !FOES[k].lane).sort(), [...ALL].sort());

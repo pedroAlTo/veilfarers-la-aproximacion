@@ -1,6 +1,6 @@
 // What is on the glass while playing.
 import { MISSIONS, EVENTS, SHIPS, FOES, LATE, DEVOURER } from '../data/index.js';
-import { stats, needFor, boss, home, BEACONS } from '../rules/game.js';
+import { target, stats, needFor, boss, home, BEACONS } from '../rules/game.js';
 import { levelOf, armed, fitted } from '../rules/fusions.js';
 import { tell } from '../rules/weakness.js';
 import { laneTell } from '../rules/lane-bosses.js';
@@ -8,12 +8,13 @@ import { LADDER, PIECES } from '../data/index.js';
 import { $, time } from './common.js';
 export function createHud(ui) {
   let mapWait = 0, lastKit = ''; const put = (id, text) => { const e = $(id); if (e.textContent !== text) e.textContent = text; };
-  // One line with what is being done now.
+  // One line with what is being done now, and what opens the door in the way.
+  const SHUT = { pass: 'Find the access pass', console: 'Hold at the console to open its door', guard: 'Take down the guard of the door', door: 'The pass opens the amber door' };
   function goal(g, b) {
     if (g.lane && !g.lane.done) return b ? '' : 'Survive to the end of the current';
     if (g.portals.length && !b) return home(g).room ? 'Secret room' : 'Choose a portal'; const m = MISSIONS[g.missions[g.here]]; if (!m) return ''; const n = g.beacons[g.here], near = g.items.find(o => o.near && !o.lit && o.region === g.here), pct = near && Math.min(99, Math.floor(near.charge * 100)), score = `${m.goal} ${Math.min(n, BEACONS)}/${BEACONS}`;
     if (b) return ''; if (n >= BEACONS) return 'Go to the end of the region';
-    const now = g.load ? `The charge blows in ${Math.ceil(g.load.life - g.load.t)} s` : near ? `${{ relay: 'Transmitting', mast: 'Repeater', probe: 'Probe' }[near.kind]} ${pct}%` : g.cargo ? `Aboard ${g.cargo}. ${score}` : score; return `Mission ${g.round[g.here] + 1} of 2. ${now}`;
+    const now = g.load ? `The charge blows in ${Math.ceil(g.load.life - g.load.t)} s` : near ? `${{ relay: 'Transmitting', mast: 'Repeater', probe: 'Probe', console: 'Unlocking' }[near.kind]} ${pct}%` : g.cargo ? `Aboard ${g.cargo}. ${score}` : SHUT[target(g)?.kind] ? `${SHUT[target(g).kind]}. ${score}` : score; return `Mission ${g.round[g.here] + 1} of 2. ${now}`;
   }
   return {
     reset() { lastKit = ''; },

@@ -1,4 +1,4 @@
-# Veilfarers Survivors: The Approach (0.12)
+# Veilfarers Survivors: The Approach (0.19)
 
 Juego de naves en 2D con exploración y mejoras al estilo de *Vampire Survivors*. Se juega en local. **Los textos del juego están en inglés**; esta documentación, en español.
 
@@ -21,6 +21,7 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 
 - **La nave nunca se para.** Al pulsar hacia atrás da la vuelta.
 - **Once regiones y tres salas secretas.** Dos misiones en cada región; después, el jefe y los portales.
+- **Mapas en vertical, con puertas.** Pasillos, pozos y cruces. La puerta ámbar pide el pase de acceso, la verde su consola, la roja vencer a su guardián, y la azul, la del jefe, las dos misiones.
 - **Siempre dos caminos.** Tras cada jefe se elige entre dos caminos, y no se vuelve atrás. Desde la cuarta región uno de los dos acaba la partida y el otro sigue. Ciertas combinaciones de regiones abren un portal a una sala secreta.
 - ***The Slipstream*.** Tras la primera región, y luego cada tres, se abre un tercer portal en el centro: una fase lateral clásica, con cápsulas, cañón de onda y jefe propio. Es opcional; el arsenal duerme dentro y vuelve al salir. Hay doce escenarios, con torretas, sierras, pistones, serpientes y compuertas, y un jefe distinto en cada uno.
 - **Jefes.** Cada uno llama a sus propias oleadas y tiene sus ataques y defensas; dos duermen hasta que te acercas y tres cambian de forma.
@@ -34,7 +35,7 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 - **Cofre diamante.** Un 0,5 % de los cofres: cinco opciones y el doble de probabilidad de calidad alta.
 - **Taller (*Workshop*).** Los núcleos que sueltan élites, jefes y misiones se cambian por mejoras permanentes.
 - ***Upgrades*.** Desde el título: todo lo que has llevado alguna vez. Lo que falta sale tapado.
-- **Amenaza.** Los enemigos crecen con el reloj. A los 390 segundos en una región aparece el Reaper, que no muere.
+- **Amenaza.** Los enemigos crecen con el reloj. A los 13 minutos en una región aparece el Reaper, que no muere.
 
 ## Carpetas
 

@@ -299,7 +299,7 @@ define(['exports'], (function (exports) { 'use strict';
 
   // The enemies of each place, drawn by the author (art/bestiario). Three for each one: small, medium and large.
   // `art`: its picture. `size`: width and height in units; its body comes from there. `mind`: how it moves and attacks (rules/bestiary.js).
-  // `spot`: only one point of it can be hurt, that turns round its hull (rules/bestiary.js). `most`: how many of them at once. `look`: colour of its shots. `lays`: what it gives birth to. `alive`: its tail moves (draw/art.js).
+  // `spot`: only one point of it can be hurt, that turns round its hull (rules/bestiary.js). `most`: how many of them at once. `look`: colour of its shots. `lays`: what it gives birth to.
   const foe = (art, w, h, mind, hp, dmg, speed, xp, more = {}) => {
     const r = Math.max(7, Math.round(h * .36)), half = w * .43 - r, n = Math.max(1, Math.ceil(half * 2 / (r * 1.7)) + 1);
     return { art, size: [w, h], r, hp, dmg, speed, xp, mind, ...(half > r * .5 ? { parts: Array.from({ length: n }, (_, i) => Math.round(-half + i * half * 2 / (n - 1))) } : {}), ...more };
@@ -311,15 +311,15 @@ define(['exports'], (function (exports) { 'use strict';
     // Asteroid Belt.
     crusher: foe('04-crusher', 44, 22, 'charge', 32, 12, 64, 3), auger: foe('05-auger', 60, 26, 'ram', 58, 15, 50, 4, { most: 8 }), quarry: foe('06-quarry', 82, 39, 'mines', 115, 13, 34, 8, { most: 4 }),
     // Inside the Star-Eater, and the Maw.
-    rasp: foe('07-rasp', 40, 16, 'wave', 15, 10, 82, 2, { ...V, alive: [6, .3] }), bonemaw: foe('08-bone-maw', 64, 32, 'charge', 56, 14, 60, 4, { ...V, alive: [6, .5], most: 9 }), hatchery: foe('09-hatchery', 83, 39, 'mother', 78, 14, 32, 9, { ...V, lays: 'rasp', most: 4, spot: true }),
+    rasp: foe('07-rasp', 40, 16, 'wave', 15, 10, 82, 2, { ...V }), bonemaw: foe('08-bone-maw', 64, 32, 'charge', 56, 14, 60, 4, { ...V, most: 9 }), hatchery: foe('09-hatchery', 83, 39, 'mother', 78, 14, 32, 9, { ...V, lays: 'rasp', most: 4, spot: true }),
     // Veil Storm.
-    shardling: foe('10-shard', 47, 24, 'ram', 30, 13, 66, 3, { ...V, alive: [5, .55], most: 12 }), iris: foe('11-iris', 62, 31, 'sway', 62, 13, 46, 5, { ...V, alive: [9, .4], most: 7 }), geode: foe('12-geode', 90, 49, 'fan', 90, 16, 34, 10, { ...V, most: 4, spot: true }),
+    shardling: foe('10-shard', 47, 24, 'ram', 30, 13, 66, 3, { ...V, most: 12 }), iris: foe('11-iris', 62, 31, 'sway', 62, 13, 46, 5, { ...V, most: 7 }), geode: foe('12-geode', 90, 49, 'fan', 90, 16, 34, 10, { ...V, most: 4, spot: true }),
     // Crystal Hollow.
-    shears: foe('13-shears', 43, 15, 'charge', 28, 12, 74, 3, { ...V, alive: [3, .5] }), glider: foe('14-glider', 63, 31, 'wave', 50, 12, 72, 4, { ...V, alive: [5, .62], most: 10 }), iceberg: foe('15-iceberg', 98, 40, 'twin', 150, 15, 34, 10, { ...V, alive: [6, .68], most: 4 }),
+    shears: foe('13-shears', 43, 15, 'charge', 28, 12, 74, 3, { ...V }), glider: foe('14-glider', 63, 31, 'wave', 50, 12, 72, 4, { ...V, most: 10 }), iceberg: foe('15-iceberg', 98, 40, 'twin', 150, 15, 34, 10, { ...V, most: 4 }),
     // Precursor Forge.
     saw: foe('16-saw', 39, 24, 'wave', 34, 14, 80, 3, { turns: [.35, .5, .3] }), kiln: foe('17-kiln', 74, 24, 'ray', 72, 13, 42, 6, { look: 'gold', most: 5 }), smelter: foe('18-smelter', 84, 47, 'mines', 96, 16, 32, 10, { most: 4, spot: true }),
     // Orbital Garden.
-    briar: foe('19-briar', 36, 19, 'ram', 17, 11, 70, 2, { most: 14 }), flytrap: foe('20-flytrap', 62, 28, 'charge', 52, 13, 56, 4, { alive: [6, .5], most: 9 }), orchard: foe('21-orchard', 81, 42, 'mother', 112, 12, 30, 8, { lays: 'briar', most: 4 }),
+    briar: foe('19-briar', 36, 19, 'ram', 17, 11, 70, 2, { most: 14 }), flytrap: foe('20-flytrap', 62, 28, 'charge', 52, 13, 56, 4, { most: 9 }), orchard: foe('21-orchard', 81, 42, 'mother', 112, 12, 30, 8, { lays: 'briar', most: 4 }),
     // Eclipse Temple: the Frozen Hour, and visitors in the storm.
     horus: foe('22-horus', 51, 23, 'twin', 48, 13, 60, 4, { most: 8 }), umbra: foe('23-umbra', 60, 36, 'ray', 78, 14, 40, 6, { look: 'gold', most: 4 }), ziggurat: foe('24-ziggurat', 98, 49, 'fan', 102, 17, 28, 11, { most: 3, spot: true }),
     // Amber Hive.
@@ -327,14 +327,16 @@ define(['exports'], (function (exports) { 'use strict';
     // Data Vault: the Precursor Vault, and visitors in the forge.
     checksum: foe('28-checksum', 30, 23, 'pulse', 30, 11, 62, 2), vector: foe('29-vector', 66, 30, 'ray', 66, 13, 52, 5, { look: 'green', most: 4 }), stack: foe('30-stack', 86, 42, 'twin', 150, 15, 32, 10, { most: 4 }),
     // Abyssal Reef.
-    urchin: foe('31-urchin', 37, 25, 'burst', 36, 13, 52, 3, { ...V, alive: [3, .66], most: 10 }), lure: foe('32-lure', 60, 29, 'charge', 62, 15, 62, 5, { ...V, alive: [6, .62], most: 9 }), helix: foe('33-helix', 91, 40, 'sway', 93, 15, 34, 10, { ...V, alive: [7, .45, true], most: 4, spot: true }),
+    urchin: foe('31-urchin', 37, 25, 'burst', 36, 13, 52, 3, { ...V, most: 10 }), lure: foe('32-lure', 60, 29, 'charge', 62, 15, 62, 5, { ...V, most: 9 }), helix: foe('33-helix', 91, 40, 'sway', 93, 15, 34, 10, { ...V, most: 4, spot: true }),
     // Ship Graveyard.
     mauler: foe('34-mauler', 35, 20, 'ram', 18, 12, 74, 2, { most: 14 }), hook: foe('35-hook', 66, 32, 'charge', 58, 14, 54, 4, { most: 8 }), mutiny: foe('36-mutiny', 112, 50, 'barrage', 165, 16, 26, 11, { most: 3 }),
   };
 
   // Threat: enemies grow stronger with the clock. One level every THREAT seconds.
-  const THREAT = 45, REGION_TIME = 150; // seconds that a region is expected to take
-  const LATE = 390; // Seconds in a region before the Reaper comes for the ship. After the arrow that helps whoever is lost (rules/guide.js), so that it is of use.
+  const THREAT = 45, REGION_TIME = 150; // strength that a region adds, in seconds of this clock
+  // The regions are mazes and take longer than that: the clock of the enemies goes this much slower than that of the run.
+  const DRAG = .45, STRIDE = 72; // and what each region crossed adds to it
+  const LATE = 780; // Seconds in a region before the Reaper comes for the ship. After the arrow that helps whoever is lost (rules/guide.js), so that it is of use.
   // By second, and by level of threat. From LONG seconds on their life grows in a straight line, and from level HARD their blows grow half as fast.
   const LONG = 620, HARD = 14, life = t => 1 + t / 92 + (t / 160) ** 2;
   const RISE = { hp: t => t < LONG ? life(t) : life(LONG) * (1 + (t - LONG) / 640), blow: n => 1 + .056 * (n < HARD ? n : HARD + (n - HARD) * .5), speed: .018, haste: .035, champion: .013 };
@@ -377,21 +379,21 @@ define(['exports'], (function (exports) { 'use strict';
     ace: { name: 'Rival Ace', hp: 620, r: 15, dmg: 14, speed: 150, xp: 25, mind: 'ace', gun: { n: 3, fan: .09, v: 190, wait: 1.5 } },
     // `lone`: nothing holds it, slows it or finishes it off, walls do not stop it, and it follows through the portals.
     keeper: { name: 'The Reaper', lone: true, hp: 1e9, r: 24, dmg: 34, speed: 84, xp: 0, mind: 'keeper', veil: true, parts: [-30, 10] },
-    devourer: { name: 'The Devourer', lone: true, hp: 6e5, r: 34, dmg: 26, speed: 74, xp: 400, mind: 'devourer', veil: true, parts: [-110, -66, -22, 22, 66, 112] },
+    devourer: { name: 'The Devourer', lone: true, hp: 6e5, r: 44, dmg: 26, speed: 74, xp: 400, mind: 'devourer', veil: true, parts: [-140, -90, -40, 20, 80, 140] },
     // What the bosses call to protect themselves (rules/weakness.js). Their life is a share of that of the boss.
     pylon: { hp: 1, r: 17, dmg: 10, speed: 0, xp: 0, fixed: true, part: true, veil: true }, plate: { hp: 1, r: 17, dmg: 12, speed: 0, xp: 0, fixed: true, part: true }, scrap: { hp: 1, r: 13, dmg: 10, speed: 54, xp: 0, fixed: true, part: true }, tentacle: { hp: 1, r: 16, dmg: 15, speed: 0, xp: 0, fixed: true, part: true, veil: true },
-    mirror: { hp: 1, r: 22, dmg: 15, speed: 0, xp: 0, fixed: true, part: true, veil: true }, hourglass: { hp: 1, r: 20, dmg: 0, speed: 0, xp: 0, fixed: true, part: true, veil: true }, sphere: { hp: 1, r: 17, dmg: 14, speed: 0, xp: 0, fixed: true, part: true }, artery: { hp: 1, r: 19, dmg: 12, speed: 0, xp: 0, fixed: true, part: true, veil: true },
+    mirror: { hp: 1, r: 34, dmg: 15, speed: 0, xp: 0, fixed: true, part: true, veil: true }, hourglass: { hp: 1, r: 20, dmg: 0, speed: 0, xp: 0, fixed: true, part: true, veil: true }, sphere: { hp: 1, r: 17, dmg: 14, speed: 0, xp: 0, fixed: true, part: true }, artery: { hp: 1, r: 19, dmg: 12, speed: 0, xp: 0, fixed: true, part: true, veil: true },
     // The boss of the Slipstream (data/lane.js): there its life is another.
-    harvester: { hp: 9000, at: 0, r: 40, dmg: 20, speed: 0, xp: 0, boss: 'The Harvester', lane: true, parts: [-104, -52, 0, 52, 104], veil: true },
+    harvester: { hp: 9000, at: 0, r: 56, dmg: 20, speed: 0, xp: 0, boss: 'The Harvester', lane: true, parts: [-30, 30, 90, 140], veil: true },
     gorger: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Gorger', lane: true, parts: [-50, 0, 50], veil: true },
-    mandible: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Mandible', lane: true, parts: [-50, 0, 50], veil: true },
-    shellback: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Shellback', lane: true, parts: [-50, 0, 50], veil: true },
+    mandible: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Hive Queen', lane: true, parts: [-50, 0, 50], veil: true },
+    shellback: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Lurker', lane: true, parts: [-50, 0, 50], veil: true },
     crucible: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Crucible', lane: true, parts: [-50, 0, 50] },
     oldshaft: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Old Shaft', lane: true, parts: [-50, 0, 50] },
     oracle: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Oracle', lane: true, parts: [-50, 0, 50] },
-    observatory: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Observatory', lane: true, parts: [-50, 0, 50] },
+    observatory: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Glacier Lance', lane: true, parts: [-50, 0, 50] },
     nightbloom: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Nightbloom', lane: true, parts: [-50, 0, 50] },
-    orrery: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Orrery', lane: true, parts: [-50, 0, 50] },
+    orrery: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Ouroboros', lane: true, parts: [-50, 0, 50] },
     archivist: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Archivist', lane: true, parts: [-50, 0, 50] },
     turbine: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Last Engine', lane: true, parts: [-50, 0, 50] },
     // Machines of the Slipstream, made of the pieces of each place (rules/lane-machines.js).
@@ -399,23 +401,23 @@ define(['exports'], (function (exports) { 'use strict';
     buzz: { hp: 60, at: 0, r: 30, dmg: 16, speed: 0, xp: 0, fixed: true, lane: true, machine: true },
     piston: { hp: 60, at: 0, r: 28, dmg: 16, speed: 0, xp: 0, fixed: true, lane: true, machine: true },
     serpent: { hp: 60, at: 0, r: 19, dmg: 16, speed: 0, xp: 0, fixed: true, lane: true, machine: true },
-    // Bosses. `at`: the step of the run their life is meant for; found at another, it changes (routes.js).
-    kryx: { hp: 1530, at: 0, r: 20, dmg: 13, speed: 40, xp: 80, boss: 'Precursor Rift Titan', parts: [-50, -26, 0, 24, 48] },
-    goliath: { hp: 15300, at: 1, r: 26, dmg: 22, speed: 36, xp: 120, boss: 'Iron Goliath', parts: [-84, -50, -14, 22, 58, 88] },
-    colossus: { hp: 14850, at: 1, r: 34, dmg: 22, speed: 36, xp: 120, boss: 'Scrap Colossus', parts: [-78, -40, 0, 40, 78] },
-    kraken: { hp: 41400, at: 2, r: 30, dmg: 23, speed: 36, xp: 120, boss: 'Void Kraken', parts: [-46, -12, 20], veil: true },
-    titan: { hp: 43200, at: 2, r: 34, dmg: 24, speed: 34, xp: 150, boss: 'Abyssal Rift Titan', parts: [-70, -30, 12, 54, 94], veil: true },
-    quartz: { hp: 41400, at: 2, r: 28, dmg: 23, speed: 40, xp: 150, boss: 'Quartz Sovereign', parts: [-74, -36, 0, 36, 74], veil: true },
-    sentinel: { hp: 148500, at: 3, r: 32, dmg: 26, speed: 34, xp: 150, boss: 'Temporal Sentinel', parts: [-88, -40, 0, 40, 84], veil: true },
-    engine: { hp: 144000, at: 3, r: 36, dmg: 26, speed: 34, xp: 150, boss: 'Celestial Engine', parts: [-80, -40, 0, 40, 80] },
-    heart: { hp: 175500, at: 3, r: 46, dmg: 26, speed: 0, xp: 220, boss: 'Heart of the Devourer', parts: [-36, 0, 36], veil: true },
+    // Bosses: all of them large, between 340 and 445 units long (their pictures, in draw/giants.js). `at`: the step of the run their life is meant for; found at another, it changes (routes.js).
+    kryx: { hp: 1530, at: 0, r: 34, dmg: 13, speed: 40, xp: 80, boss: 'Precursor Mantis', parts: [-120, -70, -20, 30, 80, 120] },
+    goliath: { hp: 15300, at: 1, r: 58, dmg: 22, speed: 36, xp: 120, boss: 'Iron Goliath', parts: [-120, -60, 0, 60, 120] },
+    colossus: { hp: 14850, at: 1, r: 54, dmg: 22, speed: 36, xp: 120, boss: 'Scrap Colossus', parts: [-120, -60, 0, 60, 120] },
+    kraken: { hp: 41400, at: 2, r: 72, dmg: 23, speed: 36, xp: 120, boss: 'Void Kraken', parts: [-110, -60, -10], veil: true },
+    titan: { hp: 43200, at: 2, r: 52, dmg: 24, speed: 34, xp: 150, boss: 'Abyssal Rift Titan', parts: [-90, -40, 20, 80, 140], veil: true },
+    quartz: { hp: 41400, at: 2, r: 44, dmg: 23, speed: 40, xp: 150, boss: 'Quartz Sovereign', parts: [-130, -80, -30, 30, 80, 130], veil: true },
+    sentinel: { hp: 148500, at: 3, r: 54, dmg: 26, speed: 34, xp: 150, boss: 'Temporal Sentinel', parts: [-80, -20, 40, 100], veil: true },
+    engine: { hp: 144000, at: 3, r: 88, dmg: 26, speed: 34, xp: 150, boss: 'Celestial Engine', parts: [-50, 10] },
+    heart: { hp: 175500, at: 3, r: 84, dmg: 26, speed: 0, xp: 220, boss: 'Heart of the Devourer', parts: [-18, 18], veil: true },
   };
 
   // The Slipstream: a stage of the old school. The screen moves on its own, the arsenal sleeps and the ship starts with a plain gun.
   // Red ships and whole squadrons leave capsules, and each capsule adds the next piece of LADDER. A blow takes the last one away.
   // Distances in tiles along the way, heights from -1 (ceiling) to 1 (floor). Its map is in rules/lane-map.js and what it does in rules/lane.js.
   const LANE = {
-    length: 864, scroll: 74, half: 15, stop: 810, // tiles of the way; units a second; half its height; where the screen stops for the boss
+    length: 864, scroll: 74, half: 17, stop: 810, // tiles of the way; units a second; half its height; where the screen stops for the boss
     speed: 178, faster: 26, gun: { every: .15, dmg: 11, v: 620 }, missile: { every: .85, dmg: 26 }, option: { most: 3, share: .6, gap: 15 }, laser: { every: .11, dmg: 13, pierce: 3 }, guard: 3,
     // The wave cannon: it fills on its own and leaves with the button of the power. `least`: how full it has to be.
     wave: { fill: 2.6, least: .3, dmg: [60, 420], r: [11, 34], v: 540 },
@@ -470,15 +472,15 @@ define(['exports'], (function (exports) { 'use strict';
   ];
   // Its bosses. The Harvester: four shutters close the channel that leads to the core: only what goes in between the jaws reaches them.
   // `at`: where the shutters are, from the centre of the boss, towards its mouth. `core`: life. `open`, `shut`: seconds.
-  const HARVESTER = { hold: .4, shutter: 560, at: [-122, -92, -62, -34], channel: 15, body: 44, long: 146, open: 5, ram: 420 };
-  // The other eleven stand in the hall itself, on the floor or hanging from the ceiling, and sink to come out somewhere else.
+  const HARVESTER = { hold: .5, shutter: 560, at: [-176, -148, -120, -92], heart: -58, channel: 19, body: 78, long: 200, open: 5, ram: 420 };
+  // The other eleven are large ships that fill the hall. They go away through the edge of the screen and come back at another height.
   // Only one point of each can be hurt, and only while it is open. What moves in front of them stops shots.
-  // `art`: its piece, among those of its place. `size`: width and height. `core`: that point, from the centre, when it stands on the floor. `own`: what only that one does.
+  // `size`: width and height (its picture, in draw/giants.js). `core`: that point, from the centre; the ship looks to the left. `own`: what only that one does.
   const GUARDIAN = {
-    hold: .4, r: 21, open: 4.4, shut: 2.2, sink: .8,
-    gorger: { art: 'prop6', size: [226, 224], core: [-3, -28], own: 'inhale', tone: 'gold' }, mandible: { art: 'prop6', size: [232, 220], core: [-42, -32], own: 'bite', tone: 'orange' }, shellback: { art: 'prop4', size: [228, 226], core: [-62, 12], own: 'whirl', tone: 'cyan' }, crucible: { art: 'prop5', size: [232, 217], core: [-14, 22], own: 'flares', tone: 'orange' },
-    oldshaft: { art: 'prop6', size: [231, 225], core: [-9, 34], own: 'rocks', tone: 'gold' }, oracle: { art: 'prop5', size: [232, 235], core: [3, -49], own: 'whirl', tone: 'violet' }, observatory: { art: 'prop5', size: [227, 232], core: [4, -42], own: 'beams', tone: 'cyan' }, nightbloom: { art: 'prop5', size: [240, 230], core: [-63, -68], deep: 34, own: 'inhale', tone: 'gold' },
-    orrery: { art: 'prop6', size: [220, 242], core: [-11, -37], own: 'saws', tone: 'gold' }, archivist: { art: 'prop5', size: [225, 227], core: [-36, -16], own: 'beams', tone: 'cyan' }, turbine: { art: 'prop6', size: [235, 203], core: [-62, -4], own: 'inhale', tone: 'orange' },
+    hold: .5, r: 21, open: 4.4, shut: 2.2, sink: .9, heights: [-46, 46, 0],
+    gorger: { size: [420, 224], core: [-150, 8], own: 'inhale', tone: 'cyan' }, mandible: { size: [420, 202], core: [-176, 30], own: 'bite', tone: 'orange' }, shellback: { size: [420, 226], core: [-104, 22], own: 'whirl', tone: 'cyan' }, crucible: { size: [410, 157], core: [-178, -4], own: 'flares', tone: 'orange' },
+    oldshaft: { size: [400, 212], core: [-128, 0], own: 'rocks', tone: 'gold' }, oracle: { size: [342, 250], core: [-75, 0], own: 'whirl', tone: 'violet' }, observatory: { size: [400, 204], core: [54, 0], own: 'beams', tone: 'cyan' }, nightbloom: { size: [360, 206], core: [-155, 0], own: 'inhale', tone: 'gold' },
+    orrery: { size: [340, 254], core: [26, 0], own: 'saws', tone: 'violet' }, archivist: { size: [380, 231], core: [-122, 0], own: 'beams', tone: 'cyan' }, turbine: { size: [400, 222], core: [-103, -44], own: 'inhale', tone: 'orange' },
   };
   // Hard: how much of the whole hull a wall takes, in any region.
   const WALL = .05;
@@ -991,7 +993,7 @@ define(['exports'], (function (exports) { 'use strict';
   // The first regions of a run: whoever crosses this many may leave for the Prosperity, or go deeper for as long as they last.
   const WAY = 4;
   // What a step asks for: enemies alive around the ship on arrival and after LENGTH seconds, and the life of its boss.
-  const CROWDS = [[5, 40], [16, 90], [34, 145], [54, 230]], LENGTH = 160, BOSS_HP = [1700, 17000, 48000, 165000];
+  const CROWDS = [[5, 33], [16, 90], [34, 145], [54, 230]], LENGTH = 320, BOSS_HP = [1700, 20000, 74000, 300000];
   const crowdAt = d => d < WAY ? CROWDS[d] : [54 + (d - 3) * 6, Math.min(290, 230 + (d - 3) * 6)];
   const bossAt = d => d < WAY ? BOSS_HP[d] : BOSS_HP[3] * (1 + (d - 3) * .4);
   // How hard shots, lasers and the like hit: one more for each step at first, a third of that afterwards.
@@ -1050,6 +1052,16 @@ define(['exports'], (function (exports) { 'use strict';
     drop: { name: 'Supply Drop', text: 'Three pods. Reach them before they burn up.', life: 20, odds: [1.5, 1.5, 1.5, 1.5], good: true },
     fever: { name: 'Crystal Tide', text: 'Double experience, and more of them coming.', life: 16, odds: [2, 2, 2, 2], good: true },
   };
+
+  // The doors of a region. `kind`: what opens it. Where they go is in rules/layout.js and what they do, in rules/doors.js.
+  const DOORS = {
+    pass: { name: 'Access Door', shut: 'It needs an access pass. It is somewhere in this region.', open: 'Pass accepted.', tone: 'gold', c: '#ffc24a' },
+    console: { name: 'Sealed Door', shut: 'Find its console and stay next to it.', open: 'The console has unlocked a door.', tone: 'green', c: '#7dffb0' },
+    guard: { name: 'Guarded Door', shut: 'It opens when its keeper falls.', open: 'Its keeper has fallen.', tone: 'rose', c: '#ff6a5a' },
+    arena: { name: 'Gate of the Arena', shut: '', open: 'The boss is behind it.', tone: 'cyan', c: '#5fdcff' },
+  };
+  // Units: how near the ship opens a door or is told about it, picks up the pass, and works a console. Seconds: the console, the door sliding, and between two warnings.
+  const DOOR = { near: 120, touch: 30, reach: 96, time: 3, slide: .7, tell: 14 };
 
   // Twenty more ships, with the same fields as those in ships.js. What they do is in rules/fleet.js and what their power looks like in draw/fleet-show.js.
   // How each one opens is a first idea, except Bubblefin's: the author will say what some of them ask for.
@@ -1203,6 +1215,9 @@ define(['exports'], (function (exports) { 'use strict';
   exports.BOSS_HP = BOSS_HP;
   exports.CORES = CORES;
   exports.DEVOURER = DEVOURER;
+  exports.DOOR = DOOR;
+  exports.DOORS = DOORS;
+  exports.DRAG = DRAG;
   exports.DRIFT = DRIFT;
   exports.EVENTS = EVENTS;
   exports.FAR = FAR;
@@ -1248,6 +1263,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.SHIPS = SHIPS;
   exports.STAGE = STAGE;
   exports.STAGES = STAGES;
+  exports.STRIDE = STRIDE;
   exports.THEMES = THEMES;
   exports.THREAT = THREAT;
   exports.TIERS = TIERS;

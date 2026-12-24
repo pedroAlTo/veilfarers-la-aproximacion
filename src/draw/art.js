@@ -5,6 +5,8 @@ import { createSprites } from './sprites.js';
 import { paint, setTextures } from './tiles.js';
 import { canvas, load, loadPieces, stages } from './pictures.js';
 import { animate, loose, PROPS } from './scenery.js';
+import { alive, JOINTS } from './rig.js';
+import { createGiants } from './giants.js';
 import { equipment } from './icons.js';
 import { createBits } from './bits.js';
 import { FLEET } from './ships.js';
@@ -29,36 +31,35 @@ export async function createArt() {
   S.ace = pack(lean(raw.raven), 66);
   S.bits = {}; S.orbs = {}; for (const id of ['vanguard', 'bastion', 'phantom', 'solaris', 'weaver', 'prism']) { S.bits[id] = pack([raw['bit_' + id]], { solaris: 24, phantom: 22 }[id] || 19); S.orbs[id] = pack(id === 'vanguard' || id === 'solaris' ? range(8, u => spin(raw['orb_' + id], u * 6.2832)) : [raw['orb_' + id]], 22); }
   const dull = (r, z) => { const e = canvas(r.e.width, r.e.height), k = e.getContext('2d'); k.drawImage(r.a, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = '#000'; k.fillRect(0, 0, e.width, e.height); k.globalCompositeOperation = 'source-atop'; k.globalAlpha = z; k.drawImage(r.e, 0, 0); return { ...r, e }; }; for (const id of ['spinner', 'droneA', 'crystalling', 'shards', 'jelly', 'crystalgun', 'golem', 'crystalmine', 'pillarlaser', 'pillarcrystal', 'icicles', 'spikes', 'bluecube', 'crystals', 'gemrock', 'amethyst', 'chestdiamond']) raw[id] = dull(raw[id], .55);
+  // What is alive moves its wings, its claws and its jaws (rig.js). Its frames are made the first time it is seen.
+  const lively = (id, r, w, big, joints = JOINTS[id]) => { let made = null; Object.defineProperty(S, id, { get: () => { if (!made) { const { frames, z } = alive(r, joints); made = Object.assign(pack(frames, w * z, true, big), { alive: true }); } return made; } }); };
   // Enemies that need one picture: name in the game, drawing, width.
   for (const [id, art, w] of [['scout', 'scout', 28], ['wasp', 'wasp', 33], ['blade', 'blade', 44], ['ironclad', 'ironclad', 58], ['stalker', 'stalker', 54], ['barrier', 'barrier', 56], ['layer', 'layer', 27], ['bomber', 'bomber', 60], ['seeker', 'seeker', 13], ['disk', 'disk', 34], ['mechabug', 'mechabug', 31], ['sentry', 'sentry', 50], ['skimmer', 'skimmer', 54], ['strike', 'strike', 58], ['escort', 'escort', 24],
     ['finned', 'finned', 26], ['beetle', 'beetle', 38], ['parasite', 'parasite', 27], ['mosquito', 'mosquito', 34], ['carapace', 'carapace', 48], ['spinner2', 'spinner2', 37], ['reaper', 'reaper', 68], ['carrier', 'carrier', 45], ['plasma', 'plasma', 56], ['dart', 'jet', 36], ['fang', 'crystalgun', 54], ['hunter', 'shards', 27],
     ['flak', 'flak', 40], ['rail', 'rail', 56], ['laserturret', 'laserturret', 32], ['artillery', 'artillery', 48], ['pillarlaser', 'pillarlaser', 40], ['cannon', 'cannon', 38], ['bioturret', 'bioturret', 40], ['spores', 'spores', 40], ['barrel', 'barrel', 15], ['sac', 'sac', 18], ['turret', 'orb', 27],
-    ['walker', 'walker', 112], ['dread', 'dread', 138], ['gunner', 'gunner', 134], ['brooder', 'brooder', 122], ['golem', 'golem', 118], ['frigate', 'frigate', 140], ['cruiser', 'cruiser', 142]]) S[id] = pack([raw[art]], w, true, w > 100);
+    ['walker', 'walker', 112], ['dread', 'dread', 138], ['gunner', 'gunner', 134], ['brooder', 'brooder', 122], ['golem', 'golem', 118], ['frigate', 'frigate', 140], ['cruiser', 'cruiser', 142]]) JOINTS[id] || JOINTS[art] ? lively(id, raw[art], w, w > 100) : S[id] = pack([raw[art]], w, true, w > 100);
   // The enemies of each place. Their pictures are made when the ship reaches it (`S.wake`), because there are many.
-  // `alive`: [how much its tail moves, where the tail starts, true if what moves is in front]. `turns`: a disc that spins: centre and radius.
+  // `turns`: a disc that spins: centre and radius.
   const beast = f => {
-    const r = raw['foe_' + f.art]; if (f.alive) { const [amp, from, front] = f.alive; return front ? wave(mirror(r), 6, amp, from, .8).map(mirror) : wave(r, 6, amp, from, .8); }
+    const r = raw['foe_' + f.art];
     if (f.turns) { const [u, v, z] = f.turns, R = Math.round(r.a.width * z), disc = remake(r, R * 2, R * 2, (k, i, w, h) => { k.beginPath(); k.arc(R, R, R, 0, 6.3); k.clip(); k.drawImage(i, R - w * u, R - h * v); }), side = Math.ceil(R * 2 * 1.04); return range(6, q => { const s = spin(disc, -q * 6.2832 / 6); return remake(r, r.a.width, r.a.height, (k, i, w, h, q) => { k.drawImage(i, 0, 0); k.save(); k.globalCompositeOperation = 'destination-out'; k.beginPath(); k.arc(w * u, h * v, R * .97, 0, 6.3); k.fill(); k.restore(); k.drawImage(s[q], w * u - side / 2, h * v - side / 2); }); }); }
     return [r];
   };
-  for (const [id, f] of Object.entries(BESTIARY)) { let made = null; Object.defineProperty(S, id, { get: () => made ||= pack(beast(f), f.size[0], true) }); }
+  for (const [id, f] of Object.entries(BESTIARY)) { if (JOINTS[id]) { lively(id, raw['foe_' + f.art], f.size[0]); continue; } let made = null; Object.defineProperty(S, id, { get: () => made ||= pack(beast(f), f.size[0], true) }); }
   S.wake = home => { for (const id of [...Object.keys(home.mix || {}), ...(home.room || []).map(q => q[3])]) if (id) S[id]; };
   const turning = (r, n = 8) => range(n, u => spin(r, u * 6.2832));
   for (const [id, art, w] of [['virus', 'virus', 34], ['spikeball', 'spikeball', 36], ['spore', 'spore2', 24], ['emp', 'emp', 28], ['spike', 'spike', 28], ['crystalmine', 'crystalmine', 32]]) S[id] = pack(turning(raw[art]), w, true); S.rock = pack(turning(raw.rockmid, 10), 21, true); S.boulder = pack(turning(raw.rockbig, 12), 46, true);
-  S.brood = pack(wave(raw.crystalling, 6, 4, .4), 31, true); S.swarmer = pack(wave(raw.swarmer, 8, 5, .4), 30, true); S.weaver = pack(wave(raw.weaver, 8, 7, .35), 66, true); S.krill = pack(wave(raw.jelly, 8, 5, .3), 42, true); S.xiphos = pack(wave(raw.fangmaw, 8, 5, .4), 52, true); S.behemoth = pack(wave(raw.behemoth, 8, 5, .4, .8), 128, true, true); S.leviathan = pack(wave(raw.leviathan, 8, 9, .3, 1), 140, true, true);
+  S.brood = pack(wave(raw.crystalling, 6, 4, .4), 31, true); lively('swarmer', raw.swarmer, 30); lively('weaver', raw.weaver, 66); S.krill = pack(wave(raw.jelly, 8, 5, .3), 42, true); lively('xiphos', raw.fangmaw, 52); lively('behemoth', raw.behemoth, 128, true); lively('leviathan', raw.leviathan, 140, true);
   S.option = pack(range(8, u => spin(raw.droneA, u * 1.5708)), 17); S.crate = pack([raw.node], 25); S.chest = pack([raw.strongbox], 35); S.relic = pack([raw.chestdiamond], 30); S.log = pack([raw.card], 18); S.repair = pack([raw.R], 19); S.overdrive = pack([raw.S], 19); S.module = pack([raw.M], 19); S.pulse = pack([raw.pod], 23); S.credit = pack([raw.coins], 13); S.shard = pack([dull(raw.x2, .35), raw.x1], 9); S.pearl = pack(range(8, u => spin(raw.rings, u * 1.5708)), 17); S.missile = pack([raw.missile], 17); S.turretgun = pack([raw.turretgun], 21, true);
-  S.beacon = pack([raw.pylon], 42); S.relay = pack([raw.antenna], 78); S.generator = pack(animate(raw.reactor, 'reactor').frames, 56); S.cargo = pack([raw.freighter], 74); S.hauler = pack([raw.freighter], 110); S.shuttle = pack([raw.medic], 86); S.capsule = pack([raw.lifepod], 21); S.courier = pack([raw.racer], 52); S.mast = pack([raw.emitter], 60); S.probe = pack(turning(raw.drinker, 12), 46); S.bomb = pack(turning(raw.charge, 12), 31); S.wreck = pack([raw.derelict], 108);
+  S.beacon = pack([raw.pylon], 42); S.pass = pack([raw.chip], 25); S.console = pack([raw.tube], 54); S.relay = pack([raw.antenna], 78); S.generator = pack(animate(raw.reactor, 'reactor').frames, 56); S.cargo = pack([raw.freighter], 74); S.hauler = pack([raw.freighter], 110); S.shuttle = pack([raw.medic], 86); S.capsule = pack([raw.lifepod], 21); S.courier = pack([raw.racer], 52); S.mast = pack([raw.emitter], 60); S.probe = pack(turning(raw.drinker, 12), 46); S.bomb = pack(turning(raw.charge, 12), 31); S.wreck = pack([raw.derelict], 108);
   // What is not known yet: only the outline of a ship, with a line of light around it. Each one is made the first time it is asked for.
   const shades = {}; S.shade = id => shades[id] ||= shade((id ? S.ships[id].whole : S.wreck).right);
   function shade(list) { const f = list[Math.min(3, list.length - 1)], p = 5, w = f.a.width, h = f.a.height, W = w + p * 2, H = h + p * 2, flat = c => { const o = canvas(w, h), k = o.getContext('2d'); k.drawImage(f.a, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = c; k.fillRect(0, 0, w, h); return o; }, on = paint => { const o = canvas(W, H); paint(o.getContext('2d')); return o; }, dark = flat('#05080f'), rim = flat('#9fe8ff'), out = { w: f.w * W / w, h: f.h * H / h, a: on(k => k.drawImage(dark, p, p)), n: on(k => k.drawImage(f.n, p, p)), e: on(k => { for (let i = 0; i < 16; i++) k.drawImage(rim, p + Math.cos(i * .3927) * 3, p + Math.sin(i * .3927) * 3); k.drawImage(flat('#000000'), p, p); }) }; return { w: out.w, h: out.h, right: [out], left: [out] }; }
   S.core = pack(range(8, u => spin(raw.glowcell, u * 6.2832)), 17); S.keeper = pack([raw.reaper], 158, true, true); S.wing = pack([raw.dorsal0], 44);
-  S.kryx = pack(wave(raw.titan1, 8, 13, .42, .7), 152, true, true); S.goliath = pack([raw.goliath], 214, true, true); S.goliath2 = pack([raw.goliath2], 214, true, true); S.kraken = pack(wave(raw.kraken, 8, 20, .32, 1), 196, true, true); S.sentinel = pack(wave(raw.sentinel, 8, 9, .72, .8), 290, true, true); S.titan = pack(wave(raw.titan, 8, 14, .45, .8), 290, true, true);
-  // The giants: ships of this universe that somebody else flies, or that nobody does.
-  const beat = r => range(8, u => { const z = .93 + .07 * Math.max(0, Math.cos(u * 6.2832)) ** 3 + .03 * Math.max(0, Math.cos(u * 6.2832 - 1.4)) ** 5; return remake(r, r.a.width, r.a.height, (k, i, w, h) => k.drawImage(i, w * (1 - z) / 2, h * (1 - z) / 2, w * z, h * z)); });
+  S.giants = createGiants(raw);
   // Loose pieces of the author's, as they are, for what moves in the side-scrolling stages.
   S.piece = id => raw[id]; S.stage = art => stages(art);
-  S.harvester = pack([raw.cruiser], 306, true, true);
-  S.colossus = pack([raw.big_scrap], 236, false, true); S.quartz = pack([raw.big_quartz], 226, false, true); S.engine = pack([raw.big_engine], 252, false, true); S.heart = pack(beat(raw.big_heart), 236, false, true); S.devourer = pack(wave(mirror(raw.big_devourer), 8, 15, .48, .55).map(mirror), 330, false, true); S.jewel = pack([raw.chestdiamond], 44); S.scale = pack([raw.x1], 26);
+  S.jewel = pack([raw.chestdiamond], 44); S.scale = pack([raw.x1], 26);
   // Scenery. The large pieces float far behind: they are darker, so that nobody takes them for a wall.
   const dim = (r, z) => three(q => { const c = canvas(r.a.width, r.a.height), k = c.getContext('2d'); if (q !== 'n') k.filter = `brightness(${q === 'e' ? Math.min(1, z * 1.35) : z})`; k.drawImage(r[q], 0, 0); return c; }); raw.heart = raw.ribheart; for (const id of ['dishrock', 'drillrock', 'gemmine', 'ruinisle']) raw[id] = dim(raw[id], .5);
   // Each piece is animated the first time it is seen: a run goes through a few regions, and there are many pieces.

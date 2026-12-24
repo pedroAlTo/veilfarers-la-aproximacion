@@ -1,7 +1,9 @@
 import { BESTIARY } from './bestiary.js';
 // Threat: enemies grow stronger with the clock. One level every THREAT seconds.
-export const THREAT = 45, REGION_TIME = 150; // seconds that a region is expected to take
-export const LATE = 390; // Seconds in a region before the Reaper comes for the ship. After the arrow that helps whoever is lost (rules/guide.js), so that it is of use.
+export const THREAT = 45, REGION_TIME = 150; // strength that a region adds, in seconds of this clock
+// The regions are mazes and take longer than that: the clock of the enemies goes this much slower than that of the run.
+export const DRAG = .45, STRIDE = 72; // and what each region crossed adds to it
+export const LATE = 780; // Seconds in a region before the Reaper comes for the ship. After the arrow that helps whoever is lost (rules/guide.js), so that it is of use.
 // By second, and by level of threat. From LONG seconds on their life grows in a straight line, and from level HARD their blows grow half as fast.
 const LONG = 620, HARD = 14, life = t => 1 + t / 92 + (t / 160) ** 2;
 export const RISE = { hp: t => t < LONG ? life(t) : life(LONG) * (1 + (t - LONG) / 640), blow: n => 1 + .056 * (n < HARD ? n : HARD + (n - HARD) * .5), speed: .018, haste: .035, champion: .013 };
@@ -44,21 +46,21 @@ export const FOES = {
   ace: { name: 'Rival Ace', hp: 620, r: 15, dmg: 14, speed: 150, xp: 25, mind: 'ace', gun: { n: 3, fan: .09, v: 190, wait: 1.5 } },
   // `lone`: nothing holds it, slows it or finishes it off, walls do not stop it, and it follows through the portals.
   keeper: { name: 'The Reaper', lone: true, hp: 1e9, r: 24, dmg: 34, speed: 84, xp: 0, mind: 'keeper', veil: true, parts: [-30, 10] },
-  devourer: { name: 'The Devourer', lone: true, hp: 6e5, r: 34, dmg: 26, speed: 74, xp: 400, mind: 'devourer', veil: true, parts: [-110, -66, -22, 22, 66, 112] },
+  devourer: { name: 'The Devourer', lone: true, hp: 6e5, r: 44, dmg: 26, speed: 74, xp: 400, mind: 'devourer', veil: true, parts: [-140, -90, -40, 20, 80, 140] },
   // What the bosses call to protect themselves (rules/weakness.js). Their life is a share of that of the boss.
   pylon: { hp: 1, r: 17, dmg: 10, speed: 0, xp: 0, fixed: true, part: true, veil: true }, plate: { hp: 1, r: 17, dmg: 12, speed: 0, xp: 0, fixed: true, part: true }, scrap: { hp: 1, r: 13, dmg: 10, speed: 54, xp: 0, fixed: true, part: true }, tentacle: { hp: 1, r: 16, dmg: 15, speed: 0, xp: 0, fixed: true, part: true, veil: true },
-  mirror: { hp: 1, r: 22, dmg: 15, speed: 0, xp: 0, fixed: true, part: true, veil: true }, hourglass: { hp: 1, r: 20, dmg: 0, speed: 0, xp: 0, fixed: true, part: true, veil: true }, sphere: { hp: 1, r: 17, dmg: 14, speed: 0, xp: 0, fixed: true, part: true }, artery: { hp: 1, r: 19, dmg: 12, speed: 0, xp: 0, fixed: true, part: true, veil: true },
+  mirror: { hp: 1, r: 34, dmg: 15, speed: 0, xp: 0, fixed: true, part: true, veil: true }, hourglass: { hp: 1, r: 20, dmg: 0, speed: 0, xp: 0, fixed: true, part: true, veil: true }, sphere: { hp: 1, r: 17, dmg: 14, speed: 0, xp: 0, fixed: true, part: true }, artery: { hp: 1, r: 19, dmg: 12, speed: 0, xp: 0, fixed: true, part: true, veil: true },
   // The boss of the Slipstream (data/lane.js): there its life is another.
-  harvester: { hp: 9000, at: 0, r: 40, dmg: 20, speed: 0, xp: 0, boss: 'The Harvester', lane: true, parts: [-104, -52, 0, 52, 104], veil: true },
+  harvester: { hp: 9000, at: 0, r: 56, dmg: 20, speed: 0, xp: 0, boss: 'The Harvester', lane: true, parts: [-30, 30, 90, 140], veil: true },
   gorger: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Gorger', lane: true, parts: [-50, 0, 50], veil: true },
-  mandible: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Mandible', lane: true, parts: [-50, 0, 50], veil: true },
-  shellback: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Shellback', lane: true, parts: [-50, 0, 50], veil: true },
+  mandible: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Hive Queen', lane: true, parts: [-50, 0, 50], veil: true },
+  shellback: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Lurker', lane: true, parts: [-50, 0, 50], veil: true },
   crucible: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Crucible', lane: true, parts: [-50, 0, 50] },
   oldshaft: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Old Shaft', lane: true, parts: [-50, 0, 50] },
   oracle: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Oracle', lane: true, parts: [-50, 0, 50] },
-  observatory: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Observatory', lane: true, parts: [-50, 0, 50] },
+  observatory: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Glacier Lance', lane: true, parts: [-50, 0, 50] },
   nightbloom: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Nightbloom', lane: true, parts: [-50, 0, 50] },
-  orrery: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Orrery', lane: true, parts: [-50, 0, 50] },
+  orrery: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Ouroboros', lane: true, parts: [-50, 0, 50] },
   archivist: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Archivist', lane: true, parts: [-50, 0, 50] },
   turbine: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Last Engine', lane: true, parts: [-50, 0, 50] },
   // Machines of the Slipstream, made of the pieces of each place (rules/lane-machines.js).
@@ -66,14 +68,14 @@ export const FOES = {
   buzz: { hp: 60, at: 0, r: 30, dmg: 16, speed: 0, xp: 0, fixed: true, lane: true, machine: true },
   piston: { hp: 60, at: 0, r: 28, dmg: 16, speed: 0, xp: 0, fixed: true, lane: true, machine: true },
   serpent: { hp: 60, at: 0, r: 19, dmg: 16, speed: 0, xp: 0, fixed: true, lane: true, machine: true },
-  // Bosses. `at`: the step of the run their life is meant for; found at another, it changes (routes.js).
-  kryx: { hp: 1530, at: 0, r: 20, dmg: 13, speed: 40, xp: 80, boss: 'Precursor Rift Titan', parts: [-50, -26, 0, 24, 48] },
-  goliath: { hp: 15300, at: 1, r: 26, dmg: 22, speed: 36, xp: 120, boss: 'Iron Goliath', parts: [-84, -50, -14, 22, 58, 88] },
-  colossus: { hp: 14850, at: 1, r: 34, dmg: 22, speed: 36, xp: 120, boss: 'Scrap Colossus', parts: [-78, -40, 0, 40, 78] },
-  kraken: { hp: 41400, at: 2, r: 30, dmg: 23, speed: 36, xp: 120, boss: 'Void Kraken', parts: [-46, -12, 20], veil: true },
-  titan: { hp: 43200, at: 2, r: 34, dmg: 24, speed: 34, xp: 150, boss: 'Abyssal Rift Titan', parts: [-70, -30, 12, 54, 94], veil: true },
-  quartz: { hp: 41400, at: 2, r: 28, dmg: 23, speed: 40, xp: 150, boss: 'Quartz Sovereign', parts: [-74, -36, 0, 36, 74], veil: true },
-  sentinel: { hp: 148500, at: 3, r: 32, dmg: 26, speed: 34, xp: 150, boss: 'Temporal Sentinel', parts: [-88, -40, 0, 40, 84], veil: true },
-  engine: { hp: 144000, at: 3, r: 36, dmg: 26, speed: 34, xp: 150, boss: 'Celestial Engine', parts: [-80, -40, 0, 40, 80] },
-  heart: { hp: 175500, at: 3, r: 46, dmg: 26, speed: 0, xp: 220, boss: 'Heart of the Devourer', parts: [-36, 0, 36], veil: true },
+  // Bosses: all of them large, between 340 and 445 units long (their pictures, in draw/giants.js). `at`: the step of the run their life is meant for; found at another, it changes (routes.js).
+  kryx: { hp: 1530, at: 0, r: 34, dmg: 13, speed: 40, xp: 80, boss: 'Precursor Mantis', parts: [-120, -70, -20, 30, 80, 120] },
+  goliath: { hp: 15300, at: 1, r: 58, dmg: 22, speed: 36, xp: 120, boss: 'Iron Goliath', parts: [-120, -60, 0, 60, 120] },
+  colossus: { hp: 14850, at: 1, r: 54, dmg: 22, speed: 36, xp: 120, boss: 'Scrap Colossus', parts: [-120, -60, 0, 60, 120] },
+  kraken: { hp: 41400, at: 2, r: 72, dmg: 23, speed: 36, xp: 120, boss: 'Void Kraken', parts: [-110, -60, -10], veil: true },
+  titan: { hp: 43200, at: 2, r: 52, dmg: 24, speed: 34, xp: 150, boss: 'Abyssal Rift Titan', parts: [-90, -40, 20, 80, 140], veil: true },
+  quartz: { hp: 41400, at: 2, r: 44, dmg: 23, speed: 40, xp: 150, boss: 'Quartz Sovereign', parts: [-130, -80, -30, 30, 80, 130], veil: true },
+  sentinel: { hp: 148500, at: 3, r: 54, dmg: 26, speed: 34, xp: 150, boss: 'Temporal Sentinel', parts: [-80, -20, 40, 100], veil: true },
+  engine: { hp: 144000, at: 3, r: 88, dmg: 26, speed: 34, xp: 150, boss: 'Celestial Engine', parts: [-50, 10] },
+  heart: { hp: 175500, at: 3, r: 84, dmg: 26, speed: 0, xp: 220, boss: 'Heart of the Devourer', parts: [-18, 18], veil: true },
 };

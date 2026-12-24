@@ -4,16 +4,17 @@ in vec2 p; out vec2 uv; void main(){ uv = p * .5 + .5; gl_Position = vec4(p, 0.,
 export const MAX_LIGHTS = 36;
 export const LIGHT = `#version 300 es
 precision highp float; in vec2 uv; out vec4 o;
-uniform sampler2D A, N, E, near, haze; uniform vec2 res, cam; uniform float t, count; uniform vec3 fog, neb1, neb2, neb3, amb, keyc; uniform vec4 L[${MAX_LIGHTS}]; uniform vec3 C[${MAX_LIGHTS}]; uniform float zoom, nearFog; uniform vec2 nearSize, deepSize; uniform sampler2D deep; uniform vec4 deepTint;
+uniform sampler2D A, N, E, near, haze; uniform vec2 res, cam; uniform float t, count; uniform vec3 fog, neb1, neb2, neb3, amb, keyc; uniform vec4 L[${MAX_LIGHTS}]; uniform vec3 C[${MAX_LIGHTS}]; uniform float zoom, nearFog; uniform vec3 nearSize; uniform vec3 deepSize; uniform sampler2D deep; uniform vec4 deepTint;
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 vec3 sky(vec2 q){
   vec2 a = (q + cam * .05) / 900., b = (q + cam * .09) / 620.; float d1 = texture(haze, a + t * .0006).r, d2 = texture(haze, b - t * .0009 + .37).g, d3 = texture(haze, a * 2.3 + d1 * .16).r;
   float cloud = smoothstep(.40, .74, d1 * .62 + d3 * .4), gas = smoothstep(.46, .78, d2 * .72 + d3 * .3);
   vec3 c = mix(neb1, neb2, cloud) + neb3 * gas * (.35 + cloud * .9); c *= .62 + .55 * smoothstep(0., 1., 1. - q.y / res.y / zoom);
   for (int k = 0; k < 2; k++) { float z = k == 0 ? 17. : 41.; vec2 s = q + cam * (k == 0 ? .03 : .08), g = floor(s / z); float h = hash(g + float(k) * 7.); vec2 m = (g + .2 + .6 * vec2(hash(g + 3.1), hash(g + 9.7))) * z; float r = length(floor(s) - floor(m)); float tw = .65 + .35 * sin(t * (1. + h * 3.) + h * 40.); if (h > .45) c += vec3(.8, .88, 1.) * tw * (r < .6 ? .9 * h : 0.); if (k == 1 && h > .84) c += mix(vec3(.6, .8, 1.), vec3(1., .8, .6), hash(g)) * tw * (exp(-r * .8) * .9 + .55 * exp(-r * .22) * step(min(abs(floor(s.x) - floor(m.x)), abs(floor(s.y) - floor(m.y))), .1)); }
-  // The backdrop and what stands before it go by at their own pace, and each one is as tall as what can be seen of it.
-  vec3 dp = texture(deep, (q + cam * .11) / deepSize).rgb; c = mix(c, dp * deepTint.rgb * (1. + dp) + neb3 * gas * .1, deepTint.a);
-  vec4 s = texture(near, (q + cam * .34) / nearSize); vec3 far = s.rgb / max(s.a, .01); c = mix(c, mix(far * .62, fog * 1.1 + neb3 * gas * .25, nearFog), smoothstep(.2, .8, s.a));
+  // The backdrop and what stands before it go by at their own pace, and neither is ever enlarged: the backdrop goes on, mirrored, only at the edges.
+  vec3 dp = texture(deep, (q + cam * vec2(.11, .03) - vec2(0., deepSize.z)) / deepSize.xy).rgb; c = mix(c, dp * deepTint.rgb * (1. + dp) + neb3 * gas * .1, deepTint.a);
+  // What stands closer hangs from the top and rises from the bottom, each half at its own size, and there is nothing in between.
+  vec2 w = q + cam * .34; float up = min(w.y, nearSize.y * .5), low = max(w.y - nearSize.z, -nearSize.y * .5) + nearSize.y; vec4 s = texture(near, vec2(w.x / nearSize.x, (w.y < nearSize.z * .5 ? up : low) / nearSize.y)); vec3 far = s.rgb / max(s.a, .01); c = mix(c, mix(far * .62, fog * 1.1 + neb3 * gas * .25, nearFog), smoothstep(.2, .8, s.a));
   return c;
 }
 void main(){

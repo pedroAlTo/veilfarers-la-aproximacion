@@ -5,8 +5,8 @@ import { newGame, step, spawn, strike, boss } from '../src/rules/game.js';
 import { BOSSES, FOES, STAGE } from '../src/data/index.js';
 import { ACT_NAMES, begin, covered } from '../src/rules/acts.js';
 import { spotAngle } from '../src/rules/bestiary.js';
-import { arena } from '../src/rules/world.js';
-function meet(kind, form) { const g = newGame({ seed: 4, route: [0, STAGE.belt] }); g.pending = []; g.eventWait = g.crateWait = 1e9; g.foes = []; g.weapons = {}; const a = arena(1), x = (a.x0 + a.x1) / 2; Object.assign(g.player, { x: x - 220, y: 512 }); g.bossOf[1] = 1; const f = spawn(g, kind, x, 512, { region: 1 }); f.dir = -1; if (form) Object.assign(f, { phase: 2, form: 2, hp: f.maxHp * .6 }); return [g, f]; }
+import { arena, MID, TILE } from '../src/rules/world.js';
+function meet(kind, form) { const g = newGame({ seed: 4, route: [0, STAGE.belt] }); g.pending = []; g.eventWait = g.crateWait = 1e9; g.foes = []; g.weapons = {}; const a = arena(1), x = (a.x0 + a.x1) / 2; Object.assign(g.player, { x: x - 220, y: MID * TILE }); g.bossOf[1] = 1; const f = spawn(g, kind, x, MID * TILE, { region: 1 }); f.dir = -1; if (form) Object.assign(f, { phase: 2, form: 2, hp: f.maxHp * .6 }); return [g, f]; }
 const run = (g, s, each, input = {}) => { for (let i = 0; i < s * 60; i++) { g.pending = []; g.state = 'play'; g.player.inv = 1; g.player.hull = 90; step(g, input); each?.(); } };
 test('cada jefe tiene dos ataques o más por fase, sus oleadas, y al menos dos se activan y cambian de forma', () => {
   for (const [kind, b] of Object.entries(BOSSES)) { assert.equal(b.acts.length, 3, kind); for (const l of b.acts) { assert.ok(l.length >= 2, kind); assert.ok(l.every(id => ACT_NAMES.includes(id)), kind); } assert.ok(new Set(b.acts.flat()).size >= 3, kind); assert.ok([b.wave.who].flat().every(k => FOES[k]), kind); }
