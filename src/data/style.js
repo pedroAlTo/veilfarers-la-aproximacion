@@ -3,6 +3,7 @@
 //   `body` and `light`: the two colours of whatever comes to live there from another place: its matter, and what shines in it.
 //   `dye`: how much of them it takes, from 0 to 1. `foes` and `props`: who takes them (`p11_` and the like never do: they are already from there).
 //   `wall`, `sky`: light of the walls and of the backdrop (1 is as drawn). `paint`: how much colour the walls keep.
+//   `hue`: the colour of the whole place, in degrees, when it has a clear one. A ship of that colour gets a thin line of light (draw/rim.js).
 import { STAGES } from './regions.js';
 const list = s => s.split(' '), BEASTS = 'swarmer parasite finned beetle mosquito carapace reaper xiphos weaver carrier plasma cannon bioturret spike behemoth leviathan', FLEET = 'blade disk mechabug wasp stalker sentry skimmer strike barrier bomber dart rail artillery laserturret emp barrel walker dread';
 const FLESH = { body: '#b98f6e', light: '#ff8a3c', dye: .8, foes: list(BEASTS + ' brooder'), props: list('glands drip geyser cellviolet cellgold isle isle2 clutch') }, MARBLE = { body: '#cdb996', light: '#ffc04a', dye: .82, wall: .72, foes: list('brood parasite shardling iris geode golem pillarlaser laserturret crystalmine barrel'), props: [] };
@@ -25,5 +26,7 @@ export const STYLE = {
   temple: MARBLE,
   datavault: DATA,
 };
+// Measured on the screen, walls and backdrop together. Temple, belt and the two places of violet and marble have no clear one.
+const HUE = { threshold: 226, eater: 347, storm: 256, graveyard: 344, hollow: 213, forge: 7, garden: 110, hive: 13, reef: 203, maw: 67, vault: 249, datavault: 242 };
 // The style of each region, by its number, with what is not said.
-export const STYLES = STAGES.map(s => ({ id: s.id, body: '#888888', light: '#ffffff', dye: 0, foes: [], props: [], wall: 1, sky: 1, paint: 1, ...STYLE[s.id] }));
+export const STYLES = STAGES.map(s => ({ id: s.id, body: '#888888', light: '#ffffff', dye: 0, foes: [], props: [], wall: 1, sky: 1, paint: 1, hue: HUE[s.id], ...STYLE[s.id] }));

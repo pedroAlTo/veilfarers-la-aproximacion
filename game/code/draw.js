@@ -62,7 +62,7 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
   const FLAT = { w: '#ffffff', y: '#fff3a6', c: '#5fdcff', k: INK, m: '#ff6fa8', e: '#ff4433', l: '#86ff7d', f: '#ffb13d' }, GLOW$1 = new Set('ycmelf');
   const ALIVE = new Set('pto'), rgb$2 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), PAL = {}; for (const [k, v] of Object.entries(FLAT)) PAL[k] = rgb$2(v); for (const [k, v] of Object.entries(RAMPS)) v.forEach((c, i) => { PAL[k + i] = rgb$2(c); });
 
-  function sheet(W, H) { return { W, H, a: new Uint8ClampedArray(W * H * 4), n: new Uint8ClampedArray(W * H * 4), e: new Uint8ClampedArray(W * H * 4) }; }
+  function sheet$1(W, H) { return { W, H, a: new Uint8ClampedArray(W * H * 4), n: new Uint8ClampedArray(W * H * 4), e: new Uint8ClampedArray(W * H * 4) }; }
   const canvasOf = (data, W, H) => { const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').putImageData(new ImageData(data, W, H), 0, 0); return c; };
   const toCanvases = s => ({ a: canvasOf(s.a, s.W, s.H), n: canvasOf(s.n, s.W, s.H), e: canvasOf(s.e, s.W, s.H), w: s.W / Z, h: s.H / Z });
 
@@ -70,7 +70,7 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
   //   'r2 x,y x,y x,y' polygon, 'r2- …' line, 'r2* …' pixels, 'r2# x,y,w,h' rectangle, 'r2o x,y,rx,ry' ellipse
   // Options in the first element: { flip: h } mirrors top to bottom, { sy, cy } squeezes, { dx, dy } moves, { bare } without outline.
   function draw(w, h, parts, { sx = 1, rocky = false } = {}) {
-    const W = Math.round(w * Z), H = Math.round(h * Z), out = sheet(W, H);
+    const W = Math.round(w * Z), H = Math.round(h * Z), out = sheet$1(W, H);
     for (const [partNo, part] of parts.entries()) {
       let o = {}, list = part; if (typeof part[0] === 'object') { o = part[0]; list = part.slice(1); } const layer = new Array(W * H); let x0 = W, x1 = 0, y0 = H, y1 = 0;
       const place = (x, y) => { if (o.flip) y = o.flip - y; if (o.sy) y = (y - o.cy) * o.sy + o.cy; return [((x + (o.dx || 0) - w / 2) * sx + w / 2) * Z, (y + (o.dy || 0)) * Z]; };
@@ -197,7 +197,7 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
   // `w` answers code(x,y), back(x,y), mat(x,y), worn(x,y) for tiles. Paints `cols` × `rows` tiles from (tx0, ty0).
   // `tone`: { c: colour, k: how much of it }, to paint a material in another colour.
   function paint$1(w, tx0, ty0, cols, rows, tone) {
-    const W = cols * T, H = rows * T, out = sheet(W, H), height = new Float32Array(W * H), metal = new Uint8Array(W * H);
+    const W = cols * T, H = rows * T, out = sheet$1(W, H), height = new Float32Array(W * H), metal = new Uint8Array(W * H);
     for (let ty = 0; ty < rows; ty++) for (let tx = 0; tx < cols; tx++) {
       const gx = tx0 + tx, gy = ty0 + ty, code = w.code(gx, gy), back = w.back(gx, gy); if (!code && !back) continue; const m = w.mat(gx, gy), M = MATERIALS[m], hard = M.made, ground = TEX['g' + M.art], surface = code === rules.SOLID && SURFACES[M.art], stone = surface || TEX['m' + M.art], moved = code === rules.SOLID && drift(gx, gy, T, hard || M.art === '08'), [ox, oy] = surface ? surface.shift : [0, 0], seed = hash$1(gx, gy), n = (x, y) => w.code(gx + x, gy + y), solid = code > 0, open = (x, y) => solid ? !n(x, y) : n(x, y) > 0;
       const u = open(0, -1), d = open(0, 1), l = open(-1, 0), r = open(1, 0), ul = open(-1, -1), ur = open(1, -1), dl = open(-1, 1), dr = open(1, 1), plate = hash$1(gx >> 1, gy) % 5, worn = solid && w.worn?.(gx, gy), block = solid && code !== rules.PANEL ? blockOf(n, seed) : 0;
@@ -3320,7 +3320,7 @@ void main(){ vec2 u = uv; if (wave.w > 0.) { vec2 d = (uv - wave.xy) * res; floa
   function createFire() {
     const out = {};
     for (const look of ['fire', 'veil']) out[look] = [12, 22, 40].map((R, big) => [0, 1].map(v => Array.from({ length: FRAMES }, (_, f) => {
-      const u = f / (FRAMES - 1), S = R * 2 + 4, s = sheet(S, S), grow = .5 + .5 * Math.sqrt(u); const heat = (x, y) => { const d = Math.hypot(x - S / 2, y - S / 2) / (R * grow), k = 96 / R; const n = at(soft, x * k * .5 + v * 90, y * k * .5 + v * 50 - f * 3) * .75 + at(rough, x * k * .4 + v * 31, y * k * .4 - f * 2) * .35; return 1.25 - d * .85 + (n - .55) * 1.7 - u * .75; };
+      const u = f / (FRAMES - 1), S = R * 2 + 4, s = sheet$1(S, S), grow = .5 + .5 * Math.sqrt(u); const heat = (x, y) => { const d = Math.hypot(x - S / 2, y - S / 2) / (R * grow), k = 96 / R; const n = at(soft, x * k * .5 + v * 90, y * k * .5 + v * 50 - f * 3) * .75 + at(rough, x * k * .4 + v * 31, y * k * .4 - f * 2) * .35; return 1.25 - d * .85 + (n - .55) * 1.7 - u * .75; };
       for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const h = heat(x, y), p = (y * S + x) * 4; if (h < .28 || Math.hypot(x - S / 2, y - S / 2) > R) continue; const temp = h * 1.25 - u * 1.15, i = temp > .92 ? 0 : temp > .7 ? 1 : temp > .47 ? 2 : temp > .3 ? 3 : temp > .2 ? 4 : -1, nx = heat(x - 2, y) - heat(x + 2, y), ny = heat(x, y - 2) - heat(x, y + 2), l = Math.hypot(nx, ny, .35), q = SMOKE[look], g = .55 + h * .5 * (1 - u * .4); for (let k = 0; k < 3; k++) { s.a[p + k] = i < 0 ? q[k] * g : HOT[look][i][k] * .5; if (i >= 0) s.e[p + k] = HOT[look][i][k]; } s.a[p + 3] = s.e[p + 3] = s.n[p + 3] = 255; s.n[p] = 128 + nx / l * -127; s.n[p + 1] = 128 + ny / l * -127; }
       return toCanvases(s);
     }))); return out;
@@ -3345,6 +3345,28 @@ void main(){ vec2 u = uv; if (wave.w > 0.) { vec2 d = (uv - wave.xy) * res; floa
   }
   // The light and the colour of a piece of wall.
   function tune(c, light, colour) { if (light === 1 && colour === 1) return c; const one = i => { const o = document.createElement('canvas'); o.width = i.width; o.height = i.height; const x = o.getContext('2d'); x.filter = `brightness(${light}) saturate(${colour})`; x.drawImage(i, 0, 0); return o; }; return { ...c, a: one(c.a), e: one(c.e) }; }
+
+  // A thin line of light around the ship, only where the region is of its own colour (`hue` in data/style.js) and it would get lost.
+  const TINT = '#a8d9f0', NEAR = 30, PAD = 6;
+  const sheet = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  // The colour a picture is mostly of, in degrees; null when it is grey or of many colours.
+  function hueOf(d) {
+    let x = 0, y = 0, all = 0, n = 0;
+    for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 128) continue; n++; const r = d[i], g = d[i + 1], b = d[i + 2], top = Math.max(r, g, b), much = top - Math.min(r, g, b); if (much < 8) continue; const h = (top === r ? (g - b) / much : top === g ? 2 + (b - r) / much : 4 + (r - g) / much) * Math.PI / 3; x += Math.cos(h) * much; y += Math.sin(h) * much; all += much; }
+    return !n || all / n < 20 || Math.hypot(x, y) / all < .6 ? null : (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+  }
+  const close = (a, b) => a != null && b != null && Math.abs((a - b + 540) % 360 - 180) < NEAR;
+  function createRim() {
+    const hues = new Map(), lines = new WeakMap();
+    const hue = (id, f) => { if (!hues.has(id)) hues.set(id, hueOf(f.a.getContext('2d').getImageData(0, 0, f.a.width, f.a.height).data)); return hues.get(id); };
+    function line(f) {
+      let c = lines.get(f); if (c) return c; const w = f.a.width + PAD * 2, h = f.a.height + PAD * 2, solid = sheet(w, h), s = solid.getContext('2d'), k = f.a.width / f.w * .62;
+      s.drawImage(f.a, PAD, PAD); s.globalCompositeOperation = 'source-in'; s.fillStyle = TINT; s.fillRect(0, 0, w, h);
+      c = sheet(w, h); const x = c.getContext('2d'); x.globalAlpha = .5; x.filter = `blur(${k * 2}px)`; x.drawImage(solid, 0, 0); x.filter = 'none'; x.globalAlpha = 1;
+      for (let i = 0; i < 12; i++) x.drawImage(solid, Math.cos(i * Math.PI / 6) * k, Math.sin(i * Math.PI / 6) * k); x.globalCompositeOperation = 'destination-out'; x.drawImage(f.a, PAD, PAD); lines.set(f, c); return c;
+    }
+    return { draw(E, id, f, x, y, region) { if (region == null || !close(hue(id, f), region)) return false; const k = f.w / f.a.width; E.save(); E.globalAlpha = .62; E.globalCompositeOperation = 'lighter'; E.drawImage(line(f), x - f.w / 2 - PAD * k, y - f.h / 2 - PAD * k, f.w + PAD * 2 * k, f.h + PAD * 2 * k); E.restore(); return true; } };
+  }
 
   // What the power of each ship looks like while it lasts. The rules are in rules/powers.js.
   function createPowerShow({ A, E, S, energy, ring, line, disc, box, lamp, sprite, puff, X, Y }) {
@@ -3907,7 +3929,7 @@ void main(){ vec2 u = uv; if (wave.w > 0.) { vec2 d = (uv - wave.xy) * res; floa
   // The backdrop of a region, lighter or darker (data/style.js).
   const under = (look, z) => z === 1 ? look : { ...look, deep: look.deep.map((v, i) => i < 3 ? v * z : v), neb1: look.neb1.map(v => v * z), neb2: look.neb2.map(v => v * z), neb3: look.neb3.map(v => v * z), fog: look.fog.map(v => v * z) };
   function createView(canvas, S) {
-    let R = 1.67, U = 1.5; const F = createFire(), gl = createGL(canvas), pic = {}, ctx = {}, parts = [], numbers = [], lamps = [], cam = { x: 0, y: 0, set: false, shake: 0 }, seen = new Uint8Array(WIDE * rules.MAP_H / 4), chunks = new Map(); let W = 960, H = 540, zoom = 1, X0 = 0, Y0 = 0, time = 0, wave = null, hurtGlow = 0, broken = 0, quality = 2, bank = 0, flash = 0, world = null, leg = -1, lights = [];
+    let R = 1.67, U = 1.5; const F = createFire(), gl = createGL(canvas), pic = {}, ctx = {}, parts = [], numbers = [], lamps = [], cam = { x: 0, y: 0, set: false, shake: 0 }, seen = new Uint8Array(WIDE * rules.MAP_H / 4), chunks = new Map(), rim = createRim(); let W = 960, H = 540, zoom = 1, X0 = 0, Y0 = 0, time = 0, wave = null, hurtGlow = 0, broken = 0, quality = 2, bank = 0, flash = 0, world = null, leg = -1, lights = [];
     for (const k of 'ANE') { pic[k] = document.createElement('canvas'); ctx[k] = pic[k].getContext('2d'); } const { A, N: Nn, E } = ctx, energy = createEnergy(E), plain = gl ? null : canvas.getContext('2d');
     if (gl) { const k = document.createElement('canvas'), size = 512; k.width = k.height = size; const x = k.getContext('2d'), d = x.createImageData(size, size), a = clouds(size, 3, 4, 6), b = clouds(size, 77, 3, 6); for (let i = 0; i < size * size; i++) d.data.set([a[i] * 255, b[i] * 255, 0, 255], i * 4); x.putImageData(d, 0, 0); gl.haze(k); }
     const tileSource = w => ({ code: (x, y) => { if (x < 0 || y < 0 || x >= rules.MAP_W || y >= rules.MAP_H) return 1; const t = w.tiles[y * rules.MAP_W + x]; return t === rules.GATE ? 0 : t; }, back: (x, y) => x < 0 || y < 0 || x >= rules.MAP_W || y >= rules.MAP_H ? 0 : w.back[y * rules.MAP_W + x], mat: (x, y) => w.mat[Math.max(0, Math.min(rules.MAP_H - 1, y)) * rules.MAP_W + Math.max(0, Math.min(rules.MAP_W - 1, x))], worn: (x, y) => { const i = y * rules.MAP_W + x, hp = w.hp.get(i); return hp != null && hp < (w.tiles[i] === rules.PANEL ? 22 : 45); } });
@@ -4038,7 +4060,7 @@ void main(){ vec2 u = uv; if (wave.w > 0.) { vec2 d = (uv - wave.xy) * res; floa
         for (const o of g.weapons.option ? g.options : []) { sprite(S.bits[view.ship] || S.option, time * 14, X(o.x), Y(o.y), p.dir); }
         if (alive) arsenal.over(g);
         if (alive) {
-          const blink = p.inv > .15 && p.inv < 1.2 && !g.special && Math.floor(time * 20) % 2, frame = S.ships[view.ship].living ? time * 8 : Math.round(3 - bank * 3), ship = S.ships[view.ship], look = p.hull < st.hull * .3 && ship.broken || ship.whole, ghost = g.special?.id === 'phantom'; if (ghost) { A.globalAlpha = Nn.globalAlpha = .25; ring(px, py, 34 + Math.sin(time * 9) * 3, '#4dff9a', 1.5, 0, 1, .6, .7); } if (!blink) { const push = Math.abs(p.vx) > 70 ? 24 : 13; if (ship.smoke && moving) for (const [dx, dy] of ship.smoke) if (Math.random() < .16) puff({ look: 'smoke', x: p.x + p.dir * dx, y: p.y + dy, r: 3 + Math.random() * 3, life: .8, vx: -p.dir * 60, vy: dy < -10 ? -36 : 0 }); for (const [dy, m, far = ship.back] of ship.exhaust) energy.fire(g.over > 0 ? 'orange' : ship.tone || 'cyan', px - p.dir * far, py + dy, p.dir, (push * 1.7 + Math.random() * 9) * m, 7); sprite(look, frame, px, py, p.dir, hurtGlow > .85 ? .8 : 0); arms.turret(g, time); } A.globalAlpha = Nn.globalAlpha = 1;
+          const blink = p.inv > .15 && p.inv < 1.2 && !g.special && Math.floor(time * 20) % 2, frame = S.ships[view.ship].living ? time * 8 : Math.round(3 - bank * 3), ship = S.ships[view.ship], look = p.hull < st.hull * .3 && ship.broken || ship.whole, ghost = g.special?.id === 'phantom'; if (ghost) { A.globalAlpha = Nn.globalAlpha = .25; ring(px, py, 34 + Math.sin(time * 9) * 3, '#4dff9a', 1.5, 0, 1, .6, .7); } if (!blink) { const push = Math.abs(p.vx) > 70 ? 24 : 13; if (ship.smoke && moving) for (const [dx, dy] of ship.smoke) if (Math.random() < .16) puff({ look: 'smoke', x: p.x + p.dir * dx, y: p.y + dy, r: 3 + Math.random() * 3, life: .8, vx: -p.dir * 60, vy: dy < -10 ? -36 : 0 }); for (const [dy, m, far = ship.back] of ship.exhaust) energy.fire(g.over > 0 ? 'orange' : ship.tone || 'cyan', px - p.dir * far, py + dy, p.dir, (push * 1.7 + Math.random() * 9) * m, 7); sprite(look, frame, px, py, p.dir, hurtGlow > .85 ? .8 : 0); if (!ghost) { const list = p.dir < 0 ? look.left : look.right; rim.draw(E, view.ship, list[(Math.floor(frame) % list.length + list.length) % list.length], snap(px - look.w / 2) + look.w / 2, snap(py - look.h / 2) + look.h / 2, data.STYLES[g.route[g.here]].hue); } arms.turret(g, time); } A.globalAlpha = Nn.globalAlpha = 1;
           // The shield is a blue bubble: one ring for each charge. While it recharges, the ring closes little by little.
           if (p.charges) { const t = E.createRadialGradient(px, py, 12, px, py, 35); t.addColorStop(0, '#5fdcff00'); t.addColorStop(.75, '#5fdcff10'); t.addColorStop(1, '#5fdcff66'); E.save(); E.translate(px, py); E.scale(1, .66); E.translate(-px, -py); E.fillStyle = t; E.beginPath(); E.arc(px, py, 35, 0, 6.2832); E.fill(); E.restore(); for (let i = 0; i < p.charges; i++) ring(px, py, 35 + i * 4, i % 2 ? '#7da7ff' : '#5fdcff', 1.5, 0, 1, .66); const a = time * .35 % 1; ring(px, py, 35, '#ffffff', 2, a, a + .1, .66); lamp(p.x, p.y, 74, [.2, .7, 1]); } if (p.charges < st.charges) ring(px, py, 35 + p.charges * 4, '#3f63c4', 1.5, 0, 1 - p.recharge / st.recharge, .66); if (broken > 0) ring(px, py, 35 + (.45 - broken) * 80, '#bff4ff', 3, 0, 1, .66, broken / .45); if (g.over > 0) lamp(p.x, p.y, 120, [1.2, .9, .2]);
         }

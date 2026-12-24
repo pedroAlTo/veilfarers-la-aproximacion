@@ -21,6 +21,8 @@ Lo que ya comparten la web, el creador y las portadas:
 
 **Decidido y aplicado (0.21.3):** los muros se apagan donde competían con los enemigos (luz, y color si se dice): Crystal Hollow 70 % y color 80 %, Eclipse Temple y The Frozen Hour 72 %, Star-Eater 78 % y color 90 %, The Maw 82 %, Orbital Garden 82 % y color 90 %, y Veil Storm, Amber Hive, Abyssal Reef y las dos Vault 85 %. El fondo, el decorado y los enemigos no cambian.
 
+**Decidido y aplicado (0.21.4):** la nave lleva un borde de luz fino, azul pálido, solo donde la región es de su mismo color. Es un efecto sobre su silueta, no un dibujo.
+
 Por decidir, con mi propuesta: el logo de las portadas; ilustraciones solo entre partidas; especies y Casas con sus mismos diseños.
 
 ## Pilares (propuesta)
