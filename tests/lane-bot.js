@@ -5,8 +5,8 @@ import { STAGE, FOES } from '../src/data/index.js';
 import { solidAt, boxHits, MID, TILE } from '../src/rules/world.js';
 const DIRS = [[0, 0], ...Array.from({ length: 8 }, (_, i) => [Math.cos(i * Math.PI / 4), Math.sin(i * Math.PI / 4)])];
 export function drift({ seed = 7, route = [0, STAGE.slipstream], limit = 420, setup, each, theme } = {}) {
-  const g = newGame({ seed, route, theme }); g.pending = []; setup?.(g); let dir = [0, 0], n = 0, hits = 0, best = 0; const marks = [];
-  while (g.time < limit && g.state !== 'over' && !g.lane?.done) {
+  const g = newGame({ seed, route, theme }); g.pending = []; setup?.(g); const L0 = g.lane; let dir = [0, 0], n = 0, hits = 0, best = 0; const marks = [];
+  while (g.time < limit && g.state !== 'over' && g.lane && !g.lane.done) {
     if (g.state === 'shop') { buy(g, 0); if (g.state === 'shop') leaveShop(g); continue; } const p = g.player, L = g.lane, b = L.boss && !L.boss.gone ? L.boss : null;
     if (n++ % 5 === 0) {
       const item = g.items.find(o => (o.kind === 'power' || o.kind === 'repair') && o.x > p.x - 120 && o.x < p.x + 330), foe = b || g.foes.filter(f => f.x > p.x + 30 && f.x < L.x + g.view.w).sort((a, c) => a.x - c.x)[0], row = item ? item.y : foe === b && b ? b.own ? b.y + b.own.core[1] * b.side : b.y : foe ? foe.y : MID * TILE, col = item ? item.x : L.x - g.view.w * .5; let least = 1e9;
@@ -15,6 +15,6 @@ export function drift({ seed = 7, route = [0, STAGE.slipstream], limit = 420, se
     }
     step(g, { x: dir[0], y: dir[1], nova: L.charge >= 1 && g.foes.length > 0 }); each?.(g); for (const e of g.events) { if (e.type === 'hull') hits++; if (e.type === 'boss' || e.type === 'phase') marks.push(Math.round(L.t)); } best = Math.max(best, L.got.length);
   }
-  return { state: g.lane?.done ? 'done' : g.state, time: Math.round(g.lane?.t || 0), at: Math.round((g.lane.x / TILE) % 5184), hits, best, left: g.lane.got.length, hull: Math.round(g.player.hull / stats(g).hull * 100), marks: marks.join('/'), game: g };
+  return { state: L0.lost ? 'thrown' : L0.done ? 'done' : g.state, time: Math.round(L0.t), at: Math.round((L0.x / TILE) % 5184), hits, fell: L0.fell, best, left: L0.got.length, hull: Math.round(g.player.hull / stats(g).hull * 100), marks: marks.join('/'), game: g };
 }
 if (process.argv[1]?.endsWith('lane-bot.js')) for (let seed = +process.argv[2] || 1; seed <= (+process.argv[3] || 8); seed++) { const { game, ...r } = drift({ seed, theme: process.argv[4] }); console.log(process.argv[4] || '', seed, JSON.stringify(r)); }

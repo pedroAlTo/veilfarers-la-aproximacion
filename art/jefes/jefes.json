@@ -1,0 +1,1570 @@
+[
+ {
+  "id": "01-threshold-station",
+  "index": 0,
+  "boss": "Bastión IX",
+  "stage": "Threshold Station",
+  "color": "#61e5ff",
+  "pattern": "Esclusa blindada",
+  "style": "Acoplamiento",
+  "hint": "Las dos puertas se acoplan frente al reactor. Cuando se enciendan las guías, alinea la nave con el hueco y dispara. Esquiva las baterías durante el cierre.",
+  "hp": 16,
+  "atlas": "atlas.png",
+  "atlasSize": [
+   1664,
+   1408
+  ],
+  "units": "px",
+  "axis": "x-right y-down",
+  "rotation": "radians",
+  "frames": {
+   "body": {
+    "file": "body.png",
+    "label": "Carcasa",
+    "pivot": [
+     287.5,
+     311.5
+    ],
+    "rect": [
+     4,
+     4,
+     575,
+     623
+    ],
+    "socket": [
+     290,
+     415
+    ],
+    "radius": 45,
+    "rails": [
+     [
+      620,
+      92
+     ],
+     [
+      620,
+      528
+     ]
+    ]
+   },
+   "door": {
+    "file": "door.png",
+    "label": "Compuerta",
+    "pivot": [
+     101,
+     412
+    ],
+    "rect": [
+     587,
+     4,
+     203,
+     418
+    ]
+   },
+   "port": {
+    "file": "port.png",
+    "label": "Aro",
+    "pivot": [
+     152,
+     148
+    ],
+    "rect": [
+     798,
+     4,
+     304,
+     296
+    ]
+   },
+   "core": {
+    "file": "core.png",
+    "label": "Núcleo",
+    "pivot": [
+     107.5,
+     108.5
+    ],
+    "rect": [
+     1110,
+     4,
+     215,
+     217
+    ]
+   },
+   "weapon": {
+    "file": "weapon.png",
+    "label": "Arma",
+    "pivot": [
+     239,
+     96
+    ],
+    "rect": [
+     1333,
+     4,
+     281,
+     180
+    ],
+    "tip": [
+     4,
+     92
+    ],
+    "muzzles": [
+     [
+      18,
+      56
+     ],
+     [
+      18,
+      129
+     ]
+    ]
+   },
+   "truss": {
+    "file": "truss.png",
+    "label": "Soporte",
+    "pivot": [
+     212,
+     80.5
+    ],
+    "rect": [
+     4,
+     635,
+     424,
+     161
+    ]
+   }
+  },
+  "gate": {
+   "x": 620,
+   "cycle": 4.7,
+   "travel": 102,
+   "armorWidth": 142
+  }
+ },
+ {
+  "id": "02-asteroid-belt",
+  "index": 1,
+  "boss": "Quebranta",
+  "stage": "Asteroid Belt",
+  "color": "#ffb243",
+  "pattern": "Fisión minera",
+  "style": "Fragmentación",
+  "hint": "Al romper la refinería, cada mitad conserva su propia trayectoria. Desintegra las cuatro rocas pequeñas antes de que vuelvan a cruzar tu ruta.",
+  "hp": 7,
+  "atlas": "atlas.png",
+  "atlasSize": [
+   1664,
+   1408
+  ],
+  "units": "px",
+  "axis": "x-right y-down",
+  "rotation": "radians",
+  "frames": {
+   "factory": {
+    "file": "factory.png",
+    "label": "Refinería",
+    "pivot": [
+     167.5,
+     162
+    ],
+    "rect": [
+     4,
+     4,
+     335,
+     324
+    ]
+   },
+   "chunk": {
+    "file": "chunk.png",
+    "label": "Fragmento",
+    "pivot": [
+     150,
+     148
+    ],
+    "rect": [
+     347,
+     4,
+     300,
+     296
+    ]
+   },
+   "rock": {
+    "file": "rock.png",
+    "label": "Roca",
+    "pivot": [
+     158.5,
+     129
+    ],
+    "rect": [
+     655,
+     4,
+     317,
+     258
+    ]
+   },
+   "core": {
+    "file": "core.png",
+    "label": "Núcleo",
+    "pivot": [
+     108.5,
+     112.5
+    ],
+    "rect": [
+     980,
+     4,
+     217,
+     225
+    ]
+   },
+   "ore": {
+    "file": "ore.png",
+    "label": "Mineral",
+    "pivot": [
+     76,
+     69
+    ],
+    "rect": [
+     1205,
+     4,
+     152,
+     138
+    ]
+   }
+  }
+ },
+ {
+  "id": "03-inside-the-star-eater",
+  "index": 2,
+  "boss": "Sístole",
+  "stage": "Inside the Star-Eater",
+  "color": "#ff435f",
+  "pattern": "Corona de sangre",
+  "style": "Cristal craneal",
+  "hint": "Apunta al cristal alargado de la frente. Sigue su giro mientras Sístole inclina la cabeza y evita el abanico de sangre que lanza al morder.",
+  "hp": 16,
+  "atlas": "atlas.png",
+  "atlasSize": [
+   1664,
+   1408
+  ],
+  "units": "px",
+  "axis": "x-right y-down",
+  "rotation": "radians",
+  "frames": {
+   "skull": {
+    "file": "skull.png",
+    "label": "Maxilar",
+    "pivot": [
+     361,
+     221
+    ],
+    "rect": [
+     4,
+     4,
+     440,
+     333
+    ],
+    "crystal": [
+     148,
+     88
+    ],
+    "axis": -0.86,
+    "crystalRadii": [
+     59,
+     20
+    ]
+   },
+   "jaw": {
+    "file": "jaw.png",
+    "label": "Mandíbula",
+    "pivot": [
+     397,
+     55
+    ],
+    "rect": [
+     452,
+     4,
+     436,
+     197
+    ]
+   },
+   "upper": {
+    "file": "upper.png",
+    "label": "Tendón",
+    "pivot": [
+     253,
+     78
+    ],
+    "rect": [
+     896,
+     4,
+     312,
+     141
+    ],
+    "end": [
+     58,
+     78
+    ]
+   }
+  },
+  "mouth": {
+   "parent": "skull",
+   "child": "jaw",
+   "hinge": [
+    361,
+    221
+   ],
+   "childPivot": [
+    397,
+    55
+   ],
+   "closed": [
+    -0.01,
+    0.004
+   ],
+   "open": [
+    0.17,
+    -0.37
+   ],
+   "scale": [
+    1,
+    0.885
+   ],
+   "drawOrder": [
+    "jaw",
+    "skull"
+   ],
+   "secondaryScale": 0.42
+  }
+ },
+ {
+  "id": "04-veil-storm",
+  "index": 3,
+  "boss": "Véspera",
+  "stage": "Veil Storm",
+  "color": "#f683ff",
+  "pattern": "Espejos del Velo",
+  "style": "Identificación",
+  "hint": "Busca la polilla con el cristal rosa. Al cambiar de posición deja dos reflejos azules. Disparar a un reflejo devuelve una ráfaga.",
+  "hp": 16,
+  "atlas": "atlas.png",
+  "atlasSize": [
+   1664,
+   1408
+  ],
+  "units": "px",
+  "axis": "x-right y-down",
+  "rotation": "radians",
+  "frames": {
+   "wingL": {
+    "file": "wingL.png",
+    "label": "Ala izq.",
+    "pivot": [
+     292,
+     210
+    ],
+    "rect": [
+     4,
+     4,
+     316,
+     310
+    ]
+   },
+   "wingR": {
+    "file": "wingR.png",
+    "label": "Ala der.",
+    "pivot": [
+     24,
+     210
+    ],
+    "rect": [
+     328,
+     4,
+     312,
+     306
+    ]
+   },
+   "thorax": {
+    "file": "thorax.png",
+    "label": "Tórax",
+    "pivot": [
+     64,
+     146
+    ],
+    "rect": [
+     648,
+     4,
+     128,
+     292
+    ]
+   },
+   "prism": {
+    "file": "prism.png",
+    "label": "Prisma",
+    "pivot": [
+     86,
+     124.5
+    ],
+    "rect": [
+     784,
+     4,
+     172,
+     249
+    ]
+   },
+   "core": {
+    "file": "core.png",
+    "label": "Núcleo",
+    "pivot": [
+     115.5,
+     113.5
+    ],
+    "rect": [
+     964,
+     4,
+     231,
+     227
+    ]
+   }
+  }
+ },
+ {
+  "id": "05-cryo-rift",
+  "index": 4,
+  "boss": "Boreal",
+  "stage": "Cryo Rift",
+  "color": "#95ecff",
+  "pattern": "Marea de escarcha",
+  "style": "Serpiente de hielo",
+  "hint": "Dispara a los tres enganches del techo. Cada carámbano que caiga sobre el lomo de Boreal le quita una vida. Esquiva sus ráfagas de hielo.",
+  "hp": 3,
+  "atlas": "atlas.png",
+  "atlasSize": [
+   2048,
+   1536
+  ],
+  "units": "px",
+  "axis": "x-right y-down",
+  "rotation": "radians",
+  "frames": {
+   "crest": {
+    "label": "Cresta",
+    "pivot": [
+     274,
+     352
+    ],
+    "file": "crest.png",
+    "rect": [
+     4,
+     4,
+     615,
+     621
+    ]
+   },
+   "mantle": {
+    "label": "Manto",
+    "pivot": [
+     282,
+     275
+    ],
+    "file": "mantle.png",
+    "rect": [
+     627,
+     4,
+     578,
+     502
+    ]
+   },
+   "ice": {
+    "file": "ice.png",
+    "label": "Carámbano",
+    "pivot": [
+     87,
+     38
+    ],
+    "rect": [
+     1213,
+     4,
+     177,
+     413
+    ]
+   },
+   "skull": {
+    "file": "skull.png",
+    "label": "Maxilar",
+    "pivot": [
+     371,
+     247
+    ],
+    "rect": [
+     1398,
+     4,
+     459,
+     372
+    ]
+   },
+   "ring": {
+    "label": "Escama",
+    "pivot": [
+     268,
+     190
+    ],
+    "file": "ring.png",
+    "rect": [
+     4,
+     633,
+     569,
+     361
+    ]
+   },
+   "spear": {
+    "label": "Aguja caudal",
+    "pivot": [
+     87,
+     166
+    ],
+    "file": "spear.png",
+    "rect": [
+     581,
+     633,
+     642,
+     300
+    ]
+   },
+   "jaw": {
+    "file": "jaw.png",
+    "label": "Mandíbula",
+    "pivot": [
+     406,
+     63
+    ],
+    "rect": [
+     1231,
+     633,
+     446,
+     257
+    ]
+   },
+   "core": {
+    "file": "core.png",
+    "label": "Núcleo",
+    "pivot": [
+     120,
+     127
+    ],
+    "rect": [
+     1685,
+     633,
+     240,
+     254
+    ]
+   }
+  },
+  "mouth": {
+   "parent": "skull",
+   "child": "jaw",
+   "hinge": [
+    371,
+    247
+   ],
+   "childPivot": [
+    406,
+    63
+   ],
+   "closed": [
+    -0.01,
+    0
+   ],
+   "open": [
+    0.17,
+    -0.37
+   ],
+   "scale": [
+    1,
+    0.91
+   ],
+   "drawOrder": [
+    "jaw",
+    "skull"
+   ],
+   "secondaryScale": 0.42
+  },
+  "iceMounts": [
+   [
+    493,
+    79
+   ],
+   [
+    711,
+    110
+   ],
+   [
+    929,
+    58
+   ]
+  ],
+  "spine": {
+   "pieces": [
+    "crest",
+    "mantle",
+    "crest",
+    "mantle",
+    "mantle",
+    "crest",
+    "mantle",
+    "mantle",
+    "ring",
+    "mantle",
+    "ring",
+    "ring",
+    "ring",
+    "ring"
+   ],
+   "widths": [
+    172,
+    163,
+    158,
+    153,
+    148,
+    142,
+    136,
+    129,
+    130,
+    114,
+    117,
+    107,
+    99,
+    91
+   ],
+   "tip": 158,
+   "head": 242,
+   "period": 5.4,
+   "amplitude": 101,
+   "wave": 7.85
+  }
+ },
+ {
+  "id": "06-solar-foundry",
+  "index": 5,
+  "boss": "Caldera",
+  "stage": "Solar Foundry",
+  "color": "#ff7827",
+  "pattern": "Espinazo de fuego",
+  "style": "Persecución",
+  "hint": "Sigue el brillo naranja desde la cola hasta la cabeza. Destruye las seis vértebras encendidas en orden mientras esquivas el aliento.",
+  "hp": 6,
+  "atlas": "atlas.png",
+  "atlasSize": [
+   1664,
+   1408
+  ],
+  "units": "px",
+  "axis": "x-right y-down",
+  "rotation": "radians",
+  "frames": {
+   "skull": {
+    "file": "skull.png",
+    "label": "Maxilar",
+    "pivot": [
+     381,
+     245
+    ],
+    "rect": [
+     4,
+     4,
+     486,
+     396
+    ]
+   },
+   "scale": {
+    "file": "scale.png",
+    "label": "Vértebra",
+    "pivot": [
+     162,
+     156.5
+    ],
+    "rect": [
+     498,
+     4,
+     324,
+     313
+    ]
+   },
+   "core": {
+    "file": "core.png",
+    "label": "Núcleo",
+    "pivot": [
+     121.5,
+     122.5
+    ],
+    "rect": [
+     830,
+     4,
+     243,
+     245
+    ]
+   },
+   "jaw": {
+    "file": "jaw.png",
+    "label": "Mandíbula",
+    "pivot": [
+     420,
+     65
+    ],
+    "rect": [
+     1081,
+     4,
+     455,
+     222
+    ]
+   }
+  },
+  "mouth": {
+   "parent": "skull",
+   "child": "jaw",
+   "hinge": [
+    381,
+    245
+   ],
+   "childPivot": [
+    420,
+    65
+   ],
+   "closed": [
+    -0.01,
+    0.03
+   ],
+   "open": [
+    0.17,
+    -0.37
+   ],
+   "scale": [
+    1,
+    0.906
+   ],
+   "drawOrder": [
+    "jaw",
+    "skull"
+   ],
+   "secondaryScale": 0.42
+  }
+ },
+ {
+  "id": "07-orbital-garden",
+  "index": 6,
+  "boss": "Dionea",
+  "stage": "Orbital Garden",
+  "color": "#b7ff51",
+  "pattern": "Floración invasiva",
+  "style": "Regeneración",
+  "hint": "Cierra las tres flores a disparos antes de que vuelva a abrirse la primera. Cada tallo se regenera en ocho segundos.",
+  "hp": 3,
+  "atlas": "atlas.png",
+  "atlasSize": [
+   1664,
+   1408
+  ],
+  "units": "px",
+  "axis": "x-right y-down",
+  "rotation": "radians",
+  "frames": {
+   "bud": {
+    "file": "bud.png",
+    "label": "Capullo",
+    "pivot": [
+     181.5,
+     161.5
+    ],
+    "rect": [
+     4,
+     4,
+     363,
+     323
+    ]
+   },
+   "skull": {
+    "file": "skull.png",
+    "label": "Maxilar",
+    "pivot": [
+     340,
+     219
+    ],
+    "rect": [
+     375,
+     4,
+     422,
+     315
+    ]
+   },
+   "core": {
+    "file": "core.png",
+    "label": "Núcleo",
+    "pivot": [
+     122.5,
+     127
+    ],
+    "rect": [
+     805,
+     4,
+     245,
+     254
+    ]
+   },
+   "jaw": {
+    "file": "jaw.png",
+    "label": "Mandíbula",
+    "pivot": [
+     371,
+     68
+    ],
+    "rect": [
+     1058,
+     4,
+     401,
+     195
+    ]
+   },
+   "upper": {
+    "file": "upper.png",
+    "label": "Tendón",
+    "pivot": [
+     297,
+     86
+    ],
+    "rect": [
+     4,
+     335,
+     364,
+     160
+    ],
+    "end": [
+     72,
+     86
+    ]
+   }
+  },
+  "mouth": {
+   "parent": "skull",
+   "child": "jaw",
+   "hinge": [
+    340,
+    219
+   ],
+   "childPivot": [
+    371,
+    68
+   ],
+   "closed": [
+    -0.01,
+    0.067
+   ],
+   "open": [
+    0.17,
+    -0.37
+   ],
+   "scale": [
+    1,
+    0.925
+   ],
+   "drawOrder": [
+    "jaw",
+    "skull"
+   ],
+   "secondaryScale": 0.42
+  }
+ },
+ {
+  "id": "08-eclipse-temple",
+  "index": 7,
+  "boss": "Meridiano",
+  "stage": "Eclipse Temple",
+  "color": "#ffd260",
+  "pattern": "Garras del eclipse",
+  "style": "Brazos orbitales",
+  "hint": "Sal de la marca antes de que se cierren las garras. Si te atrapan, dispara tres veces para soltarte. Rompe los sellos de ambos brazos y ataca el núcleo.",
+  "hp": 18,
+  "atlas": "atlas.png",
+  "atlasSize": [
+   1664,
+   1408
+  ],
+  "units": "px",
+  "axis": "x-right y-down",
+  "rotation": "radians",
+  "frames": {
+   "body": {
+    "file": "body.png",
+    "label": "Carcasa",
+    "pivot": [
+     303,
+     321
+    ],
+    "rect": [
+     4,
+     4,
+     606,
+     642
+    ],
+    "socket": [
+     300,
+     301
+    ],
+    "radius": 53,
+    "mounts": [
+     [
+      300,
+      121
+     ],
+     [
+      300,
+      481
+     ]
+    ]
+   },
+   "port": {
+    "file": "port.png",
+    "label": "Aro",
+    "pivot": [
+     160.5,
+     154.5
+    ],
+    "rect": [
+     618,
+     4,
+     321,
+     309
+    ]
+   },
+   "lockL": {
+    "file": "lockL.png",
+    "label": "Cierre izq.",
+    "pivot": [
+     151,
+     151
+    ],
+    "rect": [
+     947,
+     4,
+     153,
+     302
+    ]
+   },
+   "lockR": {
+    "file": "lockR.png",
+    "label": "Cierre der.",
+    "pivot": [
+     2,
+     151
+    ],
+    "rect": [
+     1108,
+     4,
+     154,
+     302
+    ]
+   },
+   "core": {
+    "file": "core.png",
+    "label": "Núcleo",
+    "pivot": [
+     126,
+     132.5
+    ],
+    "rect": [
+     1270,
+     4,
+     252,
+     265
+    ]
+   },
+   "weapon": {
+    "file": "weapon.png",
+    "label": "Arma",
+    "pivot": [
+     294,
+     127
+    ],
+    "rect": [
+     4,
+     654,
+     319,
+     265
+    ],
+    "tip": [
+     8,
+     133
+    ]
+   },
+   "joint": {
+    "file": "joint.png",
+    "label": "Articulación",
+    "pivot": [
+     115,
+     125
+    ],
+    "rect": [
+     331,
+     654,
+     230,
+     250
+    ]
+   },
+   "upper": {
+    "file": "upper.png",
+    "label": "Tramo",
+    "pivot": [
+     289,
+     99
+    ],
+    "rect": [
+     569,
+     654,
+     360,
+     193
+    ],
+    "end": [
+     72,
+     99
+    ]
+   },
+   "forearm": {
+    "file": "forearm.png",
+    "label": "Antebrazo",
+    "pivot": [
+     253,
+     75
+    ],
+    "rect": [
+     937,
+     654,
+     301,
+     145
+    ],
+    "end": [
+     24,
+     75
+    ]
+   }
+  },
+  "arms": {
+   "links": [
+    8,
+    8
+   ],
+   "anchors": "tracking",
+   "jointHP": 6,
+   "jointIndex": [
+    4,
+    4
+   ],
+   "reach": [
+    760,
+    760
+   ],
+   "tipLength": 97,
+   "orbitRadius": 180,
+   "speed": 0.52,
+   "cycle": 5.6
+  }
+ },
+ {
+  "id": "09-amber-hive",
+  "index": 8,
+  "boss": "Vespa real",
+  "stage": "Amber Hive",
+  "color": "#ffaf29",
+  "pattern": "El diezmo de ámbar",
+  "style": "Intercepción",
+  "hint": "La reina se alimenta de las obreras. Destruye seis antes de que lleguen hasta ella. Cada entrega recupera una unidad de alimento.",
+  "hp": 6,
+  "atlas": "atlas.png",
+  "atlasSize": [
+   1664,
+   1408
+  ],
+  "units": "px",
+  "axis": "x-right y-down",
+  "rotation": "radians",
+  "frames": {
+   "thorax": {
+    "file": "thorax.png",
+    "label": "Tórax",
+    "pivot": [
+     143,
+     146
+    ],
+    "rect": [
+     4,
+     4,
+     294,
+     356
+    ],
+    "neck": [
+     33,
+     157
+    ],
+    "waist": [
+     249,
+     159
+    ],
+    "wingHinge": [
+     153,
+     61
+    ]
+   },
+   "wing": {
+    "file": "wing.png",
+    "label": "Ala",
+    "pivot": [
+     25,
+     320
+    ],
+    "rect": [
+     306,
+     4,
+     375,
+     343
+    ]
+   },
+   "skull": {
+    "file": "skull.png",
+    "label": "Maxilar",
+    "pivot": [
+     324,
+     208
+    ],
+    "rect": [
+     689,
+     4,
+     414,
+     327
+    ]
+   },
+   "bee": {
+    "file": "bee.png",
+    "label": "Obrera",
+    "pivot": [
+     186,
+     149
+    ],
+    "rect": [
+     1111,
+     4,
+     372,
+     298
+    ]
+   },
+   "abdomen": {
+    "file": "abdomen.png",
+    "label": "Abdomen",
+    "pivot": [
+     15,
+     109
+    ],
+    "rect": [
+     4,
+     368,
+     359,
+     230
+    ]
+   },
+   "core": {
+    "file": "core.png",
+    "label": "Núcleo",
+    "pivot": [
+     109,
+     109
+    ],
+    "rect": [
+     371,
+     368,
+     218,
+     218
+    ]
+   },
+   "jaw": {
+    "file": "jaw.png",
+    "label": "Mandíbula",
+    "pivot": [
+     334,
+     53
+    ],
+    "rect": [
+     597,
+     368,
+     371,
+     178
+    ]
+   }
+  },
+  "mouth": {
+   "parent": "skull",
+   "child": "jaw",
+   "hinge": [
+    324,
+    208
+   ],
+   "childPivot": [
+    334,
+    53
+   ],
+   "closed": [
+    -0.01,
+    0.027
+   ],
+   "open": [
+    0.17,
+    -0.37
+   ],
+   "scale": [
+    1,
+    0.92
+   ],
+   "drawOrder": [
+    "jaw",
+    "skull"
+   ],
+   "secondaryScale": 0.42
+  }
+ },
+ {
+  "id": "11-abyssal-reef",
+  "index": 10,
+  "boss": "Fosa",
+  "stage": "Abyssal Reef",
+  "color": "#49edec",
+  "pattern": "Luz de arrastre",
+  "style": "Succión",
+  "hint": "Las valvas protegen el señuelo. Cuando se abran, dispara a la luz y compensa la corriente hacia arriba y a la izquierda. Evita las fauces.",
+  "hp": 14,
+  "atlas": "atlas.png",
+  "atlasSize": [
+   1664,
+   1408
+  ],
+  "units": "px",
+  "axis": "x-right y-down",
+  "rotation": "radians",
+  "frames": {
+   "shellL": {
+    "file": "shellL.png",
+    "label": "Valva izq.",
+    "pivot": [
+     187,
+     189
+    ],
+    "rect": [
+     4,
+     4,
+     187,
+     379
+    ]
+   },
+   "shellR": {
+    "file": "shellR.png",
+    "label": "Valva der.",
+    "pivot": [
+     0,
+     189
+    ],
+    "rect": [
+     199,
+     4,
+     187,
+     379
+    ]
+   },
+   "tail": {
+    "file": "tail.png",
+    "label": "Cola",
+    "pivot": [
+     214,
+     182.5
+    ],
+    "rect": [
+     394,
+     4,
+     428,
+     365
+    ]
+   },
+   "skull": {
+    "file": "skull.png",
+    "label": "Maxilar",
+    "pivot": [
+     343,
+     213
+    ],
+    "rect": [
+     830,
+     4,
+     433,
+     310
+    ],
+    "bulb": [
+     29,
+     110
+    ],
+    "eye": [
+     193,
+     139
+    ]
+   },
+   "jaw": {
+    "file": "jaw.png",
+    "label": "Mandíbula",
+    "pivot": [
+     348,
+     54
+    ],
+    "rect": [
+     1271,
+     4,
+     382,
+     222
+    ]
+   }
+  },
+  "mouth": {
+   "parent": "skull",
+   "child": "jaw",
+   "hinge": [
+    343,
+    213
+   ],
+   "childPivot": [
+    348,
+    54
+   ],
+   "closed": [
+    -0.01,
+    0.093
+   ],
+   "open": [
+    0.17,
+    -0.37
+   ],
+   "scale": [
+    1,
+    0.96
+   ],
+   "drawOrder": [
+    "jaw",
+    "skull"
+   ],
+   "secondaryScale": 0.42
+  },
+  "lure": {
+   "cycle": 5.4,
+   "radius": 23,
+   "maximumPull": 262
+  }
+ },
+ {
+  "id": "12-crimson-wreck",
+  "index": 11,
+  "boss": "Almirante Rojo",
+  "stage": "Crimson Wreck",
+  "color": "#ff6945",
+  "pattern": "Abordaje",
+  "style": "Proa y quilla",
+  "hint": "Las anclas barren la proa y la quilla. Vigila los cuatro cañones de cubierta, rompe los cabrestantes y remata el reactor.",
+  "hp": 20,
+  "atlas": "atlas.png",
+  "atlasSize": [
+   2048,
+   1792
+  ],
+  "units": "px",
+  "axis": "x-right y-down",
+  "rotation": "radians",
+  "frames": {
+   "body": {
+    "file": "body.png",
+    "label": "Carcasa",
+    "pivot": [
+     742,
+     521
+    ],
+    "rect": [
+     4,
+     4,
+     1484,
+     1060
+    ],
+    "socket": [
+     1018,
+     642
+    ],
+    "radius": 99,
+    "mounts": [
+     [
+      180,
+      598
+     ],
+     [
+      871,
+      870
+     ]
+    ],
+    "muzzles": [
+     [
+      152,
+      471
+     ],
+     [
+      341,
+      433
+     ],
+     [
+      529,
+      394
+     ],
+     [
+      733,
+      353
+     ]
+    ]
+   },
+   "lockL": {
+    "file": "lockL.png",
+    "label": "Cierre izq.",
+    "pivot": [
+     150,
+     153
+    ],
+    "rect": [
+     4,
+     1072,
+     152,
+     306
+    ]
+   },
+   "lockR": {
+    "file": "lockR.png",
+    "label": "Cierre der.",
+    "pivot": [
+     2,
+     153
+    ],
+    "rect": [
+     164,
+     1072,
+     152,
+     306
+    ]
+   },
+   "port": {
+    "file": "port.png",
+    "label": "Aro",
+    "pivot": [
+     153.5,
+     144.5
+    ],
+    "rect": [
+     324,
+     1072,
+     307,
+     289
+    ]
+   },
+   "weapon": {
+    "file": "weapon.png",
+    "label": "Arma",
+    "pivot": [
+     305,
+     131
+    ],
+    "rect": [
+     639,
+     1072,
+     324,
+     252
+    ],
+    "tip": [
+     5,
+     131
+    ]
+   },
+   "joint": {
+    "file": "joint.png",
+    "label": "Articulación",
+    "pivot": [
+     119.5,
+     122
+    ],
+    "rect": [
+     971,
+     1072,
+     239,
+     244
+    ]
+   },
+   "core": {
+    "file": "core.png",
+    "label": "Núcleo",
+    "pivot": [
+     114.5,
+     115
+    ],
+    "rect": [
+     1218,
+     1072,
+     229,
+     230
+    ]
+   },
+   "forearm": {
+    "file": "forearm.png",
+    "label": "Antebrazo",
+    "pivot": [
+     241,
+     80
+    ],
+    "rect": [
+     1455,
+     1072,
+     285,
+     148
+    ],
+    "end": [
+     24,
+     86
+    ]
+   },
+   "upper": {
+    "file": "upper.png",
+    "label": "Tramo",
+    "pivot": [
+     251,
+     80
+    ],
+    "rect": [
+     4,
+     1386,
+     305,
+     142
+    ],
+    "end": [
+     56,
+     80
+    ]
+   }
+  },
+  "arms": {
+   "links": [
+    4,
+    5
+   ],
+   "anchors": "fixed",
+   "jointHP": 8,
+   "jointIndex": [
+    2,
+    3
+   ],
+   "reach": [
+    275,
+    355
+   ],
+   "tipLength": 106
+  }
+ }
+]

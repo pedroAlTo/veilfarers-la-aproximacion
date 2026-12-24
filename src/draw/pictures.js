@@ -20,7 +20,9 @@ function split(sheet, list) {
 // A file that is only read when it is needed: in the finished game, a script that leaves its pictures in ART.
 const script = file => new Promise((done, fail) => { const s = document.createElement('script'); s.src = `art/${file}.js`; s.onload = done; s.onerror = fail; document.head.append(s); });
 // One of the giants (draw/giants.js).
-export const bring = async file => { if (loose && !loose[file]) await script(file); const i = await load(file); if (loose) delete loose[file]; return Object.values(split(i, where[file]))[0]; };
+export const bring = async file => Object.values(await bringAll(file))[0];
+// All the pieces of a file, by name (draw/rig-show.js).
+export const bringAll = async file => { if (loose && !loose[file]) await script(file); const i = await load(file); if (loose) delete loose[file]; return split(i, where[file]); };
 // The glow picture is opaque where the drawing is solid, so a drawing hides the light behind it.
 function solid(e, a) { const k = e.getContext('2d'), d = k.getImageData(0, 0, e.width, e.height), m = a.getContext('2d').getImageData(0, 0, e.width, e.height).data; for (let i = 0; i < m.length; i += 4) d.data[i + 3] = Math.max(m[i + 3], Math.min(255, Math.max(d.data[i], d.data[i + 1], d.data[i + 2]) * 1.4)); k.putImageData(d, 0, 0); return e; }
 // The pieces of a side-scrolling stage weigh a lot, so they come when they are needed and only one place stays. Null until they are ready.

@@ -16,7 +16,9 @@ export const BOSSES = {
 export const FIGHT = {
   enter: 1.4, wake: 2.2, morph: 2.8, near: 330, patience: 6, // seconds, and how near the ship wakes the ones that sleep
   rest: [7.3, 6.2, 5.2], most: 12, // seconds between two acts in each phase; called enemies alive at the same time
-  weary: 1.5, armoured: .7, // what reaches a boss that is out of breath, and one in its second form that is not
+  // What its great blows take of the hull, through the shields; and the part of its life that brings its next attack before its time.
+  maul: { ray: .3, rush: .35, lash: .25 }, toll: .16,
+  weary: 1.8, armoured: .7, // what reaches a boss that is out of breath, and one in its second form that is not
   // The breath: debris falls and makes shelters; the ship breaks in, and whoever is outside when it comes loses this part of the hull.
   breath: { fall: 1.5, load: 5.6, burn: 1.5, share: .55, tired: 4.2, spots: 2 },
 };

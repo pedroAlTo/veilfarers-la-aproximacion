@@ -7,6 +7,7 @@
 import { actSoak, actTell } from './acts.js';
 import { FOES, WEAK, FIGHT } from '../data/index.js';
 import { arena } from './world.js';
+import { isRig, rigAim } from './rigs.js';
 import { spawn, emit, aim, bullet, clamp } from './game.js';
 export const isPart = f => !!FOES[f.kind].part;
 export const partsOf = (g, f) => g.foes.filter(o => o.of === f.id && !o.gone);
@@ -42,14 +43,16 @@ export function tend(g, f, dt) {
 }
 // How much of a blow reaches it. Nothing: the shot bounces off.
 export function soak(g, f) {
+  if (isRig(f)) return 0;
   const now = actSoak(f); if (now != null) return now; if (f.form === 2) return f.kind === 'goliath' ? 1.1 : FIGHT.armoured;
   if (f.kind === 'goliath') return f.stun > 0 ? 1.4 : (g.player.x - f.x) * f.dir > 0 ? WEAK.front : WEAK.back;
   if (f.kind === 'sentinel') return f.dazed > 0 ? WEAK.back : f.trial ? WEAK.front : 1; return f.trial ? 0 : 1;
 }
 // Where to hit, for the pilot of the tests, and what the bar of the boss says.
-export function weakOf(g, f) { if (f.kind === 'goliath' && f.form !== 2) return { x: f.x - f.dir * 285, y: f.y, behind: true }; const p = g.player, list = partsOf(g, f); return list.length ? list.reduce((a, b) => Math.hypot(b.x - p.x, b.y - p.y) < Math.hypot(a.x - p.x, a.y - p.y) ? b : a) : f; }
+export function weakOf(g, f) { if (isRig(f)) return rigAim(g, f); if (f.kind === 'goliath' && f.form !== 2) return { x: f.x - f.dir * 285, y: f.y, behind: true }; const p = g.player, list = partsOf(g, f); return list.length ? list.reduce((a, b) => Math.hypot(b.x - p.x, b.y - p.y) < Math.hypot(a.x - p.x, a.y - p.y) ? b : a) : f; }
 const SAY = { kryx: 'Shielded: destroy the pylons', colossus: 'Covered: break its plates', kraken: 'Cut the tentacles', titan: 'Ribs shut: wait for them to open', quartz: 'Break its reflections', engine: 'Destroy the spheres that feed it', heart: 'Cut the arteries: they mend it' };
 export function tell(g, f) {
+  if (isRig(f)) return f.say || '';
   const now = actTell(g, f); if (now) return now; if (f.form === 2) return { goliath: f.guard ? 'Shield up in front: get around it' : 'Its reactor is bare', titan: 'Survive its breath: it wears itself out', engine: 'It burns hot: wait for it to cool' }[f.kind];
   if (f.kind === 'goliath') return f.stun > 0 || soak(g, f) > 1 ? 'Reactor in sight' : 'Armoured front: get behind it'; if (f.kind === 'sentinel') { const o = partsOf(g, f)[0]; return o ? `It goes back in time in ${Math.ceil(o.left)} s: break its anchor` : f.dazed > 0 ? 'Out of time: hit it' : ''; }
   if (f.kind === 'colossus' && !f.trial && partsOf(g, f).length) return 'Stop the scrap: it mends with it'; return f.trial ? SAY[f.kind] || '' : f.core || f.open > 0 && f.stun > 0 ? 'Exposed' : '';
@@ -57,6 +60,7 @@ export function tell(g, f) {
 const owner = (g, f) => g.foes.find(o => o.id === f.of && !o.gone), circle = (f, o, dt, v) => { f.turn += v * dt; f.x = o.x + Math.cos(f.turn) * f.orbit; f.y = o.y + Math.sin(f.turn) * f.orbit * .72; };
 const part = think => (g, f, dt, v) => { const o = owner(g, f); if (!o) { f.gone = true; return; } think(g, f, dt, v, o); };
 export const PARTS = {
+  node: part(() => {}),
   pylon: part((g, f) => { if (f.wait < 0) return; f.wait -= 1 / 60; if (f.wait <= 0) { f.wait = 3; for (const q of [0]) bullet(g, f.x, f.y - 14, aim(g, f) + q, 100, 4, 'veil'); } }),
   plate: part((g, f, dt, v, o) => circle(f, o, dt, 1.1)),
   sphere: part((g, f, dt, v, o) => { circle(f, o, dt, o.phase > 2 ? -.9 : .7); if ((f.wait -= dt) <= 0) { f.wait = 2.8; bullet(g, f.x, f.y, aim(g, f), 104, 4); } }),

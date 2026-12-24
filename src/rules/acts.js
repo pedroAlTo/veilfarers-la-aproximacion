@@ -1,9 +1,9 @@
 // How the bosses behave: how they come in, wake, change their body, call their own waves and choose what to do next.
 // Each act is a small plan with a warning, a blow and a rest. What each boss uses is in data/bosses.js.
 import { turnDome } from './ward.js';
-import { BOSSES, FIGHT, FOES } from '../data/index.js';
+import { BOSSES, MODULAR, FIGHT, FOES } from '../data/index.js';
 import { arena, TILE, MAP_W, MID, SOLID, CRACKED, EMPTY, boxHits, clearTile, within } from './world.js';
-import { spawn, emit, aim, bullet, clamp, phase, stats, hurt, grade, shard } from './game.js';
+import { spawn, emit, aim, bullet, clamp, phase, stats, maul, grade, shard } from './game.js';
 import { partsOf } from './weakness.js';
 const who = g => g.mark || g.player, mid = f => { const a = arena(f.region); return [(a.x0 + a.x1) / 2, MID * TILE]; };
 // Towards a point, with weight: it speeds up, drifts and brakes. Returns how far it is.
@@ -16,7 +16,7 @@ const every = (a, id, gap, t = a.t) => { if (t < (a[id] ?? 0)) return false; a[i
 
 // ── Its own waves ──────────────────────────────────────────────────────────────────────────
 export function call(g, f, more = 0) {
-  const w = BOSSES[f.kind]?.wave; if (!w) return 0; const alive = g.foes.filter(o => o.called === f.id && !o.gone).length, n = Math.min(w.n + Math.min(3, Math.floor(grade(g) / 2)) + more, FIGHT.most - alive), kind = w.who[(f.calls = (f.calls || 0) + 1) % w.who.length], p = who(g), W = g.view.w + 24; if (n <= 0) return 0; let made = 0;
+  const w = (BOSSES[f.kind] || MODULAR[f.kind])?.wave; if (!w) return 0; const alive = g.foes.filter(o => o.called === f.id && !o.gone).length, n = Math.min(w.n + Math.min(3, Math.floor(grade(g) / 2)) + more, FIGHT.most - alive), kind = w.who[(f.calls = (f.calls || 0) + 1) % w.who.length], p = who(g), W = g.view.w + 24; if (n <= 0) return 0; let made = 0;
   const put = (x, y, o = {}) => { if (within(f.region, x, y, 30) && !boxHits(g.world, x, y, 9, 9)) { spawn(g, kind, x, y, { plain: true, called: f.id, dir: Math.sign(p.x - x) || 1, a: Math.atan2(p.y - y, p.x - x), ...o }); made++; } };
   const side = Math.sign(p.x - f.x) || 1; for (let i = 0; i < n; i++) {
     if (w.how === 'pincer') for (const q of [-1, 1]) put(p.x + q * (W + i * 26), p.y + (i - (n - 1) / 2) * 44, { wave: 16 }); else if (w.how === 'stream') put(f.x - f.dir * (30 + i * 16), f.y + (i - (n - 1) / 2) * 24);
@@ -30,7 +30,7 @@ export function clearField(g, f) { const a = arena(f.region); for (const o of g.
 // ── The shelters of the breath ─────────────────────────────────────────────────────────────
 // Eight tiles by five: thick walls, a hollow for one ship, and an entrance of loose debris on the side away from the boss.
 const WIDE = 8, TALL = 5;
-function shelter(g, f, tx, ty, side) {
+export function shelter(g, f, tx, ty, side) {
   const w = g.world, s = { side, tiles: [], gate: [], x0: 1e9, x1: 0, y0: 1e9, y1: 0 }; for (let y = 0; y < TALL; y++) for (let x = 0; x < WIDE; x++) {
     const u = side > 0 ? x : WIDE - 1 - x, i = (ty + y) * MAP_W + tx + x, rim = y === 0 || y === TALL - 1; if (rim && (u === 0 || u === WIDE - 1)) continue; const loose = !rim && u >= WIDE - 2, hollow = !rim && u > 1 && !loose;
     if (hollow) { s.x0 = Math.min(s.x0, (tx + x) * TILE); s.x1 = Math.max(s.x1, (tx + x + 1) * TILE); s.y0 = Math.min(s.y0, (ty + y) * TILE); s.y1 = Math.max(s.y1, (ty + y + 1) * TILE); continue; }
@@ -39,10 +39,12 @@ function shelter(g, f, tx, ty, side) {
   s.gx = (side > 0 ? tx + WIDE : tx) * TILE; s.cy = (ty + TALL / 2) * TILE; w.version++; const p = g.player, x0 = tx * TILE - 18, x1 = (tx + WIDE) * TILE + 18; if (p.x > x0 && p.x < x1 && p.y > ty * TILE - 10 && p.y < (ty + TALL) * TILE + 10) p.x = side > 0 ? x1 + 4 : x0 - 4; emit(g, 'fell', { x: (tx + WIDE / 2) * TILE, y: s.cy }); return s;
 }
 const room = (g, tx, ty) => { for (let y = -1; y <= TALL; y++) for (let x = -2; x < WIDE + 2; x++) if (g.world.tiles[(ty + y) * MAP_W + tx + x] !== EMPTY) return false; return true; };
+// Where debris can fall near the ship, away from `x`; it is marked on the floor before it lands.
+export function debris(g, f, from, B) { const b = arena(f.region), p = g.player, spots = []; for (let i = 0; i < 120 && spots.length < B.spots; i++) { const k = 1 + i / 30, x = clamp(p.x + (g.rng() - .5) * 420 * k, b.x0 + 110, b.x1 - 110), y = clamp(p.y + (spots.length ? 1 : -1) * (50 + g.rng() * 100 * k), b.y0 + 70, b.y1 - 70), tx = Math.round(x / TILE) - WIDE / 2, ty = Math.round(y / TILE) - 2; if ((x - from) * f.dir < 90 || spots.some(s => Math.abs(s[0] - tx) < 13 && Math.abs(s[1] - ty) < 9) || !room(g, tx, ty)) continue; spots.push([tx, ty]); for (const q of [-42, 0, 42]) zone(g, (tx + 4) * TILE + q, (ty + 2.5) * TILE, 34, B.fall - .4, 'rock', 14); } return spots; }
 export function dropCover(g) { if (!g.cover) return; for (const s of g.cover.list) for (const i of s.tiles) if (g.world.tiles[i] !== EMPTY) { clearTile(g.world, i); if (i % 3 === 0) emit(g, 'crumble', { x: (i % MAP_W + .5) * TILE, y: (Math.floor(i / MAP_W) + .5) * TILE }); } g.cover = null; }
 export const covered = g => !!g.cover?.list.some(s => g.player.x > s.x0 - 8 && g.player.x < s.x1 + 8 && g.player.y > s.y0 - 2 && g.player.y < s.y1 + 2);
 // The entrance falls whole as soon as one of its pieces breaks, or if the ship pushes long enough.
-function openGates(g, dt) { const p = g.player; for (const s of g.cover.list) { if (!s.gate.length) continue; const push = (p.x - s.gx) * s.side > 0 && Math.abs(p.x - s.gx) < 24 && Math.abs(p.y - s.cy) < 22 && p.dir === -s.side; s.push = push ? (s.push || 0) + dt : 0; if (s.push > .7 || s.gate.some(i => g.world.tiles[i] !== CRACKED)) { for (const i of s.gate) if (g.world.tiles[i] === CRACKED) { clearTile(g.world, i); emit(g, 'crumble', { x: (i % MAP_W + .5) * TILE, y: (Math.floor(i / MAP_W) + .5) * TILE }); } s.gate = []; } } }
+export function openGates(g, dt) { const p = g.player; for (const s of g.cover.list) { if (!s.gate.length) continue; const push = (p.x - s.gx) * s.side > 0 && Math.abs(p.x - s.gx) < 24 && Math.abs(p.y - s.cy) < 22 && p.dir === -s.side; s.push = push ? (s.push || 0) + dt : 0; if (s.push > .7 || s.gate.some(i => g.world.tiles[i] !== CRACKED)) { for (const i of s.gate) if (g.world.tiles[i] === CRACKED) { clearTile(g.world, i); emit(g, 'crumble', { x: (i % MAP_W + .5) * TILE, y: (Math.floor(i / MAP_W) + .5) * TILE }); } s.gate = []; } } }
 
 // ── What they can do ───────────────────────────────────────────────────────────────────────
 // Each act keeps its notes in `a` and returns true when it is over.
@@ -95,7 +97,7 @@ const ACTS = {
     if (a.t > B.fall && !g.cover && !a.burnt) g.cover = { t: 0, list: a.spots.map(([x, y]) => shelter(g, f, x, y, -a.side)) }; if (g.cover) { g.cover.t += dt; openGates(g, dt); }
     if (a.t < B.fall + B.load) { f.maw = clamp((a.t - .3) / (B.fall + B.load - .3), 0, 1); g.bullets.length = Math.min(g.bullets.length, 24); return false; }
     if (!f.blast) emit(g, 'inferno', { x: f.x, y: f.y }); f.maw = 0; f.blast = a.t - B.fall - B.load + .01; a.burnt = true; g.bullets.length = 0; for (const o of g.foes) if (o.called === f.id) o.gone = true;
-    if (!a.hit && f.blast > .12 && !covered(g)) a.hit = hurt(g, stats(g).hull * B.share + stats(g).armour, 'breath'); if (f.blast < B.burn) return false; f.blast = 0; dropCover(g); f.weary = B.tired; return true;
+    if (!a.hit && f.blast > .12 && !covered(g)) a.hit = maul(g, B.share, 'breath'); if (f.blast < B.burn) return false; f.blast = 0; dropCover(g); f.weary = B.tired; return true;
   },
 };
 export const ACT_NAMES = Object.keys(ACTS);
@@ -112,12 +114,15 @@ export function stepBoss(g, f, dt, think) {
   const was = f.phase || 1; if (!f.act && phase(g, f) !== was) { endAct(g, f); f.rest = 2.4; if (plan.form === f.phase) { f.morph = FIGHT.morph; emit(g, 'morph', { kind: f.kind, x: f.x, y: f.y }); } else call(g, f, 2); }
   if (f.morph > 0) { const [x, y] = mid(f); go(f, x, y, 130, dt); f.wait = 1; const half = FIGHT.morph / 2, before = f.morph; f.morph -= dt; if (before > half && f.morph <= half) { f.form = 2; emit(g, 'transform', { kind: f.kind, x: f.x, y: f.y }); } if (f.morph <= 0) { ring(g, f, 26, 110, 6); call(g, f); f.rest = 1.6; } return; }
   if (g.spawnWait < 1e6 && f.act?.id !== 'breath' && (f.call = (f.call ?? 4) - dt) <= 0) { f.call = plan.wave.every * (g.foes.some(o => o.called === f.id && !o.gone) ? .6 : 1); call(g, f); }
-  if (f.act) { const a = f.act; a.t += dt; f.wait = .5; if (ACTS[a.id](g, f, dt, a)) { f.act = null; f.maw = f.blast = f.glow = 0; f.rest = FIGHT.rest[(f.phase || 1) - 1]; } return; }
+  if (f.act) { const a = f.act; a.t += dt; f.wait = .5; if (ACTS[a.id](g, f, dt, a)) { f.act = null; f.maw = f.blast = f.glow = 0; f.rest = FIGHT.rest[(f.phase || 1) - 1]; f.toll = f.hp; } return; }
+  // Whoever hits very hard does not skip its attacks: each part of its life brings the next one at once.
+  f.toll ??= f.hp; if (f.toll - f.hp > f.maxHp * FIGHT.toll) f.rest = 0;
   if (f.weary > 0) { f.y += Math.sin(f.t * 9) * 12 * dt; f.wait = Math.max(f.wait, .3); return; }
   if ((f.rest = (f.rest ?? 3.2) - dt) <= 0 && Math.abs(g.player.x - f.x) < 620) { const list = plan.acts[(f.phase || 1) - 1], free = list.filter(id => id !== f.last); begin(g, f, free[Math.floor(g.rng() * free.length)] || list[0]); return; } think();
 }
 // Beams that turn with their owner.
-export function stepRays(g, dt) { const p = g.player; for (const r of g.rays) { r.t += dt; if (r.by.gone) { r.gone = true; continue; } r.x = r.by.x; r.y = r.by.y; if (r.t > r.warn * .6) r.a += r.va * dt; if (r.t > r.warn) { if (!r.hot) { r.hot = true; emit(g, 'ray'); } const c = Math.cos(r.a), s = Math.sin(r.a), dx = p.x - r.x, dy = p.y - r.y, u = dx * c + dy * s; if (u > 20 && u < r.len && Math.abs(dy * c - dx * s) < r.h + 5) hurt(g, 18 + grade(g) * 4, 'ray'); } if (r.t > r.life) r.gone = true; } if (g.rays.some(r => r.gone)) g.rays = g.rays.filter(r => !r.gone); }
+export function stepRays(g, dt) { const p = g.player; for (const r of g.rays) { r.t += dt; if (r.by.gone) { r.gone = true; continue; } r.x = r.by.x; r.y = r.by.y; if (r.t > r.warn * .6) r.a += r.va * dt; if (r.t > r.warn) { if (!r.hot) { r.hot = true; emit(g, 'ray'); } const c = Math.cos(r.a), s = Math.sin(r.a), dx = p.x - r.x, dy = p.y - r.y, u = dx * c + dy * s; if (u > 20 && u < r.len && Math.abs(dy * c - dx * s) < r.h + 5) maul(g, FIGHT.maul.ray, r.by.kind); } if (r.t > r.life) r.gone = true; } if (g.rays.some(r => r.gone)) g.rays = g.rays.filter(r => !r.gone); }
 // What the bar says during an act, and how much reaches a boss because of what it is doing (null: as always).
-export const actTell = (g, f) => f.sleeps ? f.waking ? 'It wakes up' : 'Asleep' : f.morph > 0 ? 'It is changing' : f.act?.id === 'breath' && !f.blast ? covered(g) ? 'Stay inside' : g.cover ? 'Break into the wreckage and take cover' : 'It gathers its breath: look for cover' : f.ward > 0 ? 'It throws your shots back' : f.hid > 0 ? 'It is under the ink' : f.weary > 0 ? 'Worn out: hit it now' : f.bay > 0 ? 'Hangar open: hit it from any side' : null;
+export const actTell = (g, f) => f.sleeps ? f.waking ? 'It wakes up' : 'Asleep' : f.morph > 0 ? 'It is changing' : f.act?.id === 'breath' && !f.blast ? covered(g) ? 'Stay inside' : g.cover ? 'Break into the wreckage and take cover' : 'It gathers its breath: look for cover' : f.ward > 0 ? 'It throws your shots back' : f.hid > 0 ? 'It is under the ink' : f.weary > 0 ? 'Worn out: hit it now' : f.bay > 0 ? 'Hangar open: hit it from any side' : ACT_SAYS[f.act?.id] || null;
+const ACT_SAYS = { charge: 'It is going to charge: get out of its line', ram: 'It is going to charge: get out of its line', carpet: 'Bombs: do not stay under it', tail: 'Its tail sweeps: keep ahead of it', whips: 'Three whips: slip between them', wheel: 'Turn with the gaps of its wheel', prism: 'Three beams: turn with the gap', hands: 'Two hands: keep between them', cross: 'Turn with the gaps, and then back', overload: 'It overloads: keep away', magnet: 'It drags you in: fly the other way', flare: 'It drags you in: fly the other way', dive: 'It comes up under you: move', squeeze: 'The ring shuts: find its gap', walls: 'Fly through the gap of each wall', blink: 'Leave its row each time it appears', stop: 'Frozen shots: find the gap', volley: 'Its spheres fire: break them' };
 export const actSoak = f => f.sleeps || f.enter > 0 || f.morph > 0 || f.ward > 0 || f.hid > 0 ? 0 : f.weary > 0 ? FIGHT.weary : f.bay > 0 ? 1.25 : null;
