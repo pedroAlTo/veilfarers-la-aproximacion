@@ -118,7 +118,7 @@ export const ROOM = { x0: 8, x1: 92, y0: 18, y1: 46 };
 function chamber(w, region, home, r, set, stamp) {
   const x0 = region * REGION_W; for (let y = 2; y < MAP_H - 2; y++) for (let x = 2; x < 212; x++) if (x < ROOM.x0 - 4 || x >= ROOM.x1 || y < ROOM.y0 + Math.round(Math.sin(x * .21) * 1.4) || y >= ROOM.y1 + Math.round(Math.sin(x * .17 + 2) * 1.4)) set(x0 + x, y, SOLID);
   const cx = x0 + 44, cy = MID; stamp(['  ############  ', '  WWWW....WWWW  ', ' .............. ', ' .............. ', ' .............. ', ' .............. ', '  WWWW....WWWW  ', '  ############  '], cx - 8, cy - 4, '', home.built ? 0 : home.stuff);
-  home.room.forEach(([kind, dx, dy]) => w.marks.push({ kind, x: (cx + dx + .5) * TILE, y: (cy + dy) * TILE, region, prize: true }));
+  home.room.forEach(([kind, dx, dy, who]) => w.marks.push({ kind, who, x: (cx + dx + .5) * TILE, y: (cy + dy) * TILE, region, prize: true }));
 }
 // Fills a region that is left behind: nobody comes back to it.
 export function wipe(w, region) { const x0 = region * REGION_W; for (let y = 0; y < MAP_H; y++) w.tiles.fill(SOLID, y * MAP_W + x0, y * MAP_W + x0 + REGION_W); for (const key of w.hp.keys()) if (Math.floor(key % MAP_W / REGION_W) === region) w.hp.delete(key); w.decor[region] = []; w.marks = w.marks.filter(m => m.region !== region); w.traps = w.traps.filter(t => t.region !== region); w.changed.length = 0; w.version++; }

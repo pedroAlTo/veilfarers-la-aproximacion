@@ -297,6 +297,12 @@ PLACES = {'01': ('c', 'c'), '02': ('o', 'o'), '03': ('oy', ''), '04': ('v', 'v')
 for n, (tones, _) in PLACES.items():
     for i in range(1, 5):
         f = f'entornos/{n}/pieza-{i}'; w, h = Image.open(ROOT / f'art/{f}.webp').size; id = f'p{n}_{i}'; FRESH[id] = (f, (0, 0, w, h), 92 * .88 * w / max(w, h)); WHERE[id] = 'sheets/places-' + n; LIGHT[id] = tones
+# The enemies of each place: one picture for each, with a transparent background. Width in units (the same as `size` in src/data/bestiary.js) and what shines.
+TONES['r'] = (0, 16)
+BEASTS = dict(zip(sorted(p.stem for p in (ROOT / 'art/bestiario').glob('*.webp')), [
+  (30, 'r'), (51, 'r'), (76, 'r'), (44, 'o'), (60, 'o'), (82, 'o'), (40, 'o'), (64, 'o'), (83, 'o'), (47, 'p'), (62, 'p'), (90, 'p'), (43, 'c'), (63, 'c'), (98, 'c'), (39, 'o'), (74, 'o'), (84, 'o'),
+  (36, ''), (62, ''), (81, 'y'), (51, 'o'), (60, 'o'), (98, 'o'), (40, 'r'), (55, 'r'), (78, 'r'), (30, 'gc'), (66, 'gc'), (86, 'gc'), (37, 'o'), (60, 'o'), (91, ''), (35, 'o'), (66, 'o'), (112, 'o')]))
+for n, (wide, tones) in BEASTS.items(): FRESH['foe_' + n] = (f'bestiario/{n}', (0, 0, *Image.open(ROOT / f'art/bestiario/{n}.webp').size), wide * 1.2); WHERE['foe_' + n] = 'sheets/bestiary'; LIGHT['foe_' + n] = tones
 def grounds():
     """The ground of each place at the size of the game: 32 pixels a block. The backdrop and the skyline are copied, lighter."""
     art = {}
@@ -339,7 +345,7 @@ def pack(file, names, art):
     # Direction of the surface: the shape swells towards its middle, and light tones stand out a little.
     al = big[..., 3] / 255; lum = blur((big[..., :3] @ np.array([.3, .59, .11], 'float32')) / 255 * al, .8); hi = blur(al, 2) * 3 + blur(al, 5) * 7 + blur(al, 11) * 12 + lum * 5; gy, gx = np.gradient(hi); nz = .75; ln = np.sqrt(gx ** 2 + gy ** 2 + nz * nz); nor = np.dstack([128 - gx / ln * 127, 128 - gy / ln * 127, np.full_like(gx, 200), np.full_like(gx, 255)])
     out = np.vstack([big[..., :4], nor, np.dstack([big[..., 4:], np.full_like(gx, 255)])]).clip(0, 255).astype('uint8'); Image.fromarray(out).save(ROOT / f'src/art/{file}.webp', quality=91, alpha_quality=100, method=6); return where
-GROUPS = ('giants', 'weapons', *PIECES, *('places-' + n for n in PLACES))
+GROUPS = ('giants', 'weapons', 'bestiary', *PIECES, *('places-' + n for n in PLACES))
 def only(names):
     """python3 scripts/cut.py tempest hive giants: cuts again only those ships, and the groups that are named."""
     where = json.load(open(ROOT / 'src/art/pieces.json'))

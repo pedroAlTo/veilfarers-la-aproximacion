@@ -1,3 +1,4 @@
+import { BESTIARY } from './bestiary.js';
 // Threat: enemies grow stronger with the clock. One level every THREAT seconds.
 export const THREAT = 45, REGION_TIME = 150; // seconds that a region is expected to take
 export const LATE = 270; // Seconds in a region before the Reaper comes for the ship.
@@ -8,6 +9,7 @@ export const RISE = { hp: t => t < LONG ? life(t) : life(LONG) * (1 + (t - LONG)
 // hp, r: collision radius, dmg: contact damage, xp: size of the shard it drops. `mind`: how it behaves (game.js).
 // gun: { n: bullets, fan: angle between them, v: speed, wait: seconds, gap: distance it keeps }.
 export const FOES = {
+  ...BESTIARY,
   // Machines: the station and the belt.
   scout: { hp: 7, r: 8, dmg: 7, speed: 46, xp: 1, mind: 'brood' }, wasp: { hp: 15, r: 9, dmg: 9, speed: 72, xp: 2, mind: 'brood' }, blade: { hp: 11, r: 11, dmg: 10, speed: 104, xp: 1, mind: 'dart', group: 3 },
   ironclad: { hp: 40, r: 14, dmg: 11, speed: 46, xp: 3, mind: 'gunship', gun: { n: 2, fan: .14, v: 104, wait: 2.5, gap: 170 } }, stalker: { hp: 62, r: 13, dmg: 13, speed: 62, xp: 5, mind: 'gunship', gun: { n: 3, fan: .2, v: 122, wait: 2.3, gap: 150 } },

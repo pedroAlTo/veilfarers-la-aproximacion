@@ -1,6 +1,7 @@
 // All the numbers of the game, one file for each subject.
 export * from './weapons.js';
 export * from './modules.js';
+export * from './bestiary.js';
 export * from './enemies.js';
 export * from './regions.js';
 export * from './routes.js';
