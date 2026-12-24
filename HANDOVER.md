@@ -310,6 +310,12 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - En la 0.19.0: las cuatro puertas, el pase y la consola, la pausa con el mapa, los nueve jefes de región, el Devorador y los doce jefes laterales en partida; las veinte láminas despiezadas y todas las criaturas, en hojas de contacto. El piloto termina la fase lateral en 44 de 48. Dibujar un jefe tarda entre 2 y 3 ms sin tarjeta gráfica. Sin oír los sonidos de las puertas y sin medir en una tarjeta gráfica real.
 
 ## Pendiente
+- **Plan del autor antes de Godot (24-12; sin empezar, propuesta enviada):**
+  - *Arte:* unificarlo; hay muchos detalles poco limados.
+  - *Fases laterales:* son demasiado fáciles. Bajar el ritmo, que las piezas lleguen más despacio y que los ataques maten la nave mucho más a menudo. Morir quita una vida, no acaba el juego; opcionalmente te saca de la fase. Superarlas puede dar naves y armas de élite.
+  - *Oleadas:* están bien como están. No añadir más.
+  - *Jefes:* mecánicas más evidentes y robustas, y castigos más duros por no hacerlas; hoy se los mata sin hacerles caso.
+  - *Medido (0.19.2):* con ocho evoluciones y sin poder morir, un jefe de segunda región dura entre 18 y 39 s y hace de 2 a 4 mecánicas (Heart no: hay que cortar las arterias). Una carga del escudo para entero cualquier golpe, también el aliento (`hurt` en `game.js`). En la fase lateral un golpe quita el 13 % del casco (`LANE.hit`) y morir acaba la partida.
 - **Evaluar la 0.19.2 con el autor:** los mapas verticales y sus puertas (¿se pierde uno?), los jefes despiezados, los doce escenarios laterales y sus máquinas, los ataques de los jefes, el aliento y el modo Hard.
 - **Historia (brief del autor; de momento no hacer nada):** se cuenta a medida que se avanza, con los sprites de personajes 2D. La nave ha entrado en una distorsión del Velo y no se puede morir: cuando te matan vuelves al principio, como en el día de la marmota, pero conservas recuerdos y experiencias. Se puede rescatar a otros navíos y tripulaciones perdidas, atrapados en el mismo bucle.
 - **Naves con condición propia:** el autor dirá qué hay que hacer para descubrir algunas.
