@@ -4,8 +4,8 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.13.0**, en `main`. El juego listo para abrir es `game/index.html`.
-- Once regiones, tres salas secretas, nueve jefes y el Devorador, 37 naves, once misiones, diez sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
+- **Versión 0.14.0**, en `main`. El juego listo para abrir es `game/index.html`.
+- Once regiones, tres salas secretas, nueve jefes y el Devorador, 57 naves, once misiones, diez sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
 ## Decisiones del autor
@@ -38,6 +38,8 @@ No se cambian sin que lo pida.
 - Naves con poderes propios. Unas se abren con misiones y otras **encontrándolas en el mapa**.
 - Una nave perdida **solo enseña su silueta**. Al llegar a ella se desvela y dice una frase del tipo «la nave que buscas no está en esta galaxia».
 - **Una nave ya encontrada no vuelve a salir en el mapa** (0.13). El autor dirá más adelante qué hay que hacer para descubrir algunas.
+- **Bubblefin**, la nave de burbujas, es un guiño a los clásicos de recreativa: se abre con el **código Konami en el hangar** (↑↑↓↓←→←→ B A). Lo pidió el autor. Dentro del juego solo hay una pista, sin nombrar el código.
+- **No se ofrece nada que ya no pueda subir.** Si no quedan mejoras, las cartas dan casco o créditos (0.14).
 - La ruleta no enseña el color ni la mejora hasta que para.
 - Los recursos ganados se cambian por mejoras permanentes en el taller.
 
@@ -165,6 +167,13 @@ Doce entornos del autor en `art/entornos/NN/` (fondo, bloques de suelo, material
 - Las tablets empiezan con la cámara *Far*, como el PC.
 - Probado con toques simulados en Chromium; falta una tablet real. El iPhone puede no dejar poner una página a pantalla completa.
 
+## Las veinte naves de la 0.14
+
+- Datos en `src/data/fleet.js`, poderes y ventajas en `src/rules/fleet.js`, dibujo de los poderes en `src/draw/fleet-show.js`. Los originales, recortados de las dos láminas del autor, en `art/ships`.
+- **Nombres, poderes, ventajas y formas de abrirlas son propuesta mía**, salvo el código de Bubblefin. El autor dirá qué hay que hacer para descubrir algunas: se cambia en `unlock` (y `found` si está en el mapa).
+- El código se lee en `src/main.js` (`code`). Con mando vale con la cruceta y los dos botones de abajo y derecha en cualquier orden.
+- Suministros: `AID`, en `src/rules/game.js`, dice cuánto casco y cuántos créditos da cada calidad.
+
 ## Añadir una nave
 
 1. El dibujo en `art/ships/` y su nombre en `scripts/cut.py`; ejecutar el recorte.
@@ -187,6 +196,8 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - En la 0.10, sin errores de página: las catorce regiones y salas con su suelo y su fondo; los menús grises y la interfaz azul en PC, tablet y móvil en los dos sentidos; los iconos en taller, marcador, pausa y ruleta. Carga: unos 5 s sin tarjeta gráfica.
 
 - En la 0.13.0: las 41 armas y las 79 evoluciones, cada una en partida y en imagen, sin errores; la animación, cartas y pausa en el navegador. Con el piloto automático, 56 partidas con los cuatro tiers abiertos: 2 victorias, frente a 4 de 56 en la 0.12.1. Con tan pocas no se distingue de la suerte; vigilar que no sea más difícil.
+
+- En la 0.14.0: los 20 poderes en imagen y con pruebas de daño, el código tecleado en el navegador y las cartas de casco y créditos. Sin probar: el código con un mando de verdad.
 
 ## Pendiente
 

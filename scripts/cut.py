@@ -138,6 +138,29 @@ FRESH.update({
   'teeth': ('organico-bloques', (1159, 213, 1317, 287), 62), 'spikeball': ('organico-bloques', (387, 654, 472, 739), 32), 'isle': ('organico-bloques', (976, 526, 1102, 584), 54), 'isle2': ('organico-bloques', (1136, 526, 1302, 585), 70), 'valve': ('organico-bloques', (549, 658, 695, 736), 128),
   'glowcell': ('organico-variantes', (1100, 676, 1150, 728), 24), 'neuron': ('organico-variantes', (1259, 672, 1323, 736), 32), 'sac': ('organico-variantes', (609, 671, 650, 736), 18), 'grapes': ('organico-variantes', (670, 675, 710, 733), 18),
 })
+# Twenty ships that came in two sheets, already cut one by one.
+FRESH.update({
+  'bathy': ('ships/bathy', (0, 0, 553, 224), 74),
+  'nacre': ('ships/nacre', (0, 0, 575, 214), 72),
+  'arsenal': ('ships/arsenal', (0, 0, 577, 219), 74),
+  'icebreaker': ('ships/icebreaker', (0, 0, 596, 219), 74),
+  'corsair': ('ships/corsair', (0, 0, 594, 237), 80),
+  'biodome': ('ships/biodome', (0, 0, 598, 218), 78),
+  'dynamo': ('ships/dynamo', (0, 0, 595, 247), 76),
+  'obsidian': ('ships/obsidian', (0, 0, 594, 228), 74),
+  'ribbon': ('ships/ribbon', (0, 0, 587, 215), 76),
+  'bubble': ('ships/bubble', (0, 0, 591, 224), 74),
+  'comet': ('ships/comet', (0, 0, 569, 230), 70),
+  'triplane': ('ships/triplane', (0, 0, 543, 196), 68),
+  'raven': ('ships/raven', (0, 0, 568, 226), 72),
+  'grappler': ('ships/grappler', (0, 0, 576, 216), 76),
+  'dragonfly': ('ships/dragonfly', (0, 0, 551, 198), 68),
+  'lancer': ('ships/lancer', (0, 0, 613, 171), 82),
+  'rocket': ('ships/rocket', (0, 0, 558, 214), 72),
+  'mercy': ('ships/mercy', (0, 0, 575, 214), 76),
+  'eagle': ('ships/eagle', (0, 0, 536, 246), 70),
+  'pinkbolt': ('ships/pinkbolt', (0, 0, 603, 202), 74),
+})
 for i, (x, y) in enumerate([(328, 166), (659, 155), (989, 155), (1319, 149)]): FRESH[f'dorsal{i}'] = ('nave', (x - 238, y - 92, x + 3, y + 84), 58, [(0, 233), (1344, 233), (1344, 260), (0, 260)])
 for i, (x, y) in enumerate([(328, 657), (658, 653), (989, 655), (1319, 656)]): FRESH[f'ventral{i}'] = ('nave', (x - 238, y - 92, x + 3, y + 84), 58, [(0, 714), (1344, 714), (1344, 756), (0, 756)])
 SHEETS = {}
@@ -279,7 +302,7 @@ def main():
     with Pool(4) as pool: where = dict(zip([j[0] for j in jobs], pool.starmap(pack, jobs, 1)))
     where['sheets/grounds'] = grounds(); icons(); portraits()
     json.dump(where, open(ROOT / 'src/art/pieces.json', 'w'), indent=0, separators=(',', ':')); print({f: len(w) for f, w in where.items()})
-SHIPS = ['skarrh', 'bastion', 'phantom', 'solaris', 'weaver', 'prism', 'tempest', 'ironbore', 'seraph', 'devourer', 'cryos', 'eclipse', 'bulwark', 'ouroboros', 'ronin', 'bloom', 'helios', 'leviatan', 'singularity', 'magma', 'prismatic', 'mantis', 'chronos', 'scrap', 'railgun', 'hive', 'ark', 'orrery', 'nautilus', 'precursor', 'claw', 'diamond', 'loco', 'angler', 'crane', 'legion']
+SHIPS = ['skarrh', 'bastion', 'phantom', 'solaris', 'weaver', 'prism', 'tempest', 'ironbore', 'seraph', 'devourer', 'cryos', 'eclipse', 'bulwark', 'ouroboros', 'ronin', 'bloom', 'helios', 'leviatan', 'singularity', 'magma', 'prismatic', 'mantis', 'chronos', 'scrap', 'railgun', 'hive', 'ark', 'orrery', 'nautilus', 'precursor', 'claw', 'diamond', 'loco', 'angler', 'crane', 'legion', 'bathy', 'nacre', 'arsenal', 'icebreaker', 'corsair', 'biodome', 'dynamo', 'obsidian', 'ribbon', 'bubble', 'comet', 'triplane', 'raven', 'grappler', 'dragonfly', 'lancer', 'rocket', 'mercy', 'eagle', 'pinkbolt']
 BOSSES = ['titan', 'titan1', 'goliath', 'goliath2', 'sentinel', 'kraken', 'reaper', 'spore', 'spore2', 'escort']
 # Giants: the same pictures as some ships, and the heart, at the size of a boss.
 FRESH.update({f'big_{n}': (FRESH[k][0], FRESH[k][1], w, *FRESH[k][3:]) for n, k, w in (('scrap', 'scrap', 236), ('quartz', 'prismatic', 226), ('engine', 'orrery', 252), ('devourer', 'devourer', 330), ('heart', 'heart', 236))})

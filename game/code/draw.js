@@ -2372,6 +2372,166 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
   129,
   45
   ]
+  },
+  "ships/bathy":{
+  "bathy":[
+  0,
+  0,
+  185,
+  75
+  ]
+  },
+  "ships/nacre":{
+  "nacre":[
+  0,
+  0,
+  180,
+  67
+  ]
+  },
+  "ships/arsenal":{
+  "arsenal":[
+  0,
+  0,
+  185,
+  70
+  ]
+  },
+  "ships/icebreaker":{
+  "icebreaker":[
+  0,
+  0,
+  185,
+  68
+  ]
+  },
+  "ships/corsair":{
+  "corsair":[
+  0,
+  0,
+  200,
+  80
+  ]
+  },
+  "ships/biodome":{
+  "biodome":[
+  0,
+  0,
+  195,
+  71
+  ]
+  },
+  "ships/dynamo":{
+  "dynamo":[
+  0,
+  0,
+  190,
+  79
+  ]
+  },
+  "ships/obsidian":{
+  "obsidian":[
+  0,
+  0,
+  185,
+  71
+  ]
+  },
+  "ships/ribbon":{
+  "ribbon":[
+  0,
+  0,
+  190,
+  70
+  ]
+  },
+  "ships/bubble":{
+  "bubble":[
+  0,
+  0,
+  185,
+  70
+  ]
+  },
+  "ships/comet":{
+  "comet":[
+  0,
+  0,
+  175,
+  71
+  ]
+  },
+  "ships/triplane":{
+  "triplane":[
+  0,
+  0,
+  170,
+  61
+  ]
+  },
+  "ships/raven":{
+  "raven":[
+  0,
+  0,
+  180,
+  72
+  ]
+  },
+  "ships/grappler":{
+  "grappler":[
+  0,
+  0,
+  190,
+  71
+  ]
+  },
+  "ships/dragonfly":{
+  "dragonfly":[
+  0,
+  0,
+  170,
+  61
+  ]
+  },
+  "ships/lancer":{
+  "lancer":[
+  0,
+  0,
+  205,
+  57
+  ]
+  },
+  "ships/rocket":{
+  "rocket":[
+  0,
+  0,
+  180,
+  69
+  ]
+  },
+  "ships/mercy":{
+  "mercy":[
+  0,
+  0,
+  190,
+  71
+  ]
+  },
+  "ships/eagle":{
+  "eagle":[
+  0,
+  0,
+  175,
+  80
+  ]
+  },
+  "ships/pinkbolt":{
+  "pinkbolt":[
+  0,
+  0,
+  185,
+  62
+  ]
   }
   };
 
@@ -2594,6 +2754,37 @@ void main(){ vec2 u = uv; if (wave.w > 0.) { vec2 d = (uv - wave.xy) * res; floa
       hive(p, s, left, { time }) { (s.bees || []).forEach((b, i) => { const x = X(b.x), y = Y(b.y), d = Math.cos(b.a) < 0 ? -1 : 1; energy.comet('gold', x - Math.cos(b.a) * 4, y - Math.sin(b.a) * 4, Math.cos(b.a), Math.sin(b.a), .5); sprite(S.wasp, time * 12 + i, x, y, d, 0, .5); if (i < 5) lamp(b.x, b.y, 60, [1.6, 1, .3]); }); lamp(p.x, p.y, 150, [1.5, .9, .3]); },
     };
     return (g, s, view) => SHOW[s.id]?.(g.player, s, 1 - s.t / s.life, view);
+  }
+
+  // What the powers of the twenty ships of rules/fleet.js add to their shots: suns, a wrecking ball, a flock, bubbles...
+  function createFleetShow({ A, E, S, energy, ring, line, disc, lamp, puff, X, Y }, { swirl, bolts }) {
+    const RAIN = ['#ff9ae0', '#8ff4ff', '#c9ff9a', '#ffe08a'];
+    function bubble(x, y, r, time, k = 1) { E.globalAlpha = .16 * k; disc(E, x, y, r, '#8fe6ff'); E.globalAlpha = 1; for (let i = 0; i < 4; i++) ring(x, y, r - i * .7, RAIN[i], 1.4, (time * .25 + i / 4) % 1, (time * .25 + i / 4) % 1 + .34, 1, .95 * k); ring(x, y, r, '#ffffff', .8, 0, 1, 1, .4 * k); E.globalAlpha = k; disc(E, x - r * .38, y - r * .42, r * .17, '#ffffff'); disc(E, x + r * .42, y + r * .4, r * .08, '#ffffff'); E.globalAlpha = 1; }
+    // A ship made of light: its own drawing, twice, one on top of the other.
+    const ghost = (id, x, y, dir, z, alpha) => { const s = S.ships[id].whole, f = (dir < 0 ? s.left : s.right)[3] || s.right[0], w = s.w * z, h = s.h * z; for (const [k, a] of [[A, alpha], [E, alpha * .55]]) { k.globalAlpha = a; k.drawImage(f.a, x - w / 2, y - h / 2, w, h); k.globalAlpha = 1; } };
+    const SHOW = {
+      bathy(p, s, { px, py, time }) { for (let i = 0; i < 8; i++) { const u = (time * .8 + i / 8) % 1; ring(px + Math.sin(i * 5 + time * 2) * 34, py + 26 - u * 90, 2 + i % 3 * 1.6, '#8ff4ff', 1.2, 0, 1, 1, 1 - u); } ring(px, py, 46, '#5fe0c8', 1.5, time % 1, time % 1 + .4, .7); lamp(p.x, p.y, 210, [.4, 1.5, 1.4]); },
+      nacre(p, s, { px, py, time }) { for (let i = 0; i < 12; i++) { const a = i / 12 * 6.2832 - time * 1.4; disc(E, px + Math.cos(a) * 48, py + Math.sin(a) * 36, i % 3 ? 2 : 3.4, i % 2 ? '#ffe6ff' : '#d0b0ff'); } energy.burst('violet', px, py, 56, time * 2, .5); lamp(p.x, p.y, 240, [1.4, 1, 1.9]); },
+      arsenal(p, s, { px, py, time }) { for (const k of [-1, 1]) energy.burst('orange', px - p.dir * 4, py + k * 11, 18, time * 14 + k, .9); lamp(p.x, p.y, 210, [2, 1.1, .4]); },
+      icebreaker(p, s, { px, py, time }) { for (let i = 0; i < 8; i++) { const a = i * .7854 + time * .8, r = 42 + Math.sin(time * 5 + i) * 4; line(E, px + Math.cos(a) * r, py + Math.sin(a) * r * .8, px + Math.cos(a) * (r + 13), py + Math.sin(a) * (r + 13) * .8, '#dffaff', 3); } energy.burst('cyan', px, py, 60, time, .45); lamp(p.x, p.y, 300, [.5, 1.3, 2]); },
+      corsair(p, s, { px, py }) { const u = (s.t - (s.shot || 0)) / .2; if (u < 1) for (const k of [-1, 1]) for (let i = 0; i < 4; i++) energy.burst('orange', px + (i - 1.5) * 13, py + k * 15, 17 * (1 - u) + 3, i, 1 - u); if (Math.random() < .4) puff({ look: 'smoke', x: p.x + (Math.random() - .5) * 50, y: p.y, r: 7, life: .8, vy: Math.random() < .5 ? -50 : 50 }); lamp(p.x, p.y, 220, [2, 1.1, .4]); },
+      biodome(p, s, { px, py, time }) { for (let i = 0; i < 26; i++) { const a = i * 2.4 + time * (.5 + i % 3 * .3), r = 30 + (i * 23 + time * 30) % 120; E.globalAlpha = 1 - r / 160; disc(E, px + Math.cos(a) * r, py + Math.sin(a) * r * .8, 1.4 + i % 3 * .7, i % 2 ? '#e6ff7a' : '#7dff8a'); } E.globalAlpha = 1; ring(px, py, 44, '#7dff8a', 2, time * .5 % 1, time * .5 % 1 + .6, .7); lamp(p.x, p.y, 240, [.8, 1.8, .6]); },
+      dynamo(p, s, { px, py, time }) { const x = px - p.dir * 22; for (let i = 0; i < 4; i++) { const a = Math.floor(time * 16) * 1.7 + i * 1.571; bolts([[x, py], [x + Math.cos(a) * 34, py + Math.sin(a) * 34], [x + Math.cos(a + .4) * 66, py + Math.sin(a + .4) * 60]], '#5fa8ff', .7); } ring(x, py, 28, '#ffcf6a', 2.4, 0, 1, .95); energy.burst('cyan', x, py, 44, time * 6, .8); lamp(p.x, p.y, 330, [.5, 1.1, 2.4]); },
+      obsidian(p, s, { px, py, time }) { energy.burst('orange', px, py, 52 + Math.sin(time * 14) * 5, time * 2, .7); ring(px, py, 38, '#ff7a2c', 2.4, time % 1, time % 1 + .7, .7); lamp(p.x, p.y, 280, [2.4, 1, .3]); },
+      ribbon(p, s, { px, py, time }) { const at = a => [px + Math.sin(a) * 165, py + Math.sin(a * 2) * 74]; for (const [w, c, k] of [[5, '#5a2ab0', .35], [1.6, '#ffe08a', .6]]) { E.globalAlpha = k; E.strokeStyle = c; E.lineWidth = w; E.beginPath(); for (let i = 0; i <= 60; i++) E.lineTo(...at(i / 60 * 6.2832)); E.stroke(); } E.globalAlpha = 1; (s.suns || []).forEach((q, i) => { for (let j = 1; j < 14; j++) { E.globalAlpha = (1 - j / 14) * .8; disc(E, ...at(q.a - j * .06), 11 * (1 - j / 15), i ? '#ffcf4a' : '#c77dff'); } E.globalAlpha = 1; energy.burst(i ? 'gold' : 'violet', X(q.x), Y(q.y), 40, time * 4); disc(E, X(q.x), Y(q.y), 9, '#ffffff'); lamp(q.x, q.y, 150, i ? [1.9, 1.4, .5] : [1.4, .7, 2]); }); },
+      comet(p, s, { px, py, time }) { energy.burst('cyan', px, py, 44, time * 3, .5); lamp(p.x, p.y, 300, [.6, 1.1, 1.9]); },
+      triplane(p, s, { px, py, time }) { for (let i = 0; i < 3; i++) ring(px, py, 32 + i * 7, ['#ff5a4a', '#ffe08a', '#ffffff'][i], 2.4 - i * .5, (time * 2.6 + i / 3) % 1, (time * 2.6 + i / 3) % 1 + .4, .75); lamp(p.x, p.y, 200, [1.9, 1.2, .6]); },
+      raven(p, s, { px, py, time }) { E.globalAlpha = .5; swirl(px, py, 78, '#5fe6ff', '#8a94b0', 16, 3); E.globalAlpha = 1; lamp(p.x, p.y, 190, [.4, 1.1, 1.5]); },
+      grappler(p, s, { px, py, time }) { const b = s.ball; if (!b) return; const x = X(b.x), y = Y(b.y), n = 9; for (let i = 1; i < n; i++) { const u = i / n, cx = px + (x - px) * u, cy = py + (y - py) * u; disc(A, cx, cy, 4.4, INK); disc(A, cx, cy, 3, i % 2 ? '#a7b0be' : '#6d7787'); disc(E, cx, cy, 3, '#12151c'); } for (let j = 1; j < 8; j++) ring(px, py, Math.hypot(x - px, y - py), '#ffcf4a', 9 - j, (b.a / 6.2832 - j * .028 + 9) % 1, (b.a / 6.2832 - j * .028 + 9) % 1 + .03, 1, .5 - j * .06); disc(A, x, y, 25, INK); disc(E, x, y, 25, '#07080c'); disc(A, x, y, 23, '#4a5361'); disc(A, x - 4, y - 5, 16, '#707b8c'); disc(A, x - 8, y - 9, 6, '#c3ccd8'); for (let i = 0; i < 6; i++) { const a = i * 1.047 + b.a * 1.4; disc(A, x + Math.cos(a) * 16, y + Math.sin(a) * 16, 3, '#ffb92e'); disc(E, x + Math.cos(a) * 16, y + Math.sin(a) * 16, 2.4, '#7a4a08'); } lamp(b.x, b.y, 120, [1.5, 1.3, 1]); },
+      dragonfly(p, s, { px, py, time }) { for (const k of [-1, 1]) for (let i = 0; i < 3; i++) { const a = -1.571 * k + Math.sin(time * 34 + i) * .35; energy.comet('green', px - p.dir * (6 + i * 8) + Math.cos(a) * 26, py + Math.sin(a) * 26, Math.cos(a), Math.sin(a), 1.1); } lamp(p.x, p.y, 230, [.6, 1.7, 1.3]); },
+      lancer(p, s, { px, py, time }) { const x = px + p.dir * 38; if (s.t < .5) { swirl(x, py, 90, '#ff5fd0', '#ffd6f4', 18, 3); energy.burst('rose', x, py, 14 + s.t * 60, time * 6); } else { energy.burst('rose', x, py, 48, time * 9); ring(x, py, 24, '#ffd6f4', 2.4, time * 2 % 1, time * 2 % 1 + .6, 1); } lamp(p.x + p.dir * 50, p.y, 260, [2, .6, 1.8]); },
+      rocket(p, s, { px, py, time }) { for (const [k, w] of [[0, 15], [-7, 8], [7, 8]]) energy.fire('orange', px - p.dir * 34, py + k, p.dir, 92 + Math.sin(time * 40) * 12, w); energy.burst('gold', px - p.dir * 38, py, 34, time * 9); for (let i = 0; i < 4; i++) { const u = (time * 3 + i / 4) % 1; E.globalAlpha = 1 - u; line(E, px + p.dir * (44 - u * 60), py - 12 - u * 22, px + p.dir * (14 - u * 60), py - 18 - u * 30, '#fff2c4', 2); line(E, px + p.dir * (44 - u * 60), py + 12 + u * 22, px + p.dir * (14 - u * 60), py + 18 + u * 30, '#fff2c4', 2); } E.globalAlpha = 1; puff({ look: 'smoke', x: p.x - p.dir * 60, y: p.y + (Math.random() - .5) * 20, r: 10, life: .9 }); lamp(p.x - p.dir * 40, p.y, 280, [2.4, 1.3, .4]); },
+      mercy(p, s, { px, py, time }) { for (let i = 0; i < 3; i++) { const u = (time * .8 + i / 3) % 1; ring(px, py, 20 + u * 145, i % 2 ? '#ffffff' : '#7dffb0', 2.4, 0, 1, 1, 1 - u); } for (let i = 0; i < 7; i++) { const u = (time * .7 + i * .37) % 1, x = px + Math.sin(i * 4.1) * 70, y = py + 34 - u * 84, r = 4 + i % 3; E.globalAlpha = 1 - u; line(E, x - r, y, x + r, y, '#7dffb0', 3); line(E, x, y - r, x, y + r, '#7dffb0', 3); } E.globalAlpha = 1; lamp(p.x, p.y, 280, [.7, 1.9, 1.2]); },
+      eagle(p, s, { px, py, time }) { for (const b of s.flock || []) { const x = X(b.x), y = Y(b.y); for (let i = 0; i < 4; i++) line(E, x - b.dir * (18 + i * 6), y - 9 + i * 6, x - b.dir * (74 + i * 14), y - 9 + i * 6, i % 2 ? '#ffcf4a' : '#fff2c4', 1.8); energy.burst('gold', x, y, 34, time * 2, .6); ghost('eagle', x, y, b.dir, .85, .95); lamp(b.x, b.y, 130, [2, 1.5, .5]); } energy.burst('gold', px, py, 50, time, .5); lamp(p.x, p.y, 240, [1.9, 1.4, .5]); },
+      racer(p, s, { px, py, time }) { for (let i = 0; i < 9; i++) { const u = (time * 4 + i * .31) % 1, y = py + ((i * 17) % 60) - 30; E.globalAlpha = 1 - u; line(E, px + p.dir * (40 - u * 150), y, px + p.dir * (8 - u * 170), y, i % 2 ? '#ff7ac8' : '#ffffff', 2); } E.globalAlpha = 1; energy.fire('rose', px - p.dir * 34, py - 3, p.dir, 74, 10); energy.fire('rose', px - p.dir * 34, py + 6, p.dir, 74, 10); lamp(p.x, p.y, 230, [2, .7, 1.5]); },
+      bubble(p, s, { px, py, time }) { for (const f of s.held?.keys() || []) bubble(X(f.x), Y(f.y), data.FOES[f.kind].r + 9 + Math.sin(time * 5 + f.seed) * 1.2, time + f.seed); for (const q of s.pops || []) { const u = (s.t - q.t) / .3; if (u > 1) continue; const x = X(q.x), y = Y(q.y); for (let i = 0; i < 10; i++) { const a = i * .628; line(E, x + Math.cos(a) * (16 + u * 26), y + Math.sin(a) * (16 + u * 26), x + Math.cos(a) * (22 + u * 38), y + Math.sin(a) * (22 + u * 38), RAIN[i % 4], 2.6 * (1 - u) + .3); } } for (let i = 0; i < 9; i++) { const u = (time * .55 + i / 9) % 1, a = i * 2.4; bubble(px + p.dir * 30 + Math.cos(a) * u * 150, py + Math.sin(a) * u * 95 - u * 40, 4 + i % 3 * 3, time + i, 1 - u); } bubble(px, py, 48, time); lamp(p.x, p.y, 260, [1.1, 1.6, 1.8]); },
+    };
+    return (g, s, view) => SHOW[s.id]?.(g.player, s, view);
   }
 
   // The pieces of the missions, the lost ships and what is carried. The rules are in rules/missions.js.
@@ -2851,7 +3042,7 @@ void main(){ vec2 u = uv; if (wave.w > 0.) { vec2 d = (uv - wave.xy) * res; floa
       for (const c of CRACKS.slice(0, n)) for (const [w, col] of [[5, '#2f8a1c'], [2.2, '#b8ff6a'], [.9, '#ffffff']]) { E.globalAlpha = glow; E.strokeStyle = col; E.lineWidth = w; E.beginPath(); c.forEach(([a, b]) => E.lineTo(x + a * f.dir, y + b)); E.stroke(); } E.globalAlpha = 1; if (f.open > 0) energy.burst('green', x + f.dir * 6, y, 40 + Math.sin(time * 12) * 8, time * 3, .9);
     }
 
-    const tools = { A, Nn, E, S, energy, ring, line, disc, box, block, lamp, sprite, puff, X, Y, on }, showPower = createPowerShow(tools), showMissions = createMissionShow(tools), fusions = createFusionShow(tools), showPortals = createPortalShow(tools), arms = createWeaponShow(tools), arsenal = createArsenalShow(tools), evolved = createEvolutionShow(tools, arsenal.tools);
+    const tools = { A, Nn, E, S, energy, ring, line, disc, box, block, lamp, sprite, puff, X, Y, on }, showPower = createPowerShow(tools), showMissions = createMissionShow(tools), fusions = createFusionShow(tools), showPortals = createPortalShow(tools), arms = createWeaponShow(tools), arsenal = createArsenalShow(tools), evolved = createEvolutionShow(tools, arsenal.tools), showFleet = createFleetShow(tools, arsenal.tools);
     const view = {
       S, seen, ship: 'vanguard', get zoom() { return zoom; }, setZoom(n) { zoom = Math.max(0, Math.min(ZOOMS.length - 1, n)); view.resize(innerWidth, innerHeight); cam.set = false; return zoom; },
       // The screen shape decides the picture: always about the same area, so a phone held upright also works.
@@ -2883,7 +3074,7 @@ void main(){ vec2 u = uv; if (wave.w > 0.) { vec2 d = (uv - wave.xy) * res; floa
         showMissions(g, { px, py, time});
         for (const a of g.allies) { sprite(S.wing, 0, X(a.x), Y(a.y), a.dir); energy.fire('cyan', X(a.x) - a.dir * 20, Y(a.y), a.dir, 26, 5); lamp(a.x, a.y, 70, [.4, .8, 1.3]); }
         // The power of the ship while it lasts.
-        if (g.special) showPower(g, g.special, { px, py, time, W, moving });
+        if (g.special) { showPower(g, g.special, { px, py, time, W, moving }); showFleet(g, g.special, { px, py, time, W }); }
         if (g.decoy) { A.globalAlpha = Nn.globalAlpha = .5; sprite(S.ships[g.decoy.lure ? view.ship : 'phantom'].whole, 3, X(g.decoy.x), Y(g.decoy.y), p.dir); A.globalAlpha = Nn.globalAlpha = 1; ring(X(g.decoy.x), Y(g.decoy.y), 30, '#4dff9a', 1.5, 0, 1, .6, .6); }
         for (const f of g.foes) {
           if (!on(f.x, f.y, info0(f))) continue; if (f.kind === 'generator') { const x = X(f.x), y = Y(f.y); for (let i = 0; i < 3; i++) { const a = time * (i % 2 ? -0.5 : .7) + i * .3; ring(x, y, 26 + i * 6, i % 2 ? '#ffb23c' : '#ff5a3c', 2.5, ((a % 1) + 1) % 1, ((a % 1) + 1) % 1 + .45, 1, .9); } energy.burst('orange', x, y, 24 + Math.sin(time * 6) * 4, time, .8); block(x - 25, y - 46, 50, 5, INK); block(x - 24, y - 45, 48 * Math.max(0, f.hp / f.maxHp), 3, '#ff7a3c'); lamp(f.x, f.y, 150, [1.8, .8, .3]); } if (f.kind === 'keeper') { const x = X(f.x), y = Y(f.y); energy.burst('violet', x, y, 92 + Math.sin(time * 5) * 10, time * .6, .55); lamp(f.x, f.y, 260, [1.7, .3, 1.4]); if (moving && Math.random() < .7) puff({ look: 'veil', x: f.x - f.dir * 40 + (Math.random() - .5) * 50, y: f.y + (Math.random() - .5) * 50, r: 9 + Math.random() * 8, life: .8 }); } if (f.kind === 'rift') { const x = X(f.x), y = Y(f.y), k = f.shut ? .45 : 1; for (let i = 0; i < 16; i++) { const u = (time * (f.shut ? .3 : .9) + i / 16) % 1, a = i * 2.4 + (f.shut ? 0 : u * 4), q = (1 - u) * 60 * k + 8; line(E, x + Math.cos(a) * q * .6, y + Math.sin(a) * q, x + Math.cos(a) * (q + 9) * .6, y + Math.sin(a) * (q + 9), i % 2 ? '#c65cff' : '#ff9cf0', 1.8); } energy.burst('violet', x, y, 62 * k + Math.sin(time * 7) * 5, time * .8, f.shut ? .45 : .85); for (const [z, c] of [[1, '#ffffff'], [.62, '#12041f']]) for (const b of [A, E]) { b.fillStyle = c; b.beginPath(); b.ellipse(x, y, (f.shut ? 2 : 13) * z, 34 * z, .12, 0, 6.3); b.fill(); } if (f.shut) ring(x, y, 40, '#8a93c8', 2, 0, 1, 1, .7); if (f.flash > 0) energy.burst('rose', x, y, 50, time, .6); block(x - 27, y - 54, 54, 6, INK); block(x - 26, y - 53, 52 * Math.max(0, f.hp / f.maxHp), 4, f.shut ? '#8a93c8' : '#ff8af0'); lamp(f.x, f.y, 190, times([1.5, .5, 1.9], k)); continue; } if (f.kind === 'courier') { ring(X(f.x), Y(f.y), 30, '#ffc24a', 2, time % 1, time % 1 + .6, .8); energy.fire('gold', X(f.x) - f.dir * 17, Y(f.y), f.dir, f.puff < 0 ? 12 : 48, 6); lamp(f.x, f.y, 120, [1.7, 1.2, .3]); block(X(f.x) - 21, Y(f.y) - 26, 42, 5, INK); block(X(f.x) - 20, Y(f.y) - 25, 40 * Math.max(0, f.hp / f.maxHp), 3, '#ffc24a'); } if (f.convoy) { ring(X(f.x), Y(f.y), 34, '#ffc24a', 1.5, time % 1, time % 1 + .6, .7); lamp(f.x, f.y, 80, [1.5, 1.1, .3]); } if (f.asleep) ring(X(f.x), Y(f.y), data.FOES[f.kind].elite ? 80 : 44, '#ff5a3c', 1.5, 0, 1, .7, .35 + Math.sin(time * 4) * .2); if (f.goal && f.name) ring(X(f.x), Y(f.y), 74, '#ffcf6a', 2, time * .2 % 1, time * .2 % 1 + .3, .7); const s = f.kind === 'goliath' && f.phase > 1 ? S.goliath2 : S[f.kind], x = X(f.x), y = Y(f.y), info = data.FOES[f.kind], rate = { kraken: 8, titan: 7, sentinel: 7, kryx: 7, heart: 10, devourer: f.dash > 0 ? 18 : 8, xiphos: f.dash > 0 ? 22 : 11, rock: 3, boulder: 2, virus: 3, spikeball: 3, spike: 2, emp: 2, crystalmine: 2, spore: 9 }[f.kind] || 9, tall = info.boss || info.elite || f.kind === 'devourer'; if (f.kind === 'devourer') showBeast(f, x, y, s, moving); if (f.mark > 0 && info.fixed) { const u = 1 - f.mark / .7; ring(x, y, 12 + u * 34, Math.floor(time * 16) % 2 ? '#ff4433' : '#ffb35a', 2, 0, 1, 1, .9); lamp(f.x, f.y, 90, [1.6, .4, .3]); } else if (f.mark > 0) { const n = 175, u = Math.floor(time * 14) % 2; line(E, x, y, x + Math.cos(f.a) * n, y + Math.sin(f.a) * n, u ? '#ff4433' : '#7a1a2c', 2); }
@@ -3274,6 +3465,26 @@ void main(){ vec2 u = uv; if (wave.w > 0.) { vec2 d = (uv - wave.xy) * res; floa
     ark: { w: 80, tone: 'green', back: 28.5, fire: [[0, 1.5]] }, orrery: { w: 88, tone: 'cyan', back: 43.5, fire: [[0, 1.1], [-5.2, .8, 41], [5.5, .8, 41]] }, nautilus: { w: 88, tone: 'violet', back: 37.5, fire: [[.5, 1.4]], wave: [8, 5, .5, .8, 1] }, obelisk: { w: 84, art: 'precursor', tone: 'cyan', back: 41, fire: [[-7.4, 1.1], [7.1, 1.1]] },
     claw: { w: 84, tone: 'orange', back: 41.8, fire: [[.2, 1.5], [-9.1, 1, 38.5], [9.1, 1, 38.5]] }, diamond: { w: 70, tone: 'rose', back: 32.5, fire: [[0, 1.3], [-4.5, .9], [4.6, .9]] }, loco: { w: 84, tone: 'orange', back: 37.5, fire: [[.2, 1.5]], smoke: [[-4.5, -18.5], [-33, -5], [-33, 5]] }, angler: { w: 86, tone: 'cyan', back: 36, fire: [[-0.3, 1.4], [-3.8, .8, 32], [4.4, .8, 32]], wave: [8, 4, .55, .6] },
     crane: { w: 72, tone: 'gold', back: 33, fire: [[-5, 1.2], [5, 1.2]] }, legion: { w: 78, tone: 'violet', back: 38.5, fire: [[-0.2, 1.3], [-6.3, 1, 37], [6.4, 1, 37]], loose: true },
+    bathy: { w: 74, tone: 'cyan', back: 35.0, fire: [[0.7, 1.1], [7.6, 1.2]] },
+    nacre: { w: 72, tone: 'violet', back: 34.0, fire: [[-1.3, 0.5], [4.3, 0.5]] },
+    arsenal: { w: 74, tone: 'orange', back: 35.0, fire: [[-3.1, 1.0], [3.2, 0.9], [9.2, 0.9]] },
+    icebreaker: { w: 74, tone: 'cyan', back: 35.0, fire: [[-2.2, 0.8], [3.4, 0.8]] },
+    corsair: { w: 80, tone: 'orange', back: 38.0, fire: [[1.5, 1.0], [7.5, 1.0]] },
+    biodome: { w: 78, tone: 'green', back: 37.0, fire: [[-1.3, 1.2], [5.9, 1.1]] },
+    dynamo: { w: 76, tone: 'cyan', back: 36.0, fire: [[-2.7, 1.1], [4.0, 1.1]] },
+    obsidian: { w: 74, tone: 'orange', back: 35.0, fire: [[-2.5, 0.8], [4.1, 0.8]] },
+    ribbon: { w: 76, tone: 'violet', back: 36.0, fire: [[-0.8, 1.0], [5.5, 1.0]] },
+    bubble: { w: 74, tone: 'cyan', back: 35.0, fire: [[1.1, 1.5]] },
+    comet: { w: 70, tone: 'cyan', back: 33.0, fire: [[1.0, 1.1], [7.0, 1.0]] },
+    triplane: { w: 68, tone: 'cyan', back: 32.0, fire: [[-3.1, 1.5], [6.0, 1.5]] },
+    raven: { w: 72, tone: 'cyan', back: 34.0, fire: [[-1.2, 1.1], [6.0, 1.0]] },
+    grappler: { w: 76, tone: 'cyan', back: 36.0, fire: [[-3.3, 1.5], [6.8, 1.5]] },
+    dragonfly: { w: 68, tone: 'cyan', back: 32.0, fire: [[-0.3, 0.8], [5.0, 0.8]] },
+    lancer: { w: 82, tone: 'cyan', back: 39.0, fire: [[-3.7, 1.0], [3.1, 1.1]] },
+    rocket: { w: 72, tone: 'cyan', back: 34.0, fire: [[1.2, 1.5]] },
+    mercy: { w: 76, tone: 'cyan', back: 36.0, fire: [[-1.5, 1.3]] },
+    eagle: { w: 70, tone: 'cyan', back: 33.0, fire: [[-0.1, 0.7], [6.9, 0.7]] },
+    racer: { art: 'pinkbolt', w: 74, tone: 'cyan', back: 35.0, fire: [[-3.6, 1.3], [5.3, 1.4]] },
   };
 
   // The drawings of the game. They come from the art sheets of the project (folder art), cut by scripts/cut.py

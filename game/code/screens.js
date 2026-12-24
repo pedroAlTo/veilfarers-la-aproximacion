@@ -27,7 +27,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     return { html: () => `<div class="deck">${bar('Hangar', `${FLEET.filter(log.open).length} / ${FLEET.length} ships available`, 'home', log.totals.cores)}<div class="split"><div class="grid bays" data-scroll role="group" aria-label="Ship">${FLEET.map(tile).join('')}</div><aside class="glass dossier">${sheet(ui.shown)}</aside></div></div>` };
   }
 
-  const version = "0.13.0";
+  const version = "0.14.0";
 
   // The first screen, over the hangar, and how to play.
   function createTitle(ui) {
@@ -103,14 +103,17 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     function hint(o) {
       if (o.kind === 'evolution') return ''; const q = pair(o.id), w = o.kind === 'module' && waiting(o.id), own = o.kind === 'weapon' && !ui.g.evolved[o.id] && data.WEAPONS[o.id].needs; return (own ? `<small>Evolves with ${data.MODULES[own].name}</small>` : '') + (w ? `<small class="good">Evolves your ${data.WEAPONS[w].name}</small>` : '') + (q ? `<small class="good">Level 5 with ${CAT(q[1]).name} evolves</small>` : '');
     }
+    // Hull or credits, when there is nothing left to improve.
+    function aid(o, i) { const n = rules.AID[o.id][o.tier], fix = o.id === 'repair', tier = data.TIERS[o.tier]; return `<button data-buy="${i}" class="offer ${tier.id}" ${o.sold || ui.g.taken ? 'disabled' : ''}><span class="frame"><strong>${fix ? 'Repairs' : 'Credits'}</strong><span class="big">${icon(o.id)}</span><span class="slot"></span><span class="slot up">+${fix ? Math.round(n * 100) + '%' : n}</span><span class="slot"></span><em>${o.sold ? 'Taken' : `<kbd>${i + 1}</kbd> ${tier.name}`}</em></span><span class="step">Supplies</span><span class="text">${fix ? `Restores ${Math.round(rules.stats(ui.g).hull * n)} hull` : `${n} credits`}</span></button>`; }
     function card(o, i) {
+      if (o.kind === 'aid') return aid(o, i);
       const c = CAT(o.id), fresh = !o.from && c.tier && o.kind !== 'fusion' ? ` <i class="mk">Mk ${c.tier}</i>` : '', tier = data.TIERS[o.tier], evo = o.kind === 'evolution', high = o.kind === 'weapon' && !!ui.g.evolved[o.id], first = o.kind === 'fusion' && !o.from, mate = o.kind === 'weapon' ? !ui.g.evolved[o.id] && c.needs || pair(o.id)?.[1] : o.kind === 'module' ? pair(o.id)?.[1] || waiting(o.id) : '', slots = first ? c.of.map(m => `<span class="slot">${icon(m)}</span>`).join('') + '<span class="slot">★</span>' : `<span class="slot">${evo ? '★' : `<i>Lv</i>${o.to}`}</span><span class="slot up">${evo ? 'Evo' : `+${tier.gain}`}</span><span class="slot">${mate ? icon(mate) : ''}</span>`;
       return `<button data-buy="${i}" class="offer ${tier.id}${evo || first ? ' evolve' : ''}" ${o.sold ? 'disabled' : ''}><span class="frame"><strong>${evo || high ? c.evolution.name : c.name}</strong><span class="big">${icon(o.id, evo || high ? 'evo-' : '')}</span>${slots}<em>${o.sold ? 'Installed' : `<kbd>${i + 1}</kbd> ${evo || first ? 'Evolution' : tier.name}`}</em></span><span class="step">${evo ? c.name : first ? c.of.map(m => CAT(m).name).join(' + ') : !o.from ? 'New' + fresh : o.from === o.to ? 'More power' : `Level ${o.from} → ${o.to}`}</span><span class="text">${offerText(o, ui)}</span>${hint(o)}</button>`;
     }
     return {
       html() {
         const g = ui.g, kind = g.shop, paid = g.taken, title = g.rich ? 'Diamond Chest' : kind === 'chest' ? 'Chest' : kind === 'relic' ? 'Precursor Relic' : g.level === 1 ? 'Fit out your ship' : `Level ${g.level}`, cost = rules.rerollCost(g);
-        return `<div class="store${g.rich ? ' rich' : ''}"><h1>${title}</h1><p>${paid ? `You can buy another for ${rules.extraCost(g)} credits` : g.rich ? 'Five options and twice the luck. Choose one' : 'Choose an upgrade'}</p><div class="offers" data-n="${g.offers.length}">${g.offers.map(card).join('')}</div><div class="go">${paid ? '<button data-go="leave">Continue</button>' : `<button data-go="reroll" class="plain" ${g.credits < cost ? 'disabled' : ''}>Reroll: ${cost ? `${cost} credits` : `free, ${g.free} left`}</button>`}<span class="purse">You have ${g.credits}</span></div></div>`;
+        return `<div class="store${g.rich ? ' rich' : ''}"><h1>${title}</h1><p>${paid ? `You can buy another for ${rules.extraCost(g)} credits` : g.rich ? 'Five options and twice the luck. Choose one' : g.offers.every(o => o.kind === 'aid') ? 'Everything on board is at its best. Take supplies' : 'Choose an upgrade'}</p><div class="offers" data-n="${g.offers.length}">${g.offers.map(card).join('')}</div><div class="go">${paid ? '<button data-go="leave">Continue</button>' : `<button data-go="reroll" class="plain" ${g.credits < cost || g.offers.every(o => o.kind === 'aid') ? 'disabled' : ''}>Reroll: ${cost ? `${cost} credits` : `free, ${g.free} left`}</button>`}<span class="purse">You have ${g.credits}</span></div></div>`;
       },
       build() { const g = ui.g, all = { ...g.weapons, ...g.modules, ...g.fused }; return `<div class="build">${Object.entries(all).map(([id, n]) => { const w = data.WEAPONS[id], q = pair(id); return `<div>${icon(id, g.evolved[id] ? 'evo-' : '')}<p><b>${g.evolved[id] ? w.evolution.name : CAT(id).name}</b>${pips(w && g.evolved[id] ? rules.levelOf(g, 'evo_' + id) : n, data.FUSIONS[id] || g.evolved[id] ? data.TOP_RANK : data.MAX_LEVEL)}${w?.needs && !g.evolved[id] ? `<small>Evolves with ${data.MODULES[w.needs].name}</small>` : ''}${data.FUSIONS[id] ? `<small>${data.FUSIONS[id].say[n - 1]}</small>` : ''}${q ? `<small>Evolves with ${CAT(q[1]).name}</small>` : ''}</p></div>`; }).join('')}</div>`; },
     };
@@ -194,7 +197,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
       beacon: e => banner(`${data.MISSIONS[e.mission].done} ${e.count} of ${rules.BEACONS}`, e.count === rules.BEACONS ? 'Mission complete.' : '', 'good'), nova: e => banner(data.SHIPS[e.ship].power.name, '', 'good', 1.2),
       item(e) {
         if (e.secret) count('secrets', 1); if (e.text) { $('logtext').textContent = e.text; $('log').className = 'on'; logLeft = 8; } if (e.kind === 'core' || e.kind === 'hulk') return;
-        if (e.secret) banner('Secret found', `${ui.g.secrets} of ${ui.g.secretTotal}`, 'good'); else if (e.kind === 'module') { if (e.gain?.kind === 'evolution' || e.gain?.kind === 'fusion' && !e.gain.from) return; banner(e.gain ? CAT((ui.g.evolved[e.gain.id] ? 'evo_' : '') + e.gain.id).name : data.ITEMS.module.name, e.gain ? e.gain.to > e.gain.from ? `Up to level ${e.gain.to}` : 'More power' : '', 'good'); } else if (SAY[e.kind]) banner(data.ITEMS[e.kind].name, SAY[e.kind], 'good');
+        if (e.secret) banner('Secret found', `${ui.g.secrets} of ${ui.g.secretTotal}`, 'good'); else if (e.kind === 'module') { if (e.gain?.kind === 'evolution' || e.gain?.kind === 'fusion' && !e.gain.from) return; banner(e.gain ? CAT((ui.g.evolved[e.gain.id] ? 'evo_' : '') + e.gain.id).name : data.ITEMS.module.name, e.gain ? e.gain.to > e.gain.from ? `Up to level ${e.gain.to}` : 'More power' : 'Nothing left to improve: +15 credits', 'good'); } else if (SAY[e.kind]) banner(data.ITEMS[e.kind].name, SAY[e.kind], 'good');
       },
     };
     return {
