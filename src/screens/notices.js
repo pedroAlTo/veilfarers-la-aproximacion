@@ -24,7 +24,7 @@ export function createNotices(ui) {
     beacon: e => banner(`${MISSIONS[e.mission].done} ${e.count} of ${BEACONS}`, e.count === BEACONS ? 'Mission complete.' : '', 'good'), nova: e => banner(SHIPS[e.ship].power.name, '', 'good', 1.2),
     item(e) {
       if (e.secret) count('secrets', 1); if (e.text) { $('logtext').textContent = e.text; $('log').className = 'on'; logLeft = 8; } if (e.kind === 'core' || e.kind === 'hulk') return;
-      if (e.secret) banner('Secret found', `${ui.g.secrets} of ${ui.g.secretTotal}`, 'good'); else if (e.kind === 'module') { if (e.gain?.kind === 'evolution' || e.gain?.kind === 'fusion' && !e.gain.from) return; banner(e.gain ? CAT((ui.g.evolved[e.gain.id] ? 'evo_' : '') + e.gain.id).name : ITEMS.module.name, e.gain ? e.gain.to > e.gain.from ? `Up to level ${e.gain.to}` : 'More power' : '', 'good'); } else if (SAY[e.kind]) banner(ITEMS[e.kind].name, SAY[e.kind], 'good');
+      if (e.secret) banner('Secret found', `${ui.g.secrets} of ${ui.g.secretTotal}`, 'good'); else if (e.kind === 'module') { if (e.gain?.kind === 'evolution' || e.gain?.kind === 'fusion' && !e.gain.from) return; banner(e.gain ? CAT((ui.g.evolved[e.gain.id] ? 'evo_' : '') + e.gain.id).name : ITEMS.module.name, e.gain ? e.gain.to > e.gain.from ? `Up to level ${e.gain.to}` : 'More power' : 'Nothing left to improve: +15 credits', 'good'); } else if (SAY[e.kind]) banner(ITEMS[e.kind].name, SAY[e.kind], 'good');
     },
   };
   return {

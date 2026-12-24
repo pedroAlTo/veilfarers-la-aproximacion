@@ -2,6 +2,7 @@
 import { SHIPS, FOES } from '../data/index.js';
 import { stats, emit, strike, near, seen, blast, closest, hitTile } from './game.js';
 import { boxHits, rayLength, slide } from './world.js';
+import { POWERS, fleetHabits } from './fleet.js';
 const all = (g, f) => { for (const o of [...g.foes]) if (!o.gone) f(o); }, boost = g => 1 + g.level * .085;
 export function usePower(g) {
   if (g.hope < 100 || g.state !== 'play') return false; const p = g.player, { life } = SHIPS[g.ship].power; g.hope = 0; g.special = life ? { id: g.ship, t: 0, life, beat: 0, x: p.x + p.dir * 150, y: p.y } : null; emit(g, 'nova', { x: p.x, y: p.y, ship: g.ship });
@@ -55,11 +56,12 @@ const RUN = {
   solaris(g, s, beat) { const p = g.player; for (const b of g.bullets) if ((b.x - p.x) ** 2 + (b.y - p.y) ** 2 < 11000) b.gone = true; if (beat(.15)) all(g, f => { if (near(f, p.x, p.y, 128)) strike(g, f, 13 * boost(g), 'nova', true); }); },
   weaver(g, s, beat, dt) { for (const b of g.bullets) { const dx = s.x - b.x, dy = s.y - b.y, d = Math.hypot(dx, dy) || 1; if (d < 34) b.gone = true; else if (d < 300) { b.vx += dx / d * 900 * dt; b.vy += dy / d * 900 * dt; } } all(g, f => { const i = FOES[f.kind], dx = s.x - f.x, dy = s.y - f.y, d = Math.hypot(dx, dy) || 1; if (d < 330 && !i.fixed && !i.boss && !FOES[f.kind].lone) { const v = Math.min(d, (i.elite ? 60 : 210) * dt); f.x += dx / d * v; f.y += dy / d * v; f.slow = .3; } }); if (beat(.2)) all(g, f => { if (near(f, s.x, s.y, 70)) strike(g, f, 11 * boost(g), 'nova', true); }); if (s.t >= s.life) { blast(g, s.x, s.y, 170, 150 * boost(g), 'nova'); emit(g, 'collapse', { x: s.x, y: s.y }); } },
 };
+Object.assign(RUN, POWERS);
 export function stepPower(g, dt) { const s = g.special; if (!s) return; s.t += dt; RUN[s.id]?.(g, s, gap => { if (s.t < s.beat) return false; s.beat = s.t + gap; return true; }, dt); if (s.t >= s.life) { g.special = null; g.decoy = null; emit(g, 'spent'); } }
 export const frozen = g => g.special?.id === 'prism' || g.special?.id === 'chronos';
 // What some ships do all the time.
 export function habits(g, dt) {
-  const p = g.player; if (g.ship === 'chronos') { g.past ||= []; if ((g.tick = (g.tick || 0) - dt) <= 0) { g.tick = .25; g.past.push({ x: p.x, y: p.y, hull: p.hull }); if (g.past.length > 20) g.past.shift(); } }
+  fleetHabits(g, dt); const p = g.player; if (g.ship === 'chronos') { g.past ||= []; if ((g.tick = (g.tick || 0) - dt) <= 0) { g.tick = .25; g.past.push({ x: p.x, y: p.y, hull: p.hull }); if (g.past.length > 20) g.past.shift(); } }
   if (g.ship === 'loco') g.steam = Math.min(.3, g.steam + dt * .01);
   if (g.ship === 'magma' && (g.tick = (g.tick || 0) - dt) <= 0) { g.tick = .25; all(g, f => { if (near(f, p.x, p.y, 20)) strike(g, f, 11 * boost(g), 'nova', true); }); }
 }

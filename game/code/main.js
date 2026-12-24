@@ -59,15 +59,18 @@ define(['./rules', './data', './draw', './controls', './sound', './screens'], (f
       if (q.used) look(true); if (q.joined) { ui.toast(pad.standard || pad.learned ? 'Gamepad connected' : 'Gamepad connected. If a button is wrong, change it in Gamepad'); if (screen === 'controls' || screen === 'pads') refresh(); } if (q.down.size) audio.start(); if (screen === 'learn') return q;
       if (screen === 'play') { if (hit(9)) pause(); else if (hit(4)) zoomBy(1); else if (hit(5)) zoomBy(-1); else if (hit(0) || hit(2) || hit(7)) input.press(); return q; } const was = screen;
       if (screen === 'merge') { if (q.down.size) merge.skip(); return q; }
-      if (roulette.busy) { if (q.down.size) roulette.skip(); } else if (q.nav) go(q.nav); else if (hit(0)) controls.pressFocus(menu); else if (hit(1) || hit(9) && was !== 'shop') goBack(); return q;
+      if (roulette.busy) { if (q.down.size) roulette.skip(); } else if (q.nav) { code(q.nav); go(q.nav); } else if ((hit(0) || hit(1)) && code(hit(1) ? 'b' : 'a')) ; else if (hit(0)) controls.pressFocus(menu); else if (hit(1) || hit(9) && was !== 'shop') goBack(); return q;
     }
     for (const n of ['pointerdown', 'pointermove']) addEventListener(n, e => { if (n === 'pointerdown' || Math.abs(e.movementX) + Math.abs(e.movementY) > 3) look(false); });
+    // The old code, in the hangar: eight directions and two buttons, in either order on a pad because they do not all name them the same way.
+    const CODE = 'up up down down left right left right'.split(' '); let typed = [];
+    function code(key) { if (screen !== 'fleet' || log.open('bubble')) { typed = []; return false; } if (key === 'b' || key === 'a') { const n = typed.length; if (n < 8 || typed[8] === key || typed.length === 8 && !ui.usingPad && key === 'a') { typed = []; return false; } typed.push(key); if (typed.length === 10) { typed = []; notices.count('code', 1); audio.play({ type: 'unveil', ship: 'bubble' }); ui.shown = view.ship = ui.g.ship = 'bubble'; screens.save('fleet', 'bubble'); refresh({ ship: 'bubble' }); ui.toast('Bubblefin has joined the hangar'); } return true; } typed = typed.length >= 8 ? [] : typed; typed.push(key); if (typed.at(-1) !== CODE[typed.length - 1]) typed = key === 'up' ? (typed.length === 3 && typed[1] === 'up' ? ['up', 'up'] : ['up']) : []; return false; }
     const WAY = { ArrowRight: 'right', KeyD: 'right', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowUp: 'up', KeyW: 'up' };
     addEventListener('keydown', e => {
       look(false); if (e.repeat && !WAY[e.code]) return; if (e.code === 'KeyM') { audio.toggle(); return; } if (['-', '+', '=', '−'].includes(e.key)) { zoomBy(e.key === '-' || e.key === '−' ? 1 : -1); return; } const out = ['KeyP', 'Escape', 'Tab'].includes(e.code);
       if (screen === 'merge') { e.preventDefault(); merge.skip(); return; }
       if (screen === 'play') { if (out) { e.preventDefault(); pause(); } return; } if (screen === 'pause' && out) { e.preventDefault(); act('resume'); return; } if (e.code === 'Escape' && screen === 'learn') { act('pads'); return; } if (e.code === 'Escape' && screen !== 'shop') { goBack(); return; }
-      if (screen === 'shop' && roulette.busy) { e.preventDefault(); roulette.skip(); return; } if (screen === 'shop' && /^(Digit|Numpad)[1-5]$/.test(e.code)) { pick(+e.code.slice(-1) - 1); return; } if (WAY[e.code]) { e.preventDefault(); go(WAY[e.code]); }
+      if (screen === 'shop' && roulette.busy) { e.preventDefault(); roulette.skip(); return; } if (screen === 'shop' && /^(Digit|Numpad)[1-5]$/.test(e.code)) { pick(+e.code.slice(-1) - 1); return; } if ((e.code === 'KeyB' || e.code === 'KeyA') && code(e.code === 'KeyB' ? 'b' : 'a')) { e.preventDefault(); return; } if (WAY[e.code]) { e.preventDefault(); if (e.code.startsWith('Arrow') && !e.repeat) code(WAY[e.code]); go(WAY[e.code]); }
     });
     addEventListener('wheel', e => { if (screen !== 'play' || performance.now() < wheel) return; wheel = performance.now() + 160; zoomBy(Math.sign(e.deltaY)); }, { passive: true });
 
