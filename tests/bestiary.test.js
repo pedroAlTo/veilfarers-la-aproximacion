@@ -12,7 +12,7 @@ const put = (g, kind, dx = 130, dy = 0) => { [g.player.x, g.player.y] = g.home; 
 test('los 36 tienen dibujo, sitio donde vivir y lo que paren existe', () => {
   const art = JSON.parse(readFileSync(new URL('../src/art/pieces.json', import.meta.url)))['sheets/bestiary'], homes = STAGES.flatMap(s => [...Object.keys(s.mix || {}), ...(s.room || []).map(q => q[3])]); assert.equal(Object.keys(BESTIARY).length, 36);
   for (const [id, f] of Object.entries(BESTIARY)) { const p = art['foe_' + f.art]; assert.ok(p, id); assert.ok(Math.abs(p[2] / p[3] - f.size[0] / f.size[1]) < .12, `${id}: proportions`); assert.ok(homes.includes(id), id + ' lives nowhere'); if (f.lays) assert.ok(FOES[f.lays]); }
-  for (const s of STAGES) if (s.mix) assert.ok(Object.keys(s.mix).filter(k => BESTIARY[k]).length >= 3, s.id);
+  for (const s of STAGES) if (s.mix && !s.lane) assert.ok(Object.keys(s.mix).filter(k => BESTIARY[k]).length >= 3, s.id);
 });
 test('cada uno ataca a su manera', () => {
   const shots = { pulse: 1, twin: 4, fan: 5, sway: 3, barrage: 3, burst: 8, mines: 3 };

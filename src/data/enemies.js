@@ -8,6 +8,10 @@ export const RISE = { hp: t => t < LONG ? life(t) : life(LONG) * (1 + (t - LONG)
 
 // hp, r: collision radius, dmg: contact damage, xp: size of the shard it drops. `mind`: how it behaves (game.js).
 // gun: { n: bullets, fan: angle between them, v: speed, wait: seconds, gap: distance it keeps }.
+// The weak spots of the bosses. `share`: life of each piece. `open`: seconds exposed before it calls its pieces again. `stun`: seconds without firing once they fall.
+// Titan: seconds with its ribs shut and gaping. Goliath: what gets through by the front and by the back. Colossus: seconds between scrap, and what each one mends.
+// Sentinel: seconds between hourglasses, until the sand falls, dazed when it breaks, and what it wins over what it had. Heart: what each artery mends in a second.
+export const WEAK = { share: { pylon: .04, plate: .035, scrap: .02, tentacle: .04, mirror: .06, hourglass: .045, sphere: .025, artery: .03 }, open: 9, stun: 1.6, shut: 5, gape: 5, front: .25, back: 1.5, scrap: 10, gain: .035, glass: 11, fall: 8, daze: 4.5, rewind: .03, mend: .0025 };
 export const FOES = {
   ...BESTIARY,
   // Machines: the station and the belt.
@@ -37,17 +41,23 @@ export const FOES = {
   // Pieces of the missions and events.
   generator: { hp: 210, r: 19, dmg: 10, speed: 0, xp: 12, fixed: true, mind: 'generator', gun: { n: 10, fan: .628, v: 88, wait: 2.6 } }, cargo: { hp: 95, r: 16, dmg: 0, speed: 74, xp: 4, mind: 'cargo' },
   courier: { hp: 74, r: 11, dmg: 9, speed: 122, xp: 10, mind: 'courier' }, rift: { hp: 190, r: 22, dmg: 12, speed: 0, xp: 14, fixed: true, mind: 'rift', veil: true },
+  ace: { name: 'Rival Ace', hp: 620, r: 15, dmg: 14, speed: 150, xp: 25, mind: 'ace', gun: { n: 3, fan: .09, v: 190, wait: 1.5 } },
   // `lone`: nothing holds it, slows it or finishes it off, walls do not stop it, and it follows through the portals.
   keeper: { name: 'The Reaper', lone: true, hp: 1e9, r: 24, dmg: 34, speed: 84, xp: 0, mind: 'keeper', veil: true, parts: [-30, 10] },
   devourer: { name: 'The Devourer', lone: true, hp: 6e5, r: 34, dmg: 26, speed: 74, xp: 400, mind: 'devourer', veil: true, parts: [-110, -66, -22, 22, 66, 112] },
+  // What the bosses call to protect themselves (rules/weakness.js). Their life is a share of that of the boss.
+  pylon: { hp: 1, r: 17, dmg: 10, speed: 0, xp: 0, fixed: true, part: true, veil: true }, plate: { hp: 1, r: 17, dmg: 12, speed: 0, xp: 0, fixed: true, part: true }, scrap: { hp: 1, r: 13, dmg: 10, speed: 54, xp: 0, fixed: true, part: true }, tentacle: { hp: 1, r: 16, dmg: 15, speed: 0, xp: 0, fixed: true, part: true, veil: true },
+  mirror: { hp: 1, r: 22, dmg: 15, speed: 0, xp: 0, fixed: true, part: true, veil: true }, hourglass: { hp: 1, r: 20, dmg: 0, speed: 0, xp: 0, fixed: true, part: true, veil: true }, sphere: { hp: 1, r: 17, dmg: 14, speed: 0, xp: 0, fixed: true, part: true }, artery: { hp: 1, r: 19, dmg: 12, speed: 0, xp: 0, fixed: true, part: true, veil: true },
+  // The boss of the Slipstream (data/lane.js): there its life is another.
+  harvester: { hp: 9000, at: 0, r: 40, dmg: 20, speed: 0, xp: 0, boss: 'The Harvester', parts: [-104, -52, 0, 52, 104], veil: true },
   // Bosses. `at`: the step of the run their life is meant for; found at another, it changes (routes.js).
-  kryx: { hp: 1300, at: 0, r: 20, dmg: 13, speed: 40, xp: 80, boss: 'Precursor Rift Titan', parts: [-50, -26, 0, 24, 48] },
-  goliath: { hp: 9500, at: 1, r: 26, dmg: 22, speed: 36, xp: 120, boss: 'Iron Goliath', parts: [-84, -50, -14, 22, 58, 88] },
-  colossus: { hp: 9200, at: 1, r: 34, dmg: 22, speed: 36, xp: 120, boss: 'Scrap Colossus', parts: [-78, -40, 0, 40, 78] },
-  kraken: { hp: 25000, at: 2, r: 30, dmg: 23, speed: 36, xp: 120, boss: 'Void Kraken', parts: [-46, -12, 20], veil: true },
-  titan: { hp: 27000, at: 2, r: 34, dmg: 24, speed: 34, xp: 150, boss: 'Abyssal Rift Titan', parts: [-70, -30, 12, 54, 94], veil: true },
-  quartz: { hp: 25500, at: 2, r: 28, dmg: 23, speed: 40, xp: 150, boss: 'Quartz Sovereign', parts: [-74, -36, 0, 36, 74], veil: true },
-  sentinel: { hp: 88000, at: 3, r: 32, dmg: 26, speed: 34, xp: 150, boss: 'Temporal Sentinel', parts: [-88, -40, 0, 40, 84], veil: true },
-  engine: { hp: 86000, at: 3, r: 36, dmg: 26, speed: 34, xp: 150, boss: 'Celestial Engine', parts: [-80, -40, 0, 40, 80] },
-  heart: { hp: 105000, at: 3, r: 46, dmg: 26, speed: 0, xp: 220, boss: 'Heart of the Devourer', parts: [-36, 0, 36], veil: true },
+  kryx: { hp: 1700, at: 0, r: 20, dmg: 13, speed: 40, xp: 80, boss: 'Precursor Rift Titan', parts: [-50, -26, 0, 24, 48] },
+  goliath: { hp: 17000, at: 1, r: 26, dmg: 22, speed: 36, xp: 120, boss: 'Iron Goliath', parts: [-84, -50, -14, 22, 58, 88] },
+  colossus: { hp: 16500, at: 1, r: 34, dmg: 22, speed: 36, xp: 120, boss: 'Scrap Colossus', parts: [-78, -40, 0, 40, 78] },
+  kraken: { hp: 46000, at: 2, r: 30, dmg: 23, speed: 36, xp: 120, boss: 'Void Kraken', parts: [-46, -12, 20], veil: true },
+  titan: { hp: 48000, at: 2, r: 34, dmg: 24, speed: 34, xp: 150, boss: 'Abyssal Rift Titan', parts: [-70, -30, 12, 54, 94], veil: true },
+  quartz: { hp: 46000, at: 2, r: 28, dmg: 23, speed: 40, xp: 150, boss: 'Quartz Sovereign', parts: [-74, -36, 0, 36, 74], veil: true },
+  sentinel: { hp: 165000, at: 3, r: 32, dmg: 26, speed: 34, xp: 150, boss: 'Temporal Sentinel', parts: [-88, -40, 0, 40, 84], veil: true },
+  engine: { hp: 160000, at: 3, r: 36, dmg: 26, speed: 34, xp: 150, boss: 'Celestial Engine', parts: [-80, -40, 0, 40, 80] },
+  heart: { hp: 195000, at: 3, r: 46, dmg: 26, speed: 0, xp: 220, boss: 'Heart of the Devourer', parts: [-36, 0, 36], veil: true },
 };

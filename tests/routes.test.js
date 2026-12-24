@@ -11,7 +11,7 @@ const run = (g, s, ask = {}, each) => { for (let i = 0; i < s * 60; i++) { g.pen
 const id = k => STAGES[k]?.id ?? k, by = (...names) => names.map(n => STAGE[n]);
 
 test('cada región tiene su jefe, su hueco en el recorrido y sus textos', () => {
-  for (const s of STAGES) { assert.ok(s.name && s.text, s.id); if (s.room) continue; assert.ok([s.boss].flat().every(k => FOES[k]?.boss), s.id); assert.ok(Object.keys(s.mix).every(k => FOES[k]), s.id); assert.ok(s.at?.length || s.needs, s.id); }
+  for (const s of STAGES) { assert.ok(s.name && s.text, s.id); if (s.room) continue; if (s.lane) { assert.ok(FOES[s.boss].boss); continue; } assert.ok([s.boss].flat().every(k => FOES[k]?.boss), s.id); assert.ok(Object.keys(s.mix).every(k => FOES[k]), s.id); assert.ok(s.at?.length || s.needs, s.id); }
   assert.equal(new Set(STAGES.map(s => s.name)).size, STAGES.length); assert.deepEqual([...new Set(STAGES.flatMap(s => s.boss || []))].sort(), Object.keys(FOES).filter(k => FOES[k].boss).sort());
 });
 test('siempre se abren dos portales distintos que no repiten la región de la que se sale', () => {

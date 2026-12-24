@@ -12,7 +12,7 @@ export function createPortalShow({ A, Nn, E, S, energy, ring, line, lamp, puff, 
   return (g, time, moving, U) => {
     for (const o of g.portals) {
       if (!on(o.x, o.y, 170)) continue; const u = Math.min(1, o.t / PORTAL.wait), open = u * u * (3 - 2 * u), x = X(o.x), y = Y(o.y), rx = PORTAL.w * 1.12 * open, ry = PORTAL.h * 1.12 * open, rim = rimOf(o), c = hex(rim).map(v => .25 + v * 1.5), held = Math.min(1, (o.held || 0) / PORTAL.hold); if (rx < 1) continue;
-      energy.burst(o.secret ? 'violet' : o.torn ? 'green' : o.to === 'win' ? 'gold' : 'cyan', x, y, ry * 1.7, time * .35, .3); for (const k of [A, Nn]) { k.fillStyle = k === A ? '#05060d' : '#8080ff'; oval(k, x, y, rx, ry); k.fill(); }
+      energy.burst(o.secret ? 'violet' : o.torn ? 'green' : o.lane ? 'orange' : o.to === 'win' ? 'gold' : 'cyan', x, y, ry * 1.7, time * .35, .3); for (const k of [A, Nn]) { k.fillStyle = k === A ? '#05060d' : '#8080ff'; oval(k, x, y, rx, ry); k.fill(); }
       // What is seen through it.
       E.save(); oval(E, x, y, rx, ry); E.fillStyle = '#000'; E.fill(); E.clip();
       if (o.secret) { for (let i = 0; i < 22; i++) { const v = (time * .5 + i / 22) % 1, a = i * 2.4 + v * 5, q = 1 - v; line(E, x + Math.cos(a) * q * rx, y + Math.sin(a) * q * ry, x + Math.cos(a + .3) * q * rx * .82, y + Math.sin(a + .3) * q * ry * .82, i % 3 ? '#6a2aa8' : '#ff9cf0', 2.2); } energy.burst('violet', x, y, 26 + Math.sin(time * 5) * 4, -time); }
@@ -20,7 +20,7 @@ export function createPortalShow({ A, Nn, E, S, energy, ring, line, lamp, puff, 
       const dark = E.createRadialGradient(x, y, rx * .3, x, y, ry); dark.addColorStop(0, '#00000000'); dark.addColorStop(1, '#000000b0'); E.fillStyle = dark; E.fillRect(x - rx, y - ry, rx * 2, ry * 2); if (held) { E.fillStyle = '#ffffff'; E.globalAlpha = held * .6; E.fillRect(x - rx, y - ry, rx * 2, ry * 2); E.globalAlpha = 1; } E.restore();
       const wide = 1 + Math.sin(time * 3 + o.y) * .015, k = ry / Math.max(1, rx); for (const [w, col, a] of [[9, rim, .28], [4, rim, .95], [1.4, '#ffffff', .95]]) ring(x, y, rx * wide, col, w, 0, 1, k, a); for (let i = 0; i < 3; i++) { const a = ((time * (i % 2 ? -.35 : .5) + i / 3) % 1 + 1) % 1; ring(x, y, rx * (1.12 + i * .07), rim, 1.6, a, a + .22, k, .8); }
       if (moving && Math.random() < .6) { const a = Math.random() * 6.28; puff({ look: 'spark', x: o.x + Math.cos(a) * rx * 1.5, y: o.y + Math.sin(a) * ry * 1.4, vx: -Math.cos(a) * 60, vy: -Math.sin(a) * 90, life: .5, c: rim }); }
-      lamp(o.x, o.y, 210, c, .8 * open); if (u === 1) { say(nameOf(o), x, y - ry - 26 * U * .66, 13.5 * U * .8, o.secret ? '#f0c8ff' : '#ffffff'); say(o.to === 'win' ? 'End of the run' : o.secret ? 'It leads somewhere else' : o.torn ? 'It was inside' : 'Go deeper', x, y - ry - 11 * U * .66, 8.5 * U * .8, rim); }
+      lamp(o.x, o.y, 210, c, .8 * open); if (u === 1) { say(nameOf(o), x, y - ry - 26 * U * .66, 13.5 * U * .8, o.secret ? '#f0c8ff' : '#ffffff'); say(o.to === 'win' ? 'End of the run' : o.lane ? 'An extra stage, and back' : o.secret ? 'It leads somewhere else' : o.torn ? 'It was inside' : 'Go deeper', x, y - ry - 11 * U * .66, 8.5 * U * .8, rim); }
     }
   };
 }

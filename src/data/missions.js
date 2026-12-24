@@ -25,5 +25,8 @@ export const EVENTS = {
   blackout: { name: 'Blackout', text: 'You only see what glows.', life: 16, odds: [3, 1, 1, 1] },
   convoy: { name: 'Convoy', text: 'Three freighters full of credits. All three give a chest.', life: 22, odds: [2, 2, 1, 1], good: true },
   allies: { name: 'Reinforcements', text: 'Two allied fighters cover you.', life: 24, odds: [1, 1.5, 1.5, 1.5], good: true },
+  well: { name: 'Gravity Well', text: 'It swallows everything near it. Drag them in, and get away before it bursts.', life: 14, odds: [1.5, 2, 1, 2] },
+  ace: { name: 'Rival Ace', text: 'Another Veilfarer wants your cargo. Bring it down for a chest.', life: 32, odds: [1.6, 1.6, 1, 1.6] },
+  drop: { name: 'Supply Drop', text: 'Three pods. Reach them before they burn up.', life: 20, odds: [1.5, 1.5, 1.5, 1.5], good: true },
   fever: { name: 'Crystal Tide', text: 'Double experience, and more of them coming.', life: 16, odds: [2, 2, 2, 2], good: true },
 };

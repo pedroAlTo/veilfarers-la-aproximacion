@@ -4,6 +4,7 @@ export * from './modules.js';
 export * from './bestiary.js';
 export * from './enemies.js';
 export * from './regions.js';
+export * from './lane.js';
 export * from './routes.js';
 export * from './missions.js';
 export * from './ships.js';
