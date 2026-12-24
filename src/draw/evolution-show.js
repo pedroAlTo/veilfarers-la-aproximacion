@@ -1,0 +1,36 @@
+// What the evolutions of tiers 2 to 4 add to the ship and to the sky. The rules are in rules/evolutions.js.
+import { stats } from '../rules/game.js';
+import { rank } from '../rules/fusions.js';
+import { INK } from './pixel.js';
+const TAU = Math.PI * 2;
+export function createEvolutionShow({ A, Nn, E, S, energy, ring, line, disc, lamp, X, Y }, { bit, nose, shape, bolts, swirl, LONG }) {
+  const flat = (k, c, alpha, W, H) => { k.globalAlpha = alpha; k.fillStyle = c; k.fillRect(0, 0, W, H); k.globalAlpha = 1; };
+  const gun = (x, y, a) => { const m = S.turretgun, up = Math.cos(a) >= 0 ? -1 : 1; for (const [k, z] of [[A, 'a'], [Nn, 'n'], [E, 'e']]) { k.save(); k.translate(x, y); k.rotate(a); k.scale(1, up); k.rotate(2.755); k.drawImage(m.left[0][z], -m.w / 2, -m.h / 2, m.w, m.h); k.restore(); } };
+  let flares = [];
+  return {
+    reset() { flares = []; }, react(e) { if (['dodge', 'bite'].includes(e.type) && flares.length < 12) flares.push({ ...e, t: 0 }); },
+    // Behind the enemies: circles on the ground of the fight and changes of light.
+    under(g, time, W, H) {
+      const p = g.player, k = g.kit, x = X(p.x), y = Y(p.y), t = g.time; if (t < (k.dark || 0)) { flat(A, '#02040c', .62, W, H); flat(E, '#02040c', .5, W, H); } if (t < (k.shade || 0)) { flat(A, '#08040a', .55, W, H); flat(E, '#10060a', .4, W, H); bit(145, 90, W * .82, 62, 0, 1.2); lamp(p.x + W * .32, p.y - H * .4, 260, [1.8, .9, .3]); }
+      if (t < (k.dawn || 0)) { flat(E, '#ffb347', .1, W, H); energy.burst('gold', W / 2, H + 30, 330, time * .1, .55); lamp(p.x, p.y + H * .4, 420, [1.9, 1.2, .5]); }
+      let r = rank(g, 'frozenhorizon'); if (r) { const R = r.reach * stats(g).area; E.globalAlpha = .12; disc(E, x, y, R, '#7fd8ff'); E.globalAlpha = 1; ring(x, y, R, '#dff6ff', 1.6); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + time * .1; line(E, x + Math.cos(a) * (R - 7), y + Math.sin(a) * (R - 7), x + Math.cos(a) * (R + 5), y + Math.sin(a) * (R + 5), '#9fe8ff', 1.8); } }
+      if ((r = rank(g, 'gravitywell'))) { let n = 0; for (const q of g.shards) { if (q.pulled || n > 24) continue; const u = X(q.x), v = Y(q.y); if (u < 0 || v < 0 || u > W || v > H) continue; n++; ring(u, v, 6 + (1 - (time * .8 + q.x) % 1) * 12, '#5fb8ff', 1, 0, 1, 1, .5); } }
+    },
+    over(g, dt, time, W, H, moving) {
+      const p = g.player, k = g.kit, x = X(p.x), y = Y(p.y), t = g.time;
+      for (const q of k.ring) { gun(X(q.x), Y(q.y), q.a); if (Math.floor(time * 20 + q.a) % 3 === 0) energy.burst('gold', X(q.x) + Math.cos(q.a) * 14, Y(q.y) + Math.sin(q.a) * 14, 8, time * 20); } if (g.turret?.twin && g.evolved.turret) gun(X(g.turret.twin.x ?? p.x), Y(g.turret.twin.y ?? p.y), g.turret.twin.a);
+      if (k.wall) for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + (k.wall.turn || 0), r = k.wall.r || 58; shape(x + Math.cos(a) * r, y + Math.sin(a) * r, a + 1.57, [13, 0, 6, -6, -8, -5, -13, 1, -6, 6, 8, 5], '#a9dcf6', '#0f3a66', '#3f8ac0'); }
+      if (k.knives?.length && g.fused.carnival) { for (const q of k.knives) { const u = X(q.x), v = Y(q.y); if (u < -30 || v < -30 || u > W + 30 || v > H + 30) continue; energy.comet('rose', u, v, -Math.sin(q.a), Math.cos(q.a), 1); shape(u, v, q.a + 1.57, [20, 0, 6, -6, -14, -3, -9, 0, -14, 3, 6, 6], '#e8ecf4', INK, '#c02438', q.r / 14); } const ks = k.knives; for (let i = 0; i < ks.length; i++) { const a = ks[i], b = ks[(i + 1) % ks.length]; if (Math.hypot(a.x - b.x, a.y - b.y) < 150) { E.globalAlpha = .55; line(E, X(a.x), Y(a.y), X(b.x), Y(b.y), '#8a0c24', 3); line(E, X(a.x), Y(a.y), X(b.x), Y(b.y), '#ff7a7a', 1); E.globalAlpha = 1; } } lamp(p.x, p.y, 150, [1.5, .4, .5]); }
+      if (k.sunAt) { const q = k.sunAt, u = X(q.x), v = Y(q.y), r = q.r; energy.burst('cyan', u, v, r * 2.3, time); energy.burst('gold', u, v, r * 1.6, -time * 1.4); disc(E, u, v, r * .8, '#eafcff'); ring(u, v, r, '#7fe4ff', 2); lamp(q.x, q.y, 200, [1.1, 1.6, 2]); }
+      if (k.tails && g.fused.livingleviathan) for (const l of k.tails) for (let i = l.length; i--;) { const q = l[i], z = 9 * (1 - i / l.length * .65), u = X(q.x), v = Y(q.y); disc(A, u, v, z + 1.6, INK); disc(A, u, v, z, i % 2 ? '#7a2436' : '#a03448'); disc(E, u, v, z, '#0c0306'); disc(E, u, v, z * .34, i % 2 ? '#ff5a4a' : '#ffb08a'); if (i === l.length - 1) { const o = l[i - 1]; shape(u, v, Math.atan2(q.y - o.y, q.x - o.x), [18, 0, 0, -7, -5, 0, 0, 7], '#e8d8c0', INK, '#6a4a30'); } }
+      if (t < (k.devour || 0)) { const u = x + p.dir * 40, open = .35 + Math.abs(Math.sin(time * 9)) * .5; energy.burst('green', u, y, 64, time, .5); for (const d of [-1, 1]) { shape(u, y + d * 24 * open, p.dir > 0 ? 0 : Math.PI, [28, d * p.dir * 4, 6, d * p.dir * -14, -22, d * p.dir * -10, -22, d * p.dir * 4], '#26401c', INK, '#0a1406'); for (let i = -2; i < 4; i++) shape(u + p.dir * i * 8, y + d * 24 * open - d * 3, -d * 1.57, [9, 0, 0, -3, 0, 3], '#eaffd0', INK, '#9ad870'); } ring(x, y, 40, '#8dff5a', 2, 0, 1 - 0, .7, .7); lamp(p.x, p.y, 180, [.7, 1.8, .4]); }
+      if (t < (k.ghost || 0)) { ring(x, y, 36 + Math.sin(time * 12) * 3, '#9fffe0', 2, 0, 1, .6, .9); energy.burst('green', x, y, 46, time * 2, .35); } if (k.mul.sure) ring(x, y, 27, '#ffcf4a', 1.6, time * 2 % 1, time * 2 % 1 + .5, .66);
+      if (k.stasis > 0) { flat(E, '#8ab4ff', .1, W, H); ring(x, y, 60 + (1 - k.stasis) * 200, '#dfeaff', 2, 0, 1, 1, .6); } let r = rank(g, 'vulcan'); if (r && g.turret?.x != null) { const u = Math.min(1, k.calm / 12); if (u > .1) energy.burst('orange', X(g.turret.x), Y(g.turret.y), 6 + u * 9, time * 9, u * .8); }
+      // The ship on the other side of the mirror, the ghosts of the squadron and the cannons at the edges.
+      if (rank(g, 'betweenworlds')) { const s = S.ships[g.ship].whole, u = x + p.dir * W * .275, f = (p.dir < 0 ? s.right : s.left)[0]; E.globalAlpha = .5; E.drawImage(f.a, u - s.w / 2, y - s.h / 2, s.w, s.h); E.globalAlpha = 1; ring(u, y, 34, '#c65cff', 1.4, time * .5 % 1, time * .5 % 1 + .6, .6, .8); lamp(p.x + p.dir * W * .275, p.y, 90, [.9, .4, 1.5]); }
+      if ((r = rank(g, 'ghosts')) && p.trail.length > 30) for (let i = 0; i < r.count; i++) { const [u, v] = p.trail[Math.min(p.trail.length - 1, 22 + i * 20)], s = S.option, f = (p.dir < 0 ? s.left : s.right)[0]; E.globalAlpha = .75; E.drawImage(f.a, X(u) - s.w * .8, Y(v) - s.h * .8, s.w * 1.6, s.h * 1.6); E.globalAlpha = 1; ring(X(u), Y(v), 13, '#b08aff', 1.2, 0, 1, 1, .7); }
+      if ((r = rank(g, 'armageddon'))) for (let i = 0; i < r.guns; i++) { const q = k.guns?.[i], side = i % 2 ? 1 : -1, u = x + side * p.dir * (W / 2 - 30), v = y + (i < 2 ? -1 : 1) * H * .31, a = q?.a ?? (side * p.dir > 0 ? Math.PI : 0); nose(51, 100, u, v, a); if (q && t - q.t < .12) energy.burst('orange', u + Math.cos(a) * 46, v + Math.sin(a) * 46, 34, time * 9); lamp(p.x + side * p.dir * (W / 2 - 30), p.y + (i < 2 ? -1 : 1) * H * .31, 130, [1.4, .6, .4]); }
+      flares = flares.filter(q => (q.t += dt) < .5); for (const q of flares) { const u = q.t / .5; if (q.type === 'bite') { ring(X(q.x), Y(q.y), 6 + u * 14, '#8dff5a', 3 * (1 - u) + .3); continue; } ring(X(q.x), Y(q.y), 20 + u * (q.saved ? 190 : 34), q.saved ? '#ffe08a' : '#7dffd8', 3 * (1 - u) + .4, 0, 1, .8, 1 - u); if (q.saved) energy.burst('gold', X(q.x), Y(q.y), 90, u * 3, 1 - u); }
+    },
+  };
+}

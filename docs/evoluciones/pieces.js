@@ -8,7 +8,7 @@ window.PIECES = [
     field: ['Veil Field', 'Campo del Velo', 'Daña lo que se acerca. Al subir: más ancho y más daño.'],
     pearl: ['Pearl', 'Perla', 'Gira a tu alrededor, hace daño y para balas. Al subir: más perlas y más daño.'],
     arc: ['Ion Arc', 'Arco iónico', 'Un relámpago que salta entre enemigos. Al subir: más saltos, más daño y recarga antes.'],
-    turret: ['Turret Fire', 'Torreta', 'Da la vuelta al casco y dispara muy rápido hacia donde va la nave. Al subir: más daño, más cadencia y un segundo cañón. Aún no tiene evolución propia.'],
+    turret: ['Turret Fire', 'Torreta', 'Da la vuelta al casco y dispara muy rápido hacia donde va la nave. Al subir: más daño, más cadencia y un segundo cañón.'],
   }],
   ['Módulos', {
     hull: ['Hull', 'Casco', '+25 de casco por nivel.'],
@@ -43,6 +43,6 @@ window.DONE = [
   }],
   ['Evoluciones de armas', 'Hace falta el arma a nivel 5 y llevar el módulo, a cualquier nivel. Sustituye al arma y no tiene rangos.', {
     evo_cannon: [['cannon', 'haste'], 'Skarrh Barrage', 'Un abanico de cinco disparos que atraviesan.'], evo_laser: [['laser', 'damage'], 'Particle Lance', 'Un rayo constante que no se apaga.'], evo_missile: [['missile', 'crit'], 'Nova Swarm', 'Ocho misiles por salva.'], evo_option: [['option', 'speed'], 'Red Squadron', 'Cuatro escoltas que apuntan solas y atraviesan.'],
-    evo_field: [['field', 'area'], 'Veil Tempest', 'Un campo enorme que además frena.'], evo_pearl: [['pearl', 'shield'], 'Pearl Crown', 'Dos anillos de perlas que giran en sentidos opuestos.'], evo_arc: [['arc', 'armour'], 'Veil Lightning', 'Salta entre catorce enemigos.'],
+    evo_field: [['field', 'area'], 'Veil Tempest', 'Un campo enorme que además frena.'], evo_pearl: [['pearl', 'shield'], 'Pearl Crown', 'Dos anillos de perlas que giran en sentidos opuestos.'], evo_turret: [['turret', 'learn'], 'Hunter Protocol', 'Una segunda torreta apunta sola al enemigo más peligroso.'], evo_arc: [['arc', 'armour'], 'Veil Lightning', 'Salta entre catorce enemigos.'],
   }],
 ];

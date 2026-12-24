@@ -24,7 +24,6 @@ window.PROPOSAL = {
     ["W20", 145, "Dying Star", "Una onda de luz que llena la pantalla. Cuanto menos casco tienes, más daño hace.", "Daño y recarga."],
   ],
   evolutions: [
-    ["T1", 187, "Hunter Protocol", "turret", "learn", "Hay una segunda torreta que apunta sola al enemigo más peligroso.", ""],
     ["T2", 178, "Vulcan Storm", "turret", "haste", "Acelera mientras no te golpeen, hasta el doble de cadencia.", ""],
     ["T3", 190, "Ring of Fire", "turret", "magnet", "Cuatro torretas dan vueltas a la nave y disparan hacia fuera.", ""],
     ["A1", 182, "Twin Batteries", "turret", "cannon", "Cada cierto número de balas de la torreta, el cañón suelta una andanada hacia donde ella apunta.", "Balas necesarias: de 40 a 20. Disparos por andanada: de 3 a 7. Daño."],
@@ -85,4 +84,4 @@ window.PROPOSAL = {
   ],
 };
 // The icon that each piece of the game has in the arsenal.
-window.GAME_ICONS = {"hull": 5, "armour": 6, "shield": 7, "speed": 8, "damage": 9, "crit": 10, "haste": 11, "area": 12, "magnet": 13, "luck": 14, "learn": 15, "hope": 16, "cannon": 17, "laser": 18, "missile": 19, "option": 20, "field": 21, "pearl": 22, "arc": 23, "megamagnet": 24, "reflector": 25, "darkmatter": 26, "lifesupport": 27, "dynamic": 28, "megareload": 29, "turret": 176, "cluster": 68, "evo_cannon": 65, "evo_laser": 129, "evo_missile": 52, "evo_option": 88, "evo_field": 147, "evo_pearl": 199, "evo_arc": 183};
+window.GAME_ICONS = {"evo_turret": 187, "hull": 5, "armour": 6, "shield": 7, "speed": 8, "damage": 9, "crit": 10, "haste": 11, "area": 12, "magnet": 13, "luck": 14, "learn": 15, "hope": 16, "cannon": 17, "laser": 18, "missile": 19, "option": 20, "field": 21, "pearl": 22, "arc": 23, "megamagnet": 24, "reflector": 25, "darkmatter": 26, "lifesupport": 27, "dynamic": 28, "megareload": 29, "turret": 176, "cluster": 68, "evo_cannon": 65, "evo_laser": 129, "evo_missile": 52, "evo_option": 88, "evo_field": 147, "evo_pearl": 199, "evo_arc": 183};

@@ -42,7 +42,7 @@ export const SHIPS = {
 };
 
 // A ship adrift is only a silhouette until it is touched. Then a light crosses it: seconds it takes (`at`, with time almost stopped)
-// and when it leaves for the hangar (`leave`). If the ship of that region was found in another run, a wreck waits there, with cores.
+// and when it leaves for the hangar (`leave`). A ship already found is not on the map any more: its place holds the cores.
 export const UNVEIL = { at: .55, leave: 2.6, slow: .35 };
 // What is said when it is seen at last. One of each list, never the same twice in a row.
 export const FOUND_WORDS = [

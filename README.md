@@ -26,7 +26,7 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 - **Once misiones.** Balizas, sabotaje, rescate, transmisión, caza de ases, escolta, repetidores, sondas, carga explosiva, mensajeros y grietas.
 - **8 armas y 37 naves**, cada una con arma inicial, ventaja y poder. Unas se abren con lo hecho en todas las partidas; otras están perdidas en el mapa, tras un muro que se rompe. De esas solo se ve la silueta hasta que se tocan.
 - **Mejoras.** Al subir de nivel o abrir un cofre gira la ruleta y se elige una. Azul da 1 nivel, morado 2, dorado 3 y diamante 5. Se llevan hasta 6 módulos.
-- **Evoluciones.** Dos piezas a nivel 5 (módulos o armas) dan una evolución, que se suma a ellas y tiene 5 rangos. Un arma a nivel 5 evoluciona si llevas su módulo.
+- **Evoluciones.** Dos piezas a nivel 5 (módulos o armas) dan una evolución, que se suma a ellas y llega al nivel 10; desde el 5 sirve para otra. Un arma a nivel 5 evoluciona si llevas su módulo. Hay más armas al superar más de 3, 6 y 10 pantallas sin morir.
 - **Cofre diamante.** Un 0,5 % de los cofres: cinco opciones y el doble de probabilidad de calidad alta.
 - **Taller (*Workshop*).** Los núcleos que sueltan élites, jefes y misiones se cambian por mejoras permanentes.
 - ***Upgrades*.** Desde el título: todo lo que has llevado alguna vez. Lo que falta sale tapado.
