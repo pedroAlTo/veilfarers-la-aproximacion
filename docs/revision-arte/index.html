@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revisión de arte de Veilfarers Survivors</title>
+<link rel="stylesheet" href="font.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Revisión de arte</h1><p id="state" role="status"></p>
+  <div class="go"><button id="undo" disabled>Deshacer</button><button id="open">Abrir archivo</button><button id="save">Guardar archivo</button><button id="copy" class="main">Copiar para el chat</button></div>
+  <input id="file" type="file" accept=".json,application/json" hidden>
+</header>
+<nav id="places" aria-label="Regiones"></nav>
+<main id="page"></main>
+<aside id="sheet" aria-label="Pieza elegida" hidden></aside>
+<div id="big" hidden><img alt=""></div>
+<script src="data.js"></script>
+<script src="opinion.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -51,6 +51,7 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 | `art/` | Láminas, naves, entornos e iconos originales |
 | `docs/propuestas/` | Ideas por aprobar. Nada de lo que hay ahí está en el juego |
 | `docs/evoluciones/` | Kit para diseñar armas, módulos y evoluciones (abrir `index.html`). No forma parte del juego |
+| `docs/revision-arte/` | Revisión de arte: cada pieza por región, a su tamaño real, para decidir si encaja (abrir `index.html`). No forma parte del juego |
 | `tests/` | Pruebas y piloto automático |
 
 ## Desarrollo

@@ -874,23 +874,23 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
   "glasspillar":[
   734,
   328,
-  46,
-  98
+  45,
+  96
   ],
   "glasspillar2":[
-  784,
+  783,
   328,
-  50,
-  98
+  48,
+  96
   ],
   "arch":[
-  838,
+  835,
   328,
   88,
   96
   ],
   "farcity":[
-  930,
+  927,
   328,
   150,
   94
