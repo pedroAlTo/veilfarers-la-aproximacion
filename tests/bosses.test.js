@@ -11,7 +11,7 @@ const ALL = ['kryx', 'goliath', 'colossus', 'kraken', 'titan', 'quartz', 'sentin
 function meet(kind, side = -1) { const g = newGame({ seed: 4, route: [0, STAGE.belt] }); g.pending = []; g.spawnWait = g.eventWait = g.crateWait = 1e9; g.foes = []; g.weapons = {}; const a = arena(1), x = (a.x0 + a.x1) / 2; g.player.x = x + side * 240; g.player.y = MID * TILE - 212; g.bossOf[1] = 1; const f = spawn(g, kind, x, MID * TILE, { region: 1 }); f.dir = side; return [g, f]; }
 const run = (g, s, each) => { for (let i = 0; i < s * 60; i++) { g.pending = []; g.state = 'play'; g.player.inv = 9; g.player.hull = 90; each?.(); step(g, {}); } }, hit = (g, f, n = 100) => { const was = f.hp; strike(g, f, n, 'cannon'); return was - f.hp; };
 test('ninguna fase se salta, por muy fuerte que sea el golpe, y todos se pueden matar', () => {
-  assert.deepEqual(Object.keys(FOES).filter(k => FOES[k].boss && !FOES[k].lane).sort(), [...ALL].sort());
+  assert.deepEqual(Object.keys(FOES).filter(k => FOES[k].boss && !FOES[k].lane && !FOES[k].rig).sort(), [...ALL].sort());
   for (const kind of ALL) { const [g, f] = meet(kind), seen = new Set(); let t = 0; run(g, .1); while (!f.gone && t++ < 60 * 60) { run(g, 1 / 60); seen.add(f.phase || 1); for (const o of partsOf(g, f)) if (t % 40 === 0) strike(g, o, 1e9, 'cannon'); strike(g, f, 1e9, 'cannon'); } assert.ok(f.gone, `${kind} no cae`); assert.deepEqual([...seen], [1, 2, 3], kind); assert.ok(!g.foes.some(o => o.of === f.id && !o.gone) || (run(g, .1), !g.foes.some(o => o.of === f.id)), kind); }
 });
 test('los que se protegen no reciben nada hasta que cae lo que los protege', () => {

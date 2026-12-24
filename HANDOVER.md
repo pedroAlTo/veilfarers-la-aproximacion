@@ -4,8 +4,8 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.19.2**, en `main`. El juego listo para abrir es `game/index.html`.
-- Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, nueve jefes de región y el Devorador, 57 naves, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
+- **Versión 0.20.0**, en `main`. El juego listo para abrir es `game/index.html`.
+- Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 57 naves, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
 ## Decisiones del autor
@@ -76,6 +76,11 @@ No se cambian sin que lo pida.
 - El autor dictará el resto. Las diseña en el **kit de evoluciones** (`docs/evoluciones/index.html`), una herramienta suya que no va en el juego: junta dos piezas, enseña el árbol y edita icono, nombre, descripción y mejoras. Guarda en el navegador y en un archivo `.json`; *Copiar para el chat* da el texto que nos pasa.
 - En el juego, la colección (*Upgrades*) enseña las obtenidas y tapa las demás.
 
+- **Fase lateral más dura y con premio (0.20.0):** «los ataques deberían matar a la nave mucho más a menudo», «matar la nave elimina una de las vidas, no acaba el juego», «una oportunidad muy buena para obtener recompensas como naves y armas élite». Ver «The Slipstream».
+- **Castigos de jefe (0.20.0):** «hay que endurecer los castigos por no hacer las mecánicas». Los golpes grandes atraviesan los escudos (`maul`).
+- **Puntos débiles sin círculos (0.20.0):** «no pongas los círculos para marcar los puntos débiles. Es suficiente que cuando son golpeados se iluminen».
+- **Systole y The Red Admiral (0.20.0)** funcionan como los describió el autor; ver «Jefes por piezas».
+
 ## Recorrido
 
 Datos en `src/data/regions.js` (`STAGES`) y `src/data/routes.js`; reglas en `src/rules/routes.js`; dibujo en `src/draw/places.js` y `src/draw/portals.js`.
@@ -108,12 +113,42 @@ Trazado en `src/rules/layout.js`, casillas en `world.js`, puertas en `src/rules/
 - Goliath son tres cascos del autor que flotan juntos, y el Heart une corazón, vasos y nido: sus láminas sueltas eran pequeñas.
 - **Cambian de cuerpo** porque el anterior solo era grande si se ampliaba. De nombre: *Precursor Mantis* (antes Precursor Rift Titan), *The Glacier Lance* (The Observatory), *The Ouroboros* (The Orrery), *The Hive Queen* (The Mandible) y *The Lurker* (The Shellback). Los identificadores del código no cambian.
 
-## The Slipstream (0.18)
+## Jefes por piezas (0.20)
+
+Los once jefes de *VeilFarers-Bosses-v4*. Originales y claves en `art/jefes/`; `python3 scripts/rigs.py [ids]` los recorta a `src/art/giants/rig-<id>.webp` y escribe `src/data/rig-frames.js`. Números en `src/data/rigs.js` (`MODULAR`), reglas en `src/rules/rigs.js` (una función por jefe, en `THINK`) y dibujo en `src/draw/rig-show.js`. Las piezas nunca pasan de media unidad por píxel. Del Almirante, el ZIP traía una versión antigua del casco: se usan las piezas del HTML.
+
+Salen en su región 7 de cada 10 veces; el resto, los de antes. *Data Vault* y *The Maw* siguen con los suyos. **El cuerpo para todos los disparos**: solo se les hiere donde y cuando dice su regla.
+
+| Jefe (id) | Región | Cómo se le vence | Castigo |
+|---|---|---|---|
+| Bastion IX | Threshold | El reactor, con las compuertas abiertas | Lo aplastan al cerrarse |
+| Quebranta | Belt | Roca que se parte en dos, y otra vez; los trozos pequeños se vuelven a juntar | Choque |
+| Systole (`sistole`) | Star-Eater | El cristal de la frente, tras sobrevivir a su ataque | Mordisco; rayo de barrido |
+| Vespera | Veil Storm | La polilla del cristal redondo, entre tres | Los disparos al reflejo vuelven |
+| The Red Admiral (`almirante`) | Graveyard | Limpiar un brazo entero y dar al sitio del que nace | Las garras |
+| Boreal | Hollow | Solo le hiere el hielo que cae del techo | Mordisco |
+| Caldera | Forge | La vértebra encendida, de la cola a la cabeza | Llamarada |
+| Dionaea | Garden | Tres flores dormidas a la vez | Dentellada |
+| The Wasp Queen (`vespa`) | Hive | Las obreras que la alimentan | Aguijón |
+| The Trench (`fosa`) | Reef | Su señuelo, volando contra la corriente | Se traga la nave |
+| Meridian | Temple | Los sellos de los dos brazos y luego el núcleo | Agarra y aplasta |
+
+- **Systole, como lo pidió el autor:** cuelga de cadenas que cruzan suelo y techo y se salen de la pantalla, y de otras más pequeñas y en sombra que se hunden en la pared. Alterna el mordisco con el rayo: la luz corre por los nudos hasta la boca, caen escombros que forman un refugio con entrada que hay que romper (los del aliento, `shelter` y `debris` en `acts.js`), y el rayo barre 180° del suelo al techo. Dentro del refugio no alcanza; fuera quita el 55 %. En la última fase vuelve. El rayo **nace en la garganta, en una capa por debajo de la cabeza** (las piezas de la cabeza se recortan de la capa de luz), y es enorme: 132 unidades de ancho para el daño. Nadie puede ponerse detrás.
+- **The Red Admiral, como lo pidió el autor:** va creando brazos y los alarga tramo a tramo (`yard`: cuántos a la vez, cada cuánto, tope de tramos) hasta alcanzar la nave. Se cortan desde la garra hacia el casco; dispararles frena su crecimiento. Limpio uno entero, su punto de creación queda abierto 6 s y es lo único que quita vida. Unos nacen detrás del casco (en sombra cerca de él, encendidos en la punta) y otros delante, para dar profundidad.
+- **`maul(g, parte, por)`** en `game.js`: el golpe de una mecánica. Gasta un escudo y aun así quita el 60 % de lo suyo; la pausa tras un golpe pequeño no lo evita, y no da dos en 1,5 s. En los jefes de antes lo usan los rayos que giran (30 %), las embestidas (35 %) y el aliento (55 %).
+- **Ya no se salta la mecánica a golpes:** si un jefe de antes pierde el 16 % de su vida desde su último ataque (`FIGHT.toll`), empieza el siguiente en el acto.
+- **Duración**, con cuatro armas al 5 y un piloto que no esquiva: entre 30 y 96 s (Systole, el más largo). Antes, de 17 a 39.
+
+## The Slipstream (0.20)
 
 Datos en `src/data/lane.js` (números, guion, `THEMES`, jefes), siluetas en `lane-masks.js` y `lane-solid.js` y ejes de las torretas en `lane-rigs.js` (generados), mapa en `src/rules/lane-map.js`, reglas en `lane.js`, `lane-machines.js` y `lane-bosses.js`, dibujo en `src/draw/lane-show.js`. Ocupa una franja propia al final del mapa (`LANE_X`).
 
 - **Cómo se entra:** un tercer portal, en el centro, tras la primera región y después cada tres (`DRIFT` en `routes.js`). Es opcional y no cuenta como paso; los relojes se paran dentro.
-- **Cómo se juega:** la pantalla avanza sola y mide justo del techo al suelo. El arsenal duerme y vuelve intacto. Se monta otro con cápsulas (`LADDER`); un golpe quita la última pieza y una parte fija del casco.
+- **Cómo se juega:** la pantalla avanza sola y mide justo del techo al suelo. El arsenal duerme y vuelve intacto. Se monta otro con cápsulas (`LADDER`).
+- **Tres naves (0.20.0):** un golpe es una nave. Explota, se pierde la mitad de las piezas y la siguiente entra por la izquierda con 2,6 s a salvo. Solo para golpes la *Force* (tres); los escudos y el casco de fuera no cuentan. Rozar un muro solo quita la última pieza. Una cápsula con todo a bordo da otra nave, hasta tres.
+- **Sin naves, la corriente te suelta:** la partida sigue en el primer camino, con la mitad del casco como mucho y sin premio. No se puede morir dentro.
+- **Premio:** *Elite Arsenal*, a elegir una de tres armas ya evolucionadas, de cualquier Mark, que no ocupa hueco; y si no se pierde ninguna nave, una de las naves perdidas que falten (núcleos, si no falta ninguna).
+- **Ritmo:** avanza a 60 por segundo; antes, a 74.
 - **Escenario (0.18.0):** módulos del paquete *VeilFarers-Modulos*: 12 de techo y 12 de suelo por entorno, de 200 × 210 unidades, que encajan en cualquier orden. `buildLane` los combina y siempre deja al menos 165 unidades de paso (`MODULE.room`). Su silueta real es la que choca (celdas de 5 unidades). Solo el escenario en curso está en memoria; en el juego terminado cada uno es un archivo (`game/art/stages/NN.js`, 2–3 MB) que se pide al abrirse el portal.
 
 | Escenario | Entorno | Lo que lo distingue | Jefe y su ataque propio |
@@ -309,14 +344,12 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - En la 0.18.0: los doce escenarios, los siete jefes nuevos, torretas, serpientes, compuertas, muros y la barra encendida, en imagen; el piloto automático termina la fase en 42 de 48 (4 por escenario; las más duras, Glacier Throat y Cold Storage, 2 de 4, por las torretas que saca el jefe). Las máquinas tienen pruebas en `tests/lane.test.js`. Sin oír ni medir la fluidez en una tarjeta gráfica real.
 - En la 0.19.0: las cuatro puertas, el pase y la consola, la pausa con el mapa, los nueve jefes de región, el Devorador y los doce jefes laterales en partida; las veinte láminas despiezadas y todas las criaturas, en hojas de contacto. El piloto termina la fase lateral en 44 de 48. Dibujar un jefe tarda entre 2 y 3 ms sin tarjeta gráfica. Sin oír los sonidos de las puertas y sin medir en una tarjeta gráfica real.
 
+- En la 0.20.0: los once jefes en navegador; sus reglas en `tests/rigs.test.js` (el cuerpo no recibe nada, caen por sus tres fases, el castigo llega, el barrido alcanza fuera y no dentro del refugio). El piloto automático termina la fase lateral en 7 de 24, y sin perder nave en 1; antes, en 44 de 48. Sin comprobar: fluidez en una tarjeta gráfica real y sonidos.
+
 ## Pendiente
-- **Plan del autor antes de Godot (24-12; sin empezar, propuesta enviada):**
-  - *Arte:* unificarlo; hay muchos detalles poco limados.
-  - *Fases laterales:* son demasiado fáciles. Bajar el ritmo, que las piezas lleguen más despacio y que los ataques maten la nave mucho más a menudo. Morir quita una vida, no acaba el juego; opcionalmente te saca de la fase. Superarlas puede dar naves y armas de élite.
-  - *Oleadas:* están bien como están. No añadir más.
-  - *Jefes:* mecánicas más evidentes y robustas, y castigos más duros por no hacerlas; hoy se los mata sin hacerles caso.
-  - *Medido (0.19.2):* con ocho evoluciones y sin poder morir, un jefe de segunda región dura entre 18 y 39 s y hace de 2 a 4 mecánicas (Heart no: hay que cortar las arterias). Una carga del escudo para entero cualquier golpe, también el aliento (`hurt` en `game.js`). En la fase lateral un golpe quita el 13 % del casco (`LANE.hit`) y morir acaba la partida.
-- **Evaluar la 0.19.2 con el autor:** los mapas verticales y sus puertas (¿se pierde uno?), los jefes despiezados, los doce escenarios laterales y sus máquinas, los ataques de los jefes, el aliento y el modo Hard.
+- **Plan del autor antes de Godot (24-12).** Hecho en la 0.20: fase lateral y jefes. Las oleadas están bien como están: no añadir más. **Falta el arte (0.21):** «hay muchos detalles poco limados»; lo siguiente son hojas por región con todas las piezas a su tamaño, para que el autor marque qué cambiar.
+- **Evaluar la 0.20.0 con el autor:** los once jefes, si el rayo de Systole deja tiempo de llegar al refugio, si los brazos del Almirante agobian lo justo, y si tres naves son pocas o muchas. El valor de los castigos es mío.
+- Los textos de desbloqueo de naves que nombran a un jefe cuentan por región, así que valen con cualquiera de los dos.
 - **Historia (brief del autor; de momento no hacer nada):** se cuenta a medida que se avanza, con los sprites de personajes 2D. La nave ha entrado en una distorsión del Velo y no se puede morir: cuando te matan vuelves al principio, como en el día de la marmota, pero conservas recuerdos y experiencias. Se puede rescatar a otros navíos y tripulaciones perdidas, atrapados en el mismo bucle.
 - **Naves con condición propia:** el autor dirá qué hay que hacer para descubrir algunas.
 - **Mando: resuelto.** El autor confirma que su 8BitDo funciona. Con el mando en modo DInput, Chrome no veía ninguno (0.12.1); las salidas eran el modo X y *Choose gamepad*. No dijo cuál usó.

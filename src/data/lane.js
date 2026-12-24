@@ -1,11 +1,13 @@
 // The Slipstream: a stage of the old school. The screen moves on its own, the arsenal sleeps and the ship starts with a plain gun.
-// Red ships and whole squadrons leave capsules, and each capsule adds the next piece of LADDER. A blow takes the last one away.
+// Red ships and whole squadrons leave capsules, and each capsule adds the next piece of LADDER. A blow destroys the ship and half of its pieces.
 // Distances in tiles along the way, heights from -1 (ceiling) to 1 (floor). Its map is in rules/lane-map.js and what it does in rules/lane.js.
 export const LANE = {
-  length: 864, scroll: 74, half: 17, stop: 810, // tiles of the way; units a second; half its height; where the screen stops for the boss
+  length: 864, scroll: 60, half: 17, stop: 810, // tiles of the way; units a second; half its height; where the screen stops for the boss
   speed: 178, faster: 26, gun: { every: .15, dmg: 11, v: 620 }, missile: { every: .85, dmg: 26 }, option: { most: 3, share: .6, gap: 15 }, laser: { every: .11, dmg: 13, pierce: 3 }, guard: 3,
   // The wave cannon: it fills on its own and leaves with the button of the power. `least`: how full it has to be.
   wave: { fill: 2.6, least: .3, dmg: [60, 420], r: [11, 34], v: 540 },
+  // One blow is one ship. With three of them lost, the stream throws the ship out: the run goes on with half its hull and without the prize.
+  lives: 3, down: 1.3, safe: 2.6, thrown: .5,
   hit: .13, graze: .09, crash: .13, deeper: .14, // of the hull; and how much more life its enemies have for each step of the run
   mid: { from: 452, slow: .22, most: 40 },
 };

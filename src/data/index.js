@@ -9,6 +9,7 @@ export * from './lane-masks.js';
 export * from './lane-solid.js';
 export * from './lane-rigs.js';
 export * from './bosses.js';
+export * from './rigs.js';
 export * from './routes.js';
 export * from './missions.js';
 export * from './doors.js';
