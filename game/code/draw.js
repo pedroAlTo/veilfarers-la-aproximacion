@@ -2,16 +2,16 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
 
   // Everything made of light, painted once at the start: comets (shots), bursts, the rift beam and engine fire.
   const canvas$1 = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }, rnd$2 = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const TONES = { cyan: ['#1b4fd8', '#39c8ff', '#d8fbff'], violet: ['#5a1fb8', '#c65cff', '#ffe6ff'], orange: ['#b8360c', '#ff9a2e', '#fff2c4'], gold: ['#a8620f', '#ffcf4a', '#fffbe0'], rose: ['#8a1470', '#ff5fd0', '#fff0fb'], green: ['#0c7a3a', '#4dff9a', '#eafff0'] };
+  const TONES$1 = { cyan: ['#1b4fd8', '#39c8ff', '#d8fbff'], violet: ['#5a1fb8', '#c65cff', '#ffe6ff'], orange: ['#b8360c', '#ff9a2e', '#fff2c4'], gold: ['#a8620f', '#ffcf4a', '#fffbe0'], rose: ['#8a1470', '#ff5fd0', '#fff0fb'], green: ['#0c7a3a', '#4dff9a', '#eafff0'] };
   const SCALE = 3; // pixels for each world unit
   function comet(tone, seed) {
-    const [dark, mid, hot] = TONES[tone], [c, k] = canvas$1(132, 42), r = rnd$2(seed), x = 112, y = 21; k.globalCompositeOperation = 'lighter'; k.lineCap = 'round';
+    const [dark, mid, hot] = TONES$1[tone], [c, k] = canvas$1(132, 42), r = rnd$2(seed), x = 112, y = 21; k.globalCompositeOperation = 'lighter'; k.lineCap = 'round';
     const tail = (l, h, c0, c1) => { const g = k.createLinearGradient(x - l, 0, x, 0); g.addColorStop(0, c0 + '00'); g.addColorStop(1, c1); k.fillStyle = g; k.beginPath(); k.moveTo(x - l, y); k.quadraticCurveTo(x - l * .4, y - h * .55, x, y - h); k.arc(x, y, h, -1.57, 1.57); k.quadraticCurveTo(x - l * .4, y + h * .55, x - l, y); k.fill(); };
     k.shadowColor = mid; k.shadowBlur = 12; tail(104, 9, dark, dark); tail(80, 6.5, mid, mid); k.shadowBlur = 4; tail(44, 4, hot, '#ffffff');
     for (let i = 0; i < 9; i++) { const v = y + (r() - .5) * 22, a = x - 20 - r() * 70, l = 8 + r() * 24; k.strokeStyle = i % 3 ? mid : hot; k.globalAlpha = .75; k.lineWidth = 1 + r() * 1.4; k.beginPath(); k.moveTo(a, y + (v - y) * .8); k.lineTo(a + l, y + (v - y) * .55); k.stroke(); } return c;
   }
   function burst(tone, seed, rays = 12) {
-    const [dark, mid, hot] = TONES[tone], [c, k] = canvas$1(192, 192), r = rnd$2(seed); k.translate(96, 96); k.globalCompositeOperation = 'lighter'; const g = k.createRadialGradient(0, 0, 0, 0, 0, 60); g.addColorStop(0, '#ffffff'); g.addColorStop(.22, hot); g.addColorStop(.5, mid + '99'); g.addColorStop(1, dark + '00'); k.fillStyle = g; k.beginPath(); k.arc(0, 0, 60, 0, 6.3); k.fill();
+    const [dark, mid, hot] = TONES$1[tone], [c, k] = canvas$1(192, 192), r = rnd$2(seed); k.translate(96, 96); k.globalCompositeOperation = 'lighter'; const g = k.createRadialGradient(0, 0, 0, 0, 0, 60); g.addColorStop(0, '#ffffff'); g.addColorStop(.22, hot); g.addColorStop(.5, mid + '99'); g.addColorStop(1, dark + '00'); k.fillStyle = g; k.beginPath(); k.arc(0, 0, 60, 0, 6.3); k.fill();
     for (let i = 0; i < rays; i++) { const a = i / rays * 6.283 + r() * .4, l = 40 + r() * 54, w = 2 + r() * 5; k.save(); k.rotate(a); const q = k.createLinearGradient(0, 0, l, 0); q.addColorStop(0, '#ffffff'); q.addColorStop(.45, mid); q.addColorStop(1, dark + '00'); k.fillStyle = q; k.beginPath(); k.moveTo(6, -w); k.lineTo(l, 0); k.lineTo(6, w); k.fill(); k.restore(); } return c;
   }
   // A strip that repeats sideways: violet edge, blue body, white core, and lightning that runs over it.
@@ -22,10 +22,10 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
   }
   // Engine fire: several tongues of different length, white at the nozzle.
   function fire(tone, seed) {
-    const [dark, mid, hot] = TONES[tone], [c, k] = canvas$1(120, 48), r = rnd$2(seed); k.globalCompositeOperation = 'lighter'; for (const [n, l, h, col, end] of [[6, 108, 11, dark, dark], [6, 80, 8, mid, dark], [4, 48, 5, hot, mid]]) for (let i = 0; i < n; i++) { const y = 24 + (i / (n - 1) - .5) * h * 1.5, q = l * (.55 + r() * .45) * (1 - Math.abs(i / (n - 1) - .5) * .7), g = k.createLinearGradient(120, 0, 120 - q, 0); g.addColorStop(0, col); g.addColorStop(1, end + '00'); k.fillStyle = g; k.globalAlpha = .7; k.beginPath(); k.moveTo(120, y - h * .5); k.quadraticCurveTo(120 - q * .4, y - h * .6, 120 - q, y + (24 - y) * .7 + (r() - .5) * 5); k.quadraticCurveTo(120 - q * .4, y + h * .6, 120, y + h * .5); k.fill(); } return c;
+    const [dark, mid, hot] = TONES$1[tone], [c, k] = canvas$1(120, 48), r = rnd$2(seed); k.globalCompositeOperation = 'lighter'; for (const [n, l, h, col, end] of [[6, 108, 11, dark, dark], [6, 80, 8, mid, dark], [4, 48, 5, hot, mid]]) for (let i = 0; i < n; i++) { const y = 24 + (i / (n - 1) - .5) * h * 1.5, q = l * (.55 + r() * .45) * (1 - Math.abs(i / (n - 1) - .5) * .7), g = k.createLinearGradient(120, 0, 120 - q, 0); g.addColorStop(0, col); g.addColorStop(1, end + '00'); k.fillStyle = g; k.globalAlpha = .7; k.beginPath(); k.moveTo(120, y - h * .5); k.quadraticCurveTo(120 - q * .4, y - h * .6, 120 - q, y + (24 - y) * .7 + (r() - .5) * 5); k.quadraticCurveTo(120 - q * .4, y + h * .6, 120, y + h * .5); k.fill(); } return c;
   }
   function createEnergy(E) {
-    const make = f => Object.fromEntries(Object.keys(TONES).map(t => [t, [1, 2, 3].map(i => f(t, i * 977 + 13))])), comets = make(comet), bursts = make(burst), fires = make(fire), beams = { rift: [beam(['#5a24d0', '#3fb4ff'], 3), beam(['#5a24d0', '#3fb4ff'], 8)], gold: [beam(['#a8420c', '#ffb23c'], 4), beam(['#a8420c', '#ffb23c'], 9)], rose: [beam(['#5a16a0', '#ff5fd8'], 5), beam(['#5a16a0', '#ff5fd8'], 6)], red: [beam(['#8a0c1c', '#ff4a3c'], 7), beam(['#8a0c1c', '#ff4a3c'], 10)], acid: [beam(['#2f7a0c', '#c6ff3c'], 11), beam(['#2f7a0c', '#c6ff3c'], 12)], green: [beam(['#0c7a4a', '#4dffa8'], 13), beam(['#0c7a4a', '#4dffa8'], 14)] }, any = l => l[Math.random() * l.length | 0];
+    const make = f => Object.fromEntries(Object.keys(TONES$1).map(t => [t, [1, 2, 3].map(i => f(t, i * 977 + 13))])), comets = make(comet), bursts = make(burst), fires = make(fire), beams = { rift: [beam(['#5a24d0', '#3fb4ff'], 3), beam(['#5a24d0', '#3fb4ff'], 8)], gold: [beam(['#a8420c', '#ffb23c'], 4), beam(['#a8420c', '#ffb23c'], 9)], rose: [beam(['#5a16a0', '#ff5fd8'], 5), beam(['#5a16a0', '#ff5fd8'], 6)], red: [beam(['#8a0c1c', '#ff4a3c'], 7), beam(['#8a0c1c', '#ff4a3c'], 10)], acid: [beam(['#2f7a0c', '#c6ff3c'], 11), beam(['#2f7a0c', '#c6ff3c'], 12)], green: [beam(['#0c7a4a', '#4dffa8'], 13), beam(['#0c7a4a', '#4dffa8'], 14)] }, any = l => l[Math.random() * l.length | 0];
     const at = (x, y, c, s, f) => { E.save(); E.transform(c, s, -s, c, x, y); f(); E.restore(); };
     return {
       comet(tone, x, y, c, s, z = 1) { const l = 132 / SCALE * z, h = 42 / SCALE * z; at(x, y, c, s, () => E.drawImage(any(comets[tone]), -l * .85, -h / 2, l, h)); },
@@ -52,7 +52,7 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
   // hard edges and an outline for each part. From the shape of each part it also works out the volume, so the
   // lights of the scene can shade it. Each drawing gives three pictures: `a` colour, `n` direction of the
   // surface, and `e` what shines by itself.
-  const Z = 2, INK = '#0b0911';
+  const Z$1 = 2, INK = '#0b0911';
   const RAMPS = {
     r: ['#430d25', '#8f1a3a', '#d42f4b', '#ff7a6b'], s: ['#1a2733', '#3b5262', '#6f8b9b', '#c0d6d8'], d: ['#14121f', '#29263a', '#474360', '#777195'], g: ['#1d3330', '#3d5f55', '#6b9474', '#b0cf9c'],
     b: ['#2c1f28', '#54404a', '#836b6b', '#b9a294'], o: ['#4a1420', '#a5351a', '#ec651f', '#ffb454'], p: ['#25124a', '#51299a', '#8752dd', '#c79bff'], a: ['#4d2c0c', '#98651a', '#dea42f', '#ffe588'],
@@ -63,16 +63,16 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
 
   function sheet(W, H) { return { W, H, a: new Uint8ClampedArray(W * H * 4), n: new Uint8ClampedArray(W * H * 4), e: new Uint8ClampedArray(W * H * 4) }; }
   const canvasOf = (data, W, H) => { const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').putImageData(new ImageData(data, W, H), 0, 0); return c; };
-  const toCanvases = s => ({ a: canvasOf(s.a, s.W, s.H), n: canvasOf(s.n, s.W, s.H), e: canvasOf(s.e, s.W, s.H), w: s.W / Z, h: s.H / Z });
+  const toCanvases = s => ({ a: canvasOf(s.a, s.W, s.H), n: canvasOf(s.n, s.W, s.H), e: canvasOf(s.e, s.W, s.H), w: s.W / Z$1, h: s.H / Z$1 });
 
   // See the README for the drawing language. `parts` is a list of parts; a part is a list of strings:
   //   'r2 x,y x,y x,y' polygon, 'r2- …' line, 'r2* …' pixels, 'r2# x,y,w,h' rectangle, 'r2o x,y,rx,ry' ellipse
   // Options in the first element: { flip: h } mirrors top to bottom, { sy, cy } squeezes, { dx, dy } moves, { bare } without outline.
   function draw(w, h, parts, { sx = 1, rocky = false } = {}) {
-    const W = Math.round(w * Z), H = Math.round(h * Z), out = sheet(W, H);
+    const W = Math.round(w * Z$1), H = Math.round(h * Z$1), out = sheet(W, H);
     for (const [partNo, part] of parts.entries()) {
       let o = {}, list = part; if (typeof part[0] === 'object') { o = part[0]; list = part.slice(1); } const layer = new Array(W * H); let x0 = W, x1 = 0, y0 = H, y1 = 0;
-      const place = (x, y) => { if (o.flip) y = o.flip - y; if (o.sy) y = (y - o.cy) * o.sy + o.cy; return [((x + (o.dx || 0) - w / 2) * sx + w / 2) * Z, (y + (o.dy || 0)) * Z]; };
+      const place = (x, y) => { if (o.flip) y = o.flip - y; if (o.sy) y = (y - o.cy) * o.sy + o.cy; return [((x + (o.dx || 0) - w / 2) * sx + w / 2) * Z$1, (y + (o.dy || 0)) * Z$1]; };
       const tone = k => o.flip && RAMPS[k[0]] && +k[1] > 0 ? k[0] + (k[1] - 1) : k, put = (x, y, c) => { if (x >= 0 && y >= 0 && x < W && y < H) { layer[y * W + x] = c; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } };
       const fill = (poly, c) => { let top = H, low = 0; for (const [, y] of poly) { top = Math.min(top, y); low = Math.max(low, y); } for (let y = Math.max(0, Math.floor(top)); y < Math.min(H, low); y++) { const cuts = []; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [ax, ay] = poly[i], [bx, by] = poly[j], v = y + .5; if (ay > v !== by > v) cuts.push(ax + (v - ay) / (by - ay) * (bx - ax)); } cuts.sort((a, b) => a - b); for (let i = 0; i < cuts.length; i += 2) for (let x = Math.max(0, Math.ceil(cuts[i] - .5)); x < Math.min(W, cuts[i + 1] - .5); x++) put(x, y, c); } };
       for (const s of list) {
@@ -108,7 +108,7 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
 
   // Paints pieces of the map pixel by pixel, in world coordinates, so rock, metal and crystal run on from tile
   // to tile without repeating. Gives colour, surface direction and glow, like the sprites.
-  const T = rules.TILE * Z, mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), hex$1 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), ramp = list => { const c = list.map(hex$1); return Array.from({ length: 12 }, (_, i) => { const u = i / 11 * (c.length - 1), k = Math.min(c.length - 2, Math.floor(u)); return mix(c[k], c[k + 1], u - k); }); };
+  const T = rules.TILE * Z$1, mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), hex$1 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), ramp = list => { const c = list.map(hex$1); return Array.from({ length: 12 }, (_, i) => { const u = i / 11 * (c.length - 1), k = Math.min(c.length - 2, Math.floor(u)); return mix(c[k], c[k + 1], u - k); }); };
   // Materials, by number. `art`: its set of drawings in art/entornos. `back`: colours of the walls behind. `light`: its windows. `map`: on the map.
   // `made`: it was built, so the walls behind have ribs and windows. In the rest they are the same ground in the shade.
   const MATERIALS = [
@@ -153,9 +153,9 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
           const k = (((block >> 3) * T + fy) * ground.w + (block & 7) * T + fx) * 4; if (ground.a[k + 3] < 120) { if (back || code === rules.CRACKED) backdrop(); continue; }
           const q = ((wy % stone.h) * stone.w + wx % stone.w) * 4, z = Math.max(0, Math.min(1, (e - 7) / 6)), deep = 1.3 - .42 * Math.min(1, e / 40), pick = c => mix([ground[c][k], ground[c][k + 1], ground[c][k + 2]], [stone[c][q], stone[c][q + 1], stone[c][q + 2]], z); col = pick('a').map(c => c * deep); const lit = pick('e'); if (lit[0] + lit[1] + lit[2] > 40) glow = lit.map(c => c * .8);
           h = Math.min(e, 10) * .8 + (col[0] + col[1] + col[2]) / 70; shiny = hard || m === 3 || m === 5 ? 1 : 0;
-          if (code === rules.CRACKED) { let c = 9; for (const line of CRACK) c = Math.min(c, toLine(fx / Z, fy / Z, line)); c += (g - .5) * .5; col = col.map(q => q * 1.25 + 10); if (c < .6) { col = [14, 8, 12]; h -= 6; glow = worn ? [255, 140, 60] : [150, 78, 30]; } else if (c < 1.2) col = col.map(q => Math.min(255, q * 1.5 + 30)); if (worn && s > .52) col = col.map(q => q * .6); }
+          if (code === rules.CRACKED) { let c = 9; for (const line of CRACK) c = Math.min(c, toLine(fx / Z$1, fy / Z$1, line)); c += (g - .5) * .5; col = col.map(q => q * 1.25 + 10); if (c < .6) { col = [14, 8, 12]; h -= 6; glow = worn ? [255, 140, 60] : [150, 78, 30]; } else if (c < 1.2) col = col.map(q => Math.min(255, q * 1.5 + 30)); if (worn && s > .52) col = col.map(q => q * .6); }
         } else if (code === rules.PANEL) {
-          shiny = 1; const c = fx % 11, y = fy % 11; h = 4; const sheen = ((wx + wy * .6) % 90) / 90; col = mix([22, 34, 96], [70, 128, 236], sheen * sheen * .9 + (fy < 4 ? .2 : 0)); if (c === 0 || y === 0) { col = [12, 16, 44]; h = 2; } else if (c === 1 || y === 1) col = mix(col, [150, 200, 255], .4); if (e < 4) { col = null; v = e < 1.2 ? 0 : fy < 4 && u ? 10 : 6; h = 7; } if (worn) { const q = toLine(fx / Z, fy / Z, CRACK[(seed % 5) * 2]); if (q < .8) { col = [8, 8, 18]; h = 0; } if (s > .57) glow = [255, 150, 60]; }
+          shiny = 1; const c = fx % 11, y = fy % 11; h = 4; const sheen = ((wx + wy * .6) % 90) / 90; col = mix([22, 34, 96], [70, 128, 236], sheen * sheen * .9 + (fy < 4 ? .2 : 0)); if (c === 0 || y === 0) { col = [12, 16, 44]; h = 2; } else if (c === 1 || y === 1) col = mix(col, [150, 200, 255], .4); if (e < 4) { col = null; v = e < 1.2 ? 0 : fy < 4 && u ? 10 : 6; h = 7; } if (worn) { const q = toLine(fx / Z$1, fy / Z$1, CRACK[(seed % 5) * 2]); if (q < .8) { col = [8, 8, 18]; h = 0; } if (s > .57) glow = [255, 150, 60]; }
         } else { backdrop(); continue; }
         put(col || STEEL[Math.max(0, Math.min(11, Math.round(v)))]);
         function put(c, dark = 1) { out.a[p] = c[0] * dark; out.a[p + 1] = c[1] * dark; out.a[p + 2] = c[2] * dark; out.a[p + 3] = 255; height[i] = h; metal[i] = shiny ? 255 : 90; if (glow) { out.e[p] = glow[0]; out.e[p + 1] = glow[1]; out.e[p + 2] = glow[2]; } out.e[p + 3] = 255; }
@@ -2969,7 +2969,7 @@ void main(){ vec2 u = uv; if (wave.w > 0.) { vec2 d = (uv - wave.xy) * res; floa
     // True when it has drawn it.
     return (g, f, time, moving) => {
       const x = X(f.x), y = Y(f.y), o = g.foes.find(q => q.id === f.of), hit = f.flash > 0;
-      if (f.kind === 'mirror') { S.giants.draw({ a: A, n: Nn, e: E }, 'quartz', time, x, y, f.dir, { z: .55, alpha: .9 }); E.globalAlpha = .3; energy.burst('cyan', x, y, 90, time * .4, .3); E.globalAlpha = 1; ring(x, y, 106, hit ? '#ffffff' : '#7fe0ff', 1.6, time * .2 % 1, time * .2 % 1 + .4, .6); life(f, x, y - 86, '#7fe0ff'); lamp(f.x, f.y, 130, [.4, 1, 1.4]); return; }
+      if (f.kind === 'mirror') { S.giants.draw({ a: A, n: Nn, e: E }, 'quartz', time, x, y, f.dir, { z: .55, alpha: .9 }); E.globalAlpha = .3; energy.burst('cyan', x, y, 90, time * .4, .3); E.globalAlpha = 1; life(f, x, y - 86, '#7fe0ff'); lamp(f.x, f.y, 130, [.4, 1, 1.4]); return; }
       if (f.kind === 'plate' || f.kind === 'scrap') { sprite(S.boulder, time * 3 + f.seed, x, y, 1, hit ? .5 : 0, f.kind === 'plate' ? .85 : .62); ring(x, y, f.kind === 'plate' ? 23 : 18, '#ffb23c', 1.8, time * .4 % 1, time * .4 % 1 + .55); if (f.kind === 'scrap' && o) cord(x, y, X(o.x), Y(o.y), '#8dff9a', time, .6); life(f, x, y - 30, '#ffb23c'); lamp(f.x, f.y, 90, [1.4, .9, .3]); return; }
       if (f.kind === 'sphere') { if (o) cord(x, y, X(o.x), Y(o.y), '#ffcf4a', time); energy.burst('gold', x, y, 34 + Math.sin(time * 7 + f.seed) * 3, time, .9); for (const k of [A, E]) { const t = k.createRadialGradient(x - 4, y - 5, 1, x, y, 15); t.addColorStop(0, '#fffbe0'); t.addColorStop(.45, hit ? '#ffffff' : '#ffb347'); t.addColorStop(1, '#7a3408'); k.fillStyle = t; k.beginPath(); k.arc(x, y, 14, 0, 6.2832); k.fill(); } ring(x, y, 20, '#ffe9a0', 1.4, 0, 1, .4); life(f, x, y - 30, '#ffcf4a'); lamp(f.x, f.y, 110, [1.7, 1.2, .4]); return; }
       const [id, tone, c, l] = LOOK[f.kind]; if (o && f.kind !== 'hourglass') cord(x, y, X(o.x), Y(o.y), c, time);
@@ -2980,8 +2980,48 @@ void main(){ vec2 u = uv; if (wave.w > 0.) { vec2 d = (uv - wave.xy) * res; floa
       if (moving && Math.random() < .3) puff({ look: 'spark', x: f.x + (Math.random() - .5) * 34, y: f.y + (Math.random() - .5) * 34, vx: 0, vy: -40, life: .5, c }); life(f, x, y - h / 2 - 9, c); lamp(f.x, f.y, 150, l);
     };
   }
-  // The shell of a boss that cannot be hurt now.
-  const shell = ({ E, ring }, f, x, y, w, h, time) => { const k = h / w; E.globalAlpha = .12; E.fillStyle = '#9fc8ff'; E.beginPath(); E.ellipse(x, y, w, h, 0, 0, 6.2832); E.fill(); E.globalAlpha = 1; ring(x, y, w, '#9fc8ff', 2, 0, 1, k, .5); for (let i = 0; i < 3; i++) { const a = (time * (i % 2 ? -0.18 : .24) + i / 3) % 1; ring(x, y, w + i * 3, '#ffffff', 1.6, (a + 1) % 1, (a + 1) % 1 + .14, k, .8); } };
+
+  // The shield of a boss that cannot be hurt now: energy that wraps its hull, wherever its arms and its wings go. It is
+  // denser at its edge and clear in the middle, with a mesh of cells that lights up in waves, and a ripple where each shot hits. Only light: it is made from the outline of the boss at that moment.
+  const Z = 1.5, PAD = 46, BEAT = 1 / 20, TONES = { cyan: ['#2f8dff', '#7fe3ff', '#e9fcff', [.4, 1.1, 1.7]], rose: ['#a02cff', '#ff7ae6', '#fff0fd', [1.4, .5, 1.6]] };
+  const around = (n, r) => Array.from({ length: n }, (_, i) => [Math.cos(i / n * 6.2832) * r, Math.sin(i / n * 6.2832) * r]);
+  function createWardShow({ E, S, lamp, puff, X, Y }) {
+    let made = null, hits = [], last = null, owner = null;
+    const own = (w, h) => { const c = canvas(w, h); return c.getContext('2d'); }, wipe = c => { c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.clearRect(0, 0, c.canvas.width, c.canvas.height); };
+    // The mesh: hexagonal cells, some of them full, on a piece as large as the shield.
+    function mesh(w, h) {
+      const k = own(w, h), r = 13 * Z, dx = r * 1.732, dy = r * 1.5; k.strokeStyle = '#fff'; k.fillStyle = '#fff'; k.lineWidth = 1.3; let n = 0;
+      for (let y = 0, j = 0; y < h + r; y += dy, j++) for (let x = j % 2 ? dx / 2 : 0; x < w + r; x += dx) { k.beginPath(); for (let i = 0; i < 6; i++) k.lineTo(x + Math.sin(i * 1.0472) * r * .93, y + Math.cos(i * 1.0472) * r * .93); k.closePath(); k.globalAlpha = .75; k.stroke(); n = (n * 73 + 41) % 101; k.globalAlpha = n < 14 ? .34 : .07; k.fill(); } return k.canvas;
+    }
+    function room(s) {
+      const w = Math.ceil((s.w + PAD * 2) * Z), h = Math.ceil((s.h + PAD * 2) * Z); if (made?.w === w && made.h === h) return made;
+      return made = { w, h, at: -1, body: own(w, h), field: own(w, h), rim: own(w, h), edge: own(w, h), net: own(w, h), out: own(w, h), mesh: mesh(w, h) };
+    }
+    const swell = (to, from, r, n) => { for (const [x, y] of around(n, r * Z)) to.drawImage(from.canvas, x, y); };
+    function trace(m, f, s) {
+      for (const c of [m.body, m.field, m.rim, m.edge]) wipe(c); m.body.setTransform(Z, 0, 0, Z, 0, 0); S.giants.draw({ a: m.body }, f.kind, f.t, m.w / 2 / Z, m.h / 2 / Z, f.dir, { only: 'a' });
+      // The wrapping: the boss out of focus, over itself until it is whole. Its edge: what is left of it when its own middle, out of focus, is taken away.
+      m.edge.filter = `blur(${10 * Z}px)`; m.edge.drawImage(m.body.canvas, 0, 0); m.edge.filter = 'none'; for (let i = 0; i < 9; i++) m.field.drawImage(m.edge.canvas, 0, 0); for (let i = 0; i < 2; i++) { m.rim.drawImage(m.field.canvas, 0, 0); m.field.drawImage(m.rim.canvas, 0, 0); wipe(m.rim); }
+      wipe(m.edge); m.edge.drawImage(m.field.canvas, 0, 0); m.edge.globalCompositeOperation = 'destination-out'; m.edge.filter = `blur(${11 * Z}px)`; m.edge.drawImage(m.field.canvas, 0, 0); m.edge.filter = 'none'; swell(m.rim, m.field, 1, 8);
+      m.rim.globalCompositeOperation = 'destination-out'; m.rim.drawImage(m.field.canvas, 0, 0); m.rim.drawImage(m.field.canvas, 0, 0); // the line outside
+    }
+    // The edge with its colour, that fades towards the middle.
+    const glow = (m, deep, tone) => { const c = m.veil ||= own(m.w, m.h); wipe(c); c.drawImage(m.edge.canvas, 0, 0); c.drawImage(m.edge.canvas, 0, 0); c.globalCompositeOperation = 'source-in'; const q = c.createLinearGradient(0, 0, 0, m.h); q.addColorStop(0, tone); q.addColorStop(.5, deep); q.addColorStop(1, tone); c.fillStyle = q; c.fillRect(0, 0, m.w, m.h); return c; };
+    return (g, f, time, moving) => {
+      const s = S.giants.get(f.kind); if (!s) return; const m = room(s), [deep, tone, pale, light] = TONES[f.ward > 0 ? 'rose' : 'cyan'], x = X(f.x), y = Y(f.y), left = x - m.w / 2 / Z, top = y - m.h / 2 / Z;
+      if (owner !== f.id) { owner = f.id; m.at = -1; hits = []; last = f.struck; } if (Math.abs(time - m.at) > BEAT) { m.at = time; trace(m, f); }
+      if (f.struck && f.struck !== last) { last = f.struck; if (hits.length < 7) hits.push({ x: Math.max(-s.w * .5, Math.min(s.w * .5, last.x - f.x)), y: Math.max(-s.h * .46, Math.min(s.h * .46, last.y - f.y)), t: time }); if (moving) for (let i = 0; i < 4; i++) puff({ look: 'spark', x: f.x + hits.at(-1).x, y: f.y + hits.at(-1).y, vx: (Math.random() - .5) * 240, vy: (Math.random() - .5) * 240, life: .22, c: pale }); }
+      hits = hits.filter(h => time - h.t < .55 && time >= h.t); const c = m.net, W = m.w, H = m.h, spot = (px, py, r0, r1, power) => { const q = c.createRadialGradient(px, py, Math.max(0, r0), px, py, Math.max(1, r1)); q.addColorStop(0, '#fff0'); q.addColorStop(.6, `rgba(255,255,255,${power})`); q.addColorStop(1, '#fff0'); c.fillStyle = q; c.fillRect(0, 0, W, H); };
+      // Where the mesh is lit: a slow wave along the hull, and rings that open from each hit.
+      wipe(c); c.drawImage(m.edge.canvas, 0, 0); c.drawImage(m.edge.canvas, 0, 0); c.fillStyle = 'rgba(255,255,255,.05)'; c.fillRect(0, 0, W, H); const u = (time * .42) % 1, sweep = c.createLinearGradient((u * 1.7 - .5) * W, 0, (u * 1.7 - .15) * W, H * .35); sweep.addColorStop(0, '#fff0'); sweep.addColorStop(.7, 'rgba(255,255,255,.5)'); sweep.addColorStop(1, '#fff0'); c.fillStyle = sweep; c.fillRect(0, 0, W, H);
+      for (const h of hits) { const v = (time - h.t) / .55, r = (20 + v * 130) * Z; spot(W / 2 + h.x * Z, H / 2 + h.y * Z, r - 55 * Z, r, (1 - v) * .95); }
+      c.globalCompositeOperation = 'destination-in'; c.drawImage(m.mesh, 0, 0); c.drawImage(m.field.canvas, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = tone; c.fillRect(0, 0, W, H);
+      // The two lines: a soft wide one, and a sharp one whose light runs around.
+      const o = m.out; wipe(o); o.drawImage(m.rim.canvas, 0, 0); o.globalCompositeOperation = 'source-in'; const run = o.createConicGradient(time * 1.5, W / 2, H / 2); for (const [k, v] of [[0, tone], [.12, pale], [.2, tone], [.36, deep], [.5, tone], [.62, pale], [.7, tone], [.86, deep], [1, tone]]) run.addColorStop(k, v); o.fillStyle = run; o.fillRect(0, 0, W, H);
+      const beat = .8 + Math.sin(time * 5) * .1 + (hits.length ? .15 : 0), show = (pic, a, grow = 0) => { E.globalAlpha = a; E.drawImage(pic.canvas, left - grow, top - grow, W / Z + grow * 2, H / Z + grow * 2); }; E.save(); E.globalCompositeOperation = 'lighter';
+      show(glow(m, deep, tone), .56 * beat); show(c, 1); show(o, .22 * beat, 2); show(o, Math.min(1, beat)); E.restore(); E.globalAlpha = 1; lamp(f.x, f.y, s.w * .62, light, .55 + (hits.length ? .3 : 0));
+    };
+  }
 
   // What only exists in the Slipstream: capsules, the wave cannon, the Force and the core of the Harvester.
   function createLaneShow({ A, Nn, E, S, energy, ring, line, box, block, lamp, X, Y, puff, on, turned, window: window_ }) {
@@ -3359,7 +3399,7 @@ void main(){ vec2 u = uv; if (wave.w > 0.) { vec2 d = (uv - wave.xy) * res; floa
       for (const c of CRACKS.slice(0, n)) for (const [w, col] of [[5, '#2f8a1c'], [2.2, '#b8ff6a'], [.9, '#ffffff']]) { E.globalAlpha = glow; E.strokeStyle = col; E.lineWidth = w; E.beginPath(); c.forEach(([a, b]) => E.lineTo(x + a * f.dir, y + b)); E.stroke(); } E.globalAlpha = 1; if (f.open > 0) energy.burst('green', x + f.dir * 6, y, 40 + Math.sin(time * 12) * 8, time * 3, .9);
     }
 
-    const pic3 = { a: A, n: Nn, e: E }, tools = { A, Nn, E, S, energy, ring, line, disc, box, block, lamp, sprite, puff, X, Y, on, turned, window: () => ({ X0, Y0, W, H }) }, showPower = createPowerShow(tools), showMissions = createMissionShow(tools), fusions = createFusionShow(tools), showPortals = createPortalShow(tools), showDoors = createDoorShow(tools), arms = createWeaponShow(tools), arsenal = createArsenalShow(tools), evolved = createEvolutionShow(tools, arsenal.tools), showFleet = createFleetShow(tools, arsenal.tools), showPart = createBossShow(tools), lane = createLaneShow(tools), acts = createActsShow(tools);
+    const pic3 = { a: A, n: Nn, e: E }, tools = { A, Nn, E, S, energy, ring, line, disc, box, block, lamp, sprite, puff, X, Y, on, turned, window: () => ({ X0, Y0, W, H }) }, showPower = createPowerShow(tools), showMissions = createMissionShow(tools), fusions = createFusionShow(tools), showPortals = createPortalShow(tools), showDoors = createDoorShow(tools), showWard = createWardShow(tools), arms = createWeaponShow(tools), arsenal = createArsenalShow(tools), evolved = createEvolutionShow(tools, arsenal.tools), showFleet = createFleetShow(tools, arsenal.tools), showPart = createBossShow(tools), lane = createLaneShow(tools), acts = createActsShow(tools);
     const inSight = o => { const x = X(o.x), y = Y(o.y); return x >= 8 && y >= 8 && x <= W - 8 && y <= H - 8; };
     function pointer(t, c, gem) {
       if (inSight(t)) return; const x = X(t.x), y = Y(t.y), m = 34, a = Math.atan2(y - H / 2, x - W / 2), q = Math.min((W / 2 - m) / Math.abs(Math.cos(a) || .001), (H / 2 - m - 14) / Math.abs(Math.sin(a) || .001)) - 3 * U * (.5 + .5 * Math.sin(time * 4)), ax = W / 2 + Math.cos(a) * q, ay = H / 2 + 6 + Math.sin(a) * q;
@@ -3416,7 +3456,7 @@ void main(){ vec2 u = uv; if (wave.w > 0.) { vec2 d = (uv - wave.xy) * res; floa
           if (f.core) { const q = 24 + Math.sin(time * 9) * 4; energy.burst(f.kind === 'titan' ? 'violet' : 'cyan', x + f.dir * 4, y, q * 1.6, time * 3); lamp(f.x, f.y, 170, [1.3, .5, 1.7]); }
           if (info.boss) { lamp(f.x, f.y - 40, 170, info.veil ? [.85, .55, 1.3] : [.8, .7, .6]); if (f.hp < f.maxHp / 2 && moving && Math.random() < .25) puff({ look: info.veil ? 'veil' : 'fire', x: f.x + (Math.random() - .5) * s.w * .7, y: f.y + (Math.random() - .5) * 90, r: 5 + Math.random() * 6, life: .6, vy: -14 }); } if (info.elite) { const top = y - s.h / 2 - 9; block(x - 27, top, 54, 5, INK); block(x - 26, top + 1, 52 * Math.max(0, f.hp / f.maxHp), 3, '#ff4433'); lamp(f.x, f.y - 20, 130, info.veil ? [.8, .55, 1.2] : [.95, .75, .55]); }
         }
-        if (L?.boss && !L.boss.gone) lane.boss(L.boss, time); const chief = !L && rules.boss(g); if (chief) { acts.over(g, chief, time, moving); acts.rays(g, time); acts.cover(g, chief, time, W, H); } if (chief && !chief.sleeps && !(chief.hid > 0) && !(chief.enter > 0) && !(chief.morph > 0) && !rules.soak(g, chief)) { const s = S.giants.get(chief.kind); if (s) shell(tools, chief, X(chief.x), Y(chief.y), s.w * .54, s.h * .6, time); }
+        if (L?.boss && !L.boss.gone) lane.boss(L.boss, time); const chief = !L && rules.boss(g); if (chief) { acts.over(g, chief, time, moving); acts.rays(g, time); acts.cover(g, chief, time, W, H); } if (chief && !chief.sleeps && !(chief.hid > 0) && !(chief.enter > 0) && !(chief.morph > 0) && !rules.soak(g, chief)) showWard(g, chief, time, moving);
         if (g.beast) coverBeast(g.beast); arsenal.foes(g);
         const tone = data.SHIPS[view.ship].tone; for (const b of g.beams) {
           const dir = p.dir * b.back, x = px + dir * 25, u = b.steady ? .1 : b.t / b.life, h = Math.max(.8, b.width / 2 * (1 - u * u)) * 1.7, len = b.len; box(A, dir > 0 ? x : x - len, py - h * .5, len, h, '#1a1440'); energy.beam(tone === 'green' ? 'green' : 'rift', x, py, dir, len, h * 1.25, time); energy.burst('cyan', x, py, h * 2.1 + 5, time * 9); energy.burst('violet', x + dir * len, py, h * 2.3 + 7 + Math.random() * 4, -time * 7);

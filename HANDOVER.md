@@ -101,6 +101,7 @@ Trazado en `src/rules/layout.js`, casillas en `world.js`, puertas en `src/rules/
 ## Jefes despiezados (0.19)
 
 - `src/draw/limbs.js`: cómo se corta cada lámina de `src/art/giants/` (contorno, bisagra, de qué pieza cuelga y cómo se mueve) y a qué ancho se dibuja (`GIANTS`, entre 340 y 445 unidades, el de las láminas del autor). `src/draw/puppet.js` corta y mueve; `giants.js` trae la lámina al llegar a su región y guarda tres como mucho.
+- **Escudo de los jefes** (`src/draw/ward-show.js`): el autor vio el óvalo de antes «terriblemente cutre». Ahora es energía que envuelve la silueta del jefe, con malla hexagonal y una onda donde pega cada disparo (`f.struck`). Cian si está protegido y rosa si devuelve los disparos. No volver a óvalos ni aros planos.
 - En reposo, las piezas juntas son la lámina del autor, píxel a píxel. No hay nada pintado.
 - Pistones: `cylinder` y `rod`. La camisa va anclada al cuerpo y el vástago al brazo, y los dos se vuelven a apuntar en cada imagen. `aim`: el cañón sigue a la nave.
 - Goliath son tres cascos del autor que flotan juntos, y el Heart une corazón, vasos y nido: sus láminas sueltas eran pequeñas.
@@ -282,7 +283,7 @@ En `src/data/`: `STAGES[].crowd` (enemigos al llegar y al final), `RISE` (cuánt
 
 Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del taller, por el recorrido de siempre: **8 victorias de 60**. La 0.7 daba 6 de 63. La 0.8 daba unas 7 de 228: *Turret Fire* ocupaba un hueco sin poder evolucionar. Eligiendo portal por el camino, con las regiones de la 0.9: 7 de 52. **En la 0.10:** 6 de 30 por el recorrido de siempre y 5 de 52 pasando por el jardín, la colmena y el arrecife. Con las evoluciones, quien pasaba de la segunda región ganaba casi siempre; por eso el casco de los enemigos crece ahora más al final. **En la 0.12**, con los enemigos nuevos: 4 de 42 (la 0.11.1, medida igual: 1 de 36).
 
-**En la 0.19**, el piloto deja sitio a las esquinas de los pozos (`wide` en `tests/bot.js`), así que no se compara con lo de arriba: 5 victorias de 71, frente a 6 de 76 de la 0.18 con ese mismo piloto. Una partida ganada dura unos 17 minutos; antes, 9. Los tres últimos jefes tienen más vida (`BOSS_HP`), porque se llega con más nivel.
+**En la 0.19**, el piloto deja sitio a las esquinas de los pozos (`wide` en `tests/bot.js`), así que no se compara con lo de arriba: 5 victorias de 71, frente a 6 de 76 de la 0.18 con ese mismo piloto. Con el escudo nuevo, que para también los disparos perforantes, 6 de 44: con tan pocas no se distingue de la suerte. Una partida ganada dura unos 17 minutos; antes, 9. Los tres últimos jefes tienen más vida (`BOSS_HP`), porque se llega con más nivel.
 
 **Hard** (`g.hard`, `WALL`): cada choque quita el 5 % del casco; seguir pegado a la pared no resta más, ni cuenta en *Ironbore* (las perfora) ni mientras se entra en un refugio. En la fase lateral también hieren suelo y techo al rozarlos. El valor es mío.
 
