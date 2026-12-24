@@ -2,10 +2,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, step, stats, boss, home, depth } from '../src/rules/game.js';
-import { STAGE, STAGES, SCRIPT, LADDER, PIECES, FLIERS, FOES, LANE, HARVESTER, DRIFT, THEMES, MASKS } from '../src/data/index.js';
+import { STAGE, STAGES, SCRIPT, LADDER, PIECES, FLIERS, FOES, LANE, HARVESTER, DRIFT, THEMES, MASKS, RIGS, SHAPES, AIMER, PISTON, GROWTH, MODULE } from '../src/data/index.js';
 import { openPortals, cross, choices } from '../src/rules/routes.js';
 import { LANE_X, TILE, MID, MAP_W, MAP_H, boxHits } from '../src/rules/world.js';
 import { drift } from './lane-bot.js';
+import { place, pressed, pressAt } from '../src/rules/lane-machines.js';
+import { add } from '../src/rules/lane.js';
+import { themeFor, ground } from '../src/rules/lane-map.js';
 const enter = (o = {}) => { const g = newGame({ seed: 5, route: [0, STAGE.slipstream], ...o }); g.pending = []; return g; }, run = (g, s, ask = {}, each) => { for (let i = 0; i < s * 60; i++) { g.player.inv = 1; each?.(g); step(g, ask); } };
 // Whether the ship, that never goes back, has a way to the hall of the boss.
 const crossed = g => { for (const i of [...g.world.hp.keys()]) if (i % MAP_W >= LANE_X) g.world.tiles[i] = 0; const n = 48, at = i => MID * TILE - 235 + i * 10; let row = Array.from({ length: n }, (_, i) => !boxHits(g.world, (LANE_X + 8) * TILE, at(i), 17, 6)); for (let x = (LANE_X + 8) * TILE; x < (LANE_X + LANE.stop) * TILE; x += 5) { const free = row.map((_, i) => !boxHits(g.world, x, at(i), 17, 6)), next = row.map((v, i) => free[i] && v); for (let i = 1; i < n; i++) next[i] ||= free[i] && next[i - 1]; for (let i = n - 1; i--;) next[i] ||= free[i] && next[i + 1]; row = next; if (!row.some(Boolean)) return false; } return true; };
@@ -14,8 +17,22 @@ test('se abre como tercer portal tras la primera región, y no cuenta como paso'
   const at = [...Array(8).keys()].map(n => { const h = newGame({ seed: 3, route: [0, 1, 2, 3, 4, 5, 6, 0].slice(0, n + 1) }); openPortals(h); return h.portals.some(q => q.lane); }); assert.deepEqual(at.map((v, i) => v ? i + 1 : 0).filter(Boolean), [1, 4, 7]); assert.equal(DRIFT.first, 1);
 });
 test('el camino se puede cruzar de punta a punta, y el guion solo usa enemigos y piezas que existen', () => {
-  for (const seed of [1, 2, 9]) { assert.ok(crossed(enter({ seed })), String(seed)); } for (const t of THEMES) { const g = enter({ theme: t.art }); assert.equal(g.lane.theme, t); assert.ok(crossed(g), t.art); assert.equal(MASKS[t.art].length, 10); assert.ok(FOES[t.boss].lane && Object.values(t.cast).every(k => FOES[k])); }
+  for (const seed of [1, 2, 9]) { assert.ok(crossed(enter({ seed })), String(seed)); } for (const t of THEMES) { const g = enter({ theme: t.art }); assert.equal(g.lane.theme, t); assert.ok(crossed(g), t.art); assert.equal(MASKS[t.art].top.length + MASKS[t.art].bottom.length, 24); assert.ok(RIGS[t.art] && SHAPES[t.art + '/rotor']); assert.ok(FOES[t.boss].lane && Object.values(t.cast).every(k => FOES[k])); }
   assert.ok(SCRIPT.every(s => FLIERS[s.who] && FOES[s.who] && s.at < LANE.stop)); assert.ok(SCRIPT.every((s, i) => !i || STAGES && s.at >= 0)); assert.ok(LADDER.every(id => PIECES[id])); assert.equal(MAP_W * MAP_H, enter().world.tiles.length);
+});
+test('los doce entornos salen, cada uno con su jefe, y techo y suelo siempre dejan sitio', () => {
+  assert.equal(THEMES.length, 12); assert.equal(new Set(THEMES.map(t => t.boss)).size, 12); const seen = new Set(); for (let s = 1; s < 400; s++) seen.add(themeFor(s, 0).art); assert.equal(seen.size, 12);
+  for (const t of THEMES) { const g = enter({ theme: t.art }), w = g.world, x0 = LANE_X * TILE; w.lane.isles.length = 0; for (const i of w.hp.keys()) if (i % MAP_W >= LANE_X) w.tiles[i] = 0; for (let x = x0; x < x0 + LANE.stop * TILE; x += 20) assert.ok(ground(w, x, 1) - ground(w, x, -1) >= MODULE.room - 10, t.art); }
+});
+test('la torreta apunta, avisa, deja de girar y dispara; con la nave fuera de su línea no la toca', () => {
+  const g = enter({ theme: '01' }); g.lane.next = SCRIPT.length; g.world.machines.length = g.world.presses.length = g.world.jaws.length = 0; g.world.lane.isles.length = 0; step(g, {}); const f = place(g, 'aimer', g.lane.x + 150, 1), p = g.player; let warned = 0, fired = 0, locked = null;
+  for (let i = 0; i < 60 * 6 && !fired; i++) { p.inv = 1; g.shots.length = 0; g.lane.fire = 9; g.lane.x -= g.lane.scroll / 60; p.x = g.lane.x - 150; p.y = MID * TILE; step(g, {}); if (f.warn) warned++; if (f.phase >= AIMER.lock && f.phase < AIMER.stop) { locked ??= f.a; assert.equal(f.a, locked); } if (f.hot) fired++; } assert.ok(warned > 40 && fired); const [x, y] = f.ray; assert.ok(Math.abs(Math.atan2(p.y - y, p.x - x) - (f.a > Math.PI ? f.a - 2 * Math.PI : f.a)) < .15, 'mira a la nave');
+  p.inv = 0; p.y -= 110; const hull = p.hull; step(g, {}); assert.equal(p.hull, hull); const u = 160; p.x = f.ray[0] + Math.cos(f.a) * u; p.y = f.ray[1] + Math.sin(f.a) * u; p.charges = 0; step(g, {}); assert.ok(p.hull < hull);
+});
+test('la compuerta siempre deja paso, el pistón avisa antes de salir y un bloque cae entero', () => {
+  const g = enter({ theme: '02' }), o = g.world.presses[0]; for (let i = 0; i < 200; i++) { g.lane.t = i * .1; assert.ok(!pressed(g, o.x, pressAt(g, o), 15, 7)); assert.ok(pressed(g, o.x, pressAt(g, o) + 90)); } g.lane.t = 0;
+  step(g, {}); const f = add(g, 'piston', g.lane.x + 200, 0, { x0: g.lane.x + 200, up: MID * TILE - 200, down: MID * TILE + 200, side: 1, phase: 0 }); let warned = 0, out = 0; for (let i = 0; i < PISTON.period * 60 - 4; i++) { g.player.inv = 1; step(g, {}); if (f.warn != null) { warned++; assert.equal(out, 0); } else out = Math.max(out, f.out); } assert.ok(warned > 45 && out === 1);
+  const h = enter({ theme: '02' }), cells = [...h.world.hp.keys()].filter(i => i % MAP_W >= LANE_X), i = cells[0]; assert.equal(cells.length % 4, 0); assert.ok(cells.includes(i + 1) && cells.includes(i + MAP_W)); step(h, {}); h.lane.x = ((i % MAP_W) + 1) * TILE; h.player.x = h.lane.x - 300; h.shots = [{ id: 'lane', kind: 'pulse', x: h.lane.x - 20, y: (Math.floor(i / MAP_W) + .5) * TILE, vx: 620, vy: 0, r: 4, dmg: GROWTH.hp, pierce: 0 }]; h.lane.fire = 9; for (let n = 0; n < 6; n++) step(h, {}); for (const k of [0, 1, MAP_W, MAP_W + 1]) assert.equal(h.world.tiles[i + k], 0);
 });
 test('el arsenal duerme y vuelve igual, y los relojes de la partida esperan', () => {
   const g = enter(); g.weapons = { cannon: 5, arc: 3 }; g.modules = { hull: 3 }; const wait = g.doom - g.time, force = g.time + g.head; run(g, 3); assert.deepEqual(g.weapons, {}); assert.ok(Math.abs(g.doom - g.time - wait) < 1e-6); assert.ok(Math.abs(g.time + g.head - force) < 1e-6); g.player.inv = 0; g.player.hull = 1; g.bullets.push({ x: g.player.x, y: g.player.y, vx: 0, vy: 0, r: 4, look: 'ember', t: 0 }); step(g, {}); assert.equal(g.state, 'over'); assert.deepEqual(g.weapons, { cannon: 5, arc: 3 });
