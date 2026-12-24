@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.21.3**, en `main`. El juego listo para abrir es `game/index.html`.
+- **Versión 0.21.4**, en `main`. El juego listo para abrir es `game/index.html`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 57 naves, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -119,6 +119,7 @@ Trazado en `src/rules/layout.js`, casillas en `world.js`, puertas en `src/rules/
 - `index.html#ui` abre el juego para esa página: recibe pantalla y estilos por `postMessage` (final de `src/main.js`).
 - La web se ha visto desde el código de su repositorio; veilfarers.com no es accesible desde la sesión.
 - **`src/data/style.js`** manda: dos colores por región, quién se tiñe (`foes`, `props`) y la luz de muros y fondo (`wall`, `paint`, `sky`). **Decidido (0.21.3):** «Apagar los muros»; los valores por región están en `DIRECCION.md`.
+- **Borde de luz de la nave (0.21.4, decidido):** `src/draw/rim.js`. Compara el color dominante de la nave con `hue` de la región (menos de 30°). La roja lo lleva en Star-Eater, Ship Graveyard, Precursor Forge y Amber Hive; no en The Maw, cuyos muros tiran a verde.
 - `src/draw/dye.js` tiñe luz por luz. `S.wake` cambia de colores al entrar en una región; cada dibujo se tiñe la primera vez que se pide.
 - **Decorado:** una región solo usa las listas de su material (`FLOOR`, `CEILING` en `world.js`), también sobre estructuras de otro. Fuera del juego: antorcha, pasarela, raíces, cristales con base, antorcha azul, obelisco, géiser violeta, tumor, puesta, dientes y tentáculos.
 - **Enemigos:** se han ido los que no encajaban y se ha repartido su peso. La vida media por enemigo queda a menos de un 10 % de la anterior en todas las regiones. *Gunner* no sale en ningún sitio; lo sustituyen *Dread* y *Walker*. En el jardín, *Swarmer*, *Behemoth* y *Brooder* en verde ocupan el lugar de la flota.
@@ -385,7 +386,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 
 ## Pendiente
 - **Plan del autor antes de Godot (24-12).** Hecho en la 0.20: fase lateral y jefes. Las oleadas están bien como están: no añadir más. **Arte (0.21):** revisión aplicada. Falta que el autor devuelva la dirección de arte configurada.
-- **Evaluar la 0.21.3 con el autor (la está probando):** los once jefes, si el rayo de Systole deja tiempo de llegar al refugio, si los brazos del Almirante agobian lo justo, y si tres naves son pocas o muchas. El valor de los castigos es mío.
+- **Evaluar la 0.21.4 con el autor (la está probando):** los once jefes, si el rayo de Systole deja tiempo de llegar al refugio, si los brazos del Almirante agobian lo justo, y si tres naves son pocas o muchas. El valor de los castigos es mío.
 - Los textos de desbloqueo de naves que nombran a un jefe cuentan por región, así que valen con cualquiera de los dos.
 - **Historia (brief del autor; de momento no hacer nada):** se cuenta a medida que se avanza, con los sprites de personajes 2D. La nave ha entrado en una distorsión del Velo y no se puede morir: cuando te matan vuelves al principio, como en el día de la marmota, pero conservas recuerdos y experiencias. Se puede rescatar a otros navíos y tripulaciones perdidas, atrapados en el mismo bucle.
 - **Naves con condición propia:** el autor dirá qué hay que hacer para descubrir algunas.
