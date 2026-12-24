@@ -27,7 +27,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     return { html: () => `<div class="deck">${bar('Hangar', `${FLEET.filter(log.open).length} / ${FLEET.length} ships available`, 'home', log.totals.cores)}<div class="split"><div class="grid bays" data-scroll role="group" aria-label="Ship">${FLEET.map(tile).join('')}</div><aside class="glass dossier">${sheet(ui.shown)}</aside></div></div>` };
   }
 
-  const version = "0.20.3";
+  const version = "0.21.0";
 
   // The first screen, over the hangar, and how to play.
   function createTitle(ui) {
@@ -239,7 +239,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
 
   // The draw of the upgrades: the frames spin through colours and things, stop one by one, and then open.
   // Nobody knows the colour of a frame until it stops.
-  const COLOURS = { blue: ['#2b7be0', '#6fc6ff', '#e4f6ff'], purple: ['#7a2ad8', '#c77dff', '#f6e8ff'], gold: ['#d07a10', '#ffcf4a', '#fffbe0'], diamond: ['#37b8d8', '#b8fbff', '#ffffff'] }, RAINBOW = ['#ff6f8f', '#ffcf4a', '#7dffb0', '#6fd8ff', '#c77dff'];
+  const COLOURS$1 = { blue: ['#2b7be0', '#6fc6ff', '#e4f6ff'], purple: ['#7a2ad8', '#c77dff', '#f6e8ff'], gold: ['#d07a10', '#ffcf4a', '#fffbe0'], diamond: ['#37b8d8', '#b8fbff', '#ffffff'] }, RAINBOW = ['#ff6f8f', '#ffcf4a', '#7dffb0', '#6fd8ff', '#c77dff'];
   const TIME = { level: [.65, .95, 1.3], chest: [1.35, 1.95, 2.65], relic: [1.6, 2.4, 3.3], jewel: [1.6, 2.4, 3.3], reroll: [.45, .65, .9] };
   function createRoulette(canvas, icons, sound) {
     const k = canvas.getContext('2d'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let run = null, bits = [], time = 0, W = 0, H = 0, ratio = 1;
@@ -247,9 +247,9 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     const places = () => { for (const c of run.cards) { const b = c.el.querySelector('.frame').getBoundingClientRect(); Object.assign(c, { x: b.x, y: b.y, w: b.width, h: b.height }); } };
     function dress(c, tier, id) { if (c.look !== tier) { c.el.classList.remove(...data.TIERS.map(t => t.id)); c.el.classList.add(tier); c.look = tier; } if (id) icons.paint(c.icon, id); }
     function stop(c) {
-      c.done = true; dress(c, c.tier); icons.paint(c.icon, c.real); c.el.classList.remove('turning'); c.el.classList.add('landed'); const n = data.TIERS.findIndex(t => t.id === c.tier); c.flash = 1; sound({ type: 'land', tier: n }); const list = c.tier === 'diamond' ? [...RAINBOW, '#ffffff'] : COLOURS[c.tier]; if (!calm) for (const [u, v] of [[0, 0], [1, 0], [0, 1], [1, 1], [.5, .5]]) spark(c.x + c.w * u, c.y + c.h * v, list, 220 + n * 110, 5 + n * 9);
+      c.done = true; dress(c, c.tier); icons.paint(c.icon, c.real); c.el.classList.remove('turning'); c.el.classList.add('landed'); const n = data.TIERS.findIndex(t => t.id === c.tier); c.flash = 1; sound({ type: 'land', tier: n }); const list = c.tier === 'diamond' ? [...RAINBOW, '#ffffff'] : COLOURS$1[c.tier]; if (!calm) for (const [u, v] of [[0, 0], [1, 0], [0, 1], [1, 1], [.5, .5]]) spark(c.x + c.w * u, c.y + c.h * v, list, 220 + n * 110, 5 + n * 9);
     }
-    function open() { run.open = true; run.root.classList.remove('spinning'); run.root.classList.add('opened'); const best = Math.max(...run.cards.map(c => data.TIERS.findIndex(t => t.id === c.tier))); sound({ type: 'levelup', tier: best }); run.best = best; run.after = 0; if (!calm) for (const c of run.cards) spark(c.x + c.w / 2, c.y + c.h * .5, COLOURS[c.tier], 420, 14); run.done(); }
+    function open() { run.open = true; run.root.classList.remove('spinning'); run.root.classList.add('opened'); const best = Math.max(...run.cards.map(c => data.TIERS.findIndex(t => t.id === c.tier))); sound({ type: 'levelup', tier: best }); run.best = best; run.after = 0; if (!calm) for (const c of run.cards) spark(c.x + c.w / 2, c.y + c.h * .5, COLOURS$1[c.tier], 420, 14); run.done(); }
     return {
       get busy() { return !!run && !run.open; },
       // `root` holds the cards already drawn with their final look; they are hidden until they stop.
@@ -274,10 +274,10 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     function draw(dt) {
       k.setTransform(ratio, 0, 0, ratio, 0, 0); k.clearRect(0, 0, W, H); if (calm) return; k.globalCompositeOperation = 'lighter'; const big = run.rich || run.kind !== 'level' && run.kind !== 'reroll', fade = run.open ? Math.max(.28, 1 - run.after * .7) : Math.min(1, run.t * 4), first = run.cards[0], last = run.cards.at(-1), cx = (first.x + last.x + last.w) / 2, cy = (first.y + last.y + last.h) / 2, top = run.rich ? 'diamond' : run.open ? data.TIERS[run.best].id : null;
       // Turning rays behind the frames.
-      const rays = big || run.best > 1 ? 18 : 12, R = Math.hypot(W, H) * .62; for (let i = 0; i < rays; i++) { const a = i / rays * 6.283 + time * (run.open ? .25 : .9), w = 6.283 / rays * .28, c = top === 'diamond' ? RAINBOW[i % 5] : top ? COLOURS[top][1] : RAINBOW[(i + Math.floor(time * 5)) % 5], g = k.createRadialGradient(cx, cy, 30, cx, cy, R); g.addColorStop(0, c + '55'); g.addColorStop(1, c + '00'); k.globalAlpha = fade * (big ? .8 : .5); k.fillStyle = g; k.beginPath(); k.moveTo(cx, cy); k.arc(cx, cy, R, a - w, a + w); k.fill(); }
+      const rays = big || run.best > 1 ? 18 : 12, R = Math.hypot(W, H) * .62; for (let i = 0; i < rays; i++) { const a = i / rays * 6.283 + time * (run.open ? .25 : .9), w = 6.283 / rays * .28, c = top === 'diamond' ? RAINBOW[i % 5] : top ? COLOURS$1[top][1] : RAINBOW[(i + Math.floor(time * 5)) % 5], g = k.createRadialGradient(cx, cy, 30, cx, cy, R); g.addColorStop(0, c + '55'); g.addColorStop(1, c + '00'); k.globalAlpha = fade * (big ? .8 : .5); k.fillStyle = g; k.beginPath(); k.moveTo(cx, cy); k.arc(cx, cy, R, a - w, a + w); k.fill(); }
       // Bulbs that run round each frame, and its glow.
       for (const c of run.cards) {
-        const col = COLOURS[c.look], m = 7, L = 2 * (c.w + c.h + m * 4), n = Math.round(L / 26); c.flash = Math.max(0, c.flash - dt * 1.8); const g = k.createRadialGradient(c.x + c.w / 2, c.y + c.h / 2, c.h * .2, c.x + c.w / 2, c.y + c.h / 2, c.w * .8); g.addColorStop(0, col[1] + '88'); g.addColorStop(1, col[0] + '00'); k.globalAlpha = Math.min(1, .3 + c.flash * .7) * (run.open ? .75 : 1); k.fillStyle = g; k.fillRect(c.x - c.w * .4, c.y - c.h, c.w * 1.8, c.h * 3);
+        const col = COLOURS$1[c.look], m = 7, L = 2 * (c.w + c.h + m * 4), n = Math.round(L / 26); c.flash = Math.max(0, c.flash - dt * 1.8); const g = k.createRadialGradient(c.x + c.w / 2, c.y + c.h / 2, c.h * .2, c.x + c.w / 2, c.y + c.h / 2, c.w * .8); g.addColorStop(0, col[1] + '88'); g.addColorStop(1, col[0] + '00'); k.globalAlpha = Math.min(1, .3 + c.flash * .7) * (run.open ? .75 : 1); k.fillStyle = g; k.fillRect(c.x - c.w * .4, c.y - c.h, c.w * 1.8, c.h * 3);
         for (let i = 0; i < n; i++) { let d = i / n * L, x, y; const w = c.w + m * 2, h = c.h + m * 2; if (d < w) { x = d; y = 0; } else if ((d -= w) < h) { x = w; y = d; } else if ((d -= h) < w) { x = w - d; y = h; } else { x = 0; y = h - (d - w); } const on = c.done ? .55 + Math.sin(time * 6 + i) * .45 : ((i - Math.floor(time * 22)) % 4 + 4) % 4 === 0 ? 1 : .16; k.globalAlpha = on * fade; k.fillStyle = c.look === 'diamond' ? RAINBOW[i % 5] : col[1]; k.beginPath(); k.arc(c.x - m + x, c.y - m + y, 5.5, 0, 6.3); k.fill(); k.fillStyle = '#ffffff'; k.beginPath(); k.arc(c.x - m + x, c.y - m + y, 2.2, 0, 6.3); k.fill(); }
         if (c.done && c.look === 'diamond') halo(c);
         if (c.flash > 0) { k.globalAlpha = c.flash * .7; k.strokeStyle = col[2]; k.lineWidth = 5 * c.flash; const q = (1 - c.flash) * 46; k.strokeRect(c.x - q, c.y - q, c.w + q * 2, c.h + q * 2); }
@@ -298,6 +298,29 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
       const to = [r.left, r.top, r.width, r.height], k = calm || !at ? 1 : 1 - Math.exp(-dt * 26); at = at ? at.map((v, i) => Math.abs(to[i] - v) < .4 ? to[i] : v + (to[i] - v) * k) : to; el.hidden = false; const [x, y, w, h] = at; el.style.cssText = `transform:translate(${x}px,${y}px);width:${w}px;height:${h}px`;
       if (of !== b) { of = b; el.className = b.classList.contains('offer') ? 'card ' + [...b.classList].filter(c => ['blue', 'purple', 'gold', 'diamond'].includes(c)).join(' ') : b.classList.contains('tile') ? 'tile' : ''; if (!calm) { const i = el.firstChild; i.style.animation = 'none'; void i.offsetWidth; i.style.animation = ''; } }
     } };
+  }
+
+  // The game as a window on its own art: `index.html#art`, for docs/direccion-arte. It shows one place without menus, and changes its
+  // style (data/style.js) when the page that holds it says so. Nothing is saved.
+  const NUMBERS = { dye: 1, wall: 2, sky: 2, paint: 2 }, COLOURS = ['body', 'light'], EMPTY = { cannon: 1 };
+  const SPOTS = []; for (let y = -270; y <= 270; y += 18) for (let x = -500; x <= 500; x += 20) SPOTS.push([x, y]); SPOTS.sort((a, b) => Math.hypot(a[0], a[1] * 1.4) - Math.hypot(b[0], b[1] * 1.4)); // from the ship outwards
+  function createStudio(view) {
+    const css = document.createElement('style'); css.textContent = 'body *{visibility:hidden!important}#stage{visibility:visible!important}'; document.head.append(css);
+    let g = null, id = 'threshold', live = false, at = [0, 0], last = 0, acc = 0;
+    // A spot with walls and open air in equal parts, so that everything is seen.
+    function find() { const T = g.world.tiles; let best = null; for (let y = 34; y < 128; y += 2) for (let x = 50; x < 150; x += 2) { let n = 0, free = true; for (let j = -4; j <= 4 && free; j++) for (let q = -6; q <= 6; q++) if (T[(y + j) * rules.MAP_W + x + q]) { free = false; break; } if (!free) continue; for (let j = -19; j <= 19; j += 2) for (let q = -36; q <= 36; q += 2) n += T[(y + j) * rules.MAP_W + x + q] ? 0 : 1; const d = Math.abs(n - 440); if (!best || d < best[2]) best = [x, y, d]; } return [best[0] * rules.TILE, best[1] * rules.TILE]; }
+    const stay = () => { Object.assign(g.player, { x: at[0], y: at[1], vx: 0, vy: 0, inv: 9 }); g.pending = []; g.offers = null; g.state = 'play'; };
+    // One of each of who lives here, still, wherever there is room for it around the ship.
+    function cast(s) {
+      g.foes = []; g.bullets = []; const names = [...new Set([...(s.room || []).map(q => q[3]).filter(Boolean), ...Object.keys(s.mix || {}), ...(s.elites || [])])], taken = [[at[0], at[1], 50]];
+      const w = f => f.size ? f.size[0] / 2 : data.FOES[f] && data.FOES[f].size ? data.FOES[f].size[0] / 2 : data.FOES[f].r * 2.2;
+      for (const k of names.sort((a, b) => w(b) - w(a))) { const R = Math.max(16, w(k)); for (const [x, y] of SPOTS) { const px = at[0] + x, py = at[1] + y, open = [-1, -0.5, 0, .5, 1].every(u => [-0.5, 0, .5].every(v => !rules.solidAt(g.world, px + u * R, py + v * R))); if (!open || taken.some(([a, b, r]) => Math.abs(a - px) < r + R + 6 && Math.abs(b - py) < (r + R) * .55 + 6)) continue; const f = rules.spawn(g, k, px, py, { plain: true }); f.dir = x > 0 ? -1 : 1; taken.push([px, py, R]); break; } }
+    }
+    function open(name) { id = name; g = rules.newGame({ seed: 4, route: [data.STAGE[id]] }); view.reset(); rules.step(g, {}); at = find(); stay(); g.weapons = live ? EMPTY : {}; if (live) for (let i = 0; i < 240; i++) { stay(); rules.step(g, {}); } else cast(data.STAGES[data.STAGE[id]]); g.events = []; }
+    function wear(name, style) { const s = data.STYLES[data.STAGE[name]]; if (!s || !style) return; for (const k in NUMBERS) if (Number.isFinite(style[k])) s[k] = Math.max(0, Math.min(NUMBERS[k], style[k])); for (const k of COLOURS) if (/^#[0-9a-f]{6}$/i.test(style[k])) s[k] = style[k]; s.fresh = true; if (name === id && g) { view.reset(); view.S.wear(s); } }
+    addEventListener('message', e => { const m = e.data; if (!m || m.kind !== 'vf-art') return; if (m.style) wear(m.region, m.style); if (m.live !== undefined && !!m.live !== live) { live = !!m.live; open(m.region || id); } else if (data.STAGE[m.region] !== undefined && m.region !== id) open(m.region); });
+    function frame(now) { requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (live) { acc += dt; let n = 0; while (acc > 1 / 60 && n++ < 3) { stay(); rules.step(g, {}); acc -= 1 / 60; } } view.draw(g, dt); g.events = []; }
+    view.setZoom(2); open(id); requestAnimationFrame(frame); parent.postMessage({ kind: 'vf-art-ready' }, '*'); return { open, wear, get g() { return g; } };
   }
 
   // The birth of an evolution: its two parts spin round each other, melt into one light, and what comes out of it is the new piece.
@@ -350,6 +373,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
   exports.createPadScreen = createPadScreen;
   exports.createResults = createResults;
   exports.createRoulette = createRoulette;
+  exports.createStudio = createStudio;
   exports.createTitle = createTitle;
   exports.createUpgrades = createUpgrades;
   exports.createWorkshop = createWorkshop;

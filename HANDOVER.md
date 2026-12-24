@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.20.3**, en `main`. El juego listo para abrir es `game/index.html`.
+- **Versión 0.21.0**, en `main`. El juego listo para abrir es `game/index.html`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 57 naves, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -109,9 +109,21 @@ Trazado en `src/rules/layout.js`, casillas en `world.js`, puertas en `src/rules/
 
 **Adornos en los muros grandes (0.20.2).** Paquete *Terreno v2* del autor. Originales en `art/terreno/`; `python3 scripts/walls.py` los junta en `src/art/sheets/walls.webp` y `wall-01/05/08.webp`. `src/draw/walls.js` los pone al pintar el terreno: 24 adornos en nueve materiales, y una superficie entera en la estación, el hielo y el templo. Solo entran en muro entero de un mismo material, no chocan, y nunca se dibujan por encima de su tamaño. La textura se lee con una deriva lenta para que no se note la repetición. Diferencias con el código del paquete: se cargan como el resto del arte, no se amplían por encima de 160 px, y las piezas con magma, cristal o circuitos dan luz. Prueba en `tests/walls.test.js`. De paso se quitó la línea de menos de un píxel que se veía entre trozos de mapa.
 
+## Dirección de arte (0.21)
+
+El autor quiere **una dirección de arte para el proyecto completo** y ayuda para configurarla. El texto está en `docs/direccion-arte/DIRECCION.md` (borrador 1) y se configura en `docs/direccion-arte/index.html`: pilares, nueve decisiones y colores de cada región sobre el juego de verdad. **Falta que devuelva sus elecciones** (*Copiar para el chat*); luego hay que pasar los colores a `src/data/style.js` y las respuestas a `DIRECCION.md`.
+
+- **`src/data/style.js`** manda: dos colores por región, quién se tiñe (`foes`, `props`) y la luz de muros y fondo (`wall`, `paint`, `sky`; hoy a 1: mi propuesta de apagar algunos solo está en la página).
+- `src/draw/dye.js` tiñe luz por luz. `S.wake` cambia de colores al entrar en una región; cada dibujo se tiñe la primera vez que se pide.
+- **Decorado:** una región solo usa las listas de su material (`FLOOR`, `CEILING` en `world.js`), también sobre estructuras de otro. Fuera del juego: antorcha, pasarela, raíces, cristales con base, antorcha azul, obelisco, géiser violeta, tumor, puesta, dientes y tentáculos.
+- **Enemigos:** se han ido los que no encajaban y se ha repartido su peso. La vida media por enemigo queda a menos de un 10 % de la anterior en todas las regiones. *Gunner* no sale en ningún sitio; lo sustituyen *Dread* y *Walker*. En el jardín, *Swarmer*, *Behemoth* y *Brooder* en verde ocupan el lugar de la flota.
+- **Diferencias con lo propuesto:** en Eclipse Temple, la torreta de techo, el barril, *Shardling*, *Iris* y *Geode* se quedan o entran teñidos de mármol y oro, porque quitarlo todo dejaba cuatro enemigos y ninguna defensa de techo. También se tiñen Blade, Golem y Brooder donde estaban rodeados de piezas teñidas.
+- `index.html#art` abre el juego como escaparate (`src/screens/studio.js`): sin menús y sin guardar nada; recibe región y colores por `postMessage`. `node scripts/style-page.mjs` rehace los datos de la página; las preguntas están en `questions.mjs`.
+- `tests/style.test.js` vigila que no se cuele decorado de otra región ni un visitante sin teñir.
+
 ## Revisión de arte (0.20.3)
 
-**Página para el autor:** `docs/revision-arte/index.html`, con doble clic. Una hoja por región (16), más objetos y naves: una pantalla real, y cada pieza a su tamaño en el juego (pantalla de 1920, zoom *Far*) sobre el fondo de su región. En cada pieza se decide *Encaja*, *Quitar de aquí*, *Teñir* o *Cambiar dibujo* (este último, por otra pieza que ya exista: no se crean dibujos). Mi propuesta sale con borde discontinuo y su motivo, y no cuenta hasta que se acepta. Se guarda en el navegador; se entrega con *Copiar para el chat* o *Guardar archivo*. **Nada de lo propuesto está aplicado al juego: espera su respuesta.** No incluye jefes ni la fase lateral.
+**Página para el autor:** `docs/revision-arte/index.html`, con doble clic. Una hoja por región (16), más objetos y naves: una pantalla real, y cada pieza a su tamaño en el juego (pantalla de 1920, zoom *Far*) sobre el fondo de su región. En cada pieza se decide *Encaja*, *Quitar de aquí*, *Teñir* o *Cambiar dibujo* (este último, por otra pieza que ya exista: no se crean dibujos). Mi propuesta sale con borde discontinuo y su motivo, y no cuenta hasta que se acepta. Se guarda en el navegador; se entrega con *Copiar para el chat* o *Guardar archivo*. **El autor aceptó todas las propuestas (24-12) y están aplicadas en la 0.21.** No incluye jefes ni la fase lateral. La página se queda como foto de la 0.20.3.
 
 - `opinion.js` son las propuestas y el resumen por región; `data.js` e `img/` los escribe `node scripts/review.mjs` a partir de `game/` (compilar antes). `node scripts/review.mjs scenes 0 1` rehace las pantallas; `scenes 0 3`, `1 3` y `2 3` a la vez va más rápido. Después hay que repetir la orden sin `scenes`.
 - El mismo dibujo en tres tamaños (`p07_1`, `p07_1s`, `p07_1h`) es una sola pieza en la revisión.
@@ -364,10 +376,11 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 
 - En la 0.20.0: los once jefes en navegador; sus reglas en `tests/rigs.test.js` (el cuerpo no recibe nada, caen por sus tres fases, el castigo llega, el barrido alcanza fuera y no dentro del refugio). El piloto automático termina la fase lateral en 7 de 24, y sin perder nave en 1; antes, en 44 de 48. Sin comprobar: fluidez en una tarjeta gráfica real y sonidos.
 - En la 0.20.3: hojas de piezas comparadas una a una con las anteriores (solo cambian las del recorte arreglado), 16 regiones en navegador, y la página de revisión: decidir, aceptar propuestas, deshacer, recargar, guardar, abrir y copiar.
+- En la 0.21.0: 10 regiones vistas en navegador con sus colores nuevos; la página de dirección de arte (vista del juego, controles, deshacer, copiar); teñir cuesta unos 3 ms por enemigo y hasta 15 los más grandes, una vez por región. Sin comprobar: partida larga jugada a mano y tarjeta gráfica real.
 
 ## Pendiente
-- **Plan del autor antes de Godot (24-12).** Hecho en la 0.20: fase lateral y jefes. Las oleadas están bien como están: no añadir más. **Arte (0.21), en marcha:** la página de revisión está entregada; falta que el autor marque las piezas y aplicarlo.
-- **Evaluar la 0.20.3 con el autor (la está probando):** los once jefes, si el rayo de Systole deja tiempo de llegar al refugio, si los brazos del Almirante agobian lo justo, y si tres naves son pocas o muchas. El valor de los castigos es mío.
+- **Plan del autor antes de Godot (24-12).** Hecho en la 0.20: fase lateral y jefes. Las oleadas están bien como están: no añadir más. **Arte (0.21):** revisión aplicada. Falta que el autor devuelva la dirección de arte configurada.
+- **Evaluar la 0.21.0 con el autor (la está probando):** los once jefes, si el rayo de Systole deja tiempo de llegar al refugio, si los brazos del Almirante agobian lo justo, y si tres naves son pocas o muchas. El valor de los castigos es mío.
 - Los textos de desbloqueo de naves que nombran a un jefe cuentan por región, así que valen con cualquiera de los dos.
 - **Historia (brief del autor; de momento no hacer nada):** se cuenta a medida que se avanza, con los sprites de personajes 2D. La nave ha entrado en una distorsión del Velo y no se puede morir: cuando te matan vuelves al principio, como en el día de la marmota, pero conservas recuerdos y experiencias. Se puede rescatar a otros navíos y tripulaciones perdidas, atrapados en el mismo bucle.
 - **Naves con condición propia:** el autor dirá qué hay que hacer para descubrir algunas.
