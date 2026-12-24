@@ -1,0 +1,22 @@
+// How each boss fights. What it can do is in rules/acts.js; what protects it, in rules/weakness.js.
+//   `acts`: its attacks and defences in each phase. Between two of them it fires as always. It never repeats one twice in a row.
+//   `wave`: who answers when it calls, how they come, how many and every how many seconds. While it lives nobody else comes.
+//   `sleeps`: it waits, switched off, until the ship comes near. `form`: phase in which it changes its body for its second form.
+export const BOSSES = {
+  kryx: { acts: [['charge', 'coil'], ['charge', 'coil'], ['charge', 'tail', 'coil']], wave: { who: ['wasp', 'scout'], how: 'pincer', n: 3, every: 15.6 } },
+  goliath: { acts: [['carpet', 'hangar'], ['overload', 'ram'], ['overload', 'ram', 'carpet', 'hangar']], wave: { who: ['escort'], how: 'stream', n: 4, every: 16.9 }, form: 2, name: 'Goliath Unchained', text: 'Its armour is gone. Its reactor burns in the open.' },
+  colossus: { acts: [['ram', 'magnet'], ['ram', 'magnet'], ['ram', 'magnet', 'coil']], wave: { who: ['disk', 'barrier'], how: 'wall', n: 3, every: 18.2 } },
+  kraken: { acts: [['wheel', 'dive'], ['wheel', 'dive'], ['wheel', 'dive', 'squeeze']], wave: { who: ['finned', 'swarmer'], how: 'ring', n: 6, every: 15.6 } },
+  titan: { acts: [['charge', 'brood'], ['breath', 'whips'], ['breath', 'whips', 'charge']], wave: { who: ['parasite', 'mosquito'], how: 'stream', n: 5, every: 16.9 }, form: 2, name: 'Rift Titan Unbound', text: 'It has shed its ribs. Fear its breath.' },
+  quartz: { acts: [['blink', 'prism'], ['blink', 'prism', 'coil'], ['blink', 'prism', 'coil', 'squeeze']], wave: { who: ['shardling', 'hunter'], how: 'ring', n: 5, every: 16.9 } },
+  sentinel: { acts: [['hands', 'stop'], ['hands', 'stop'], ['hands', 'stop', 'squeeze']], wave: { who: ['hunter', 'lancet'], how: 'pincer', n: 3, every: 16.9 }, sleeps: true },
+  engine: { acts: [['volley', 'squeeze'], ['cross', 'flare'], ['cross', 'flare', 'squeeze']], wave: { who: ['escort', 'saw'], how: 'wall', n: 4, every: 16.9 }, sleeps: true, form: 2, name: 'Celestial Engine: Supernova', text: 'Nothing feeds it now. It burns itself, and has to cool down.' },
+  heart: { acts: [['walls', 'squeeze'], ['walls', 'squeeze', 'coil'], ['walls', 'squeeze', 'coil']], wave: { who: ['parasite', 'brood'], how: 'ring', n: 6, every: 15.6 } },
+};
+export const FIGHT = {
+  enter: 1.4, wake: 2.2, morph: 2.8, near: 330, patience: 6, // seconds, and how near the ship wakes the ones that sleep
+  rest: [7.3, 6.2, 5.2], most: 12, // seconds between two acts in each phase; called enemies alive at the same time
+  weary: 1.5, armoured: .7, // what reaches a boss that is out of breath, and one in its second form that is not
+  // The breath: debris falls and makes shelters; the ship breaks in, and whoever is outside when it comes loses this part of the hull.
+  breath: { fall: 1.5, load: 5.6, burn: 1.5, share: .55, tired: 4.2, spots: 2 },
+};

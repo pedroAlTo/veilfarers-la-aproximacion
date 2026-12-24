@@ -4,7 +4,8 @@
 //   Abyssal Titan: its ribs open and close. Quartz: its reflections have to be broken. Sentinel: it goes back in time unless the hourglass falls.
 //   Celestial Engine: its spheres feed it. Heart: the arteries mend it.
 // The life of a phase never runs over into the next one, so however hard the ship hits, each phase is played. Shares and seconds are in data/enemies.js.
-import { FOES, WEAK } from '../data/index.js';
+import { actSoak, actTell } from './acts.js';
+import { FOES, WEAK, FIGHT } from '../data/index.js';
 import { arena } from './world.js';
 import { spawn, emit, aim, bullet, clamp } from './game.js';
 export const isPart = f => !!FOES[f.kind].part;
@@ -21,7 +22,7 @@ const CALL = {
   kryx: (g, f, n) => n > 1 && place(g, f, 'pylon', n), colossus: (g, f, n) => n > 1 && wheel(g, f, 'plate', 2 + n, 92),
   kraken(g, f, n) { if (n < 2) return; const m = g.mark || g.player, a = arena(f.region); for (let i = 0; i < n + 1; i++) { const q = i / (n + 1) * 6.2832 + .8; put(g, f, 'tentacle', { x: clamp(m.x + Math.cos(q) * 190, a.x0 + 30, a.x1 - 30), y: clamp(m.y + Math.sin(q) * 150, a.y0 + 40, a.y1 - 40), wait: 1.4 + i * .5 }); } },
   titan(g, f) { f.shell = WEAK.shut; }, quartz(g, f, n) { if (n > 1) { wheel(g, f, 'mirror', n, 0); emit(g, 'jump', { x: f.x, y: f.y }); } }, sentinel(g, f, n) { f.plant = n > 1 ? .5 : 7; },
-  engine: (g, f, n) => wheel(g, f, 'sphere', 2 + n, 118), heart: (g, f, n) => place(g, f, 'artery', 1 + n),
+  engine: (g, f, n) => n < 2 && wheel(g, f, 'sphere', 2 + n, 118), heart: (g, f, n) => place(g, f, 'artery', 1 + n),
 };
 const again = { engine: true, heart: true };
 // After each step of a boss.
@@ -29,6 +30,7 @@ export function tend(g, f, dt) {
   const now = f.phase || 1; if (!CALL[f.kind]) return; if (f.tried !== now) { f.tried = now; f.open = 0; for (const o of partsOf(g, f)) o.gone = true; CALL[f.kind](g, f, now); f.trial = g.foes.some(o => o.of === f.id && !o.gone); if (f.trial) emit(g, 'trial', { kind: f.kind }); }
   const left = partsOf(g, f).length; f.stun = Math.max(0, (f.stun || 0) - dt); if (f.stun > 0) f.wait = Math.max(f.wait, .3);
   if (f.trial && !left && f.kind !== 'sentinel') { f.trial = false; f.open = WEAK.open; f.stun = WEAK.stun; emit(g, 'exposed', { kind: f.kind, x: f.x, y: f.y }); }
+  if (f.form === 2 || f.morph > 0) { f.trial = false; f.core = f.kind === 'goliath' ? false : f.weary > 0 || f.kind === 'titan'; return; }
   if (again[f.kind]) { f.core = !f.trial; if (!f.trial && (f.open -= dt) <= 0) { CALL[f.kind](g, f, now); f.trial = true; } if (f.kind === 'heart' && left) heal(f, WEAK.mend * left * dt); }
   if (f.kind === 'titan') { f.shell -= dt; f.trial = f.shell > 0; f.core = !f.trial; if (f.shell < -WEAK.gape) f.shell = WEAK.shut; if (f.shell <= 0 && f.shell + dt > 0) emit(g, 'exposed', { kind: f.kind, x: f.x, y: f.y }); }
   if (f.kind === 'colossus' && now > 1 && !f.trial && (f.plant = (f.plant ?? 3) - dt) <= 0) { f.plant = WEAK.scrap; const a = arena(f.region); for (const q of [-1, 1]) put(g, f, 'scrap', { x: q < 0 ? a.x0 + 30 : a.x1 - 30, y: clamp(f.y + q * 190, a.y0 + 30, a.y1 - 30) }); }
@@ -40,13 +42,15 @@ export function tend(g, f, dt) {
 }
 // How much of a blow reaches it. Nothing: the shot bounces off.
 export function soak(g, f) {
+  const now = actSoak(f); if (now != null) return now; if (f.form === 2) return f.kind === 'goliath' ? 1.1 : FIGHT.armoured;
   if (f.kind === 'goliath') return f.stun > 0 ? 1.4 : (g.player.x - f.x) * f.dir > 0 ? WEAK.front : WEAK.back;
   if (f.kind === 'sentinel') return f.dazed > 0 ? WEAK.back : f.trial ? WEAK.front : 1; return f.trial ? 0 : 1;
 }
 // Where to hit, for the pilot of the tests, and what the bar of the boss says.
-export function weakOf(g, f) { if (f.kind === 'goliath') return { x: f.x - f.dir * 165, y: f.y, behind: true }; const p = g.player, list = partsOf(g, f); return list.length ? list.reduce((a, b) => Math.hypot(b.x - p.x, b.y - p.y) < Math.hypot(a.x - p.x, a.y - p.y) ? b : a) : f; }
+export function weakOf(g, f) { if (f.kind === 'goliath' && f.form !== 2) return { x: f.x - f.dir * 165, y: f.y, behind: true }; const p = g.player, list = partsOf(g, f); return list.length ? list.reduce((a, b) => Math.hypot(b.x - p.x, b.y - p.y) < Math.hypot(a.x - p.x, a.y - p.y) ? b : a) : f; }
 const SAY = { kryx: 'Shielded: destroy the pylons', colossus: 'Covered: break its plates', kraken: 'Cut the tentacles', titan: 'Ribs shut: wait for them to open', quartz: 'Break its reflections', engine: 'Destroy the spheres that feed it', heart: 'Cut the arteries: they mend it' };
 export function tell(g, f) {
+  const now = actTell(g, f); if (now) return now; if (f.form === 2) return { goliath: f.guard ? 'Shield up in front: get around it' : 'Its reactor is bare', titan: 'Survive its breath: it wears itself out', engine: 'It burns hot: wait for it to cool' }[f.kind];
   if (f.kind === 'goliath') return f.stun > 0 || soak(g, f) > 1 ? 'Reactor in sight' : 'Armoured front: get behind it'; if (f.kind === 'sentinel') { const o = partsOf(g, f)[0]; return o ? `It goes back in time in ${Math.ceil(o.left)} s: break its anchor` : f.dazed > 0 ? 'Out of time: hit it' : ''; }
   if (f.kind === 'colossus' && !f.trial && partsOf(g, f).length) return 'Stop the scrap: it mends with it'; return f.trial ? SAY[f.kind] || '' : f.core || f.open > 0 && f.stun > 0 ? 'Exposed' : '';
 }

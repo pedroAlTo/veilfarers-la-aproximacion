@@ -17,3 +17,12 @@ export async function loadPieces() {
 }
 // The glow picture is opaque where the drawing is solid, so a drawing hides the light behind it.
 function solid(e, a) { const k = e.getContext('2d'), d = k.getImageData(0, 0, e.width, e.height), m = a.getContext('2d').getImageData(0, 0, e.width, e.height).data; for (let i = 0; i < m.length; i += 4) d.data[i + 3] = Math.max(m[i + 3], Math.min(255, Math.max(d.data[i], d.data[i + 1], d.data[i + 2]) * 1.4)); k.putImageData(d, 0, 0); return e; }
+// The sections of a side-scrolling stage weigh a lot, so they come when they are needed and only one place stays. Null until they are ready.
+let held = null;
+export function stages(art) {
+  if (held?.art === art) return held.list; const now = held = { art, list: null }, names = Array.from({ length: 10 }, (_, i) => `stages/${art}/${String(i + 1).padStart(2, '0')}`);
+  const bring = !loose || loose[names[0]] ? Promise.resolve() : new Promise((done, fail) => { const s = document.createElement('script'); s.src = `art/stages/${art}.js`; s.onload = done; s.onerror = fail; document.head.append(s); });
+  bring.then(() => Promise.all(names.map(load))).then(list => { if (loose) for (const n of names) delete loose[n]; now.list = list.map(threefold); }, () => { if (held === now) held = null; }); return null;
+}
+// A flat surface, because the drawing already has its light, and the glow of what is brightest in it.
+function threefold(i) { const make = paint => { const c = canvas(i.width, i.height), k = c.getContext('2d'); k.drawImage(i, 0, 0); paint?.(k); return c; }; return { a: make(), n: make(k => { k.globalCompositeOperation = 'source-in'; k.fillStyle = '#8080ff'; k.fillRect(0, 0, i.width, i.height); }), e: make(k => { k.globalCompositeOperation = 'multiply'; for (let n = 0; n < 3; n++) k.drawImage(i, 0, 0); k.fillStyle = '#a0a0a0'; k.fillRect(0, 0, i.width, i.height); k.globalCompositeOperation = 'destination-in'; k.drawImage(i, 0, 0); }) }; }

@@ -16,7 +16,7 @@ export function createTitle(ui) {
     padControls,
     html() {
       const s = SHIPS[view.ship], t = log.totals, best = [load('best') && `Best time ${time(load('best'))}`, t.deepest > 1 && `Furthest: region ${t.deepest}`, t.rooms && `Secret rooms ${t.rooms}`].filter(Boolean).join(' · ');
-      return `${dock()}<div class="deck home"><div class="tools">${bank(t.cores)}<button data-go="controls" class="plain slim">Controls</button>${ui.extras('slim')}</div>
+      return `${dock()}<div class="deck home"><div class="tools">${bank(t.cores)}<button data-go="controls" class="plain slim">Controls</button><button data-go="hard" class="plain slim" title="Hard: walls damage your ship">${load('hard') ? 'Hard: walls hurt' : 'Difficulty: Normal'}</button>${ui.extras('slim')}</div>
         <section class="lobby"><img class="logo" src="${ui.picture('logo.png')}" alt="VeilFarers"><h1>The Approach</h1><p>The <b>Prosperity</b> vanished six months ago. Its signal is back, on the far side of the storm. Reach the freighter.</p><nav>${KEYS.map(([go, name], i) => `<button data-go="${go}" class="key${i ? ' plain' : ''}"><small>0${i + 1}</small>${name}</button>`).join('')}</nav></section>
         <div class="readout panel">${scope(`<img src="${view.S.poster[view.ship]}" alt="">`)}<div><small>Active ship / ${s.role}</small><strong>${s.name}</strong></div>${meters(s)}<div><small>Starting ${Object.keys(s.start).length > 1 ? 'weapons' : 'weapon'}</small>${guns(ui, s)}</div><div><small>Special power</small><strong class="power">${s.power.name}</strong></div></div><p class="version">${best ? best + ' · ' : ''}Version ${version.replace(/\.0$/, '')}</p></div>`;
     },
