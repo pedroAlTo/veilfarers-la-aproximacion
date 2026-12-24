@@ -27,7 +27,7 @@ Lo que ya comparten la web, el creador y las portadas:
 
 **Decidido y aplicado (0.22.1):** el logo es el blanco de las portadas, con la Λ oscura e iluminada. Cada obra escribe su subtítulo bajo la línea; el del juego es «The Approach», en Cinzel y oro. El original está en `art/marca/logo-blanco.webp`.
 
-Por decidir, con mi propuesta: especies y Casas con sus mismos diseños.
+**Cerrada por el autor en la 0.22.1.** Los pilares y las preguntas que no contestó siguen la recomendación de esta página. Especies y Casas, con sus mismos diseños, se dejan para la historia.
 
 ## Pilares (propuesta)
 
