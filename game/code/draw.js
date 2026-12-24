@@ -194,6 +194,8 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
     garden: { art: '07', rim: '#8dff9a', fog: '#16443a', neb: ['#04120e', '#0f3a30', '#2f8a5a'], amb: [.54, .62, .56], key: [1, .96, .72] },
     hive: { art: '09', rim: '#ffc24a', fog: '#3c2212', neb: ['#0e0805', '#2e1a10', '#8a5018'], amb: [.60, .52, .50], key: [1, .84, .60] },
     reef: { art: '11', rim: '#5affea', fog: '#0c4a5c', neb: ['#021018', '#083a4c', '#1a8a90'], amb: [.46, .60, .70], key: [.72, 1, .96] },
+    temple: { art: '08', rim: '#ffd98a', fog: '#4a3a50', neb: ['#0c0a18', '#30264a', '#c08a3a'], amb: [.56, .52, .62], key: [1, .88, .68] },
+    datavault: { art: '10', rim: '#5affc8', fog: '#2a1f4c', neb: ['#070614', '#1c1636', '#7a2a7a'], amb: [.56, .56, .78], key: [.84, .90, 1] },
     maw: { art: '03', rim: '#8dff5a', fog: '#1f4014', neb: ['#040b04', '#112a0e', '#44821c'], amb: [.50, .60, .50], key: [.86, 1, .72], tone: ['#a8d070', .62], wash: ['#4c8a20', .8] },
     vault: { art: '10', rim: '#ffe17c', fog: '#2a1f4c', neb: ['#070614', '#1c1636', '#7a2a7a'], amb: [.60, .56, .76], key: [1, .84, .96] },
     hour: { art: '08', rim: '#e4ecff', fog: '#4a3a50', neb: ['#0c0a18', '#30264a', '#c08a3a'], amb: [.50, .48, .62], key: [.92, .84, .70] },
