@@ -1,5 +1,5 @@
 // How the enemies of each place attack. All of them give a warning: a pause, a line or a light that grows.
-import { FOES } from '../data/index.js';
+import { FOES, paceOf } from '../data/index.js';
 import { aim, bullet, chase, emit, heading, seen, spawn, walk } from './game.js';
 import { rayLength } from './world.js';
 const nose = f => f.x + f.dir * FOES[f.kind].size[0] * .42, look = f => FOES[f.kind].look === 'veil' ? 'veil' : 'ember', quick = g => 1 + .014 * g.threat;
@@ -8,7 +8,7 @@ const face = (g, f) => { f.dir = Math.sign(g.mark.x - f.x) || 1; };
 // The large ones leave room to each other, so that each can be told apart.
 function spread(g, f, dt) { const [w, h] = FOES[f.kind].size; if (w < 60) return; for (const o of g.foes) { const s = FOES[o.kind].size; if (o === f || o.gone || !s || s[0] < 60) continue; const dx = f.x - o.x, dy = f.y - o.y, X = (w + s[0]) * .45, Y = (h + s[1]) * .55; if (Math.abs(dx) < X && Math.abs(dy) < Y) walk(g, f, (Math.sign(dx) || 1) * 16 * dt, (Math.sign(dy) || (f.id > o.id ? 1 : -1)) * 52 * dt); } }
 // Goes near the ship and stays at `gap` from it, on its height.
-function hover(g, f, dt, v, gap) { spread(g, f, dt); const d = Math.hypot(g.mark.x - f.x, g.mark.y - f.y); if (d > gap || !f.clear) { chase(g, f, v, dt); return; } face(g, f); heading(g, f); walk(g, f, d < gap * .7 ? -f.dir * v * dt : 0, Math.sign(g.mark.y - f.y) * v * .45 * dt); }
+function hover(g, f, dt, v, far) { const gap = far * paceOf('gap', g.threat); spread(g, f, dt); const d = Math.hypot(g.mark.x - f.x, g.mark.y - f.y); if (d > gap || !f.clear) { chase(g, f, v, dt); return; } face(g, f); heading(g, f); walk(g, f, d < gap * .7 ? -f.dir * v * dt : 0, Math.sign(g.mark.y - f.y) * v * .45 * dt); }
 // Those that shoot. `wind`: seconds of warning; then `n` rounds, one every `beat`; then it rests.
 const shoot = (g, f, a, v, r, y = 0, back = 0) => bullet(g, nose(f) - f.dir * back, f.y + y, a, v * quick(g), r, look(f));
 const GUNS = {

@@ -6,7 +6,7 @@ export const MODULE_SLOTS = 6;
 export const MODULES = {
   hull: { name: 'Hull', text: 'The ship takes more punishment.', say: Array(5).fill('+25 hull') },
   armour: { name: 'Armor', text: 'Every hit hurts less.', say: Array(5).fill('−1.5 damage taken per hit') },
-  shield: { name: 'Shields', text: 'A blue bubble: absorbs one whole hit and recharges.', say: ['1 charge', 'Faster recharge', '2 charges', 'Faster recharge', '3 charges'] },
+  shield: { name: 'Shields', text: 'A thicker shield: hits wear it down before they reach the hull.', say: ['+1 shield cell', 'Recharges faster', '+2 shield cells', 'Recharges faster', '+3 shield cells'] },
   speed: { name: 'Engines', text: 'The ship moves faster.', say: Array(5).fill('+9% speed') },
   damage: { name: 'Base Damage', text: 'All weapons hit harder.', say: Array(5).fill('+10% damage') },
   crit: { name: 'Critical', text: 'You find the weak spots.', say: Array(5).fill('+5% critical chance') },

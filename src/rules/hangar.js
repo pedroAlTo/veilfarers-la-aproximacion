@@ -20,5 +20,7 @@ export function createLog(read, write) {
     // Everything spent so far, and a way to have it back.
     get spent() { let n = 0; for (const id of Object.keys(PERKS)) for (let i = 0; i < level(id); i++) n += perkCost(id, i); return n; },
     refund() { log.cores += this.spent; for (const id of Object.keys(PERKS)) log['perk_' + id] = 0; keep(); },
+    // For testing, while the game is being balanced: everything achieved, found and bought goes back to nothing. It will be taken out later.
+    wipe() { for (const k of Object.keys(log)) log[k] = 0; keep(); },
   };
 }

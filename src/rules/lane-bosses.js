@@ -5,15 +5,17 @@ import { TILE } from './world.js';
 import { ground, tusk } from './lane-map.js';
 import { place } from './lane-machines.js';
 import { emit, clamp } from './game.js';
+import { createQueen } from './lane-queen.js';
 import { CY, HALF, left, right, fire, to, add, finish } from './lane.js';
 const phaseTo = (g, f, n) => { f.phase = n; f.wait = 1.6; g.bullets.length = 0; emit(g, 'phase', { kind: f.kind, level: n, x: f.x, y: f.y }); };
 // Life goes down by thirds: a phase never runs over into the next one.
-function bleed(g, f, dmg, q, cuts) { const cut = f.maxHp * (cuts[f.phase - 1] ?? 0); f.hp = Math.max(cut, f.hp - dmg); f.flash = .08; if (q.kind === 'wave') emit(g, 'number', { x: f.x, y: f.y - 40, value: Math.round(dmg), crit: true }); if (f.hp <= 0) finish(g, f); else if (f.hp <= cut) phaseTo(g, f, f.phase + 1); return true; }
+function bleed(g, f, dmg, q, cuts) { const cut = f.maxHp * (cuts[f.phase - 1] ?? 0); f.hp = Math.max(cut, f.hp - dmg); f.flash = .08; if (q.kind === 'charge' && dmg > 45) emit(g, 'number', { x: f.x, y: f.y - 40, value: Math.round(dmg), crit: true }); if (f.hp <= 0) finish(g, f); else if (f.hp <= cut) phaseTo(g, f, f.phase + 1); return true; }
 const row = (g, f, v, dt, m = 110) => { f.y = clamp(f.y + clamp(g.player.y - f.y, -v * dt, v * dt), CY - HALF + m, CY + HALF - m); };
 const ray = (g, f, h, warn, life, off = 0) => { g.lashes.push({ y: f.y + off, off, h, t: 0, warn, life: warn + life, x: f.x - f.tip, dir: -1, look: 'rose', by: f, tied: true }); f.sweep = warn + life; emit(g, 'warn'); };
 
 // ── The Harvester: four shutters in a channel, and a core that opens and shuts behind them ──
 const H = HARVESTER, harvester = {
+  spot: f => [f.x - 100, f.y],
   make: (f, hard) => Object.assign(f, { shutters: H.at.map(() => H.shutter * hard), open: 0, tip: H.long }),
   // The rest of its hull stops the shots.
   meets(g, f, q) { const x = q.x - f.x, y = Math.abs(q.y - f.y); if (y < H.channel + q.r * .4) { const at = f.shutters.length ? H.at[H.at.length - f.shutters.length] : H.heart - 14; return x >= at && x < at + 40; } return x > -H.long * .92 && x < H.long && y < H.body * (x < -60 ? 1 : .8) && y > (x < -60 ? H.channel : -1); },
@@ -48,8 +50,6 @@ const unguard = (g, f) => { g.world.jaws = g.world.jaws.filter(o => !f.wall.incl
 const OWN = {
   // It breathes in, and the ship with it. Its mouth is wide open meanwhile.
   inhale(g, f) { f.open = Math.max(f.open, .4); g.lane.wind = f.busy > .3 ? 118 : 0; if (f.busy < .1 && !f.spat) { f.spat = true; g.lane.wind = 0; const [x, y] = mouth(f); for (let i = 0; i < 17; i++) if (i % 6 !== 3) fire(g, x, y, Math.PI / 2 + (i + .5) / 17 * Math.PI, 165, 4); emit(g, 'lash'); } },
-  // It throws itself along the hall, and goes back.
-  bite(g, f) { const u = 1 - f.busy / 2.6; f.lunge = u < .3 ? -u * 40 : u < .55 ? -12 + (u - .3) / .25 * 250 : 238 * (1 - (u - .55) / .45); if (u > .3 && !f.spat) { f.spat = true; emit(g, 'lash'); } },
   // Its light comes out turning, by the only way out it has.
   whirl(g, f, dt) { f.open = Math.max(f.open, .4); if ((f.drip = (f.drip || 0) - dt) > 0) return; f.drip = .14; const [x, y] = mouth(f), a = Math.PI + Math.sin(f.t * 3.1) * 1.15; fire(g, x, y, a, 150, 4); fire(g, x, y, 2 * Math.PI - a, 120, 4); },
   // Saws that cross the hall, one after another, each by its own way.
@@ -62,6 +62,7 @@ const OWN = {
   flares(g, f) { if (f.spat) return; f.spat = true; emit(g, 'warn'); const way = g.rng() < .5 ? 1 : -1; for (let i = 0; i < 2 + f.phase; i++) { const x = g.lane.x + way * (-.75 + i * .42) * g.view.w * .8, side = i % 2 ? -f.side : f.side, up = ground(g.world, x, -1), down = ground(g.world, x, 1); g.world.tongues.push({ x, side, span: 210, high: (down - up) * .62, y: (side > 0 ? down : up) + side * 8, dir: -way, from: g.lane.t + i * .55 }); } },
 };
 const guardian = {
+  spot: mouth,
   make: f => Object.assign(f, { own: M[f.kind], side: 1, sunk: 1, open: -.5, busy: 0, lunge: 0, tip: -M[f.kind].core[0] + 20, wall: [] }),
   meets(g, f, q) { if (hidden(f)) return false; const [x, y] = mouth(f), [w, h] = f.own.size; if (Math.abs(q.y - y) < M.r + q.r * .5 && q.x < x + 8) return q.x > x - 26; return ((q.x - f.x) / (w * .4)) ** 2 + ((q.y - f.y) / (h * .43)) ** 2 < 1; },
   wound(g, f, dmg, q) { const [x, y] = mouth(f); if (!(f.open > 0) || f.sunk > .1 || Math.abs(q.y - y) > M.r + q.r * .5 || q.x < x - 40 || q.x > x + 34) return false; const was = f.phase; bleed(g, f, dmg, q, [.66, .33]); if (f.phase !== was && !f.gone) { f.open = -.6; f.busy = f.lunge = 0; g.lane.wind = 0; f.move = true; unguard(g, f); } return true; },
@@ -79,5 +80,5 @@ const guardian = {
   bumps: (f, p) => !hidden(f) && ((p.x - f.x) / (f.own.size[0] * .42)) ** 2 + ((p.y - f.y) / (f.own.size[1] * .45)) ** 2 < 1,
   tell: f => f.sunk > 0 ? 'It is coming back at another height' : f.busy > 0 && f.own.own === 'inhale' ? 'It breathes in: fly away, and shoot into it' : f.busy > 0 && f.own.own === 'flares' ? 'Fire from the ground: over it, or through the arch' : f.open > 0 ? 'It is open: shoot into its light' : 'It is shut. Wait for it to open.',
 };
-export const LANE_BOSS = { harvester, gorger: guardian, mandible: guardian, shellback: guardian, crucible: guardian, ...Object.fromEntries(['oldshaft', 'oracle', 'observatory', 'nightbloom', 'orrery', 'archivist', 'turbine'].map(k => [k, guardian])) };
+export const LANE_BOSS = { harvester, gorger: guardian, mandible: createQueen({ bleed }), shellback: guardian, crucible: guardian, ...Object.fromEntries(['oldshaft', 'oracle', 'observatory', 'nightbloom', 'orrery', 'archivist', 'turbine'].map(k => [k, guardian])) };
 export const laneTell = f => LANE_BOSS[f.kind].tell(f);

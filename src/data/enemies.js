@@ -3,11 +3,17 @@ import { BESTIARY } from './bestiary.js';
 export const THREAT = 45, REGION_TIME = 150; // strength that a region adds, in seconds of this clock
 // The regions are mazes and take longer than that: the clock of the enemies goes this much slower than that of the run.
 export const DRAG = .45, STRIDE = 72; // and what each region crossed adds to it
-export const LATE = 780; // Seconds in a region before the Reaper comes for the ship. After the arrow that helps whoever is lost (rules/guide.js), so that it is of use.
+export const LATE = 1080; // Seconds in a region before the Reaper comes for the ship. After the arrow that helps whoever is lost (rules/guide.js), so that it is of use.
 // By second, and by level of threat. From LONG seconds on their life grows in a straight line, and from level HARD their blows grow half as fast.
 const LONG = 620, HARD = 14, life = t => 1 + t / 92 + (t / 160) ** 2;
 export const RISE = { hp: t => t < LONG ? life(t) : life(LONG) * (1 + (t - LONG) / 640), blow: n => 1 + .056 * (n < HARD ? n : HARD + (n - HARD) * .5), speed: .018, haste: .035, champion: .013 };
 
+// The waves start slow and far away. With each level of threat, up to the last of PACE.full, the enemies fly faster, come closer, fire more often and are more.
+// Each pair: at the first level, and at that one. `fly`: their speed. `shot`: that of their bullets. `gap`: the distance they keep. `rest`: time between attacks. `crowd`: how many.
+export const PACING = { full: 15, fly: [.46, 1], shot: [.55, 1], gap: [1.5, .85], rest: [2, .85], crowd: [.42, 1] };
+export const paceOf = (what, threat) => { const [a, b] = PACING[what]; return a + (b - a) * Math.min(1, (threat - 1) / (PACING.full - 1)); };
+// How much harder every blow of theirs is than what its own number says. CELL: points of a cell of shield; it grows half as much as their blows do.
+export const BLOW = 1.5, CELL = 26;
 // hp, r: collision radius, dmg: contact damage, xp: size of the shard it drops. `mind`: how it behaves (game.js).
 // gun: { n: bullets, fan: angle between them, v: speed, wait: seconds, gap: distance it keeps }.
 // The weak spots of the bosses. `share`: life of each piece. `open`: seconds exposed before it calls its pieces again. `stun`: seconds without firing once they fall.
@@ -53,7 +59,7 @@ export const FOES = {
   // The boss of the Slipstream (data/lane.js): there its life is another.
   harvester: { hp: 9000, at: 0, r: 56, dmg: 20, speed: 0, xp: 0, boss: 'The Harvester', lane: true, parts: [-30, 30, 90, 140], veil: true },
   gorger: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Gorger', lane: true, parts: [-50, 0, 50], veil: true },
-  mandible: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Hive Queen', lane: true, parts: [-50, 0, 50], veil: true },
+  mandible: { hp: 8600, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Hive Queen', lane: true, parts: [-50, 0, 50], veil: true },
   shellback: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Lurker', lane: true, parts: [-50, 0, 50], veil: true },
   crucible: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Crucible', lane: true, parts: [-50, 0, 50] },
   oldshaft: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Old Shaft', lane: true, parts: [-50, 0, 50] },

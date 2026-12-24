@@ -26,6 +26,6 @@ test('el rayo se para en los muros y se apaga si cae quien lo lanza', () => {
   for (let y = 4; y < 56; y++) g.world.tiles[y * MAP_W + wall] = 1; put(g, 'umbra', 230); assert.ok(solidAt(g.world, (wall + .5) * TILE, g.home[1])); assert.ok(!run(g, 3, () => g.lashes.some(q => q.len > 230)));
 });
 test('las minas se quedan quietas y las crías no se acaban nunca de golpe', () => {
-  const g = open(); put(g, 'quarry', 150); run(g, 1.6); const b = g.bullets.filter(q => q.brake); assert.equal(b.length, 3); run(g, 2.6); assert.ok(b.every(q => Math.hypot(q.vx, q.vy) < 6)); const m = open(), e = put(m, 'orchard', 170); for (let i = 0; i < 6; i++) { run(m, 6); m.foes = m.foes.filter(f => f === e); } assert.equal(e.born, 4);
+  const g = open(); put(g, 'quarry', 150); run(g, 2.2); const b = g.bullets.filter(q => q.brake); assert.equal(b.length, 3); run(g, 2.6); assert.ok(b.every(q => Math.hypot(q.vx, q.vy) < 6)); const m = open(), e = put(m, 'orchard', 170); for (let i = 0; i < 9; i++) { run(m, 6); m.foes = m.foes.filter(f => f === e); } assert.equal(e.born, 4);
 });
 test('los grandes no llenan la pantalla', () => { const g = newGame({ seed: 4, route: [6] }); g.pending = []; let most = {}; for (let i = 0; i < 60 * 50; i++) { g.player.inv = 9; g.pending = []; g.state = 'play'; step(g, {}); for (const id of ['smelter', 'kiln', 'vector']) most[id] = Math.max(most[id] || 0, g.foes.filter(f => f.kind === id).length); } for (const id in most) assert.ok(most[id] <= FOES[id].most, `${id} ${most[id]}`); });

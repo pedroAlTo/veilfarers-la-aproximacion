@@ -38,7 +38,7 @@ export function sharp(g, f) { if (g.ship === 'icebreaker') return f.slow > 0 || 
 export const might = g => g.ship === 'comet' ? 1 + .04 * Math.min(15, depth(g)) : g.ship === 'triplane' ? 1 + .05 * Math.min(5, Math.floor((g.streak || 0) / 25)) : 1;
 export const slips = g => { if (g.ship !== 'ribbon' || g.rng() >= .125) return false; g.player.inv = Math.max(g.player.inv, .35); emit(g, 'dodge', { x: g.player.x, y: g.player.y }); return true; };
 // The hull has been hit, or a shield charge has broken.
-export function stung(g, shield) { const p = g.player; if (!shield) g.streak = 0; if (shield && g.ship === 'nacre') heal(g, 10); if (!shield && g.ship === 'obsidian') put(g, 'wave', { look: 'fire', id: 'nova', x: p.x, y: p.y, reach: 150, life: .5, dmg: 45 * strength(g), clears: true, then: f => ignite(g, f, 3, 9 * strength(g)) }); }
+export function stung(g, shield, out) { const p = g.player; if (!shield) g.streak = 0; if (out && g.ship === 'nacre') heal(g, 10); if (!shield && g.ship === 'obsidian') put(g, 'wave', { look: 'fire', id: 'nova', x: p.x, y: p.y, reach: 150, life: .5, dmg: 45 * strength(g), clears: true, then: f => ignite(g, f, 3, 9 * strength(g)) }); }
 export function fleetHabits(g, dt) {
   const p = g.player;
   if (g.ship === 'dynamo' && (g.tick = (g.tick ?? 3) - dt) <= 0) { g.tick = 3; for (const skip = new Set(); skip.size < 3;) { const f = closest(g, p.x, p.y, 260, skip); if (!f) break; skip.add(f); g.lines.push({ path: [[p.x - p.dir * 20, p.y], [f.x, f.y]], t: 0, life: .2 }); strike(g, f, 30 * strength(g), 'nova', true); emit(g, 'arc'); } }

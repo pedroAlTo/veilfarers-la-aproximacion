@@ -1,6 +1,6 @@
 // What the evolutions of data/evolutions.js do. Those that only change a number of a weapon or a module are read there, with `rank`.
 import { FOES } from '../data/index.js';
-import { emit, strike, near, seen, closest, blast, stats, shard, hurt, turnTo } from './game.js';
+import { emit, strike, near, seen, closest, blast, stats, shard, hurt, turnTo, mendShield } from './game.js';
 import { rank, several, openDark, amp } from './fusions.js';
 import { put, shot, ray, leap, storm, thick, throwAt, ahead, toward, each, inside, clear, small, ignite, poison, chill, freeze, stun, silence, drag, away, kinds, strength, cast } from './tools.js';
 import { splinters, flames, wave, bolt, javelin, bomb, lance, pool } from './arsenal.js';
@@ -85,10 +85,10 @@ kinds.sweep = (g, q, dt) => { if ((q.beat = (q.beat ?? 0) - dt) > 0) return; q.b
 export function onCrystal(g, q) {
   const p = g.player, k = g.kit, s = stats(g); let r; if (q.dark) openDark(g, p, 1); if ((r = rank(g, 'maelstrom'))) k.swell = Math.min(r.most, (k.swell || 0) + .02);
   if ((r = rank(g, 'reactor')) && ++k.crystals >= r.need) { k.crystals = 0; heal(g, s.hull * r.heal); wave(g, { id: 'pulse', look: 'sound', tone: 'green', reach: Math.hypot(g.view.w, g.view.h), dmg: r.dmg, life: .6, with: p, quiet: true }); }
-  if ((r = rank(g, 'voyage')) && g.run > 60) { if (p.charges < s.charges) p.recharge -= r.charge * 4; else heal(g, r.heal); }
+  if ((r = rank(g, 'voyage')) && g.run > 60) { if (p.charges < s.charges) mendShield(g, r.charge * 4 / s.recharge); else heal(g, r.heal); }
 }
 export function onPearl(g, b, q) {
-  const r = rank(g, 'gravpearls'), c = rank(g, 'veilcrown'), k = g.kit, p = g.player; if (c && p.charges < stats(g).charges) p.recharge -= c.charge * 3; if (!r) return; k.caught = (k.caught || []).filter(t => g.time - t < 1); if (k.caught.length >= r.most * g.pearls.length) return; k.caught.push(g.time); shot(g, { id: 'pearl', look: 'back', x: q.x, y: q.y, ...throwAt(toward(g, q.x, q.y, 360), 380), r: 4, dmg: r.dmg, pierce: 1, quiet: true });
+  const r = rank(g, 'gravpearls'), c = rank(g, 'veilcrown'), k = g.kit, p = g.player; if (c && p.charges < stats(g).charges) mendShield(g, c.charge * 3 / stats(g).recharge); if (!r) return; k.caught = (k.caught || []).filter(t => g.time - t < 1); if (k.caught.length >= r.most * g.pearls.length) return; k.caught.push(g.time); shot(g, { id: 'pearl', look: 'back', x: q.x, y: q.y, ...throwAt(toward(g, q.x, q.y, 360), 380), r: 4, dmg: r.dmg, pierce: 1, quiet: true });
 }
 export const crown = g => { const c = rank(g, 'veilcrown'), s = stats(g).charges; return c && s && g.player.charges >= s ? 1 + c.wide : 1; };
 

@@ -19,7 +19,7 @@ export const MACHINE = {
       if (armed) { goal = Math.atan2(dy, dx); if (f.side > 0) { goal = goal > 0 ? goal < Math.PI / 2 ? Math.PI * 2 : Math.PI : goal + Math.PI * 2; goal = clamp(goal, Math.PI + .05, Math.PI * 2 - .05); } else { goal = goal < 0 ? goal < -Math.PI / 2 ? Math.PI : 0 : goal; goal = clamp(goal, .05, Math.PI - .05); } }
       const d = goal - f.a; if (f.phase < A.lock) f.a += clamp(d, -A.turn * dt, A.turn * dt); const was = f.phase; f.phase = !armed && f.phase < A.warn || Math.abs(d) > .4 && f.phase < A.warn ? 0 : (f.phase + dt) % A.cycle; f.warn = f.phase > A.warn && f.phase < A.fire ? (f.phase - A.warn) / (A.fire - A.warn) : 0; f.hot = f.phase >= A.fire && f.phase < A.stop;
       if (was < A.warn && f.warn) emit(g, 'warn'); if (was < A.fire && f.hot) emit(g, 'ray'); f.ray = null; if (!f.warn && !f.hot) return; const [x, y] = muzzle(g, f), c = Math.cos(f.a), s = Math.sin(f.a); let len = 4; while (len < A.reach && !solidAt(g.world, x + c * len, y + s * len)) len += 8; f.ray = [x, y, len];
-      if (f.hot) { const u = clamp((p.x - x) * c + (p.y - y) * s, 0, len); if (Math.hypot(x + c * u - p.x, (y + s * u - p.y) * 1.4) < A.r + 9) strikeShip(g, LANE.hit, 'aimer'); }
+      if (f.hot) { const u = clamp((p.x - x) * c + (p.y - y) * s, 0, len); if (Math.hypot(x + c * u - p.x, (y + s * u - p.y) * 1.4) < A.r + 9) strikeShip(g, LANE.hit.strong, 'aimer'); }
     },
     bumps: (f, p) => near(f.x, f.y + f.side * 12, p, 15),
   },
@@ -47,6 +47,6 @@ export const flame = (x, t) => 15 + 6 * Math.sin(x * .088 + t * 4) + 4 * Math.co
 export const burning = (g, x, y) => g.world.heat.some(([i, side]) => i === Math.floor((x - X0) / MODULE.wide) && (ground(g.world, x, side) - y) * side < flame(x, g.lane.t) + 5);
 export function stepThings(g) {
   const L = g.lane, p = g.player, w = g.world; while (w.machines.length && w.machines[0].x < right(g) + 60) { const m = w.machines.shift(); add(g, m.role, m.x, (m.up + m.down) / 2, { ...m, x0: m.x }); } for (const o of w.cores) if (!o.out && o.x < right(g) + 40) { o.out = true; g.items.push({ x: o.x, y: o.y, kind: 'core', value: 1, t: 0, lane: true, still: true }); }
-  if (pressed(g, p.x, p.y, 15, 7)) strikeShip(g, LANE.hit, 'press'); if (w.heat.length && burning(g, p.x, p.y)) strikeShip(g, LANE.graze, 'heat');
+  if (pressed(g, p.x, p.y, 15, 7)) strikeShip(g, LANE.hit.normal, 'press'); if (w.heat.length && burning(g, p.x, p.y)) strikeShip(g, LANE.hit.minor, 'heat');
   for (const o of w.gates) if (!o.used && Math.hypot(o.x - p.x, o.y - p.y) < 40) { o.used = true; L.ward = 3.5; p.inv = Math.max(p.inv, 3.5); L.charge = 1; g.credits += 10; emit(g, 'jump', { x: o.x, y: o.y }); }
 }

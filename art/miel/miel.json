@@ -1,0 +1,257 @@
+{
+  "atlas": "miel.png",
+  "size": [
+    1280,
+    1280
+  ],
+  "units": "px",
+  "origin": "top-left",
+  "defaults": {
+    "speedFactor": 0.3,
+    "slowSeconds": 2.5,
+    "gravity": 870,
+    "dropCount": 6
+  },
+  "frames": [
+    {
+      "id": "ambar",
+      "file": "png/ambar.png",
+      "rect": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "pivot": [
+        173,
+        229
+      ],
+      "radius": 70
+    },
+    {
+      "id": "espiral",
+      "file": "png/espiral.png",
+      "rect": [
+        320,
+        0,
+        320,
+        320
+      ],
+      "pivot": [
+        168,
+        252
+      ],
+      "radius": 49
+    },
+    {
+      "id": "gema",
+      "file": "png/gema.png",
+      "rect": [
+        640,
+        0,
+        320,
+        320
+      ],
+      "pivot": [
+        159,
+        154
+      ],
+      "radius": 73
+    },
+    {
+      "id": "doble",
+      "file": "png/doble.png",
+      "rect": [
+        960,
+        0,
+        320,
+        320
+      ],
+      "pivot": [
+        112,
+        241
+      ],
+      "radius": 59
+    },
+    {
+      "id": "hilo",
+      "file": "png/hilo.png",
+      "rect": [
+        0,
+        320,
+        320,
+        320
+      ],
+      "pivot": [
+        163,
+        265
+      ],
+      "radius": 30
+    },
+    {
+      "id": "esfera",
+      "file": "png/esfera.png",
+      "rect": [
+        320,
+        320,
+        320,
+        320
+      ],
+      "pivot": [
+        159,
+        174
+      ],
+      "radius": 94
+    },
+    {
+      "id": "brote",
+      "file": "png/brote.png",
+      "rect": [
+        640,
+        320,
+        320,
+        320
+      ],
+      "pivot": [
+        159,
+        106
+      ],
+      "radius": 0
+    },
+    {
+      "id": "estirada",
+      "file": "png/estirada.png",
+      "rect": [
+        960,
+        320,
+        320,
+        320
+      ],
+      "pivot": [
+        160,
+        49
+      ],
+      "radius": 0
+    },
+    {
+      "id": "panal",
+      "file": "png/panal.png",
+      "rect": [
+        0,
+        640,
+        320,
+        320
+      ],
+      "pivot": [
+        160,
+        160
+      ],
+      "radius": 0
+    },
+    {
+      "id": "arco",
+      "file": "png/arco.png",
+      "rect": [
+        320,
+        640,
+        320,
+        320
+      ],
+      "pivot": [
+        160,
+        160
+      ],
+      "radius": 0
+    },
+    {
+      "id": "astilla",
+      "file": "png/astilla.png",
+      "rect": [
+        640,
+        640,
+        320,
+        320
+      ],
+      "pivot": [
+        160,
+        160
+      ],
+      "radius": 0
+    },
+    {
+      "id": "cera",
+      "file": "png/cera.png",
+      "rect": [
+        960,
+        640,
+        320,
+        320
+      ],
+      "pivot": [
+        160,
+        160
+      ],
+      "radius": 0
+    },
+    {
+      "id": "suelo",
+      "file": "png/suelo.png",
+      "rect": [
+        0,
+        960,
+        320,
+        320
+      ],
+      "pivot": [
+        160,
+        231
+      ],
+      "radius": 0
+    },
+    {
+      "id": "impacto",
+      "file": "png/impacto.png",
+      "rect": [
+        320,
+        960,
+        320,
+        320
+      ],
+      "pivot": [
+        160,
+        160
+      ],
+      "radius": 0
+    },
+    {
+      "id": "perlas",
+      "file": "png/perlas.png",
+      "rect": [
+        640,
+        960,
+        320,
+        320
+      ],
+      "pivot": [
+        160,
+        160
+      ],
+      "radius": 0
+    },
+    {
+      "id": "cubierta",
+      "file": "png/cubierta.png",
+      "rect": [
+        960,
+        960,
+        320,
+        320
+      ],
+      "pivot": [
+        160,
+        134
+      ],
+      "radius": 0
+    }
+  ]
+}
