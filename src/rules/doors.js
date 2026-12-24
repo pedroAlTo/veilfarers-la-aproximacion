@@ -1,7 +1,7 @@
 // The doors of a region and what opens each one: an access pass that has to be found, a console, the guard in front of
 // it, or, for the gate of the arena, the missions. Where they are is in rules/layout.js.
 import { DOOR } from '../data/index.js';
-import { TILE, MID, REGION_W, unlock } from './world.js';
+import { TILE, MID, REGION_W, arena, unlock } from './world.js';
 import { COLS, CELL_W, CELL_H } from './layout.js';
 import { emit } from './game.js';
 const away = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -16,7 +16,8 @@ function open(g, d) { unlock(g.world, d); emit(g, 'door', { x: d.x, y: d.y, kind
 export function stepDoors(g, dt) {
   for (const d of g.world.doors) {
     if (d.region !== g.here) continue; if (d.open) { d.u = Math.min(1, d.u + dt / DOOR.slide); continue; } const near = away(d, g.player) < DOOR.near;
-    if (d.kind === 'arena' ? g.beacons[g.here] >= 3 || g.bossOf[g.here] : d.kind === 'guard' ? !g.foes.some(f => f.door === d.id && !f.gone) : d.kind === 'pass' && near && g.pass === g.here) open(g, d);
+    // If the ship is ever inside with the gate shut, it opens: nobody is locked in.
+    if (d.kind === 'arena' ? g.beacons[g.here] >= 3 || g.bossOf[g.here] || g.player.x > arena(d.region).x0 + 60 : d.kind === 'guard' ? !g.foes.some(f => f.door === d.id && !f.gone) : d.kind === 'pass' && near && g.pass === g.here) open(g, d);
     else if (near && !(d.told > g.time)) { d.told = g.time + DOOR.tell; emit(g, d.kind === 'arena' ? 'locked' : 'shut', { x: d.x, y: d.y, kind: d.kind, left: 3 - g.beacons[g.here], mission: g.missions[g.here] }); }
   }
 }

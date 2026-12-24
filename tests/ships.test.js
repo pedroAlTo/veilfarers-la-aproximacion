@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, step, spawn, hurt, stats, openShop, makeOffers, unveiling } from '../src/rules/game.js';
 import { SHIPS, PERKS, MISSIONS, RICH, WEAPONS, STAGES, UNVEIL, CORES, FOUND_WORDS, WRECK_WORDS } from '../src/data/index.js';
+import { arena, boxHits, MID, TILE } from '../src/rules/world.js';
 import { createLog } from '../src/rules/hangar.js';
 import { FLEET } from '../src/draw/ships.js';
 const quiet = o => { const g = newGame(o); g.pending = []; g.spawnWait = g.crateWait = g.eventWait = 1e9; return g; };
@@ -58,4 +59,13 @@ test('la nave de las burbujas se abre con el código, y las ventajas de las vein
   const hit = ship => { const g = quiet({ ship }); g.player.inv = 0; g.player.charges = 0; const h = g.player.hull; hurt(g, 20, 'test'); return h - g.player.hull; }; assert.ok(hit('bathy') < hit('comet'));
   const fly = quiet({ ship: 'dragonfly' }); fly.weapons = {}; fly.bullets.push({ x: fly.player.x + 22, y: fly.player.y + 16, vx: 0, vy: 0, t: 0, r: 2 }); step(fly, {}); assert.ok(fly.hope > 0);
   const lift = quiet({ ship: 'rocket' }); step(lift, {}); assert.ok(lift.hope < 50); lift.pad = -1; step(lift, {}); assert.equal(lift.hope, 100);
+});
+test('ningún salto lleva la nave detrás de una puerta cerrada, y nadie queda encerrado', () => {
+  let jumps = 0; for (let seed = 1; seed < 7; seed++) { const g = quiet({ seed, ship: 'ronin' }); for (const d of g.world.doors.filter(d => d.region === 0)) {
+    g.foes = []; const p = g.player, [a, b] = d.way; for (const q of [p]) { q.x = d.x - a * 60; q.y = d.y - b * 60; q.vx = q.vy = 0; } if (boxHits(g.world, p.x, p.y, 15, 7)) continue; g.special = null; g.hope = 100; p.inv = 99; for (let i = 0; i < 4; i++) { const f = spawn(g, 'scout', d.x + a * (70 + i * 34), d.y + b * (70 + i * 34), { plain: true }); f.hp = f.maxHp = 1e6; f.still = true; }
+    for (let i = 0; i < 150; i++) { step(g, { nova: i === 0 }); g.pending = []; g.state = 'play'; for (const f of g.foes) f.vx = f.vy = 0; if (!d.open) assert.ok((p.x - d.x) * a + (p.y - d.y) * b < 10, `${seed} ${d.kind}`); } } }
+  // It still jumps where the way is free.
+  { const g = quiet({ ship: 'ronin' }), p = g.player; g.foes = []; g.hope = 100; p.inv = 99; const f = spawn(g, 'scout', p.x + 160, p.y, { plain: true }); f.hp = f.maxHp = 1e6; const x = p.x; for (let i = 0; i < 30; i++) step(g, { nova: i === 0 }); assert.ok(p.x > x + 90); jumps++; } assert.equal(jumps, 1);
+  // Whatever moves it, the step puts it back; and inside the arena with the gate shut, the gate opens.
+  const g = quiet({ ship: 'chronos' }), p = g.player, a = arena(0), x = p.x; run(g, .5); g.past = [{ x: a.x0 + 200, y: MID * TILE, hull: 1 }]; g.hope = 100; step(g, { nova: true }); assert.ok(Math.abs(p.x - x) < 200); p.x = a.x0 + 200; p.y = MID * TILE; step(g, {}); assert.ok(g.world.doors.find(d => d.kind === 'arena' && d.region === 0).open); assert.equal(g.bossOf[0], 0, 'el jefe sigue esperando a las misiones');
 });

@@ -243,6 +243,8 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
     for (let q = 0; q < queue.length; q++) { const i = queue[q], x = i % W, y = (i - x) / W, d = dist[i] + 1; if (x && dist[i - 1] < 0 && !w.tiles[(y0 + y) * MAP_W + x0 + x - 1]) { dist[i - 1] = d; queue.push(i - 1); } if (x < W - 1 && dist[i + 1] < 0 && !w.tiles[(y0 + y) * MAP_W + x0 + x + 1]) { dist[i + 1] = d; queue.push(i + 1); } if (y && dist[i - W] < 0 && !w.tiles[(y0 + y - 1) * MAP_W + x0 + x]) { dist[i - W] = d; queue.push(i - W); } if (y < H - 1 && dist[i + W] < 0 && !w.tiles[(y0 + y + 1) * MAP_W + x0 + x]) { dist[i + W] = d; queue.push(i + W); } }
     return { x0, y0, W, H, dist, room: queue.length / dist.length }; // `room`: how much of it is open
   }
+  // Whether that map gets to a point: with it, nothing takes the ship behind a shut door or a wall.
+  const arrives = (f, x, y) => { const a = Math.floor(x / TILE) - f.x0, b = Math.floor(y / TILE) - f.y0; return a >= 0 && b >= 0 && a < f.W && b < f.H && f.dist[b * f.W + a] >= 0; };
   function downhill(f, x, y) { // Direction of the next step, or null.
     const tx = Math.floor(x / TILE) - f.x0, ty = Math.floor(y / TILE) - f.y0, at = (a, b) => a < 0 || b < 0 || a >= f.W || b >= f.H ? -1 : f.dist[b * f.W + a]; let best = at(tx, ty), go = null; if (best <= 0) return null;
     for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const d = at(tx + a, ty + b); if (d >= 0 && d < best) { best = d; go = [tx + a, ty + b]; } } if (!go) return null; const dx = (go[0] + f.x0 + .5) * TILE - x, dy = (go[1] + f.y0 + .5) * TILE - y, l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l];
@@ -262,7 +264,8 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   function stepDoors(g, dt) {
     for (const d of g.world.doors) {
       if (d.region !== g.here) continue; if (d.open) { d.u = Math.min(1, d.u + dt / data.DOOR.slide); continue; } const near = away$2(d, g.player) < data.DOOR.near;
-      if (d.kind === 'arena' ? g.beacons[g.here] >= 3 || g.bossOf[g.here] : d.kind === 'guard' ? !g.foes.some(f => f.door === d.id && !f.gone) : d.kind === 'pass' && near && g.pass === g.here) open(g, d);
+      // If the ship is ever inside with the gate shut, it opens: nobody is locked in.
+      if (d.kind === 'arena' ? g.beacons[g.here] >= 3 || g.bossOf[g.here] || g.player.x > arena(d.region).x0 + 60 : d.kind === 'guard' ? !g.foes.some(f => f.door === d.id && !f.gone) : d.kind === 'pass' && near && g.pass === g.here) open(g, d);
       else if (near && !(d.told > g.time)) { d.told = g.time + data.DOOR.tell; emit(g, d.kind === 'arena' ? 'locked' : 'shut', { x: d.x, y: d.y, kind: d.kind, left: 3 - g.beacons[g.here], mission: g.missions[g.here] }); }
     }
   }
@@ -691,7 +694,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   function cross(g, o) {
     const p = g.player; if (o.to === 'win') { g.state = 'win'; emit(g, 'win'); return; } if (!extra(g.route[g.here])) shake(g); wake(g); g.lane = null; const old = g.here, leg = old + 1, beast = g.beast; g.route.push(o.to); g.depths = depthsOf(g.route); const s = data.STAGES[o.to];
     buildRegion(g.world, leg, o.to); wipe(g.world, old); g.here = leg; g.stage = leg; g.pass = null; g.portals.length = 0; g.foes.length = g.shots.length = g.bullets.length = g.items.length = g.lines.length = g.beams.length = g.lashes.length = g.rays.length = g.zones.length = g.darks.length = 0;
-    g.cover = null; p.x = (leg * REGION_W + (s.room ? ROOM.x0 + 4 : 12)) * TILE; p.y = MID * TILE; p.dir = 1; p.vx = 54; p.vy = 0; p.inv = Math.max(p.inv, 1.4); p.trail.length = 0; for (const q of [...g.options, ...g.allies]) { q.x = p.x - 20; q.y = p.y; } g.shards = g.shards.filter(q => q.pulled); for (const q of g.shards) { q.x = p.x - 60 - g.rng() * 60; q.y = p.y + (g.rng() - .5) * 90; }
+    g.cover = null; p.x = (leg * REGION_W + (s.room ? ROOM.x0 + 4 : 12)) * TILE; p.y = MID * TILE; p.dir = 1; p.vx = 54; p.vy = 0; p.inv = Math.max(p.inv, 1.4); p.trail.length = 0; g.past = []; for (const q of [...g.options, ...g.allies]) { q.x = p.x - 20; q.y = p.y; } g.shards = g.shards.filter(q => q.pulled); for (const q of g.shards) { q.x = p.x - 60 - g.rng() * 60; q.y = p.y + (g.rng() - .5) * 90; }
     Object.assign(g, { stay: 0, eventWait: 16, event: null, dark: 0, cargo: 0, load: null, hauler: null, depot: null, decoy: null, pull: 0, warned: false, note: 0, spawnWait: 1.2 }); g.round[leg] = g.beacons[leg] = g.bossOf[leg] = 0; g.flow = flow(g.world, Math.floor(p.x / TILE), MID, 46, 34); g.flowWait = .22;
     if (beast && !beast.gone) { g.beast = null; g.scent = { hp: beast.hp, t: beast.t, crack: beast.crack, wait: 6 }; }
     settle(g, leg); emit(g, 'cross', { x: p.x, y: p.y, to: o.to, secret: !!o.secret }); emit(g, 'stage', { index: leg, kind: o.to, depth: g.depths[leg] }); arrive(g, leg);
@@ -1493,8 +1496,8 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
     eclipse(g, s, beat, dt) { all(g, f => { f.wait = data.FOES[f.kind].boss ? f.wait + dt * .5 : Math.max(f.wait, .35); }); },
     cryos(g, s, beat, dt) { for (const b of g.bullets) { b.x -= b.vx * dt * .7; b.y -= b.vy * dt * .7; } const hit = beat(.25); all(g, f => { if (!seen(g, f, 0)) return; if (!data.FOES[f.kind].lone) f.slow = Math.max(f.slow, .3); if (hit) strike(g, f, 7 * boost(g), 'nova', true); }); },
     seraph(g, s, beat) { const p = g.player; if (!beat(.12)) return; s.done = new Set(); for (const k of [-1, 1]) { const y = p.y + k * 16, f = closest(g, p.x, y, 400, s.done); if (f) s.done.add(f); const a = f ? Math.atan2(f.y - y, f.x - p.x) : (p.dir > 0 ? 0 : Math.PI) + k * .3; g.shots.push({ id: 'cannon', kind: 'pulse', x: p.x, y, vx: Math.cos(a) * 430, vy: Math.sin(a) * 430, r: 4, dmg: 24 * boost(g), pierce: 2 }); } },
-    // From prey to prey, always to a free place beside it.
-    ronin(g, s, beat) { const p = g.player; p.inv = Math.max(p.inv, .4); if (!beat(.13)) return; s.done ||= new Set(); const f = closest(g, p.x, p.y, 460, s.done) || closest(g, p.x, p.y, 460); if (!f) return; s.done.add(f); const from = [p.x, p.y], side = [1, -1].find(k => !boxHits(g.world, f.x - k * 30, f.y, 15, 8)); if (side && !data.FOES[f.kind].boss) { p.x = f.x - side * 30; p.y = f.y; p.dir = side; p.vx = side * 60; p.vy = 0; } g.lines.push({ path: [from, [f.x, f.y]], t: 0, life: .22 }); strike(g, f, 95 * boost(g), 'nova'); emit(g, 'arc'); },
+    // From prey to prey, always to a free place beside it that could also be reached by flying: never behind a shut door.
+    ronin(g, s, beat) { const p = g.player; p.inv = Math.max(p.inv, .4); if (!beat(.13)) return; s.done ||= new Set(); const map = flow(g.world, Math.floor(p.x / TILE), Math.floor(p.y / TILE), 42, 34), beside = f => [1, -1].find(k => !boxHits(g.world, f.x - k * 30, f.y, 15, 8) && arrives(map, f.x - k * 30, f.y)), shut = new Set(), next = done => { for (;;) { const f = closest(g, p.x, p.y, 460, new Set([...done, ...shut])); if (!f || data.FOES[f.kind].boss || beside(f)) return f; shut.add(f); } }; const f = next(s.done) || next([]); if (!f) return; s.done.add(f); const from = [p.x, p.y], side = beside(f); if (side && !data.FOES[f.kind].boss) { p.x = f.x - side * 30; p.y = f.y; p.dir = side; p.vx = side * 60; p.vy = 0; } g.lines.push({ path: [from, [f.x, f.y]], t: 0, life: .22 }); strike(g, f, 95 * boost(g), 'nova'); emit(g, 'arc'); },
     devourer(g, s, beat) { const p = g.player, len = s.len = 24 + rayLength(g.world, p.x + p.dir * 24, p.y, p.dir, g.view.w * 2), inside = (x, y, r) => (x - p.x) * p.dir > -10 && (x - p.x) * p.dir < len + r && Math.abs(y - p.y) < 30 + r; for (const b of g.bullets) if (inside(b.x, b.y, 3)) b.gone = true; if (beat(.1)) { hitTile(g, p.x + p.dir * (len + 6), p.y, 20); all(g, f => { if (inside(f.x, f.y, data.FOES[f.kind].r)) strike(g, f, 20 * boost(g), 'nova', true); }); } },
     helios(g, s, beat) { const p = g.player; for (const b of g.bullets) if ((b.x - p.x) ** 2 + (b.y - p.y) ** 2 < 6400) b.gone = true; if (beat(.5)) { s.pulse = s.t; all(g, f => { if (near(f, p.x, p.y, 175)) strike(g, f, 46 * boost(g), 'nova', true); }); emit(g, 'flare', { x: p.x, y: p.y }); } },
     // A cone in front of the ship: it pushes, hurts and clears the bullets.
@@ -2172,7 +2175,13 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   const CROWD = new Set(['brood', 'xiphos', 'gunship', 'layer', ...Object.keys(HABITS)]);
   function crowd(g) { const cells = new Map(); for (const f of g.foes) { if (!CROWD.has(data.FOES[f.kind].mind || f.kind)) continue; const key = (f.x >> 4) * 1000 + (f.y >> 4), list = cells.get(key); if (list) { for (const o of list) { const dx = f.x - o.x, dy = f.y - o.y, d = dx * dx + dy * dy; if (d < 190 && d > .01) { const k = .7 / Math.sqrt(d); walk(g, f, dx * k, dy * k); } } list.push(f); } else cells.set(key, [f]); } }
 
+  // One step. Whatever moved the ship at once, it cannot leave it where it could not have flown to.
   function step(g, input, dt = STEP) {
+    const p = g.player, { here, lane } = g, { x, y } = p; tick(g, input, dt);
+    if (!lane && !g.lane && g.here === here && Math.hypot(p.x - x, p.y - y) > TILE * 2 && !boxHits(g.world, x, y, 15, 7) && !arrives(flow(g.world, Math.floor(x / TILE), Math.floor(y / TILE), 70, 60), p.x, p.y)) { p.x = x; p.y = y; p.vx = p.vy = 0; }
+    return g;
+  }
+  function tick(g, input, dt) {
     if (g.fresh) g.fresh = false; else g.events.length = 0; const p = g.player, s = stats(g); if (g.state !== 'play') return g; g.time += dt; if (g.lane) return stepLane(g, input, dt); g.heat = 1; if (input.nova && usePower(g)) onPower(g); g.kit.top = s.hull; tune(g, dt); if (g.kit.stasis > 0) g.kit.stasis -= dt; const still = frozen(g) || g.kit.stasis > 0, way = home(g).room ? 0 : data.tierOf(depth(g) - g.from + 1); if (way > g.tier) { g.tier = way; emit(g, 'arsenal', { tier: way }); }
     let ix = input.x || 0, iy = input.y || 0; const len = Math.hypot(ix, iy); if (len > 1) { ix /= len; iy /= len; }
     // The ship never stops. Steering against its course turns it round.

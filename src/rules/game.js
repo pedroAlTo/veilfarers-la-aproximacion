@@ -4,7 +4,7 @@ import { stepGuide } from './guide.js';
 import { might, sharp, slips, stung } from './fleet.js';
 import { DRAG, STRIDE, WALL, BOSSES, FIGHT, WEAPONS, MODULES, FUSIONS, FOES, STAGES, ITEMS, TIERS, POWER, LOGS, SHIPS, CORES, RICH, DEVOURER, UNVEIL, MAX_LEVEL, TOP_RANK, AMPS, AMP_TOP, AMP_REPAIR, WEAPON_SLOTS, MODULE_SLOTS, THREAT, RISE, LATE, LENGTH, REGION_TIME, tierOf } from '../data/index.js';
 import { guarded, HABITS } from './bestiary.js';
-import { createWorld, arena, solidAt, slide, sight, rayLength, clearTile, flow, downhill, boxHits, within, LEGS, TILE, MAP_W, MAP_H, REGION_W, WORLD_H, PANEL, MID } from './world.js';
+import { createWorld, arena, solidAt, slide, sight, rayLength, clearTile, flow, arrives, downhill, boxHits, within, LEGS, TILE, MAP_W, MAP_H, REGION_W, WORLD_H, PANEL, MID } from './world.js';
 import { MAIN, home, depth, grade, crowdOf, bossLife, depthsOf, openPortals, stepPortals, arrive, nextPortal } from './routes.js';
 import { stepHunt, crack, slay, THINK as BEASTS } from './devourer.js';
 import { pickMissions, setMission, advance, missionItem, dropCapsule, stepLoad, stepHauler, hitHauler, goalOf, dock, ward, hitMast, reap } from './missions.js';
@@ -337,7 +337,13 @@ function hazards(g, dt) {
 const CROWD = new Set(['brood', 'xiphos', 'gunship', 'layer', ...Object.keys(HABITS)]);
 function crowd(g) { const cells = new Map(); for (const f of g.foes) { if (!CROWD.has(FOES[f.kind].mind || f.kind)) continue; const key = (f.x >> 4) * 1000 + (f.y >> 4), list = cells.get(key); if (list) { for (const o of list) { const dx = f.x - o.x, dy = f.y - o.y, d = dx * dx + dy * dy; if (d < 190 && d > .01) { const k = .7 / Math.sqrt(d); walk(g, f, dx * k, dy * k); } } list.push(f); } else cells.set(key, [f]); } }
 
+// One step. Whatever moved the ship at once, it cannot leave it where it could not have flown to.
 export function step(g, input, dt = STEP) {
+  const p = g.player, { here, lane } = g, { x, y } = p; tick(g, input, dt);
+  if (!lane && !g.lane && g.here === here && Math.hypot(p.x - x, p.y - y) > TILE * 2 && !boxHits(g.world, x, y, 15, 7) && !arrives(flow(g.world, Math.floor(x / TILE), Math.floor(y / TILE), 70, 60), p.x, p.y)) { p.x = x; p.y = y; p.vx = p.vy = 0; }
+  return g;
+}
+function tick(g, input, dt) {
   if (g.fresh) g.fresh = false; else g.events.length = 0; const p = g.player, s = stats(g); if (g.state !== 'play') return g; g.time += dt; if (g.lane) return stepLane(g, input, dt); g.heat = 1; if (input.nova && usePower(g)) onPower(g); g.kit.top = s.hull; tune(g, dt); if (g.kit.stasis > 0) g.kit.stasis -= dt; const still = frozen(g) || g.kit.stasis > 0, way = home(g).room ? 0 : tierOf(depth(g) - g.from + 1); if (way > g.tier) { g.tier = way; emit(g, 'arsenal', { tier: way }); }
   let ix = input.x || 0, iy = input.y || 0; const len = Math.hypot(ix, iy); if (len > 1) { ix /= len; iy /= len; }
   // The ship never stops. Steering against its course turns it round.
