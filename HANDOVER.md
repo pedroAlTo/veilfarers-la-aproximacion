@@ -57,7 +57,7 @@ Datos en `src/data/regions.js` (`STAGES`) y `src/data/routes.js`; reglas en `src
 
 - **Palabras del código.** `leg`: posición en el mapa. `kind`: qué región es (índice en `STAGES`, en `g.route[leg]`). `depth`: cuántas regiones se han superado; de él sale la dificultad, no de la región.
 - **Enemigos de cada región (0.12):** 36 dibujos del autor, tres por región (pequeño, mediano y grande), con el ataque que propone su bestiario. Datos en `src/data/bestiary.js`, ataques en `src/rules/bestiary.js`, originales en `art/bestiario`. Para cortarlos: `python3 scripts/cut.py bestiary`. Los enemigos anteriores siguen, con menos de la mitad de presencia salvo los dos primeros de cada lista (`mix`), que son los que llenan la pantalla. `most` limita cuántos hay a la vez.
-  - *Eclipse Temple* y *Data Vault* no son regiones del juego: sus enemigos duermen en las salas secretas *The Frozen Hour* y *Precursor Vault*, y visitan *Veil Storm* y *Precursor Forge*. Falta saber si el autor quiere que sean regiones.
+  - *Eclipse Temple* (`temple`, tercer paso) y *Data Vault* (`datavault`, cuarto) son regiones desde la 0.13, con jefes prestados. Sus enemigos también duermen en las salas secretas, y dos caminos secretos nuevos pasan por ellas.
   - *Cryo Rift* es *Crystal Hollow*, *Solar Foundry* es *Precursor Forge* y *Crimson Wreck* es *Ship Graveyard*. *The Maw* usa los del *Star-Eater*.
 - **Añadir una región:** una entrada en `STAGES`, con `at` (en qué pasos puede salir), sus enemigos y su jefe; su material, piezas y luz en `SETS` (`places.js`). El orden de `STAGES` no se cambia: el progreso guardado usa el índice.
 - **Salas secretas:** `SECRETS` dice qué regiones seguidas abren cada una.
