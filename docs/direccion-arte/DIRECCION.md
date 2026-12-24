@@ -23,7 +23,9 @@ Lo que ya comparten la web, el creador y las portadas:
 
 **Decidido y aplicado (0.21.5):** todas las naves del jugador llevan siempre un borde de luz fino, azul pálido. Es un efecto sobre su silueta, no un dibujo.
 
-Por decidir, con mi propuesta: el logo de las portadas; ilustraciones solo entre partidas; especies y Casas con sus mismos diseños.
+**Decidido y aplicado (0.22.0):** pintura fuera de la acción y pixel art al jugar. Cada región se presenta con una ilustración: la de la web donde encaja (refinería en Precursor Forge, cámara en Precursor Vault, galaxia en The Slipstream) y, en las demás, su propio fondo pintado a plena luz. Hangar y mandos: expedición. Colección: cámara. Nave perdida: la región donde caíste. Llegada a la Prosperity: galaxia. Portada y taller conservan el hangar. Las pinturas nunca se amplían. La del corazón de «Hearts in the Void» se reserva para la historia.
+
+Por decidir, con mi propuesta: el logo de las portadas; especies y Casas con sus mismos diseños.
 
 ## Pilares (propuesta)
 

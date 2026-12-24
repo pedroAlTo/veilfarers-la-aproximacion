@@ -3136,6 +3136,8 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
   // because a page opened with a double click cannot read the pixels of a loose picture.
   const loose$1 = globalThis.ART; const load = async name => { const i = new Image(); i.src = loose$1 ? loose$1[name] : `/src/art/${name}.webp`; await i.decode(); return i; };
   const frame = file => (loose$1 ? 'art/interface/' : '/src/art/interface/') + file;
+  // The painted backdrop of a region, for a screen outside the action.
+  const backdrop = n => loose$1 ? loose$1['backdrops/' + n] : `/src/art/backdrops/${n}.webp`;
   const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
   // Every drawing as three canvases: `a` colour, `n` direction of the surface, `e` glow.
   async function loadPieces() {
@@ -4747,6 +4749,7 @@ void main(){ vec2 u = uv; if (wave.w > 0.) { vec2 d = (uv - wave.xy) * res; floa
 
   exports.PLACES = PLACES;
   exports.ZOOMS = ZOOMS;
+  exports.backdrop = backdrop;
   exports.createArt = createArt;
   exports.createView = createView;
   exports.frame = frame;

@@ -27,7 +27,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     return { html: () => `<div class="deck">${bar('Hangar', `${FLEET.filter(log.open).length} / ${FLEET.length} ships available`, 'home', log.totals.cores)}<div class="split"><div class="grid bays" data-scroll role="group" aria-label="Ship">${FLEET.map(tile).join('')}</div><aside class="glass dossier">${sheet(ui.shown)}</aside></div></div>` };
   }
 
-  const version = "0.21.5";
+  const version = "0.22.0";
 
   // The first screen, over the hangar, and how to play.
   function createTitle(ui) {
@@ -120,6 +120,22 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     };
   }
 
+  // The illustration of a region, on the way in. The run waits behind it; any button that is not a direction skips it.
+  // `wash` is the colour that a region gives to a backdrop it shares with another one.
+  function scene(kind) {
+    const paint = data.PAINTED[data.STAGES[kind].id], { art, wash } = draw.PLACES[kind];
+    return `<div class="scene${paint ? '' : ' dim'}"><img src="${paint ? draw.frame(`paint-${paint}.webp`) : draw.backdrop(art)}" alt="">${wash && !paint ? `<i style="background:${wash[0]};opacity:${wash[1]}"></i>` : ''}</div>`;
+  }
+  function createArrival() {
+    let run = null; const end = () => { const { done, root } = run; run = null; root.style.opacity = ''; done(); };
+    // It comes in and goes out with the clock of the game, so a slow computer sees all of it.
+    const fade = () => { run.root.style.opacity = Math.max(0, Math.min(1, run.t / .3, (data.ARRIVAL.secs - run.t) / .4)); };
+    return {
+      start(root, kind, done) { const s = data.STAGES[kind]; run = { t: 0, done, root }; root.innerHTML = `${scene(kind)}<div class="where" role="status"><small>${s.lane ? 'Extra stage' : s.room ? 'Secret room' : 'Entering'}</small><h1>${s.name}</h1><p>${s.text}</p></div>`; fade(); },
+      frame(dt) { if (!run) return; run.t += dt; if (run.t >= data.ARRIVAL.secs) end(); else fade(); }, skip() { if (run?.t > data.ARRIVAL.wait) run.t = Math.max(run.t, data.ARRIVAL.secs - .25); }, stop() { if (run) run.root.style.opacity = ''; run = null; },
+    };
+  }
+
   // Pause, lost ship and arrival.
   function createResults(ui) {
     const mission = () => data.MISSIONS[ui.g.missions[ui.g.here]], totals = () => { const g = ui.g; return `<ul class="stats"><li><b>${time(g.time)}</b>time</li><li><b>${g.level}</b>level</li><li><b>${g.kills}</b>destroyed</li><li><b>${g.secrets}/${g.secretTotal}</b>secrets</li><li class="core"><b>+${g.cores}</b>cores</li></ul>${ui.won.length ? `<div class="prize">${ui.won.map(id => `<p><img src="${ui.view.S.poster[id]}" alt=""><b>${data.SHIPS[id].name}</b> is now in the hangar</p>`).join('')}</div>` : ''}`; };
@@ -129,8 +145,8 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     const work = () => `<button data-go="workshop" class="plain">Workshop: ${ui.log.totals.cores}<i class="gem"></i></button>`;
     return {
       pause: () => { const g = ui.g; return `<div class="card wide paused"><div class="top"><h1>Paused</h1><p class="note">Tactical map / ${rules.home(g).name}</p></div><canvas id="bigmap" aria-label="Map of the region"></canvas>${way()}<div class="top"><p class="note">${rules.home(g).room ? 'Secret room' : rules.home(g).lane ? 'Extra stage' : `Mission ${g.round[g.here] + 1} of 2 · ${mission().name} ${Math.min(rules.BEACONS, g.beacons[g.here])}/${rules.BEACONS}`}</p><p class="sums">Secrets ${g.secrets}/${g.secretTotal}<span>Cores ${g.cores}</span></p></div><p>${rules.home(g).room || rules.home(g).lane ? rules.home(g).text : mission().text}</p>${hunt()}${ui.upgrades.build()}<div class="go"><button data-go="resume">Resume</button><button data-go="start" class="plain">Start over</button><button data-go="hangar" class="plain">Change ship</button><button data-go="zoom" class="plain">Camera: <span id="zoomname">${draw.ZOOMS[ui.view.zoom][1]}</span></button>${g.auto == null ? '' : `<button data-go="auto" class="plain">Supplies: ${{ repair: 'always repairs', credit: 'always credits' }[g.auto] || 'ask me'}</button>`}${ui.extras()}</div></div>`; },
-      over: () => `<div class="card"><h1>Ship lost</h1>${way()}${totals()}<div class="go">${ui.g.stage ? '<button data-go="retry">Retry this region</button><button data-go="start" class="plain">Start over</button>' : '<button data-go="start">New run</button>'}${work()}<button data-go="hangar" class="plain">Change ship</button></div></div>`,
-      win: () => `<div class="card"><h1>Prosperity in Sight</h1><p>The freighter is intact. The lights are still on and nobody answers. The hatch opens by itself.</p>${way()}${totals()}${ui.upgrades.build()}<div class="go"><button data-go="start">New run</button>${work()}<button data-go="hangar" class="plain">Change ship</button></div></div>`,
+      over: () => `${scene(ui.g.route[ui.g.here])}<div class="card"><h1>Ship lost</h1>${way()}${totals()}<div class="go">${ui.g.stage ? '<button data-go="retry">Retry this region</button><button data-go="start" class="plain">Start over</button>' : '<button data-go="start">New run</button>'}${work()}<button data-go="hangar" class="plain">Change ship</button></div></div>`,
+      win: () => `<div class="scene"><img src="${draw.frame('paint-galaxy.webp')}" alt=""></div><div class="card"><h1>Prosperity in Sight</h1><p>The freighter is intact. The lights are still on and nobody answers. The hatch opens by itself.</p>${way()}${totals()}${ui.upgrades.build()}<div class="go"><button data-go="start">New run</button>${work()}<button data-go="hangar" class="plain">Change ship</button></div></div>`,
     };
   }
 
@@ -185,7 +201,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     const count = (stat, n) => { for (const id of ui.log.add(stat, n)) { ui.won.push(id); news.push(id); } }, mission = r => data.MISSIONS[ui.g.missions[r]];
     const last = new Map(), say = list => { const left = list.filter(t => t !== last.get(list)), t = left[Math.floor(Math.random() * left.length)]; last.set(list, t); return t; };
     const ON = {
-      stage: e => { const s = data.STAGES[e.kind]; if (s.lane) { count('drifts', 1); gained = null; banner(ui.g.lane.theme.name.split(': ')[1], `${ui.g.lane.theme.text}<br><small>${s.name}: build an arsenal with capsules. One blow is one ship, and you have three.<br>An elite weapon waits at the end. Lose no ship, and a lost one of the fleet joins you</small>`, 'good', 5.5); return; } const far = gained ? `<br><small class="far">${gained.lost ? 'It has lost your trail. ' : ''}The Devourer: +${gained.more / 60} minutes</small>` : ''; gained = null; if (s.room) { count('rooms', 1); banner(s.name, `Secret room<br><small>${s.text}</small>${far}`, 'good', 4.4); return; } const life = e.depth + 1 - ui.g.from; if (life > ui.log.totals.reach) count('reach', life - ui.log.totals.reach); if (e.depth + 1 > ui.log.totals.deepest) count('deepest', e.depth + 1 - ui.log.totals.deepest); banner(s.name, `Mission 1: ${mission(e.index).text}<br><small>${s.text}</small>${far}`, '', 4.2); },
+      stage: e => { const s = data.STAGES[e.kind]; if (s.lane) { count('drifts', 1); gained = null; banner(ui.g.lane.theme.name.split(': ')[1], `${ui.g.lane.theme.text}<br><small>${s.name}: build an arsenal with capsules. One blow is one ship, and you have three.<br>An elite weapon waits at the end. Lose no ship, and a lost one of the fleet joins you</small>`, 'good', 5.5); return; } const far = gained ? `<br><small class="far">${gained.lost ? 'It has lost your trail. ' : ''}The Devourer: +${gained.more / 60} minutes</small>` : ''; gained = null; if (s.room) { count('rooms', 1); banner(s.name, `Secret room<br><small>${s.text}</small>${far}`, 'good', 4.4); return; } const life = e.depth + 1 - ui.g.from; if (life > ui.log.totals.reach) count('reach', life - ui.log.totals.reach); if (e.depth + 1 > ui.log.totals.deepest) count('deepest', e.depth + 1 - ui.log.totals.deepest); banner(`Mission 1: ${mission(e.index).name}`, `${mission(e.index).text}${far}`, '', 4.2); },
       piece: e => ui.toast(e.id ? data.PIECES[e.id][0] : 'Everything aboard: one more ship'), pieceoff: e => ui.toast(`${data.PIECES[e.id][0]} lost`), life: e => { if (e.left > 0) banner(e.left === 1 ? 'Last ship' : `${e.left} ships left`, 'Half of its pieces are gone.', 'danger', 1.8); }, thrown: () => ui.toast('Thrown out of the Slipstream: no prize'), maul: e => { if (data.FOES[e.why]?.boss && !ui.g.toldMaul) { ui.g.toldMaul = true; ui.toast('Direct hit: shields do not stop this'); } }, freed: () => banner('Free', '', 'good', 1), exposed: e => { if (e.kind !== 'titan') banner('Exposed', 'Now!', 'good', 1.3); }, rewind: () => banner('It went back in time', 'Break its anchor before the ring runs out.', 'danger', 2.4), mended: () => { const b = rules.boss(ui.g)?.kind; ui.toast({ quebranta: 'Two pieces have joined again', dionea: 'A flower wakes up' }[b] || 'The scrap mends it'); }, fed: () => ui.toast('A worker has fed her'),
       supplies: e => ui.toast(e.id === 'repair' ? `Level ${ui.g.level}: +${e.n} hull` : `Level ${ui.g.level}: +${e.n} credits`), arsenal: e => news.push(e.tier), trail: e => { gained = e; }, wake: () => banner('Something has woken up', 'It knows where you are. It arrives in one minute.', 'danger', 4.5), beast: () => banner('The Devourer', 'Its hide stops almost everything. Critical hits crack it.', 'danger', 4.5), beastback: () => banner('It followed you', '', 'danger', 1.8),
       beastopen: () => banner('Its hide is open', 'Everything you have, now!', 'good', 2.4), beastshut: () => banner('Its hide closes', 'Crack it again.', 'danger', 1.6), slain: () => { count('devourer', 1); banner('The Devourer has fallen', 'A way opens where it fell.', 'good', 6); },
@@ -364,6 +380,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
 
   exports.$ = $;
   exports.createAim = createAim;
+  exports.createArrival = createArrival;
   exports.createCollection = createCollection;
   exports.createFleet = createFleet;
   exports.createHud = createHud;
