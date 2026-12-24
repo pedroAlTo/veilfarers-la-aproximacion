@@ -33,7 +33,8 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
       fire(tone, x, y, dir, l, h) { at(x, y, dir, 0, () => { E.drawImage(any(fires[tone]), -l, -h, l, h * 2); }); },
       // The same beam, standing up.
       column(kind, x, y0, y1, h, time) { E.save(); E.translate(x, y0); E.rotate(1.5708); this.beam(kind, 0, 0, 1, y1 - y0, h, time); E.restore(); },
-      beam(kind, x, y, dir, len, h, time) { const t = beams[kind], z = h / 40, w = 384 * z, off = (time * 420) % w; E.save(); E.beginPath(); E.rect(dir > 0 ? x : x - len, y - h * 1.3, len, h * 2.6); E.clip(); E.translate(x, y); E.scale(dir, 1); for (let i = off - w; i < len; i += w) E.drawImage(t[Math.floor(time * 20) % 2], i, -48 * z, w + .3, 96 * z); E.restore(); },
+      // A beam as thin as nothing is not drawn: its picture is laid again and again along it, and with no length it would never reach the end.
+      beam(kind, x, y, dir, len, h, time) { if (!(h > .4) || !(len > 0)) return; const t = beams[kind], z = h / 40, w = 384 * z, off = (time * 420) % w; E.save(); E.beginPath(); E.rect(dir > 0 ? x : x - len, y - h * 1.3, len, h * 2.6); E.clip(); E.translate(x, y); E.scale(dir, 1); for (let i = off - w; i < len; i += w) E.drawImage(t[Math.floor(time * 20) % 2], i, -48 * z, w + .3, 96 * z); E.restore(); },
     };
   }
 

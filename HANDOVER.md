@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.19.1**, en `main`. El juego listo para abrir es `game/index.html`.
+- **Versión 0.19.2**, en `main`. El juego listo para abrir es `game/index.html`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, nueve jefes de región y el Devorador, 57 naves, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -101,6 +101,7 @@ Trazado en `src/rules/layout.js`, casillas en `world.js`, puertas en `src/rules/
 ## Jefes despiezados (0.19)
 
 - `src/draw/limbs.js`: cómo se corta cada lámina de `src/art/giants/` (contorno, bisagra, de qué pieza cuelga y cómo se mueve) y a qué ancho se dibuja (`GIANTS`, entre 340 y 445 unidades, el de las láminas del autor). `src/draw/puppet.js` corta y mueve; `giants.js` trae la lámina al llegar a su región y guarda tres como mucho.
+- **Cuelgue de la pestaña, arreglado (0.19.2).** Lo encontró el autor en el ataque de tres bandas (`prism`, el jefe Quartz), y afectaba a todos los rayos de jefe (`g.rays`). `energy.beam` pega su imagen a lo largo del rayo en pasos proporcionales al grosor; en el fotograma en que nacía, el grosor era de 1e-15 y el bucle no acababa. Ahora un rayo de menos de 0,4 no se dibuja. Lo vigila `tests/energy.test.js`. Regla: ningún bucle de dibujo con un paso que pueda llegar a cero.
 - **Escudo de los jefes: una cúpula (0.19.1).** El autor rechazó dos versiones, el óvalo (0.18) y la energía pegada a la silueta (0.19.0: «es muy feo»), y pasó ejemplos: una cúpula curva entre el jefe y el ataque, con el borde delantero brillante, casi transparente por detrás, celdas en perspectiva que se encienden donde pega el disparo, motas de luz y chispas. **No volver a contornos ni a óvalos.** Reglas en `src/rules/ward.js` (la cúpula gira hacia la nave y los disparos se rompen en su borde; los que van hacia una pieza que la sostiene, pasan), medidas en `DOME` (`src/data/bosses.js`), dibujo en `src/draw/ward-show.js`. Azul si está protegido y verde si devuelve los disparos. Se abre desde el centro y, al caer, se rompe en pedazos.
 - En reposo, las piezas juntas son la lámina del autor, píxel a píxel. No hay nada pintado.
 - Pistones: `cylinder` y `rod`. La camisa va anclada al cuerpo y el vástago al brazo, y los dos se vuelven a apuntar en cada imagen. `aim`: el cañón sigue a la nave.
@@ -309,7 +310,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - En la 0.19.0: las cuatro puertas, el pase y la consola, la pausa con el mapa, los nueve jefes de región, el Devorador y los doce jefes laterales en partida; las veinte láminas despiezadas y todas las criaturas, en hojas de contacto. El piloto termina la fase lateral en 44 de 48. Dibujar un jefe tarda entre 2 y 3 ms sin tarjeta gráfica. Sin oír los sonidos de las puertas y sin medir en una tarjeta gráfica real.
 
 ## Pendiente
-- **Evaluar la 0.19.1 con el autor:** los mapas verticales y sus puertas (¿se pierde uno?), los jefes despiezados, los doce escenarios laterales y sus máquinas, los ataques de los jefes, el aliento y el modo Hard.
+- **Evaluar la 0.19.2 con el autor:** los mapas verticales y sus puertas (¿se pierde uno?), los jefes despiezados, los doce escenarios laterales y sus máquinas, los ataques de los jefes, el aliento y el modo Hard.
 - **Historia (brief del autor; de momento no hacer nada):** se cuenta a medida que se avanza, con los sprites de personajes 2D. La nave ha entrado en una distorsión del Velo y no se puede morir: cuando te matan vuelves al principio, como en el día de la marmota, pero conservas recuerdos y experiencias. Se puede rescatar a otros navíos y tripulaciones perdidas, atrapados en el mismo bucle.
 - **Naves con condición propia:** el autor dirá qué hay que hacer para descubrir algunas.
 - **Mando: resuelto.** El autor confirma que su 8BitDo funciona. Con el mando en modo DInput, Chrome no veía ninguno (0.12.1); las salidas eran el modo X y *Choose gamepad*. No dijo cuál usó.
