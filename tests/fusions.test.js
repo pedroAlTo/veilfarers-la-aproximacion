@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, step, spawn, hurt, stats, makeOffers, openShop, buy, strike, shard } from '../src/rules/game.js';
 import { FUSIONS, MODULES, PERKS, WEAPONS, MAX_LEVEL, TOP_RANK } from '../src/data/index.js';
-import { several, travel, ready, mates } from '../src/rules/fusions.js';
+import { several, travel, ready, mates, armed, fitted, free, spend, levelOf } from '../src/rules/fusions.js';
 import { createLog } from '../src/rules/hangar.js';
 const quiet = o => { const g = newGame({ seed: 3, ...o }); g.pending = []; g.weapons = {}; g.spawnWait = g.crateWait = g.eventWait = 1e9; g.foes = []; g.player.inv = 99; return g; };
 const run = (g, s, ask = {}) => { for (let i = 0; i < s * 60; i++) { g.pending = []; g.state = 'play'; step(g, ask); } };
@@ -50,4 +50,21 @@ test('Cluster Launchers: el misil se divide tantas veces como dice su rango, y s
 });
 test('Turret Fire: apunta a donde va la nave y gira por el casco', () => {
   const g = quiet(); g.weapons = { turret: 5 }; run(g, 1, { x: 1 }); assert.ok(Math.abs(g.turret.a) < .1 && g.turret.x > g.player.x + 15); assert.ok(g.shots.length > 8); run(g, .5, { y: 1 }); assert.ok(g.turret.a > .8 && g.turret.y > g.player.y + 8, String(g.turret.a)); run(g, .6, { x: -1 }); assert.ok(Math.cos(g.turret.a) < -.8 && g.turret.x < g.player.x - 12);
+});
+test('evolucionar consume las dos piezas: dejan su sitio, no sirven para otra y conservan su fuerza', () => {
+  const take = (g, id) => { for (let i = 0; i < 80; i++) { g.pending = ['level']; openShop(g); g.offers = makeOffers(g, 60); g.taken = false; const k = g.offers.findIndex(o => o.id === id && (o.kind === 'evolution' || o.kind === 'fusion')); if (k >= 0) { buy(g, k); g.state = 'play'; g.pending = []; return true; } } return false; };
+  const g = quiet({ known: { reach: 20 } }); g.weapons = { laser: 5, arc: 5, cannon: 5, missile: 5 }; g.modules = Object.fromEntries([WEAPONS.missile.needs, 'calm', 'stasis', 'hunter', 'salvage', 'learn'].map(id => [id, 5])); const power = stats(g).damage;
+  const fresh = kind => { for (let i = 0; i < 80; i++) if (makeOffers(g, 60).some(o => o.kind === kind && !o.from)) return true; return false; }; assert.ok(!fresh('weapon') && !fresh('module')); assert.ok(take(g, 'tesla')); assert.ok(g.spent.laser && g.spent.arc); assert.deepEqual(armed(g), ['cannon', 'missile']); assert.ok(fresh('weapon')); assert.equal(g.weapons.laser, 5); assert.equal(stats(g).damage, power);
+  for (const [f, m] of mates('laser')) if (f !== 'tesla') { board(g, m); assert.ok(!ready(g, f), f); }
+  const h = quiet({ known: { reach: 20 } }); h.weapons = { missile: 5 }; h.modules = { [WEAPONS.missile.needs]: 5 }; assert.ok(take(h, 'missile')); assert.deepEqual([armed(h), fitted(h)], [[], []]);
+});
+test('todas las evoluciones se pueden montar de verdad, también las que llevan la misma pieza dos veces', () => {
+  const make = (g, id) => { if (id.startsWith('evo_')) { const w = id.slice(4), m = WEAPONS[w].needs; g.weapons[w] = 5; g.modules[m] ??= 5; assert.ok(free(g, m, id) && free(g, w, id), id); g.evolved[w] = 5; spend(g, id); } else if (FUSIONS[id]) { if (g.fused[id]) return; FUSIONS[id].of.forEach(m => make(g, m)); assert.ok(ready(g, id), id); g.fused[id] = 5; spend(g, id); } else if (WEAPONS[id]) g.weapons[id] = 5; else g.modules[id] = 5; };
+  for (const id of Object.keys(FUSIONS)) { make(quiet(), id); const g = quiet(); FUSIONS[id].of.slice().reverse().forEach(m => make(g, m)); assert.ok(ready(g, id), id); }
+});
+test('al subir una evolución suben sus dos piezas lo mismo, hasta su tope', () => {
+  const up = (g, id, to) => { const from = levelOf(g, FUSIONS[id] ? id : 'evo_' + id); g.pending = ['level']; openShop(g); g.offers = [{ kind: FUSIONS[id] ? 'fusion' : 'weapon', id, tier: 1, from, to, power: 0 }]; g.taken = false; buy(g, 0); };
+  const g = quiet(), m = WEAPONS.cannon.needs; g.weapons = { cannon: 5 }; g.modules = { [m]: 1 }; g.evolved.cannon = 1; spend(g, 'evo_cannon'); up(g, 'cannon', 3); assert.equal(g.modules[m], 3); up(g, 'cannon', 9); assert.equal(g.modules[m], 5); assert.equal(g.weapons.cannon, 5);
+  // Of an evolution of evolutions, down to the last piece.
+  const [id, f] = Object.entries(FUSIONS).find(([, q]) => FUSIONS[q.of[0]] && !FUSIONS[q.of[0]].of.some(x => FUSIONS[x] || x.startsWith('evo_'))), h = quiet(), [a, b] = f.of; board(h, a); board(h, b); spend(h, a); h.fused[id] = 1; spend(h, id); up(h, id, 4); assert.equal(h.fused[a], 8); up(h, id, 10); assert.equal(h.fused[a], 10); assert.ok(armed(h).length + fitted(h).length <= 2);
 });

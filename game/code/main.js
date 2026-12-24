@@ -38,9 +38,11 @@ define(['./rules', './data', './draw', './controls', './sound', './screens'], (f
       reroll() { if (rules.reroll(ui.g)) { audio.play({ type: 'item', kind: 'credit' }); show('shop', 'reroll'); } }, leave() { rules.leaveShop(ui.g); show('play'); },
     };
     // Something has evolved: its two parts melt into it before the run goes on. `then` is where to go afterwards.
+    // Notes what has been born, and marks what had never been seen in any run.
+    function discover(born) { const fresh = log.meet(ui.g).map(([kind, id]) => kind + id); for (const e of born) e.first = fresh.includes((e.type === 'evolve' ? 'evolution' : 'fusion') + e.id); }
     function evolve(list, then) { show('merge'); merge.start(menu, list, () => show(then)); input.reset(); }
     const act = go => { audio.start(); ACTS[go]?.(); };
-    function pick(i) { if (screen !== 'shop' || performance.now() < guard) return; if (roulette.busy) { roulette.skip(); return; } const o = ui.g.offers?.[i]; ui.g.events = []; if (!rules.buy(ui.g, i)) return; const born = ui.g.events.filter(screens.isBirth); news.push(...ui.g.events.filter(e => !screens.isBirth(e))); ui.g.events = []; log.meet(ui.g); if (o.tier === 3) notices.count('diamonds', 1); audio.play({ type: 'item', kind: 'module' }); input.reset(); const then = ui.g.state === 'play' ? 'play' : 'shop'; if (born.length) evolve(born, then); else show(then); guard = performance.now() + 180; }
+    function pick(i) { if (screen !== 'shop' || performance.now() < guard) return; if (roulette.busy) { roulette.skip(); return; } const o = ui.g.offers?.[i]; ui.g.events = []; if (!rules.buy(ui.g, i)) return; const born = ui.g.events.filter(screens.isBirth); news.push(...ui.g.events.filter(e => !screens.isBirth(e))); ui.g.events = []; discover(born); if (o.tier === 3) notices.count('diamonds', 1); audio.play({ type: 'item', kind: 'module' }); input.reset(); const then = ui.g.state === 'play' ? 'play' : 'shop'; if (born.length) evolve(born, then); else show(then); guard = performance.now() + 180; }
     // The tiles of the hangar, the workshop and the collection: one is shown beside them.
     function choose(d) { if (d.ship) { ui.shown = d.ship; if (log.open(d.ship)) { view.ship = ui.g.ship = d.ship; screens.save('fleet', d.ship); } } else if (d.pick) workshop.shown = d.pick; else if (d.tab) collection.tab = +d.tab; else if (d.item) collection.item = +d.item; else return false; refresh(d); return true; }
     const chosen = d => d.ship ? d.ship === ui.shown : d.pick ? d.pick === workshop.shown : false;
@@ -82,9 +84,9 @@ define(['./rules', './data', './draw', './controls', './sound', './screens'], (f
       const g = ui.g; if ((meet -= dt) <= 0) { meet = 1; log.meet(g); } slow += ((dt > .026) - slow) * .015; if (slow > .7) { slow = 0; view.lower(); }
       // On fast screens some frames have no step: the order waits.
       acc += rules.unveiling(g) ? dt * data.UNVEIL.slow : dt; const ask = acc >= rules.STEP ? input.read(q) : null, all = news; news = []; let n = 0; while (acc >= rules.STEP && n++ < 5) { rules.step(g, ask); ask.nova = false; all.push(...g.events); acc -= rules.STEP; if (g.state !== 'play') { acc = 0; break; } } if (acc > .1) acc = 0;
-      const born = all.filter(screens.isBirth); for (const e of all) { if (screens.isBirth(e)) continue; if (ui.usingPad && RUMBLE[e.type]) pad.rumble(...RUMBLE[e.type]); notices.react(e); } g.events = all; view.draw(g, dt); g.events = []; hud.frame(dt); notices.frame(dt);
+      const born = all.filter(screens.isBirth); if (born.length) discover(born); for (const e of all) { if (screens.isBirth(e)) continue; if (ui.usingPad && RUMBLE[e.type]) pad.rumble(...RUMBLE[e.type]); notices.react(e); } g.events = all; view.draw(g, dt); g.events = []; hud.frame(dt); notices.frame(dt);
       const over = g.state === 'over' || g.state === 'win'; if (g.kills - tally >= 25 || over && g.kills > tally) { notices.count('kills', g.kills - tally); tally = g.kills; }
-      if (g.state === 'shop' && screen === 'play') { guard = performance.now() + 250; show('shop', g.shop); } else if (born.length && screen === 'play' && !over) { log.meet(g); evolve(born, 'play'); } if (over && !ending) ending = g.state === 'over' ? 1.5 : .3; if (ending > 0 && (ending -= dt) <= 0) { ending = 0; show(g.state); }
+      if (g.state === 'shop' && screen === 'play') { guard = performance.now() + 250; show('shop', g.shop); } else if (born.length && screen === 'play' && !over) { evolve(born, 'play'); } if (over && !ending) ending = g.state === 'over' ? 1.5 : .3; if (ending > 0 && (ending -= dt) <= 0) { ending = 0; show(g.state); }
     }
     function frame(now) {
       requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; const q = usePad(dt); notices.always(dt); aim.frame(dt); if (screen === 'shop') roulette.frame(dt); if (screen === 'merge') merge.frame(dt);

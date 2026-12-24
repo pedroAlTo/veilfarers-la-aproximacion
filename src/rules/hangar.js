@@ -1,10 +1,10 @@
 // What is remembered between games: totals of all of them, which ships they open, the cores and what was bought with them.
-import { SHIPS, STAGES, PERKS, MISSIONS, WEAPONS, MODULES, FUSIONS, perkCost } from '../data/index.js';
+import { SHIPS, STAGES, PERKS, MISSIONS, WEAPONS, MODULES, FUSIONS, AMPS, perkCost } from '../data/index.js';
 import { levelOf } from './fusions.js';
 export function createLog(read, write) {
   const log = { kills: 0, secrets: 0, wins: 0, runs: 0, devourer: 0, rooms: 0, deepest: 0, reach: 0, missions: 0, kinds: 0, bosses: 0, diamonds: 0, code: 0, cores: 0 }; STAGES.forEach((s, i) => { log['boss' + i] = 0; }); for (const id of Object.keys(MISSIONS)) log['done_' + id] = 0; for (const [id, s] of Object.entries(SHIPS)) if (s.found != null) log['ship_' + id] = 0; for (const id of Object.keys(PERKS)) log['perk_' + id] = 0;
   // The best level reached with each upgrade of the runs: what was never carried stays hidden in the collection.
-  for (const id of Object.keys(WEAPONS)) log['weapon_' + id] = log['evolution_' + id] = 0; for (const id of Object.keys(MODULES)) log['module_' + id] = 0; for (const id of Object.keys(FUSIONS)) log['fusion_' + id] = 0;
+  for (const id of Object.keys(WEAPONS)) log['weapon_' + id] = log['evolution_' + id] = 0; for (const id of Object.keys(MODULES)) log['module_' + id] = 0; for (const id of Object.keys(FUSIONS)) log['fusion_' + id] = 0; for (const id of Object.keys(AMPS)) log[id] = 0;
   try { for (const [k, v] of Object.entries(JSON.parse(read() || '{}'))) if (k in log) log[k] = Math.max(0, Number(v) || 0); } catch { /* a broken record starts again */ }
   if (!log.reach) log.reach = log.deepest; // records from before the arsenal had tiers
   for (const [id, p] of Object.entries(PERKS)) log['perk_' + id] = Math.min(p.max, Math.floor(log['perk_' + id])); log.cores = Math.floor(log.cores);
@@ -14,7 +14,7 @@ export function createLog(read, write) {
     // Adds to a total and returns the ships that this has just opened.
     add(stat, n = 1) { const before = Object.keys(SHIPS).filter(open); log[stat] += n; const now = Object.keys(SHIPS).filter(id => open(id) && !before.includes(id)); keep(); return now; },
     // Notes what the ship of a run carries, and returns what had never been carried before.
-    meet(g) { const first = []; let changed = false; const note = (kind, id, n) => { const k = `${kind}_${id}`; if (n > log[k]) { if (!log[k]) first.push([kind, id]); log[k] = n; changed = true; } }; for (const [id, n] of Object.entries(g.weapons)) note('weapon', id, n); for (const id of Object.keys(g.evolved)) note('evolution', id, levelOf(g, 'evo_' + id)); for (const [id, n] of Object.entries(g.modules)) note('module', id, n); for (const [id, n] of Object.entries(g.fused)) note('fusion', id, n); if (changed) keep(); return first; },
+    meet(g) { const first = []; let changed = false; const note = (kind, id, n) => { const k = `${kind}_${id}`; if (n > log[k]) { if (!log[k]) first.push([kind, id]); log[k] = n; changed = true; } }; for (const [id, n] of Object.entries(g.weapons)) note('weapon', id, n); for (const id of Object.keys(g.evolved)) note('evolution', id, levelOf(g, 'evo_' + id)); for (const [id, n] of Object.entries(g.modules)) note('module', id, n); for (const [id, n] of Object.entries(g.fused)) note('fusion', id, n); for (const [id, n] of Object.entries(g.amps)) note('amp', id.slice(4), n); if (changed) keep(); return first; },
     level, cost, get perks() { return Object.fromEntries(Object.keys(PERKS).map(id => [id, level(id)])); }, get found() { return Object.keys(SHIPS).filter(id => SHIPS[id].found != null && open(id)); },
     buy(id) { const c = cost(id); if (!c || log.cores < c) return false; log.cores -= c; log['perk_' + id]++; keep(); return true; },
     // Everything spent so far, and a way to have it back.

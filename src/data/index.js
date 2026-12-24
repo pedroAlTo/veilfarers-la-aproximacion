@@ -12,4 +12,5 @@ export * from './items.js';
 export * from './ranks.js';
 export * from './arsenal.js';
 export * from './gear.js';
+export * from './amps.js';
 export * from './evolutions.js';

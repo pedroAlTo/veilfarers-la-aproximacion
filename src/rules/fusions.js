@@ -1,17 +1,31 @@
 // The evolutions of two upgrades. Their numbers are in data/modules.js; the drawing, in draw/fusion-show.js.
-import { FUSIONS, FOES, MAX_LEVEL, FAR } from '../data/index.js';
+import { FUSIONS, WEAPONS, FOES, MAX_LEVEL, TOP_RANK, FAR, ampGain } from '../data/index.js';
 import { emit, strike, closest, near, stats, blast } from './game.js';
 // What an evolution gives now, or null. `levelOf`: of anything on board. `ready`: its two parts have reached the fifth level and it can be offered. `mates`: what each part makes, and with whom.
 export const levelOf = (g, id) => id.startsWith('evo_') ? (g.evolved[id.slice(4)] === true ? MAX_LEVEL : g.evolved[id.slice(4)] || 0) : g.weapons[id] || g.modules[id] || g.fused[id] || 0;
+// How many times more an amplifier gives: 1 without it.
+export const amp = (g, id) => 1 + ampGain(g.amps['amp_' + id] || 0);
 export const rank = (g, id) => g.fused[id] ? FUSIONS[id].ranks[g.fused[id] - 1] : null;
-export const ready = (g, id) => !g.fused[id] && FUSIONS[id].of.every(m => levelOf(g, m) >= MAX_LEVEL);
+// An evolution uses up its two parts: they leave their places, keep their strength inside it and serve for no other (`g.spent`: what each went into).
+// The exception: a few evolutions of evolutions carry the same piece on both sides, so it may go into both.
+const partsOf = id => id.startsWith('evo_') ? [id.slice(4), WEAPONS[id.slice(4)].needs] : FUSIONS[id]?.of || [], tree = id => [id, ...partsOf(id).flatMap(tree)], TWICE = new Set();
+for (const { of: [a, b] } of Object.values(FUSIONS)) for (const p of tree(a)) for (const q of tree(b)) for (const m of partsOf(p)) if (partsOf(q).includes(m)) { TWICE.add(`${m} ${p} ${q}`); TWICE.add(`${m} ${q} ${p}`); }
+export const free = (g, id, into) => !g.spent[id] || TWICE.has(`${id} ${g.spent[id]} ${into}`);
+export const spend = (g, into) => { for (const m of partsOf(into)) g.spent[m] ??= into; };
+export const ready = (g, id) => !g.fused[id] && FUSIONS[id].of.every(m => levelOf(g, m) >= MAX_LEVEL && free(g, m, id));
+// The parts share the level of what they became: what it goes up, they go up too, as far as each one can.
+export function raise(g, into, n) {
+  for (const m of partsOf(into)) { const evo = m.startsWith('evo_'), id = evo ? m.slice(4) : m, [list, top] = evo ? [g.evolved, TOP_RANK] : g.fused[m] ? [g.fused, TOP_RANK] : [g.weapons[m] ? g.weapons : g.modules, MAX_LEVEL], was = levelOf(g, m), now = Math.min(top, was + n); if (!was) continue; if (now > was) list[id] = now; if (evo || g.fused[m]) raise(g, m, n); }
+}
+// What takes one of the places: neither what has evolved nor what is inside an evolution.
+export const armed = g => Object.keys(g.weapons).filter(id => !g.evolved[id] && !g.spent[id]), fitted = g => Object.keys(g.modules).filter(id => !g.spent[id]);
 export const mates = id => Object.keys(FUSIONS).filter(f => FUSIONS[f].of.includes(id)).map(f => [f, FUSIONS[f].of.find(m => m !== id)]);
 const strength = g => 1 + g.level * .085;
 
 // Mega Reload: an area attack that hits several adds 0.1 %, up to what its rank allows.
 export function several(g, n) { const r = n > 1 && rank(g, 'megareload'); if (r) g.surge = Math.min(r.most, (1 + g.surge) * 1.001 - 1); }
 // Black Matter: a critical hit leaves a burst that keeps exploding. Its own blasts do not open more.
-export function openDark(g, f, more) { const r = rank(g, 'darkmatter'); if (!r || g.darks.length > (more ? 12 : 7) || !more && g.time - g.lastDark < .25) return; g.lastDark = g.time; g.darks.push({ x: f.x, y: f.y, t: 0, beat: .12, n: 0, life: r.life, r: r.area * stats(g).area, dmg: r.dmg * (more || 1) }); }
+export function openDark(g, f, more) { const r = rank(g, 'darkmatter'); if (!r || g.darks.length > (more ? 12 : 7) || !more && g.time - g.lastDark < .25) return; g.lastDark = g.time; g.darks.push({ x: f.x, y: f.y, t: 0, beat: .12, n: 0, life: r.life * amp(g, 'duration'), r: r.area * stats(g).area, dmg: r.dmg * (more || 1) }); }
 // Energy Reflector: what is kept from a hit goes from one enemy to the next. Returns the damage that is left.
 export function reflect(g, loss) {
   const r = rank(g, 'reflector'); if (!r) return loss; const kept = loss * r.absorb, done = new Set(), path = [[g.player.x, g.player.y]]; let [x, y] = path[0];

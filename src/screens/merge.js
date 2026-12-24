@@ -9,7 +9,7 @@ export function createMerge(icon, sound) {
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let run = null;
   function next() {
     const e = run.list.shift(); if (!e) { const { done } = run; run = null; done(); return; } const b = birth(e), [p, q] = b.of; run.t = 0; run.hit = false; run.bits = []; run.trail = [[], []];
-    run.root.innerHTML = `<div class="merge" role="status"><canvas></canvas><div class="part">${icon(p)}<b>${CAT(p).name}</b></div><div class="part">${icon(q)}<b>${CAT(q).name}</b></div><div class="born">${icon(b.id)}</div><div class="title"><small>Evolution</small><h1>${CAT(b.id).name}</h1><p>${b.text}</p></div></div>`;
+    run.root.innerHTML = `<div class="merge" role="status"><canvas></canvas><div class="part">${icon(p)}<b>${CAT(p).name}</b></div><div class="part">${icon(q)}<b>${CAT(q).name}</b></div><div class="born">${icon(b.id)}</div><div class="title"><small>${e.first ? 'New evolution discovered' : 'Evolution'}</small><h1>${CAT(b.id).name}</h1><p>${b.text}</p>${e.first ? `<p class="recipe">${CAT(p).name} + ${CAT(q).name}<br>From now on you will see this recipe</p>` : ''}</div></div>`;
     const el = run.root.firstChild; run.k = el.querySelector('canvas').getContext('2d'); run.parts = [...el.querySelectorAll('.part')]; run.born = el.querySelector('.born'); run.title = el.querySelector('.title'); if (calm) run.t = MEET; place(0); sound({ type: 'melt', secs: MEET });
   }
   const spark = (x, y, v, c, n) => { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, s = v * (.2 + Math.random()); run.bits.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: 0, life: .5 + Math.random() * .9, c, w: 1.5 + Math.random() * 3 }); } };
