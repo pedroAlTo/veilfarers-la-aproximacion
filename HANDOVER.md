@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.22.0**, en `main`. El juego listo para abrir es `game/index.html`.
+- **Versión 0.22.1**, en `main`. El juego listo para abrir es `game/index.html`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 57 naves, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -119,6 +119,7 @@ Trazado en `src/rules/layout.js`, casillas en `world.js`, puertas en `src/rules/
 - `index.html#ui` abre el juego para esa página: recibe pantalla y estilos por `postMessage` (final de `src/main.js`).
 - La web se ha visto desde el código de su repositorio; veilfarers.com no es accesible desde la sesión.
 - **`src/data/style.js`** manda: dos colores por región, quién se tiñe (`foes`, `props`) y la luz de muros y fondo (`wall`, `paint`, `sky`). **Decidido (0.21.3):** «Apagar los muros»; los valores por región están en `DIRECCION.md`.
+- **Logo (0.22.1, decidido):** el blanco de las portadas. `scripts/logo.py` parte de `art/marca/logo-blanco.webp`, le quita «Chronicles of the Silence» y escribe `src/art/interface/logo.png`. Sustituye al de la Λ azul.
 - **Ilustraciones (0.22.0, decidido: «Usar ilustraciones»):** `src/data/scenes.js` (qué región usa pintura de la web y cuánto dura), `src/screens/arrival.js` (llegada a una región: la partida espera 2,8 s; la salta cualquier botón que no sea una dirección) y `src/styles/scenes.css` (menús y finales). `src/art/interface/paint-*.webp` son copias de las pinturas de la web. En `main.js`, `coming` guarda la región a la que se llega: si antes hay subida de nivel, la ilustración espera. El cartel de después solo dice la misión.
 - **Borde de luz de la nave (0.21.5, decidido):** «me gusta el borde para todas las naves». `src/draw/rim.js`, en todas las naves del jugador y todas las regiones. No lo llevan ni el modo fantasma ni el señuelo.
 - `src/draw/dye.js` tiñe luz por luz. `S.wake` cambia de colores al entrar en una región; cada dibujo se tiñe la primera vez que se pide.
@@ -387,7 +388,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 
 ## Pendiente
 - **Plan del autor antes de Godot (24-12).** Hecho en la 0.20: fase lateral y jefes. Las oleadas están bien como están: no añadir más. **Arte (0.21):** revisión aplicada. Falta que el autor devuelva la dirección de arte configurada.
-- **Evaluar la 0.22.0 con el autor (la está probando):** los once jefes, si el rayo de Systole deja tiempo de llegar al refugio, si los brazos del Almirante agobian lo justo, y si tres naves son pocas o muchas. El valor de los castigos es mío.
+- **Evaluar la 0.22.1 con el autor (la está probando):** los once jefes, si el rayo de Systole deja tiempo de llegar al refugio, si los brazos del Almirante agobian lo justo, y si tres naves son pocas o muchas. El valor de los castigos es mío.
 - Los textos de desbloqueo de naves que nombran a un jefe cuentan por región, así que valen con cualquiera de los dos.
 - **Historia (brief del autor; de momento no hacer nada):** se cuenta a medida que se avanza, con los sprites de personajes 2D. La nave ha entrado en una distorsión del Velo y no se puede morir: cuando te matan vuelves al principio, como en el día de la marmota, pero conservas recuerdos y experiencias. Se puede rescatar a otros navíos y tripulaciones perdidas, atrapados en el mismo bucle.
 - **Naves con condición propia:** el autor dirá qué hay que hacer para descubrir algunas.

@@ -16,7 +16,6 @@ export const QUESTIONS = [
 ];
 // Lo que Survivors toma de veilfarers.com y del creador de personajes, que son la referencia.
 export const BRAND = [
-  q('mark', '¿Qué logo es el bueno?', 'Hay tres: el blanco de las portadas, con la Λ oscura e iluminada; el del juego, con la Λ azul; y la flecha dorada del menú de la web.', ['cover', 'El de las portadas', 'Es el de tus cinco libros. Me haría falta el archivo original, con fondo transparente.'], ['blue', 'El de la Λ azul', 'Ya está en el juego. Habría que llevarlo a las portadas y a la web.'], ['now', 'Cada uno el suyo', 'No se toca nada.']),
   q('lore', '¿Aparece el mundo de los libros?', 'Nueve especies, las Casas y sus escudos ya tienen diseño y colores.', ['same', 'Sí, con sus mismos diseños', 'Una Rift Spinner es de cristal violeta y la Casa Solari, granate y oro, también en el juego.'], ['hint', 'Solo guiños', 'Nombres y emblemas sueltos.'], ['none', 'No', 'Survivors tiene su propio mundo.']),
 ];
 export const COLORS = [['night', 'Medianoche', '#06101a', 'Fondos y paneles'], ['gold', 'Oro viejo', '#e1bd6d', 'Líneas, botón principal, lo elegido'], ['pale', 'Oro pálido', '#f4ddb0', 'Títulos'], ['ivory', 'Marfil', '#f5f2e9', 'Texto'], ['blue', 'Azul pálido', '#a8d9f0', 'Etiquetas y energía']];

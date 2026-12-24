@@ -25,7 +25,9 @@ Lo que ya comparten la web, el creador y las portadas:
 
 **Decidido y aplicado (0.22.0):** pintura fuera de la acción y pixel art al jugar. Cada región se presenta con una ilustración: la de la web donde encaja (refinería en Precursor Forge, cámara en Precursor Vault, galaxia en The Slipstream) y, en las demás, su propio fondo pintado a plena luz. Hangar y mandos: expedición. Colección: cámara. Nave perdida: la región donde caíste. Llegada a la Prosperity: galaxia. Portada y taller conservan el hangar. Las pinturas nunca se amplían. La del corazón de «Hearts in the Void» se reserva para la historia.
 
-Por decidir, con mi propuesta: el logo de las portadas; especies y Casas con sus mismos diseños.
+**Decidido y aplicado (0.22.1):** el logo es el blanco de las portadas, con la Λ oscura e iluminada. Cada obra escribe su subtítulo bajo la línea; el del juego es «The Approach», en Cinzel y oro. El original está en `art/marca/logo-blanco.webp`.
+
+Por decidir, con mi propuesta: especies y Casas con sus mismos diseños.
 
 ## Pilares (propuesta)
 
