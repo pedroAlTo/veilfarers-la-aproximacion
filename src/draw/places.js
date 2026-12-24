@@ -19,6 +19,7 @@ const SETS = {
   temple: { art: '08', rim: '#ffd98a', fog: '#4a3a50', neb: ['#0c0a18', '#30264a', '#c08a3a'], amb: [.56, .52, .62], key: [1, .88, .68] },
   datavault: { art: '10', rim: '#5affc8', fog: '#2a1f4c', neb: ['#070614', '#1c1636', '#7a2a7a'], amb: [.56, .56, .78], key: [.84, .90, 1] },
   maw: { art: '03', rim: '#8dff5a', fog: '#1f4014', neb: ['#040b04', '#112a0e', '#44821c'], amb: [.50, .60, .50], key: [.86, 1, .72], tone: ['#a8d070', .62], wash: ['#4c8a20', .8] },
+  slipstream: { art: '02', rim: '#ff8a3c', fog: '#1a2348', neb: ['#05060f', '#141c44', '#8a3a4a'], amb: [.52, .52, .70], key: [1, .88, .76], wash: ['#3a4a9a', .55] },
   vault: { art: '10', rim: '#ffe17c', fog: '#2a1f4c', neb: ['#070614', '#1c1636', '#7a2a7a'], amb: [.60, .56, .76], key: [1, .84, .96] },
   hour: { art: '08', rim: '#e4ecff', fog: '#4a3a50', neb: ['#0c0a18', '#30264a', '#c08a3a'], amb: [.50, .48, .62], key: [.92, .84, .70] },
   cradle: { art: '09', rim: '#c65cff', fog: '#30143a', neb: ['#0c0410', '#280e34', '#4e8a22'], amb: [.58, .52, .62], key: [.92, .88, .80], tone: ['#c080f0', .5], wash: ['#7a34a0', .7] },

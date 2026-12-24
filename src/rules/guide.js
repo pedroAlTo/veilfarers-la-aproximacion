@@ -9,6 +9,6 @@ export const lost = g => !!g.way && g.time - g.way.since >= GUIDE.lost;
 // The nearest treasure that is just outside the picture, or null.
 export function treasure(g, inSight = () => false) {
   const p = g.player, [w, h] = GUIDE.beyond; let best = null, far = Infinity;
-  for (const o of g.items) { if (!TREASURE.has(o.kind) || o.gone || o.shown != null || inSight(o)) continue; const x = Math.abs(o.x - p.x), y = Math.abs(o.y - p.y), d = Math.hypot(x, y); if (x < g.view.w + w && y < g.view.h + h && d < far && (o.region ?? g.here) === g.here) { best = o; far = d; } }
+  for (const o of g.items) { if (!TREASURE.has(o.kind) && !o.pod || o.gone || o.shown != null || inSight(o)) continue; const x = Math.abs(o.x - p.x), y = Math.abs(o.y - p.y), d = Math.hypot(x, y); if (x < g.view.w + w && y < g.view.h + h && d < far && (o.region ?? g.here) === g.here) { best = o; far = d; } }
   return best;
 }

@@ -29,8 +29,42 @@ define(['exports'], (function (exports) { 'use strict';
     { id: 'reef', at: [3], name: 'Abyssal Reef', text: 'A sea with no planet around it. Something keeps the lights on.', stuff: 11, sky: 3, passages: true, veil: true, float: ['cellviolet', 'glowcell', 'glowcell', 'rockmid'], rush: 'parasite', beam: 'rose', boss: ['kraken', 'sentinel'], elites: ['leviathan', 'behemoth', 'cruiser'], guns: [['cannon', 'pillarlaser'], 'bioturret', 'spike', 'sac'], mix: { finned: [5, 0], urchin: [2.4, 0], lure: [2.2, 0], helix: [1, 0], swarmer: [1.8, 0], krill: [.72, 0], parasite: [1.1, 0], spinner2: [.9, 0], brood: [.9, 0], xiphos: [.72, 0], reaper: [.63, 0], fang: [.45, 0], carapace: [.36, 0], weaver: [.5, 9], carrier: [.45, 9], plasma: [.68, 10] } },
     { id: 'temple', at: [2], name: 'Eclipse Temple', text: 'They worshipped a sun that is no longer there. It still answers.', stuff: 8, sky: 3, wall: 8, veil: true, float: ['gemfloat', 'islemid', 'gemrock', 'cube'], large: ['ruinisle'], rush: 'dart', beam: 'gold', boss: ['quartz', 'sentinel'], elites: ['golem', 'cruiser'], guns: [['pillarlaser', 'cannon'], 'laserturret', 'crystalmine', 'barrel'], mix: { brood: [5, 0], horus: [3.2, 0], umbra: [1.5, 0], ziggurat: [.7, 0], spinner2: [1.2, 0], disk: [1, 0], dart: [.9, 0], fang: [.63, 0], xiphos: [.6, 4], stalker: [.5, 5], hunter: [.54, 5], krill: [.32, 6], barrier: [.4, 7], plasma: [.41, 8] } },
     { id: 'datavault', at: [3], name: 'Data Vault', text: 'Everything they knew is stored here. You are being indexed.', stuff: 10, built: true, sky: 0, float: ['cube', 'cube', 'debris'], rush: 'blade', beam: 'rose', boss: ['engine', 'sentinel'], elites: ['frigate', 'cruiser', 'gunner'], guns: [['laserturret', 'rail'], 'laserturret', 'emp', 'barrel'], mix: { blade: [4, 0], checksum: [3.2, 0], vector: [1.4, 0], stack: [.8, 0], disk: [1.6, 0], mechabug: [1.4, 0], wasp: [1.2, 0], stalker: [.68, 0], barrier: [.6, 0], sentry: [.54, 0], skimmer: [.6, 0], strike: [.54, 0], spinner2: [.6, 9], plasma: [.6, 10] } },
+    // The stage of the old school (lane.js). `lane`: the screen moves on its own. Its map, its enemies and its boss are other than those of a region.
+    { id: 'slipstream', lane: true, name: 'The Slipstream', text: 'The current carries you. Your arsenal sleeps: build another one with capsules.', stuff: 1, sky: 1, beam: 'red', boss: 'harvester', mix: Object.fromEntries(['scout', 'dart', 'wasp', 'blade', 'redeye', 'disk', 'ironclad', 'barrier'].map(k => [k, [1, 0]])) },
   ];
   const STAGE = Object.fromEntries(STAGES.map((s, i) => [s.id, i]));
+
+  // The Slipstream: a stage of the old school. The screen moves on its own, the arsenal sleeps and the ship starts with a plain gun.
+  // Red ships and whole squadrons leave capsules, and each capsule adds the next piece of LADDER. A blow takes the last one away.
+  // Distances in tiles along the way, heights from -1 (ceiling) to 1 (floor). Its map is in rules/lane-map.js and what it does in rules/lane.js.
+  const LANE = {
+    length: 864, scroll: 74, half: 15, stop: 806, // tiles of the way; units a second; half its height; where the screen stops for the boss
+    speed: 178, faster: 26, gun: { every: .15, dmg: 11, v: 620 }, missile: { every: .85, dmg: 26 }, option: { most: 3, share: .6, gap: 15 }, laser: { every: .11, dmg: 13, pierce: 3 }, guard: 3,
+    // The wave cannon: it fills on its own and leaves with the button of the power. `least`: how full it has to be.
+    wave: { fill: 2.6, least: .3, dmg: [60, 420], r: [11, 34], v: 540 },
+    hit: .13, crash: .16, deeper: .14, // of the hull; and how much more life its enemies have for each step of the run
+    mid: { slow: .22, most: 40 },
+  };
+  const LADDER = ['speed', 'missile', 'spread', 'option', 'guard', 'laser', 'option', 'speed', 'option'];
+  const PIECES = { speed: ['Speed', 'speed'], missile: ['Missiles', 'missile'], spread: ['Spread', 'cluster'], option: ['Option', 'option'], guard: ['Force', 'shield'], laser: ['Laser', 'laser'] };
+  // Who flies there: life, how it moves (rules/lane.js) and speed over the screen. `fire`: seconds between its shots.
+  const FLIERS = {
+    scout: { hp: 9, way: 'sine', v: 150 }, dart: { hp: 9, way: 'loop', v: 210 }, wasp: { hp: 18, way: 'dive', v: 230 }, blade: { hp: 22, way: 'chase', v: 130 }, redeye: { hp: 48, way: 'sine', v: 90, fire: 1.8 },
+    disk: { hp: 90, way: 'hold', v: 150, fire: 1.3 }, ironclad: { hp: 210, way: 'hold', v: 110, fire: 1.6, fan: 3 }, rock: { hp: 26, way: 'drift', v: 95 }, boulder: { hp: 130, way: 'drift', v: 62, splits: 'rock' }, barrier: { hp: 120, way: 'chase', v: 60 },
+    flak: { hp: 62, way: 'ground', fire: 1.9 }, laserturret: { hp: 62, way: 'ground', fire: 1.7 }, spores: { hp: 110, way: 'hatch', fire: 1.1 }, gunner: { hp: 2600, way: 'mid', v: 70, fire: 1.5 },
+  };
+  // [tile where it enters, who, height, how many, more]. `red`: leaves a capsule, wherever it is alone. One squadron of four or more out of two leaves one when all of it falls.
+  const W = (at, who, y, n = 1, more = {}) => ({ at, who, y, n, ...more });
+  const SCRIPT = [
+    W(14, 'scout', -0.45, 5), W(26, 'scout', .45, 5), W(40, 'dart', -0.55, 5), W(52, 'dart', .55, 5), W(64, 'scout', 0, 6), W(76, 'wasp', -0.6, 4), W(84, 'wasp', .6, 4), W(94, 'disk', -0.35), W(98, 'disk', .4, 1, { red: true }), W(110, 'scout', -0.6, 5), W(114, 'scout', .6, 5), W(128, 'dart', 0, 6), W(138, 'blade', .1, 3),
+    W(160, 'flak', 1), W(166, 'flak', -1), W(178, 'scout', 0, 5), W(186, 'laserturret', 1, 1, { red: true }), W(196, 'flak', -1), W(204, 'redeye', .1, 3), W(214, 'spores', 1), W(224, 'laserturret', -1), W(232, 'flak', 1), W(240, 'wasp', 0, 4), W(250, 'spores', -1), W(260, 'flak', 1, 1, { red: true }), W(264, 'flak', -1), W(274, 'blade', 0, 4), W(286, 'laserturret', 1), W(290, 'laserturret', -1), W(300, 'ironclad', 0), W(312, 'spores', 1),
+    ...Array.from({ length: 21 }, (_, i) => W(332 + i * 5, i % 4 === 3 ? 'boulder' : 'rock', Math.sin(i * 2.4) * .8, i % 4 === 3 ? 1 : 2, i % 7 === 6 ? { red: true } : {})), W(350, 'scout', .5, 5), W(376, 'dart', -0.5, 5), W(404, 'scout', -0.4, 6), W(426, 'wasp', .3, 5),
+    W(452, 'gunner', 0),
+    W(516, 'dart', .4, 5), W(530, 'laserturret', 1), W(538, 'flak', -1), W(552, 'redeye', 0, 3), W(566, 'laserturret', -1, 1, { red: true }), W(578, 'spores', 1), W(590, 'barrier', 0, 2), W(604, 'flak', 1), W(612, 'laserturret', -1), W(622, 'blade', -0.2, 4), W(636, 'ironclad', 0, 1, { red: true }), W(650, 'spores', -1), W(660, 'flak', 1), W(672, 'wasp', 0, 5), W(684, 'laserturret', 1), W(692, 'laserturret', -1), W(706, 'scout', -0.4, 5, { red: true }), W(716, 'dart', .4, 5), W(732, 'disk', -0.5, 1), W(735, 'disk', .5, 1, { red: true }), W(750, 'redeye', 0, 4),
+  ];
+  // Its boss. Four shutters close the channel that leads to the core: only what goes in between the jaws reaches them.
+  // `at`: where the shutters are, from the centre of the boss, towards its mouth. `core`: life. `open`, `shut`: seconds.
+  const HARVESTER = { hold: .4, shutter: 560, at: [-122, -92, -62, -34], core: 9000, channel: 15, body: 44, long: 146, open: 5, ram: 420 };
 
   // Passages between two walls, 20 × 12: '#' is solid. A ship fits through all of them. They come from the set of stages in art/entornos.
   const PASSAGES = [
@@ -359,6 +393,10 @@ define(['exports'], (function (exports) { 'use strict';
 
   // hp, r: collision radius, dmg: contact damage, xp: size of the shard it drops. `mind`: how it behaves (game.js).
   // gun: { n: bullets, fan: angle between them, v: speed, wait: seconds, gap: distance it keeps }.
+  // The weak spots of the bosses. `share`: life of each piece. `open`: seconds exposed before it calls its pieces again. `stun`: seconds without firing once they fall.
+  // Titan: seconds with its ribs shut and gaping. Goliath: what gets through by the front and by the back. Colossus: seconds between scrap, and what each one mends.
+  // Sentinel: seconds between hourglasses, until the sand falls, dazed when it breaks, and what it wins over what it had. Heart: what each artery mends in a second.
+  const WEAK = { share: { pylon: .04, plate: .035, scrap: .02, tentacle: .04, mirror: .06, hourglass: .045, sphere: .025, artery: .03 }, open: 9, stun: 1.6, shut: 5, front: .25, back: 1.5, scrap: 10, gain: .035, glass: 11, fall: 8, daze: 4.5, rewind: .03, mend: .0025 };
   const FOES = {
     ...BESTIARY,
     // Machines: the station and the belt.
@@ -388,19 +426,25 @@ define(['exports'], (function (exports) { 'use strict';
     // Pieces of the missions and events.
     generator: { hp: 210, r: 19, dmg: 10, speed: 0, xp: 12, fixed: true, mind: 'generator', gun: { n: 10, fan: .628, v: 88, wait: 2.6 } }, cargo: { hp: 95, r: 16, dmg: 0, speed: 74, xp: 4, mind: 'cargo' },
     courier: { hp: 74, r: 11, dmg: 9, speed: 122, xp: 10, mind: 'courier' }, rift: { hp: 190, r: 22, dmg: 12, speed: 0, xp: 14, fixed: true, mind: 'rift', veil: true },
+    ace: { name: 'Rival Ace', hp: 620, r: 15, dmg: 14, speed: 150, xp: 25, mind: 'ace', gun: { n: 3, fan: .09, v: 190, wait: 1.5 } },
     // `lone`: nothing holds it, slows it or finishes it off, walls do not stop it, and it follows through the portals.
     keeper: { name: 'The Reaper', lone: true, hp: 1e9, r: 24, dmg: 34, speed: 84, xp: 0, mind: 'keeper', veil: true, parts: [-30, 10] },
     devourer: { name: 'The Devourer', lone: true, hp: 6e5, r: 34, dmg: 26, speed: 74, xp: 400, mind: 'devourer', veil: true, parts: [-110, -66, -22, 22, 66, 112] },
+    // What the bosses call to protect themselves (rules/weakness.js). Their life is a share of that of the boss.
+    pylon: { hp: 1, r: 17, dmg: 10, speed: 0, xp: 0, fixed: true, part: true, veil: true }, plate: { hp: 1, r: 17, dmg: 12, speed: 0, xp: 0, fixed: true, part: true }, scrap: { hp: 1, r: 13, dmg: 10, speed: 54, xp: 0, fixed: true, part: true }, tentacle: { hp: 1, r: 16, dmg: 15, speed: 0, xp: 0, fixed: true, part: true, veil: true },
+    mirror: { hp: 1, r: 22, dmg: 15, speed: 0, xp: 0, fixed: true, part: true, veil: true }, hourglass: { hp: 1, r: 20, dmg: 0, speed: 0, xp: 0, fixed: true, part: true, veil: true }, sphere: { hp: 1, r: 17, dmg: 14, speed: 0, xp: 0, fixed: true, part: true }, artery: { hp: 1, r: 19, dmg: 12, speed: 0, xp: 0, fixed: true, part: true, veil: true },
+    // The boss of the Slipstream (data/lane.js): there its life is another.
+    harvester: { hp: 9000, at: 0, r: 40, dmg: 20, speed: 0, xp: 0, boss: 'The Harvester', parts: [-104, -52, 0, 52, 104], veil: true },
     // Bosses. `at`: the step of the run their life is meant for; found at another, it changes (routes.js).
-    kryx: { hp: 1300, at: 0, r: 20, dmg: 13, speed: 40, xp: 80, boss: 'Precursor Rift Titan', parts: [-50, -26, 0, 24, 48] },
-    goliath: { hp: 9500, at: 1, r: 26, dmg: 22, speed: 36, xp: 120, boss: 'Iron Goliath', parts: [-84, -50, -14, 22, 58, 88] },
-    colossus: { hp: 9200, at: 1, r: 34, dmg: 22, speed: 36, xp: 120, boss: 'Scrap Colossus', parts: [-78, -40, 0, 40, 78] },
-    kraken: { hp: 25000, at: 2, r: 30, dmg: 23, speed: 36, xp: 120, boss: 'Void Kraken', parts: [-46, -12, 20], veil: true },
-    titan: { hp: 27000, at: 2, r: 34, dmg: 24, speed: 34, xp: 150, boss: 'Abyssal Rift Titan', parts: [-70, -30, 12, 54, 94], veil: true },
-    quartz: { hp: 25500, at: 2, r: 28, dmg: 23, speed: 40, xp: 150, boss: 'Quartz Sovereign', parts: [-74, -36, 0, 36, 74], veil: true },
-    sentinel: { hp: 88000, at: 3, r: 32, dmg: 26, speed: 34, xp: 150, boss: 'Temporal Sentinel', parts: [-88, -40, 0, 40, 84], veil: true },
-    engine: { hp: 86000, at: 3, r: 36, dmg: 26, speed: 34, xp: 150, boss: 'Celestial Engine', parts: [-80, -40, 0, 40, 80] },
-    heart: { hp: 105000, at: 3, r: 46, dmg: 26, speed: 0, xp: 220, boss: 'Heart of the Devourer', parts: [-36, 0, 36], veil: true },
+    kryx: { hp: 1700, at: 0, r: 20, dmg: 13, speed: 40, xp: 80, boss: 'Precursor Rift Titan', parts: [-50, -26, 0, 24, 48] },
+    goliath: { hp: 17000, at: 1, r: 26, dmg: 22, speed: 36, xp: 120, boss: 'Iron Goliath', parts: [-84, -50, -14, 22, 58, 88] },
+    colossus: { hp: 16500, at: 1, r: 34, dmg: 22, speed: 36, xp: 120, boss: 'Scrap Colossus', parts: [-78, -40, 0, 40, 78] },
+    kraken: { hp: 46000, at: 2, r: 30, dmg: 23, speed: 36, xp: 120, boss: 'Void Kraken', parts: [-46, -12, 20], veil: true },
+    titan: { hp: 48000, at: 2, r: 34, dmg: 24, speed: 34, xp: 150, boss: 'Abyssal Rift Titan', parts: [-70, -30, 12, 54, 94], veil: true },
+    quartz: { hp: 46000, at: 2, r: 28, dmg: 23, speed: 40, xp: 150, boss: 'Quartz Sovereign', parts: [-74, -36, 0, 36, 74], veil: true },
+    sentinel: { hp: 165000, at: 3, r: 32, dmg: 26, speed: 34, xp: 150, boss: 'Temporal Sentinel', parts: [-88, -40, 0, 40, 84], veil: true },
+    engine: { hp: 160000, at: 3, r: 36, dmg: 26, speed: 34, xp: 150, boss: 'Celestial Engine', parts: [-80, -40, 0, 40, 80] },
+    heart: { hp: 195000, at: 3, r: 46, dmg: 26, speed: 0, xp: 220, boss: 'Heart of the Devourer', parts: [-36, 0, 36], veil: true },
   };
 
   // The way of a run. After each boss two portals open and the player takes one of them.
@@ -408,11 +452,13 @@ define(['exports'], (function (exports) { 'use strict';
   // The first regions of a run: whoever crosses this many may leave for the Prosperity, or go deeper for as long as they last.
   const WAY = 4;
   // What a step asks for: enemies alive around the ship on arrival and after LENGTH seconds, and the life of its boss.
-  const CROWDS = [[5, 40], [16, 90], [34, 145], [54, 230]], LENGTH = 160, BOSS_HP = [1300, 9500, 27000, 88000];
+  const CROWDS = [[5, 40], [16, 90], [34, 145], [54, 230]], LENGTH = 160, BOSS_HP = [1700, 17000, 48000, 165000];
   const crowdAt = d => d < WAY ? CROWDS[d] : [54 + (d - 3) * 6, Math.min(290, 230 + (d - 3) * 6)];
   const bossAt = d => d < WAY ? BOSS_HP[d] : BOSS_HP[3] * (1 + (d - 3) * .4);
   // How hard shots, lasers and the like hit: one more for each step at first, a third of that afterwards.
   const gradeAt = d => d < WAY ? d : 3 + (d - 3) * .3;
+  // The Slipstream (lane.js) opens as a third portal after the first region, and again every so many. It is an extra: it takes no step of the run.
+  const DRIFT = { first: 1, every: 3 };
   // Secret ways: whoever takes these regions one after another finds that one of the two portals leads somewhere else.
   // `path`: the last regions of the run. `to`: the secret room. After it, the two portals that were due open again.
   const SECRETS = [
@@ -460,6 +506,9 @@ define(['exports'], (function (exports) { 'use strict';
     blackout: { name: 'Blackout', text: 'You only see what glows.', life: 16, odds: [3, 1, 1, 1] },
     convoy: { name: 'Convoy', text: 'Three freighters full of credits. All three give a chest.', life: 22, odds: [2, 2, 1, 1], good: true },
     allies: { name: 'Reinforcements', text: 'Two allied fighters cover you.', life: 24, odds: [1, 1.5, 1.5, 1.5], good: true },
+    well: { name: 'Gravity Well', text: 'It swallows everything near it. Drag them in, and get away before it bursts.', life: 14, odds: [1.5, 2, 1, 2] },
+    ace: { name: 'Rival Ace', text: 'Another Veilfarer wants your cargo. Bring it down for a chest.', life: 32, odds: [1.6, 1.6, 1, 1.6] },
+    drop: { name: 'Supply Drop', text: 'Three pods. Reach them before they burn up.', life: 20, odds: [1.5, 1.5, 1.5, 1.5], good: true },
     fever: { name: 'Crystal Tide', text: 'Double experience, and more of them coming.', life: 16, odds: [2, 2, 2, 2], good: true },
   };
 
@@ -593,13 +642,18 @@ define(['exports'], (function (exports) { 'use strict';
   exports.BOSS_HP = BOSS_HP;
   exports.CORES = CORES;
   exports.DEVOURER = DEVOURER;
+  exports.DRIFT = DRIFT;
   exports.EVENTS = EVENTS;
   exports.FAR = FAR;
+  exports.FLIERS = FLIERS;
   exports.FOES = FOES;
   exports.FOUND_WORDS = FOUND_WORDS;
   exports.FUSIONS = FUSIONS;
   exports.GEAR = GEAR;
+  exports.HARVESTER = HARVESTER;
   exports.ITEMS = ITEMS;
+  exports.LADDER = LADDER;
+  exports.LANE = LANE;
   exports.LATE = LATE;
   exports.LENGTH = LENGTH;
   exports.LOGS = LOGS;
@@ -611,10 +665,12 @@ define(['exports'], (function (exports) { 'use strict';
   exports.OPTIONS = OPTIONS;
   exports.PASSAGES = PASSAGES;
   exports.PERKS = PERKS;
+  exports.PIECES = PIECES;
   exports.POWER = POWER;
   exports.REGION_TIME = REGION_TIME;
   exports.RICH = RICH;
   exports.RISE = RISE;
+  exports.SCRIPT = SCRIPT;
   exports.SECRETS = SECRETS;
   exports.SHIPS = SHIPS;
   exports.STAGE = STAGE;
@@ -624,6 +680,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.TOP_RANK = TOP_RANK;
   exports.UNVEIL = UNVEIL;
   exports.WAY = WAY;
+  exports.WEAK = WEAK;
   exports.WEAPONS = WEAPONS;
   exports.WEAPON_SLOTS = WEAPON_SLOTS;
   exports.WRECK_WORDS = WRECK_WORDS;

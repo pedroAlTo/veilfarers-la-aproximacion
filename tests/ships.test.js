@@ -13,7 +13,7 @@ test('las 57 naves tienen dibujo, datos completos y una forma de conseguirse', (
   const ids = Object.keys(SHIPS), log = memory(); assert.equal(ids.length, 57);
   for (const id of ids) { const s = SHIPS[id]; assert.ok(id === 'vanguard' || FLEET[id], id + ' sin dibujo'); assert.ok(s.name && s.role && s.passive && s.power.name && s.power.text && s.bars.length === 3 && s.hull > 0, id); for (const w of Object.keys(s.start)) assert.ok(WEAPONS[w], id); if (s.unlock) assert.ok(s.unlock.stat in log.totals && s.unlock.text, id); if (s.found != null) assert.equal(s.unlock.stat, 'ship_' + id); }
   assert.equal(new Set(ids.map(id => SHIPS[id].name)).size, 57); assert.equal(new Set(ids.map(id => SHIPS[id].power.name)).size, 57); assert.equal(new Set(ids.map(id => SHIPS[id].passive)).size, 57);
-  STAGES.forEach((s, r) => { if (!s.room && !s.needs) assert.ok(ids.some(id => SHIPS[id].found === r), s.name); }); const secret = ids.filter(id => SHIPS[id].secret); assert.deepEqual(secret, ['devourer', 'bubble']); assert.equal(SHIPS.devourer.unlock.stat, 'devourer');
+  STAGES.forEach((s, r) => { if (!s.room && !s.lane && !s.needs) assert.ok(ids.some(id => SHIPS[id].found === r), s.name); }); const secret = ids.filter(id => SHIPS[id].secret); assert.deepEqual(secret, ['devourer', 'bubble']); assert.equal(SHIPS.devourer.unlock.stat, 'devourer');
 });
 test('cada poder hace daño o protege, se gasta y termina', () => {
   for (const ship of Object.keys(SHIPS)) {
@@ -22,7 +22,7 @@ test('cada poder hace daño o protege, se gasta y termina', () => {
   }
 });
 test('una nave perdida aparece en cada región hasta que se encuentran todas', () => {
-  for (let r = 0; r < STAGES.length; r++) { if (STAGES[r].room) continue; const here = Object.keys(SHIPS).filter(id => SHIPS[id].found === r), seen = []; for (;;) { const g = newGame({ seed: 4, route: [r], found: seen }), hulk = g.items.find(o => o.kind === 'hulk'); if (!hulk) { assert.ok(g.items.some(o => o.kind === 'core' && o.value === CORES.wreck)); break; } assert.ok(here.includes(hulk.ship) && !seen.includes(hulk.ship)); seen.push(hulk.ship); } assert.equal(seen.length, here.length); }
+  for (let r = 0; r < STAGES.length; r++) { if (STAGES[r].room || STAGES[r].lane) continue; const here = Object.keys(SHIPS).filter(id => SHIPS[id].found === r), seen = []; for (;;) { const g = newGame({ seed: 4, route: [r], found: seen }), hulk = g.items.find(o => o.kind === 'hulk'); if (!hulk) { assert.ok(g.items.some(o => o.kind === 'core' && o.value === CORES.wreck)); break; } assert.ok(here.includes(hulk.ship) && !seen.includes(hulk.ship)); seen.push(hulk.ship); } assert.equal(seen.length, here.length); }
 });
 test('una nave perdida es una silueta hasta que se toca: se desvela, se guarda y se va', () => {
   const g = quiet({ seed: 4, route: [1] }), o = g.items.find(q => q.kind === 'hulk'), seen = [], go = n => { for (let i = 0; i < n; i++) { g.pending = []; g.state = 'play'; g.player.x = o.x; g.player.y = o.y; step(g, {}); seen.push(...g.events.map(e => e.type)); g.events = []; } };

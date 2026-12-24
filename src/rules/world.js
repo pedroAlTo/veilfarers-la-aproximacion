@@ -2,8 +2,11 @@
 // portal is taken: `w.kinds[leg]` says which one of STAGES it is. Each one is a grid of places where structures are
 // built, and the gaps between places always stay open, so everything can be reached. No drawing here.
 import { STAGES } from '../data/regions.js';
+import { buildLane } from './lane-map.js';
 import { PASSAGES } from '../data/passages.js';
-export const LEGS = 24, TILE = 16, REGION_W = 216, MAP_W = REGION_W * LEGS, MAP_H = 64, MID = MAP_H / 2, TOP = 8, SLOT_W = 24, SLOT_H = 16;
+export const LEGS = 24, TILE = 16, REGION_W = 216, MAP_W = REGION_W * (LEGS + 4), MAP_H = 64, MID = MAP_H / 2, TOP = 8, SLOT_W = 24, SLOT_H = 16;
+// Where the way of the Slipstream starts, in tiles: after the last region.
+export const LANE_X = REGION_W * LEGS;
 export const EMPTY = 0, SOLID = 1, CRACKED = 2, PANEL = 3;
 export const WORLD_W = MAP_W * TILE, WORLD_H = MAP_H * TILE;
 export const legAt = x => Math.max(0, Math.min(LEGS - 1, Math.floor(x / TILE / REGION_W)));
@@ -98,6 +101,7 @@ export function buildRegion(w, region, kind, plain = false) {
     if (c === 'T') marks.push({ kind: 'turret', x: px, y: py, region }); if (c === '*') marks.push({ kind: 'credit', x: px, y: py, region }); if (c === 'B') marks.push({ kind: 'beacon', x: px, y: py, region, turn: extra === 'second' ? 1 : 0 }); if (c === '$') marks.push({ kind: extra, x: px, y: py, region, secret: true });
   }));
   for (let y = 0; y < MAP_H; y++) for (let x = x0; x < x0 + REGION_W; x++) { mat[y * MAP_W + x] = x < x0 + 2 || x >= x0 + 212 ? home.wall ?? stuff : stuff; tiles[y * MAP_W + x] = y < 2 || y >= MAP_H - 2 || x < x0 + 2 || x >= x0 + 212 ? SOLID : EMPTY; }
+  if (home.lane) { for (let y = 0; y < MAP_H; y++) tiles.fill(SOLID, y * MAP_W + x0, y * MAP_W + x0 + REGION_W); buildLane(w, region, w.seed); return; }
   if (home.room) { chamber(w, region, home, r, set, stamp); dress(w, region, rng(w.seed * 104729 + 11 + region * 7)); w.version++; return; }
   const taken = new Map(), rows = shuffle([0, 1, 2], r), key = (c, l) => c * 3 + l; taken.set(key(0, 1), null); if (!plain) { relief(region, home, r, set); middle(region, home, r, set, back, mat, traps); } for (let i = 0; i < 3; i++) taken.set(key(3, i), null); // column 3 is the large piece
   rows.forEach((row, i) => taken.set(key([1, 4, 6][i] + (i < 2 && r() < .5 ? 1 : 0), row), 'beacon'));

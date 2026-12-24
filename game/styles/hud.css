@@ -19,3 +19,10 @@
 #beastbar{left:50%;top:164px;transform:translateX(-50%);width:min(560px,86vw);display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;padding:0 8px;border:solid #0000;border-width:14px 20px;border-image:url(../art/interface/kit-display.webp) 65 fill/30px;font-weight:800;color:#c8ffa8}#beastbar[hidden]{display:none}#beastbar span{text-transform:uppercase;font-size:18px;letter-spacing:.04em}#beastbar em{font-style:normal;font-size:16px;font-weight:600;color:#9ad47a;text-align:right}#beastbar i{display:block;height:12px;background:#050a04;border:1px solid #2f5a1c}#beastbar i b{display:block;height:100%;background:linear-gradient(#d8ff8a,#5fc02c 60%,#2f7a14)}#beastbar .crack{height:7px}#beastbar .crack b{background:#e8f4d8}#beastbar.open{filter:drop-shadow(0 0 14px #8dff5a90)}#beastbar.open .crack b{background:#fff}#beastbar.open em{color:#fff}
 #event.beast{border-color:#8dff5a}#event.beast #eventtime{background:#8dff5a}
 #banner .far{color:#a8e88a}
+
+/* What has to be done to hurt the boss, over its bar. */
+#bosscue{position:absolute;left:0;right:0;bottom:calc(100% + 2px);text-align:center;font-style:normal;font-weight:700;font-size:21px;line-height:1.1;color:#ffe9a0;text-shadow:0 0 3px #000,0 1px 6px #000,0 0 12px #000}
+/* The ladder of the Slipstream: what is on, and what the next capsule gives. */
+#kit.ladder div{display:flex;gap:5px}#kit.ladder span{display:grid;justify-items:center;opacity:.42;filter:saturate(.3)}#kit.ladder em{font-style:normal;font-size:14px;line-height:1.1;white-space:nowrap}
+#kit.ladder .got{opacity:1;filter:none}#kit.ladder .next{opacity:.9;filter:none;color:#ffcf4a;animation:next 1s infinite alternate}@keyframes next{to{opacity:.5}}@media(prefers-reduced-motion:reduce){#kit.ladder .next{animation:none}}
+#hud.drift .right .row{display:none}#hud.fight #kit.ladder{bottom:112px}

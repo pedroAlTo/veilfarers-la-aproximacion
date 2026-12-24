@@ -21,9 +21,11 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 
 - **La nave nunca se para.** Al pulsar hacia atrás da la vuelta.
 - **Once regiones y tres salas secretas.** Dos misiones en cada región; después, el jefe y los portales.
-- **Siempre dos portales.** Tras cada jefe se elige entre dos caminos, y no se vuelve atrás. Desde la cuarta región uno de los dos acaba la partida y el otro sigue. Ciertas combinaciones de regiones abren un portal a una sala secreta.
+- **Siempre dos caminos.** Tras cada jefe se elige entre dos caminos, y no se vuelve atrás. Desde la cuarta región uno de los dos acaba la partida y el otro sigue. Ciertas combinaciones de regiones abren un portal a una sala secreta.
+- ***The Slipstream*.** Tras la primera región, y luego cada tres, se abre un tercer portal en el centro: una fase lateral clásica, con cápsulas, cañón de onda y jefe propio. Es opcional; el arsenal duerme dentro y vuelve al salir.
+- **Jefes con mecánica.** Cada uno se protege a su manera; el texto sobre su barra dice qué hacer.
 - **El Devorador (*The Devourer*).** Llega a los 30 minutos y persigue a la nave. Cada región superada lo retrasa 10 minutos, o más con *Cold Trail* en el taller. Matarlo es casi imposible sin la combinación adecuada; quien lo logra abre su nave y una región nueva.
-- **Once misiones.** Balizas, sabotaje, rescate, transmisión, caza de ases, escolta, repetidores, sondas, carga explosiva, mensajeros y grietas.
+- **Trece sucesos y once misiones.** Balizas, sabotaje, rescate, transmisión, caza de ases, escolta, repetidores, sondas, carga explosiva, mensajeros y grietas.
 - **49 armas y 57 naves**, cada una con arma inicial, ventaja y poder. Unas se abren con lo hecho en todas las partidas; otras están perdidas en el mapa, tras un muro que se rompe. De esas solo se ve la silueta hasta que se tocan.
 - **Mejoras.** Al subir de nivel o abrir un cofre gira la ruleta y se elige una. Azul da 1 nivel, morado 2, dorado 3 y diamante 5. Se llevan hasta 6 módulos.
 - **Evoluciones.** Dos piezas a nivel 5 (módulos o armas) dan una evolución, que se suma a ellas y llega al nivel 10; desde el 5 sirve para otra. Un arma a nivel 5 evoluciona si llevas su módulo. Hay más armas al superar más de 3, 6 y 10 pantallas sin morir.
