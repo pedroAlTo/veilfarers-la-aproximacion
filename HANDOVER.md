@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.14.2**, en `main`. El juego listo para abrir es `game/index.html`.
+- **Versión 0.15.0**, en `main`. El juego listo para abrir es `game/index.html`.
 - Once regiones, tres salas secretas, nueve jefes y el Devorador, 57 naves, once misiones, diez sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -43,6 +43,9 @@ No se cambian sin que lo pida.
 - **El selector de los menús es una mira de cuatro esquinas** metálicas con luz cian, que se desliza (`src/screens/aim.js`, estilo en `gamepad.css`). Sustituye al recuadro blanco, que al autor le pareció cutre. En las cartas toma su color.
 - **Suministros automáticos (0.14.2):** cuando ya no queda nada que mejorar se puede elegir *Always repairs* o *Always credits*. Desde entonces subir de nivel (o coger un cofre) lo da sin parar ni ruleta. Con el casco lleno, *repairs* da créditos (idea mía). Se cambia en la pausa, dura esa partida, y si vuelve a haber algo que mejorar se pregunta otra vez. Está en `g.auto`.
 - ***Hardpoints*, en el taller (0.14.2):** 5 niveles a 50, 100, 200, 400 y 800 núcleos (precios del autor). Cada uno deja llevar una pieza más, arma o módulo a elección, sobre las 4 armas y 6 módulos de siempre. Lo entendí así de «número de mejoras máximas disponibles a la vez»; las opciones de cada subida siguen siendo tres.
+- **Recetas ocultas (0.15.0):** ni las cartas ni la pausa dicen con qué evoluciona una pieza hasta haber hecho esa evolución alguna vez. La primera vez, la animación dice *New evolution discovered*. Sustituye a la pista anterior, que salía al llevar la otra mitad.
+- **Evolucionar consume las dos piezas (0.15.0):** salen de la tira y de la pausa, dejan su hueco y no sirven para otra evolución, pero siguen dando su mejora (`g.spent` y `free/spend/raise` en `src/rules/fusions.js`). Ninguna evolución ocupa hueco, tampoco las armas evolucionadas. Al subir la evolución suben sus dos piezas lo mismo, hasta su tope. Excepción mía: 7 evoluciones llevan la misma pieza por los dos lados, y ahí puede usarse dos veces (`TWICE`). `docs/evoluciones` todavía calcula los huecos con la regla antigua.
+- **Amplificadores (0.15.0):** daño, regeneración, suerte, área, duración y frecuencia. 10 niveles: 1, 2, 4… 512 %; el número es el total de ese nivel, no se suma a los anteriores. No ocupan hueco (`src/data/amps.js`, `g.amps`). Decisiones mías: el área cuenta como superficie (512 % es unas 2,5 veces más ancho), el de reparación da además 0,2 de casco por segundo, y la rareza da niveles como en lo demás.
 - La ruleta no enseña el color ni la mejora hasta que para.
 - Los recursos ganados se cambian por mejoras permanentes en el taller.
 
@@ -203,9 +206,11 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - En la 0.14.0: los 20 poderes en imagen y con pruebas de daño, el código tecleado en el navegador y las cartas de casco y créditos. Sin probar: el código con un mando de verdad.
 - En la 0.14.1: el selector en portada, taller, hangar, colección y cartas, en imagen. Reparto nuevo de armas: 28 partidas automáticas antes y después con el segundo tier abierto, 1 victoria en cada caso y avance parecido.
 - En la 0.14.2: suministros automáticos (elegir, subir sin parar, cambiar en la pausa), compra de *Hardpoints* y tira de piezas con 14 evoluciones, en navegador; topes de piezas con 0, 1, 3 y 5 niveles, en pruebas. Sin medir cuánto baja la dificultad con *Hardpoints* al máximo.
+- En la 0.15.0: cartas, animación, tira, pausa y colección en navegador; las 86 evoluciones se pueden montar con piezas que se consumen, en pruebas. Con todo al máximo un paso de reglas tarda 0,6 ms de media y 4,5 como mucho. Partidas automáticas: 5 victorias de 76 (antes entre 2 y 4 de 56) y, con el segundo tier, 1 de 28, igual que antes. El piloto no elige como una persona: no prueba que siga siendo difícil.
 
 ## Pendiente
-
+- **Parada para evaluar (lo pidió el autor tras la 0.15.0):** no añadir más hasta hacerla.
+- **Historia (brief del autor; de momento no hacer nada):** se cuenta a medida que se avanza, con los sprites de personajes 2D. La nave ha entrado en una distorsión del Velo y no se puede morir: cuando te matan vuelves al principio, como en el día de la marmota, pero conservas recuerdos y experiencias. Se puede rescatar a otros navíos y tripulaciones perdidas, atrapados en el mismo bucle.
 - **Naves con condición propia:** el autor dirá qué hay que hacer para descubrir algunas.
 - **Mando: resuelto.** El autor confirma que su 8BitDo funciona. Con el mando en modo DInput, Chrome no veía ninguno (0.12.1); las salidas eran el modo X y *Choose gamepad*. No dijo cuál usó.
 - Fluidez en una tarjeta gráfica real y sonidos de oído.

@@ -2,11 +2,11 @@
 // `k` says what a thing is: a shot, a zone that hurts whoever is inside, a wave that opens, a beam that is only light by now...
 import { FOES, GEAR } from '../data/index.js';
 import { emit, strike, near, seen, closest, hitTile, stats, blast, turnTo } from './game.js';
-import { several, rank } from './fusions.js';
+import { several, rank, amp } from './fusions.js';
 import { solidAt, boxHits, MAP_W, TILE } from './world.js';
 export const gear = (g, id) => GEAR[id].at[g.modules[id] || 0];
 export const strength = g => 1 + g.level * .085;
-export const lasting = g => 1 + gear(g, 'longburn');
+export const lasting = g => (1 + gear(g, 'longburn')) * amp(g, 'duration');
 export const quickly = g => 1 + gear(g, 'coil');
 export const small = f => { const i = FOES[f.kind]; return !i.fixed && !i.boss && !i.elite && !i.lone; };
 // Those that can be hurt and are not over. New ones that come while it runs wait for the next turn.

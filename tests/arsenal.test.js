@@ -17,7 +17,7 @@ function brawl(g, secs = 8, look, power = true, hp = 70) {
 test('cada nivel de arsenal se abre al superar más de 3, 6 y 10 regiones en una vida', () => {
   assert.deepEqual([1, 3, 4, 6, 7, 10, 11, 40].map(tierOf), [1, 1, 2, 2, 3, 3, 4, 4]); assert.deepEqual(OPENS.slice(2), [4, 7, 11]);
   const count = (list, t) => Object.values(list).filter(o => o.tier === t).length; assert.deepEqual([2, 3, 4].map(t => count(ARSENAL, t)), [10, 15, 16]); assert.equal(Object.keys(GEAR).length, 20); assert.equal(Object.keys(EVOLUTIONS).length, 79);
-  for (const [reach, top] of [[0, 1], [4, 2], [7, 3], [11, 4]]) { const g = quiet({ known: { reach } }); assert.equal(g.tier, top); const seen = new Set(); for (let i = 0; i < 300; i++) for (const o of makeOffers(g, 6)) seen.add((WEAPONS[o.id] || MODULES[o.id] || FUSIONS[o.id]).tier || 1); assert.equal(Math.max(...seen), top); assert.equal(seen.size, top); }
+  for (const [reach, top] of [[0, 1], [4, 2], [7, 3], [11, 4]]) { const g = quiet({ known: { reach } }); assert.equal(g.tier, top); const seen = new Set(); for (let i = 0; i < 300; i++) for (const o of makeOffers(g, 6)) seen.add((WEAPONS[o.id] || MODULES[o.id] || FUSIONS[o.id])?.tier || 1); assert.equal(Math.max(...seen), top); assert.equal(seen.size, top); }
 });
 test('se abre en plena partida, contando solo las regiones de esta vida', () => {
   const at = (from, now) => { const g = quiet({ known: {}, stage: from }); g.depths = g.depths.map(() => now); g.kit.at = 0; step(g, {}); return [g.tier, g.events.filter(e => e.type === 'arsenal').map(e => e.tier).join()]; }; assert.deepEqual(at(0, 2), [1, '']); assert.deepEqual(at(0, 3), [2, '2']); assert.deepEqual(at(0, 10), [4, '4']); assert.deepEqual(at(2, 4), [1, '']); assert.deepEqual(at(2, 5), [2, '2']);

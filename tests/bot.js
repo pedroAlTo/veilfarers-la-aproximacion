@@ -7,6 +7,7 @@ import { flow, downhill, solidAt, TILE, REGION_W, MAP_H } from '../src/rules/wor
 const worth = (g, o) => {
   if (o.kind === 'evolution' || o.kind === 'fusion' && !o.from) return 20; if (o.kind === 'fusion') return 8 + o.tier * 3;
   if (o.kind === 'weapon') return o.tier * 3 + (o.from ? 4 : Object.keys(g.weapons).length < 3 ? 3 : 0) - (o.from === 5 ? 3 : 0);
+  if (o.kind === 'amp') return o.tier * 2 + o.to * 1.2 - 1;
   const pair = mates(o.id).some(([, m]) => g.modules[m]) ? 3 : 0; return o.tier * 3 + (Object.keys(g.weapons).some(w => WEAPONS[w].needs === o.id) ? 3 : 0) + pair + (o.from > 2 ? 2 : 0) + (o.id === 'magnet' && !o.from ? 3 : 1);
 };
 // Shoots its targets from one side, and stays inside the circle of an antenna.
