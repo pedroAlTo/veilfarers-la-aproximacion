@@ -1,10 +1,25 @@
-# Dirección de arte — Veilfarers Survivors
+# Dirección de arte — Veilfarers
 
 Borrador 1 (0.21.0). Lo aceptado por el autor va marcado; el resto es propuesta y se decide en `index.html`, en esta carpeta.
 
+## Referencia (decidido por el autor)
+
+**veilfarers.com y el creador de personajes (`veilfarerscharcreator`) mandan.** Survivors se acerca a ellos, no al revés. La mesa virtual y El secreto del Prosperity quedan fuera.
+
+Lo que ya comparten la web, el creador y las portadas:
+
+- **Color:** medianoche `#06101a` (casi negro `#03060a` de fondo), oro viejo `#e1bd6d`, oro pálido `#f4ddb0` en títulos, marfil `#f5f2e9` en texto y azul pálido `#a8d9f0` de apoyo.
+- **Línea:** marcos de un píxel en oro a media fuerza, esquinas rectas o cortadas, mucho aire.
+- **Letra:** títulos con serifa clásica (Georgia en la web, Cinzel en el creador), Inter para leer y etiquetas pequeñas muy espaciadas.
+- **Ilustración:** pintura detallada; escena oscura con una sola luz de color (violeta, cian o ámbar) y toques de oro en ropa y metal.
+- **Esquemas:** objetos y máquinas en sepia sobre azul noche, como un plano antiguo.
+- **Continuidad:** cada especie y cada Casa conserva su anatomía, sus marcas y sus colores (ver `docs/rift-spinner-art-direction.md` de ese repositorio).
+
+Cuánto entra en Survivors se elige en la página. Propuesta: el kit metálico del autor con oro viejo y medianoche; Cinzel en nombres y Michroma en mandos; el logo de las portadas; ilustraciones solo entre partidas.
+
 ## Pilares (propuesta)
 
-1. **Qué es.** Pixel art oscuro y muy detallado, con luz propia: ruinas góticas y máquinas antiguas perdidas en un espacio vivo. 2D siempre.
+1. **Qué es.** Ópera espacial antigua y elegante: noche profunda, oro viejo y una sola luz de color en cada escena. En la web y los libros, ilustración; en el juego, pixel art 2D muy detallado.
 2. **Cada región, un mundo.** Un material, un color de materia y un color de luz. Todo lo que hay en ella los comparte.
 3. **Primero se lee, luego se admira.** De más a menos visible: nave y disparos, enemigos, objetos, decorado, muros y fondo.
 4. **La luz significa algo.** Brilla lo que importa: un arma, un peligro, un punto débil o una recompensa.

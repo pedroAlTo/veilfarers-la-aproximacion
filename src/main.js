@@ -120,5 +120,7 @@ async function start() {
     if (screen === 'play' || ending > 0) play(dt, q); else if (!$('hud').hidden || warm-- > 0) view.draw(ui.g, dt, false); audio.mood($('hud').hidden ? 0 : boss(ui.g) ? 2 : 1);
   }
   window.game = { get g() { return ui.g; }, set g(v) { ui.g = v; }, step: (n, ask) => { for (let i = 0; i < n; i++) step(ui.g, ask); }, show, view, log, roulette, target, event: startEvent, fresh: o => { ui.g = newGame(o); view.reset(); } }; show('title'); requestAnimationFrame(frame);
+  // Opened from docs/direccion-arte: another page chooses the screen and tries styles over the menus.
+  if (location.hash === '#ui') { const look = document.head.appendChild(document.createElement('style')); let shown = 'title'; addEventListener('message', ({ data: m }) => { if (m?.kind !== 'vf-ui') return; look.textContent = String(m.css || ''); if (m.screen !== shown && ['title', 'fleet', 'workshop', 'collection'].includes(m.screen)) { show(shown = m.screen); document.activeElement?.blur(); } }); parent.postMessage({ kind: 'vf-ui-ready' }, '*'); }
 }
 start().catch(e => { $('menu').innerHTML = `<p style="margin:auto;max-width:40ch">The game could not start. Try Chrome, Edge or Firefox.<br><small>${String(e.message || e)}</small></p>`; throw e; });
