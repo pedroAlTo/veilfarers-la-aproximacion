@@ -24,4 +24,4 @@ export const FIGHT = {
 };
 // The dome that shuts a boss in (rules/ward.js). `size`: width and height of its hull. `near`: how much of its length is behind the dome. `gap`: units to spare.
 // `half`: from the middle of the dome to its end, in radians. `turn`: radians a second.
-export const DOME = { near: 1, gap: 24, half: 1.13, turn: 2.6, size: { kryx: [380, 196], goliath: [400, 200], colossus: [385, 197], kraken: [430, 262], titan: [440, 175], quartz: [400, 267], sentinel: [440, 173], engine: [430, 266], heart: [360, 291] } };
+export const DOME = { near: 1, gap: 24, half: 1.13, turn: 2.6, size: { kryx: [380, 196], goliath: [400, 200], colossus: [385, 197], kraken: [430, 262], titan: [440, 175], quartz: [400, 267], sentinel: [440, 173], engine: [430, 266], heart: [360, 291], mandible: [420, 202] } };

@@ -270,7 +270,7 @@ define(['exports'], (function (exports) { 'use strict';
   const MODULES = {
     hull: { name: 'Hull', text: 'The ship takes more punishment.', say: Array(5).fill('+25 hull') },
     armour: { name: 'Armor', text: 'Every hit hurts less.', say: Array(5).fill('−1.5 damage taken per hit') },
-    shield: { name: 'Shields', text: 'A blue bubble: absorbs one whole hit and recharges.', say: ['1 charge', 'Faster recharge', '2 charges', 'Faster recharge', '3 charges'] },
+    shield: { name: 'Shields', text: 'A thicker shield: hits wear it down before they reach the hull.', say: ['+1 shield cell', 'Recharges faster', '+2 shield cells', 'Recharges faster', '+3 shield cells'] },
     speed: { name: 'Engines', text: 'The ship moves faster.', say: Array(5).fill('+9% speed') },
     damage: { name: 'Base Damage', text: 'All weapons hit harder.', say: Array(5).fill('+10% damage') },
     crit: { name: 'Critical', text: 'You find the weak spots.', say: Array(5).fill('+5% critical chance') },
@@ -336,11 +336,17 @@ define(['exports'], (function (exports) { 'use strict';
   const THREAT = 45, REGION_TIME = 150; // strength that a region adds, in seconds of this clock
   // The regions are mazes and take longer than that: the clock of the enemies goes this much slower than that of the run.
   const DRAG = .45, STRIDE = 72; // and what each region crossed adds to it
-  const LATE = 780; // Seconds in a region before the Reaper comes for the ship. After the arrow that helps whoever is lost (rules/guide.js), so that it is of use.
+  const LATE = 1080; // Seconds in a region before the Reaper comes for the ship. After the arrow that helps whoever is lost (rules/guide.js), so that it is of use.
   // By second, and by level of threat. From LONG seconds on their life grows in a straight line, and from level HARD their blows grow half as fast.
   const LONG = 620, HARD = 14, life = t => 1 + t / 92 + (t / 160) ** 2;
   const RISE = { hp: t => t < LONG ? life(t) : life(LONG) * (1 + (t - LONG) / 640), blow: n => 1 + .056 * (n < HARD ? n : HARD + (n - HARD) * .5), speed: .018, haste: .035, champion: .013 };
 
+  // The waves start slow and far away. With each level of threat, up to the last of PACE.full, the enemies fly faster, come closer, fire more often and are more.
+  // Each pair: at the first level, and at that one. `fly`: their speed. `shot`: that of their bullets. `gap`: the distance they keep. `rest`: time between attacks. `crowd`: how many.
+  const PACING = { full: 15, fly: [.46, 1], shot: [.55, 1], gap: [1.5, .85], rest: [2, .85], crowd: [.42, 1] };
+  const paceOf = (what, threat) => { const [a, b] = PACING[what]; return a + (b - a) * Math.min(1, (threat - 1) / (PACING.full - 1)); };
+  // How much harder every blow of theirs is than what its own number says. CELL: points of a cell of shield; it grows half as much as their blows do.
+  const BLOW = 1.5, CELL = 26;
   // hp, r: collision radius, dmg: contact damage, xp: size of the shard it drops. `mind`: how it behaves (game.js).
   // gun: { n: bullets, fan: angle between them, v: speed, wait: seconds, gap: distance it keeps }.
   // The weak spots of the bosses. `share`: life of each piece. `open`: seconds exposed before it calls its pieces again. `stun`: seconds without firing once they fall.
@@ -386,7 +392,7 @@ define(['exports'], (function (exports) { 'use strict';
     // The boss of the Slipstream (data/lane.js): there its life is another.
     harvester: { hp: 9000, at: 0, r: 56, dmg: 20, speed: 0, xp: 0, boss: 'The Harvester', lane: true, parts: [-30, 30, 90, 140], veil: true },
     gorger: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Gorger', lane: true, parts: [-50, 0, 50], veil: true },
-    mandible: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Hive Queen', lane: true, parts: [-50, 0, 50], veil: true },
+    mandible: { hp: 8600, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Hive Queen', lane: true, parts: [-50, 0, 50], veil: true },
     shellback: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Lurker', lane: true, parts: [-50, 0, 50], veil: true },
     crucible: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Crucible', lane: true, parts: [-50, 0, 50] },
     oldshaft: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Old Shaft', lane: true, parts: [-50, 0, 50] },
@@ -452,13 +458,19 @@ define(['exports'], (function (exports) { 'use strict';
   // Red ships and whole squadrons leave capsules, and each capsule adds the next piece of LADDER. A blow destroys the ship and half of its pieces.
   // Distances in tiles along the way, heights from -1 (ceiling) to 1 (floor). Its map is in rules/lane-map.js and what it does in rules/lane.js.
   const LANE = {
-    length: 864, scroll: 60, half: 17, stop: 810, // tiles of the way; units a second; half its height; where the screen stops for the boss
-    speed: 178, faster: 26, gun: { every: .15, dmg: 11, v: 620 }, missile: { every: .85, dmg: 26 }, option: { most: 3, share: .6, gap: 15 }, laser: { every: .11, dmg: 13, pierce: 3 }, guard: 3,
-    // The wave cannon: it fills on its own and leaves with the button of the power. `least`: how full it has to be.
-    wave: { fill: 2.6, least: .3, dmg: [60, 420], r: [11, 34], v: 540 },
-    // One blow is one ship. With three of them lost, the stream throws the ship out: the run goes on with half its hull and without the prize.
+    pace: { fly: .78, shot: .72, boss: .85, wind: .6 }, // how fast everything else goes there: what flies, its shots, the bosses, and what they drag with
+    length: 864, scroll: 48, half: 17, stop: 810, // tiles of the way; units a second; half its height; where the screen stops for the boss
+    speed: 104, faster: 14, gun: { every: .15, dmg: 11, v: 620 }, missile: { every: .85, dmg: 26 }, option: { most: 3, share: .6, gap: 15 }, laser: { every: .11, dmg: 13, pierce: 3 }, burst: 3,
+    // The fire button: each press is a `burst` of rounds, and holding it fills the charged shot of the ship (lane-shots.js), that leaves when it is let go. `least`: how full it has to be.
+    // What the ship brings with it: its main weapon, that fires along with the gun, and what its upgrades are worth here (rules/lane.js, `worth`). `soft`: the power to which its damage is raised, so that a long
+    // run does not sweep the stage; `gun` and `power`: part of the blow of the main weapon and of the ship power that gets through; `bare`: the same when nobody aims it at the open spot of a boss. `cells`: each so many cells of shield, one more hit; `most`: hits, at most.
+    // `plate`: what a point of armour takes off a blow, and `least`, what is left of it at best. `hope`: what each enemy charges the ship power.
+    aboard: { soft: .4, top: 1.9, gun: .8, power: .8, bare: .6, open: .5, cells: 2, most: 3, plate: .02, least: .6, hope: 1.6, pace: [.75, 1.4], mend: .4 },
+    wave: { fill: 2.6, least: .3, dmg: [60, 420]},
+    // Three ships, each with its whole hull. With the three of them lost, the stream throws the ship out: the run goes on with half its hull and without the prize.
     lives: 3, down: 1.3, safe: 2.6, thrown: .5,
-    hit: .13, graze: .09, crash: .13, deeper: .14, // of the hull; and how much more life its enemies have for each step of the run
+    // Part of the hull that a blow takes: small shots and small ships; the rest of what flies, and machines; rays and bosses. The shield takes one blow, whatever it is, and is back after `mend` seconds.
+    hit: { minor: 1 / 4, normal: 1 / 3, strong: 1 / 2 }, pause: 1.2, mend: 120, deeper: .14, // and how much more life its enemies have for each step of the run
     mid: { slow: .22, most: 40 },
   };
   // The twelve places it can go through: one for the whole stage, with its own creatures, its own machines and its own boss.
@@ -491,12 +503,12 @@ define(['exports'], (function (exports) { 'use strict';
   // Tusks of the floor and of the ceiling, by turns: there is always a way between them, and it moves. A wall is made of blocks of 2 × 2 tiles, that hold `hp`.
   const JAWS = { rows: 3, gap: 118, period: 3.9, high: .6 }, GROWTH = { hp: 26, thick: [2, 3] };
   const LADDER = ['speed', 'missile', 'spread', 'option', 'guard', 'laser', 'option', 'speed', 'option'];
-  const PIECES = { speed: ['Speed', 'speed'], missile: ['Missiles', 'missile'], spread: ['Spread', 'cluster'], option: ['Option', 'option'], guard: ['Force', 'shield'], laser: ['Laser', 'laser'] };
+  const PIECES = { speed: ['Speed', 'speed'], missile: ['Missiles', 'missile'], spread: ['Spread', 'cluster'], option: ['Option', 'option'], guard: ['Shield', 'shield'], laser: ['Laser', 'laser'] };
   // Who flies there. `spot`: only its core, this high, can be hurt; the rest stops the shots. Life, how it moves (rules/lane.js) and speed over the screen. `fire`: seconds between its shots.
   const FLIERS = {
     scout: { hp: 9, way: 'sine', v: 150 }, dart: { hp: 9, way: 'loop', v: 210 }, wasp: { hp: 18, way: 'dive', v: 230 }, blade: { hp: 22, way: 'chase', v: 130 }, redeye: { hp: 48, way: 'sine', v: 90, fire: 1.8 },
     disk: { hp: 90, way: 'hold', v: 150, fire: 1.3 }, ironclad: { hp: 130, way: 'hold', v: 110, fire: 1.6, fan: 3, spot: 9 }, rock: { hp: 26, way: 'drift', v: 95 }, boulder: { hp: 130, way: 'drift', v: 62, splits: 'rock' }, barrier: { hp: 120, way: 'chase', v: 60 },
-    flak: { hp: 62, way: 'ground', fire: 1.9 }, aimer: { hp: 74, way: 'aimer', still: true }, saw: { kind: 'buzz', hp: 70, way: 'saw', still: true }, piston: { hp: 110, way: 'piston', still: true }, serpent: { hp: 170, way: 'serpent', still: true }, disc: { kind: 'buzz', hp: 44, way: 'disc' }, spores: { hp: 110, way: 'hatch', fire: 1.1 }, gunner: { hp: 2600, way: 'mid', v: 70, fire: 1.5 },
+    flak: { hp: 62, way: 'ground', fire: 1.9 }, aimer: { hp: 74, way: 'aimer', still: true }, saw: { kind: 'buzz', hp: 70, way: 'saw', still: true }, piston: { hp: 110, way: 'piston', still: true }, serpent: { hp: 170, way: 'serpent', still: true }, disc: { kind: 'buzz', hp: 44, way: 'disc' }, spores: { hp: 110, way: 'hatch', fire: 1.1 }, bee: { kind: 'mosquito', hp: 26, way: 'bee', v: 92 }, gunner: { hp: 2600, way: 'mid', v: 70, fire: 1.5 },
   };
   // [tile where it enters, who, height, how many, more]. `red`: leaves a capsule, wherever it is alone. One squadron of four or more out of two leaves one when all of it falls.
   const W = (at, who, y, n = 1, more = {}) => ({ at, who, y, n, ...more });
@@ -510,17 +522,133 @@ define(['exports'], (function (exports) { 'use strict';
   // Its bosses. The Harvester: four shutters close the channel that leads to the core: only what goes in between the jaws reaches them.
   // `at`: where the shutters are, from the centre of the boss, towards its mouth. `core`: life. `open`, `shut`: seconds.
   const HARVESTER = { hold: .5, shutter: 560, at: [-176, -148, -120, -92], heart: -58, channel: 19, body: 78, long: 200, open: 5, ram: 420 };
-  // The other eleven are large ships that fill the hall. They go away through the edge of the screen and come back at another height.
+  // The other ten are large ships that fill the hall. They go away through the edge of the screen and come back at another height.
   // Only one point of each can be hurt, and only while it is open. What moves in front of them stops shots.
   // `size`: width and height (its picture, in draw/giants.js). `core`: that point, from the centre; the ship looks to the left. `own`: what only that one does.
   const GUARDIAN = {
     hold: .5, r: 21, open: 4.4, shut: 2.2, sink: .9, heights: [-46, 46, 0],
-    gorger: { size: [420, 224], core: [-150, 8], own: 'inhale', tone: 'cyan' }, mandible: { size: [420, 202], core: [-176, 30], own: 'bite', tone: 'orange' }, shellback: { size: [420, 226], core: [-104, 22], own: 'whirl', tone: 'cyan' }, crucible: { size: [410, 157], core: [-178, -4], own: 'flares', tone: 'orange' },
+    gorger: { size: [420, 224], core: [-150, 8], own: 'inhale', tone: 'cyan' }, shellback: { size: [420, 226], core: [-104, 22], own: 'whirl', tone: 'cyan' }, crucible: { size: [410, 157], core: [-178, -4], own: 'flares', tone: 'orange' },
     oldshaft: { size: [400, 212], core: [-128, 0], own: 'rocks', tone: 'gold' }, oracle: { size: [342, 250], core: [-75, 0], own: 'whirl', tone: 'violet' }, observatory: { size: [400, 204], core: [54, 0], own: 'beams', tone: 'cyan' }, nightbloom: { size: [360, 206], core: [-155, 0], own: 'inhale', tone: 'gold' },
     orrery: { size: [340, 254], core: [26, 0], own: 'saws', tone: 'violet' }, archivist: { size: [380, 231], core: [-122, 0], own: 'beams', tone: 'cyan' }, turbine: { size: [400, 222], core: [-103, -44], own: 'inhale', tone: 'orange' },
   };
-  // Hard: how much of the whole hull a wall takes, in any region.
-  const WALL = .05;
+  // The Hive Queen (rules/lane-queen.js). `pic`: size of her picture, `k`: its scale, and points in it: her `eyes`, her `combs` and her `gun`.
+  // `open`: seconds until her next wave. `bees`: how many, and one more for each phase. `beat`: seconds between blows to the ceiling.
+  // `honey`: what it leaves of the speed of the ship and for how long, its gravity, where the six drops fall between the edge and her, when each comes loose, and the radius of each kind.
+  // `laser`: seconds until her eyes stop turning (`lock`), until they fire (`load`), that they `burn` and that she waits.
+  const QUEEN = {
+    hold: .27, size: [420, 202],
+    honey: { slow: .3, secs: 2.5, g: 640, lanes: [.21, .02, .42, .64, .82, .97], wait: [.55, 1.08, .72, 1.3, .9, .38], r: [26, 19, 29, 23, 12, 31] }, pic: [1050, 504], k: .4, eyes: [[895, 305], [846, 272]], gun: [1015, 350], combs: [[600, 288], [695, 338], [485, 398], [580, 420], [430, 430], [510, 455], [225, 298], [365, 300]],
+    open: 11, bite: 2.4, bees: 8,
+    // Her bees, in the order in which they come out. `v`: speed, `hp`: times the common life, `k`: units for each pixel, `turn`: how fast it changes its way. The guard stops, aims and dashes; the forager leaves a drop of honey when it dies.
+    breeds: { obrera: { v: 92, hp: 1, k: .4, turn: 2.4 }, exploradora: { v: 130, hp: .5, k: .36, turn: 3.4 }, recolectora: { v: 70, hp: 1.1, k: .4, turn: 2 }, guardiana: { v: 74, hp: 2, k: .42, turn: 2, dash: 330, every: 3.4 } },
+    beat: 3.2, laser: { lock: 1.15, load: 1.6, burn: .75, rest: 1.1, half: 7, len: 900, wide: .3 },
+  };
+  // What a wall takes of the whole hull, in any region, and how hard it throws the ship back. In normal the shield has nothing to do with it.
+  const WALL = { normal: .005, hard: .1, back: 150, side: 95 };
+
+  // Written by scripts/honey.py from the author's kit: size, pivot and radius of the bulb of each piece, in pixels of its picture.
+  const HONEY = {
+    ambar: {"w":153,"h":286,"at":[78,211],"r":70},
+    espiral: {"w":107,"h":301,"at":[52,243],"r":49},
+    gema: {"w":162,"h":251,"at":[80,102],"r":73},
+    doble: {"w":175,"h":299,"at":[36,229],"r":59},
+    hilo: {"w":60,"h":297,"at":[30,252],"r":30},
+    esfera: {"w":210,"h":201,"at":[105,104],"r":94},
+    brote: {"w":248,"h":58,"at":[123,0],"r":0},
+    estirada: {"w":249,"h":262,"at":[125,4],"r":0},
+    panal: {"w":251,"h":227,"at":[122,117],"r":0},
+    arco: {"w":204,"h":229,"at":[101,115],"r":0},
+    astilla: {"w":192,"h":255,"at":[91,129],"r":0},
+    cera: {"w":244,"h":219,"at":[120,111],"r":0},
+    suelo: {"w":280,"h":159,"at":[139,147],"r":0},
+    impacto: {"w":254,"h":243,"at":[131,145],"r":0},
+    perlas: {"w":224,"h":126,"at":[123,84],"r":0},
+    cubierta: {"w":301,"h":134,"at":[152,47],"r":0},
+    obrera0: {"w":109,"h":106,"at":[54,72],"r":30},
+    obrera1: {"w":109,"h":91,"at":[54,57],"r":30},
+    obrera2: {"w":109,"h":68,"at":[54,34],"r":30},
+    obrera3: {"w":109,"h":101,"at":[54,67],"r":30},
+    exploradora0: {"w":109,"h":98,"at":[54,71],"r":30},
+    exploradora1: {"w":109,"h":83,"at":[54,56],"r":30},
+    exploradora2: {"w":109,"h":56,"at":[54,29],"r":30},
+    exploradora3: {"w":109,"h":93,"at":[54,66],"r":30},
+    guardiana0: {"w":110,"h":107,"at":[55,74],"r":30},
+    guardiana1: {"w":110,"h":91,"at":[55,58],"r":30},
+    guardiana2: {"w":110,"h":66,"at":[55,33],"r":30},
+    guardiana3: {"w":110,"h":102,"at":[55,69],"r":30},
+    recolectora0: {"w":109,"h":107,"at":[54,75],"r":30},
+    recolectora1: {"w":109,"h":91,"at":[54,59],"r":30},
+    recolectora2: {"w":109,"h":65,"at":[54,33],"r":30},
+    recolectora3: {"w":109,"h":101,"at":[54,69],"r":30},
+  };
+
+  // The charged shot of each ship in the Slipstream: hold the fire button, let go, and it leaves. None is the same as another.
+  // Each one is a list of parts, that rules/lane-shots.js fires:
+  //   `n`: how many. `fan`: angle they open, `rows`: distance between them, `ring`: all around. `beat`: seconds between one and the next. `from`: 'roof', 'floor' or 'sides', instead of the nose.
+  //   `dmg`: part of LANE.wave.dmg that each one deals. `r`: size. `v`: speed. `look`: crescent, orb, comet or blade. `tone`: its light.
+  //   `home`: turns towards enemies. `sway`: goes up and down. `back`: comes back. `grow`: gets larger. `slow`: brakes. `life`: seconds, and `pop`: what it bursts into then, or when it hits. `drag`: pulls enemies in.
+  //   `beam`: a ray that stays lit: its seconds; `rows` and `sweep` move it.
+  //   `heal`: part of the hull. `safe`: seconds untouchable. `mend`: seconds taken off the wait for the shield. `clear`: erases every bullet.
+  const s = (name, text, ...parts) => ({ name, text, parts }), c = (n, dmg, o = {}) => ({ n, dmg, v: 540, r: 10, look: 'comet', tone: 'cyan', ...o });
+  const CHARGED = {
+    vanguard: s('Wave Cannon', 'One great wave that goes through everything', c(1, 1, { r: 34, look: 'crescent' })),
+    skarrh: s('Crimson Salvo', 'Five heavy rounds in a fan', c(5, .36, { fan: .7, r: 14, tone: 'gold' })),
+    bastion: s('Battering Wall', 'A slow wall of light that erases shots', c(3, .5, { rows: 46, v: 260, r: 26, look: 'crescent', tone: 'gold' })),
+    phantom: s('Ghost Step', 'Two seconds untouchable, and a lance', c(1, 1, { v: 900, r: 14, tone: 'green' }), { safe: 2 }),
+    solaris: s('Sunspot', 'A sun that swells until it bursts', c(1, .5, { v: 210, r: 16, grow: 34, look: 'orb', tone: 'orange', life: 1.1, pop: c(10, .2, { ring: true, tone: 'orange' }) })),
+    weaver: s('Abyss Seed', 'A dark seed that drags enemies in', c(1, 1, { v: 170, r: 24, look: 'orb', tone: 'violet', drag: 150, life: 1.7, pop: c(6, .15, { ring: true, tone: 'violet' }) })),
+    prism: s('Split Spectrum', 'A bolt that breaks into seven', c(1, .4, { r: 16, tone: 'violet', life: .3, pop: c(7, .22, { fan: 1.1, tone: 'rose' }) })),
+    tempest: s('Thunder Row', 'Lightning falls ahead, column by column', c(6, .5, { from: 'roof', beat: .08, v: 900, r: 13 })),
+    ironbore: s('Siege Drill', 'A drill that grinds through walls and hulls', c(1, .4, { v: 240, r: 24, look: 'blade', tone: 'orange', again: .2, bore: true })),
+    bloom: s('Seed Burst', 'Seeds all around, and a little repair', c(12, .5, { ring: true, v: 360, tone: 'gold' }), { heal: .06 }),
+    ouroboros: s('Closed Circle', 'A ring that goes out and comes back', c(1, .7, { r: 30, look: 'blade', tone: 'violet', back: 420, again: 1.2 })),
+    bulwark: s('Fighter Wing', 'Six guided fighters leave at once', c(6, .3, { rows: 18, v: 330, home: 5, tone: 'orange' })),
+    eclipse: s('Blackout', 'Every enemy shot goes dark', c(1, 1, { r: 26, look: 'crescent', tone: 'violet' }), { clear: true }),
+    cryos: s('Glacier Lance', 'Three splinters that shatter where they hit', c(3, .3, { fan: .2, pierce: 0, life: 1, pop: c(5, .1, { ring: true, v: 300 }) })),
+    seraph: s('Feather Storm', 'Ten feathers of light that seek', c(10, .15, { fan: 2.4, v: 380, home: 6, r: 7, tone: 'gold' })),
+    ronin: s('Iaido', 'One cut across the whole screen, at once', c(1, 1.1, { v: 1400, r: 20, look: 'blade', tone: 'rose' })),
+    devourer: s('Emerald Torrent', 'A wide beam that burns for a second', { beam: 1.1, w: 26, dmg: 1.5, tone: 'green' }),
+    scrap: s('Scrap Shot', 'A handful of hot iron', c(14, .16, { fan: 1, v: 480, r: 7, scatter: true, tone: 'orange' })),
+    magma: s('Lava Bombs', 'Three bombs that burst in fire', c(3, .3, { fan: .9, v: 330, r: 15, look: 'orb', tone: 'orange', life: .7, pop: c(6, .13, { ring: true, v: 260, tone: 'orange' }) })),
+    hive: s('Wasp Cloud', 'A cloud of wasps, one after another', c(12, .09, { beat: .05, v: 300, home: 7, r: 6, scatter: true, fan: 1.8, tone: 'gold' })),
+    leviatan: s('Deep Chord', 'Four waves of sound that grow', c(4, .36, { beat: .16, v: 400, r: 12, grow: 40, look: 'crescent' })),
+    singularity: s('Event Horizon', 'Two black suns that pull and collapse', c(2, .6, { rows: 90, v: 200, r: 20, look: 'orb', tone: 'rose', drag: 110, life: 1.5, pop: c(4, .15, { ring: true, tone: 'rose' }) })),
+    railgun: s('Hypervelocity Slug', 'The hardest single shot of the fleet', c(1, 1.5, { v: 1500, r: 11, bore: true })),
+    mantis: s('Twin Scythes', 'Two blades that open and close', c(2, .6, { rows: 26, r: 22, look: 'blade', sway: 210, tone: 'green' })),
+    chronos: s('Second Hand', 'The same shot, three times', c(3, .42, { beat: .3, r: 20, look: 'crescent', tone: 'gold' })),
+    helios: s('Solar Arc', 'Flares from the floor and from the ceiling', c(4, .3, { from: 'sides', v: 620, r: 16, tone: 'gold' }), c(1, .3, { r: 16, tone: 'gold' })),
+    prismatic: s('Triple Prism', 'Three beams side by side', { beam: .8, w: 10, rows: 40, n: 3, dmg: .55, tone: 'rose' }),
+    ark: s('Root Volley', 'Roots that climb from the floor', c(7, .5, { from: 'floor', beat: .07, v: 520, r: 13, tone: 'green' }), { heal: .04 }),
+    claw: s('Grab and Throw', 'A heavy claw that comes back', c(2, .45, { rows: 30, r: 22, look: 'blade', tone: 'orange', back: 430, again: 1 })),
+    angler: s('Lantern', 'A lure that enemies cannot leave', c(1, .3, { v: 130, r: 18, look: 'orb', tone: 'cyan', drag: 190, again: .25, life: 2.2 })),
+    nautilus: s('Ink Jet', 'Ink that erases shots, then eight arms', c(8, .22, { fan: 1.5, sway: 120, v: 420, tone: 'violet' }), { clear: true }),
+    obelisk: s('Falling Verdict', 'Three columns fall one by one', c(3, .7, { from: 'roof', beat: .22, v: 1100, r: 24, look: 'crescent', tone: 'gold' })),
+    orrery: s('Planet Fall', 'Five planets in a row', c(5, .32, { beat: .11, v: 460, r: 17, look: 'orb', sway: 90, tone: 'gold' })),
+    loco: s('Runaway Boiler', 'A charge that hits like a train', c(7, .22, { beat: .06, v: 760, r: 16, look: 'orb', tone: 'orange' }), { safe: 1 }),
+    crane: s('Paper Cranes', 'Four folded blades that go and return', c(4, .3, { fan: .9, r: 13, look: 'blade', tone: 'gold', back: 430, again: 1 })),
+    legion: s('Eight as One', 'Eight bolts that join ahead', c(8, .22, { rows: 24, v: 560, r: 8, meet: true, tone: 'violet' })),
+    diamond: s('Seven Facets', 'Six rays of every color', ...['rose', 'orange', 'gold', 'green', 'cyan', 'violet'].map((tone, i) => c(1, .3, { tone, v: 820, r: 12, tilt: (i - 2.5) * .1 }))),
+    bathy: s('Depth Charge', 'It sinks into the ranks and goes off', c(1, .5, { v: 300, r: 20, look: 'orb', pierce: 0, life: 1, pop: c(14, .17, { ring: true, v: 300 }) })),
+    nacre: s('Broken Necklace', 'Nine pearls, and the shield comes sooner', c(9, .2, { beat: .05, sway: 150, v: 480, r: 9, look: 'orb', tone: 'rose' }), { mend: 20 }),
+    arsenal: s('Full Payload', 'Fourteen missiles', c(14, .1, { fan: 2, beat: .03, v: 260, home: 5, r: 8, tone: 'orange' })),
+    icebreaker: s('Icebreaker', 'A bow wave that breaks walls and ranks', c(1, .9, { v: 330, r: 22, grow: 26, look: 'crescent', bore: true })),
+    corsair: s('Both Sides', 'Volleys ahead and behind', c(4, .4, { fan: .4, r: 12, tone: 'orange' }), c(4, .4, { fan: .4, r: 12, tone: 'orange', tilt: Math.PI })),
+    biodome: s('Pollen', 'A slow cloud that eats whatever enters', c(9, .1, { fan: 1.4, v: 250, slow: .6, r: 20, look: 'orb', tone: 'green', again: .4, life: 2 }), { heal: .05 }),
+    dynamo: s('Coil Discharge', 'A beam that sweeps up and down', { beam: 1, w: 12, dmg: 2.2, sweep: 60, tone: 'cyan' }),
+    obsidian: s('Glass Volcano', 'Hot stone leaps from the floor', c(9, .24, { from: 'floor', beat: .04, v: 460, r: 11, scatter: true, tone: 'orange' })),
+    ribbon: s('Crossed Ribbons', 'Two lights that cross without end', c(2, .24, { sway: 260, v: 300, r: 17, look: 'orb', tone: 'violet', again: .3 })),
+    comet: s('Falling Star', 'A star with a tail of sparks', c(1, .8, { v: 700, r: 24, look: 'orb' }), c(8, .1, { beat: .04, v: 520, fan: .5, scatter: true, r: 6, tone: 'gold' })),
+    triplane: s('Red Spin', 'A spin with every gun open', c(16, .55, { ring: true, beat: .03, v: 560, r: 8, tone: 'rose' }), { safe: .8 }),
+    raven: s('Murder', 'Six black feathers, one for each prey', c(6, .24, { ring: true, v: 420, home: 9, r: 9, look: 'blade', tone: 'violet' })),
+    grappler: s('Demolition Swing', 'A ball that crushes all it touches', c(1, .5, { v: 250, r: 30, look: 'orb', tone: 'orange', sway: 170, again: .25, bore: true })),
+    dragonfly: s('Wing Gust', 'Wind that throws shots away', c(5, .24, { rows: 34, v: 620, r: 17, look: 'crescent', tone: 'green' }), { clear: true }),
+    lancer: s('Needle Ray', 'A thin beam that reaches the end', { beam: 1.4, w: 8, dmg: 1.7, tone: 'gold' }),
+    rocket: s('Second Stage', 'One huge rocket', c(1, .8, { v: 120, rush: 900, r: 20, tone: 'orange', pierce: 0, life: 1.4, pop: c(12, .16, { ring: true, tone: 'orange' }) })),
+    mercy: s('Healing Pulse', 'A mild wave that repairs an eighth of the hull', c(1, .5, { r: 28, look: 'crescent', tone: 'green' }), { heal: .125 }),
+    eagle: s('Sun Talons', 'Five eagles in formation', c(5, .32, { wedge: 24, v: 640, r: 13, tone: 'gold' })),
+    racer: s('Afterburner', 'Three bolts too fast to see', c(3, .42, { beat: .07, v: 1300, r: 12, tone: 'rose' }), { safe: .6 }),
+    bubble: s('Bubble Stream', 'Bubbles that float, bounce and burst', c(8, .16, { fan: 1.6, v: 230, slow: .5, r: 15, look: 'orb', bounce: true, life: 2, pop: c(3, .08, { ring: true, r: 6 }) })),
+  };
 
   // What is solid in each module of the side-scrolling stages: 40 × 42 bits, row by row. Written by scripts/modules.py.
   const MASKS = {
@@ -1028,7 +1156,7 @@ define(['exports'], (function (exports) { 'use strict';
   };
   // The dome that shuts a boss in (rules/ward.js). `size`: width and height of its hull. `near`: how much of its length is behind the dome. `gap`: units to spare.
   // `half`: from the middle of the dome to its end, in radians. `turn`: radians a second.
-  const DOME = { near: 1, gap: 24, half: 1.13, turn: 2.6, size: { kryx: [380, 196], goliath: [400, 200], colossus: [385, 197], kraken: [430, 262], titan: [440, 175], quartz: [400, 267], sentinel: [440, 173], engine: [430, 266], heart: [360, 291] } };
+  const DOME = { near: 1, gap: 24, half: 1.13, turn: 2.6, size: { kryx: [380, 196], goliath: [400, 200], colossus: [385, 197], kraken: [430, 262], titan: [440, 175], quartz: [400, 267], sentinel: [440, 173], engine: [430, 266], heart: [360, 291], mandible: [420, 202] } };
 
   // The bosses in pieces, one for each region: the author's kit. How they move and what has to be done to each is in rules/rigs.js; their pieces, in rig-frames.js.
   //   `maul`: part of the hull that its punishment takes. It goes through the shields. `far`: how far it stays from the ship. `v`: speed. `loose`: how far over or under it the ship can go before it follows. `level`: its height in the arena, when it does not follow.
@@ -1123,12 +1251,28 @@ define(['exports'], (function (exports) { 'use strict';
   // Units: how near the ship opens a door or is told about it, picks up the pass, and works a console. Seconds: the console, the door sliding, and between two warnings.
   const DOOR = { near: 120, touch: 30, reach: 96, time: 3, slide: .7, tell: 14 };
 
+  // What makes each ship different in the metal, before its weapons: how fast it is, how much shield it carries, and what it takes.
+  //   `speed`: times the common speed. `shield`: cells of CELL points each. `armour`: what every hit loses. `screen`: part of each bullet that its shield turns away.
+  //   `mend`: how much faster its shield comes back. `evolved`: the weapon it brings already evolved, that takes no place.
+  const t = (speed, shield, armour = 0, more = {}) => ({ speed, shield, armour, screen: 0, mend: 1, evolved: null, ...more });
+  const TRAITS = {
+    vanguard: t(1, 1.4, 1), skarrh: t(1.1, 1, 1), solaris: t(1, 1), weaver: t(1, 1.4), prism: t(1.05, 1.6, 0, { mend: 1.3 }), tempest: t(1.12, 1.2), eclipse: t(1.16, 1, 0, { screen: .3 }), cryos: t(1.04, 1.5),
+    // The slow ones: they cannot get out of the way, so shots matter less to them.
+    bulwark: t(.62, 3, 2, { screen: .65 }), bastion: t(.72, 2.8, 3, { screen: .5 }), magma: t(.74, 1.6, 5), ironbore: t(.8, 1.4, 5), bathy: t(.76, 1.8, 4, { screen: .3 }), grappler: t(.76, 1.4, 5), claw: t(.86, 1.4, 4), loco: t(.88, 1.6, 3), hive: t(.88, 1.6, 2), scrap: t(.92, 1.4, 3), biodome: t(.88, 2.2, 1, { mend: 1.3 }), ark: t(.9, 2, 2), mercy: t(.92, 2.2, 1, { mend: 1.4 }), arsenal: t(.92, 1.2, 2), corsair: t(1.02, 1.2, 3), obsidian: t(.96, 1.4, 3), icebreaker: t(.96, 1.6, 3), leviatan: t(.94, 1.6, 2), nautilus: t(.96, 2, 1),
+    // The quick ones: next to nothing between them and the void.
+    phantom: t(1.32, .8), seraph: t(1.26, 1), ronin: t(1.26, .8), racer: t(1.5, .7), dragonfly: t(1.36, .8), raven: t(1.3, .8), triplane: t(1.24, 1), mantis: t(1.22, 1.1, 1), helios: t(1.2, 1), prismatic: t(1.12, 1.4), ribbon: t(1.2, 1.1), crane: t(1.24, 1), eagle: t(1.18, 1.2),
+    // Those of the shield.
+    nacre: t(1.08, 2.4, 0, { mend: 1.8 }), ouroboros: t(.94, 2.4, 0, { mend: 1.3 }), chronos: t(1.02, 1.6, 0, { mend: 1.6 }), legion: t(1.04, 1.8), bubble: t(1, 2.4, 0, { mend: 1.4 }), bloom: t(.98, 1.6, 1), devourer: t(.98, 1, 3), angler: t(1, 1.6, 1), obelisk: t(.96, 2.2, 2), railgun: t(1, 1.2, 1),
+    // Those that come with a weapon already evolved.
+    lancer: t(.96, 1, 0, { evolved: 'laser' }), orrery: t(1.02, 1.2, 0, { evolved: 'pearl' }), diamond: t(1.08, 1, 0, { evolved: 'arc' }), singularity: t(1.06, 1, 0, { evolved: 'field' }), rocket: t(1.08, 1.2, 1, { evolved: 'missile' }), dynamo: t(1, 1.2, 0, { evolved: 'pylon' }), comet: t(1.24, .8, 0, { evolved: 'cannon' }),
+  };
+
   // Twenty more ships, with the same fields as those in ships.js. What they do is in rules/fleet.js and what their power looks like in draw/fleet-show.js.
   // How each one opens is a first idea, except Bubblefin's: the author will say what some of them ask for.
   const lost = (id, found, where) => ({ found, unlock: { stat: 'ship_' + id, need: 1, text: `${where}. Follow its signal and break the wall` } }), total = (stat, need, text) => ({ unlock: { stat, need, text } });
   const FLEET2 = {
-    bathy: { name: 'Bathysphere', role: 'Deep explorer', tone: 'cyan', hull: 138, speed: .84, damage: 1, start: { mines: 1, cannon: 1 }, bars: [2, 6, 4], passive: 'Thick plates: every hit takes 3 less hull', power: { name: 'Depth Charges', text: 'Five seconds dropping charges above and below.', life: 5 }, ...lost('bathy', 13, 'Resting on the Abyssal Reef') },
-    nacre: { name: 'Nacre', role: 'Living pearl', tone: 'violet', hull: 90, speed: 1.1, damage: 1.02, start: { pearl: 2 }, bars: [5, 3, 4], passive: 'Comes with one shield charge. Repairs 10 hull when a charge breaks', power: { name: 'String of Pearls', text: 'Five seconds of pearls that open in a ring and seek enemies.', life: 5 }, ...lost('nacre', 3, 'Drifting in the Veil Storm') },
+    bathy: { name: 'Bathysphere', role: 'Deep explorer', tone: 'cyan', hull: 138, speed: .84, damage: 1, start: { mines: 1, cannon: 1 }, bars: [2, 6, 4], passive: 'Pressure hull: thick plates and a bullet screen', power: { name: 'Depth Charges', text: 'Five seconds dropping charges above and below.', life: 5 }, ...lost('bathy', 13, 'Resting on the Abyssal Reef') },
+    nacre: { name: 'Nacre', role: 'Living pearl', tone: 'violet', hull: 90, speed: 1.1, damage: 1.02, start: { pearl: 2 }, bars: [5, 3, 4], passive: 'Repairs 10 hull when its shield breaks', power: { name: 'String of Pearls', text: 'Five seconds of pearls that open in a ring and seek enemies.', life: 5 }, ...lost('nacre', 3, 'Drifting in the Veil Storm') },
     arsenal: { name: 'VF-16 Arsenal', role: 'Missile boat', tone: 'orange', hull: 112, speed: .94, damage: 1, start: { missile: 2, cannon: 1 }, bars: [3, 4, 6], passive: 'Explosions deal 15% more damage', power: { name: 'Empty the Racks', text: 'Three seconds of torpedoes, one after another.', life: 3 }, ...total('kills', 10000, 'Destroy 10000 enemies') },
     icebreaker: { name: 'Icebreaker', role: 'Glacier cutter', tone: 'cyan', hull: 106, speed: 1, damage: 1.02, start: { pearl: 1, laser: 1 }, bars: [4, 4, 5], passive: '+35% damage to slowed or frozen enemies', power: { name: 'Shatter', text: 'Four waves of ice that freeze, and a hail of splinters.', life: 4 }, ...lost('icebreaker', 5, 'Frozen in the Crystal Hollow') },
     corsair: { name: 'Corsair', role: 'Privateer', tone: 'orange', hull: 110, speed: 1.02, damage: 1.04, start: { cannon: 2, missile: 1 }, bars: [4, 4, 5], passive: 'Elites and bosses drop twice the cores', power: { name: 'Fire at Will', text: 'Four seconds of cannon volleys from both sides.', life: 4 }, ...lost('corsair', 4, 'Boarded in the Ship Graveyard') },
@@ -1155,7 +1299,7 @@ define(['exports'], (function (exports) { 'use strict';
   const SHIPS = {
     vanguard: { name: 'VF-01 Vanguard', role: 'Balanced', tone: 'cyan', hull: 100, speed: 1, damage: 1, start: { cannon: 1 }, bars: [4, 3, 3], passive: '+10% experience', power: { name: 'Nova', text: 'Clears the screen of bullets and damages everyone.', life: 0 } },
     skarrh: { name: 'Crimson Skarrh', role: 'Assault', tone: 'gold', hull: 92, speed: 1.08, damage: 1.08, start: { cannon: 1, option: 2 }, bars: [4, 2, 4], passive: '+8% critical chance', power: { name: 'Broadside', text: 'Three seconds of fire in every direction.', life: 3.2 } },
-    bastion: { name: 'VF-02 Bastion', role: 'Heavy armor', tone: 'gold', hull: 120, speed: .84, damage: .94, start: { cannon: 2 }, bars: [2, 6, 3], passive: 'Comes with one shield charge', power: { name: 'Aegis', text: 'Invulnerable for four seconds. Reflects bullets and rams.', life: 4 }, unlock: { stat: 'boss0', need: 1, text: 'Defeat the Precursor Rift Titan' } },
+    bastion: { name: 'VF-02 Bastion', role: 'Heavy armor', tone: 'gold', hull: 120, speed: .84, damage: .94, start: { cannon: 2 }, bars: [2, 6, 3], passive: 'Its bullet screen takes half the strength from every shot', power: { name: 'Aegis', text: 'Invulnerable for four seconds. Reflects bullets and rams.', life: 4 }, unlock: { stat: 'boss0', need: 1, text: 'Defeat the Precursor Rift Titan' } },
     phantom: { name: 'VF-03 Phantom', role: 'Speed and stealth', tone: 'green', hull: 80, speed: 1.22, damage: 1.12, start: { laser: 3 }, bars: [6, 1, 4], passive: 'Twice as long safe after a hit', power: { name: 'Phantom Jump', text: 'Vanishes for five seconds and deals double damage.', life: 5 }, unlock: { stat: 'secrets', need: 8, text: 'Find 8 secrets' } },
     solaris: { name: 'VF-04 Solaris', role: 'Thermal attack', tone: 'gold', hull: 84, speed: 1, damage: 1.18, start: { missile: 3 }, bars: [4, 2, 6], passive: '+20% area', power: { name: 'Flare', text: 'A ring of fire burns everything and melts bullets.', life: 5 }, unlock: { stat: 'boss1', need: 1, text: 'Defeat the Iron Goliath' } },
     weaver: { name: 'VF-05 Void Weaver', role: 'Void biology', tone: 'violet', hull: 100, speed: 1, damage: 1.05, start: { field: 3, cannon: 1 }, bars: [4, 3, 4], passive: 'Repairs 1 hull every 12 kills', power: { name: 'Abyss', text: 'A black hole pulls everyone in and bursts.', life: 3.2 }, unlock: { stat: 'kills', need: 4000, text: 'Destroy 4000 enemies' } },
@@ -1192,6 +1336,9 @@ define(['exports'], (function (exports) { 'use strict';
     diamond: { name: 'Diamond', role: 'Mythic', tone: 'rose', hull: 92, speed: 1.08, damage: 1.06, start: { laser: 1, arc: 1 }, bars: [5, 3, 6], passive: 'The diamond chest shows up ten times as often', power: { name: 'Spectrum', text: 'Four seconds: seven beams of color that pierce everything.', life: 4 }, unlock: { stat: 'diamonds', need: 5, text: 'Install 5 diamond upgrades' } },
     ...FLEET2,
   };
+  // Its speed, its shield and its armour are in traits.js. The bars of the hangar, from 1 to 6, come from them: speed, hull, shield and attack.
+  const mark = (v, a, b) => Math.max(1, Math.min(6, Math.round(1 + (v - a) / (b - a) * 5)));
+  for (const [id, s] of Object.entries(SHIPS)) { Object.assign(s, TRAITS[id]); s.bars = [mark(s.speed, .62, 1.4), mark(s.hull, 78, 150), mark(s.shield * (1 + s.screen), .7, 4), s.bars[2]]; }
 
   // A ship adrift is only a silhouette until it is touched. Then a light crosses it: seconds it takes (`at`, with time almost stopped)
   // and when it leaves for the hangar (`leave`). A ship already found is not on the map any more: its place holds the cores.
@@ -1205,7 +1352,7 @@ define(['exports'], (function (exports) { 'use strict';
 
   // The workshop: what is bought between games with cores, and stays. `each`: what one level gives; `cost`: of the first level, and each one costs more.
   const PERKS = {
-    hull: { name: 'Hull', say: '+10 hull', max: 5, cost: 8 }, armour: { name: 'Armor', say: '−1 damage taken per hit', max: 4, cost: 14 }, shield: { name: 'Shields', say: '+1 shield charge', max: 2, cost: 45 }, regen: { name: 'Repair', say: '+1 hull every 10 seconds', max: 3, cost: 18 },
+    hull: { name: 'Hull', say: '+10 hull', max: 5, cost: 8 }, armour: { name: 'Armor', say: '−1 damage taken per hit', max: 4, cost: 14 }, shield: { name: 'Shields', say: '+1 shield cell', max: 2, cost: 45 }, regen: { name: 'Repair', say: '+1 hull every 10 seconds', max: 3, cost: 18 },
     damage: { name: 'Base Damage', say: '+6% damage', max: 5, cost: 12 }, haste: { name: 'Fire Rate', say: '−4% reload time', max: 5, cost: 12 }, crit: { name: 'Critical', say: '+3% critical chance', max: 5, cost: 10 }, critical: { name: 'Critical Damage', say: '+20% critical damage', max: 3, cost: 16 },
     area: { name: 'Area', say: '+5% area', max: 4, cost: 10 }, speed: { name: 'Engines', say: '+4% speed', max: 3, cost: 10 }, magnet: { name: 'Magnet', say: '+25% reach', max: 4, cost: 6 }, learn: { name: 'Learning', say: '+5% experience', max: 4, cost: 12 },
     luck: { name: 'Luck', say: '+20% rare upgrades', max: 3, cost: 18 }, hope: { name: 'Hope', say: 'Power charges 10% sooner', max: 3, cost: 14 }, reroll: { name: 'Reroll', say: 'One free reroll per run', max: 3, cost: 9 }, greed: { name: 'Prospecting', say: '+15% cores', max: 3, cost: 15 }, trail: { name: 'Cold Trail', say: '+1 minute per region until the Devourer', max: 5, cost: 10 }, revive: { name: 'Second Life', say: 'Once per run, return with half hull', max: 1, cost: 90 },
@@ -1293,8 +1440,11 @@ define(['exports'], (function (exports) { 'use strict';
   exports.ARRIVAL = ARRIVAL;
   exports.ARSENAL = ARSENAL;
   exports.BESTIARY = BESTIARY;
+  exports.BLOW = BLOW;
   exports.BOSSES = BOSSES;
   exports.BOSS_HP = BOSS_HP;
+  exports.CELL = CELL;
+  exports.CHARGED = CHARGED;
   exports.CORES = CORES;
   exports.DEVOURER = DEVOURER;
   exports.DOME = DOME;
@@ -1313,6 +1463,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.GROWTH = GROWTH;
   exports.GUARDIAN = GUARDIAN;
   exports.HARVESTER = HARVESTER;
+  exports.HONEY = HONEY;
   exports.ITEMS = ITEMS;
   exports.JAWS = JAWS;
   exports.LADDER = LADDER;
@@ -1337,6 +1488,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.PISTON = PISTON;
   exports.POWER = POWER;
   exports.PRESS = PRESS;
+  exports.QUEEN = QUEEN;
   exports.REGION_TIME = REGION_TIME;
   exports.RICH = RICH;
   exports.RIG = RIG;
@@ -1367,6 +1519,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.bossAt = bossAt;
   exports.crowdAt = crowdAt;
   exports.gradeAt = gradeAt;
+  exports.paceOf = paceOf;
   exports.perkCost = perkCost;
   exports.tierOf = tierOf;
 

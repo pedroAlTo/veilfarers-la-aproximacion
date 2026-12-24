@@ -2,13 +2,19 @@
 // Red ships and whole squadrons leave capsules, and each capsule adds the next piece of LADDER. A blow destroys the ship and half of its pieces.
 // Distances in tiles along the way, heights from -1 (ceiling) to 1 (floor). Its map is in rules/lane-map.js and what it does in rules/lane.js.
 export const LANE = {
-  length: 864, scroll: 60, half: 17, stop: 810, // tiles of the way; units a second; half its height; where the screen stops for the boss
-  speed: 178, faster: 26, gun: { every: .15, dmg: 11, v: 620 }, missile: { every: .85, dmg: 26 }, option: { most: 3, share: .6, gap: 15 }, laser: { every: .11, dmg: 13, pierce: 3 }, guard: 3,
-  // The wave cannon: it fills on its own and leaves with the button of the power. `least`: how full it has to be.
+  pace: { fly: .78, shot: .72, boss: .85, wind: .6 }, // how fast everything else goes there: what flies, its shots, the bosses, and what they drag with
+  length: 864, scroll: 48, half: 17, stop: 810, // tiles of the way; units a second; half its height; where the screen stops for the boss
+  speed: 104, faster: 14, gun: { every: .15, dmg: 11, v: 620 }, missile: { every: .85, dmg: 26 }, option: { most: 3, share: .6, gap: 15 }, laser: { every: .11, dmg: 13, pierce: 3 }, burst: 3,
+  // The fire button: each press is a `burst` of rounds, and holding it fills the charged shot of the ship (lane-shots.js), that leaves when it is let go. `least`: how full it has to be.
+  // What the ship brings with it: its main weapon, that fires along with the gun, and what its upgrades are worth here (rules/lane.js, `worth`). `soft`: the power to which its damage is raised, so that a long
+  // run does not sweep the stage; `gun` and `power`: part of the blow of the main weapon and of the ship power that gets through; `bare`: the same when nobody aims it at the open spot of a boss. `cells`: each so many cells of shield, one more hit; `most`: hits, at most.
+  // `plate`: what a point of armour takes off a blow, and `least`, what is left of it at best. `hope`: what each enemy charges the ship power.
+  aboard: { soft: .4, top: 1.9, gun: .8, power: .8, bare: .6, open: .5, cells: 2, most: 3, plate: .02, least: .6, hope: 1.6, pace: [.75, 1.4], mend: .4 },
   wave: { fill: 2.6, least: .3, dmg: [60, 420], r: [11, 34], v: 540 },
-  // One blow is one ship. With three of them lost, the stream throws the ship out: the run goes on with half its hull and without the prize.
+  // Three ships, each with its whole hull. With the three of them lost, the stream throws the ship out: the run goes on with half its hull and without the prize.
   lives: 3, down: 1.3, safe: 2.6, thrown: .5,
-  hit: .13, graze: .09, crash: .13, deeper: .14, // of the hull; and how much more life its enemies have for each step of the run
+  // Part of the hull that a blow takes: small shots and small ships; the rest of what flies, and machines; rays and bosses. The shield takes one blow, whatever it is, and is back after `mend` seconds.
+  hit: { minor: 1 / 4, normal: 1 / 3, strong: 1 / 2 }, pause: 1.2, mend: 120, deeper: .14, // and how much more life its enemies have for each step of the run
   mid: { from: 452, slow: .22, most: 40 },
 };
 // The twelve places it can go through: one for the whole stage, with its own creatures, its own machines and its own boss.
@@ -41,12 +47,12 @@ export const TONGUE = { period: 5.6, warn: 1, grow: 1.35, hold: .25, leave: .95,
 // Tusks of the floor and of the ceiling, by turns: there is always a way between them, and it moves. A wall is made of blocks of 2 × 2 tiles, that hold `hp`.
 export const JAWS = { rows: 3, gap: 118, period: 3.9, high: .6 }, GROWTH = { hp: 26, thick: [2, 3] };
 export const LADDER = ['speed', 'missile', 'spread', 'option', 'guard', 'laser', 'option', 'speed', 'option'];
-export const PIECES = { speed: ['Speed', 'speed'], missile: ['Missiles', 'missile'], spread: ['Spread', 'cluster'], option: ['Option', 'option'], guard: ['Force', 'shield'], laser: ['Laser', 'laser'] };
+export const PIECES = { speed: ['Speed', 'speed'], missile: ['Missiles', 'missile'], spread: ['Spread', 'cluster'], option: ['Option', 'option'], guard: ['Shield', 'shield'], laser: ['Laser', 'laser'] };
 // Who flies there. `spot`: only its core, this high, can be hurt; the rest stops the shots. Life, how it moves (rules/lane.js) and speed over the screen. `fire`: seconds between its shots.
 export const FLIERS = {
   scout: { hp: 9, way: 'sine', v: 150 }, dart: { hp: 9, way: 'loop', v: 210 }, wasp: { hp: 18, way: 'dive', v: 230 }, blade: { hp: 22, way: 'chase', v: 130 }, redeye: { hp: 48, way: 'sine', v: 90, fire: 1.8 },
   disk: { hp: 90, way: 'hold', v: 150, fire: 1.3 }, ironclad: { hp: 130, way: 'hold', v: 110, fire: 1.6, fan: 3, spot: 9 }, rock: { hp: 26, way: 'drift', v: 95 }, boulder: { hp: 130, way: 'drift', v: 62, splits: 'rock' }, barrier: { hp: 120, way: 'chase', v: 60 },
-  flak: { hp: 62, way: 'ground', fire: 1.9 }, aimer: { hp: 74, way: 'aimer', still: true }, saw: { kind: 'buzz', hp: 70, way: 'saw', still: true }, piston: { hp: 110, way: 'piston', still: true }, serpent: { hp: 170, way: 'serpent', still: true }, disc: { kind: 'buzz', hp: 44, way: 'disc' }, spores: { hp: 110, way: 'hatch', fire: 1.1 }, gunner: { hp: 2600, way: 'mid', v: 70, fire: 1.5 },
+  flak: { hp: 62, way: 'ground', fire: 1.9 }, aimer: { hp: 74, way: 'aimer', still: true }, saw: { kind: 'buzz', hp: 70, way: 'saw', still: true }, piston: { hp: 110, way: 'piston', still: true }, serpent: { hp: 170, way: 'serpent', still: true }, disc: { kind: 'buzz', hp: 44, way: 'disc' }, spores: { hp: 110, way: 'hatch', fire: 1.1 }, bee: { kind: 'mosquito', hp: 26, way: 'bee', v: 92 }, gunner: { hp: 2600, way: 'mid', v: 70, fire: 1.5 },
 };
 // [tile where it enters, who, height, how many, more]. `red`: leaves a capsule, wherever it is alone. One squadron of four or more out of two leaves one when all of it falls.
 const W = (at, who, y, n = 1, more = {}) => ({ at, who, y, n, ...more });
@@ -60,14 +66,26 @@ export const SCRIPT = [
 // Its bosses. The Harvester: four shutters close the channel that leads to the core: only what goes in between the jaws reaches them.
 // `at`: where the shutters are, from the centre of the boss, towards its mouth. `core`: life. `open`, `shut`: seconds.
 export const HARVESTER = { hold: .5, shutter: 560, at: [-176, -148, -120, -92], heart: -58, core: 9000, channel: 19, body: 78, long: 200, open: 5, shut: 2.6, ram: 420 };
-// The other eleven are large ships that fill the hall. They go away through the edge of the screen and come back at another height.
+// The other ten are large ships that fill the hall. They go away through the edge of the screen and come back at another height.
 // Only one point of each can be hurt, and only while it is open. What moves in front of them stops shots.
 // `size`: width and height (its picture, in draw/giants.js). `core`: that point, from the centre; the ship looks to the left. `own`: what only that one does.
 export const GUARDIAN = {
   hold: .5, r: 21, open: 4.4, shut: 2.2, sink: .9, heights: [-46, 46, 0],
-  gorger: { size: [420, 224], core: [-150, 8], own: 'inhale', tone: 'cyan' }, mandible: { size: [420, 202], core: [-176, 30], own: 'bite', tone: 'orange' }, shellback: { size: [420, 226], core: [-104, 22], own: 'whirl', tone: 'cyan' }, crucible: { size: [410, 157], core: [-178, -4], own: 'flares', tone: 'orange' },
+  gorger: { size: [420, 224], core: [-150, 8], own: 'inhale', tone: 'cyan' }, shellback: { size: [420, 226], core: [-104, 22], own: 'whirl', tone: 'cyan' }, crucible: { size: [410, 157], core: [-178, -4], own: 'flares', tone: 'orange' },
   oldshaft: { size: [400, 212], core: [-128, 0], own: 'rocks', tone: 'gold' }, oracle: { size: [342, 250], core: [-75, 0], own: 'whirl', tone: 'violet' }, observatory: { size: [400, 204], core: [54, 0], own: 'beams', tone: 'cyan' }, nightbloom: { size: [360, 206], core: [-155, 0], own: 'inhale', tone: 'gold' },
   orrery: { size: [340, 254], core: [26, 0], own: 'saws', tone: 'violet' }, archivist: { size: [380, 231], core: [-122, 0], own: 'beams', tone: 'cyan' }, turbine: { size: [400, 222], core: [-103, -44], own: 'inhale', tone: 'orange' },
 };
-// Hard: how much of the whole hull a wall takes, in any region.
-export const WALL = .05;
+// The Hive Queen (rules/lane-queen.js). `pic`: size of her picture, `k`: its scale, and points in it: her `eyes`, her `combs` and her `gun`.
+// `open`: seconds until her next wave. `bees`: how many, and one more for each phase. `beat`: seconds between blows to the ceiling.
+// `honey`: what it leaves of the speed of the ship and for how long, its gravity, where the six drops fall between the edge and her, when each comes loose, and the radius of each kind.
+// `laser`: seconds until her eyes stop turning (`lock`), until they fire (`load`), that they `burn` and that she waits.
+export const QUEEN = {
+  hold: .27, size: [420, 202],
+  honey: { slow: .3, secs: 2.5, g: 640, lanes: [.21, .02, .42, .64, .82, .97], wait: [.55, 1.08, .72, 1.3, .9, .38], r: [26, 19, 29, 23, 12, 31] }, pic: [1050, 504], k: .4, eyes: [[895, 305], [846, 272]], gun: [1015, 350], combs: [[600, 288], [695, 338], [485, 398], [580, 420], [430, 430], [510, 455], [225, 298], [365, 300]],
+  open: 11, bite: 2.4, bees: 8,
+  // Her bees, in the order in which they come out. `v`: speed, `hp`: times the common life, `k`: units for each pixel, `turn`: how fast it changes its way. The guard stops, aims and dashes; the forager leaves a drop of honey when it dies.
+  breeds: { obrera: { v: 92, hp: 1, k: .4, turn: 2.4 }, exploradora: { v: 130, hp: .5, k: .36, turn: 3.4 }, recolectora: { v: 70, hp: 1.1, k: .4, turn: 2 }, guardiana: { v: 74, hp: 2, k: .42, turn: 2, dash: 330, every: 3.4 } },
+  beat: 3.2, laser: { lock: 1.15, load: 1.6, burn: .75, rest: 1.1, half: 7, len: 900, wide: .3 },
+};
+// What a wall takes of the whole hull, in any region, and how hard it throws the ship back. In normal the shield has nothing to do with it.
+export const WALL = { normal: .005, hard: .1, back: 150, side: 95 };

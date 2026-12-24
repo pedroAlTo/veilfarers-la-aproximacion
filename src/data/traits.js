@@ -1,0 +1,15 @@
+// What makes each ship different in the metal, before its weapons: how fast it is, how much shield it carries, and what it takes.
+//   `speed`: times the common speed. `shield`: cells of CELL points each. `armour`: what every hit loses. `screen`: part of each bullet that its shield turns away.
+//   `mend`: how much faster its shield comes back. `evolved`: the weapon it brings already evolved, that takes no place.
+const t = (speed, shield, armour = 0, more = {}) => ({ speed, shield, armour, screen: 0, mend: 1, evolved: null, ...more });
+export const TRAITS = {
+  vanguard: t(1, 1.4, 1), skarrh: t(1.1, 1, 1), solaris: t(1, 1), weaver: t(1, 1.4), prism: t(1.05, 1.6, 0, { mend: 1.3 }), tempest: t(1.12, 1.2), eclipse: t(1.16, 1, 0, { screen: .3 }), cryos: t(1.04, 1.5),
+  // The slow ones: they cannot get out of the way, so shots matter less to them.
+  bulwark: t(.62, 3, 2, { screen: .65 }), bastion: t(.72, 2.8, 3, { screen: .5 }), magma: t(.74, 1.6, 5), ironbore: t(.8, 1.4, 5), bathy: t(.76, 1.8, 4, { screen: .3 }), grappler: t(.76, 1.4, 5), claw: t(.86, 1.4, 4), loco: t(.88, 1.6, 3), hive: t(.88, 1.6, 2), scrap: t(.92, 1.4, 3), biodome: t(.88, 2.2, 1, { mend: 1.3 }), ark: t(.9, 2, 2), mercy: t(.92, 2.2, 1, { mend: 1.4 }), arsenal: t(.92, 1.2, 2), corsair: t(1.02, 1.2, 3), obsidian: t(.96, 1.4, 3), icebreaker: t(.96, 1.6, 3), leviatan: t(.94, 1.6, 2), nautilus: t(.96, 2, 1),
+  // The quick ones: next to nothing between them and the void.
+  phantom: t(1.32, .8), seraph: t(1.26, 1), ronin: t(1.26, .8), racer: t(1.5, .7), dragonfly: t(1.36, .8), raven: t(1.3, .8), triplane: t(1.24, 1), mantis: t(1.22, 1.1, 1), helios: t(1.2, 1), prismatic: t(1.12, 1.4), ribbon: t(1.2, 1.1), crane: t(1.24, 1), eagle: t(1.18, 1.2),
+  // Those of the shield.
+  nacre: t(1.08, 2.4, 0, { mend: 1.8 }), ouroboros: t(.94, 2.4, 0, { mend: 1.3 }), chronos: t(1.02, 1.6, 0, { mend: 1.6 }), legion: t(1.04, 1.8), bubble: t(1, 2.4, 0, { mend: 1.4 }), bloom: t(.98, 1.6, 1), devourer: t(.98, 1, 3), angler: t(1, 1.6, 1), obelisk: t(.96, 2.2, 2), railgun: t(1, 1.2, 1),
+  // Those that come with a weapon already evolved.
+  lancer: t(.96, 1, 0, { evolved: 'laser' }), orrery: t(1.02, 1.2, 0, { evolved: 'pearl' }), diamond: t(1.08, 1, 0, { evolved: 'arc' }), singularity: t(1.06, 1, 0, { evolved: 'field' }), rocket: t(1.08, 1.2, 1, { evolved: 'missile' }), dynamo: t(1, 1.2, 0, { evolved: 'pylon' }), comet: t(1.24, .8, 0, { evolved: 'cannon' }),
+};

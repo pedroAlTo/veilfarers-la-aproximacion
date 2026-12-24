@@ -12,7 +12,7 @@ const memory = () => { let saved = null; return createLog(() => saved, v => { sa
 
 test('las 57 naves tienen dibujo, datos completos y una forma de conseguirse', () => {
   const ids = Object.keys(SHIPS), log = memory(); assert.equal(ids.length, 57);
-  for (const id of ids) { const s = SHIPS[id]; assert.ok(id === 'vanguard' || FLEET[id], id + ' sin dibujo'); assert.ok(s.name && s.role && s.passive && s.power.name && s.power.text && s.bars.length === 3 && s.hull > 0, id); for (const w of Object.keys(s.start)) assert.ok(WEAPONS[w], id); if (s.unlock) assert.ok(s.unlock.stat in log.totals && s.unlock.text, id); if (s.found != null) assert.equal(s.unlock.stat, 'ship_' + id); }
+  for (const id of ids) { const s = SHIPS[id]; assert.ok(id === 'vanguard' || FLEET[id], id + ' sin dibujo'); assert.ok(s.name && s.role && s.passive && s.power.name && s.power.text && s.bars.length === 4 && s.bars.every(n => n >= 1 && n <= 6) && s.hull > 0, id); for (const w of Object.keys(s.start)) assert.ok(WEAPONS[w], id); if (s.unlock) assert.ok(s.unlock.stat in log.totals && s.unlock.text, id); if (s.found != null) assert.equal(s.unlock.stat, 'ship_' + id); }
   assert.equal(new Set(ids.map(id => SHIPS[id].name)).size, 57); assert.equal(new Set(ids.map(id => SHIPS[id].power.name)).size, 57); assert.equal(new Set(ids.map(id => SHIPS[id].passive)).size, 57);
   STAGES.forEach((s, r) => { if (!s.room && !s.lane && !s.needs) assert.ok(ids.some(id => SHIPS[id].found === r), s.name); }); const secret = ids.filter(id => SHIPS[id].secret); assert.deepEqual(secret, ['devourer', 'bubble']); assert.equal(SHIPS.devourer.unlock.stat, 'devourer');
 });
@@ -35,9 +35,9 @@ test('una nave ya encontrada no vuelve al mapa: en su sitio quedan los núcleos'
 });
 test('las pasivas de las naves nuevas', () => {
   const offers = quiet({ ship: 'orrery' }); offers.pending = ['level']; openShop(offers); assert.equal(offers.offers.length, offers.rich ? 5 : 4);
-  const loco = quiet({ ship: 'loco' }), slow = stats(loco).speed; loco.player.inv = 99; run(loco, 20); assert.ok(stats(loco).speed > slow * 1.1); loco.player.inv = 0; loco.player.shield = 0; hurt(loco, 5, 'test'); assert.ok(loco.steam < .001);
+  const loco = quiet({ ship: 'loco' }), slow = stats(loco).speed; loco.player.inv = 99; run(loco, 20); assert.ok(stats(loco).speed > slow * 1.1); loco.player.inv = 0; loco.player.charges = 0; hurt(loco, 5, 'test'); assert.ok(loco.steam < .001);
   const legion = quiet({ ship: 'legion' }), calm = stats(legion).speed; legion.player.hull = 10; assert.ok(stats(legion).speed > calm * 1.2);
-  const ink = quiet({ ship: 'nautilus' }); for (let i = 0; i < 5; i++) ink.bullets.push({ x: ink.player.x + 40, y: ink.player.y, vx: 0, vy: 0, t: 0 }); ink.player.inv = 0; ink.player.shield = 0; hurt(ink, 5, 'test'); assert.ok(ink.bullets.every(b => b.gone));
+  const ink = quiet({ ship: 'nautilus' }); for (let i = 0; i < 5; i++) ink.bullets.push({ x: ink.player.x + 40, y: ink.player.y, vx: 0, vy: 0, t: 0 }); ink.player.inv = 0; ink.player.charges = 0; hurt(ink, 5, 'test'); assert.ok(ink.bullets.every(b => b.gone));
 });
 test('el cofre diamante sale un 0,5 % de las veces, con cinco opciones distintas y mejores', () => {
   assert.equal(RICH.chance, .005); let rich = 0; const n = 24000, g = quiet({ seed: 11 }); for (let i = 0; i < n; i++) { g.pending = ['level']; openShop(g); if (g.rich) { rich++; assert.equal(g.offers.length, 5); assert.equal(new Set(g.offers.map(o => o.kind + o.id)).size, 5); } else assert.equal(g.offers.length, 3); } assert.ok(rich / n > .0035 && rich / n < .0066, String(rich / n));
@@ -55,7 +55,7 @@ test('la nave de las burbujas se abre con el código, y las ventajas de las vein
   const log = memory(); assert.ok(!log.open('bubble')); assert.deepEqual(log.add('code', 1), ['bubble']);
   const base = quiet({ ship: 'comet' }), a = stats(base).damage; base.depths = base.depths.map(() => 3); assert.ok(stats(base).damage > a * 1.1);
   const ace = quiet({ ship: 'triplane' }), b = stats(ace).damage; ace.streak = 60; assert.ok(stats(ace).damage > b * 1.09); ace.player.inv = 0; ace.player.charges = 0; hurt(ace, 5, 'test'); assert.equal(ace.streak, 0);
-  const pearl = quiet({ ship: 'nacre' }); assert.equal(pearl.player.charges, 1); pearl.player.hull = 50; pearl.player.inv = 0; hurt(pearl, 5, 'test'); assert.equal(pearl.player.hull, 60);
+  const pearl = quiet({ ship: 'nacre' }); assert.ok(pearl.player.charges > 1); pearl.player.hull = 50; pearl.player.inv = 0; pearl.player.charges = .1; hurt(pearl, 1.7, 'test'); assert.equal(pearl.player.hull, 60);
   const hit = ship => { const g = quiet({ ship }); g.player.inv = 0; g.player.charges = 0; const h = g.player.hull; hurt(g, 20, 'test'); return h - g.player.hull; }; assert.ok(hit('bathy') < hit('comet'));
   const fly = quiet({ ship: 'dragonfly' }); fly.weapons = {}; fly.bullets.push({ x: fly.player.x + 22, y: fly.player.y + 16, vx: 0, vy: 0, t: 0, r: 2 }); step(fly, {}); assert.ok(fly.hope > 0);
   const lift = quiet({ ship: 'rocket' }); step(lift, {}); assert.ok(lift.hope < 50); lift.pad = -1; step(lift, {}); assert.equal(lift.hope, 100);

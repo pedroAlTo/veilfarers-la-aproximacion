@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.22.1**, en `main`. El juego listo para abrir es `game/index.html`.
+- **Versión 0.23.0**, en `main`. El juego listo para abrir es `game/index.html`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 57 naves, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -79,6 +79,8 @@ No se cambian sin que lo pida.
 - **Fase lateral más dura y con premio (0.20.0):** «los ataques deberían matar a la nave mucho más a menudo», «matar la nave elimina una de las vidas, no acaba el juego», «una oportunidad muy buena para obtener recompensas como naves y armas élite». Ver «The Slipstream».
 - **Castigos de jefe (0.20.0):** «hay que endurecer los castigos por no hacer las mecánicas». Los golpes grandes atraviesan los escudos (`maul`).
 - **Puntos débiles sin círculos (0.20.0):** «no pongas los círculos para marcar los puntos débiles. Es suficiente que cuando son golpeados se iluminen».
+- **Calibración de jugabilidad (0.23.0):** la lista del autor está aplicada entera; ver «Calibración (0.23)». Si algo de este documento dice otra cosa sobre velocidad, experiencia, escudos o golpes, manda esa sección.
+- **La abeja gigante es The Hive Queen (0.23.0)**, la de los panales en el cuerpo, jefa de Amber Combs; no The Wasp Queen de la colmena, que sigue igual. El autor lo confirmó con la imagen delante.
 - **Systole y The Red Admiral (0.20.0)** funcionan como los describió el autor; ver «Jefes por piezas».
 
 ## Recorrido
@@ -108,6 +110,26 @@ Trazado en `src/rules/layout.js`, casillas en `world.js`, puertas en `src/rules/
 **Veil Tear, detrás de todo (0.20.2).** Tapaba la pantalla. Las brechas (y la cicatriz de *Black Sun Lance*, que usa el mismo dibujo) son ahora casi transparentes, con el filo fino, y se pintan antes que el terreno, el decorado, los enemigos y los disparos (`arsenal.rifts`). Donde hay pared de fondo quedarían ocultas, así que ahí `overBack` (`view.js`) las repite recortadas a esa pared. Daño y tamaño, sin cambios.
 
 **Adornos en los muros grandes (0.20.2).** Paquete *Terreno v2* del autor. Originales en `art/terreno/`; `python3 scripts/walls.py` los junta en `src/art/sheets/walls.webp` y `wall-01/05/08.webp`. `src/draw/walls.js` los pone al pintar el terreno: 24 adornos en nueve materiales, y una superficie entera en la estación, el hielo y el templo. Solo entran en muro entero de un mismo material, no chocan, y nunca se dibujan por encima de su tamaño. La textura se lee con una deriva lenta para que no se note la repetición. Diferencias con el código del paquete: se cargan como el resto del arte, no se amplían por encima de 160 px, y las piezas con magma, cristal o circuitos dan luz. Prueba en `tests/walls.test.js`. De paso se quitó la línea de menos de un píxel que se veía entre trozos de mapa.
+
+## Calibración (0.23)
+
+Pedida por el autor punto por punto. Entre paréntesis, dónde se ajusta.
+
+- **Velocidad a la mitad** en todas las naves (83 en `rules/game.js`; `CRUISE`). En la fase lateral, 104: un 42 % menos, no justo la mitad.
+- **Naves con carácter** (`src/data/traits.js`): velocidad, celdas de escudo, blindaje, pantalla contra balas (`screen`), recuperación (`mend`) y arma evolucionada de salida (`evolved`). *USC Bulwark* es la más lenta (62 %) y su escudo es el más grande y desvía el 65 % de cada bala; *Pink Bolt*, la más rápida (150 %). Siete salen con un arma ya evolucionada. El hangar lo enseña con cuatro barras y etiquetas.
+- **Experiencia:** cada nivel pide el doble (`needFor`).
+- **Daño enemigo +50 %** (`BLOW` en `data/enemies.js`). No se aplica a la escolta ni a los repetidores de las misiones, que no son la nave.
+- **Escudo:** ya no son golpes contados, son puntos (`CELL` = 26 por celda). Un impacto gasta los que valga, y solo lo que sobra llega al casco. Se rellena con el tiempo.
+- **Ritmo (`PACING`):** al principio vienen menos, más despacio y disparan menos; crece con la amenaza hasta la 15.
+- **Reaper a los 18 minutos** en una región (`LATE`), antes 13: con la mitad de velocidad no daba tiempo. Es idea mía.
+- **Muros (`WALL` en `data/lane.js`):** en Normal, 0,5 % del casco y empujón hacia atrás; en Hard, 10 %. También en la fase lateral. Sustituye al 5 % de Hard.
+- **Fase lateral:** casco entero al entrar. El **escudo aguanta un golpe de lo que sea y vuelve a los 2 minutos** (el marcador lo dice). Después, cada golpe quita parte del casco: menor 1/4, normal 1/3, fuerte (láseres y jefes) 1/2 (`LANE.hit`). Sin casco se pierde una de las tres naves. Sustituye a «un golpe es una nave» y a la *Force*.
+- **La nave entra en la fase lateral con lo suyo:** «cuando entras en la fase lateral mantienes algunas de las mejoras pasivas como daño, escudos, armadura, etc., y el disparo principal y el poder de la nave que llevas». Sustituye a «el arsenal duerme», que ahora solo vale para el resto de armas. Números en `LANE.aboard`; reglas en `worth`, `struck` y `sleep` de `src/rules/lane.js` y en `stepAboard` de `game.js`.
+  - *Disparo principal:* el arma de salida de la nave, con su nivel y su evolución, dispara a la vez que el cañón de la fase. Las que giran alrededor (perlas, campo) no paran.
+  - *Poder de la nave:* se carga con las bajas y tiene **su propio botón** (X o Mayús; X o RT en el mando; el botón pequeño en pantalla), aparte del disparo cargado. Lo que está anclado al suelo no se deja arrastrar.
+  - *Pasivas:* daño y crítico, cadencia, velocidad, reparación, casco y blindaje (quitan parte de cada golpe, hasta un 40 %) y escudos (cada dos celdas de más, un golpe más, hasta tres, y vuelve antes: hasta 36 s). El daño va suavizado (`soft`) para que una nave muy mejorada no barra la fase. Cuánto pesa cada cosa es decisión mía.
+- **Disparo (fase lateral):** Intro, Espacio o A dispara; mantenerlo carga el especial, distinto en cada una de las 57 naves (`src/data/lane-shots.js`, reglas en `src/rules/lane-shots.js`).
+- **Reset progress**, en la portada: borra naves, taller, núcleos, misiones y marcas, con confirmación. **Es provisional**: el autor dirá cuándo quitarlo (`wipeask`/`wipe` en `main.js`, `title.js`, `log.wipe`).
 
 ## Dirección de arte (0.21)
 
@@ -183,11 +205,11 @@ Salen en su región 7 de cada 10 veces; el resto, los de antes. *Data Vault* y *
 Datos en `src/data/lane.js` (números, guion, `THEMES`, jefes), siluetas en `lane-masks.js` y `lane-solid.js` y ejes de las torretas en `lane-rigs.js` (generados), mapa en `src/rules/lane-map.js`, reglas en `lane.js`, `lane-machines.js` y `lane-bosses.js`, dibujo en `src/draw/lane-show.js`. Ocupa una franja propia al final del mapa (`LANE_X`).
 
 - **Cómo se entra:** un tercer portal, en el centro, tras la primera región y después cada tres (`DRIFT` en `routes.js`). Es opcional y no cuenta como paso; los relojes se paran dentro.
-- **Cómo se juega:** la pantalla avanza sola y mide justo del techo al suelo. El arsenal duerme y vuelve intacto. Se monta otro con cápsulas (`LADDER`).
-- **Tres naves (0.20.0):** un golpe es una nave. Explota, se pierde la mitad de las piezas y la siguiente entra por la izquierda con 2,6 s a salvo. Solo para golpes la *Force* (tres); los escudos y el casco de fuera no cuentan. Rozar un muro solo quita la última pieza. Una cápsula con todo a bordo da otra nave, hasta tres.
+- **Cómo se juega:** la pantalla avanza sola y mide justo del techo al suelo. Se conservan el arma principal, el poder y las pasivas; el resto del arsenal duerme y vuelve intacto. Se monta otro con cápsulas (`LADDER`).
+- **Tres naves (0.23.0):** escudo de un golpe y casco por partes, ver «Calibración (0.23)». Al perder una nave se pierde la mitad de las piezas y la siguiente entra por la izquierda con unos segundos a salvo. Una cápsula con todo a bordo da otra, hasta tres.
 - **Sin naves, la corriente te suelta:** la partida sigue en el primer camino, con la mitad del casco como mucho y sin premio. No se puede morir dentro.
 - **Premio:** *Elite Arsenal*, a elegir una de tres armas ya evolucionadas, de cualquier Mark, que no ocupa hueco; y si no se pierde ninguna nave, una de las naves perdidas que falten (núcleos, si no falta ninguna).
-- **Ritmo:** avanza a 60 por segundo; antes, a 74.
+- **Ritmo:** avanza a 48 por segundo; antes, a 60. Los relojes de enemigos, jefes y viento van más despacio (`LANE.pace`).
 - **Escenario (0.18.0):** módulos del paquete *VeilFarers-Modulos*: 12 de techo y 12 de suelo por entorno, de 200 × 210 unidades, que encajan en cualquier orden. `buildLane` los combina y siempre deja al menos 165 unidades de paso (`MODULE.room`). Su silueta real es la que choca (celdas de 5 unidades). Solo el escenario en curso está en memoria; en el juego terminado cada uno es un archivo (`game/art/stages/NN.js`, 2–3 MB) que se pide al abrirse el portal.
 
 | Escenario | Entorno | Lo que lo distingue | Jefe y su ataque propio |
@@ -200,7 +222,7 @@ Datos en `src/data/lane.js` (números, guion, `THEMES`, jefes), siluetas en `lan
 | Solar Forge | 06 | Lenguas de fuego y bordes que arden | The Crucible (llamaradas) |
 | The Overgrowth | 07 | Helechos, serpientes, muros | The Nightbloom (aspira) |
 | Sunken Procession | 08 | Columnas, sierras, compuertas | The Ouroboros (lanza sierras) |
-| Amber Combs | 09 | Panales, serpientes, muros | The Hive Queen (embiste) |
+| Amber Combs | 09 | Panales, serpientes, muros | The Hive Queen (rayos, abejas y miel) |
 | Cold Storage | 10 | Láseres, pistones | The Archivist (saca torretas) |
 | Abyssal Trench | 11 | Coral, serpientes | The Lurker (espiral de luz) |
 | Red Wake | 12 | Alas rotas, sierras, pistones | The Last Engine (aspira) |
@@ -211,10 +233,13 @@ Datos en `src/data/lane.js` (números, guion, `THEMES`, jefes), siluetas en `lan
   - *Compuerta:* dos columnas con una sierra en cada punta y un hueco que sube y baja. No se rompe y siempre deja paso.
   - *Muro de bloques* de 2 × 2 casillas con los 47 bordes del autor: se abre a tiros. *Islas* flotantes: chocan.
   - *Núcleo:* repara un 12 % y llena el cañón de onda. *Portal:* 3,5 s de protección, cañón lleno y 10 créditos.
-- **Los otros once jefes (0.19.0; `GUARDIAN`)** son naves grandes que llenan la pantalla: solo se les hiere en su punto de luz, y solo abierto. Se van por el borde derecho y vuelven a otra altura. Desde la segunda fase ponen piezas delante. Sustituyen a los que salían del suelo y del techo, que estaban ampliados.
+- **The Hive Queen (0.23.0; `src/rules/lane-queen.js`, números en `QUEEN`, dibujo en `src/draw/queen-show.js`):** carga sus ojos y dispara dos rayos por la línea que ha marcado. Cada cierto tiempo salen abejas de sus panales: mientras viva una, la cúpula la hace invulnerable, y golpea el techo para que caiga miel. Muertas todas, 11 s para herirla. Al cambiar de fase suelta otra oleada.
+  - *Abejas:* las cuatro del paquete *Abejas* del autor (`art/abejas/`, cuatro poses a 50 ms), 9 en la primera fase y una más en cada una. «Con abejas me refería a los insectos (hay varios tipos)». El carácter de cada una es mío (`QUEEN.breeds`): la obrera es la normal, la exploradora rápida y frágil, la guardiana dura, apunta y embiste, y la recolectora lenta y suelta una gota de miel al morir. The Wasp Queen sigue con sus obreras.
+  - *Miel:* arte y reglas del paquete *Lluvia de miel* del autor (`art/miel/`, `scripts/honey.py`): seis gotas y 24 trozos por golpe, una siempre sobre la nave. **No quita vida:** deja la nave al 30 % de velocidad 2,5 s; otra gota reinicia el tiempo, no lo multiplica.
+- **Los otros diez jefes (0.19.0; `GUARDIAN`)** son naves grandes que llenan la pantalla: solo se les hiere en su punto de luz, y solo abierto. Se van por el borde derecho y vuelven a otra altura. Desde la segunda fase ponen piezas delante. Sustituyen a los que salían del suelo y del techo, que estaban ampliados.
 - **Nitidez (0.19.0):** a 1080 líneas los módulos se ven a su tamaño real (`LANE.half` 17) y los fondos no se amplían nunca.
 - **Arte:** `python3 -I scripts/modules.py <carpeta del paquete Modulos>` (módulos, siluetas y torretas) y `python3 scripts/titan_arms.py` (los tentáculos, de `art/sheets/titan-fases.webp`). Ninguno pinta nada. Los tramos enteros de la 0.17.0 y sus scripts ya no están.
-- Son decisiones mías: que el arsenal duerma, que sea opcional, cada cuánto sale y los nombres.
+- Son decisiones mías: que sea opcional, cada cuánto sale y los nombres.
 
 ## Jefes (0.17)
 
@@ -360,7 +385,9 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 
 **En la 0.19**, el piloto deja sitio a las esquinas de los pozos (`wide` en `tests/bot.js`), así que no se compara con lo de arriba: 5 victorias de 71, frente a 6 de 76 de la 0.18 con ese mismo piloto. Con la cúpula de la 0.19.1, que para también los disparos perforantes, 6 de 94, y los jefes duran lo mismo. Una partida ganada dura unos 17 minutos; antes, 9. Los tres últimos jefes tienen más vida (`BOSS_HP`), porque se llega con más nivel.
 
-**Hard** (`g.hard`, `WALL`): cada choque quita el 5 % del casco; seguir pegado a la pared no resta más, ni cuenta en *Ironbore* (las perfora) ni mientras se entra en un refugio. En la fase lateral también hieren suelo y techo al rozarlos. El valor es mío.
+**Hard** (`g.hard`, `WALL`): cada choque quita el 10 % del casco; en Normal, el 0,5 %. Las dos empujan la nave. No cuenta en *Ironbore* (los perfora) ni mientras se entra en un refugio.
+
+**En la 0.23**, con la calibración, no se compara con lo de antes. El piloto, sin taller, cae entre los 33 y los 523 s, en la primera o la segunda región (8 de 8). Con medio taller se puede ganar (2 de 4 partidas terminadas a tiempo de medirlas, con Vanguard y Bastion; 18 a 28 minutos) y con el taller entero, 2 de 2. Son muestras pequeñas. `tests/pilot.test.js` comprueba ahora que se gana con medio taller. Fase lateral, con lo que trae la nave: sin mejoras la supera en 2 de 9; a media partida, en 4 de 9; con la nave muy mejorada, en 13 de 13, perdiendo de 0 a 3 naves. Solo la Hive Queen, sin mejoras y antes de heredar nada, en 8 de 12.
 
 ## Comprobado
 
@@ -386,10 +413,11 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - En la 0.20.0: los once jefes en navegador; sus reglas en `tests/rigs.test.js` (el cuerpo no recibe nada, caen por sus tres fases, el castigo llega, el barrido alcanza fuera y no dentro del refugio). El piloto automático termina la fase lateral en 7 de 24, y sin perder nave en 1; antes, en 44 de 48. Sin comprobar: fluidez en una tarjeta gráfica real y sonidos.
 - En la 0.20.3: hojas de piezas comparadas una a una con las anteriores (solo cambian las del recorte arreglado), 16 regiones en navegador, y la página de revisión: decidir, aceptar propuestas, deshacer, recargar, guardar, abrir y copiar.
 - En la 0.21.0: 10 regiones vistas en navegador con sus colores nuevos; la página de dirección de arte (vista del juego, controles, deshacer, copiar); teñir cuesta unos 3 ms por enemigo y hasta 15 los más grandes, una vez por región. Sin comprobar: partida larga jugada a mano y tarjeta gráfica real.
+- En la 0.23.0: los 21 grupos de pruebas; en navegador, los rayos, las abejas, la cúpula, la miel cayendo, en el suelo y sobre la nave, varios disparos cargados, el hangar, y el botón de borrar. Las reglas de los 57 disparos cargados se prueban en Node; en imagen solo se vieron seis. Sin comprobar: partida larga a mano, tarjeta gráfica real y sonidos nuevos de oído.
 
 ## Pendiente
 - **Plan del autor antes de Godot (24-12).** Hecho en la 0.20: fase lateral y jefes. Las oleadas están bien como están: no añadir más. **Arte (0.21):** revisión aplicada. Falta que el autor devuelva la dirección de arte configurada.
-- **Evaluar la 0.22.1 con el autor (la está probando):** los once jefes, si el rayo de Systole deja tiempo de llegar al refugio, si los brazos del Almirante agobian lo justo, y si tres naves son pocas o muchas. El valor de los castigos es mío.
+- **Evaluar la 0.23.0 con el autor:** si el arranque sin taller es demasiado duro, si la mitad de velocidad se nota bien, si los once jefes por piezas agobian lo justo. Quitar *Reset progress* cuando lo diga.
 - Los textos de desbloqueo de naves que nombran a un jefe cuentan por región, así que valen con cualquiera de los dos.
 - **Historia (brief del autor; de momento no hacer nada):** se cuenta a medida que se avanza, con los sprites de personajes 2D. La nave ha entrado en una distorsión del Velo y no se puede morir: cuando te matan vuelves al principio, como en el día de la marmota, pero conservas recuerdos y experiencias. Se puede rescatar a otros navíos y tripulaciones perdidas, atrapados en el mismo bucle.
 - **Naves con condición propia:** el autor dirá qué hay que hacer para descubrir algunas.
