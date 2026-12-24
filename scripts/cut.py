@@ -54,6 +54,19 @@ def pieces(m, least):
         if len(q) >= least:
             for y, x in q: keep[y, x] = True
     return keep
+def crumbs(m):
+    """What the box caught of the neighbours in the sheet: small, loose and against the edge of the cut."""
+    h, w = m.shape; out = np.zeros_like(m); seen = np.zeros_like(m); rim = [(y, x) for y in range(h) for x in (range(w) if y in (0, h - 1) else (0, w - 1))]
+    for s in rim:
+        if not m[s] or seen[s]: continue
+        q = [s]; seen[s] = True; i = 0
+        while i < len(q):
+            y, x = q[i]; i += 1
+            for a, b in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+                if 0 <= a < h and 0 <= b < w and m[a, b] and not seen[a, b]: seen[a, b] = True; q.append((a, b))
+        if len(q) < h * w * .02:
+            for p in q: out[p] = True
+    return out
 def cut(name):
     box, mode, k = CUTS[name]; im = SHEET.crop(box); w, h = im.size; bg = back(np.asarray(im, float)); big = np.asarray(im.resize((w * UP, h * UP), Image.LANCZOS), float); B = np.asarray(Image.fromarray(bg.clip(0, 255).astype('uint8')).resize((w * UP, h * UP), Image.BILINEAR), float)
     d = big - B; lum = d @ [.3, .59, .11]; far = np.abs(d).max(2); sat = big.max(2) - big.min(2)
@@ -116,7 +129,7 @@ def skarrh(wide=152):
 # ---- The other sheets come with a transparent background. ----
 # name: (sheet, box, width in world units, zones to erase). They are stored at 2.5 pixels for each unit at most.
 FRESH = {
-  'scout': ('mecanicos', (100, 40, 234, 140), 28, [(90, 160), (90, 122), (140, 124), (148, 134), (120, 160)]), 'blade': ('mecanicos', (412, 26, 622, 153), 42, [(400, 154), (400, 105), (428, 112), (432, 126), (452, 134), (462, 146), (450, 154)]), 'layer': ('mecanicos', (796, 45, 886, 133), 26), 'seeker': ('mecanicos', (784, 120, 813, 153), 11), 'wasp': ('mecanicos', (1106, 24, 1244, 154), 33),
+  'scout': ('mecanicos', (100, 40, 234, 140), 28, [(90, 160), (90, 122), (140, 124), (148, 134), (120, 160)]), 'blade': ('mecanicos', (412, 26, 622, 153), 42, [(400, 154), (400, 105), (428, 112), (432, 126), (452, 134), (462, 146), (450, 154)]), 'layer': ('mecanicos', (796, 45, 886, 133), 26, [(872, 112), (886, 112), (886, 133), (872, 133)]), 'seeker': ('mecanicos', (784, 120, 813, 153), 11), 'wasp': ('mecanicos', (1106, 24, 1244, 154), 33),
   'ironclad': ('mecanicos', (52, 206, 300, 350), 58), 'bomber': ('mecanicos', (392, 204, 632, 346), 60), 'barrier': ('mecanicos', (730, 206, 960, 346), 56), 'stalker': ('mecanicos', (1070, 204, 1286, 348), 54, [(1060, 330), (1060, 296), (1076, 298), (1080, 316)], [(1112, 350), (1112, 326), (1146, 326), (1150, 350)]),
   'dread': ('mecanicos', (48, 408, 432, 573), 138), 'walker': ('mecanicos', (532, 390, 832, 573), 112), 'fortress': ('mecanicos', (922, 386, 1304, 573), 182),
   'laserturret': ('mecanicos', (122, 632, 236, 723), 32), 'flak': ('mecanicos', (424, 628, 578, 728), 40), 'rail': ('mecanicos', (730, 624, 948, 728), 56), 'emp': ('mecanicos', (1118, 618, 1230, 728), 28),
@@ -177,7 +190,10 @@ def fresh(name):
     n, box, units, *gone = FRESH[name]; a = np.asarray(sheet(n).crop(box), 'float32').copy(); h, w = a.shape[:2]
     if n in ('organico-bloques', 'organico-variantes') and name not in ('glowcell', 'neuron'): a[(a[..., 2] > a[..., 0] + 8) & (a[..., 1] > a[..., 0] - 4)] = 0 # blue lines of the grid
     for z in gone: m = Image.new('L', (w, h)); ImageDraw.Draw(m).polygon([(x - box[0], y - box[1]) for x, y in z], fill=255); a[np.asarray(m) > 0] = 0
-    al = a[..., 3]; al[al < 6] = 0; c = a[..., :3]; top = c.max(2); sat = top - c.min(2); hot = np.clip((top - 150) / 70, 0, 1) * np.clip((sat - 50) / 50, 0, 1); near = grow((hot > .5) & (al > 40), 4); hot = np.maximum(hot, np.clip((top - 205) / 35, 0, 1) * near)
+    if name == 'glowcell': m = grow(shrink(a[..., 3] > 130, 1), 3); a[~m] = 0 # without the grid of the sheet
+    al = a[..., 3]; al[al < 6] = 0
+    if '/' not in n: al[crumbs(al > 5)] = 0
+    c = a[..., :3]; top = c.max(2); sat = top - c.min(2); hot = np.clip((top - 150) / 70, 0, 1) * np.clip((sat - 50) / 50, 0, 1); near = grow((hot > .5) & (al > 40), 4); hot = np.maximum(hot, np.clip((top - 205) / 35, 0, 1) * near)
     if name in LIGHT: hot *= lit(c, top, sat, LIGHT[name]); al *= pieces(al > 40, 600) # vivid paint is not light
     thin = np.clip((235 - al) / 60, 0, 1); e = c * hot[..., None] * al[..., None] / 255 * (.55 + .45 * thin[..., None]); al = al * (1 - hot * thin); p = np.dstack([c, al, e]).astype('float32'); k = units * 2.5 / w; return resize(p, k) if k < 1 else p
 # ---- Sheets painted on a dark background. name: (sheet, box, width in units, zones to erase) ----
@@ -213,7 +229,7 @@ FRESH.update({
 })
 # Blocks of crystal, painted on white paper with a grid.
 WHITE = {
-  'islebig': (806, 488, 938, 580), 'islemid': (696, 512, 788, 580), 'pedestal': (680, 641, 737, 734), 'pedestal2': (755, 641, 831, 734), 'gemfloat': (600, 650, 662, 724), 'glasspillar': (383, 330, 429, 428), 'glasspillar2': (455, 330, 505, 428), 'arch': (400, 487, 488, 583), 'gemfloor': (41, 672, 128, 734), 'gemceil': (137, 642, 228, 701),
+  'islebig': (806, 488, 938, 580), 'islemid': (696, 512, 788, 580), 'pedestal': (680, 641, 737, 734), 'pedestal2': (755, 641, 831, 734), 'gemfloat': (600, 650, 662, 724), 'glasspillar': (383, 330, 428, 426), 'glasspillar2': (455, 330, 503, 426), 'arch': (400, 487, 488, 583), 'gemfloor': (41, 672, 128, 734), 'gemceil': (137, 642, 228, 701),
 }
 def white(name):
     """The paper is what can be reached from the edge without crossing the black outline."""
@@ -225,6 +241,9 @@ DARK.update({
   'orb_vanguard': ('flota', (350, 154, 430, 224), 22), 'orb_bastion': ('flota', (780, 152, 860, 224), 22), 'orb_phantom': ('flota', (1210, 150, 1290, 224), 22), 'orb_solaris': ('flota', (354, 478, 432, 548), 22), 'orb_weaver': ('flota', (780, 476, 862, 548), 22), 'orb_prism': ('flota', (1210, 474, 1288, 548), 22),
   'bit_vanguard': ('flota', (362, 250, 418, 300), 20), 'bit_bastion': ('flota', (792, 250, 848, 300), 18), 'bit_phantom': ('flota', (1218, 248, 1282, 300), 22), 'bit_solaris': ('flota', (356, 578, 436, 624), 24), 'bit_weaver': ('flota', (790, 574, 850, 624), 20), 'bit_prism': ('flota', (1222, 574, 1280, 626), 18),
 })
+# Drawings of crystal and jelly, that have no black outline: their body is all that stands out from the background, or they
+# would be cut hollow. How much it has to stand out.
+CLEAR = dict(crystalling=46, jelly=40, crystalmine=52, pillarlaser=52, golem=46, icicles=40, spikes=40, pillarcrystal=40, bluecube=30, orb_vanguard=60, orb_prism=60, bit_prism=50, bluetorch=34)
 def dark(name):
     """The black outline is the wall: what shines outside it becomes light, what is inside becomes the drawing."""
     n, box, units, *gone = DARK[name]; c = np.asarray(sheet(n).crop(box).convert('RGB'), 'float32').copy(); h, w = c.shape[:2]; yy, xx = np.mgrid[0:h, 0:w] / max(h, w); M = np.stack([np.ones_like(xx), xx, yy, xx * yy, xx * xx, yy * yy], -1)
@@ -232,8 +251,15 @@ def dark(name):
     d = c - bg; far = np.abs(d).max(2); lum = c.max(2); sat = lum - c.min(2) - (bg.max(2) - bg.min(2)); ink = (d.max(2) < -7) | ((lum < bg.max(2) - 6)); grey = (d.max(2) > 12) & (sat < 22)
     wall = grow(ink, 1) | grey; free = (far < 9) | ((d.min(2) > -9) & (d.max(2) > 6) & ~grey); free &= ~wall; seed = np.zeros((h, w), bool); seed[0] = seed[-1] = seed[:, 0] = seed[:, -1] = True; outside = flood(free); body = ~outside
     for z in gone: m = Image.new('L', (w, h)); ImageDraw.Draw(m).polygon([(x - box[0], y - box[1]) for x, y in z], fill=255); q = np.asarray(m) > 0; body &= ~q; outside |= q; d[q] = 0
+    if name in CLEAR:
+        bright = far > CLEAR[name]
+        for z in gone: bright &= ~q
+        if name == 'bluetorch': bright[int(h * .8):] = True # its base is stone, as wide as the cut
+        old = pieces(shrink(~outside, 3), 40) & (name != 'bluetorch'); body = pieces(~flood(~bright) | (grow(old, 4) & ~outside), 14)
     body = grow(shrink(body, 1), 1) & body; keep = pieces(body, 14)
-    al = keep.astype('float32') * 255; light = np.clip(d, 0, 255) * (1 - keep[..., None]); light[light.max(2) < 10] = 0
+    al = keep.astype('float32') * 255
+    if name in CLEAR: al = np.minimum(al, blur(al, .8) * 1.35).clip(0, 255)
+    light = np.clip(d, 0, 255) * (1 - keep[..., None]); light[light.max(2) < 10] = 0
     top = c.max(2); s2 = top - c.min(2); hot = np.clip((top - 165) / 60, 0, 1) * np.clip((s2 - 60) / 50, 0, 1) * keep; e = c * hot[..., None] * .55 + light * .8; colour = np.where(keep[..., None], c, 0); p = np.dstack([colour, al, e]).astype('float32'); z = units * 2.5 / w; return resize(p, z) if z < 1 else p
 def interface():
     """Buttons and frames of the offers, and the messages (the rest is the kit: scripts/kit.py). The texts painted on them are covered, because the game writes its own."""
@@ -293,14 +319,15 @@ def main():
     for i in range(4):
         for side in ('dorsal', 'ventral'): p = art[f'{side}{i}']; xx = np.linspace(0, 1, p.shape[1])[None, :].repeat(p.shape[0], 0); art[f'{side}{i}'] = ramp(p, RED, limit=62, keep=np.clip((xx - .10) * 14, 0, 1), gain=1.25)
     for n in ('ship', 'armed', 'gloria', 'needle0', 'eater', 'maw', 'needle', 'trio', 'gem', 'leech', 'harvester', 'neuron', 'fan', 'platform', 'truss', 'pillar', 'eggs', 'eggs2', 'riftmine', 'barrierblock', 'gemblock', 'bulkhead', 'floor', 'ceiling', 'farruin', 'fortress'): art.pop(n, None)
+    for n in ('titan', 'sentinel'): art.pop(n, None) # they are giants, with their own files
     art.update({n: shapes[n] for n in WHITE})
     interface(); groups = {}
     for n in art: groups.setdefault(home(n), []).append(n)
-    where = {}
+    where, before = {}, json.load(open(ROOT / 'src/art/pieces.json'))
     for folder in ('ships', 'sheets', 'giants'): (ROOT / 'src/art' / folder).mkdir(parents=True, exist_ok=True)
     jobs = [(file, names, {n: art[n] for n in names}) for file, names in sorted(groups.items())]
     with Pool(4) as pool: where = dict(zip([j[0] for j in jobs], pool.starmap(pack, jobs, 1)))
-    where['sheets/grounds'] = grounds(); icons(); portraits()
+    where['sheets/grounds'] = grounds(); icons(); portraits(); where = {**before, **where} # the bosses in pieces come from scripts/rigs.py
     json.dump(where, open(ROOT / 'src/art/pieces.json', 'w'), indent=0, separators=(',', ':')); print({f: len(w) for f, w in where.items()})
 SHIPS = ['skarrh', 'bastion', 'phantom', 'solaris', 'weaver', 'prism', 'tempest', 'ironbore', 'seraph', 'devourer', 'cryos', 'eclipse', 'bulwark', 'ouroboros', 'ronin', 'bloom', 'helios', 'leviatan', 'singularity', 'magma', 'prismatic', 'mantis', 'chronos', 'scrap', 'railgun', 'hive', 'ark', 'orrery', 'nautilus', 'precursor', 'claw', 'diamond', 'loco', 'angler', 'crane', 'legion', 'bathy', 'nacre', 'arsenal', 'icebreaker', 'corsair', 'biodome', 'dynamo', 'obsidian', 'ribbon', 'bubble', 'comet', 'triplane', 'raven', 'grappler', 'dragonfly', 'lancer', 'rocket', 'mercy', 'eagle', 'pinkbolt']
 BOSSES = ['goliath', 'goliath2', 'reaper', 'spore', 'spore2', 'escort']

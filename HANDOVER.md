@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.20.2**, en `main`. El juego listo para abrir es `game/index.html`.
+- **Versión 0.20.3**, en `main`. El juego listo para abrir es `game/index.html`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 57 naves, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -108,6 +108,18 @@ Trazado en `src/rules/layout.js`, casillas en `world.js`, puertas en `src/rules/
 **Veil Tear, detrás de todo (0.20.2).** Tapaba la pantalla. Las brechas (y la cicatriz de *Black Sun Lance*, que usa el mismo dibujo) son ahora casi transparentes, con el filo fino, y se pintan antes que el terreno, el decorado, los enemigos y los disparos (`arsenal.rifts`). Donde hay pared de fondo quedarían ocultas, así que ahí `overBack` (`view.js`) las repite recortadas a esa pared. Daño y tamaño, sin cambios.
 
 **Adornos en los muros grandes (0.20.2).** Paquete *Terreno v2* del autor. Originales en `art/terreno/`; `python3 scripts/walls.py` los junta en `src/art/sheets/walls.webp` y `wall-01/05/08.webp`. `src/draw/walls.js` los pone al pintar el terreno: 24 adornos en nueve materiales, y una superficie entera en la estación, el hielo y el templo. Solo entran en muro entero de un mismo material, no chocan, y nunca se dibujan por encima de su tamaño. La textura se lee con una deriva lenta para que no se note la repetición. Diferencias con el código del paquete: se cargan como el resto del arte, no se amplían por encima de 160 px, y las piezas con magma, cristal o circuitos dan luz. Prueba en `tests/walls.test.js`. De paso se quitó la línea de menos de un píxel que se veía entre trozos de mapa.
+
+## Revisión de arte (0.20.3)
+
+**Página para el autor:** `docs/revision-arte/index.html`, con doble clic. Una hoja por región (16), más objetos y naves: una pantalla real, y cada pieza a su tamaño en el juego (pantalla de 1920, zoom *Far*) sobre el fondo de su región. En cada pieza se decide *Encaja*, *Quitar de aquí*, *Teñir* o *Cambiar dibujo* (este último, por otra pieza que ya exista: no se crean dibujos). Mi propuesta sale con borde discontinuo y su motivo, y no cuenta hasta que se acepta. Se guarda en el navegador; se entrega con *Copiar para el chat* o *Guardar archivo*. **Nada de lo propuesto está aplicado al juego: espera su respuesta.** No incluye jefes ni la fase lateral.
+
+- `opinion.js` son las propuestas y el resumen por región; `data.js` e `img/` los escribe `node scripts/review.mjs` a partir de `game/` (compilar antes). `node scripts/review.mjs scenes 0 1` rehace las pantallas; `scenes 0 3`, `1 3` y `2 3` a la vez va más rápido. Después hay que repetir la orden sin `scenes`.
+- El mismo dibujo en tres tamaños (`p07_1`, `p07_1s`, `p07_1h`) es una sola pieza en la revisión.
+- Si se quitan enemigos de una región hay que repartir su peso en `mix` para no bajar la cantidad de enemigos: el autor quiere las oleadas como están.
+
+**Cristales huecos, arreglado.** Desde la 0.7, el recorte tomaba el cristal translúcido por luz y dejaba la pieza vacía: cubo azul invisible, y Krill, Brood, Golem, mina y pilar de cristal, carámbanos, púas y los satélites de Prism y Vanguard casi sin cuerpo. `CLEAR` en `scripts/cut.py` recorta esas piezas por todo lo que se distingue del fondo. Mismos originales, nada pintado. `crumbs` quita además los restos de piezas vecinas que quedaban en los bordes (Bomber, Layer, rocas, huesos).
+
+**Cuidado con `python3 scripts/cut.py` sin argumentos:** antes borraba de `pieces.json` las fichas de los jefes por piezas y devolvía Titan y Sentinel antiguos a las hojas. Ahora conserva lo que no hace él.
 
 ## Jefes despiezados (0.19)
 
@@ -351,10 +363,11 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - En la 0.19.0: las cuatro puertas, el pase y la consola, la pausa con el mapa, los nueve jefes de región, el Devorador y los doce jefes laterales en partida; las veinte láminas despiezadas y todas las criaturas, en hojas de contacto. El piloto termina la fase lateral en 44 de 48. Dibujar un jefe tarda entre 2 y 3 ms sin tarjeta gráfica. Sin oír los sonidos de las puertas y sin medir en una tarjeta gráfica real.
 
 - En la 0.20.0: los once jefes en navegador; sus reglas en `tests/rigs.test.js` (el cuerpo no recibe nada, caen por sus tres fases, el castigo llega, el barrido alcanza fuera y no dentro del refugio). El piloto automático termina la fase lateral en 7 de 24, y sin perder nave en 1; antes, en 44 de 48. Sin comprobar: fluidez en una tarjeta gráfica real y sonidos.
+- En la 0.20.3: hojas de piezas comparadas una a una con las anteriores (solo cambian las del recorte arreglado), 16 regiones en navegador, y la página de revisión: decidir, aceptar propuestas, deshacer, recargar, guardar, abrir y copiar.
 
 ## Pendiente
-- **Plan del autor antes de Godot (24-12).** Hecho en la 0.20: fase lateral y jefes. Las oleadas están bien como están: no añadir más. **Falta el arte (0.21):** «hay muchos detalles poco limados»; lo siguiente son hojas por región con todas las piezas a su tamaño, para que el autor marque qué cambiar.
-- **Evaluar la 0.20.2 con el autor (la está probando):** los once jefes, si el rayo de Systole deja tiempo de llegar al refugio, si los brazos del Almirante agobian lo justo, y si tres naves son pocas o muchas. El valor de los castigos es mío.
+- **Plan del autor antes de Godot (24-12).** Hecho en la 0.20: fase lateral y jefes. Las oleadas están bien como están: no añadir más. **Arte (0.21), en marcha:** la página de revisión está entregada; falta que el autor marque las piezas y aplicarlo.
+- **Evaluar la 0.20.3 con el autor (la está probando):** los once jefes, si el rayo de Systole deja tiempo de llegar al refugio, si los brazos del Almirante agobian lo justo, y si tres naves son pocas o muchas. El valor de los castigos es mío.
 - Los textos de desbloqueo de naves que nombran a un jefe cuentan por región, así que valen con cualquiera de los dos.
 - **Historia (brief del autor; de momento no hacer nada):** se cuenta a medida que se avanza, con los sprites de personajes 2D. La nave ha entrado en una distorsión del Velo y no se puede morir: cuando te matan vuelves al principio, como en el día de la marmota, pero conservas recuerdos y experiencias. Se puede rescatar a otros navíos y tripulaciones perdidas, atrapados en el mismo bucle.
 - **Naves con condición propia:** el autor dirá qué hay que hacer para descubrir algunas.
