@@ -27,7 +27,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     return { html: () => `<div class="deck">${bar('Hangar', `${FLEET.filter(log.open).length} / ${FLEET.length} ships available`, 'home', log.totals.cores)}<div class="split"><div class="grid bays" data-scroll role="group" aria-label="Ship">${FLEET.map(tile).join('')}</div><aside class="glass dossier">${sheet(ui.shown)}</aside></div></div>` };
   }
 
-  const version = "0.17.0";
+  const version = "0.18.0";
 
   // The first screen, over the hangar, and how to play.
   function createTitle(ui) {
@@ -177,7 +177,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
 
   // Banners, messages from the pilot and what each thing that happens says.
   const MOUTH = ['It guards itself on both sides', 'It adds a ray to every volley'];
-  const PHASE = { gorger: MOUTH, mandible: MOUTH, shellback: MOUTH, crucible: MOUTH, harvester: ['Its core opens and shuts. Aim between the jaws.', 'It charges across the screen'], kryx: ['It marks lines with its bow', 'It fires rings. Find the gap.'], kraken: ['It drags you harder', 'It calls down lightning'], goliath: ['It opens its hangar', 'Its shield stops shots from the front. Get around it.'], titan: ['Core exposed: it takes more damage', 'It attacks with its tentacles'], colossus: ['Its magnet drags you in', 'It fires to both sides'], quartz: ['It jumps to the other side of you', 'Its light fills the hall, and its shots freeze'], engine: ['Core open: it takes more damage, and bolts circle you', 'It turns both ways at once'], heart: ['It takes more damage. Acid follows you.', 'It lashes to both sides'], sentinel: ['Core open: it pulls you in and takes more damage', 'Its shots freeze in time'] };
+  const PHASE = { ...Object.fromEntries(Object.keys(data.GUARDIAN).map(k => [k, MOUTH])), harvester: ['Its core opens and shuts. Aim between the jaws.', 'It charges across the screen'], kryx: ['It marks lines with its bow', 'It fires rings. Find the gap.'], kraken: ['It drags you harder', 'It calls down lightning'], goliath: ['It opens its hangar', 'Its shield stops shots from the front. Get around it.'], titan: ['Core exposed: it takes more damage', 'It attacks with its tentacles'], colossus: ['Its magnet drags you in', 'It fires to both sides'], quartz: ['It jumps to the other side of you', 'Its light fills the hall, and its shots freeze'], engine: ['Core open: it takes more damage, and bolts circle you', 'It turns both ways at once'], heart: ['It takes more damage. Acid follows you.', 'It lashes to both sides'], sentinel: ['Core open: it pulls you in and takes more damage', 'Its shots freeze in time'] };
   const SAY = { scale: 'The hide of the Devourer cracks much sooner in this run', repair: '+30 hull', pulse: 'You pull in all the experience nearby', overdrive: 'Double fire rate for 9 seconds' };
   function createNotices(ui) {
     let left = 0, logLeft = 0, toastLeft = 0, gained = null; const news = [];
