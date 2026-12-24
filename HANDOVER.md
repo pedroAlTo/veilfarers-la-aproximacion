@@ -111,8 +111,10 @@ Trazado en `src/rules/layout.js`, casillas en `world.js`, puertas en `src/rules/
 
 ## Dirección de arte (0.21)
 
-El autor quiere **una dirección de arte para el proyecto completo** y ayuda para configurarla. El texto está en `docs/direccion-arte/DIRECCION.md` (borrador 1) y se configura en `docs/direccion-arte/index.html`: pilares, nueve decisiones y colores de cada región sobre el juego de verdad. **Falta que devuelva sus elecciones** (*Copiar para el chat*); luego hay que pasar los colores a `src/data/style.js` y las respuestas a `DIRECCION.md`.
+**Decisión del autor (24-12): la referencia son veilfarers.com y `veilfarerscharcreator`.** La mesa virtual y El secreto del Prosperity quedan fuera. El texto está en `docs/direccion-arte/DIRECCION.md` y se configura en `docs/direccion-arte/index.html`: *Identidad* (qué toma Survivors de la web, probado sobre los menús de verdad), *Pilares*, *Decisiones* y *Regiones*. **Falta que devuelva sus elecciones** (*Copiar para el chat*); luego hay que pasar los colores de región a `src/data/style.js`, el aspecto elegido de `docs/direccion-arte/look.js` a `src/styles/` y las respuestas a `DIRECCION.md`. Hasta entonces los menús del juego no cambian.
 
+- `index.html#ui` abre el juego para esa página: recibe pantalla y estilos por `postMessage` (final de `src/main.js`).
+- La web se ha visto desde el código de su repositorio; veilfarers.com no es accesible desde la sesión.
 - **`src/data/style.js`** manda: dos colores por región, quién se tiñe (`foes`, `props`) y la luz de muros y fondo (`wall`, `paint`, `sky`; hoy a 1: mi propuesta de apagar algunos solo está en la página).
 - `src/draw/dye.js` tiñe luz por luz. `S.wake` cambia de colores al entrar en una región; cada dibujo se tiñe la primera vez que se pide.
 - **Decorado:** una región solo usa las listas de su material (`FLOOR`, `CEILING` en `world.js`), también sobre estructuras de otro. Fuera del juego: antorcha, pasarela, raíces, cristales con base, antorcha azul, obelisco, géiser violeta, tumor, puesta, dientes y tentáculos.
