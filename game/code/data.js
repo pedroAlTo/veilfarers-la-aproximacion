@@ -1279,11 +1279,18 @@ define(['exports'], (function (exports) { 'use strict';
     almirante: {"pieces":{"body":{"w":1484,"h":1060,"k":0.3261,"at":[742,521],"socket":[1018,642],"muzzles":[[152,471],[341,433],[529,394],[733,353]],"mounts":[[180,598],[871,870]]},"lockL":{"w":152,"h":306,"k":0.2745,"at":[150,153]},"lockR":{"w":152,"h":306,"k":0.2745,"at":[2,153]},"port":{"w":307,"h":289,"k":0.3388,"at":[153.5,144.5]},"weapon":{"w":324,"h":252,"k":0.3765,"at":[305,131],"tip":[5,131]},"joint":{"w":239,"h":244,"k":0.2705,"at":[119.5,122]},"core":{"w":229,"h":230,"k":0.3391,"at":[114.5,115]},"forearm":{"w":285,"h":148,"k":0.3719,"at":[241,80],"end":[24,86]},"upper":{"w":305,"h":142,"k":0.3672,"at":[251,80],"end":[56,80]}}},
   };
 
+  // The illustration of each region, for the arrival and for the end of a run. Out of the action only: while playing, everything is pixel art.
+  // `paint`: one of the author's paintings for veilfarers.com (art/interface/paint-*.webp). The rest use the painted backdrop of the region, in full light.
+  const PAINTED = { forge: 'refinery', vault: 'vault', slipstream: 'galaxy' };
+  // Seconds that an arrival stays, and how soon it can be skipped.
+  const ARRIVAL = { secs: 2.8, wait: .3 };
+
   exports.ACES = ACES;
   exports.AIMER = AIMER;
   exports.AMPS = AMPS;
   exports.AMP_REPAIR = AMP_REPAIR;
   exports.AMP_TOP = AMP_TOP;
+  exports.ARRIVAL = ARRIVAL;
   exports.ARSENAL = ARSENAL;
   exports.BESTIARY = BESTIARY;
   exports.BOSSES = BOSSES;
@@ -1323,6 +1330,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.MODULE_SLOTS = MODULE_SLOTS;
   exports.OPENS = OPENS;
   exports.OPTIONS = OPTIONS;
+  exports.PAINTED = PAINTED;
   exports.PASSAGES = PASSAGES;
   exports.PERKS = PERKS;
   exports.PIECES = PIECES;

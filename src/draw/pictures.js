@@ -3,6 +3,8 @@
 import where from '../art/pieces.json';
 const loose = globalThis.ART; export const load = async name => { const i = new Image(); i.src = loose ? loose[name] : `/src/art/${name}.webp`; await i.decode(); return i; };
 export const frame = file => (loose ? 'art/interface/' : '/src/art/interface/') + file;
+// The painted backdrop of a region, for a screen outside the action.
+export const backdrop = n => loose ? loose['backdrops/' + n] : `/src/art/backdrops/${n}.webp`;
 export const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
 // Every drawing as three canvases: `a` colour, `n` direction of the surface, `e` glow.
 export async function loadPieces() {

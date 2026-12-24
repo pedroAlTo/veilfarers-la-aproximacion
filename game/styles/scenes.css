@@ -1,0 +1,15 @@
+/* The author's paintings outside the action: arrivals, menus and the end of a run. They are never enlarged: on a wider screen their edges melt into the night. */
+.scene{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden;background:#04090f;isolation:isolate}.scene>*{grid-area:1/1}.scene img{--w:1920px;--h:1080px;--x:0%;--y:0%;width:min(100vw,var(--w));height:min(100vh,var(--h));object-fit:cover;-webkit-mask:linear-gradient(90deg,#0000,#000 var(--x) calc(100% - var(--x)),#0000),linear-gradient(#0000,#000 var(--y) calc(100% - var(--y)),#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 var(--x) calc(100% - var(--x)),#0000),linear-gradient(#0000,#000 var(--y) calc(100% - var(--y)),#0000);mask-composite:intersect}
+.scene.dim img{--h:960px}.scene img[src*=paint-vault]{--w:1600px;--h:1050px}
+@media(min-width:1601px){.scene img[src*=paint-vault]{--x:12%}}@media(min-width:1921px){.scene img{--x:12%}}@media(min-height:961px){.scene.dim img{--y:12%}}@media(min-height:1051px){.scene img[src*=paint-vault]{--y:12%}}@media(min-height:1081px){.scene img{--y:12%}}
+.scene.dim img{filter:brightness(1.85) saturate(1.05)}.scene i{position:absolute;inset:0;mix-blend-mode:color}
+#menu.arrive{padding:0;overflow:hidden;background:#04090f;cursor:pointer}.arrive .scene img{animation:drift 4s linear both}
+.where{position:fixed;left:7vw;right:7vw;bottom:13vh;display:grid;gap:.7rem;text-shadow:0 2px 10px #000,0 0 30px #000c}.where:before{content:"";position:absolute;z-index:-1;inset:-9vh -7vw -13vh;background:linear-gradient(#0000,#04090fd9 60%)}.where small{font-size:20px;letter-spacing:.2em;text-transform:uppercase;color:var(--pale-blue)}.where h1{margin:0;font-size:clamp(34px,4.6vw,76px);line-height:1.05;color:var(--pale-gold)}.where p{margin:0;font-size:clamp(20px,1.7vw,28px);color:var(--ivory);max-width:64ch;text-wrap:balance}
+.where>*{animation:rise .7s .15s both}.where h1{animation-delay:.25s}.where p{animation-delay:.45s}
+@keyframes drift{from{object-position:44% 50%}to{object-position:56% 50%}}@keyframes rise{from{opacity:0;translate:0 14px}}
+/* Behind the menus. The title and the workshop keep the hangar. */
+#menu.kit:is(.fleet,.controls,.pads,.learn){background-image:linear-gradient(#06101a66,#06101a99),url(../art/interface/paint-expedition.webp)}
+#menu.kit.collection{background-image:linear-gradient(#06101a66,#06101a99),url(../art/interface/paint-vault.webp)}
+#menu.kit:is(.over,.win){background:#04090f}#menu.kit:is(.over,.win)>.scene:after{content:"";position:absolute;inset:0;background:linear-gradient(#04090f59,#04090fa6)}#menu.kit.over>.scene img{filter:brightness(1.7) saturate(.6)}#menu.kit.over>.scene:not(.dim) img{filter:brightness(.8) saturate(.55)}#menu>.scene~.card{position:relative}
+@media(prefers-reduced-motion:reduce){.arrive .scene img,.where>*{animation:none}}
+@media(max-height:480px){.where{bottom:7vh;gap:.2rem}.where small,.where p{font-size:17px}}
