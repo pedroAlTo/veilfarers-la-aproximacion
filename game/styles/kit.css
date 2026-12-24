@@ -11,11 +11,11 @@ html{font-size:max(7.4px,min(.625vw,1.1111vh))}
 #menu.kit button:disabled{opacity:1}#menu.kit button:disabled:not(.tile){color:#8b9aa6;text-shadow:0 1px 2px #000}#menu.kit button:disabled:before{border-image-source:url(../art/interface/kit-button-off.webp)!important}
 #menu.kit button.slim{--h:5.2rem;font-size:2.05rem}#menu.kit button:after{display:none}
 #menu.kit button:hover:not(:disabled){filter:brightness(1.22);translate:0 -.2rem}#menu.kit button:active:not(:disabled){translate:0 .2rem;filter:brightness(.92)}
-#menu.kit button:focus-visible{outline:.2rem solid #ecfdff;outline-offset:.3rem;filter:brightness(1.18)}
+#menu.kit button:focus-visible{outline:0;filter:brightness(1.18)}
 /* Plates: what can be chosen, and the bars. The chosen one is amber. */
 #menu.kit .tile,.kit .panel,.kit .bar-top,.kit .bank{position:relative;isolation:isolate;border:solid #0000;border-width:1.3rem;border-image:url(../art/interface/kit-panel.webp) 24 fill/1.3rem;background:none}
 #menu.kit .tile{height:auto;padding:0;letter-spacing:0;text-transform:none;font-weight:600;white-space:normal;text-align:left}#menu.kit .tile:before{display:none}
-#menu.kit .tile[aria-pressed=true]{border-image-source:url(../art/interface/kit-panel-selected.webp);filter:drop-shadow(0 0 .9rem #ffab2a55)}#menu.kit .tile:focus-visible{outline-offset:-.2rem}
+#menu.kit .tile[aria-pressed=true]{border-image-source:url(../art/interface/kit-panel-selected.webp);filter:drop-shadow(0 0 .9rem #ffab2a55)}
 /* Framed glass: the sheet beside the plates, and the dialogs. */
 .kit .glass,.kit .card{position:relative;border:solid #0000;border-width:3.6rem;border-image:url(../art/interface/kit-display.webp) 65 fill/4.4rem;background:none;filter:drop-shadow(0 1rem 2rem #000a)}
 /* The scope: rings, marks and a light that goes round. */

@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.14.0**, en `main`. El juego listo para abrir es `game/index.html`.
+- **Versión 0.14.1**, en `main`. El juego listo para abrir es `game/index.html`.
 - Once regiones, tres salas secretas, nueve jefes y el Devorador, 57 naves, once misiones, diez sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -40,6 +40,7 @@ No se cambian sin que lo pida.
 - **Una nave ya encontrada no vuelve a salir en el mapa** (0.13). El autor dirá más adelante qué hay que hacer para descubrir algunas.
 - **Bubblefin**, la nave de burbujas, es un guiño a los clásicos de recreativa: se abre con el **código Konami en el hangar** (↑↑↓↓←→←→ B A). Lo pidió el autor. Dentro del juego solo hay una pista, sin nombrar el código.
 - **No se ofrece nada que ya no pueda subir.** Si no quedan mejoras, las cartas dan casco o créditos (0.14).
+- **El selector de los menús es una mira de cuatro esquinas** metálicas con luz cian, que se desliza (`src/screens/aim.js`, estilo en `gamepad.css`). Sustituye al recuadro blanco, que al autor le pareció cutre. En las cartas toma su color.
 - La ruleta no enseña el color ni la mejora hasta que para.
 - Los recursos ganados se cambian por mejoras permanentes en el taller.
 
@@ -52,7 +53,7 @@ No se cambian sin que lo pida.
 - **Ocurren durante la partida**, al tener las dos piezas a nivel 5. No en el taller.
 - «Mantienen los rangos básicos y añaden uno nuevo que es evolucionable»: los dos módulos se quedan y la evolución sube aparte. **Llega al nivel 10, y desde el 5 ya sirve para la siguiente evolución** (0.13; antes, 5 rangos). Las armas evolucionadas también.
 - **Cada evolución se celebra con una animación**: los dos iconos se funden y sale el nuevo.
-- **Todo lo del kit está en el juego**, por nivel de poder y por pantallas superadas sin morir: 5 armas nuevas tras más de 3, 10 más tras más de 6 y el resto tras más de 10.
+- **Todo lo del kit está en el juego**, por nivel de poder y por pantallas superadas sin morir: 10 armas nuevas tras más de 3, 15 más tras más de 6 y las 16 últimas tras más de 10. Aprobado por el autor en la 0.14.1; antes eran 5, 10 y 26.
 - El autor dictará el resto. Las diseña en el **kit de evoluciones** (`docs/evoluciones/index.html`), una herramienta suya que no va en el juego: junta dos piezas, enseña el árbol y edita icono, nombre, descripción y mejoras. Guarda en el navegador y en un archivo `.json`; *Copiar para el chat* da el texto que nos pasa.
 - En el juego, la colección (*Upgrades*) enseña las obtenidas y tapa las demás.
 
@@ -198,12 +199,12 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - En la 0.13.0: las 41 armas y las 79 evoluciones, cada una en partida y en imagen, sin errores; la animación, cartas y pausa en el navegador. Con el piloto automático, 56 partidas con los cuatro tiers abiertos: 2 victorias, frente a 4 de 56 en la 0.12.1. Con tan pocas no se distingue de la suerte; vigilar que no sea más difícil.
 
 - En la 0.14.0: los 20 poderes en imagen y con pruebas de daño, el código tecleado en el navegador y las cartas de casco y créditos. Sin probar: el código con un mando de verdad.
+- En la 0.14.1: el selector en portada, taller, hangar, colección y cartas, en imagen. Reparto nuevo de armas: 28 partidas automáticas antes y después con el segundo tier abierto, 1 victoria en cada caso y avance parecido.
 
 ## Pendiente
 
 - **Naves con condición propia:** el autor dirá qué hay que hacer para descubrir algunas.
-- **Reparto de los tiers:** el cuarto tiene 26 armas y pocas partidas llegan a él. Proponerle repartirlas.
-- **Mando: pendiente de que el autor lo pruebe (0.12.1).** Su informe: Chrome 159 en Windows, `file:` seguro, 0 mandos vistos; es un 8BitDo que Windows ve como mando genérico («Eje 6 botón 24», modo DInput), no como Xbox. La causa exacta en Chrome no está confirmada. Dos salidas: ponerlo en modo X (Start + X, o el interruptor en X), que ahora aconseja la pantalla *Gamepad*; y *Choose gamepad*, que lee el mando directamente por WebHID (`src/controls/hid.js`, solo Chrome y Edge). El orden de botones del 8BitDo en ese modo (`ANDROID`) es supuesto: si alguno baila, *Change buttons*. Probado con un mando simulado en `tests/pad.test.js`; en el navegador, que la petición funciona como archivo, sin mando real. Las teclas de Windows (Meta, Alt…) ya no hacen culpar a Steam.
+- **Mando: resuelto.** El autor confirma que su 8BitDo funciona. Con el mando en modo DInput, Chrome no veía ninguno (0.12.1); las salidas eran el modo X y *Choose gamepad*. No dijo cuál usó.
 - Fluidez en una tarjeta gráfica real y sonidos de oído.
 
 ## Para trabajar
