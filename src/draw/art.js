@@ -3,7 +3,7 @@
 import { mirror, white } from './pixel.js';
 import { createSprites } from './sprites.js';
 import { paint, setTextures } from './tiles.js';
-import { canvas, load, loadPieces } from './pictures.js';
+import { canvas, load, loadPieces, stages } from './pictures.js';
 import { animate, loose, PROPS } from './scenery.js';
 import { equipment } from './icons.js';
 import { createBits } from './bits.js';
@@ -55,6 +55,8 @@ export async function createArt() {
   S.kryx = pack(wave(raw.titan1, 8, 13, .42, .7), 152, true, true); S.goliath = pack([raw.goliath], 214, true, true); S.goliath2 = pack([raw.goliath2], 214, true, true); S.kraken = pack(wave(raw.kraken, 8, 20, .32, 1), 196, true, true); S.sentinel = pack(wave(raw.sentinel, 8, 9, .72, .8), 290, true, true); S.titan = pack(wave(raw.titan, 8, 14, .45, .8), 290, true, true);
   // The giants: ships of this universe that somebody else flies, or that nobody does.
   const beat = r => range(8, u => { const z = .93 + .07 * Math.max(0, Math.cos(u * 6.2832)) ** 3 + .03 * Math.max(0, Math.cos(u * 6.2832 - 1.4)) ** 5; return remake(r, r.a.width, r.a.height, (k, i, w, h) => k.drawImage(i, w * (1 - z) / 2, h * (1 - z) / 2, w * z, h * z)); });
+  // Loose pieces of the author's, as they are, for what moves in the side-scrolling stages.
+  S.piece = id => raw[id]; S.stage = art => stages(art);
   S.harvester = pack([raw.cruiser], 306, true, true);
   S.colossus = pack([raw.big_scrap], 236, false, true); S.quartz = pack([raw.big_quartz], 226, false, true); S.engine = pack([raw.big_engine], 252, false, true); S.heart = pack(beat(raw.big_heart), 236, false, true); S.devourer = pack(wave(mirror(raw.big_devourer), 8, 15, .48, .55).map(mirror), 330, false, true); S.jewel = pack([raw.chestdiamond], 44); S.scale = pack([raw.x1], 26);
   // Scenery. The large pieces float far behind: they are darker, so that nobody takes them for a wall.

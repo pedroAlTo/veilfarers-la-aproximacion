@@ -43,3 +43,6 @@ export const HABITS = {
   // A thin line first, and then the beam. The walls stop it, and to destroy it in time puts it out.
   ray(g, f, dt, v) { if (f.wind > 0) { f.wind -= dt; return; } hover(g, f, dt, v, 230); if (Math.abs(g.mark.y - f.y) < 26 && g.lashes.length < 5 && ready(g, f, dt)) { const x = nose(f), len = rayLength(g.world, x, f.y, f.dir, 620); if (len < 60) return; f.wait = 4.6; f.wind = f.full = 1.2; g.lashes.push({ x, y: f.y, h: 6, dir: f.dir, len, by: f, t: 0, warn: .85, life: 1.25, dmg: .6, look: FOES[f.kind].look }); } },
 };
+// Those with a single weak point: it goes round them, and only what comes from its side does something. `from`: where the blow comes from.
+export const spotAngle = f => f.t * .55 + f.seed;
+export const guarded = (f, from) => { const a = Math.atan2(from.y - f.y, from.x - f.x) - spotAngle(f); return Math.cos(a) < .3; };

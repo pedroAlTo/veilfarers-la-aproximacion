@@ -4,8 +4,8 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.16.0**, en `main`. El juego listo para abrir es `game/index.html`.
-- Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con su jefe, nueve jefes de región y el Devorador, 57 naves, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
+- **Versión 0.17.0**, en `main`. El juego listo para abrir es `game/index.html`.
+- Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con cinco escenarios y un jefe en cada uno, nueve jefes de región y el Devorador, 57 naves, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
 ## Decisiones del autor
@@ -47,7 +47,13 @@ No se cambian sin que lo pida.
 - **Evolucionar consume las dos piezas (0.15.0):** salen de la tira y de la pausa, dejan su hueco y no sirven para otra evolución, pero siguen dando su mejora (`g.spent` y `free/spend/raise` en `src/rules/fusions.js`). Ninguna evolución ocupa hueco, tampoco las armas evolucionadas. Al subir la evolución suben sus dos piezas lo mismo, hasta su tope. Excepción mía: 7 evoluciones llevan la misma pieza por los dos lados, y ahí puede usarse dos veces (`TWICE`). `docs/evoluciones` todavía calcula los huecos con la regla antigua.
 - **Amplificadores (0.15.0):** daño, regeneración, suerte, área, duración y frecuencia. 10 niveles: 1, 2, 4… 512 %; el número es el total de ese nivel, no se suma a los anteriores. No ocupan hueco (`src/data/amps.js`, `g.amps`). Decisiones mías: el área cuenta como superficie (512 % es unas 2,5 veces más ancho), el de reparación da además 0,2 de casco por segundo, y la rareza da niveles como en lo demás.
 - **Flechas en el borde (0.15.1):** dorada con rombo para un tesoro cercano fuera de la pantalla (cofre, reliquia, joya, escama o nave perdida, también los escondidos), y cian para el objetivo solo tras 5 minutos sin completar nada de él. Antes la del objetivo salía siempre. Reglas en `src/rules/guide.js`, dibujo en `pointer()` de `view.js`. El autor ve bien la dificultad: a partir del tercer escenario cuesta bastante, y es lo esperado. El Reaper pasa de 4:30 a 6:30 por región (`LATE`, 0.15.2, aprobado por el autor) para que la flecha llegue antes que él.
-- **Fase lateral (0.16.0):** el autor pidió una fase «tradicional, tipo Gradius, R-Type o Nemesis», con menos lluvia de balas y jefe final. Ver «The Slipstream».
+- **Fase lateral (0.16.0, rehecha en la 0.17.0):** el autor pidió una fase «tradicional, tipo Gradius, R-Type o Nemesis», con menos lluvia de balas y jefe final. Ver «The Slipstream».
+- **NUNCA dibujar sprites (0.17.0):** «no crees elementos gráficos, usa los existentes, no mantienen la misma calidad y rompen la dirección de arte». Todo cuerpo, pieza o decorado sale de las láminas y paquetes del autor (recortado, girado, animado). Efectos especiales, animaciones y partículas sí se pueden hacer por código. Si falta una pieza, pedírsela.
+- **Escenarios laterales homogéneos (0.17.0):** un solo entorno que llena la pantalla de techo a suelo, hechos con los tramos preparados del paquete Fases. Uno es de fuego y llamaradas solares, al estilo *Salamander*.
+- **Decorado vivo (0.17.0):** lenguas de fuego que salen del suelo o del techo (se pasan por encima, por debajo o por dentro del arco), púas que suben y bajan como si masticaran, y zonas tapadas que hay que abrir a tiros. También sirve para los jefes.
+- **Un solo punto vulnerable (0.17.0)** en algunos enemigos y jefes. El cerebro con ojo de *Salamander* era un ejemplo de la mecánica: no copiarlo.
+- **Jefes (0.17.0):** al empezar se van las oleadas y solo vienen las que él llama; dos o tres mecánicas de ataque y defensa como mínimo; al menos dos se activan y tienen una segunda forma con otro aspecto y otras mecánicas; y un aliento que llena la pantalla, del que hay que refugiarse abriendo una entrada en unos escombros.
+- **Modo Hard (0.17.0):** opción en la portada; chocar con las paredes hace daño.
 - **Los jefes no son esponjas (0.16.0):** cada uno tiene su mecánica y más vida, y ninguna fase se puede saltar. Ver «Jefes».
 - La ruleta no enseña el color ni la mejora hasta que para.
 - Los recursos ganados se cambian por mejoras permanentes en el taller.
@@ -77,17 +83,27 @@ Datos en `src/data/regions.js` (`STAGES`) y `src/data/routes.js`; reglas en `src
 - **Salas secretas:** `SECRETS` dice qué regiones seguidas abren cada una.
 - Los portales son de ida. Desde la cuarta región, uno lleva al *Prosperity* y acaba la partida. Son decisiones mías.
 
-## The Slipstream (0.16)
+## The Slipstream (0.17)
 
-Datos en `src/data/lane.js` (números, enemigos y guion de oleadas), mapa en `src/rules/lane-map.js`, reglas en `src/rules/lane.js`, dibujo en `src/draw/lane-show.js`. Ocupa una franja propia al final del mapa (`LANE_X`).
+Datos en `src/data/lane.js` (números, guion, `THEMES`, jefes), siluetas en `lane-masks.js` y `lane-solid.js` (generadas), mapa en `src/rules/lane-map.js`, reglas en `lane.js` y `lane-bosses.js`, dibujo en `src/draw/lane-show.js`. Ocupa una franja propia al final del mapa (`LANE_X`).
 
-- **Cómo se entra:** un tercer portal, en el centro, tras la primera región y después cada tres (`DRIFT` en `routes.js`). Es opcional y no cuenta como paso: al salir esperan los dos portales normales, y los relojes de la amenaza, el Reaper y el Devorador se paran dentro.
-- **Cómo se juega:** la pantalla avanza sola y la nave mira siempre a la derecha. El arsenal duerme y vuelve intacto al salir. Se monta otro con cápsulas, en orden fijo (`LADDER`): velocidad, misiles, abanico, opciones que siguen a la nave, Force (para tres golpes) y láser. Un golpe quita la última pieza. El cañón de onda carga solo y se suelta con el botón del poder. Los golpes quitan una parte fija del casco, sea cual sea.
-- **Recorrido:** unos 3 min 45 s. Campo abierto, cañón, asteroides, una cañonera que frena la corriente a mitad, fortaleza con pilares y láseres, y el jefe.
-- **Jefe, *The Harvester*:** solo se le alcanza por el canal entre las mandíbulas. Cuatro compuertas, núcleo que se abre y se cierra, y embestidas. Da una reliquia, un cofre, núcleos y créditos.
-- Son decisiones mías: que el arsenal duerma, que sea opcional y cada cuánto sale.
+- **Cómo se entra:** un tercer portal, en el centro, tras la primera región y después cada tres (`DRIFT` en `routes.js`). Es opcional y no cuenta como paso; los relojes se paran dentro.
+- **Cómo se juega:** la pantalla avanza sola y mide justo del techo al suelo. El arsenal duerme y vuelve intacto. Se monta otro con cápsulas (`LADDER`); un golpe quita la última pieza y una parte fija del casco.
+- **Escenario:** cada tramo del autor mide 960 × 480 unidades y su silueta real es la que choca (celdas de 5 unidades). El orden se baraja. Solo el escenario en curso está en memoria; en el juego terminado cada uno es un archivo (`game/art/stages/NN.js`, 3–4 MB) que se pide al abrirse el portal.
 
-## Jefes (0.16)
+| Escenario | Tramos | Lo que se mueve | Jefe |
+|---|---|---|---|
+| Drowned Docks | 01 | Láseres, columnas | The Harvester |
+| Solar Forge | 06 | Lenguas de fuego | The Crucible |
+| The Gullet | 03 | Colmillos | The Gorger |
+| Abyssal Trench | 11 | Coral | The Shellback |
+| Amber Combs | 09 | Guadañas | The Mandible |
+
+- **Jefes que salen del suelo o del techo** (todos menos el Harvester): solo se les hiere dentro de la boca, y solo abierta. Se hunden y salen en otro sitio. Cada uno tiene un ataque propio: aspirar, embestir, espiral de luz o llamaradas. Desde la segunda fase ponen púas delante.
+- **Arte:** `python3 -I scripts/stages.py <paquete Fases>` (tramos) y `python3 -I scripts/lane_pieces.py <paquete Fases>` (jefes, púas y su silueta; los tentáculos salen de `art/sheets/titan-fases.webp`). Ninguno pinta nada.
+- Son decisiones mías: que el arsenal duerma, que sea opcional, cada cuánto sale y los nombres.
+
+## Jefes (0.17)
 
 Reglas en `src/rules/weakness.js`, números en `WEAK` (`src/data/enemies.js`), dibujo en `src/draw/boss-show.js`. El texto sobre la barra de vida dice qué hacer. Un golpe no puede pasar de una fase a la siguiente.
 
@@ -102,6 +118,13 @@ Reglas en `src/rules/weakness.js`, números en `WEAK` (`src/data/enemies.js`), d
 | Sentinel | Si no se rompe su ancla en 8 s, vuelve atrás y recupera la vida |
 | Engine | Esferas que lo alimentan; al caer queda expuesto 9 s |
 | Heart | Arterias que lo curan |
+
+**Ataques y oleadas (0.17):** datos en `src/data/bosses.js`, reglas en `src/rules/acts.js`, dibujo en `src/draw/acts-show.js`. Cada jefe alterna sus disparos con ataques con nombre (`acts`, dos o más por fase) y llama a sus propias oleadas (`wave`). El Kraken y los demás no deben usar `f.act` para otra cosa: es el ataque en curso.
+- **Duermen hasta que te acercas:** Sentinel y Engine.
+- **Segunda forma en la fase 2:** Goliath (*Unchained*, con el sprite del autor sin blindaje), Titan (*Unbound*, con los tentáculos de la lámina de fases) y Engine (*Supernova*, sin esferas).
+- **Aliento (`breath`), del Titan:** caen escombros que forman dos refugios con un lado flojo marcado en verde. Se rompe a tiros o empujando 0,7 s. Fuera quita el 55 % del casco. Después el Titan queda agotado y recibe más daño.
+
+**Punto vulnerable en enemigos corrientes** (`spot` en `src/data/bestiary.js`): hatchery, geode, smelter, ziggurat y helix. Una luz gira alrededor del casco; solo cuenta lo que llega por ese lado, y cuenta doble. Los elegí yo.
 
 ## El Devorador
 
@@ -222,6 +245,8 @@ En `src/data/`: `STAGES[].crowd` (enemigos al llegar y al final), `RISE` (cuánt
 
 Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del taller, por el recorrido de siempre: **8 victorias de 60**. La 0.7 daba 6 de 63. La 0.8 daba unas 7 de 228: *Turret Fire* ocupaba un hueco sin poder evolucionar. Eligiendo portal por el camino, con las regiones de la 0.9: 7 de 52. **En la 0.10:** 6 de 30 por el recorrido de siempre y 5 de 52 pasando por el jardín, la colmena y el arrecife. Con las evoluciones, quien pasaba de la segunda región ganaba casi siempre; por eso el casco de los enemigos crece ahora más al final. **En la 0.12**, con los enemigos nuevos: 4 de 42 (la 0.11.1, medida igual: 1 de 36).
 
+**Hard** (`g.hard`, `WALL`): cada choque quita el 5 % del casco; seguir pegado a la pared no resta más, ni cuenta en *Ironbore* (las perfora) ni mientras se entra en un refugio. En la fase lateral también hieren suelo y techo al rozarlos. El valor es mío.
+
 ## Comprobado
 
 - `npm test` y `npm run build`: correctos.
@@ -239,9 +264,10 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - En la 0.15.1: las dos flechas, en navegador y en `tests/guide.test.js`.
 - En la 0.15.2: 81 partidas automáticas con el Reaper más tarde; ganan las mismas semillas que antes (16, 21, 27, 61, 82 y 101).
 - En la 0.16.0: la fase entera con un piloto automático (`node tests/lane-bot.js 1 10`: la termina en 9 de 10), sus tramos y su jefe en navegador, entrar, pausar, vencer y recuperar el arsenal; las mecánicas de los nueve jefes en imagen y en `tests/bosses.test.js`. 83 partidas automáticas: 6 victorias, como antes; los jefes duran entre 13 y 79 s (antes 4 a 37). El piloto cae algo más en la primera región (51 de 83; antes 41 de 76): vigilar al primer jefe. Sin oír los sonidos nuevos.
+- En la 0.17.0: los cinco escenarios laterales y sus jefes, el aliento, los látigos, el Engine dormido y en su segunda forma, los puntos vulnerables y la opción Hard, en imagen; todos los ataques empiezan y acaban, en `tests/acts.test.js`. El piloto termina la fase lateral en 27 de 30 (Amber Combs, el más duro: 4 de 6). Partidas automáticas: 5 victorias de 112, frente a 8 de 143 de la 0.16.0 con las mismas medidas. Para igualarlo, los jefes tienen un 10 % menos de vida y sueltan más experiencia, porque durante su pelea ya no hay oleadas corrientes. En Hard el piloto dura poco porque no sabe evitar paredes: **el valor de Hard no está medido con una persona**. Sin oír los sonidos nuevos ni medir la fluidez en una tarjeta gráfica real.
 
 ## Pendiente
-- **Evaluar la 0.16.0 con el autor:** dificultad de la fase lateral y del primer jefe.
+- **Evaluar la 0.17.0 con el autor:** los cinco escenarios laterales, los ataques de los jefes, el aliento y el modo Hard.
 - **Historia (brief del autor; de momento no hacer nada):** se cuenta a medida que se avanza, con los sprites de personajes 2D. La nave ha entrado en una distorsión del Velo y no se puede morir: cuando te matan vuelves al principio, como en el día de la marmota, pero conservas recuerdos y experiencias. Se puede rescatar a otros navíos y tripulaciones perdidas, atrapados en el mismo bucle.
 - **Naves con condición propia:** el autor dirá qué hay que hacer para descubrir algunas.
 - **Mando: resuelto.** El autor confirma que su 8BitDo funciona. Con el mando en modo DInput, Chrome no veía ninguno (0.12.1); las salidas eran el modo X y *Choose gamepad*. No dijo cuál usó.

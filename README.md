@@ -22,7 +22,9 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 - **La nave nunca se para.** Al pulsar hacia atrás da la vuelta.
 - **Once regiones y tres salas secretas.** Dos misiones en cada región; después, el jefe y los portales.
 - **Siempre dos caminos.** Tras cada jefe se elige entre dos caminos, y no se vuelve atrás. Desde la cuarta región uno de los dos acaba la partida y el otro sigue. Ciertas combinaciones de regiones abren un portal a una sala secreta.
-- ***The Slipstream*.** Tras la primera región, y luego cada tres, se abre un tercer portal en el centro: una fase lateral clásica, con cápsulas, cañón de onda y jefe propio. Es opcional; el arsenal duerme dentro y vuelve al salir.
+- ***The Slipstream*.** Tras la primera región, y luego cada tres, se abre un tercer portal en el centro: una fase lateral clásica, con cápsulas, cañón de onda y jefe propio. Es opcional; el arsenal duerme dentro y vuelve al salir. Hay cinco escenarios, con decorado que se mueve y un jefe distinto en cada uno.
+- **Jefes.** Cada uno llama a sus propias oleadas y tiene sus ataques y defensas; dos duermen hasta que te acercas y tres cambian de forma.
+- **Hard.** Opción en la portada: chocar con las paredes hace daño.
 - **Jefes con mecánica.** Cada uno se protege a su manera; el texto sobre su barra dice qué hacer.
 - **El Devorador (*The Devourer*).** Llega a los 30 minutos y persigue a la nave. Cada región superada lo retrasa 10 minutos, o más con *Cold Trail* en el taller. Matarlo es casi imposible sin la combinación adecuada; quien lo logra abre su nave y una región nueva.
 - **Trece sucesos y once misiones.** Balizas, sabotaje, rescate, transmisión, caza de ases, escolta, repetidores, sondas, carga explosiva, mensajeros y grietas.
