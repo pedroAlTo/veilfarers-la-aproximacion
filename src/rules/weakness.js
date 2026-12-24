@@ -19,10 +19,10 @@ const spots = [[.16, .18], [.84, .82], [.84, .18], [.16, .82], [.5, .1]];
 const place = (g, f, kind, n) => { const a = arena(f.region); for (let i = 0; i < n; i++) { const [u, v] = spots[i]; put(g, f, kind, { x: a.x0 + 40 + (a.x1 - a.x0 - 80) * u, y: a.y0 + 40 + (a.y1 - a.y0 - 80) * v }); } };
 // What a boss calls when a phase starts. The first one is only to know its shots, except for those whose rule is always there.
 const CALL = {
-  kryx: (g, f, n) => n > 1 && place(g, f, 'pylon', n), colossus: (g, f, n) => n > 1 && wheel(g, f, 'plate', 2 + n, 92),
-  kraken(g, f, n) { if (n < 2) return; const m = g.mark || g.player, a = arena(f.region); for (let i = 0; i < n + 1; i++) { const q = i / (n + 1) * 6.2832 + .8; put(g, f, 'tentacle', { x: clamp(m.x + Math.cos(q) * 190, a.x0 + 30, a.x1 - 30), y: clamp(m.y + Math.sin(q) * 150, a.y0 + 40, a.y1 - 40), wait: 1.4 + i * .5 }); } },
+  kryx: (g, f, n) => n > 1 && place(g, f, 'pylon', n), colossus: (g, f, n) => n > 1 && wheel(g, f, 'plate', 3 + n, 215),
+  kraken(g, f, n) { if (n < 2) return; const m = g.mark || g.player, a = arena(f.region); for (let i = 0; i < n + 1; i++) { const q = i / (n + 1) * 6.2832 + .8; put(g, f, 'tentacle', { x: clamp(m.x + Math.cos(q) * 230, a.x0 + 30, a.x1 - 30), y: clamp(m.y + Math.sin(q) * 150, a.y0 + 40, a.y1 - 40), wait: 1.4 + i * .5 }); } },
   titan(g, f) { f.shell = WEAK.shut; }, quartz(g, f, n) { if (n > 1) { wheel(g, f, 'mirror', n, 0); emit(g, 'jump', { x: f.x, y: f.y }); } }, sentinel(g, f, n) { f.plant = n > 1 ? .5 : 7; },
-  engine: (g, f, n) => n < 2 && wheel(g, f, 'sphere', 2 + n, 118), heart: (g, f, n) => place(g, f, 'artery', 1 + n),
+  engine: (g, f, n) => n < 2 && wheel(g, f, 'sphere', 2 + n, 235), heart: (g, f, n) => place(g, f, 'artery', 1 + n),
 };
 const again = { engine: true, heart: true };
 // After each step of a boss.
@@ -33,11 +33,11 @@ export function tend(g, f, dt) {
   if (f.form === 2 || f.morph > 0) { f.trial = false; f.core = f.kind === 'goliath' ? false : f.weary > 0 || f.kind === 'titan'; return; }
   if (again[f.kind]) { f.core = !f.trial; if (!f.trial && (f.open -= dt) <= 0) { CALL[f.kind](g, f, now); f.trial = true; } if (f.kind === 'heart' && left) heal(f, WEAK.mend * left * dt); }
   if (f.kind === 'titan') { f.shell -= dt; f.trial = f.shell > 0; f.core = !f.trial; if (f.shell < -WEAK.gape) f.shell = WEAK.shut; if (f.shell <= 0 && f.shell + dt > 0) emit(g, 'exposed', { kind: f.kind, x: f.x, y: f.y }); }
-  if (f.kind === 'colossus' && now > 1 && !f.trial && (f.plant = (f.plant ?? 3) - dt) <= 0) { f.plant = WEAK.scrap; const a = arena(f.region); for (const q of [-1, 1]) put(g, f, 'scrap', { x: q < 0 ? a.x0 + 30 : a.x1 - 30, y: clamp(f.y + q * 190, a.y0 + 30, a.y1 - 30) }); }
+  if (f.kind === 'colossus' && now > 1 && !f.trial && (f.plant = (f.plant ?? 3) - dt) <= 0) { f.plant = WEAK.scrap; const a = arena(f.region); for (const q of [-1, 1]) put(g, f, 'scrap', { x: q < 0 ? a.x0 + 30 : a.x1 - 30, y: clamp(f.y + q * 230, a.y0 + 30, a.y1 - 30) }); }
   if (f.kind === 'sentinel') {
     const glass = partsOf(g, f)[0]; if (f.trial && !glass) { f.trial = false; f.stun = f.dazed = WEAK.daze; f.plant = WEAK.glass; emit(g, 'exposed', { kind: f.kind, x: f.x, y: f.y }); } f.dazed = Math.max(0, (f.dazed || 0) - dt);
     if (glass) { glass.left -= dt; if (glass.left <= 0) { glass.gone = true; f.trial = false; f.plant = WEAK.glass; f.hp = Math.max(f.hp, Math.min(f.maxHp * TOP[step(f)], f.memo + f.maxHp * WEAK.rewind)); emit(g, 'rewind', { x: f.x, y: f.y }); } }
-    else if ((f.plant -= dt) <= 0) { const m = g.mark || g.player, a = arena(f.region), side = m.x > (a.x0 + a.x1) / 2 ? -1 : 1; put(g, f, 'hourglass', { x: clamp(m.x + side * 230, a.x0 + 50, a.x1 - 50), y: clamp(m.y + (g.rng() < .5 ? -1 : 1) * 150, a.y0 + 60, a.y1 - 60), left: WEAK.fall }); f.memo = f.hp; f.trial = true; emit(g, 'trial', { kind: f.kind }); }
+    else if ((f.plant -= dt) <= 0) { const m = g.mark || g.player, a = arena(f.region), side = m.x > (a.x0 + a.x1) / 2 ? -1 : 1; put(g, f, 'hourglass', { x: clamp(m.x + side * 260, a.x0 + 50, a.x1 - 50), y: clamp(m.y + (g.rng() < .5 ? -1 : 1) * 150, a.y0 + 60, a.y1 - 60), left: WEAK.fall }); f.memo = f.hp; f.trial = true; emit(g, 'trial', { kind: f.kind }); }
   }
 }
 // How much of a blow reaches it. Nothing: the shot bounces off.
@@ -47,22 +47,22 @@ export function soak(g, f) {
   if (f.kind === 'sentinel') return f.dazed > 0 ? WEAK.back : f.trial ? WEAK.front : 1; return f.trial ? 0 : 1;
 }
 // Where to hit, for the pilot of the tests, and what the bar of the boss says.
-export function weakOf(g, f) { if (f.kind === 'goliath' && f.form !== 2) return { x: f.x - f.dir * 165, y: f.y, behind: true }; const p = g.player, list = partsOf(g, f); return list.length ? list.reduce((a, b) => Math.hypot(b.x - p.x, b.y - p.y) < Math.hypot(a.x - p.x, a.y - p.y) ? b : a) : f; }
+export function weakOf(g, f) { if (f.kind === 'goliath' && f.form !== 2) return { x: f.x - f.dir * 285, y: f.y, behind: true }; const p = g.player, list = partsOf(g, f); return list.length ? list.reduce((a, b) => Math.hypot(b.x - p.x, b.y - p.y) < Math.hypot(a.x - p.x, a.y - p.y) ? b : a) : f; }
 const SAY = { kryx: 'Shielded: destroy the pylons', colossus: 'Covered: break its plates', kraken: 'Cut the tentacles', titan: 'Ribs shut: wait for them to open', quartz: 'Break its reflections', engine: 'Destroy the spheres that feed it', heart: 'Cut the arteries: they mend it' };
 export function tell(g, f) {
   const now = actTell(g, f); if (now) return now; if (f.form === 2) return { goliath: f.guard ? 'Shield up in front: get around it' : 'Its reactor is bare', titan: 'Survive its breath: it wears itself out', engine: 'It burns hot: wait for it to cool' }[f.kind];
   if (f.kind === 'goliath') return f.stun > 0 || soak(g, f) > 1 ? 'Reactor in sight' : 'Armoured front: get behind it'; if (f.kind === 'sentinel') { const o = partsOf(g, f)[0]; return o ? `It goes back in time in ${Math.ceil(o.left)} s: break its anchor` : f.dazed > 0 ? 'Out of time: hit it' : ''; }
   if (f.kind === 'colossus' && !f.trial && partsOf(g, f).length) return 'Stop the scrap: it mends with it'; return f.trial ? SAY[f.kind] || '' : f.core || f.open > 0 && f.stun > 0 ? 'Exposed' : '';
 }
-const owner = (g, f) => g.foes.find(o => o.id === f.of && !o.gone), circle = (f, o, dt, v) => { f.turn += v * dt; f.x = o.x + Math.cos(f.turn) * f.orbit; f.y = o.y + Math.sin(f.turn) * f.orbit * .86; };
+const owner = (g, f) => g.foes.find(o => o.id === f.of && !o.gone), circle = (f, o, dt, v) => { f.turn += v * dt; f.x = o.x + Math.cos(f.turn) * f.orbit; f.y = o.y + Math.sin(f.turn) * f.orbit * .72; };
 const part = think => (g, f, dt, v) => { const o = owner(g, f); if (!o) { f.gone = true; return; } think(g, f, dt, v, o); };
 export const PARTS = {
   pylon: part((g, f) => { if (f.wait < 0) return; f.wait -= 1 / 60; if (f.wait <= 0) { f.wait = 3; for (const q of [0]) bullet(g, f.x, f.y - 14, aim(g, f) + q, 100, 4, 'veil'); } }),
   plate: part((g, f, dt, v, o) => circle(f, o, dt, 1.1)),
   sphere: part((g, f, dt, v, o) => { circle(f, o, dt, o.phase > 2 ? -.9 : .7); if ((f.wait -= dt) <= 0) { f.wait = 2.8; bullet(g, f.x, f.y, aim(g, f), 104, 4); } }),
-  scrap: part((g, f, dt, v, o) => { const a = Math.atan2(o.y - f.y, o.x - f.x); f.x += Math.cos(a) * v * dt; f.y += Math.sin(a) * v * dt; if (Math.hypot(o.x - f.x, o.y - f.y) < 40) { f.gone = true; heal(o, WEAK.gain); emit(g, 'mended', { x: o.x, y: o.y }); } }),
+  scrap: part((g, f, dt, v, o) => { const a = Math.atan2(o.y - f.y, o.x - f.x); f.x += Math.cos(a) * v * dt; f.y += Math.sin(a) * v * dt; if (Math.hypot(o.x - f.x, o.y - f.y) < 70) { f.gone = true; heal(o, WEAK.gain); emit(g, 'mended', { x: o.x, y: o.y }); } }),
   tentacle: part((g, f, dt) => { const m = g.mark || g.player; f.dir = Math.sign(m.x - f.x) || 1; f.wait -= dt; if (f.dash > 0) { f.dash -= dt; f.x += Math.cos(f.a) * 250 * dt; f.y += Math.sin(f.a) * 250 * dt; } else if (f.mark > 0) { f.mark -= dt; if (f.mark <= 0) f.dash = .42; } else if (f.wait <= 0) { f.wait = 3.2; f.mark = .6; f.a = aim(g, f); } }),
   // The reflections stand round the ship with the real one, and turn slowly.
-  mirror: part((g, f, dt, v, o) => { const m = g.mark || g.player, a = arena(o.region), k = Math.min(1, dt * 2.6); f.turn += .32 * dt; f.x += (clamp(m.x + Math.cos(f.turn) * 215, a.x0 + 60, a.x1 - 60) - f.x) * k; f.y += (clamp(m.y + Math.sin(f.turn) * 165, a.y0 + 40, a.y1 - 40) - f.y) * k; f.dir = Math.sign(m.x - f.x) || 1; if ((f.wait -= dt) <= 0) { f.wait = 2.4; for (let i = -1; i < 2; i++) bullet(g, f.x + f.dir * 30, f.y, aim(g, f) + i * .2, 104, 4, 'veil'); } }),
+  mirror: part((g, f, dt, v, o) => { const m = g.mark || g.player, a = arena(o.region), k = Math.min(1, dt * 2.6); f.turn += .32 * dt; f.x += (clamp(m.x + Math.cos(f.turn) * 330, a.x0 + 130, a.x1 - 130) - f.x) * k; f.y += (clamp(m.y + Math.sin(f.turn) * 205, a.y0 + 80, a.y1 - 80) - f.y) * k; f.dir = Math.sign(m.x - f.x) || 1; if ((f.wait -= dt) <= 0) { f.wait = 2.4; for (let i = -1; i < 2; i++) bullet(g, f.x + f.dir * 110, f.y, aim(g, f) + i * .2, 104, 4, 'veil'); } }),
   hourglass: part(() => {}), artery: part((g, f, dt) => { if ((f.wait -= dt) <= 0) { f.wait = 3.4; for (let i = 0; i < 6; i++) bullet(g, f.x, f.y, f.t + i * 1.0472, 70, 4, 'veil'); } }),
 };

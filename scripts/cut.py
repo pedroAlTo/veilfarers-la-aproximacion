@@ -186,7 +186,7 @@ DARK = {
   'fangmaw': ('enemigos-2', (44, 240, 226, 352), 50), 'crystalgun': ('enemigos-2', (250, 230, 460, 352), 54), 'strike': ('enemigos-2', (464, 228, 684, 352), 56), 'carapace': ('enemigos-2', (698, 226, 868, 352), 48), 'sentry': ('enemigos-2', (916, 230, 1094, 352), 48), 'skimmer': ('enemigos-2', (1112, 232, 1312, 352), 54),
   'leviathan': ('enemigos-2', (48, 410, 368, 538), 138), 'gunner': ('enemigos-2', (374, 412, 668, 540), 134), 'golem': ('enemigos-2', (704, 404, 962, 538), 116), 'brooder': ('enemigos-2', (1024, 410, 1286, 540), 118),
   'artillery': ('enemigos-2', (264, 602, 436, 722), 48), 'crystalmine': ('enemigos-2', (726, 598, 848, 722), 31), 'pillarlaser': ('enemigos-2', (1172, 592, 1280, 722), 40),
-  'sentinel': ('centinela', (138, 90, 1258, 530), 290, [(138, 226), (268, 226), (318, 276), (306, 284), (262, 256), (138, 256)], [(790, 92), (940, 92), (940, 122), (806, 122), (768, 150), (758, 142)], [(1040, 170), (1258, 170), (1258, 198), (1068, 198), (1034, 218), (1024, 210)], [(138, 474), (322, 474), (352, 438), (366, 446), (334, 500), (138, 500)], [(784, 470), (806, 488), (1000, 488), (1000, 516), (796, 516), (770, 470)]),
+  'sentinel': ('centinela', (138, 90, 1258, 530), 290, [(138, 128), (284, 128), (284, 170), (138, 170)], [(138, 226), (268, 226), (318, 276), (306, 284), (262, 256), (138, 256)], [(790, 92), (940, 92), (940, 122), (806, 122), (768, 150), (758, 142)], [(1040, 170), (1258, 170), (1258, 198), (1068, 198), (1034, 218), (1024, 210)], [(138, 474), (322, 474), (352, 438), (366, 446), (334, 500), (138, 500)], [(784, 470), (806, 488), (1000, 488), (1000, 516), (796, 516), (770, 470)]),
   'titan': ('titan-abisal', (164, 84, 1264, 522), 290, [(150, 120), (262, 120), (292, 188), (150, 188)]), 'spore': ('titan-fases', (902, 462, 974, 536), 22), 'spore2': ('titan-fases', (1092, 452, 1194, 544), 30),
   'goliath': ('goliath', (30, 128, 458, 274), 214, [(30, 120), (170, 120), (170, 146), (30, 146)]), 'goliath2': ('goliath', (462, 128, 890, 274), 214, [(462, 120), (596, 120), (596, 146), (462, 146)]), 'escort': ('goliath', (1182, 364, 1230, 414), 21),
   'chestgold': ('recompensas', (406, 702, 458, 750), 26), 'chestdiamond': ('recompensas', (465, 702, 519, 750), 28), 'coins': ('recompensas', (767, 708, 806, 746), 13),
@@ -287,7 +287,7 @@ def main():
     art['big'] = resize(T, 1.32); del art['titan']; art['titan'] = art.pop('big')
     with Pool(4) as pool: shapes = pool.map(one, [*FRESH, *DARK, *WHITE], 4) # the pieces do not depend on each other
     shapes = dict(zip([*FRESH, *DARK, *WHITE], shapes)); art.update({n: shapes[n] for n in FRESH})
-    art['titan1'] = art.pop('titan')
+    for n in ('titan', 'sentinel', 'kraken'): art.pop(n, None)
     art.update({n: shapes[n] for n in DARK})
     for n in ('geyser', 'geyser2', 'torch', 'bluetorch', 'boiler'): art[n][..., 3:] *= np.clip(np.arange(art[n].shape[0]) / (art[n].shape[0] * .3), 0, 1)[:, None, None] ** 1.3 # smoke fades out at the top
     for i in range(4):
@@ -297,15 +297,18 @@ def main():
     interface(); groups = {}
     for n in art: groups.setdefault(home(n), []).append(n)
     where = {}
-    for folder in ('ships', 'sheets'): (ROOT / 'src/art' / folder).mkdir(parents=True, exist_ok=True)
+    for folder in ('ships', 'sheets', 'giants'): (ROOT / 'src/art' / folder).mkdir(parents=True, exist_ok=True)
     jobs = [(file, names, {n: art[n] for n in names}) for file, names in sorted(groups.items())]
     with Pool(4) as pool: where = dict(zip([j[0] for j in jobs], pool.starmap(pack, jobs, 1)))
     where['sheets/grounds'] = grounds(); icons(); portraits()
     json.dump(where, open(ROOT / 'src/art/pieces.json', 'w'), indent=0, separators=(',', ':')); print({f: len(w) for f, w in where.items()})
 SHIPS = ['skarrh', 'bastion', 'phantom', 'solaris', 'weaver', 'prism', 'tempest', 'ironbore', 'seraph', 'devourer', 'cryos', 'eclipse', 'bulwark', 'ouroboros', 'ronin', 'bloom', 'helios', 'leviatan', 'singularity', 'magma', 'prismatic', 'mantis', 'chronos', 'scrap', 'railgun', 'hive', 'ark', 'orrery', 'nautilus', 'precursor', 'claw', 'diamond', 'loco', 'angler', 'crane', 'legion', 'bathy', 'nacre', 'arsenal', 'icebreaker', 'corsair', 'biodome', 'dynamo', 'obsidian', 'ribbon', 'bubble', 'comet', 'triplane', 'raven', 'grappler', 'dragonfly', 'lancer', 'rocket', 'mercy', 'eagle', 'pinkbolt']
-BOSSES = ['titan', 'titan1', 'goliath', 'goliath2', 'sentinel', 'kraken', 'reaper', 'spore', 'spore2', 'escort']
-# Giants: the same pictures as some ships, and the heart, at the size of a boss.
-FRESH.update({f'big_{n}': (FRESH[k][0], FRESH[k][1], w, *FRESH[k][3:]) for n, k, w in (('scrap', 'scrap', 236), ('quartz', 'prismatic', 226), ('engine', 'orrery', 252), ('devourer', 'devourer', 330), ('heart', 'heart', 236))})
+BOSSES = ['goliath', 'goliath2', 'reaper', 'spore', 'spore2', 'escort']
+# Giants: the final bosses, cut large from the ship sheets (2.5 pixels a unit, never more than what the sheet has). Each one goes in its own file,
+# that the game asks for when it gets near it. Its width in units is also in src/draw/giants.js.
+GIANTS = {'mantis': ('mantis', 380), 'scrap': ('scrap', 385), 'quartz': ('prismatic', 400), 'engine': ('orrery', 430), 'kraken': ('nautilus', 430), 'devourer': ('devourer', 445), 'titan': ('titan', 440), 'sentinel': ('sentinel', 440),
+  'claw': ('claw', 400), 'ironbore': ('ironbore', 400), 'leviatan': ('leviatan', 420), 'singularity': ('singularity', 342), 'cryos': ('cryos', 400), 'magma': ('magma', 410), 'bloom': ('bloom', 360), 'ouroboros': ('ouroboros', 340), 'hive': ('hive', 420), 'precursor': ('precursor', 380), 'angler': ('angler', 420), 'loco': ('loco', 400)}
+for from_ in (FRESH, DARK): from_.update({f'big_{n}': (*from_[k][:2], w, *from_[k][3:]) for n, (k, w) in GIANTS.items() if k in from_})
 ARMS = ['turretgun'] # What the weapons of the ship are made of.
 # Two sheets with a transparent background: the pieces of the missions, and one set of large scenery for each kind of place.
 PIECES = {
@@ -345,7 +348,7 @@ SCENERY = 'coil tube boiler crystals ruins obelisk roots column column2 catwalk 
 def home(n):
     """The file where a drawing goes."""
     s = n.split('_')[-1].replace('weaver_ship', 'weaver') if n.startswith(('orb_', 'bit_')) or n == 'weaver_ship' else n
-    if n.startswith('big_'): return 'sheets/giants'
+    if n.startswith('big_'): return 'giants/' + n[4:]
     if n in ARMS: return 'sheets/weapons'
     if n in WHERE: return WHERE[n]
     if n == 'weaver_ship': s = 'weaver'
@@ -363,15 +366,16 @@ def pack(file, names, art):
     # Direction of the surface: the shape swells towards its middle, and light tones stand out a little.
     al = big[..., 3] / 255; lum = blur((big[..., :3] @ np.array([.3, .59, .11], 'float32')) / 255 * al, .8); hi = blur(al, 2) * 3 + blur(al, 5) * 7 + blur(al, 11) * 12 + lum * 5; gy, gx = np.gradient(hi); nz = .75; ln = np.sqrt(gx ** 2 + gy ** 2 + nz * nz); nor = np.dstack([128 - gx / ln * 127, 128 - gy / ln * 127, np.full_like(gx, 200), np.full_like(gx, 255)])
     out = np.vstack([big[..., :4], nor, np.dstack([big[..., 4:], np.full_like(gx, 255)])]).clip(0, 255).astype('uint8'); Image.fromarray(out).save(ROOT / f'src/art/{file}.webp', quality=91, alpha_quality=100, method=6); return where
-GROUPS = ('giants', 'weapons', 'bestiary', *PIECES, *('places-' + n for n in PLACES))
+GROUPS = ('bosses', 'weapons', 'bestiary', *PIECES, *('places-' + n for n in PLACES))
 def only(names):
     """python3 scripts/cut.py tempest hive giants: cuts again only those ships, and the groups that are named."""
     where = json.load(open(ROOT / 'src/art/pieces.json'))
     for group in GROUPS:
-        if group in names: one = [n for n in FRESH if home(n) == 'sheets/' + group]; where['sheets/' + group] = pack('sheets/' + group, one, {n: fresh(n) for n in one})
+        if group in names: some = [n for n in (*FRESH, *DARK) if home(n) == 'sheets/' + group]; where['sheets/' + group] = pack('sheets/' + group, some, {n: one(n) for n in some})
+    for g in [g for g in GIANTS if 'giants' in names or 'big_' + g in names]: where['giants/' + g] = pack('giants/' + g, ['big_' + g], {'big_' + g: one('big_' + g)})
     if 'grounds' in names: where['sheets/grounds'] = grounds()
     if 'icons' in names: icons()
     if 'portraits' in names: portraits()
-    for n in [n for n in names if n not in (*GROUPS, 'grounds', 'icons', 'portraits')]: where['ships/' + n] = pack('ships/' + n, [n], {n: fresh(n)}); print('ships/' + n)
+    for n in [n for n in names if n not in (*GROUPS, 'grounds', 'icons', 'portraits', 'giants') and not n.startswith('big_')]: where['ships/' + n] = pack('ships/' + n, [n], {n: fresh(n)}); print('ships/' + n)
     json.dump(where, open(ROOT / 'src/art/pieces.json', 'w'), indent=0, separators=(',', ':'))
 if __name__ == '__main__': only(sys.argv[1:]) if len(sys.argv) > 1 else main()

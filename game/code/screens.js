@@ -27,7 +27,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     return { html: () => `<div class="deck">${bar('Hangar', `${FLEET.filter(log.open).length} / ${FLEET.length} ships available`, 'home', log.totals.cores)}<div class="split"><div class="grid bays" data-scroll role="group" aria-label="Ship">${FLEET.map(tile).join('')}</div><aside class="glass dossier">${sheet(ui.shown)}</aside></div></div>` };
   }
 
-  const version = "0.18.0";
+  const version = "0.19.0";
 
   // The first screen, over the hangar, and how to play.
   function createTitle(ui) {
@@ -197,7 +197,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
       signal: () => banner('Distress signal', 'A lost ship is nearby, behind a wall that breaks.', 'good', 3.4), found: e => { if (!e.ship) return; count('ship_' + e.ship, 1); const i = news.indexOf(e.ship); if (i >= 0) news.splice(i, 1); }, unveil: e => banner(e.ship ? data.SHIPS[e.ship].name : 'Only a wreck', `<q>${say(e.ship ? data.FOUND_WORDS : data.WRECK_WORDS)}</q><br><small>${e.ship ? 'Ship recovered. It waits in the hangar.' : 'Its cores stay in the workshop.'}</small>`, 'good', 5), cores: e => count('cores', e.n), revive: () => banner('Second Life', 'You return with half the hull.', 'good', 2.4),
       gate: e => { count('boss' + e.kind, 1); count('bosses', 1); const last = ui.g.portals.some(o => o.to === 'win'), odd = ui.g.portals.some(o => o.secret); banner(odd ? 'Two portals. One of them should not be there.' : 'Two portals', last ? 'The Prosperity, or deeper into the Veil. There is no way back.' : 'Choose where to go. There is no way back.', 'good', 4); if (ui.g.portals.some(o => o.lane)) banner('Three portals', 'The one in the middle is the Slipstream: an extra stage with its own prize.', 'good', 5); }, win: () => count('wins', 1), boss: e => banner(data.FOES[e.kind].boss, '', 'danger'), phase: e => data.BOSSES[e.kind]?.form === e.level || banner(`Phase ${e.level}`, PHASE[e.kind]?.[e.level - 2] || '', 'danger'),
       activate: e => banner(data.FOES[e.kind].boss, 'It wakes up.', 'danger', 2.2), transform: e => banner(data.BOSSES[e.kind].name, data.BOSSES[e.kind].text, 'danger', 3.6), breath: () => banner('Take cover inside the wreckage', 'Break the loose side and get in before it breathes.', 'danger', 4),
-      ambush: e => banner(e.name || data.FOES[e.kind].name, e.name ? `${data.FOES[e.kind].name}. It carries a chest.` : 'Keeper ambush. It carries a chest.', 'danger'), threat: e => banner(`Threat ${e.level}`, 'Enemies take more and hit harder.', '', 1.6), locked: e => banner('The boss is not here yet', `Mission ${ui.g.round[ui.g.here] + 1} of 2, ${data.MISSIONS[e.mission].name}: ${e.left} to go`),
+      ambush: e => banner(e.name || data.FOES[e.kind].name, e.name ? `${data.FOES[e.kind].name}. It carries a chest.` : 'Keeper ambush. It carries a chest.', 'danger'), threat: e => banner(`Threat ${e.level}`, 'Enemies take more and hit harder.', '', 1.6), pass: () => banner('Access pass', 'It opens the amber door of this region.', 'good'), door: e => banner(data.DOORS[e.kind].name + ' open', data.DOORS[e.kind].open, 'good', 1.8), shut: e => banner(data.DOORS[e.kind].name, data.DOORS[e.kind].shut, '', 2), locked: e => banner('The gate is shut', `Mission ${ui.g.round[ui.g.here] + 1} of 2, ${data.MISSIONS[e.mission].name}: ${e.left} to go`),
       beacon: e => banner(`${data.MISSIONS[e.mission].done} ${e.count} of ${rules.BEACONS}`, e.count === rules.BEACONS ? 'Mission complete.' : '', 'good'), nova: e => banner(data.SHIPS[e.ship].power.name, '', 'good', 1.2),
       item(e) {
         if (e.secret) count('secrets', 1); if (e.text) { $('logtext').textContent = e.text; $('log').className = 'on'; logLeft = 8; } if (e.kind === 'core' || e.kind === 'hulk') return;
@@ -214,12 +214,13 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
   // What is on the glass while playing.
   function createHud(ui) {
     let mapWait = 0, lastKit = ''; const put = (id, text) => { const e = $(id); if (e.textContent !== text) e.textContent = text; };
-    // One line with what is being done now.
+    // One line with what is being done now, and what opens the door in the way.
+    const SHUT = { pass: 'Find the access pass', console: 'Hold at the console to open its door', guard: 'Take down the guard of the door', door: 'The pass opens the amber door' };
     function goal(g, b) {
       if (g.lane && !g.lane.done) return b ? '' : 'Survive to the end of the current';
       if (g.portals.length && !b) return rules.home(g).room ? 'Secret room' : 'Choose a portal'; const m = data.MISSIONS[g.missions[g.here]]; if (!m) return ''; const n = g.beacons[g.here], near = g.items.find(o => o.near && !o.lit && o.region === g.here), pct = near && Math.min(99, Math.floor(near.charge * 100)), score = `${m.goal} ${Math.min(n, rules.BEACONS)}/${rules.BEACONS}`;
       if (b) return ''; if (n >= rules.BEACONS) return 'Go to the end of the region';
-      const now = g.load ? `The charge blows in ${Math.ceil(g.load.life - g.load.t)} s` : near ? `${{ relay: 'Transmitting', mast: 'Repeater', probe: 'Probe' }[near.kind]} ${pct}%` : g.cargo ? `Aboard ${g.cargo}. ${score}` : score; return `Mission ${g.round[g.here] + 1} of 2. ${now}`;
+      const now = g.load ? `The charge blows in ${Math.ceil(g.load.life - g.load.t)} s` : near ? `${{ relay: 'Transmitting', mast: 'Repeater', probe: 'Probe', console: 'Unlocking' }[near.kind]} ${pct}%` : g.cargo ? `Aboard ${g.cargo}. ${score}` : SHUT[rules.target(g)?.kind] ? `${SHUT[rules.target(g).kind]}. ${score}` : score; return `Mission ${g.round[g.here] + 1} of 2. ${now}`;
     }
     return {
       reset() { lastKit = ''; },

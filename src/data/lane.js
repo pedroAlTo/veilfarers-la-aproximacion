@@ -2,7 +2,7 @@
 // Red ships and whole squadrons leave capsules, and each capsule adds the next piece of LADDER. A blow takes the last one away.
 // Distances in tiles along the way, heights from -1 (ceiling) to 1 (floor). Its map is in rules/lane-map.js and what it does in rules/lane.js.
 export const LANE = {
-  length: 864, scroll: 74, half: 15, stop: 810, // tiles of the way; units a second; half its height; where the screen stops for the boss
+  length: 864, scroll: 74, half: 17, stop: 810, // tiles of the way; units a second; half its height; where the screen stops for the boss
   speed: 178, faster: 26, gun: { every: .15, dmg: 11, v: 620 }, missile: { every: .85, dmg: 26 }, option: { most: 3, share: .6, gap: 15 }, laser: { every: .11, dmg: 13, pierce: 3 }, guard: 3,
   // The wave cannon: it fills on its own and leaves with the button of the power. `least`: how full it has to be.
   wave: { fill: 2.6, least: .3, dmg: [60, 420], r: [11, 34], v: 540 },
@@ -57,15 +57,15 @@ export const SCRIPT = [
 ];
 // Its bosses. The Harvester: four shutters close the channel that leads to the core: only what goes in between the jaws reaches them.
 // `at`: where the shutters are, from the centre of the boss, towards its mouth. `core`: life. `open`, `shut`: seconds.
-export const HARVESTER = { hold: .4, shutter: 560, at: [-122, -92, -62, -34], core: 9000, channel: 15, body: 44, long: 146, open: 5, shut: 2.6, ram: 420 };
-// The other eleven stand in the hall itself, on the floor or hanging from the ceiling, and sink to come out somewhere else.
+export const HARVESTER = { hold: .5, shutter: 560, at: [-176, -148, -120, -92], heart: -58, core: 9000, channel: 19, body: 78, long: 200, open: 5, shut: 2.6, ram: 420 };
+// The other eleven are large ships that fill the hall. They go away through the edge of the screen and come back at another height.
 // Only one point of each can be hurt, and only while it is open. What moves in front of them stops shots.
-// `art`: its piece, among those of its place. `size`: width and height. `core`: that point, from the centre, when it stands on the floor. `own`: what only that one does.
+// `size`: width and height (its picture, in draw/giants.js). `core`: that point, from the centre; the ship looks to the left. `own`: what only that one does.
 export const GUARDIAN = {
-  hold: .4, r: 21, open: 4.4, shut: 2.2, sink: .8,
-  gorger: { art: 'prop6', size: [226, 224], core: [-3, -28], own: 'inhale', tone: 'gold' }, mandible: { art: 'prop6', size: [232, 220], core: [-42, -32], own: 'bite', tone: 'orange' }, shellback: { art: 'prop4', size: [228, 226], core: [-62, 12], own: 'whirl', tone: 'cyan' }, crucible: { art: 'prop5', size: [232, 217], core: [-14, 22], own: 'flares', tone: 'orange' },
-  oldshaft: { art: 'prop6', size: [231, 225], core: [-9, 34], own: 'rocks', tone: 'gold' }, oracle: { art: 'prop5', size: [232, 235], core: [3, -49], own: 'whirl', tone: 'violet' }, observatory: { art: 'prop5', size: [227, 232], core: [4, -42], own: 'beams', tone: 'cyan' }, nightbloom: { art: 'prop5', size: [240, 230], core: [-63, -68], deep: 34, own: 'inhale', tone: 'gold' },
-  orrery: { art: 'prop6', size: [220, 242], core: [-11, -37], own: 'saws', tone: 'gold' }, archivist: { art: 'prop5', size: [225, 227], core: [-36, -16], own: 'beams', tone: 'cyan' }, turbine: { art: 'prop6', size: [235, 203], core: [-62, -4], own: 'inhale', tone: 'orange' },
+  hold: .5, r: 21, open: 4.4, shut: 2.2, sink: .9, heights: [-46, 46, 0],
+  gorger: { size: [420, 224], core: [-150, 8], own: 'inhale', tone: 'cyan' }, mandible: { size: [420, 202], core: [-176, 30], own: 'bite', tone: 'orange' }, shellback: { size: [420, 226], core: [-104, 22], own: 'whirl', tone: 'cyan' }, crucible: { size: [410, 157], core: [-178, -4], own: 'flares', tone: 'orange' },
+  oldshaft: { size: [400, 212], core: [-128, 0], own: 'rocks', tone: 'gold' }, oracle: { size: [342, 250], core: [-75, 0], own: 'whirl', tone: 'violet' }, observatory: { size: [400, 204], core: [54, 0], own: 'beams', tone: 'cyan' }, nightbloom: { size: [360, 206], core: [-155, 0], own: 'inhale', tone: 'gold' },
+  orrery: { size: [340, 254], core: [26, 0], own: 'saws', tone: 'violet' }, archivist: { size: [380, 231], core: [-122, 0], own: 'beams', tone: 'cyan' }, turbine: { size: [400, 222], core: [-103, -44], own: 'inhale', tone: 'orange' },
 };
 // Hard: how much of the whole hull a wall takes, in any region.
 export const WALL = .05;

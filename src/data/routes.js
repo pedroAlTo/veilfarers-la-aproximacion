@@ -3,7 +3,7 @@ export const OPTIONS = 2;
 // The first regions of a run: whoever crosses this many may leave for the Prosperity, or go deeper for as long as they last.
 export const WAY = 4;
 // What a step asks for: enemies alive around the ship on arrival and after LENGTH seconds, and the life of its boss.
-export const CROWDS = [[5, 40], [16, 90], [34, 145], [54, 230]], LENGTH = 160, BOSS_HP = [1700, 17000, 48000, 165000];
+export const CROWDS = [[5, 33], [16, 90], [34, 145], [54, 230]], LENGTH = 320, BOSS_HP = [1700, 20000, 74000, 300000];
 export const crowdAt = d => d < WAY ? CROWDS[d] : [54 + (d - 3) * 6, Math.min(290, 230 + (d - 3) * 6)];
 export const bossAt = d => d < WAY ? BOSS_HP[d] : BOSS_HP[3] * (1 + (d - 3) * .4);
 // How hard shots, lasers and the like hit: one more for each step at first, a third of that afterwards.

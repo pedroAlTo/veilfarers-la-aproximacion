@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.18.0**, en `main`. El juego listo para abrir es `game/index.html`.
+- **Versión 0.19.0**, en `main`. El juego listo para abrir es `game/index.html`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, nueve jefes de región y el Devorador, 57 naves, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -54,6 +54,10 @@ No se cambian sin que lo pida.
 - **Un solo punto vulnerable (0.17.0)** en algunos enemigos y jefes. El cerebro con ojo de *Salamander* era un ejemplo de la mecánica: no copiarlo.
 - **Jefes (0.17.0):** al empezar se van las oleadas y solo vienen las que él llama; dos o tres mecánicas de ataque y defensa como mínimo; al menos dos se activan y tienen una segunda forma con otro aspecto y otras mecánicas; y un aliento que llena la pantalla, del que hay que refugiarse abriendo una entrada en unos escombros.
 - **Barra del especial (0.18.0):** brilla cuando está cargada del todo (`#nova.ready` en `hud.css`), también la del cañón de onda.
+- **Jefes finales siempre grandes y despiezados (0.19.0):** «intenta despiezar elementos para animarlos como sprites independientes»: brazos, cada tenaza, cañón, arpón y pistones se mueven por separado. Ver «Jefes despiezados».
+- **Lo orgánico se mueve (0.19.0):** alas, garras, mandíbulas y colas de los bichos (`src/draw/rig.js`). Las naves pueden quedarse rígidas.
+- **Nada se amplía (0.19.0):** «no amplies usa en la resolucion correcta». Ninguna pieza se dibuja por encima de sus píxeles reales; si algo queda pequeño, se busca otra pieza, no se estira.
+- **Mapas en vertical y con bifurcaciones (0.19.0):** pasillos, pozos y cruces, con zonas que se abren al hacer algo o al encontrar el pase de acceso. Ver «Mapa de una región».
 - **Modo Hard (0.17.0):** opción en la portada; chocar con las paredes hace daño.
 - **Los jefes no son esponjas (0.16.0):** cada uno tiene su mecánica y más vida, y ninguna fase se puede saltar. Ver «Jefes».
 - La ruleta no enseña el color ni la mejora hasta que para.
@@ -84,6 +88,24 @@ Datos en `src/data/regions.js` (`STAGES`) y `src/data/routes.js`; reglas en `src
 - **Salas secretas:** `SECRETS` dice qué regiones seguidas abren cada una.
 - Los portales son de ida. Desde la cuarta región, uno lleva al *Prosperity* y acaba la partida. Son decisiones mías.
 
+## Mapa de una región (0.19)
+
+Trazado en `src/rules/layout.js`, casillas en `world.js`, puertas en `src/rules/doors.js` (datos en `src/data/doors.js`, dibujo en `src/draw/door-show.js`).
+
+- Cada región mide 240 × 160 casillas: 4 × 5 celdas (salas y cámaras) unidas por un árbol de pasillos y pozos, más unos enlaces que hacen rodeos. Algunos tienen un muro que se rompe.
+- **Cuatro puertas:** ámbar, con el **pase de acceso** que está en otra parte de la región; verde, quedándose 3 s junto a su **consola**; roja, venciendo a su **guardián**; y azul, la de la sala del jefe, con las dos misiones hechas.
+- **Lo que abre una puerta nunca está detrás de otra.** La primera misión se puede hacer entera con todo cerrado. Lo comprueban 90 mapas en `tests/game.test.js`.
+- El marcador, la flecha y `target()` llevan primero a lo que abre la puerta (`keyTo`). El minimapa pinta las puertas de su color.
+- Al ser más largo, el reloj de fuerza va más lento (`DRAG`) y cada región superada suma un tanto fijo (`STRIDE`); el Reaper llega a los 13 min (`LATE`). Son decisiones mías.
+
+## Jefes despiezados (0.19)
+
+- `src/draw/limbs.js`: cómo se corta cada lámina de `src/art/giants/` (contorno, bisagra, de qué pieza cuelga y cómo se mueve) y a qué ancho se dibuja (`GIANTS`, entre 340 y 445 unidades, el de las láminas del autor). `src/draw/puppet.js` corta y mueve; `giants.js` trae la lámina al llegar a su región y guarda tres como mucho.
+- En reposo, las piezas juntas son la lámina del autor, píxel a píxel. No hay nada pintado.
+- Pistones: `cylinder` y `rod`. La camisa va anclada al cuerpo y el vástago al brazo, y los dos se vuelven a apuntar en cada imagen. `aim`: el cañón sigue a la nave.
+- Goliath son tres cascos del autor que flotan juntos, y el Heart une corazón, vasos y nido: sus láminas sueltas eran pequeñas.
+- **Cambian de cuerpo** porque el anterior solo era grande si se ampliaba. De nombre: *Precursor Mantis* (antes Precursor Rift Titan), *The Glacier Lance* (The Observatory), *The Ouroboros* (The Orrery), *The Hive Queen* (The Mandible) y *The Lurker* (The Shellback). Los identificadores del código no cambian.
+
 ## The Slipstream (0.18)
 
 Datos en `src/data/lane.js` (números, guion, `THEMES`, jefes), siluetas en `lane-masks.js` y `lane-solid.js` y ejes de las torretas en `lane-rigs.js` (generados), mapa en `src/rules/lane-map.js`, reglas en `lane.js`, `lane-machines.js` y `lane-bosses.js`, dibujo en `src/draw/lane-show.js`. Ocupa una franja propia al final del mapa (`LANE_X`).
@@ -98,13 +120,13 @@ Datos en `src/data/lane.js` (números, guion, `THEMES`, jefes), siluetas en `lan
 | The Undermine | 02 | Minas, sierras, muros de roca | The Old Shaft (escupe rocas) |
 | The Gullet | 03 | Colmillos, serpientes; su torreta tiene un ojo que mira y parpadea | The Gorger (aspira) |
 | The Hollow Choir | 04 | Cristales, serpientes | The Oracle (espiral de luz) |
-| Glacier Throat | 05 | Hielo que sube y baja | The Observatory (saca torretas) |
+| Glacier Throat | 05 | Hielo que sube y baja | The Glacier Lance (saca torretas) |
 | Solar Forge | 06 | Lenguas de fuego y bordes que arden | The Crucible (llamaradas) |
 | The Overgrowth | 07 | Helechos, serpientes, muros | The Nightbloom (aspira) |
-| Sunken Procession | 08 | Columnas, sierras, compuertas | The Orrery (lanza sierras) |
-| Amber Combs | 09 | Panales, serpientes, muros | The Mandible (embiste) |
+| Sunken Procession | 08 | Columnas, sierras, compuertas | The Ouroboros (lanza sierras) |
+| Amber Combs | 09 | Panales, serpientes, muros | The Hive Queen (embiste) |
 | Cold Storage | 10 | Láseres, pistones | The Archivist (saca torretas) |
-| Abyssal Trench | 11 | Coral, serpientes | The Shellback (espiral de luz) |
+| Abyssal Trench | 11 | Coral, serpientes | The Lurker (espiral de luz) |
 | Red Wake | 12 | Alas rotas, sierras, pistones | The Last Engine (aspira) |
 
 - **Máquinas** (`src/rules/lane-machines.js`; números en `AIMER`, `PISTON`, `SERPENT`, `PRESS`; cuántas, en `MACHINES` y en `has` de cada escenario):
@@ -113,7 +135,8 @@ Datos en `src/data/lane.js` (números, guion, `THEMES`, jefes), siluetas en `lan
   - *Compuerta:* dos columnas con una sierra en cada punta y un hueco que sube y baja. No se rompe y siempre deja paso.
   - *Muro de bloques* de 2 × 2 casillas con los 47 bordes del autor: se abre a tiros. *Islas* flotantes: chocan.
   - *Núcleo:* repara un 12 % y llena el cañón de onda. *Portal:* 3,5 s de protección, cañón lleno y 10 créditos.
-- **Jefes que salen del suelo o del techo** (todos menos el Harvester; `GUARDIAN`): solo se les hiere en su punto de luz, y solo abierto. Se hunden y salen en otro sitio. Desde la segunda fase ponen piezas delante. Son piezas del autor: `art` dice cuál.
+- **Los otros once jefes (0.19.0; `GUARDIAN`)** son naves grandes que llenan la pantalla: solo se les hiere en su punto de luz, y solo abierto. Se van por el borde derecho y vuelven a otra altura. Desde la segunda fase ponen piezas delante. Sustituyen a los que salían del suelo y del techo, que estaban ampliados.
+- **Nitidez (0.19.0):** a 1080 líneas los módulos se ven a su tamaño real (`LANE.half` 17) y los fondos no se amplían nunca.
 - **Arte:** `python3 -I scripts/modules.py <carpeta del paquete Modulos>` (módulos, siluetas y torretas) y `python3 scripts/titan_arms.py` (los tentáculos, de `art/sheets/titan-fases.webp`). Ninguno pinta nada. Los tramos enteros de la 0.17.0 y sus scripts ya no están.
 - Son decisiones mías: que el arsenal duerma, que sea opcional, cada cuánto sale y los nombres.
 
@@ -123,7 +146,7 @@ Reglas en `src/rules/weakness.js`, números en `WEAK` (`src/data/enemies.js`), d
 
 | Jefe | Mecánica |
 |---|---|
-| Precursor (`kryx`) | Pilones que lo cubren en las fases 2 y 3 |
+| Precursor Mantis (`kryx`) | Pilones que lo cubren en las fases 2 y 3 |
 | Goliath | Blindado por delante (×0,25), débil por detrás (×1,5) |
 | Colossus | Placas en órbita; la chatarra que le llega lo cura |
 | Kraken | Tentáculos que hay que cortar |
@@ -259,6 +282,8 @@ En `src/data/`: `STAGES[].crowd` (enemigos al llegar y al final), `RISE` (cuánt
 
 Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del taller, por el recorrido de siempre: **8 victorias de 60**. La 0.7 daba 6 de 63. La 0.8 daba unas 7 de 228: *Turret Fire* ocupaba un hueco sin poder evolucionar. Eligiendo portal por el camino, con las regiones de la 0.9: 7 de 52. **En la 0.10:** 6 de 30 por el recorrido de siempre y 5 de 52 pasando por el jardín, la colmena y el arrecife. Con las evoluciones, quien pasaba de la segunda región ganaba casi siempre; por eso el casco de los enemigos crece ahora más al final. **En la 0.12**, con los enemigos nuevos: 4 de 42 (la 0.11.1, medida igual: 1 de 36).
 
+**En la 0.19**, el piloto deja sitio a las esquinas de los pozos (`wide` en `tests/bot.js`), así que no se compara con lo de arriba: 5 victorias de 71, frente a 6 de 76 de la 0.18 con ese mismo piloto. Una partida ganada dura unos 17 minutos; antes, 9. Los tres últimos jefes tienen más vida (`BOSS_HP`), porque se llega con más nivel.
+
 **Hard** (`g.hard`, `WALL`): cada choque quita el 5 % del casco; seguir pegado a la pared no resta más, ni cuenta en *Ironbore* (las perfora) ni mientras se entra en un refugio. En la fase lateral también hieren suelo y techo al rozarlos. El valor es mío.
 
 ## Comprobado
@@ -280,9 +305,10 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - En la 0.16.0: la fase entera con un piloto automático (`node tests/lane-bot.js 1 10`: la termina en 9 de 10), sus tramos y su jefe en navegador, entrar, pausar, vencer y recuperar el arsenal; las mecánicas de los nueve jefes en imagen y en `tests/bosses.test.js`. 83 partidas automáticas: 6 victorias, como antes; los jefes duran entre 13 y 79 s (antes 4 a 37). El piloto cae algo más en la primera región (51 de 83; antes 41 de 76): vigilar al primer jefe. Sin oír los sonidos nuevos.
 - En la 0.17.0: los cinco escenarios laterales y sus jefes, el aliento, los látigos, el Engine dormido y en su segunda forma, los puntos vulnerables y la opción Hard, en imagen; todos los ataques empiezan y acaban, en `tests/acts.test.js`. El piloto termina la fase lateral en 27 de 30 (Amber Combs, el más duro: 4 de 6). Partidas automáticas: 5 victorias de 112, frente a 8 de 143 de la 0.16.0 con las mismas medidas. Para igualarlo, los jefes tienen un 10 % menos de vida y sueltan más experiencia, porque durante su pelea ya no hay oleadas corrientes. En Hard el piloto dura poco porque no sabe evitar paredes: **el valor de Hard no está medido con una persona**. Sin oír los sonidos nuevos ni medir la fluidez en una tarjeta gráfica real.
 - En la 0.18.0: los doce escenarios, los siete jefes nuevos, torretas, serpientes, compuertas, muros y la barra encendida, en imagen; el piloto automático termina la fase en 42 de 48 (4 por escenario; las más duras, Glacier Throat y Cold Storage, 2 de 4, por las torretas que saca el jefe). Las máquinas tienen pruebas en `tests/lane.test.js`. Sin oír ni medir la fluidez en una tarjeta gráfica real.
+- En la 0.19.0: las cuatro puertas, el pase y la consola, la pausa con el mapa, los nueve jefes de región, el Devorador y los doce jefes laterales en partida; las veinte láminas despiezadas y todas las criaturas, en hojas de contacto. El piloto termina la fase lateral en 44 de 48. Dibujar un jefe tarda entre 2 y 3 ms sin tarjeta gráfica. Sin oír los sonidos de las puertas y sin medir en una tarjeta gráfica real.
 
 ## Pendiente
-- **Evaluar la 0.18.0 con el autor:** los doce escenarios laterales y sus máquinas, los ataques de los jefes, el aliento y el modo Hard.
+- **Evaluar la 0.19.0 con el autor:** los mapas verticales y sus puertas (¿se pierde uno?), los jefes despiezados, los doce escenarios laterales y sus máquinas, los ataques de los jefes, el aliento y el modo Hard.
 - **Historia (brief del autor; de momento no hacer nada):** se cuenta a medida que se avanza, con los sprites de personajes 2D. La nave ha entrado en una distorsión del Velo y no se puede morir: cuando te matan vuelves al principio, como en el día de la marmota, pero conservas recuerdos y experiencias. Se puede rescatar a otros navíos y tripulaciones perdidas, atrapados en el mismo bucle.
 - **Naves con condición propia:** el autor dirá qué hay que hacer para descubrir algunas.
 - **Mando: resuelto.** El autor confirma que su 8BitDo funciona. Con el mando en modo DInput, Chrome no veía ninguno (0.12.1); las salidas eran el modo X y *Choose gamepad*. No dijo cuál usó.

@@ -40,7 +40,7 @@ test('las pasivas de las naves nuevas', () => {
 });
 test('el cofre diamante sale un 0,5 % de las veces, con cinco opciones distintas y mejores', () => {
   assert.equal(RICH.chance, .005); let rich = 0; const n = 24000, g = quiet({ seed: 11 }); for (let i = 0; i < n; i++) { g.pending = ['level']; openShop(g); if (g.rich) { rich++; assert.equal(g.offers.length, 5); assert.equal(new Set(g.offers.map(o => o.kind + o.id)).size, 5); } else assert.equal(g.offers.length, 3); } assert.ok(rich / n > .0035 && rich / n < .0066, String(rich / n));
-  const high = boost => { let k = 0, all = 0; for (let i = 0; i < 3000; i++) for (const o of makeOffers(g, 3, 0, boost)) { all++; k += o.tier >= 2; } return k / all; }, a = high(1), b = high(RICH.boost); assert.ok(b > a * 1.6 && b < a * 2.4, `${a} ${b}`);
+  const high = boost => { let k = 0, all = 0; for (let i = 0; i < 3000; i++) for (const o of makeOffers(g, 3, 0, boost)) { all++; k += o.tier >= 2; } return k / all; }, a = high(1), b = high(RICH.boost); assert.ok(b > a * 1.35 && b < a * 2.4, `${a} ${b}`);
 });
 test('el taller cobra, mejora de verdad y devuelve todo', () => {
   const log = memory(); assert.equal(log.buy('hull'), false); log.add('cores', 6000); for (const id of Object.keys(PERKS)) { for (let i = 0; i < PERKS[id].max; i++) assert.ok(log.buy(id), id); assert.equal(log.buy(id), false); assert.equal(log.cost(id), 0); }

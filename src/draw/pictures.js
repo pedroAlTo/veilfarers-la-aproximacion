@@ -6,15 +6,21 @@ export const frame = file => (loose ? 'art/interface/' : '/src/art/interface/') 
 export const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
 // Every drawing as three canvases: `a` colour, `n` direction of the surface, `e` glow.
 export async function loadPieces() {
-  const raw = {}, files = Object.keys(where), sheets = await Promise.all(files.map(load));
-  files.forEach((file, i) => {
-    const sheet = sheets[i], H = sheet.height / 3;
-    for (const [id, [x, y, w, h]] of Object.entries(where[file])) {
+  const raw = {}, files = Object.keys(where).filter(f => !f.startsWith('giants/')), sheets = await Promise.all(files.map(load));
+  files.forEach((file, i) => Object.assign(raw, split(sheets[i], where[file]))); return raw;
+}
+function split(sheet, list) {
+    const raw = {}, H = sheet.height / 3;
+    for (const [id, [x, y, w, h]] of Object.entries(list)) {
       const cut = (panel, mask) => { const c = canvas(w, h), k = c.getContext('2d', { willReadFrequently: panel !== 1 }); k.drawImage(sheet, x, y + panel * H, w, h, 0, 0, w, h); if (mask) { k.globalCompositeOperation = 'destination-in'; k.drawImage(sheet, x, y, w, h, 0, 0, w, h); } return c; };
       raw[id] = { a: cut(0), n: cut(1, true), e: solid(cut(2), cut(0)) };
     }
-  }); return raw;
+  return raw;
 }
+// A file that is only read when it is needed: in the finished game, a script that leaves its pictures in ART.
+const script = file => new Promise((done, fail) => { const s = document.createElement('script'); s.src = `art/${file}.js`; s.onload = done; s.onerror = fail; document.head.append(s); });
+// One of the giants (draw/giants.js).
+export const bring = async file => { if (loose && !loose[file]) await script(file); const i = await load(file); if (loose) delete loose[file]; return Object.values(split(i, where[file]))[0]; };
 // The glow picture is opaque where the drawing is solid, so a drawing hides the light behind it.
 function solid(e, a) { const k = e.getContext('2d'), d = k.getImageData(0, 0, e.width, e.height), m = a.getContext('2d').getImageData(0, 0, e.width, e.height).data; for (let i = 0; i < m.length; i += 4) d.data[i + 3] = Math.max(m[i + 3], Math.min(255, Math.max(d.data[i], d.data[i + 1], d.data[i + 2]) * 1.4)); k.putImageData(d, 0, 0); return e; }
 // The pieces of a side-scrolling stage weigh a lot, so they come when they are needed and only one place stays. Null until they are ready.
@@ -22,7 +28,7 @@ const NAMES = [...['top', 'bottom'].flatMap(s => Array.from({ length: 12 }, (_, 
 let held = null;
 export function stages(art) {
   if (held?.art === art) return held.list; const now = held = { art, list: null }, names = art === '03' ? [...NAMES, ...EYE] : NAMES, path = n => `stages/${art}/${n}`;
-  const bring = !loose || loose[path('core')] ? Promise.resolve() : new Promise((done, fail) => { const s = document.createElement('script'); s.src = `art/stages/${art}.js`; s.onload = done; s.onerror = fail; document.head.append(s); });
+  const bring = !loose || loose[path('core')] ? Promise.resolve() : script('stages/' + art);
   bring.then(() => Promise.all(names.map(n => load(path(n))))).then(list => { if (loose) for (const n of names) delete loose[path(n)]; now.list = Object.fromEntries(names.map((n, i) => [n, threefold(list[i])])); }, () => { if (held === now) held = null; }); return null;
 }
 // A flat surface, because the drawing already has its light, and the glow of what is brightest in it.
