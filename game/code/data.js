@@ -352,7 +352,7 @@ define(['exports'], (function (exports) { 'use strict';
 
   // Threat: enemies grow stronger with the clock. One level every THREAT seconds.
   const THREAT = 45, REGION_TIME = 150; // seconds that a region is expected to take
-  const LATE = 270; // Seconds in a region before the Reaper comes for the ship.
+  const LATE = 390; // Seconds in a region before the Reaper comes for the ship. After the arrow that helps whoever is lost (rules/guide.js), so that it is of use.
   // By second, and by level of threat. From LONG seconds on their life grows in a straight line, and from level HARD their blows grow half as fast.
   const LONG = 620, HARD = 14, life = t => 1 + t / 92 + (t / 160) ** 2;
   const RISE = { hp: t => t < LONG ? life(t) : life(LONG) * (1 + (t - LONG) / 640), blow: n => 1 + .056 * (n < HARD ? n : HARD + (n - HARD) * .5), speed: .018, haste: .035, champion: .013 };
