@@ -9,3 +9,7 @@ export * from './missions.js';
 export * from './ships.js';
 export * from './workshop.js';
 export * from './items.js';
+export * from './ranks.js';
+export * from './arsenal.js';
+export * from './gear.js';
+export * from './evolutions.js';

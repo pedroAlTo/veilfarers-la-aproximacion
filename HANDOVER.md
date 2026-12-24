@@ -4,8 +4,8 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.12.1**, en `main`. El juego listo para abrir es `game/index.html`.
-- Once regiones, tres salas secretas, nueve jefes y el Devorador, 37 naves, once misiones, diez sucesos, 8 armas, 12 módulos, 7 evoluciones, taller y colección.
+- **Versión 0.13.0**, en `main`. El juego listo para abrir es `game/index.html`.
+- Once regiones, tres salas secretas, nueve jefes y el Devorador, 37 naves, once misiones, diez sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
 ## Decisiones del autor
@@ -37,6 +37,7 @@ No se cambian sin que lo pida.
 - Cámara lejana (se pidió alejarla dos veces).
 - Naves con poderes propios. Unas se abren con misiones y otras **encontrándolas en el mapa**.
 - Una nave perdida **solo enseña su silueta**. Al llegar a ella se desvela y dice una frase del tipo «la nave que buscas no está en esta galaxia».
+- **Una nave ya encontrada no vuelve a salir en el mapa** (0.13). El autor dirá más adelante qué hay que hacer para descubrir algunas.
 - La ruleta no enseña el color ni la mejora hasta que para.
 - Los recursos ganados se cambian por mejoras permanentes en el taller.
 
@@ -46,8 +47,10 @@ No se cambian sin que lo pida.
 - **Cada pantalla superada da siempre 10 minutos más** antes de que llegue, y eso se mejora en el taller.
 
 **Evoluciones**
-- **Ocurren durante la partida**, al tener los dos módulos al máximo. No en el taller.
-- «Mantienen los rangos básicos y añaden uno nuevo que es evolucionable»: los dos módulos se quedan y la evolución tiene 5 rangos propios.
+- **Ocurren durante la partida**, al tener las dos piezas a nivel 5. No en el taller.
+- «Mantienen los rangos básicos y añaden uno nuevo que es evolucionable»: los dos módulos se quedan y la evolución sube aparte. **Llega al nivel 10, y desde el 5 ya sirve para la siguiente evolución** (0.13; antes, 5 rangos). Las armas evolucionadas también.
+- **Cada evolución se celebra con una animación**: los dos iconos se funden y sale el nuevo.
+- **Todo lo del kit está en el juego**, por nivel de poder y por pantallas superadas sin morir: 5 armas nuevas tras más de 3, 10 más tras más de 6 y el resto tras más de 10.
 - El autor dictará el resto. Las diseña en el **kit de evoluciones** (`docs/evoluciones/index.html`), una herramienta suya que no va en el juego: junta dos piezas, enseña el árbol y edita icono, nombre, descripción y mejoras. Guarda en el navegador y en un archivo `.json`; *Copiar para el chat* da el texto que nos pasa.
 - En el juego, la colección (*Upgrades*) enseña las obtenidas y tapa las demás.
 
@@ -85,18 +88,26 @@ Datos en `src/data/modules.js` (`FUSIONS`), reglas en `src/rules/fusions.js`, di
 | Mega Reload | Area + Fire Rate | Tope de 15 a 40 % |
 | Cluster Launchers | Missiles + Wingmen | De 2 a 5 divisiones; 70 micro-misiles vivos como mucho; solo se dividen si aciertan |
 
-*Turret Fire* es un arma nueva dictada por el autor; todavía no tiene evolución. Por eso sale la mitad que las demás y pega un 25 % más que en la 0.8. Al darle evolución, revisar las dos cosas.
+*Turret Fire* evoluciona en *Hunter Protocol*, con *Learning* a nivel 5.
 
 Para añadir una: una entrada en `FUSIONS`, su efecto en `fusions.js`, su icono en `ICONS` (`scripts/cut.py`) y su línea en `docs/evoluciones/pieces.js` (y en `GAME_ICONS`, de `proposal.js`). `tests/list.test.js` avisa si el kit y el juego no coinciden.
 
-Ideas del kit, ninguna en el juego: `proposal.js` es la primera propuesta (20 armas y 58 evoluciones) y `ideas.js` la segunda: *Bouncing Laser* (del autor), 20 armas, 20 módulos y 20, 10 y 10 evoluciones de nivel 1, 2 y 3. Las reglas del kit están en `model.js` y la pantalla en `kit.js`. No programar ninguna hasta que diga cuáles quiere.
+Origen de las piezas de la 0.13: `proposal.js` es la primera propuesta (20 armas y 58 evoluciones) y `ideas.js` la segunda: *Bouncing Laser* (del autor), 20 armas, 20 módulos y 20, 10 y 10 evoluciones de nivel 1, 2 y 3. Las reglas del kit están en `model.js` y la pantalla en `kit.js`. No programar ninguna hasta que diga cuáles quiere.
+
+## Arsenal ampliado (0.13)
+
+- **Datos:** `src/data/arsenal.js` (41 armas y `OPENS`, cuántas pantallas abre cada tier), `gear.js` (20 módulos), `evolutions.js` (79) y `ranks.js` (alarga los niveles de cada evolución de 5 a 10). **Reglas:** los mismos nombres en `src/rules/`, y `tools.js` con lo común. **Dibujo:** `bits.js`, `arsenal-show.js` y `evolution-show.js` en `src/draw/`.
+- `g.tier` sube al entrar en la 4.ª, 7.ª y 11.ª región de una vida. El récord queda guardado (`reach`) y abre lo mismo al empezar la siguiente partida.
+- Las armas nuevas se reparten la probabilidad que ya tenían las de antes: hay más variedad, no más suerte ni menos.
+- `g.evolved[arma]` guarda el nivel de la forma evolucionada, de 1 a 10. `g.fused[id]`, el de una evolución.
+- **Animación:** `src/screens/merge.js`. La disparan los sucesos `evolve` y `fusion` de rango 1. La primera pulsación la adelanta; la segunda la cierra.
 
 ## Naves perdidas
 
 Datos en `src/data/ships.js`: `UNVEIL` (tiempos), `FOUND_WORDS` y `WRECK_WORDS` (frases). Reglas en `unveil` (`src/rules/game.js`), dibujo en `hulk` (`src/draw/mission-show.js`) y `S.shade` (`src/draw/art.js`).
 
 - Se guarda en el hangar al tocarla, aunque la partida acabe antes de que se desvele. El tiempo va al 35 % mientras la cruza la luz; después sale volando.
-- Si ya se tienen todas las de la región, en su lugar hay un pecio con 10 núcleos y una frase de burla. Es idea mía; antes había un cofre de núcleos.
+- Si ya se tienen todas las de la región, en su lugar quedan 10 núcleos escondidos, sin nave ni señal.
 
 ## Láminas de misiones y escenario
 
@@ -175,9 +186,12 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - En la 0.11.1, con las letras nuevas, a 1600 × 900 (todas las pantallas) y en tamaño tablet (las principales): sin errores de página. Kit de evoluciones: crear, elegir icono, guardar, reabrir, deshacer, archivo de ida y vuelta, arrastrar una pieza sobre otra y recuperar los datos de la página anterior.
 - En la 0.10, sin errores de página: las catorce regiones y salas con su suelo y su fondo; los menús grises y la interfaz azul en PC, tablet y móvil en los dos sentidos; los iconos en taller, marcador, pausa y ruleta. Carga: unos 5 s sin tarjeta gráfica.
 
+- En la 0.13.0: las 41 armas y las 79 evoluciones, cada una en partida y en imagen, sin errores; la animación, cartas y pausa en el navegador. Con el piloto automático, 56 partidas con los cuatro tiers abiertos: 2 victorias, frente a 4 de 56 en la 0.12.1. Con tan pocas no se distingue de la suerte; vigilar que no sea más difícil.
+
 ## Pendiente
 
-- **Respuesta del autor a `docs/propuestas/evoluciones-y-armas.md`** (evoluciones, evoluciones de evoluciones y armas por pantallas superadas). No programar nada de eso hasta que conteste.
+- **Naves con condición propia:** el autor dirá qué hay que hacer para descubrir algunas.
+- **Reparto de los tiers:** el cuarto tiene 26 armas y pocas partidas llegan a él. Proponerle repartirlas.
 - **Mando: pendiente de que el autor lo pruebe (0.12.1).** Su informe: Chrome 159 en Windows, `file:` seguro, 0 mandos vistos; es un 8BitDo que Windows ve como mando genérico («Eje 6 botón 24», modo DInput), no como Xbox. La causa exacta en Chrome no está confirmada. Dos salidas: ponerlo en modo X (Start + X, o el interruptor en X), que ahora aconseja la pantalla *Gamepad*; y *Choose gamepad*, que lee el mando directamente por WebHID (`src/controls/hid.js`, solo Chrome y Edge). El orden de botones del 8BitDo en ese modo (`ANDROID`) es supuesto: si alguno baila, *Change buttons*. Probado con un mando simulado en `tests/pad.test.js`; en el navegador, que la petición funciona como archivo, sin mando real. Las teclas de Windows (Meta, Alt…) ya no hacen culpar a Steam.
 - Fluidez en una tarjeta gráfica real y sonidos de oído.
 

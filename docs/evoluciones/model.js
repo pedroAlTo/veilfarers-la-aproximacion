@@ -8,9 +8,10 @@ window.createModel = function ({ PIECES, DONE, PROPOSAL, IDEAS, GAME_ICONS }, ke
   for (const [code, icon, name, a, b, what, grow] of PROPOSAL.evolutions) add(code, { kind: 'evo', code, icon, name, of: [a, b], what, grow });
   for (const [list, kind] of [[IDEAS.weapons, 'weapon'], [IDEAS.modules, 'module']]) for (const [code, icon, name, what, ranks] of list) add(code, { kind, code, icon, name, what, ranks: five(ranks) });
   for (const [code, icon, name, a, b, what, ranks] of [...IDEAS.one, ...IDEAS.two, ...IDEAS.three]) add(code, { kind: 'evo', code, icon, name, of: [a, b], what, ranks: five(ranks) });
-  base.BL.from = 'mine'; base.BL.vote = 'yes'; // the author's own weapon
+  // Since 0.13 all of these are in the game. What is made from now on in the page is what is still an idea.
+  for (const o of Object.values(base)) o.from = 'game';
   let data = { v: 1, edits: {}, made: {}, count: 0, ...kept };
-  const get = id => { const o = base[id] || data.made[id]; return o ? { ...o, ...data.edits[id] } : null; }, all = () => [...Object.keys(base), ...Object.keys(data.made)].map(get);
+  const get = id => { const o = base[id] || data.made[id]; return o ? { ...o, ...data.edits[id] } : null; }, all = () => [...Object.keys(base), ...Object.keys(data.made).filter(id => !base[id])].map(get);
   const parts = id => (get(id)?.of || []).filter(p => p && get(p));
   // Nothing can come from itself, whatever the author joins.
   const above = (id, seen = new Set()) => { for (const p of parts(id)) if (!seen.has(p)) { seen.add(p); above(p, seen); } return seen; };
@@ -18,7 +19,7 @@ window.createModel = function ({ PIECES, DONE, PROPOSAL, IDEAS, GAME_ICONS }, ke
   const room = id => { const list = [...above(id), id].map(get); return { weapons: list.filter(n => n.kind === 'weapon').length, modules: list.filter(n => n.kind === 'module').length }; };
   const twin = (a, b, but) => all().find(n => n.id !== but && n.of && a && b && [...n.of].sort().join() === [a, b].sort().join());
   function change(id, o) { if (data.made[id]) Object.assign(data.made[id], o); else data.edits[id] = { ...data.edits[id], ...o }; }
-  function make(kind, o = {}) { const id = 'N' + ++data.count; data.made[id] = { id, code: id, kind, from: 'mine', vote: 'yes', icon: 0, name: '', what: '', grow: '', ranks: ['', '', '', '', ''], note: '', of: kind === 'evo' ? [null, null] : null, ...o }; return id; }
+  function make(kind, o = {}) { let id; do id = 'N' + ++data.count; while (base[id] || data.made[id]); data.made[id] = { id, code: id, kind, from: 'mine', vote: 'yes', icon: 0, name: '', what: '', grow: '', ranks: ['', '', '', '', ''], note: '', of: kind === 'evo' ? [null, null] : null, ...o }; return id; }
   const changed = id => Object.keys(data.edits[id] || {}).some(k => k !== 'vote' && k !== 'note');
   function drop(id) { delete data.made[id]; for (const n of all()) if (n.of?.includes(id)) change(n.id, { of: n.of.map(p => p === id ? null : p) }); }
   // What was written in the page there was before this one.

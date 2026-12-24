@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, step, spawn, hurt, stats, makeOffers, openShop, buy, strike, shard } from '../src/rules/game.js';
-import { FUSIONS, MODULES, PERKS, WEAPONS, MAX_LEVEL } from '../src/data/index.js';
+import { FUSIONS, MODULES, PERKS, WEAPONS, MAX_LEVEL, TOP_RANK } from '../src/data/index.js';
 import { several, travel, ready, mates } from '../src/rules/fusions.js';
 import { createLog } from '../src/rules/hangar.js';
 const quiet = o => { const g = newGame({ seed: 3, ...o }); g.pending = []; g.weapons = {}; g.spawnWait = g.crateWait = g.eventWait = 1e9; g.foes = []; g.player.inv = 99; return g; };
@@ -10,14 +10,16 @@ const run = (g, s, ask = {}) => { for (let i = 0; i < s * 60; i++) { g.pending =
 const still = (g, dx, dy = 0, hp = 1e6) => { const f = spawn(g, 'scout', g.player.x + dx, g.player.y + dy, { plain: true }); f.hp = f.maxHp = hp; return f; };
 const lost = f => f.maxHp - f.hp;
 
-test('cada evolución sale de dos piezas que existen, y cada módulo sirve para una', () => {
-  const used = Object.values(FUSIONS).flatMap(f => f.of); assert.equal(Object.keys(FUSIONS).length, 7); assert.deepEqual(used.filter(m => MODULES[m]).sort(), Object.keys(MODULES).sort()); assert.ok(used.every(m => MODULES[m] || WEAPONS[m])); assert.deepEqual(mates('missile'), [['cluster', 'option']]); for (const f of Object.values(FUSIONS)) { assert.equal(f.ranks.length, MAX_LEVEL); assert.equal(f.say.length, MAX_LEVEL); }
+// Puts a part on board as an evolution wants it, with everything it comes from.
+const board = (g, id, level = MAX_LEVEL) => { if (id.startsWith('evo_')) { g.weapons[id.slice(4)] = MAX_LEVEL; if (level === MAX_LEVEL) g.evolved[id.slice(4)] = true; } else if (WEAPONS[id]) g.weapons[id] = level; else if (MODULES[id]) g.modules[id] = level; else { FUSIONS[id].of.forEach(m => board(g, m)); g.fused[id] = level; } };
+test('cada evolución sale de dos piezas que existen, y todas las piezas sirven para algo', () => {
+  const used = new Set(Object.values(FUSIONS).flatMap(f => f.of)), real = id => MODULES[id] || WEAPONS[id] || FUSIONS[id] || id.startsWith('evo_') && WEAPONS[id.slice(4)].evolution; assert.equal(Object.keys(FUSIONS).length, 7 + 79); assert.ok([...used].every(real)); assert.deepEqual(Object.keys(MODULES).filter(id => !used.has(id) && !Object.values(WEAPONS).some(w => w.needs === id)), ['hunter', 'salvage', 'targeting', 'calm', 'stasis']); assert.equal(new Set(Object.values(FUSIONS).map(f => [...f.of].sort().join())).size, 86); assert.ok(mates('missile').some(m => m.join() === 'cluster,option')); for (const f of Object.values(FUSIONS)) { assert.equal(f.ranks.length, TOP_RANK); assert.equal(f.say.length, TOP_RANK); }
   for (const w of Object.values(WEAPONS)) assert.equal(!!MODULES[w.needs], !!w.evolution, w.name);
 });
 test('una evolución solo se ofrece con sus dos piezas al máximo, los conserva y sube de rango', () => {
   for (const [id, f] of Object.entries(FUSIONS)) {
-    const g = quiet(), has = () => { for (let i = 0; i < 60; i++) if (makeOffers(g, 5).some(o => o.kind === 'fusion')) return true; return false; }, [a, b] = f.of, bag = WEAPONS[a] ? 'weapons' : 'modules'; g[bag] = { [a]: 5, [b]: 4 }; assert.ok(!has() && !ready(g, id), id); g[bag][b] = 5; assert.ok(has(), id);
-    for (let i = 0; i < 400 && g.fused[id] !== MAX_LEVEL; i++) { g.pending = ['level']; openShop(g); const k = g.offers.findIndex(o => o.kind === 'fusion'); if (!g.fused[id] && k >= 0) assert.deepEqual([g.offers[k].from, g.offers[k].to], [0, 1]); buy(g, k >= 0 ? k : 0); g.state = 'play'; } assert.equal(g.fused[id], MAX_LEVEL, id); assert.equal(g[bag][a], 5); assert.equal(g[bag][b], 5); for (let i = 0; i < 60; i++) assert.ok(!makeOffers(g, 5).some(o => o.kind === 'fusion' && o.id === id), id);
+    const g = quiet({ known: { reach: 20 } }), mine = o => o.kind === 'fusion' && o.id === id, has = () => { for (let i = 0; i < 60; i++) if (makeOffers(g, 40).some(mine)) return true; return false; }, [a, b] = f.of; board(g, a); board(g, b, 4); assert.ok(!has() && !ready(g, id), id); board(g, b); assert.ok(has(), id); const kept = JSON.stringify([g.weapons, g.modules]);
+    for (let i = 0; i < 400 && g.fused[id] !== TOP_RANK; i++) { g.pending = ['level']; openShop(g); g.offers = makeOffers(g, 40); const k = g.offers.findIndex(mine); if (!g.fused[id] && k >= 0) assert.deepEqual([g.offers[k].from, g.offers[k].to], [0, 1]); if (k >= 0) buy(g, k); g.taken = false; g.state = 'play'; } assert.equal(g.fused[id], TOP_RANK, id); assert.equal(JSON.stringify([g.weapons, g.modules]), kept); assert.ok(!has(), id);
   }
 });
 test('Mega Magnet: cada cristal recogido suelta un pulso, mayor con el rango', () => {
@@ -40,7 +42,7 @@ test('Mega Reload: cada golpe de área a varios suma un 0,1 % hasta el tope del 
   const g = quiet(), s = stats(g); several(g, 5); assert.equal(g.surge, 0); g.fused.megareload = 1; several(g, 1); assert.equal(g.surge, 0); several(g, 2); assert.ok(Math.abs(g.surge - .001) < 1e-9); for (let i = 0; i < 999; i++) several(g, 3); assert.equal(g.surge, .15); assert.ok(Math.abs(stats(g).area / s.area - 1.15) < 1e-6); assert.ok(Math.abs(s.cooldown / stats(g).cooldown - 1.15) < 1e-6);
 });
 test('la colección recuerda lo que se ha llevado y no enseña lo demás', () => {
-  let saved = null; const log = createLog(() => saved, v => { saved = v; }), g = quiet(); g.weapons = { cannon: 2 }; assert.deepEqual(log.meet(g), [['weapon', 'cannon']]); assert.deepEqual(log.meet(g), []); g.modules = { luck: 5, magnet: 5 }; g.fused.megamagnet = 2; g.evolved.cannon = true; assert.equal(log.meet(g).length, 4); g.weapons.cannon = 5; log.meet(g); const back = createLog(() => saved, () => {}); assert.equal(back.totals.weapon_cannon, 5); assert.equal(back.totals.fusion_megamagnet, 2); assert.equal(back.totals.evolution_cannon, 1); assert.equal(back.totals.fusion_reflector, 0); assert.ok(Object.keys(PERKS).every(id => back.level(id) === 0));
+  let saved = null; const log = createLog(() => saved, v => { saved = v; }), g = quiet(); g.weapons = { cannon: 2 }; assert.deepEqual(log.meet(g), [['weapon', 'cannon']]); assert.deepEqual(log.meet(g), []); g.modules = { luck: 5, magnet: 5 }; g.fused.megamagnet = 2; g.evolved.cannon = 3; assert.equal(log.meet(g).length, 4); g.weapons.cannon = 5; log.meet(g); const back = createLog(() => saved, () => {}); assert.equal(back.totals.weapon_cannon, 5); assert.equal(back.totals.fusion_megamagnet, 2); assert.equal(back.totals.evolution_cannon, 3); assert.equal(back.totals.fusion_reflector, 0); assert.ok(Object.keys(PERKS).every(id => back.level(id) === 0));
 });
 test('Cluster Launchers: el misil se divide tantas veces como dice su rango, y solo si acierta', () => {
   const chain = (rank, foes) => { const g = quiet(); g.fused.cluster = rank; g.options = [{ x: g.player.x, y: g.player.y }]; const all = Array.from({ length: foes }, (_, i) => still(g, 60 + (i % 6) * 26, (i / 6 | 0) * 24 - 40)); let deep = 0, most = 0; run(g, 1.05); for (let i = 0; i < 240; i++) { g.salvoWait = 9; g.pending = []; g.state = 'play'; step(g, {}); for (const q of g.shots) if (q.id === 'micro') deep = Math.max(deep, FUSIONS.cluster.ranks[rank - 1].splits - q.left); most = Math.max(most, g.shots.length); } return [deep, all.reduce((n, f) => n + lost(f), 0), most]; };

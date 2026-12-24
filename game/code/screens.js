@@ -1,7 +1,8 @@
 define(['exports', './data', './rules', './draw'], (function (exports, data, rules, draw) { 'use strict';
 
   // Small things that all the screens use.
-  const $ = id => document.getElementById(id), CAT = id => data.WEAPONS[id] || data.MODULES[id] || data.FUSIONS[id];
+  // `evo_x` is the weapon x once it has evolved.
+  const $ = id => document.getElementById(id), CAT = id => data.WEAPONS[id] || data.MODULES[id] || data.FUSIONS[id] || { ...data.WEAPONS[id.slice(4)], name: data.WEAPONS[id.slice(4)].evolution.name };
   const read = key => { try { return localStorage.getItem('vf-aprox-' + key); } catch { return null; } }, load = key => Number(read(key)) || 0, save = (key, value) => { try { localStorage.setItem('vf-aprox-' + key, value); } catch { /* storage can be blocked */ } };
   const time = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const cores = n => n === 1 ? '1 core' : `${n} cores`;
@@ -26,7 +27,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     return { html: () => `<div class="deck">${bar('Hangar', `${FLEET.filter(log.open).length} / ${FLEET.length} ships available`, 'home', log.totals.cores)}<div class="split"><div class="grid bays" data-scroll role="group" aria-label="Ship">${FLEET.map(tile).join('')}</div><aside class="glass dossier">${sheet(ui.shown)}</aside></div></div>` };
   }
 
-  const version = "0.12.1";
+  const version = "0.13.0";
 
   // The first screen, over the hangar, and how to play.
   function createTitle(ui) {
@@ -71,11 +72,12 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
   function createCollection(ui) {
     const { log, icon } = ui; let tab = 0, item = 0;
     function shelves() {
-      const t = log.totals; return [
-        ['Evolutions', 'Evolution', Object.entries(data.FUSIONS).map(([id, f]) => ({ id, name: f.name, text: f.text, of: f.of, n: t['fusion_' + id], max: data.MAX_LEVEL, how: 'Two upgrades at the top level become something new. Find this one in a run.' }))],
-        ['Evolved weapons', 'Evolved weapon', Object.entries(data.WEAPONS).filter(([, w]) => w.evolution).map(([id, w]) => ({ id, name: w.evolution.name, text: w.evolution.text, of: [id, w.needs], n: t['evolution_' + id], max: 1, set: 'evo-', how: 'A weapon at the top level and the module it needs. Find this one in a run.' }))],
-        ['Weapons', 'Weapon', Object.entries(data.WEAPONS).map(([id, w]) => ({ id, name: w.name, text: w.text, n: t['weapon_' + id], max: data.MAX_LEVEL, how: 'Carry this weapon in a run to see it here.' }))],
-        ['Modules', 'Module', Object.entries(data.MODULES).map(([id, m]) => ({ id, name: m.name, text: m.text, n: t['module_' + id], max: data.MAX_LEVEL, how: 'Carry this module in a run to see it here.' }))],
+      // New equipment opens with the regions crossed in one life.
+      const t = log.totals, shut = (o, how) => (o.tier || 1) > data.tierOf(t.reach) ? `Reach region ${data.OPENS[o.tier]} without dying to open this one for good.` : how; return [
+        ['Evolutions', 'Evolution', Object.entries(data.FUSIONS).map(([id, f]) => ({ id, name: f.name, text: f.text, of: f.of, n: t['fusion_' + id], max: data.TOP_RANK, how: 'Two upgrades at level 5 become something new. Find this one in a run.' }))],
+        ['Evolved weapons', 'Evolved weapon', Object.entries(data.WEAPONS).filter(([, w]) => w.evolution).map(([id, w]) => ({ id, name: w.evolution.name, text: w.evolution.text, of: [id, w.needs], n: t['evolution_' + id], max: data.TOP_RANK, set: 'evo-', how: 'A weapon at level 5 and the module it needs. Find this one in a run.' }))],
+        ['Weapons', 'Weapon', Object.entries(data.WEAPONS).map(([id, w]) => ({ id, name: w.name, text: w.text, n: t['weapon_' + id], max: data.MAX_LEVEL, how: shut(w, 'Carry this weapon in a run to see it here.') }))],
+        ['Modules', 'Module', Object.entries(data.MODULES).map(([id, m]) => ({ id, name: m.name, text: m.text, n: t['module_' + id], max: data.MAX_LEVEL, how: shut(m, 'Carry this module in a run to see it here.') }))],
         ['Workshop', 'Permanent upgrade', Object.entries(data.PERKS).map(([id, p]) => ({ id, name: p.name, text: p.say, n: log.level(id), max: p.max, set: 'perk-', own: true, how: 'Buy this upgrade in the workshop.' }))]];
     }
     const tile = (q, i) => q.n ? `<button class="tile find" data-item="${i}" aria-pressed="${i === item}">${icon(q.id, q.set)}<b>${q.name}</b></button>` : `<button class="tile find hidden" data-item="${i}" aria-pressed="${i === item}" aria-label="Not found yet"><i>?</i><b>Not found yet</b></button>`;
@@ -90,28 +92,27 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
   }
 
   // What is offered at each level and chest, and the list of what the ship carries.
-  const pips = (n, evolved) => evolved ? '<span class="evo">Evolved</span>' : `<span class="pips">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(data.MAX_LEVEL - n)}</span>`;
+  const pips = (n, max) => `<span class="pips${max > data.MAX_LEVEL ? ' ten' : ''}">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(max - n)}</span>`;
   // «+10% damage» three times reads better as «+30% damage».
-  function sum(o) { const c = data.MODULES[o.id], list = c.say.slice(o.from, o.to), n = list.length; if (o.id === 'magnet') return [list.at(-1)]; return o.id === 'shield' ? [list.at(-1), ...(n > 1 ? list.slice(0, -1).filter(t => t.startsWith('Faster') && !list.at(-1).startsWith('Faster')).slice(-1) : [])] : [list[0].replace(/\d+(\.\d+)?/, d => +(d * n).toFixed(1))]; }
-  function offerText(o) { if (o.kind === 'evolution') return data.WEAPONS[o.id].evolution.text; const c = CAT(o.id); if (o.kind === 'fusion') return `${o.from ? '' : c.text + '<br>'}${c.say[o.to - 1]}`; const lines = o.kind === 'module' ? sum(o) : c.say.slice(Math.max(1, o.from), o.to).filter(Boolean); if (!o.from) lines.unshift(c.text); if (o.power) lines.push(`+${Math.round(o.power * data.POWER * 100)}% damage`); return lines.join('<br>'); }
+  function sum(o) { const c = data.MODULES[o.id], list = c.say.slice(o.from, o.to), n = list.length; if (o.id === 'magnet' || c.tier) return [list.at(-1)]; return o.id === 'shield' ? [list.at(-1), ...(n > 1 ? list.slice(0, -1).filter(t => t.startsWith('Faster') && !list.at(-1).startsWith('Faster')).slice(-1) : [])] : [list[0].replace(/\d+(\.\d+)?/, d => +(d * n).toFixed(1))]; }
+  function offerText(o, ui) { if (o.kind === 'evolution') return data.WEAPONS[o.id].evolution.text; const c = CAT(o.id); if (o.kind === 'fusion') return `${o.from ? '' : c.text + '<br>'}${c.say[o.to - 1]}`; const lines = o.kind === 'module' ? sum(o) : ui.g.evolved[o.id] ? [] : c.say.slice(Math.max(1, o.from), o.to).filter(Boolean); if (!o.from) lines.unshift(c.text); if (o.power) lines.push(`+${Math.round(o.power * data.POWER * 100)}% damage`); return lines.join('<br>'); }
   function createUpgrades(ui) {
     const { icon } = ui, waiting = id => Object.keys(ui.g.weapons).find(k => data.WEAPONS[k].needs === id && !ui.g.evolved[k]);
     // Evolutions of two upgrades are told only when the other half is on board or the evolution is already known.
-    const pair = id => rules.mates(id).find(([f, m]) => !ui.g.fused[f] && (rules.levelOf(ui.g, m) || ui.log.totals['fusion_' + f]));
+    const pair = id => rules.mates(ui.g.evolved[id] ? 'evo_' + id : id).find(([f, m]) => !ui.g.fused[f] && (rules.levelOf(ui.g, m) || ui.log.totals['fusion_' + f]));
     function hint(o) {
-      if (o.kind !== 'module' && o.kind !== 'weapon') return '';
-      const q = pair(o.id), w = o.kind === 'module' && waiting(o.id), own = o.kind === 'weapon' && !ui.g.evolved[o.id] && data.WEAPONS[o.id].needs; return (own ? `<small>Evolves with ${data.MODULES[own].name}</small>` : '') + (w ? `<small class="good">Evolves your ${data.WEAPONS[w].name}</small>` : '') + (q ? `<small class="good">Max it with ${CAT(q[1]).name} to evolve</small>` : '');
+      if (o.kind === 'evolution') return ''; const q = pair(o.id), w = o.kind === 'module' && waiting(o.id), own = o.kind === 'weapon' && !ui.g.evolved[o.id] && data.WEAPONS[o.id].needs; return (own ? `<small>Evolves with ${data.MODULES[own].name}</small>` : '') + (w ? `<small class="good">Evolves your ${data.WEAPONS[w].name}</small>` : '') + (q ? `<small class="good">Level 5 with ${CAT(q[1]).name} evolves</small>` : '');
     }
     function card(o, i) {
-      const c = CAT(o.id), tier = data.TIERS[o.tier], evo = o.kind === 'evolution', first = o.kind === 'fusion' && !o.from, mate = o.kind === 'weapon' ? !ui.g.evolved[o.id] && c.needs || pair(o.id)?.[1] : o.kind === 'module' ? pair(o.id)?.[1] || waiting(o.id) : '', slots = first ? c.of.map(m => `<span class="slot">${icon(m)}</span>`).join('') + '<span class="slot">★</span>' : `<span class="slot">${evo ? '★' : `<i>Lv</i>${o.to}`}</span><span class="slot up">${evo ? 'Evo' : `+${tier.gain}`}</span><span class="slot">${mate ? icon(mate) : ''}</span>`;
-      return `<button data-buy="${i}" class="offer ${tier.id}${evo || first ? ' evolve' : ''}" ${o.sold ? 'disabled' : ''}><span class="frame"><strong>${evo ? c.evolution.name : c.name}</strong><span class="big">${icon(o.id, evo ? 'evo-' : '')}</span>${slots}<em>${o.sold ? 'Installed' : `<kbd>${i + 1}</kbd> ${evo || first ? 'Evolution' : tier.name}`}</em></span><span class="step">${evo ? c.name : first ? c.of.map(m => CAT(m).name).join(' + ') : !o.from ? 'New' : o.from === o.to ? 'More power' : `${o.kind === 'fusion' ? 'Rank' : 'Level'} ${o.from} → ${o.to}`}</span><span class="text">${offerText(o)}</span>${hint(o)}</button>`;
+      const c = CAT(o.id), fresh = !o.from && c.tier && o.kind !== 'fusion' ? ` <i class="mk">Mk ${c.tier}</i>` : '', tier = data.TIERS[o.tier], evo = o.kind === 'evolution', high = o.kind === 'weapon' && !!ui.g.evolved[o.id], first = o.kind === 'fusion' && !o.from, mate = o.kind === 'weapon' ? !ui.g.evolved[o.id] && c.needs || pair(o.id)?.[1] : o.kind === 'module' ? pair(o.id)?.[1] || waiting(o.id) : '', slots = first ? c.of.map(m => `<span class="slot">${icon(m)}</span>`).join('') + '<span class="slot">★</span>' : `<span class="slot">${evo ? '★' : `<i>Lv</i>${o.to}`}</span><span class="slot up">${evo ? 'Evo' : `+${tier.gain}`}</span><span class="slot">${mate ? icon(mate) : ''}</span>`;
+      return `<button data-buy="${i}" class="offer ${tier.id}${evo || first ? ' evolve' : ''}" ${o.sold ? 'disabled' : ''}><span class="frame"><strong>${evo || high ? c.evolution.name : c.name}</strong><span class="big">${icon(o.id, evo || high ? 'evo-' : '')}</span>${slots}<em>${o.sold ? 'Installed' : `<kbd>${i + 1}</kbd> ${evo || first ? 'Evolution' : tier.name}`}</em></span><span class="step">${evo ? c.name : first ? c.of.map(m => CAT(m).name).join(' + ') : !o.from ? 'New' + fresh : o.from === o.to ? 'More power' : `Level ${o.from} → ${o.to}`}</span><span class="text">${offerText(o, ui)}</span>${hint(o)}</button>`;
     }
     return {
       html() {
         const g = ui.g, kind = g.shop, paid = g.taken, title = g.rich ? 'Diamond Chest' : kind === 'chest' ? 'Chest' : kind === 'relic' ? 'Precursor Relic' : g.level === 1 ? 'Fit out your ship' : `Level ${g.level}`, cost = rules.rerollCost(g);
         return `<div class="store${g.rich ? ' rich' : ''}"><h1>${title}</h1><p>${paid ? `You can buy another for ${rules.extraCost(g)} credits` : g.rich ? 'Five options and twice the luck. Choose one' : 'Choose an upgrade'}</p><div class="offers" data-n="${g.offers.length}">${g.offers.map(card).join('')}</div><div class="go">${paid ? '<button data-go="leave">Continue</button>' : `<button data-go="reroll" class="plain" ${g.credits < cost ? 'disabled' : ''}>Reroll: ${cost ? `${cost} credits` : `free, ${g.free} left`}</button>`}<span class="purse">You have ${g.credits}</span></div></div>`;
       },
-      build() { const g = ui.g, all = { ...g.weapons, ...g.modules, ...g.fused }; return `<div class="build">${Object.entries(all).map(([id, n]) => { const w = data.WEAPONS[id], q = !data.FUSIONS[id] && pair(id); return `<div>${icon(id, g.evolved[id] ? 'evo-' : '')}<p><b>${g.evolved[id] ? w.evolution.name : CAT(id).name}</b>${pips(n, g.evolved[id])}${w?.needs && !g.evolved[id] ? `<small>Evolves with ${data.MODULES[w.needs].name}</small>` : ''}${q ? `<small>Evolves with ${CAT(q[1]).name}</small>` : data.FUSIONS[id] ? `<small>${data.FUSIONS[id].say[n - 1]}</small>` : ''}</p></div>`; }).join('')}</div>`; },
+      build() { const g = ui.g, all = { ...g.weapons, ...g.modules, ...g.fused }; return `<div class="build">${Object.entries(all).map(([id, n]) => { const w = data.WEAPONS[id], q = pair(id); return `<div>${icon(id, g.evolved[id] ? 'evo-' : '')}<p><b>${g.evolved[id] ? w.evolution.name : CAT(id).name}</b>${pips(w && g.evolved[id] ? rules.levelOf(g, 'evo_' + id) : n, data.FUSIONS[id] || g.evolved[id] ? data.TOP_RANK : data.MAX_LEVEL)}${w?.needs && !g.evolved[id] ? `<small>Evolves with ${data.MODULES[w.needs].name}</small>` : ''}${data.FUSIONS[id] ? `<small>${data.FUSIONS[id].say[n - 1]}</small>` : ''}${q ? `<small>Evolves with ${CAT(q[1]).name}</small>` : ''}</p></div>`; }).join('')}</div>`; },
     };
   }
 
@@ -179,8 +180,8 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     const count = (stat, n) => { for (const id of ui.log.add(stat, n)) { ui.won.push(id); news.push(id); } }, mission = r => data.MISSIONS[ui.g.missions[r]];
     const last = new Map(), say = list => { const left = list.filter(t => t !== last.get(list)), t = left[Math.floor(Math.random() * left.length)]; last.set(list, t); return t; };
     const ON = {
-      stage: e => { const s = data.STAGES[e.kind], far = gained ? `<br><small class="far">${gained.lost ? 'It has lost your trail. ' : ''}The Devourer: +${gained.more / 60} minutes</small>` : ''; gained = null; if (s.room) { count('rooms', 1); banner(s.name, `Secret room<br><small>${s.text}</small>${far}`, 'good', 4.4); return; } if (e.depth + 1 > ui.log.totals.deepest) count('deepest', e.depth + 1 - ui.log.totals.deepest); banner(s.name, `Mission 1: ${mission(e.index).text}<br><small>${s.text}</small>${far}`, '', 4.2); },
-      trail: e => { gained = e; }, wake: () => banner('Something has woken up', 'It knows where you are. It arrives in one minute.', 'danger', 4.5), beast: () => banner('The Devourer', 'Its hide stops almost everything. Critical hits crack it.', 'danger', 4.5), beastback: () => banner('It followed you', '', 'danger', 1.8),
+      stage: e => { const s = data.STAGES[e.kind], far = gained ? `<br><small class="far">${gained.lost ? 'It has lost your trail. ' : ''}The Devourer: +${gained.more / 60} minutes</small>` : ''; gained = null; if (s.room) { count('rooms', 1); banner(s.name, `Secret room<br><small>${s.text}</small>${far}`, 'good', 4.4); return; } const life = e.depth + 1 - ui.g.from; if (life > ui.log.totals.reach) count('reach', life - ui.log.totals.reach); if (e.depth + 1 > ui.log.totals.deepest) count('deepest', e.depth + 1 - ui.log.totals.deepest); banner(s.name, `Mission 1: ${mission(e.index).text}<br><small>${s.text}</small>${far}`, '', 4.2); },
+      arsenal: e => news.push(e.tier), trail: e => { gained = e; }, wake: () => banner('Something has woken up', 'It knows where you are. It arrives in one minute.', 'danger', 4.5), beast: () => banner('The Devourer', 'Its hide stops almost everything. Critical hits crack it.', 'danger', 4.5), beastback: () => banner('It followed you', '', 'danger', 1.8),
       beastopen: () => banner('Its hide is open', 'Everything you have, now!', 'good', 2.4), beastshut: () => banner('Its hide closes', 'Crack it again.', 'danger', 1.6), slain: () => { count('devourer', 1); banner('The Devourer has fallen', 'A way opens where it fell.', 'good', 6); },
       event: e => { const v = data.EVENTS[e.id]; banner(v.name, v.text, v.good ? 'good' : 'danger', 2.2); },
       late: e => banner(e.left ? 'Something is looking for you' : 'The Reaper', e.left ? 'You have been here too long.' : 'It cannot be killed. Leave this place.', 'danger'),
@@ -191,16 +192,15 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
       gate: e => { count('boss' + e.kind, 1); count('bosses', 1); const last = ui.g.portals.some(o => o.to === 'win'), odd = ui.g.portals.some(o => o.secret); banner(odd ? 'Two portals. One of them should not be there.' : 'Two portals', last ? 'The Prosperity, or deeper into the Veil. There is no way back.' : 'Choose where to go. There is no way back.', 'good', 4); }, win: () => count('wins', 1), boss: e => banner(data.FOES[e.kind].boss, '', 'danger'), phase: e => banner(`Phase ${e.level}`, PHASE[e.kind]?.[e.level - 2] || '', 'danger'),
       ambush: e => banner(e.name || data.FOES[e.kind].name, e.name ? `${data.FOES[e.kind].name}. It carries a chest.` : 'Keeper ambush. It carries a chest.', 'danger'), threat: e => banner(`Threat ${e.level}`, 'Enemies take more and hit harder.', '', 1.6), locked: e => banner('The boss is not here yet', `Mission ${ui.g.round[ui.g.here] + 1} of 2, ${data.MISSIONS[e.mission].name}: ${e.left} to go`),
       beacon: e => banner(`${data.MISSIONS[e.mission].done} ${e.count} of ${rules.BEACONS}`, e.count === rules.BEACONS ? 'Mission complete.' : '', 'good'), nova: e => banner(data.SHIPS[e.ship].power.name, '', 'good', 1.2),
-      fusion: e => { if (e.rank === 1) banner(data.FUSIONS[e.id].name, `Evolution: ${data.FUSIONS[e.id].of.map(m => CAT(m).name).join(' + ')}`, 'good', 3); },
       item(e) {
         if (e.secret) count('secrets', 1); if (e.text) { $('logtext').textContent = e.text; $('log').className = 'on'; logLeft = 8; } if (e.kind === 'core' || e.kind === 'hulk') return;
-        if (e.secret) banner('Secret found', `${ui.g.secrets} of ${ui.g.secretTotal}`, 'good'); else if (e.kind === 'module') { if (e.gain?.kind === 'fusion' && !e.gain.from) return; banner(e.gain ? (e.gain.kind === 'evolution' ? data.WEAPONS[e.gain.id].evolution.name : CAT(e.gain.id).name) : data.ITEMS.module.name, e.gain ? e.gain.to > e.gain.from ? `Up to level ${e.gain.to}` : 'More power' : '', 'good'); } else if (SAY[e.kind]) banner(data.ITEMS[e.kind].name, SAY[e.kind], 'good');
+        if (e.secret) banner('Secret found', `${ui.g.secrets} of ${ui.g.secretTotal}`, 'good'); else if (e.kind === 'module') { if (e.gain?.kind === 'evolution' || e.gain?.kind === 'fusion' && !e.gain.from) return; banner(e.gain ? CAT((ui.g.evolved[e.gain.id] ? 'evo_' : '') + e.gain.id).name : data.ITEMS.module.name, e.gain ? e.gain.to > e.gain.from ? `Up to level ${e.gain.to}` : 'More power' : '', 'good'); } else if (SAY[e.kind]) banner(data.ITEMS[e.kind].name, SAY[e.kind], 'good');
       },
     };
     return {
       banner, count, clear() { news.length = 0; $('log').className = ''; }, react(e) { if (e.type !== 'levelup') ui.audio.play(e); ON[e.type]?.(e); },
       toast(s) { $('toast').textContent = s; $('toast').hidden = false; toastLeft = 4; }, always(dt) { if (toastLeft > 0 && (toastLeft -= dt) <= 0) $('toast').hidden = true; },
-      frame(dt) { if (news.length && left < .5) { const id = news.shift(); banner('New ship', `${data.SHIPS[id].name} waits in the hangar.`, 'good', 3.4); ui.audio.play({ type: 'levelup', tier: 3 }); } if (left > 0 && (left -= dt) <= 0) $('banner').className = 'gone'; if (logLeft > 0 && (logLeft -= dt) <= 0) $('log').className = ''; },
+      frame(dt) { if (news.length && left < .5) { const id = news.shift(), n = list => Object.values(list).filter(o => o.tier === id).length; if (n(data.ARSENAL)) banner(`Arsenal Mk ${id}`, `${n(data.ARSENAL)} new weapons and ${n(data.GEAR)} new modules, from now on and in every run.`, 'good', 4.4); else banner('New ship', `${data.SHIPS[id].name} waits in the hangar.`, 'good', 3.4); ui.audio.play({ type: 'levelup', tier: 3 }); } if (left > 0 && (left -= dt) <= 0) $('banner').className = 'gone'; if (logLeft > 0 && (logLeft -= dt) <= 0) $('log').className = ''; },
     };
   }
 
@@ -222,7 +222,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
         const limit = rules.home(g).room ? 80 : data.LATE, hunt = g.woken && !g.beast && !g.slain && g.time < g.doom, ev = hunt ? null : g.event, late = !hunt && !b && !g.beast && (rules.home(g).room || g.bossOf[g.here] < 2) && g.stay > limit - 30 && g.time > 5; if (hunt) { $('event').hidden = false; put('eventname', `The Devourer arrives in ${Math.ceil(g.doom - g.time)} s`); $('event').className = 'beast'; $('eventtime').style.width = (1 - (g.doom - g.time) / data.DEVOURER.warn) * 100 + '%'; } else { $('event').hidden = !ev && !late; } if (ev || late) { put('eventname', ev ? data.EVENTS[ev.id].name : g.stay < limit ? `The Reaper arrives in ${Math.ceil(limit - g.stay)} s` : 'The Reaper is after you'); $('event').className = ev && data.EVENTS[ev.id].good ? 'good' : ''; $('eventtime').style.width = (ev ? 1 - ev.t / ev.life : g.stay < limit ? (limit - g.stay) / 30 : 1) * 100 + '%'; }
         put('goal', goal(g, b)); $('goal').className = g.load && g.load.life - g.load.t < 8 ? 'hot' : ''; const q = g.beast; $('beastbar').hidden = !q; if (q) { $('beasthp').style.width = Math.max(0, q.hp / q.maxHp * 100) + '%'; $('beastbar').className = q.open > 0 ? 'open' : ''; $('beastcrack').style.width = (q.open > 0 ? q.open / data.DEVOURER.open : q.crack) * 100 + '%'; put('beaststate', q.open > 0 ? 'Open' : 'Hide'); } $('bossbar').hidden = !b; if (b) { put('bossname', data.FOES[b.kind].boss); $('bosshp').style.width = Math.max(0, b.hp / b.maxHp * 100) + '%'; }
         put('novaname', data.SHIPS[g.ship].power.name); $('nova').className = g.hope >= 100 ? 'ready' : ''; $('nova').firstChild.style.width = (g.special ? (1 - g.special.t / g.special.life) * 100 : g.hope) * .9 + '%';
-        const kit = JSON.stringify([g.weapons, g.modules, g.evolved, g.fused]); if (kit !== lastKit) { lastKit = kit; $('kit').innerHTML = [g.fused, g.weapons, g.modules].filter(o => Object.keys(o).length).map(group => `<div>${Object.entries(group).map(([id, n]) => `<span class="${g.evolved[id] || g.fused[id] ? 'evolved' : ''}">${ui.icon(id, g.evolved[id] ? 'evo-' : '')}<b>${g.evolved[id] ? '★' : n}</b></span>`).join('')}</div>`).join(''); }
+        const kit = JSON.stringify([g.weapons, g.modules, g.evolved, g.fused]); if (kit !== lastKit) { lastKit = kit; $('kit').innerHTML = [g.fused, g.weapons, g.modules].filter(o => Object.keys(o).length).map(group => `<div>${Object.entries(group).map(([id, n]) => `<span class="${g.evolved[id] || g.fused[id] ? 'evolved' : ''}">${ui.icon(id, g.evolved[id] ? 'evo-' : '')}<b>${g.evolved[id] ? rules.levelOf(g, 'evo_' + id) : n}</b></span>`).join('')}</div>`).join(''); }
         if ((mapWait -= dt) <= 0) { mapWait = .2; ui.view.map($('minimap'), g, g.here); } const t = ui.input.stick, k = $('stick'); k.hidden = !t; if (t) { k.style.left = t.x + 'px'; k.style.top = t.y + 'px'; k.style.setProperty('--r', t.reach + 'px'); k.firstChild.style.transform = `translate(${t.dx}px,${t.dy}px)`; }
       },
     };
@@ -279,11 +279,51 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     }
   }
 
+  // The birth of an evolution: its two parts spin round each other, melt into one light, and what comes out of it is the new piece.
+  const MEET = 1.35, REST = 3.3, HUES = ['#5fdcff', '#c77dff'], TAU = Math.PI * 2;
+  // The events that are the birth of something: a pair of upgrades at its first level, or a weapon that evolves.
+  const isBirth = e => e.type === 'evolve' || e.type === 'fusion' && e.rank === 1;
+  const birth = e => e.type === 'evolve' ? { of: [e.id, data.WEAPONS[e.id].needs], id: 'evo_' + e.id, text: data.WEAPONS[e.id].evolution.text } : { of: data.FUSIONS[e.id].of, id: e.id, text: data.FUSIONS[e.id].text };
+  function createMerge(icon, sound) {
+    const calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let run = null;
+    function next() {
+      const e = run.list.shift(); if (!e) { const { done } = run; run = null; done(); return; } const b = birth(e), [p, q] = b.of; run.t = 0; run.hit = false; run.bits = []; run.trail = [[], []];
+      run.root.innerHTML = `<div class="merge" role="status"><canvas></canvas><div class="part">${icon(p)}<b>${CAT(p).name}</b></div><div class="part">${icon(q)}<b>${CAT(q).name}</b></div><div class="born">${icon(b.id)}</div><div class="title"><small>Evolution</small><h1>${CAT(b.id).name}</h1><p>${b.text}</p></div></div>`;
+      const el = run.root.firstChild; run.k = el.querySelector('canvas').getContext('2d'); run.parts = [...el.querySelectorAll('.part')]; run.born = el.querySelector('.born'); run.title = el.querySelector('.title'); if (calm) run.t = MEET; place(0); sound({ type: 'melt', secs: MEET });
+    }
+    const spark = (x, y, v, c, n) => { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, s = v * (.2 + Math.random()); run.bits.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: 0, life: .5 + Math.random() * .9, c, w: 1.5 + Math.random() * 3 }); } };
+    function place(dt) {
+      const c = run.k.canvas, k = run.k, W = innerWidth, H = innerHeight, ratio = Math.min(2, devicePixelRatio || 1); if (c.width !== Math.round(W * ratio) || c.height !== Math.round(H * ratio)) { c.width = Math.round(W * ratio); c.height = Math.round(H * ratio); }
+      const cx = W / 2, cy = H * .42, far = Math.min(W * .28, H * .5), t = run.t, u = Math.min(1, t / MEET), pull = Math.max(0, (u - .22) / .78), r = far * (1 - pull ** 2.2), turn = pull ** 2.4 * TAU * 1.6, big = Math.min(W, H) * .24; k.setTransform(ratio, 0, 0, ratio, 0, 0); k.clearRect(0, 0, W, H); k.globalCompositeOperation = 'lighter';
+      const glow = (x, y, size, col, a) => { const g = k.createRadialGradient(x, y, 0, x, y, size); g.addColorStop(0, col); g.addColorStop(1, col.slice(0, 7) + '00'); k.globalAlpha = Math.max(0, Math.min(1, a)); k.fillStyle = g; k.fillRect(x - size, y - size, size * 2, size * 2); };
+      if (!run.hit) {
+        run.parts.forEach((el, i) => {
+          const a = turn + i * Math.PI, x = cx - Math.cos(a) * r, y = cy - Math.sin(a) * r * .55, open = Math.min(1, u / .16), z = (.6 + .4 * open) * (1 - pull ** 5 * .55); el.style.opacity = open; el.style.width = big + 'px'; el.style.transform = `translate(${x - big / 2}px,${y - big / 2}px) scale(${z})`; el.lastChild.style.opacity = 1 - pull * 3; el.firstChild.style.filter = `brightness(${1 + pull ** 3 * 2.2})`;
+          const way = run.trail[i]; way.push([x, y]); if (way.length > 16) way.shift(); glow(x, y, big * (.75 + pull * .4), HUES[i], .3 + pull * .5); k.lineCap = 'butt'; for (let j = 1; j < way.length; j++) { k.globalAlpha = j / way.length * pull; k.strokeStyle = HUES[i]; k.lineWidth = j / way.length * big * .3; k.beginPath(); k.moveTo(...way[j - 1]); k.lineTo(...way[j]); k.stroke(); }
+          // Lightning from each part to the middle.
+          if (pull > .05) for (let j = 0; j < 2; j++) { k.globalAlpha = .5 + pull * .5; k.strokeStyle = j ? '#ffffff' : HUES[i]; k.lineWidth = j ? 1.5 : 5; k.beginPath(); k.moveTo(x, y); for (let n = 1; n < 9; n++) { const v = n / 9, wild = 26 * (1 - v) * pull + 5; k.lineTo(x + (cx - x) * v + (Math.random() - .5) * wild, y + (cy - y) * v + (Math.random() - .5) * wild); } k.lineTo(cx, cy); k.stroke(); }
+        }); glow(cx, cy, big * (.2 + pull * 1.3), '#fff2c4', pull); if (dt && pull > .2) spark(cx, cy, 120 + pull * 260, HUES[Math.random() * 2 | 0], 2); run.born.style.opacity = run.title.style.opacity = 0;
+      } else {
+        const v = t - MEET, w = Math.min(1, v / .32), back = 1 + 2.2 * (w - 1) ** 3 + 1.2 * (w - 1) ** 2, size = big * 1.45; for (let i = 0; i < 16; i++) { const a = i / 16 * TAU + v * .35, d = Math.hypot(W, H) * .6, h = .1, g = k.createRadialGradient(cx, cy, 20, cx, cy, d); g.addColorStop(0, i % 2 ? '#ffcf4a88' : '#c77dff66'); g.addColorStop(1, '#00000000'); k.globalAlpha = Math.min(1, v * 3) * .7; k.fillStyle = g; k.beginPath(); k.moveTo(cx, cy); k.arc(cx, cy, d, a - h, a + h); k.fill(); }
+        for (const [delay, col, wide] of [[0, '#ffffff', 14], [.08, '#ffcf4a', 9], [.2, '#c77dff', 6]]) { const q = v - delay; if (q > 0 && q < .9) { k.globalAlpha = 1 - q / .9; k.strokeStyle = col; k.lineWidth = wide * (1 - q / .9) + .5; k.beginPath(); k.arc(cx, cy, big * .5 + q * W * .7, 0, TAU); k.stroke(); } } glow(cx, cy, size * 1.25, '#ffcf4a', .55 + Math.sin(t * 5) * .08); if (v < .35) { k.globalAlpha = (1 - v / .35) * .5; k.fillStyle = '#ffffff'; k.fillRect(0, 0, W, H); }
+        run.parts.forEach(el => { el.style.opacity = 0; }); run.born.style.width = size + 'px'; run.born.style.opacity = 1; run.born.style.transform = `translate(${cx - size / 2}px,${cy - size / 2}px) scale(${Math.max(.01, back)})`; const o = Math.max(0, Math.min(1, (v - .25) / .3)); run.title.style.opacity = o; run.title.style.top = cy + size * .56 + (1 - o) * 26 + 'px'; if (dt && Math.random() < .5) spark(cx + (Math.random() - .5) * size, cy + (Math.random() - .5) * size, 50, '#ffe08a', 1);
+      }
+      for (const b of run.bits) { b.t += dt; b.x += b.vx * dt; b.y += b.vy * dt; b.vx *= .97; b.vy *= .97; const z = 1 - b.t / b.life; if (z <= 0) continue; k.globalAlpha = z; k.strokeStyle = b.c; k.lineWidth = b.w * z; k.beginPath(); k.moveTo(b.x, b.y); k.lineTo(b.x - b.vx * .05, b.y - b.vy * .05); k.stroke(); } run.bits = run.bits.filter(b => b.t < b.life); k.globalAlpha = 1; k.globalCompositeOperation = 'source-over'; run.at = [cx, cy];
+    }
+    return {
+      start(root, list, done) { run = { root, list: [...list], done }; next(); }, stop() { run = null; }, get busy() { return !!run; },
+      // The first press goes to the end of the melt; the next one closes.
+      skip() { if (!run || run.t < .25) return; if (!run.hit) run.t = MEET; else if (run.t > MEET + .35) run.t = REST; },
+      frame(dt) { if (!run) return; run.t += dt; if (!run.hit && run.t >= MEET) { run.hit = true; sound({ type: 'fusion', rank: 1 }); for (const c of ['#ffffff', '#ffcf4a', ...HUES]) spark(...run.at, 620, c, calm ? 4 : 34); } if (run.t >= REST + (run.hit ? 0 : 1)) { next(); return; } place(dt); },
+    };
+  }
+
   exports.$ = $;
   exports.createCollection = createCollection;
   exports.createFleet = createFleet;
   exports.createHud = createHud;
   exports.createIcons = createIcons;
+  exports.createMerge = createMerge;
   exports.createNotices = createNotices;
   exports.createPadScreen = createPadScreen;
   exports.createResults = createResults;
@@ -291,6 +331,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
   exports.createTitle = createTitle;
   exports.createUpgrades = createUpgrades;
   exports.createWorkshop = createWorkshop;
+  exports.isBirth = isBirth;
   exports.load = load;
   exports.read = read;
   exports.save = save;

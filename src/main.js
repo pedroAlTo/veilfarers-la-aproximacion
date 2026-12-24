@@ -25,12 +25,13 @@ import { createPadScreen } from './screens/gamepad.js';
 import { createNotices } from './screens/notices.js';
 import { createHud } from './screens/hud.js';
 import { createRoulette } from './screens/roulette.js';
+import { createMerge, isBirth } from './screens/merge.js';
 
 async function start() {
   const canvas = $('stage'), menu = $('menu'), view = createView(canvas, await createArt()), icons = createIcons(view.S.icons);
   // What all the screens share.
   const hid = createHid(), ui = { g: null, view, menu, picture, won: [], shown: 'vanguard', usingPad: false, input: createInput(canvas, read('feel') == null ? 1 : load('feel')), full: createFullscreen({ on: read('full') !== '0', leave: () => pause() }), audio: createAudio(), hid, pad: createPad({ load: read, save, get: () => { const seen = navigator.getGamepads?.(); return seen && [...seen].some(Boolean) || !hid.pads().length ? seen : hid.pads(); } }), log: createLog(() => read('log'), v => save('log', v)), icon: icons.html, extras: (size = '') => `<button data-go="mute" class="plain ${size}">${ui.audio.muted ? 'Sound on' : 'Mute'}</button><button data-go="pads" class="plain ${size}">Gamepad</button>${handheld() ? `<button data-go="feel" class="plain ${size}">Touch: ${FEELS[ui.input.feel][0].toLowerCase()}</button>` : ''}${ui.full.can ? `<button data-go="full" class="plain ${size}">Full screen: ${ui.full.on ? 'on' : 'off'}</button>` : ''}` };
-  const { input, audio, pad, log } = ui, notices = ui.notices = createNotices(ui); ui.toast = notices.toast; const title = ui.title = createTitle(ui), fleet = createFleet(ui), upgrades = ui.upgrades = createUpgrades(ui), workshop = createWorkshop(ui), collection = createCollection(ui), results = createResults(ui), padScreen = createPadScreen(ui), hud = createHud(ui), roulette = createRoulette($('fx'), icons, e => audio.play(e));
+  const { input, audio, pad, log } = ui, notices = ui.notices = createNotices(ui); ui.toast = notices.toast; const title = ui.title = createTitle(ui), fleet = createFleet(ui), upgrades = ui.upgrades = createUpgrades(ui), workshop = createWorkshop(ui), collection = createCollection(ui), results = createResults(ui), padScreen = createPadScreen(ui), hud = createHud(ui), roulette = createRoulette($('fx'), icons, e => audio.play(e)), merge = createMerge(ui.icon, e => audio.play(e));
   const kept = read('fleet'); view.ship = ui.shown = kept in SHIPS && log.open(kept) ? kept : 'vanguard'; $('pilot').src = picture('pilot.webp'); view.setZoom(read('zoom') == null ? handheld() && Math.min(innerWidth, innerHeight) < 600 ? 1 : 2 : load('zoom')); // only phones start closer
   let screen = 'title', warm = 3, acc = 0, last = 0, guard = 0, ending = 0, slow = 0, tally = 0, workFrom = 'title', wheel = 0, meet = 0, news = []; const cruise = () => { ui.g = newGame({ seed: 4, ship: view.ship }); view.reset(); }; cruise();
   const fit = () => view.resize(innerWidth, innerHeight); addEventListener('resize', fit); fit(); const focusOn = q => menu.querySelector(q)?.focus({ preventScroll: true });
@@ -38,16 +39,16 @@ async function start() {
 
   // The screen that a screen was opened from.
   const under = name => name === 'pads' || name === 'learn' ? under(padScreen.from) : name === 'workshop' || name === 'collection' ? workFrom : name === 'fleet' || name === 'controls' ? 'title' : name;
-  const PAGES = { title: () => title.html(), controls: () => title.controls(), fleet: () => fleet.html(), workshop: () => workshop.html(), collection: () => collection.html(), pads: () => padScreen.html(), learn: () => padScreen.lesson(), pause: () => results.pause(), over: () => results.over(), win: () => results.win(), shop: () => upgrades.html() };
+  const PAGES = { title: () => title.html(), controls: () => title.controls(), fleet: () => fleet.html(), workshop: () => workshop.html(), collection: () => collection.html(), pads: () => padScreen.html(), learn: () => padScreen.lesson(), pause: () => results.pause(), over: () => results.over(), win: () => results.win(), shop: () => upgrades.html(), merge: () => '' };
   function show(name, spin) {
-    if (name !== 'shop') roulette.stop(); pad.hush(); screen = name; workshop.sure = name === 'workshop' && spin === 'sure'; $('hud').hidden = under(name) === 'title'; menu.className = name + (name === 'shop' || name === 'play' ? '' : ' kit'); $('banner').hidden = name !== 'play'; if (name === 'play') { menu.innerHTML = ''; return; }
+    if (name !== 'shop') roulette.stop(); if (name !== 'merge') merge.stop(); pad.hush(); screen = name; workshop.sure = name === 'workshop' && spin === 'sure'; $('hud').hidden = under(name) === 'title'; menu.className = name + (name === 'shop' || name === 'play' ? '' : ' kit'); $('banner').hidden = name !== 'play'; if (name === 'play') { menu.innerHTML = ''; return; }
     if (name === 'win' && (!load('best') || ui.g.time < load('best'))) save('best', ui.g.time); menu.innerHTML = PAGES[name](); if (name === 'pause') view.map($('bigmap'), ui.g, ui.g.here, 4); if (name === 'learn') padScreen.learn(() => { show('pads'); ui.toast('Buttons saved'); });
     if (name === 'shop') { if (spin) roulette.start(menu.querySelector('.store'), spin, ui.g.offers, () => { guard = performance.now() + 260; focusOn('.offer'); }, ui.g.rich); else roulette.stop(); } focusOn(menu.querySelector('.shade') ? '.shade button' : 'button[aria-pressed=true]:not([data-tab]), .home nav button, .go button:not(.plain, :disabled)'); menu.scrollTop = 0;
   }
   // Draws the screen again and leaves the chosen button where it was.
   function refresh(d = document.activeElement?.dataset || {}) { const key = ['go', 'ship', 'perk', 'pick', 'tab', 'item'].find(k => d[k]), top = menu.scrollTop, list = menu.querySelector('[data-scroll]')?.scrollTop; show(screen); if (key) focusOn(`[data-${key}=${CSS.escape(d[key])}]`); menu.scrollTop = top; if (list) menu.querySelector('[data-scroll]').scrollTop = list; }
   function look(on) { if (on === ui.usingPad) return; ui.usingPad = on; document.body.classList.toggle('pad', on); if (screen === 'controls') refresh(); }
-  function launch(route) { ui.g = newGame({ seed: Math.floor(Math.random() * 1e6) + 1, route, ship: view.ship, perks: log.perks, found: log.found, known: { devourer: log.totals.devourer } }); ui.won = []; news = []; log.meet(ui.g); notices.clear(); notices.count('runs', 1); view.reset(); input.reset(); hud.reset(); acc = 0; tally = 0; for (const e of ui.g.events) notices.react(e); show('play'); }
+  function launch(route) { ui.g = newGame({ seed: Math.floor(Math.random() * 1e6) + 1, route, ship: view.ship, perks: log.perks, found: log.found, known: { devourer: log.totals.devourer, reach: log.totals.reach } }); ui.won = []; news = []; log.meet(ui.g); notices.clear(); notices.count('runs', 1); view.reset(); input.reset(); hud.reset(); acc = 0; tally = 0; for (const e of ui.g.events) notices.react(e); show('play'); }
   const ACTS = {
     mute() { audio.toggle(); refresh(); }, pads() { if (screen !== 'pads' && screen !== 'learn') padScreen.from = screen; pad.stop(); show('pads'); }, padback() { show(padScreen.from); focusOn('[data-go=pads]'); }, learn: () => show('learn'), padreport: () => padScreen.copy(), padchoose: () => padScreen.choose().then(() => screen === 'pads' && refresh()), forget() { pad.forget(); show('pads'); }, shake() { pad.shake = !pad.shake; refresh(); pad.rumble(.5, .5, 180); },
     feel() { input.feel = (input.feel + 1) % FEELS.length; save('feel', input.feel); refresh(); }, full() { save('full', +ui.full.toggle()); refresh(); },
@@ -56,12 +57,14 @@ async function start() {
     zoom() { if (view.zoom === ZOOMS.length - 1) { view.setZoom(0); save('zoom', 0); $('zoomname').textContent = ZOOMS[0][1]; } else zoomBy(1); }, fleet: () => show('fleet'), controls: () => show('controls'), home() { ui.shown = view.ship; show('title'); }, review: () => show('workshop', 'sure'), hangar() { cruise(); audio.resume(); show('fleet'); }, start: () => launch(), retry: () => launch(ui.g.route), resume() { audio.resume(); input.reset(); show('play'); },
     reroll() { if (reroll(ui.g)) { audio.play({ type: 'item', kind: 'credit' }); show('shop', 'reroll'); } }, leave() { leaveShop(ui.g); show('play'); },
   };
+  // Something has evolved: its two parts melt into it before the run goes on. `then` is where to go afterwards.
+  function evolve(list, then) { show('merge'); merge.start(menu, list, () => show(then)); input.reset(); }
   const act = go => { audio.start(); ACTS[go]?.(); };
-  function pick(i) { if (screen !== 'shop' || performance.now() < guard) return; if (roulette.busy) { roulette.skip(); return; } const o = ui.g.offers?.[i]; ui.g.events = []; if (!buy(ui.g, i)) return; news.push(...ui.g.events); ui.g.events = []; log.meet(ui.g); if (o.tier === 3) notices.count('diamonds', 1); audio.play({ type: 'item', kind: 'module' }); input.reset(); show(ui.g.state === 'play' ? 'play' : 'shop'); guard = performance.now() + 180; }
+  function pick(i) { if (screen !== 'shop' || performance.now() < guard) return; if (roulette.busy) { roulette.skip(); return; } const o = ui.g.offers?.[i]; ui.g.events = []; if (!buy(ui.g, i)) return; const born = ui.g.events.filter(isBirth); news.push(...ui.g.events.filter(e => !isBirth(e))); ui.g.events = []; log.meet(ui.g); if (o.tier === 3) notices.count('diamonds', 1); audio.play({ type: 'item', kind: 'module' }); input.reset(); const then = ui.g.state === 'play' ? 'play' : 'shop'; if (born.length) evolve(born, then); else show(then); guard = performance.now() + 180; }
   // The tiles of the hangar, the workshop and the collection: one is shown beside them.
   function choose(d) { if (d.ship) { ui.shown = d.ship; if (log.open(d.ship)) { view.ship = ui.g.ship = d.ship; save('fleet', d.ship); } } else if (d.pick) workshop.shown = d.pick; else if (d.tab) collection.tab = +d.tab; else if (d.item) collection.item = +d.item; else return false; refresh(d); return true; }
   const chosen = d => d.ship ? d.ship === ui.shown : d.pick ? d.pick === workshop.shown : false;
-  menu.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; if (roulette.busy) roulette.skip(); else if (chosen(b.dataset) && !e.detail) menu.querySelector('.glass .go button:not(:disabled)')?.click(); else if (choose(b.dataset)) audio.start(); else if (b.dataset.perk) { audio.start(); if (workshop.buy(b.dataset.perk)) refresh(); } else if (b.dataset.buy) pick(+b.dataset.buy); else act(b.dataset.go); });
+  menu.addEventListener('click', e => { if (screen === 'merge') { merge.skip(); return; } const b = e.target.closest('button'); if (!b || b.disabled) return; if (roulette.busy) roulette.skip(); else if (chosen(b.dataset) && !e.detail) menu.querySelector('.glass .go button:not(:disabled)')?.click(); else if (choose(b.dataset)) audio.start(); else if (b.dataset.perk) { audio.start(); if (workshop.buy(b.dataset.perk)) refresh(); } else if (b.dataset.buy) pick(+b.dataset.buy); else act(b.dataset.go); });
   menu.addEventListener('dblclick', e => { if (e.target.closest('[data-ship]') && log.open(ui.shown)) act('start'); });
   const pause = () => { if (screen === 'play' && ui.g.state === 'play') { audio.pause(); show('pause'); } }; $('bpause').onclick = pause; $('nova').onclick = e => { input.press(); e.currentTarget.blur(); }; addEventListener('blur', () => ui.full.busy || pause());
   // With a finger on the stick, the browser does not give the taps of another as clicks.
@@ -79,12 +82,14 @@ async function start() {
     if (q.left) { ui.toast('Gamepad disconnected'); if (screen === 'learn' || screen === 'pads') show('pads'); if (ui.usingPad) pause(); look(false); return q; }
     if (q.used) look(true); if (q.joined) { ui.toast(pad.standard || pad.learned ? 'Gamepad connected' : 'Gamepad connected. If a button is wrong, change it in Gamepad'); if (screen === 'controls' || screen === 'pads') refresh(); } if (q.down.size) audio.start(); if (screen === 'learn') return q;
     if (screen === 'play') { if (hit(9)) pause(); else if (hit(4)) zoomBy(1); else if (hit(5)) zoomBy(-1); else if (hit(0) || hit(2) || hit(7)) input.press(); return q; } const was = screen;
+    if (screen === 'merge') { if (q.down.size) merge.skip(); return q; }
     if (roulette.busy) { if (q.down.size) roulette.skip(); } else if (q.nav) go(q.nav); else if (hit(0)) pressFocus(menu); else if (hit(1) || hit(9) && was !== 'shop') goBack(); return q;
   }
   for (const n of ['pointerdown', 'pointermove']) addEventListener(n, e => { if (n === 'pointerdown' || Math.abs(e.movementX) + Math.abs(e.movementY) > 3) look(false); });
   const WAY = { ArrowRight: 'right', KeyD: 'right', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowUp: 'up', KeyW: 'up' };
   addEventListener('keydown', e => {
     look(false); if (e.repeat && !WAY[e.code]) return; if (e.code === 'KeyM') { audio.toggle(); return; } if (['-', '+', '=', '−'].includes(e.key)) { zoomBy(e.key === '-' || e.key === '−' ? 1 : -1); return; } const out = ['KeyP', 'Escape', 'Tab'].includes(e.code);
+    if (screen === 'merge') { e.preventDefault(); merge.skip(); return; }
     if (screen === 'play') { if (out) { e.preventDefault(); pause(); } return; } if (screen === 'pause' && out) { e.preventDefault(); act('resume'); return; } if (e.code === 'Escape' && screen === 'learn') { act('pads'); return; } if (e.code === 'Escape' && screen !== 'shop') { goBack(); return; }
     if (screen === 'shop' && roulette.busy) { e.preventDefault(); roulette.skip(); return; } if (screen === 'shop' && /^(Digit|Numpad)[1-5]$/.test(e.code)) { pick(+e.code.slice(-1) - 1); return; } if (WAY[e.code]) { e.preventDefault(); go(WAY[e.code]); }
   });
@@ -94,12 +99,12 @@ async function start() {
     const g = ui.g; if ((meet -= dt) <= 0) { meet = 1; log.meet(g); } slow += ((dt > .026) - slow) * .015; if (slow > .7) { slow = 0; view.lower(); }
     // On fast screens some frames have no step: the order waits.
     acc += unveiling(g) ? dt * UNVEIL.slow : dt; const ask = acc >= STEP ? input.read(q) : null, all = news; news = []; let n = 0; while (acc >= STEP && n++ < 5) { step(g, ask); ask.nova = false; all.push(...g.events); acc -= STEP; if (g.state !== 'play') { acc = 0; break; } } if (acc > .1) acc = 0;
-    for (const e of all) { if (ui.usingPad && RUMBLE[e.type]) pad.rumble(...RUMBLE[e.type]); notices.react(e); } g.events = all; view.draw(g, dt); g.events = []; hud.frame(dt); notices.frame(dt);
+    const born = all.filter(isBirth); for (const e of all) { if (isBirth(e)) continue; if (ui.usingPad && RUMBLE[e.type]) pad.rumble(...RUMBLE[e.type]); notices.react(e); } g.events = all; view.draw(g, dt); g.events = []; hud.frame(dt); notices.frame(dt);
     const over = g.state === 'over' || g.state === 'win'; if (g.kills - tally >= 25 || over && g.kills > tally) { notices.count('kills', g.kills - tally); tally = g.kills; }
-    if (g.state === 'shop' && screen === 'play') { guard = performance.now() + 250; show('shop', g.shop); } if (over && !ending) ending = g.state === 'over' ? 1.5 : .3; if (ending > 0 && (ending -= dt) <= 0) { ending = 0; show(g.state); }
+    if (g.state === 'shop' && screen === 'play') { guard = performance.now() + 250; show('shop', g.shop); } else if (born.length && screen === 'play' && !over) { log.meet(g); evolve(born, 'play'); } if (over && !ending) ending = g.state === 'over' ? 1.5 : .3; if (ending > 0 && (ending -= dt) <= 0) { ending = 0; show(g.state); }
   }
   function frame(now) {
-    requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; const q = usePad(dt); notices.always(dt); if (screen === 'shop') roulette.frame(dt); 
+    requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; const q = usePad(dt); notices.always(dt); if (screen === 'shop') roulette.frame(dt); if (screen === 'merge') merge.frame(dt);
     if (screen === 'play' || ending > 0) play(dt, q); else if (!$('hud').hidden || warm-- > 0) view.draw(ui.g, dt, false); audio.mood($('hud').hidden ? 0 : boss(ui.g) ? 2 : 1);
   }
   window.game = { get g() { return ui.g; }, set g(v) { ui.g = v; }, step: (n, ask) => { for (let i = 0; i < n; i++) step(ui.g, ask); }, show, view, log, roulette, target, event: startEvent, fresh: o => { ui.g = newGame(o); view.reset(); } }; show('title'); requestAnimationFrame(frame);

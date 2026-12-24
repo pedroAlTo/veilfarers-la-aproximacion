@@ -47,6 +47,8 @@ window.IDEAS = {
     ['M20', 159, 'Recycler', 'Al disparar, el arma puede recargarse al instante.', '3 % de probabilidad|6 %|9 %|12 %|16 %'],
   ],
   one: [
+    ['N1', 141, 'Penetration Dron', 'W38', 'W23', 'Los drones salen disparados contra los enemigos y atraviesan todo lo que cruzan.', '42 de daño|54 de daño y más alcance|68 de daño y más grandes|86 de daño y más alcance|110 de daño y mucho más grandes'],
+    ['N2', 89, 'Laser Drones', 'W38', 'laser', 'Los drones descargan láseres en todas direcciones.', '22 de daño|28 de daño y más largos|35 de daño y más seguidos|44 de daño y más largos|56 de daño y mucho más seguidos'],
     ['E1', 130, 'Hall of Mirrors', 'BL', 'M3', 'En cada rebote, el láser se copia: un rayo sigue y otro sale en el ángulo contrario.', 'Se copia en el primer rebote|+20 % de daño|Se copia en los dos primeros|+35 % de daño|Se copia en todos'],
     ['E2', 139, 'Chain Reaction', 'W21', 'M5', 'Cada enemigo que muere en la explosión del torpedo se convierte en otra explosión.', '30 % de probabilidad|45 %|60 %|80 %|Siempre, y más grande'],
     ['E3', 184, 'Guillotine', 'W22', 'W23', 'Las medias lunas giran como sierras y se quedan un momento donde se cruzan.', 'Se quedan 1 s|+25 % de daño|1,5 s|Atraen a los pequeños|2,5 s y rematan a los que tienen menos del 10 %'],

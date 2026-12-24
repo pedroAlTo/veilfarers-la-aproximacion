@@ -1,5 +1,59 @@
 define(['exports'], (function (exports) { 'use strict';
 
+  // The weapons that open with the way (tiers 2 to 4). What each one does is in rules/arsenal.js; how it looks, in draw/arsenal-show.js.
+  // Each column has the values of the five levels, or a single one for all of them. `code`: its name in docs/evoluciones.
+  // A tier opens for good the first time a run enters the region `opens` without dying. The way counts without its secret rooms.
+  const OPENS = [0, 1, 4, 7, 11];
+  const tierOf = regions => OPENS.filter(n => regions >= n).length - 1;
+  const table = cols => [0, 1, 2, 3, 4].map(i => Object.fromEntries(Object.entries(cols).map(([k, v]) => [k, Array.isArray(v) ? v[i] : v])));
+  const w = (code, tier, name, text, cols, say, evo) => ({ code, tier, name, text, levels: table(cols), say: ['', ...say.split('|')], ...(evo && { needs: evo[0], evolution: { ...table(cols)[4], name: evo[1], text: evo[2], ...evo[3] } }) });
+  const ARSENAL = {
+    // Tier 2: five weapons.
+    bouncer: w('BL', 2, 'Bouncing Laser', 'Fires lasers at 60° angles that bounce off every surface.', { shots: [1, 2, 2, 3, 3], dmg: [24, 29, 29, 38, 40], bounce: [2, 2, 3, 3, 4], pierce: [1, 1, 3, 3, 99], cd: 1.05 }, '+1 laser, +20% damage|3 bounces, pierces 3 enemies|+1 laser, +30% damage|4 bounces, pierces everything'),
+    saw: w('W23', 2, 'Rotary Saw', 'A saw on the bow. It grinds whatever you meet head on.', { dmg: [16, 21, 22, 24, 28], reach: [17, 17, 25, 25, 27], slow: [0, 0, 0, 1, 1], rear: [0, 0, 0, 0, 1], cd: .13 }, '+30% damage|Longer|Slows what it grinds|Another saw on the stern'),
+    halo: w('W38', 2, 'Halo Drones', 'Drones shaped like a ring. Shots that cross them come out stronger.', { count: [1, 1, 2, 2, 3], gain: [.2, .35, .35, .35, .5], split: [0, 0, 0, 1, 1], dmg: [12, 16, 17, 21, 26], cd: .3 }, 'Shots gain 35% damage|+1 drone|Shots split in two when crossing|+1 drone, shots gain 50% damage'),
+    plasma: w('W1', 2, 'Plasma Thrower', 'A short cone of fire. What it touches keeps burning.', { reach: [78, 90, 96, 108, 122], dmg: [6, 7.5, 9, 11, 13], burn: [2, 2, 3, 3, 4], cd: .15 }, 'Longer cone, more damage|+20% damage, burns for 3 s|Longer cone, +20% damage|Longer cone, burns for 4 s', ['area', 'Solar Breath', 'Also fires backwards and leaves flames in the air.', { rear: true, trail: true, dmg: 18, reach: 135 }]),
+    mines: w('W3', 2, 'Proximity Mines', 'Leaves mines behind the ship.', { shots: [1, 1, 2, 2, 3], dmg: [34, 44, 44, 54, 64], blast: [36, 40, 40, 46, 50], cd: [1.5, 1.4, 1.4, 1.3, 1.2] }, '+10 damage, bigger blast|+1 mine|+10 damage, bigger blast|+1 mine, +10 damage', ['luck', 'Minefield', 'Each mine that blows up sows three more.', { seeds: 3, dmg: 72 }]),
+    // Tier 3: ten.
+    rail: w('W2', 3, 'Rail Driver', 'A slow, huge shot. It pierces everything, even walls that break.', { dmg: [115, 150, 190, 240, 310], width: [7, 8, 10, 11, 14], cd: [2.8, 2.7, 2.5, 2.3, 2] }, '+35 damage|+40 damage, wider|+50 damage, faster reload|+70 damage, wider, faster reload', ['crit', 'Planet Cracker', 'Every critical hit repeats the shot.', { again: 3, dmg: 340 }]),
+    disc: w('W4', 3, 'Rift Disc', 'A disc that goes out, comes back and hits twice.', { shots: [1, 1, 2, 2, 3], dmg: [30, 42, 42, 54, 66], dist: [160, 175, 185, 210, 230], cd: 1.7 }, '+12 damage, farther|+1 disc|+12 damage, farther|+1 disc, +12 damage', ['speed', 'Rift Saws', 'The discs do not come back: they bounce all over the screen.', { loose: 5, dmg: 58 }]),
+    flakgun: w('W5', 3, 'Flak Cannon', 'A shell that bursts half way into fragments.', { frags: [8, 10, 12, 14, 18], dmg: [16, 18, 22, 26, 30], cd: [1.3, 1.25, 1.2, 1.1, .95] }, '+2 fragments|+2 fragments, +4 damage|+2 fragments, +4 damage|+4 fragments, faster reload', ['haste', 'Flak Curtain', 'Each fragment bursts again.', { again: true }]),
+    venom: w('W25', 3, 'Venom Darts', 'Fast darts that poison. The more of them, the more it hurts.', { shots: [3, 5, 5, 5, 5], dmg: [8, 8, 9, 9, 10], dps: [5, 5, 5, 6.5, 8], life: [3, 3, 5, 5, 5], spread: [0, 0, 0, 0, 1], cd: .8 }, '+2 darts|Poison lasts 5 s|+30% poison damage|Poison spreads when they die'),
+    quillburst: w('W31', 3, 'Quill Burst', 'Every few seconds, quills fly out in all directions.', { shots: [8, 12, 12, 16, 16], dmg: [22, 22, 28, 28, 32], pierce: [0, 0, 0, 0, 3], cd: 1.7 }, '+4 quills|+25% damage|+4 quills|Quills pierce'),
+    shuriken: w('W33', 3, 'Ice Shuriken', 'A star of ice that slows and breaks into splinters.', { shots: [1, 1, 2, 2, 2], frags: [3, 3, 3, 5, 5], dmg: [34, 43, 43, 45, 48], ice: [0, 0, 0, 0, 1], cd: 1 }, '+25% damage|+1 star|+2 splinters|Freezes instead of slowing'),
+    ember: w('W35', 3, 'Ember Ring', 'A ring of fire grows from the ship and lights up all it touches.', { reach: [95, 120, 120, 125, 130], dmg: [20, 22, 24, 26, 30], burn: [2, 2, 4, 4, 4], twice: [0, 0, 0, 0, 1], cd: [3, 3, 3, 2, 2] }, '+25% reach|Fire lasts twice as long|Faster reload|Two rings in a row'),
+    ricochet: w('W13', 3, 'Ricochet Rounds', 'Bullets that bounce off walls and enemies.', { shots: [1, 2, 2, 3, 3], dmg: [13, 13, 16, 16, 20], bounce: [2, 3, 3, 4, 6], cd: .5 }, '+1 bullet, 3 bounces|+3 damage|+1 bullet, 4 bounces|+4 damage, 6 bounces', ['luck', 'Chaos Rounds', 'They gain 20% damage with each bounce.', { gain: .2, bounce: 9 }]),
+    grenade: w('W26', 3, 'Ion Grenades', 'Grenades that hop from enemy to enemy and keep them from firing.', { shots: [1, 1, 1, 2, 2], dmg: [26, 29, 33, 35, 39], blast: [36, 45, 45, 47, 50], hush: [1, 1, 2, 2, 2], hops: [1, 1, 1, 2, 3], cd: 1.5 }, '+25% area|Silences for 2 s|+1 grenade|Hops three times'),
+    sonic: w('W14', 3, 'Sonic Pulse', 'A wave that pushes enemies away and wipes out bullets.', { reach: [95, 105, 120, 130, 150], dmg: [18, 22, 26, 32, 40], push: [26, 30, 38, 44, 54], cd: [3.8, 3.5, 3.2, 2.9, 2.5] }, 'Wider, faster reload|Wider, stronger push|Wider, faster reload|Much wider, faster reload', ['area', 'Resonance', 'Two waves in a row. The second one stuns.', { twice: true }]),
+    // Tier 4: the strongest.
+    gravbomb: w('W6', 4, 'Gravity Bomb', 'Gathers enemies in one point and implodes.', { dmg: [90, 120, 150, 190, 240], blast: [58, 64, 70, 76, 86], pull: [150, 170, 190, 210, 240], cd: [3.4, 3.2, 3, 2.8, 2.5] }, '+30 damage, stronger pull|+30 damage, wider|+40 damage, wider|+50 damage, wider, faster reload', ['magnet', 'Black Well', 'It implodes twice and pulls in crystals.', { twice: true }]),
+    nanites: w('W7', 4, 'Nanite Swarm', 'A cloud of drones that clings to an enemy, and to the next one when it dies.', { count: [6, 9, 12, 16, 22], dmg: 4.2, speed: [190, 210, 230, 260, 300], cd: .2 }, '+3 drones|+3 drones, faster|+4 drones, faster|+6 drones, faster', ['learn', 'Grey Tide', 'The cloud multiplies with every kill.', { tide: 46 }]),
+    cryoray: w('W8', 4, 'Cryo Ray', 'A ray that slows until it freezes. Frozen enemies take double damage.', { dmg: [7, 9, 11, 13, 16], reach: [170, 190, 210, 230, 260], need: [1, .85, .7, .55, .4], ice: [1.5, 1.8, 2.1, 2.5, 3], beams: [1, 1, 2, 2, 3], cd: .12 }, 'Freezes sooner, longer reach|+1 ray|Freezes sooner, for longer|+1 ray, freezes for 3 s', ['shield', 'Absolute Zero', 'Frozen enemies burst into splinters.', { shatter: 8 }]),
+    spit: w('W9', 4, 'Corrosive Spit', 'Spits acid that stays afloat in pools.', { shots: [1, 2, 2, 3, 3], dmg: [13, 13, 17, 17, 22], life: [3, 3, 4, 4, 5], blast: [30, 32, 34, 36, 40], cd: 1.4 }, '+1 pool|+4 damage, lasts 4 s|+1 pool|+5 damage, lasts 5 s', ['hull', 'Living Acid', 'Every kill inside a pool makes it grow.', { grow: true }]),
+    harpoon: w('W10', 4, 'Grav Harpoon', 'Hooks the largest enemy and drags it against the others.', { shots: 1, dmg: [36, 46, 58, 72, 90], life: [2.4, 2.8, 3.2, 3.6, 4.2], reach: [230, 250, 270, 290, 320], cd: [4, 3.8, 3.6, 3.4, 3] }, '+10 damage, holds longer|+12 damage, longer reach|+14 damage, holds longer|+18 damage, faster reload', ['armour', 'Wrecking Ball', 'Hooks three and swings them around you.', { shots: 3, swing: true }]),
+    orbital: w('W11', 4, 'Orbital Strike', 'A column of light falls on the thickest crowd.', { shots: [1, 1, 2, 2, 3], dmg: [95, 125, 125, 160, 200], width: [18, 20, 22, 25, 30], cd: [3, 2.8, 2.7, 2.6, 2.3] }, '+30 damage|+1 column|+35 damage, wider|+1 column, +40 damage', ['hope', 'Judgment', 'The column crosses the screen from side to side.', { sweep: true }]),
+    blades: w('W12', 4, 'Phase Blades', 'Quick slashes around the ship when something comes near.', { shots: [2, 3, 4, 5, 6], dmg: [28, 32, 38, 44, 54], reach: [66, 72, 80, 88, 98], cd: .5 }, '+1 slash|+1 slash, +6 damage|+1 slash, longer reach|+1 slash, +10 damage', ['crit', 'Thousand Cuts', 'The slashes appear on any enemy in sight.', { any: true, shots: 9 }]),
+    splitter: w('W15', 4, 'Splitter Beam', 'A beam that divides into three when it touches the first enemy.', { shots: 1, limbs: [3, 3, 4, 4, 5], dmg: [34, 44, 50, 62, 78], reach: [150, 165, 180, 200, 230], cd: [1.2, 1.15, 1.1, 1, .9] }, '+10 damage|+1 branch|+12 damage, longer|+1 branch, +16 damage', ['damage', 'Shattered Light', 'Each branch divides again, up to nine.', { again: true }]),
+    singcannon: w('W16', 4, 'Singularity Cannon', 'A black hole that moves slowly and swallows what it finds.', { shots: 1, blast: [30, 34, 38, 43, 50], dmg: [14, 17, 21, 26, 33], life: [3, 3.3, 3.6, 4, 4.6], cd: [4.6, 4.4, 4.2, 4, 3.6] }, 'Bigger, +3 damage|Bigger, +4 damage|Bigger, lasts longer|Much bigger, +7 damage', ['magnet', 'Twin Singularity', 'Two holes that turn around each other.', { twin: true }]),
+    pylon: w('W17', 4, 'Precursor Pylon', 'Plants an obelisk that fires in all directions.', { rays: [4, 5, 6, 7, 8], dmg: [20, 24, 29, 35, 44], life: [6, 7, 8, 9, 10], cd: [6, 6, 5.6, 5.2, 4.8] }, '+1 ray, +4 damage|+1 ray, lasts 8 s|+1 ray, +6 damage|+1 ray, lasts 10 s', ['learn', 'Pylon Network', 'Three obelisks joined by beams.', { net: true }]),
+    tear: w('W18', 4, 'Veil Tear', 'Opens a rift from side to side. Whoever crosses it is hurt.', { count: 1, dmg: [22, 28, 34, 42, 54], width: [9, 10, 12, 14, 17], life: [2.4, 2.8, 3.2, 3.6, 4.2], cd: [4.6, 4.4, 4.2, 4, 3.8] }, '+6 damage, lasts longer|+6 damage, thicker|+8 damage, thicker|+12 damage, lasts 4.2 s', ['speed', 'Broken Sky', 'Three rifts at once.', { count: 3 }]),
+    timelance: w('W19', 4, 'Time Lance', 'Stops a strip of the screen. The damage they take there arrives all at once.', { life: [1.6, 1.8, 2, 2.3, 2.6], width: [60, 70, 82, 94, 110], gain: [1.5, 1.65, 1.8, 2, 2.3], dmg: [30, 36, 44, 54, 68], cd: [6, 5.8, 5.6, 5.3, 5] }, 'Wider, damage ×1.65|Wider, damage ×1.8|Wider, damage ×2|Wider, damage ×2.3', ['haste', 'Stolen Hour', 'Stops the whole screen.', { whole: true }]),
+    dyingstar: w('W20', 4, 'Dying Star', 'A wave of light fills the screen. The less hull you have, the more it hurts.', { dmg: [50, 64, 80, 100, 130], cd: [5, 4.8, 4.5, 4.2, 3.8] }, '+14 damage|+16 damage, faster reload|+20 damage, faster reload|+30 damage, faster reload', ['hull', 'Last Star', 'It also repairs some hull for each kill.', { heal: .5 }]),
+    torpedo: w('W21', 4, 'Heavy Torpedo', 'Slow and heavy. It bursts with the first thing it touches and takes half the screen with it.', { shots: [1, 1, 1, 1, 2], dmg: [130, 170, 175, 185, 200], blast: [92, 92, 115, 115, 120], cd: [4, 4, 4, 3, 3] }, '+30% damage|+25% blast|Reloads in 3 s|Launches two torpedoes'),
+    crescent: w('W22', 4, 'Crescent Blades', 'Two half moons of energy fly out up and down, and cross in front of the ship.', { shots: [2, 2, 2, 2, 4], dmg: [44, 55, 58, 62, 68], size: [11, 11, 15, 15, 16], back: [0, 0, 0, 1, 1], cd: 1.5 }, '+25% damage|Bigger|They cross again on the way back|Four half moons'),
+    javelin: w('W24', 4, 'Javelin Rain', 'A handful of javelins goes up, turns and dives onto enemies.', { shots: [4, 6, 6, 9, 9], dmg: [36, 36, 45, 45, 50], blast: [0, 0, 0, 0, 30], cd: 1.7 }, '+2 javelins|+25% damage|+3 javelins|They stick and burst'),
+    net: w('W27', 4, 'Capture Net', 'Traps a group. The damage one of them takes reaches all of them.', { most: [3, 5, 5, 5, 9], share: [.3, .3, .5, .5, .8], life: [2.5, 2.5, 2.5, 4.5, 4.5], dmg: [24, 28, 34, 40, 50], cd: 4.4 }, 'Traps 5|Shares 50% of the damage|Lasts 2 s longer|Traps 9 and shares 80%'),
+    bonelance: w('W28', 4, 'Bone Lance', 'A lance that pierces and stays stuck in the air. Whoever touches it is hurt.', { shots: [1, 1, 1, 2, 2], dmg: [48, 60, 60, 62, 68], life: [2, 2, 4, 4, 4], frags: [0, 0, 0, 0, 7], cd: 1.6 }, '+25% damage|Stays for 4 s|+1 lance|Breaks into splinters'),
+    mawcannon: w('W29', 4, 'Maw Cannon', 'A mouth that swallows enemy bullets and spits them back as one huge shot.', { most: [5, 8, 8, 8, 15], dmg: [26, 26, 34, 36, 40], reach: [26, 26, 26, 36, 38], pierce: [1, 1, 1, 1, 99], cd: 2 }, 'Holds 8 bullets|+30% damage for each bullet|Wider mouth|Holds 15 bullets and pierces'),
+    jelly: w('W30', 4, 'Volt Jellyfish', 'Jellyfish drift slowly and shock whatever comes near.', { count: [1, 2, 2, 3, 3], dmg: [24, 24, 26, 28, 32], reach: [82, 82, 102, 105, 110], life: [6, 6, 6, 9, 9], link: [0, 0, 0, 0, 1], cd: 6 }, '+1 jellyfish|+25% reach|+1 jellyfish, 9 s|Shocks jump between jellyfish'),
+    chain: w('W32', 4, 'Crimson Chain', 'A chain of energy lashes in a half circle in front of the ship.', { reach: [100, 120, 120, 122, 126], dmg: [58, 60, 78, 80, 86], back: [0, 0, 0, 1, 1], full: [0, 0, 0, 0, 1], cd: 1.8 }, '+20% length|+30% damage|The lash goes and comes back|It goes all the way round'),
+    acidwave: w('W34', 4, 'Acid Wave', 'A wave that moves on and widens. Whoever it crosses loses armor.', { dmg: [40, 44, 48, 52, 60], shred: [.1, .1, .2, .2, .2], size: [1, 1.25, 1.25, 1.25, 1.3], rear: [0, 0, 0, 1, 1], pools: [0, 0, 0, 0, 1], cd: 2.6 }, '+25% width|−20% armor|Also leaves backwards|Leaves pools behind'),
+    vortex: w('W36', 4, 'Tidal Vortex', 'A whirl you leave behind. It traps and grinds whoever chases you.', { shots: [1, 1, 1, 2, 2], pull: [120, 156, 160, 165, 175], dmg: [11, 13, 14, 15, 18], life: [3, 3, 5, 5, 5], burst: [0, 0, 0, 0, 90], cd: 3.2 }, '+30% strength|Lasts 5 s|Two whirls|Bursts when it closes'),
+    suns: w('W37', 4, 'Binary Suns', 'Two suns circle far from the ship and burn everything between them.', { dmg: [16, 20, 21, 23, 28], reach: [66, 66, 88, 90, 94], size: [15, 15, 16, 17, 23], ray: [0, 0, 0, 1, 1], spin: [1.7, 1.7, 1.7, 1.8, 3.4], cd: .18 }, '+25% damage|Farther apart|A beam joins them|Bigger, and twice as fast'),
+    bomber: w('W39', 4, 'Stealth Bomber', 'An invisible bomber crosses the screen and leaves a row of bombs.', { bombs: [5, 7, 7, 7, 8], dmg: [80, 80, 88, 94, 105], blast: [38, 38, 50, 50, 54], shots: [1, 1, 1, 1, 2], cd: [8, 8, 8, 6, 6] }, '+2 bombs|+30% blast|Every 6 s|Two bombers'),
+    mortar: w('W40', 4, 'Triple Mortar', 'Three shells that fly over walls and look for hidden enemies.', { shots: [3, 3, 3, 5, 5], dmg: [44, 55, 58, 60, 66], blast: [30, 30, 38, 38, 40], fire: [0, 0, 0, 0, 1], cd: 1.9 }, '+25% damage|+25% blast|+2 shells|They leave fire where they land'),
+  };
+
   // Weapons and rarity. Every number to tune is in this folder.
   // Distances are in world units: a tile is 16 and the default view is 960 × 540.
   const MAX_LEVEL = 5, WEAPON_SLOTS = 4;
@@ -13,7 +67,7 @@ define(['exports'], (function (exports) { 'use strict';
   const POWER = .12; // Extra damage for each level gained above the maximum.
 
   // `levels[i]` holds the values of level i+1 and `say[i]` what the shop shows for it.
-  // A weapon at level 5 becomes its `evolution` if the ship carries the module `needs`. Turret Fire has none yet.
+  // A weapon at level 5 becomes its `evolution` if the ship carries the module `needs`.
   const WEAPONS = {
     cannon: { name: 'Pulse Cannon', text: 'Fires straight ahead.', needs: 'haste',
       levels: [{ shots: 1, dmg: 12, cd: .26 }, { shots: 2, dmg: 11, cd: .26 }, { shots: 2, dmg: 15, cd: .25 }, { shots: 3, dmg: 15, cd: .25 }, { shots: 3, dmg: 19, cd: .23, pierce: 1 }],
@@ -43,9 +97,138 @@ define(['exports'], (function (exports) { 'use strict';
       levels: [{ jumps: 3, dmg: 16, cd: 1.4, reach: 110 }, { jumps: 4, dmg: 18, cd: 1.4, reach: 115 }, { jumps: 4, dmg: 28, cd: 1.3, reach: 120 }, { jumps: 6, dmg: 30, cd: 1.3, reach: 125 }, { jumps: 7, dmg: 36, cd: 1.05, reach: 130 }],
       say: ['', '+1 jump', '+10 damage', '+2 jumps', 'Faster reload, +1 jump'],
       evolution: { name: 'Veil Lightning', text: 'Jumps across fourteen enemies.', jumps: 14, dmg: 46, cd: .75, reach: 170 } },
-    turret: { name: 'Turret Fire', text: 'A turret runs round the hull and fires very fast where you are heading.',
+    turret: { name: 'Turret Fire', text: 'A turret runs round the hull and fires very fast where you are heading.', needs: 'learn',
       levels: [{ barrels: 1, dmg: 5, cd: .1 }, { barrels: 1, dmg: 7, cd: .1 }, { barrels: 1, dmg: 7.5, cd: .08 }, { barrels: 2, dmg: 7.5, cd: .08 }, { barrels: 2, dmg: 10, cd: .072 }],
-      say: ['', '+2 damage', 'Faster fire', 'Second barrel', '+2.5 damage, faster fire'] },
+      say: ['', '+2 damage', 'Faster fire', 'Second barrel', '+2.5 damage, faster fire'],
+      evolution: { name: 'Hunter Protocol', text: 'A second turret aims at the most dangerous enemy.', barrels: 2, dmg: 12, cd: .068, second: true } },
+    ...ARSENAL,
+  };
+
+  // The modules that open with the way: five with tier 2, ten with tier 3 and five with tier 4. `at`: their value at each level; what they do is in rules/gear.js.
+  const m = (code, tier, name, text, at, say) => ({ code, tier, name, text, at: [0, ...at], say: say.split('|') });
+  const GEAR = {
+    longburn: m('M1', 2, 'Long Burn', 'What stays in place lasts longer: fire, mines, fields, poison.', [.12, .24, .36, .48, .65], '+12% duration|+24% duration|+36% duration|+48% duration|+65% duration'),
+    extrabarrel: m('M2', 2, 'Extra Barrel', 'More projectiles for the weapons that throw them.', [0, 1, 1, 1, 2], '+4% damage|+1 projectile|+1 projectile, +8% damage|+1 projectile, +12% damage|+2 projectiles, +12% damage'),
+    piercing: m('M3', 2, 'Piercing Rounds', 'Shots pierce more enemies.', [1, 1, 2, 2, 4], 'Pierces 1 more|Pierces 1 more, +6% damage|Pierces 2 more, +6% damage|Pierces 2 more, +12% damage|Pierces 4 more, +12% damage'),
+    quills: m('M7', 2, 'Quill Plating', 'Whoever touches you is hurt and thrown back.', [20, 35, 50, 70, 100], '20 damage|35 damage|50 damage, stronger push|70 damage|100 damage, also to those around'),
+    hunter: m('M15', 2, 'Hunter Eye', 'More damage to bosses and elites.', [.08, .16, .24, .32, .45], '+8% to bosses and elites|+16% to bosses and elites|+24% to bosses and elites|+32% to bosses and elites|+45% to bosses and elites'),
+    coil: m('M4', 3, 'Coil Accelerator', 'Shots fly faster and reach farther.', [.12, .24, .36, .48, .6], '+12% shot speed|+24% shot speed|+36% shot speed|+48% shot speed|+60% shot speed, +10% damage'),
+    unstable: m('M5', 3, 'Unstable Charge', 'Enemies may explode when they die.', [.04, .08, .12, .16, .22], '4% chance|8% chance|12% chance|16% chance|22% chance, bigger blast'),
+    coating: m('M6', 3, 'Cryo Coating', 'Any hit of yours may slow.', [.05, .1, .15, .2, .25], '5% chance|10% chance|15% chance|20% chance|25% chance, for twice as long'),
+    pump: m('M8', 3, 'Crimson Pump', 'Each kill may repair some hull.', [.02, .04, .06, .08, .1], '2% to recover 1|4% to recover 1|6% to recover 1|8% to recover 1|10% to recover 2'),
+    evasion: m('M9', 3, 'Evasion', 'A chance to dodge a whole hit.', [.04, .08, .12, .16, .2], '4% chance|8% chance|12% chance|16% chance|20% chance'),
+    adrenal: m('M10', 3, 'Adrenal Matrix', 'The less hull you have left, the harder you hit.', [.12, .24, .36, .48, .65], 'Up to +12% damage|Up to +24% damage|Up to +36% damage|Up to +48% damage|Up to +65% damage'),
+    salvage: m('M12', 3, 'Salvage Drone', 'Enemies drop credits and objects more often.', [.12, .24, .36, .48, .65], '+12% drops|+24% drops|+36% drops|+48% drops|+65% drops'),
+    radar: m('M13', 3, 'Sweep Radar', 'Uncovers the map from farther away and marks secrets.', [1.25, 1.5, 1.5, 2, 2], 'Map: +25% reach|Map: +50% reach|Marks secrets nearby|Map: +100% reach|Marks every secret and chest'),
+    medic: m('M14', 3, 'Medical Drone', 'Repairs the hull little by little.', [.1, .2, .3, .4, .6], '0.1 hull per second|0.2 hull per second|0.3 hull per second|0.4 hull per second|0.6 hull per second'),
+    targeting: m('M17', 3, 'Targeting Relay', 'The first hit on each enemy is much stronger.', [.25, .45, .65, .85, 1.2], '+25% first hit|+45% first hit|+65% first hit|+85% first hit|+120% first hit'),
+    flywheel: m('M11', 4, 'Flywheel', 'You gain damage while nothing hits you. One hit resets it.', [.1, .18, .26, .34, .45], 'Up to +10% in 30 s|Up to +18% in 30 s|Up to +26% in 30 s|Up to +34% in 30 s|Up to +45% in 20 s'),
+    lure: m('M16', 4, 'Decoy', 'Now and then you drop a decoy that enemies go after.', [20, 18, 18, 14, 14], 'Every 20 s, lasts 2 s|Every 18 s|Lasts 3 s|Every 14 s|Blows up at the end'),
+    calm: m('M18', 4, 'Calm Protocol', 'Fear rises more slowly.', [.08, .16, .24, .32, .45], '−8% fear|−16% fear|−24% fear|−32% fear|−45% fear'),
+    stasis: m('M19', 4, 'Stasis Capsule', 'When you are hit, time stops for a moment.', [.4, .6, .8, 1, 1.4], '0.4 s|0.6 s|0.8 s|1 s|1.4 s, and clears the bullets near you'),
+    recycler: m('M20', 4, 'Recycler', 'A weapon may reload at once when it fires.', [.03, .06, .09, .12, .16], '3% chance|6% chance|9% chance|12% chance|16% chance'),
+  };
+
+  // An evolution is written with five ranks. From the sixth to the tenth it grows from the fifth by these rules, and says so by itself.
+  const TOP_RANK = 10;
+  const WIDE = new Set(['reach', 'area', 'blast', 'len', 'wide', 'dist', 'size', 'pull']), MORE = new Set(['shots', 'chain', 'frags', 'rays', 'jumps', 'count']), SHARE = new Set(['absorb', 'part', 'share', 'odds', 'weak']), FIXED = new Set(['splits', 'copies', 'guns', 'tails', 'kinds', 'eats', 'ice', 'cold', 'walls', 'boss', 'again', 'twice', 'guard', 'stacks', 'spread', 'born', 'end', 'elite', 'shred']);
+  const trim = n => Math.abs(n) >= 20 ? Math.round(n) : +n.toPrecision(3);
+  function next(key, was, v, k) {
+    if (typeof v !== 'number' || !v || FIXED.has(key)) return v; if (key === 'dmg' || key === 'slam' || key === 'heal') return trim(v * (1 + .14 * k)); if (WIDE.has(key)) return trim(v * (1 + .04 * k)); if (MORE.has(key)) return v + Math.round(v * .1 * k);
+    if (key === 'life') return trim(v * (1 + .1 * k)); if (SHARE.has(key)) return Math.min(1, trim(v * (1 + .06 * k))); if (key === 'cd' || v < was) return v >= 12 ? Math.round(v * (1 - .06 * k)) : trim(v * (1 - .06 * k)); return Number.isInteger(v) && v > 1 ? Math.round(v * (1 + .1 * k)) : v === 1 && was === 0 ? v : trim(v * (1 + .1 * k));
+  }
+  function words(a, b) {
+    const out = [], keys = Object.keys(b).filter(k => b[k] !== a[k]), some = f => keys.some(f); if (some(k => k === 'dmg')) out.push(`${b.dmg} damage`); if (some(k => k === 'cd')) out.push('more often'); if (some(k => MORE.has(k))) out.push('more hits'); if (some(k => WIDE.has(k))) out.push('bigger'); if (some(k => k === 'life')) out.push('lasts longer');
+    const rest = keys.filter(k => !['dmg', 'cd', 'life'].includes(k) && !MORE.has(k) && !WIDE.has(k)); if (rest.length && out.length < 3) out.push(out.length ? 'stronger effect' : `${Math.round(Math.abs(b[rest[0]] / a[rest[0]] - 1) * 100)}% stronger effect than at level 5`); const s = out.slice(0, 3).join(', '); return s[0].toUpperCase() + s.slice(1);
+  }
+  function grow(list) { for (const f of Object.values(list)) { const [was, top] = f.ranks.slice(3, 5); for (let k = 1; f.ranks.length < TOP_RANK; k++) { const r = Object.fromEntries(Object.entries(top).map(([key, v]) => [key, next(key, was[key], v, k)])); f.ranks.push(r); f.say.push(words(top, r)); } } return list; }
+
+  // The evolutions that came after the first seven, in their three levels: of two upgrades, of an evolution, and of an evolution of evolutions.
+  // Both parts have to be at the top. `evo_` is a weapon that has already evolved. What each one does is in rules/evolutions.js.
+  const e = (code, name, a, b, text, cols, say) => ({ code, name, of: [a, b], text, ranks: table(cols), say: say.split('|') });
+  const EVOLUTIONS = {
+    // Two weapons, a weapon and a module, or two modules.
+    vulcan: e('T2', 'Vulcan Storm', 'turret', 'haste', 'The turret speeds up while nothing hits you.', { most: [.35, .5, .65, .8, 1] }, 'Up to 35% faster|Up to 50% faster|Up to 65% faster|Up to 80% faster|Up to twice as fast'),
+    firering: e('T3', 'Ring of Fire', 'turret', 'magnet', 'Four turrets circle the ship and fire outwards.', { dmg: [6, 8, 10, 13, 17], cd: [.2, .18, .16, .14, .12] }, '6 damage|8 damage, faster|10 damage, faster|13 damage, faster|17 damage, faster'),
+    twin: e('A1', 'Twin Batteries', 'turret', 'cannon', 'Every so many turret rounds, the cannon fires a volley where the turret aims.', { need: [40, 35, 30, 25, 20], shots: [3, 4, 5, 6, 7], dmg: [20, 22, 25, 28, 32] }, '3 shots every 40 rounds|4 shots every 35 rounds|5 shots every 30 rounds|6 shots every 25 rounds|7 shots every 20 rounds'),
+    crossfire: e('A2', 'Crossfire', 'turret', 'option', 'Wingmen aim where the turret aims. An enemy hit by both takes more damage.', { gain: [.4, .55, .7, .85, 1], rate: [.05, .1, .15, .2, .3] }, '+40% damage|+55% damage, faster wingmen|+70% damage, faster wingmen|+85% damage, faster wingmen|+100% damage, faster wingmen'),
+    tesla: e('A3', 'Tesla Lance', 'laser', 'arc', 'Each enemy the laser pierces throws lightning at those around it.', { jumps: [1, 2, 3, 4, 5], dmg: [16, 19, 23, 27, 32], reach: [90, 100, 110, 120, 135] }, '1 jump, 16 damage|2 jumps, 19 damage|3 jumps, 23 damage|4 jumps, 27 damage|5 jumps, 32 damage'),
+    prisms: e('A4', 'Prism Array', 'laser', 'pearl', 'The laser bounces off the pearls: each one sends a beam to the nearest enemy.', { rays: [2, 3, 4, 5, 6], dmg: [26, 30, 35, 41, 48] }, '2 beams, 26 damage|3 beams, 30 damage|4 beams, 35 damage|5 beams, 41 damage|6 beams, 48 damage'),
+    horizon: e('A5', 'Event Horizon', 'field', 'pearl', 'The pearls run along the edge of the field and drag small enemies in.', { pull: [60, 80, 100, 120, 150], gain: [.1, .2, .3, .4, .55], wide: [.05, .1, .15, .2, .28] }, '+10% field damage|+20% field damage, stronger pull|+30% field damage, stronger pull|+40% field damage, stronger pull|+55% field damage, much wider'),
+    emp: e('A6', 'EMP Warheads', 'missile', 'arc', 'Explosions switch enemies off. Bosses only slow down.', { life: [.4, .6, .8, 1, 1.2], wide: [0, .06, .12, .18, .25] }, '0.4 s|0.6 s, wider|0.8 s, wider|1 s, wider|1.2 s, wider'),
+    staticstorm: e('A7', 'Static Storm', 'field', 'arc', 'The field charges with every hit. Full, it strikes everyone in sight.', { need: [60, 50, 42, 33, 25], dmg: [32, 38, 45, 54, 66] }, '32 damage every 60 hits|38 damage every 50 hits|45 damage every 42 hits|54 damage every 33 hits|66 damage every 25 hits'),
+    pearlgun: e('A8', 'Pearl Artillery', 'cannon', 'pearl', 'The cannon launches the pearls: they pierce everything and come back.', { shots: [1, 2, 2, 3, 4], dist: [180, 200, 220, 240, 270], dmg: [40, 46, 54, 64, 78] }, '1 pearl, 40 damage|2 pearls, 46 damage|Farther, 54 damage|3 pearls, 64 damage|4 pearls, 78 damage'),
+    golden: e('B1', 'Golden Salvo', 'missile', 'luck', 'Some missiles come out golden: five times the damage, and more crystals.', { odds: [.04, .06, .08, .1, .12] }, '4% of the missiles|6% of the missiles|8% of the missiles|10% of the missiles|12% of the missiles'),
+    gravpearls: e('B2', 'Gravity Pearls', 'pearl', 'magnet', 'Pearls catch enemy bullets and throw them back.', { most: [1, 1, 2, 2, 3], dmg: [24, 32, 36, 46, 56] }, '1 bullet per pearl|32 damage|2 bullets per pearl|46 damage|3 bullets per pearl, 56 damage'),
+    mechanics: e('B3', 'Repair Drones', 'option', 'hull', 'After a few seconds without a hit, the wingmen repair the hull.', { wait: [6, 5.2, 4.5, 3.7, 3], heal: [.002, .003, .004, .005, .006] }, '0.2% per second after 6 s|0.3% per second after 5.2 s|0.4% per second after 4.5 s|0.5% per second after 3.7 s|0.6% per second after 3 s'),
+    lastlight: e('B4', 'Last Light', 'laser', 'hope', 'When you use the power of the ship, the laser sweeps the whole screen.', { dmg: [30, 38, 48, 60, 76], life: [1.2, 1.4, 1.6, 1.8, 2.2], back: [0, 5, 10, 15, 20] }, '30 damage|38 damage, returns 5% Hope|48 damage, returns 10% Hope|60 damage, returns 15% Hope|76 damage, returns 20% Hope'),
+    slipstream: e('C1', 'Slipstream', 'speed', 'crit', 'Brushing past a bullet or an enemy makes every hit critical for a moment.', { life: [.6, .9, 1.2, 1.6, 2] }, '0.6 s|0.9 s|1.2 s|1.6 s|2 s'),
+    phoenix: e('C2', 'Phoenix Shield', 'shield', 'hope', 'When a shield charge breaks, a wave of fire comes out.', { dmg: [60, 80, 105, 135, 175], reach: [110, 125, 140, 155, 180], hope: [3, 5, 7, 9, 12] }, '60 damage, +3 Hope|80 damage, +5 Hope|105 damage, +7 Hope|135 damage, +9 Hope|175 damage, +12 Hope'),
+    secondchance: e('C3', 'Second Chance', 'hull', 'luck', 'A deadly hit may leave you with 1 hull. Once a minute at most.', { odds: [.2, .3, .4, .5, .6] }, '20% chance|30% chance|40% chance|50% chance|60% chance'),
+    ram: e('C4', 'Battering Ram', 'armour', 'speed', 'At full speed you run small enemies over without being hurt.', { dmg: [40, 55, 75, 100, 135], size: [9, 11, 13, 15, 18] }, '40 damage|55 damage, larger enemies|75 damage, larger enemies|100 damage, larger enemies|135 damage, larger enemies'),
+    archive: e('C5', 'Precursor Archive', 'luck', 'learn', 'Sometimes one more upgrade is offered when you level up.', { odds: [.1, .2, .3, .4, .5] }, '10% chance|20% chance|30% chance|40% chance|50% chance'),
+    gravitywell: e('C6', 'Gravity Well', 'magnet', 'area', 'Crystals you have not picked up draw enemies together.', { pull: [36, 48, 60, 74, 90], reach: [70, 80, 90, 105, 125] }, 'Weak pull|Stronger pull|Stronger, wider pull|Stronger, wider pull|Strongest pull'),
+    pendrone: e('N1', 'Penetration Dron', 'halo', 'saw', 'The drones hunt enemies: they shoot out at them and pierce all they cross.', { dmg: [42, 54, 68, 86, 110], reach: [220, 250, 280, 320, 370], size: [1, 1.1, 1.2, 1.35, 1.5] }, '42 damage|54 damage, farther|68 damage, bigger|86 damage, farther|110 damage, much bigger'),
+    laserdrones: e('N2', 'Laser Drones', 'halo', 'laser', 'The drones discharge lasers in all directions.', { dmg: [22, 28, 35, 44, 56], len: [80, 95, 110, 130, 155], cd: [1.6, 1.45, 1.3, 1.1, .9] }, '22 damage|28 damage, longer|35 damage, faster|44 damage, longer|56 damage, much faster'),
+    mirrors: e('E1', 'Hall of Mirrors', 'bouncer', 'piercing', 'At each bounce the laser is copied: one goes on, the other takes the opposite angle.', { copies: [1, 1, 2, 2, 9], gain: [0, .2, .2, .35, .35] }, 'Copies on the first bounce|+20% damage|Copies on the first two|+35% damage|Copies on every bounce'),
+    reaction: e('E2', 'Chain Reaction', 'torpedo', 'unstable', 'Each enemy that dies in the torpedo blast becomes another explosion.', { odds: [.3, .45, .6, .8, 1], blast: [40, 40, 42, 44, 58] }, '30% chance|45% chance|60% chance|80% chance|Always, and bigger'),
+    guillotine: e('E3', 'Guillotine', 'crescent', 'saw', 'The half moons spin like saws and stay for a moment where they cross.', { life: [1, 1, 1.5, 1.5, 2.5], dmg: [20, 25, 26, 28, 32], pull: [0, 0, 0, 90, 110], end: [0, 0, 0, 0, .1] }, 'They stay for 1 s|+25% damage|They stay for 1.5 s|They pull in small enemies|2.5 s, and finish off those below 10%'),
+    skyfall: e('E4', 'Skyfall', 'javelin', 'coil', 'Javelins fall from beyond the screen and leave a burning crater.', { shots: [8, 10, 10, 13, 16], wide: [24, 24, 40, 40, 44], cd: [4, 3.8, 3.6, 3.4, 2.4] }, '8 javelins|10 javelins|Craters twice as wide|13 javelins|16 javelins, almost without a pause'),
+    plague: e('E5', 'Plague', 'venom', 'longburn', 'The poison never ends, and passes to enemies nearby.', { spread: [1, 2, 2, 3, 3], gain: [0, 0, .3, .3, .3], weak: [0, 0, 0, 0, .25] }, 'Spreads to 1|Spreads to 2|+30% poison damage|Spreads to 3|The poisoned take 25% more from everything'),
+    blackout: e('E6', 'Blackout', 'grenade', 'arc', 'Each grenade switches off a piece of the screen: nobody fires there, and lightning runs free.', { life: [1.5, 2, 2, 3, 4], wide: [58, 58, 76, 78, 84], boss: [0, 0, 0, 0, 1] }, '1.5 s|2 s|+30% area|3 s|4 s, and half works on bosses'),
+    trawler: e('E7', 'Trawler', 'net', 'magnet', 'The net drags its catch behind the ship and sweeps up crystals.', { most: [4, 6, 6, 9, 14], slam: [0, 0, 60, 70, 90] }, 'Drags 4|Drags 6|Slams them against walls|Drags 9|Drags 14'),
+    ossuary: e('E8', 'Ossuary', 'bonelance', 'armour', 'Each hit you take drives lances into the air around you.', { shots: [3, 4, 4, 6, 8], dmg: [44, 48, 62, 66, 76], guard: [0, 0, 0, 0, 1] }, '3 lances|4 lances|+30% damage|6 lances|8 lances, and they stop bullets'),
+    hungrymaw: e('E9', 'Hungry Maw', 'mawcannon', 'pump', 'The mouth also bites small enemies. Each bite repairs hull.', { cd: [2, 1.5, 1.5, 1, 1], heal: [1, 1, 2, 2, 2], size: [12, 12, 12, 12, 19] }, 'One bite every 2 s|Every 1.5 s|Repairs twice as much|Every second|Bites larger enemies'),
+    deepbloom: e('E10', 'Deep Bloom', 'jelly', 'lure', 'Jellyfish attract enemies. When they fade, two smaller ones are born.', { born: [1, 1, 2, 2, 3], gain: [0, 0, 0, .3, .3], wide: [0, .25, .25, .25, .25] }, 'One generation|+25% reach|Two generations|+30% damage|Three generations'),
+    porcupine: e('E11', 'Porcupine Protocol', 'quillburst', 'quills', 'When you are hit all the quills fly out, and come back hurting again.', { shots: [20, 28, 28, 36, 50], dmg: [26, 28, 36, 38, 44] }, '20 quills|28 quills|+30% damage|36 quills|50 quills'),
+    executioner: e('E12', 'Executioner', 'chain', 'crit', 'The lash is far stronger against whoever has lost half its health.', { gain: [2, 2.3, 2.6, 3, 3.5], again: [0, 0, 0, 0, 1] }, 'Damage ×2|Damage ×2.3|Damage ×2.6|Damage ×3|Damage ×3.5, and repeats if it kills'),
+    winter: e('E13', "Winter's Edge", 'shuriken', 'coating', 'Frozen enemies become blocks that stop bullets, and break into splinters.', { ice: [1.5, 2, 2, 3, 3], frags: [4, 4, 6, 6, 10], cold: [0, 0, 0, 0, 1] }, 'Blocks for 1.5 s|2 s|6 splinters|3 s|10 splinters that freeze'),
+    blacktide: e('E14', 'Black Tide', 'acidwave', 'area', 'The wave fills the screen from top to bottom and never weakens.', { gain: [.2, .2, .4, .4, .5], shred: [.2, .3, .3, .3, .35], back: [0, 0, 0, 1, 1], twice: [0, 0, 0, 0, 1] }, '+20% damage|−30% armor|+40% damage|It comes back|Two waves'),
+    wildfire: e('E15', 'Wildfire', 'ember', 'haste', 'Each enemy that dies burning lets out its own ring of fire.', { reach: [42, 42, 62, 62, 95], dmg: [18, 23, 25, 27, 32], fast: [0, 0, 0, .12, .15] }, 'Small ring|+25% damage|Medium ring|Fire speeds up your weapons|Full ring'),
+    supernova: e('E16', 'Supernova Pair', 'suns', 'hope', 'When you use the power of the ship, the suns crash in front of you.', { dmg: [240, 310, 320, 390, 460], blast: [130, 130, 135, 145, 420], back: [4, 4, 2, 2, 1.5] }, 'Medium burst|+30% damage|They are born again sooner|+60% damage|It fills the screen'),
+    raid: e('E17', 'Carpet Raid', 'bomber', 'radar', 'The radar marks crowds and the bomber goes straight for them.', { spots: [2, 3, 3, 4, 6], gain: [0, 0, .3, .3, .4], walls: [0, 0, 0, 0, 1] }, '2 targets|3 targets|+30% damage|4 targets|6 targets, and breaks walls'),
+    untouchable: e('E18', 'Untouchable', 'flywheel', 'evasion', 'Dodging no longer ends the streak: it feeds it, and leaves an image that explodes.', { gain: [.03, .04, .05, .05, .07], blast: [50, 50, 50, 100, 100], most: [.3, .4, .5, .5, 9] }, '+3% for each dodge|+4% for each dodge|+5% for each dodge|Blast twice as big|+7%, without a limit'),
+    secondwind: e('E19', 'Second Wind', 'adrenal', 'medic', 'Below a third of the hull repairs multiply, and you keep the extra damage while you heal.', { gain: [2, 2.5, 2.5, 3, 4], keep: [0, 0, 5, 5, 12] }, 'Repairs ×2|Repairs ×2.5|Keeps the damage 5 s|Repairs ×3|Repairs ×4, keeps the damage 12 s'),
+    magazine: e('E20', 'Infinite Magazine', 'extrabarrel', 'recycler', 'Each time a weapon reloads at once, it fires one more projectile for a few seconds.', { life: [3, 4, 4, 5, 6], most: [2, 2, 3, 3, 5] }, '3 s, up to +2|4 s|Up to +3|5 s|6 s, up to +5'),
+    // Evolutions of evolutions.
+    collapse: e('S1', 'Collapsing Star', 'darkmatter', 'megareload', 'Dark bursts grow with every hit. At the end they collapse and explode.', { grow: [.3, .45, .6, .8, 1.1], dmg: [60, 80, 105, 135, 180] }, '60 damage at the end|80 damage, grows more|105 damage, grows more|135 damage, grows more|180 damage, twice as wide'),
+    darkmirror: e('S2', 'Dark Mirror', 'darkmatter', 'reflector', 'Each hit you take opens dark bursts on whoever is nearest.', { shots: [1, 2, 3, 4, 5], gain: [1, 1.15, 1.3, 1.5, 1.8] }, '1 burst|2 bursts|3 bursts|4 bursts|5 bursts'),
+    harvest: e('S3', 'Dark Harvest', 'megamagnet', 'darkmatter', 'Enemies killed by dark energy leave crystals that open it again when you take them.', { odds: [.05, .1, .15, .2, .25] }, '5% chance|10% chance|15% chance|20% chance|25% chance'),
+    reactor: e('S4', 'Living Reactor', 'megamagnet', 'lifesupport', 'Every so many crystals repairs hull and sends out a pulse that fills the screen.', { need: [100, 85, 70, 55, 40], heal: [.02, .025, .03, .035, .04], dmg: [50, 60, 75, 95, 120] }, 'Every 100 crystals, 2% hull|Every 85 crystals|Every 70 crystals, 3% hull|Every 55 crystals|Every 40 crystals, 4% hull'),
+    mirrordrive: e('S5', 'Mirror Drive', 'reflector', 'dynamic', 'At full speed, the ship throws back the bullets that pass near it.', { reach: [36, 42, 48, 56, 66], rate: [4, 6, 8, 11, 16], dmg: [26, 34, 42, 52, 66] }, '4 bullets per second|6 per second, farther|8 per second, farther|11 per second, farther|16 per second, farther'),
+    perpetual: e('S6', 'Perpetual Engine', 'dynamic', 'megareload', 'The distance you fly without stopping also speeds up your weapons.', { most: [.3, .4, .5, .65, .8] }, 'Up to +30%|Up to +40%|Up to +50%|Up to +65%|Up to +80%'),
+    symbiotic: e('S7', 'Symbiotic Hull', 'lifesupport', 'reflector', 'Part of the damage the reflector absorbs becomes hull.', { part: [.1, .15, .2, .27, .35] }, '10% of it|15% of it|20% of it|27% of it|35% of it'),
+    voidcluster: e('S8', 'Void Cluster', 'cluster', 'darkmatter', 'The last micro-missiles of each cluster leave a dark burst that pulls enemies in and hurts them.', { odds: [.1, .2, .3, .4, .5], dmg: [12, 16, 21, 28, 38], pull: 130 }, '10% of them, 12 damage|20% of them, 16 damage|30% of them, 21 damage|40% of them, 28 damage|50% of them, 38 damage'),
+    endlesssalvo: e('S9', 'Endless Salvo', 'cluster', 'megareload', 'The last branch may launch a whole missile that starts again.', { odds: [.1, .15, .2, .27, .35] }, '10% chance|15% chance|20% chance|27% chance|35% chance'),
+    skarrhstorm: e('S10', 'Skarrh Storm', 'evo_cannon', 'megareload', 'The fan opens until it goes all the way round the ship.', { shots: [8, 11, 14, 17, 20] }, '8 shots|11 shots|14 shots|17 shots|20 shots'),
+    blacksun: e('S11', 'Black Sun Lance', 'evo_laser', 'darkmatter', 'The beam leaves a dark scar in the air that keeps exploding.', { life: [1, 1.5, 2, 2.5, 3], dmg: [12, 15, 19, 24, 31] }, '1 s, 12 damage|1.5 s, 15 damage|2 s, 19 damage|2.5 s, 24 damage|3 s, 31 damage'),
+    stormskin: e('S12', 'Storm Skin', 'evo_arc', 'reflector', 'Each hit you take discharges lightning over the whole screen.', { dmg: [70, 90, 115, 145, 190], cd: [3, 2.5, 2, 1.5, 1] }, '70 damage, every 3 s|90 damage, every 2.5 s|115 damage, every 2 s|145 damage, every 1.5 s|190 damage, every second'),
+    veilcrown: e('S13', 'Crown of the Veil', 'evo_pearl', 'dynamic', 'Pearls that stop bullets recharge the shield. With a full shield, the crown widens.', { charge: [.08, .12, .16, .22, .3], wide: [.1, .18, .26, .35, .5] }, 'Crown 10% wider|18% wider, recharges more|26% wider, recharges more|35% wider, recharges more|50% wider, recharges more'),
+    ghosts: e('S14', 'Ghost Squadron', 'evo_option', 'dynamic', 'The wingmen leave ghosts that repeat your path and fire.', { count: [1, 2, 2, 3, 4], share: [.4, .5, .6, .7, .8] }, '1 ghost, 40% damage|2 ghosts, 50% damage|60% damage|3 ghosts, 70% damage|4 ghosts, 80% damage'),
+    maelstrom: e('S15', 'Veil Maelstrom', 'evo_field', 'megamagnet', 'The field drags crystals and enemies. Each crystal widens it for a moment.', { pull: [50, 70, 90, 110, 140], most: [.15, .22, .3, .4, .55] }, 'Up to 15% wider|Up to 22% wider|Up to 30% wider|Up to 40% wider|Up to 55% wider'),
+    kaleidoscope: e('F1', 'Kaleidoscope', 'mirrors', 'magazine', 'Lasers also bounce off each other. Where two cross, another one is born.', { most: [12, 16, 16, 22, 30], gain: [0, 0, .3, .3, .4] }, 'Up to 12 lasers|Up to 16 lasers|+30% damage|Up to 22 lasers|Up to 30 lasers'),
+    criticalmass: e('F2', 'Critical Mass', 'reaction', 'cluster', 'Explosions add up: each one inside another makes it bigger.', { most: [5, 8, 8, 12, 20], gain: [.1, .1, .13, .13, .14] }, 'Adds up to 5|Adds up to 8|+30% damage|Adds up to 12|Adds up to 20'),
+    pandemic: e('F3', 'Pandemic', 'plague', 'blacktide', 'Each enemy that dies poisoned starts a new wave of poison.', { reach: [45, 45, 65, 65, 100], dmg: [22, 28, 30, 32, 38], stacks: [1, 1, 1, 2, 2] }, 'Small waves|+25% damage|Medium waves|Poison builds twice as fast|Full waves'),
+    abyss: e('F4', 'Electric Abyss', 'blackout', 'deepbloom', 'The screen goes dark and lightning hunts in it. Nobody can fire.', { life: [4, 5, 5, 5, 7], cd: [20, 20, 20, 16, 16], dmg: [36, 36, 47, 50, 58] }, '4 s every 20|5 s|+30% damage|Every 16 s|7 s'),
+    leviathanheart: e('F5', 'Leviathan Heart', 'hungrymaw', 'secondwind', 'Each bite raises your maximum hull for the rest of the run.', { gain: [.2, .2, .3, .3, .5], most: [40, 60, 60, 90, 140] }, '+0.2 for each bite, up to +40|Up to +60|+0.3 for each bite|Up to +90|+0.5 for each bite, up to +140'),
+    carnival: e('F6', 'Red Carnival', 'guillotine', 'executioner', 'Chains and blades spin together around the ship. Each kill speeds them up.', { most: [.3, .45, .45, .6, 1], wide: [14, 14, 20, 20, 22], dmg: [30, 33, 37, 42, 50] }, 'Up to 30% faster|Up to 45% faster|Wider|Up to 60% faster|Up to twice as fast'),
+    solarcrown: e('F7', 'Solar Crown', 'wildfire', 'supernova', 'The suns stay with the ship like a crown. Each ring of fire feeds them.', { most: [.3, .45, .45, .6, 1], dmg: [26, 29, 32, 37, 46], eats: [0, 0, 1, 1, 1] }, 'They grow up to 30%|Up to 45%|They burn bullets|Up to 60%|Up to twice as big'),
+    glacier: e('F8', 'Glacier Tomb', 'winter', 'ossuary', 'Lances freeze what they pierce and raise a wall of ice that moves with you.', { life: [2, 3, 3, 4, 99], dmg: [0, 0, 30, 36, 46], cd: 7 }, 'Wall for 2 s|3 s|It hurts on contact|4 s|It stays while nothing hits you'),
+    ghostengine: e('F9', 'Ghost Engine', 'untouchable', 'dynamic', 'At full speed the ship turns into a ghost: it flies through bullets and enemies, and hurts them.', { life: [1, 1.5, 1.5, 2, 3], cd: [6, 6, 6, 6, 5], dmg: [50, 55, 74, 78, 92] }, '1 s every 6|1.5 s|+40% damage|2 s|3 s every 5'),
+    eclipse: e('F10', 'Total Eclipse', 'raid', 'skyfall', 'It covers the light: bombs and javelins fall in the shadow all over the screen.', { life: [3, 4, 4, 4, 6], cd: [25, 25, 25, 20, 20], dmg: [60, 60, 78, 80, 95] }, '3 s every 25|4 s|+30% damage|Every 20 s|6 s'),
+    // The third level.
+    protocol: e('U1', 'Devourer Protocol', 'collapse', 'reflector', 'Each kill feeds the ship. Full, it turns into a devourer: it bites, runs over small enemies and heals.', { life: [6, 8, 10, 12, 14], need: [400, 350, 300, 250, 200], dmg: [70, 80, 95, 115, 140] }, '6 s, 400 kills|8 s, 350 kills|10 s, 300 kills|12 s, 250 kills|14 s, 200 kills'),
+    voyage: e('U2', 'Eternal Voyage', 'reactor', 'dynamic', 'While you keep moving, crystals recharge the shield. With a full shield, they repair hull.', { charge: [.05, .07, .09, .12, .16], heal: [.05, .08, .11, .15, .2] }, '0.05 hull per crystal|0.08 hull per crystal|0.11 hull per crystal|0.15 hull per crystal|0.2 hull per crystal'),
+    endlesslight: e('G1', 'Light Without End', 'kaleidoscope', 'wildfire', 'Lasers no longer fade. Each kill adds another, and those left over gather in a sun ahead of the ship.', { most: [40, 40, 50, 50, 60], gain: [0, .25, .25, .5, .6], walls: [0, 0, 0, 0, 1] }, '40 lasers|+25% damage|50 lasers|+50% damage|60 lasers, bigger sun'),
+    crunch: e('G2', 'Big Crunch', 'criticalmass', 'darkmatter', 'A black hole swallows the screen and spits it out.', { cd: [40, 40, 32, 32, 24], dmg: [420, 550, 570, 700, 850] }, 'Every 40 s|+30% damage|Every 32 s|+60% damage|Every 24 s'),
+    extinction: e('G3', 'Extinction', 'pandemic', 'trawler', 'One marked enemy is the origin: if it dies, all of its kind in sight die with it.', { cd: [30, 25, 25, 20, 20], dmg: [0, 0, 90, 110, 140], kinds: [1, 1, 1, 1, 2] }, 'Every 30 s|Every 25 s|Also hurts the rest|Every 20 s|Two kinds at once'),
+    stormgod: e('G4', 'Storm God', 'abyss', 'megareload', 'The ship is the storm: lightning for each enemy in sight, without a pause.', { cd: [1.2, 1.2, .9, .9, .6], dmg: [30, 38, 40, 44, 50], again: [0, 0, 0, 1, 1] }, 'Every 1.2 s|+25% damage|Every 0.9 s|They jump again|Every 0.6 s'),
+    livingleviathan: e('G5', 'Living Leviathan', 'leviathanheart', 'reflector', 'The ship comes alive: it grows a tail that strikes and devours larger enemies.', { tails: [1, 1, 1, 1, 2], dmg: [46, 60, 64, 70, 84], len: [90, 90, 140, 140, 150], elite: [0, 0, 0, .15, .2] }, 'Short tail|+30% damage|Long tail|Devours wounded elites|Two tails'),
+    knives: e('G6', 'Dance of Knives', 'carnival', 'untouchable', 'While nothing touches you, the carnival opens to the edge of the screen.', { time: [30, 25, 25, 18, 12], gain: [0, 0, .3, .3, .4], keep: [0, 0, 0, 0, .5] }, 'Opens in 30 s|25 s|+30% damage|18 s|12 s, and a hit closes only half of it'),
+    dawn: e('G7', 'Dawn', 'solarcrown', 'lifesupport', 'The sun rises: hits heal you, and everyone in sight burns.', { life: [4, 5, 5, 7, 10], cd: [30, 30, 25, 25, 20], dmg: [30, 34, 38, 44, 54] }, '4 s every 30|5 s|Every 25 s|7 s|10 s every 20'),
+    frozenhorizon: e('G8', 'Frozen Horizon', 'glacier', 'horizon', 'Time freezes in a circle around the ship: bullets and enemies stop as they come in.', { reach: [70, 88, 88, 132, 136], gain: [0, 0, .5, .5, .5], burst: [0, 0, 0, 0, 70] }, 'Small circle|+25% reach|Stopped enemies take 50% more|+50% reach|They burst when they leave'),
+    betweenworlds: e('G9', 'Between Worlds', 'ghostengine', 'slipstream', 'Your reflection flies on the other side of the screen and repeats all you do.', { share: [.4, .5, .5, .7, 1], swap: [0, 0, 90, 90, 45] }, 'Reflection with 40% damage|50% damage|Takes a deadly hit for you every 90 s|70% damage|100% damage, every 45 s'),
+    armageddon: e('G10', 'Armageddon', 'eclipse', 'twin', 'Giant cannons come in from the edges of the screen and fire with yours.', { guns: [1, 2, 2, 3, 4], dmg: [80, 80, 104, 108, 125] }, 'One cannon|Two cannons|+30% damage|Three cannons|Four cannons'),
   };
 
   // Modules: they improve the whole ship while a run lasts. Each one has five levels.
@@ -63,11 +246,12 @@ define(['exports'], (function (exports) { 'use strict';
     luck: { name: 'Luck', text: 'Rare upgrades show up more often.', say: Array(5).fill('+15% rare upgrades') },
     learn: { name: 'Learning', text: 'You level up sooner.', say: Array(5).fill('+10% experience') },
     hope: { name: 'Hope', text: 'Your ship power charges sooner.', say: Array(5).fill('+12% Hope') },
+    ...GEAR,
   };
   // Evolutions of two upgrades: modules, weapons or one of each. When both reach the top level this one is offered. They stay as they are and the
   // evolution adds a new rank of its own, from 1 to 5: `ranks[i]` holds its values at rank i+1 and `say[i]` what is shown.
   // To add one: a line here, what it does in rules/fusions.js, an icon in draw/art.js and how it looks in draw/fusion-show.js.
-  const FUSIONS = {
+  const FUSIONS = grow({
     megamagnet: { name: 'Mega Magnet', of: ['luck', 'magnet'], text: 'Every experience crystal you pick up sends out a pulse that damages enemies.', ranks: [{ dmg: 9, reach: 72 }, { dmg: 14, reach: 88 }, { dmg: 20, reach: 104 }, { dmg: 28, reach: 122 }, { dmg: 38, reach: 142 }], say: ['Pulse: 9 damage', 'Pulse: 14 damage, wider', 'Pulse: 20 damage, wider', 'Pulse: 28 damage, wider', 'Pulse: 38 damage, wider'] },
     reflector: { name: 'Energy Reflector', of: ['hull', 'armour'], text: 'Absorbs part of every hit and throws it back at the nearest enemy. It chains to others.', ranks: [{ absorb: .15, chain: 4 }, { absorb: .2, chain: 8 }, { absorb: .26, chain: 12 }, { absorb: .32, chain: 16 }, { absorb: .4, chain: 20 }], say: ['Absorbs 15%, hits 4 enemies', 'Absorbs 20%, hits 8 enemies', 'Absorbs 26%, hits 12 enemies', 'Absorbs 32%, hits 16 enemies', 'Absorbs 40%, hits 20 enemies'] },
     darkmatter: { name: 'Black Matter', of: ['damage', 'crit'], text: 'Critical hits open a burst of dark energy that stays there and keeps exploding.', ranks: [{ dmg: 10, area: 34, life: 2 }, { dmg: 15, area: 40, life: 2.5 }, { dmg: 21, area: 46, life: 3 }, { dmg: 28, area: 53, life: 3.5 }, { dmg: 37, area: 60, life: 4 }], say: ['10 damage per blast for 2 s', '15 damage for 2.5 s, wider', '21 damage for 3 s, wider', '28 damage for 3.5 s, wider', '37 damage for 4 s, wider'] },
@@ -75,7 +259,8 @@ define(['exports'], (function (exports) { 'use strict';
     dynamic: { name: 'Dynamic Shields', of: ['speed', 'shield'], text: 'The farther you fly without stopping, the faster your shields recharge.', ranks: [{ most: .5 }, { most: .9 }, { most: 1.3 }, { most: 1.7 }, { most: 2.2 }], say: ['Up to 50% faster', 'Up to 90% faster', 'Up to 130% faster', 'Up to 170% faster', 'Up to 220% faster'] },
     cluster: { name: 'Cluster Launchers', of: ['missile', 'option'], text: 'Your wingmen launch missiles that burst into micro-missiles, and those burst again.', ranks: [{ dmg: 24, splits: 2, blast: 22 }, { dmg: 30, splits: 3, blast: 25 }, { dmg: 37, splits: 4, blast: 28 }, { dmg: 45, splits: 5, blast: 32 }, { dmg: 56, splits: 5, blast: 38 }], say: ['24 damage, bursts 2 times', '30 damage, bursts 3 times, wider', '37 damage, bursts 4 times, wider', '45 damage, bursts 5 times, wider', '56 damage, bursts 5 times, much wider'] },
     megareload: { name: 'Mega Reload', of: ['area', 'haste'], text: 'Each area attack that hits several enemies adds 0.1% fire rate and area for the rest of the run.', ranks: [{ most: .15 }, { most: .2 }, { most: .25 }, { most: .3 }, { most: .4 }], say: ['Up to +15%', 'Up to +20%', 'Up to +25%', 'Up to +30%', 'Up to +40%'] },
-  };
+    ...EVOLUTIONS,
+  });
   const FAR = 2400; // Distance without stopping at which Dynamic Shields give their most: 150 tiles.
 
   // The enemies of each place, drawn by the author (art/bestiario). Three for each one: small, medium and large.
@@ -302,7 +487,7 @@ define(['exports'], (function (exports) { 'use strict';
   };
 
   // A ship adrift is only a silhouette until it is touched. Then a light crosses it: seconds it takes (`at`, with time almost stopped)
-  // and when it leaves for the hangar (`leave`). If the ship of that region was found in another run, a wreck waits there, with cores.
+  // and when it leaves for the hangar (`leave`). A ship already found is not on the map any more: its place holds the cores.
   const UNVEIL = { at: .55, leave: 2.6, slow: .35 };
   // What is said when it is seen at last. One of each list, never the same twice in a row.
   const FOUND_WORDS = [
@@ -358,6 +543,7 @@ define(['exports'], (function (exports) { 'use strict';
   ];
 
   exports.ACES = ACES;
+  exports.ARSENAL = ARSENAL;
   exports.BESTIARY = BESTIARY;
   exports.BOSS_HP = BOSS_HP;
   exports.CORES = CORES;
@@ -367,6 +553,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.FOES = FOES;
   exports.FOUND_WORDS = FOUND_WORDS;
   exports.FUSIONS = FUSIONS;
+  exports.GEAR = GEAR;
   exports.ITEMS = ITEMS;
   exports.LATE = LATE;
   exports.LENGTH = LENGTH;
@@ -375,6 +562,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.MISSIONS = MISSIONS;
   exports.MODULES = MODULES;
   exports.MODULE_SLOTS = MODULE_SLOTS;
+  exports.OPENS = OPENS;
   exports.OPTIONS = OPTIONS;
   exports.PASSAGES = PASSAGES;
   exports.PERKS = PERKS;
@@ -388,6 +576,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.STAGES = STAGES;
   exports.THREAT = THREAT;
   exports.TIERS = TIERS;
+  exports.TOP_RANK = TOP_RANK;
   exports.UNVEIL = UNVEIL;
   exports.WAY = WAY;
   exports.WEAPONS = WEAPONS;
@@ -397,5 +586,6 @@ define(['exports'], (function (exports) { 'use strict';
   exports.crowdAt = crowdAt;
   exports.gradeAt = gradeAt;
   exports.perkCost = perkCost;
+  exports.tierOf = tierOf;
 
 }));

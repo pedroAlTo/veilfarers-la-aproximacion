@@ -314,15 +314,10 @@ def grounds():
         art['t_g' + n] = glow(np.asarray(s, 'float32'), tones); art['t_m' + n] = glow(np.asarray(at('material').convert('RGBA').resize((192, 192), Image.LANCZOS), 'float32'), tones)
         (ROOT / f'src/art/backdrops/{n}.webp').write_bytes((ROOT / f'art/entornos/{n}/fondo.webp').read_bytes()); at('relieve').save(ROOT / f'src/art/backdrops/{n}-near.webp', quality=74, alpha_quality=80, method=6)
     return pack('sheets/grounds', list(art), art)
-# The icons of the game, from the 200 of art/iconos/arsenal.webp: name in the game and name in that sheet. `perk-` is what the workshop
-# sells, when it has a drawing of its own, and `evo-` a weapon that has evolved. What is not here has the same name in both.
-ICONS = {'turret': 'weapons-twin-battery', 'cluster': 'ammo-cluster-bomb', 'trail': 'systems-cloaking-device', 'evo-cannon': 'ammo-flare-dispenser', 'evo-laser': 'energy-light-spear', 'evo-missile': 'weapons-rocket-battery', 'evo-option': 'drones-attack-swarm', 'evo-field': 'energy-tidal-vortex', 'evo-pearl': 'exotic-stellar-gyroscope', 'evo-arc': 'weapons-storm-turret'}
+# The icons of the game: the whole sheet of 200 (art/iconos/arsenal.webp, ten in a row) and, for each piece of the game, its number in it
+# (art/iconos/juego.json, from 1). `perk-` is what the workshop sells, when it has a drawing of its own, and `evo-` a weapon that has evolved.
 def icons():
-    names = [q[0] for q in json.load(open(ROOT / 'art/iconos/arsenal.json', encoding='utf8'))]; im = Image.open(ROOT / 'art/iconos/arsenal.webp'); pick = dict(ICONS); own = {k.split('-', 1)[1] for k in names[:50] if not k.startswith('perks-')}
-    for k in names[:50]: group, id = k.split('-', 1); pick[f'perk-{id}' if group == 'perks' and id in own else id] = k
-    out = Image.new('RGBA', (2560, -(-len(pick) // 10) * 256))
-    for i, k in enumerate(pick.values()): n = names.index(k); out.paste(im.crop((n % 10 * 256, n // 10 * 256, n % 10 * 256 + 256, n // 10 * 256 + 256)), (i % 10 * 256, i // 10 * 256))
-    out.save(ROOT / 'src/art/icons.webp', quality=86, alpha_quality=100, method=6); json.dump(list(pick), open(ROOT / 'src/art/icons.json', 'w'), indent=0)
+    (ROOT / 'src/art/icons.webp').write_bytes((ROOT / 'art/iconos/arsenal.webp').read_bytes()); (ROOT / 'src/art/icons.json').write_bytes((ROOT / 'art/iconos/juego.json').read_bytes())
 SCENERY = 'coil tube boiler crystals ruins obelisk roots column column2 catwalk crateface rubble cube amethyst rockbig rockmid debris torch virus cellgold cellviolet bone1 bone2 bone3 tentacles geyser geyser2 heart roe tumour glands strands teeth spikeball isle isle2 glowcell pillarcrystal icicles spikes bluetorch bluecube farcity satellite farhulk farship gemrock valve barrel sac grapes'.split() + list(WHITE)
 def home(n):
     """The file where a drawing goes."""
