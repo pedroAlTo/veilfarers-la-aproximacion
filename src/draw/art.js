@@ -8,6 +8,7 @@ import { animate, loose, PROPS } from './scenery.js';
 import { equipment } from './icons.js';
 import { FLEET } from './ships.js';
 import { backdrops } from './places.js';
+import { BESTIARY } from '../data/index.js';
 const three = f => ({ a: f('a'), n: f('n'), e: f('e') });
 
 export async function createArt() {
@@ -31,6 +32,15 @@ export async function createArt() {
     ['finned', 'finned', 26], ['beetle', 'beetle', 38], ['parasite', 'parasite', 27], ['mosquito', 'mosquito', 34], ['carapace', 'carapace', 48], ['spinner2', 'spinner2', 37], ['reaper', 'reaper', 68], ['carrier', 'carrier', 45], ['plasma', 'plasma', 56], ['dart', 'jet', 36], ['fang', 'crystalgun', 54], ['hunter', 'shards', 27],
     ['flak', 'flak', 40], ['rail', 'rail', 56], ['laserturret', 'laserturret', 32], ['artillery', 'artillery', 48], ['pillarlaser', 'pillarlaser', 40], ['cannon', 'cannon', 38], ['bioturret', 'bioturret', 40], ['spores', 'spores', 40], ['barrel', 'barrel', 15], ['sac', 'sac', 18], ['turret', 'orb', 27],
     ['walker', 'walker', 112], ['dread', 'dread', 138], ['gunner', 'gunner', 134], ['brooder', 'brooder', 122], ['golem', 'golem', 118], ['frigate', 'frigate', 140], ['cruiser', 'cruiser', 142]]) S[id] = pack([raw[art]], w, true, w > 100);
+  // The enemies of each place. Their pictures are made when the ship reaches it (`S.wake`), because there are many.
+  // `alive`: [how much its tail moves, where the tail starts, true if what moves is in front]. `turns`: a disc that spins: centre and radius.
+  const beast = f => {
+    const r = raw['foe_' + f.art]; if (f.alive) { const [amp, from, front] = f.alive; return front ? wave(mirror(r), 6, amp, from, .8).map(mirror) : wave(r, 6, amp, from, .8); }
+    if (f.turns) { const [u, v, z] = f.turns, R = Math.round(r.a.width * z), disc = remake(r, R * 2, R * 2, (k, i, w, h) => { k.beginPath(); k.arc(R, R, R, 0, 6.3); k.clip(); k.drawImage(i, R - w * u, R - h * v); }), side = Math.ceil(R * 2 * 1.04); return range(6, q => { const s = spin(disc, -q * 6.2832 / 6); return remake(r, r.a.width, r.a.height, (k, i, w, h, q) => { k.drawImage(i, 0, 0); k.save(); k.globalCompositeOperation = 'destination-out'; k.beginPath(); k.arc(w * u, h * v, R * .97, 0, 6.3); k.fill(); k.restore(); k.drawImage(s[q], w * u - side / 2, h * v - side / 2); }); }); }
+    return [r];
+  };
+  for (const [id, f] of Object.entries(BESTIARY)) { let made = null; Object.defineProperty(S, id, { get: () => made ||= pack(beast(f), f.size[0], true) }); }
+  S.wake = home => { for (const id of [...Object.keys(home.mix || {}), ...(home.room || []).map(q => q[3])]) if (id) S[id]; };
   const turning = (r, n = 8) => range(n, u => spin(r, u * 6.2832));
   for (const [id, art, w] of [['virus', 'virus', 34], ['spikeball', 'spikeball', 36], ['spore', 'spore2', 24], ['emp', 'emp', 28], ['spike', 'spike', 28], ['crystalmine', 'crystalmine', 32]]) S[id] = pack(turning(raw[art]), w, true); S.rock = pack(turning(raw.rockmid, 10), 21, true); S.boulder = pack(turning(raw.rockbig, 12), 46, true);
   S.brood = pack(wave(raw.crystalling, 6, 4, .4), 31, true); S.swarmer = pack(wave(raw.swarmer, 8, 5, .4), 30, true); S.weaver = pack(wave(raw.weaver, 8, 7, .35), 66, true); S.krill = pack(wave(raw.jelly, 8, 5, .3), 42, true); S.xiphos = pack(wave(raw.fangmaw, 8, 5, .4), 52, true); S.behemoth = pack(wave(raw.behemoth, 8, 5, .4, .8), 128, true, true); S.leviathan = pack(wave(raw.leviathan, 8, 9, .3, 1), 140, true, true);

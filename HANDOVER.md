@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.11.1**, en `main`. El juego listo para abrir es `game/index.html`.
+- **Versión 0.12.0**, en `main`. El juego listo para abrir es `game/index.html`.
 - Once regiones, tres salas secretas, nueve jefes y el Devorador, 37 naves, once misiones, diez sucesos, 8 armas, 12 módulos, 7 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -56,6 +56,9 @@ No se cambian sin que lo pida.
 Datos en `src/data/regions.js` (`STAGES`) y `src/data/routes.js`; reglas en `src/rules/routes.js`; dibujo en `src/draw/places.js` y `src/draw/portals.js`.
 
 - **Palabras del código.** `leg`: posición en el mapa. `kind`: qué región es (índice en `STAGES`, en `g.route[leg]`). `depth`: cuántas regiones se han superado; de él sale la dificultad, no de la región.
+- **Enemigos de cada región (0.12):** 36 dibujos del autor, tres por región (pequeño, mediano y grande), con el ataque que propone su bestiario. Datos en `src/data/bestiary.js`, ataques en `src/rules/bestiary.js`, originales en `art/bestiario`. Para cortarlos: `python3 scripts/cut.py bestiary`. Los enemigos anteriores siguen, con menos de la mitad de presencia salvo los dos primeros de cada lista (`mix`), que son los que llenan la pantalla. `most` limita cuántos hay a la vez.
+  - *Eclipse Temple* y *Data Vault* no son regiones del juego: sus enemigos duermen en las salas secretas *The Frozen Hour* y *Precursor Vault*, y visitan *Veil Storm* y *Precursor Forge*. Falta saber si el autor quiere que sean regiones.
+  - *Cryo Rift* es *Crystal Hollow*, *Solar Foundry* es *Precursor Forge* y *Crimson Wreck* es *Ship Graveyard*. *The Maw* usa los del *Star-Eater*.
 - **Añadir una región:** una entrada en `STAGES`, con `at` (en qué pasos puede salir), sus enemigos y su jefe; su material, piezas y luz en `SETS` (`places.js`). El orden de `STAGES` no se cambia: el progreso guardado usa el índice.
 - **Salas secretas:** `SECRETS` dice qué regiones seguidas abren cada una.
 - Los portales son de ida. Desde la cuarta región, uno lleva al *Prosperity* y acaba la partida. Son decisiones mías.
@@ -123,7 +126,7 @@ Doce entornos del autor en `art/entornos/NN/` (fondo, bloques de suelo, material
 - **Fondo:** `src/art/backdrops/NN.webp`, lejano, y `NN-near.webp`, la silueta cercana. Se mueven a distinta velocidad.
 - **Piezas:** `PROPS` en `src/draw/scenery.js` (`pNN_1` a `pNN_4`); `FLOOR` y `CEILING` en `src/rules/world.js` dicen dónde salen.
 - **Pasillos:** `src/data/passages.js` tiene 16 tramos sinuosos comprobados; salen en las regiones con `passages`.
-- **Regiones nuevas:** *Orbital Garden*, *Amber Hive* y *Abyssal Reef*. Usan enemigos y jefes que ya existían; faltaría darles los suyos. Tres combinaciones más llevan a salas secretas. Nombres y combinaciones son míos.
+- **Regiones nuevas:** *Orbital Garden*, *Amber Hive* y *Abyssal Reef*. Ya tienen enemigos propios (0.12); sus jefes son de otras regiones. Tres combinaciones más llevan a salas secretas. Nombres y combinaciones son míos.
 
 ## Iconos
 
@@ -162,12 +165,13 @@ Doce entornos del autor en `art/entornos/NN/` (fondo, bloques de suelo, material
 
 En `src/data/`: `STAGES[].crowd` (enemigos al llegar y al final), `RISE` (cuánto crecen), `THREAT`, `LATE`, `FOES` y `SHIPS`. El daño de las balas está en `bullet`, en `src/rules/game.js`.
 
-Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del taller, por el recorrido de siempre: **8 victorias de 60**. La 0.7 daba 6 de 63. La 0.8 daba unas 7 de 228: *Turret Fire* ocupaba un hueco sin poder evolucionar. Eligiendo portal por el camino, con las regiones de la 0.9: 7 de 52. **En la 0.10:** 6 de 30 por el recorrido de siempre y 5 de 52 pasando por el jardín, la colmena y el arrecife. Con las evoluciones, quien pasaba de la segunda región ganaba casi siempre; por eso el casco de los enemigos crece ahora más al final.
+Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del taller, por el recorrido de siempre: **8 victorias de 60**. La 0.7 daba 6 de 63. La 0.8 daba unas 7 de 228: *Turret Fire* ocupaba un hueco sin poder evolucionar. Eligiendo portal por el camino, con las regiones de la 0.9: 7 de 52. **En la 0.10:** 6 de 30 por el recorrido de siempre y 5 de 52 pasando por el jardín, la colmena y el arrecife. Con las evoluciones, quien pasaba de la segunda región ganaba casi siempre; por eso el casco de los enemigos crece ahora más al final. **En la 0.12**, con los enemigos nuevos: 4 de 42 (la 0.11.1, medida igual: 1 de 36).
 
 ## Comprobado
 
 - `npm test` y `npm run build`: correctos.
 - En Chromium, abriendo `game/index.html` como archivo: título, taller, colección, ruleta, cartas, pausa, móvil vertical y horizontal, cruce de un portal, derrota, reintento y llegada; las regiones y salas nuevas, los rótulos de los portales, el Devorador cerrado y abierto, cada pieza de misión y la nave perdida en silueta, desvelándose y ya desvelada.
+- En la 0.12: los 36 enemigos en su región, en el navegador, sin errores de página; cada ataque, en `tests/bestiary.test.js`. Entrar en una región tarda unos 30 ms más.
 - En la 0.11.1, con las letras nuevas, a 1600 × 900 (todas las pantallas) y en tamaño tablet (las principales): sin errores de página. Kit de evoluciones: crear, elegir icono, guardar, reabrir, deshacer, archivo de ida y vuelta, arrastrar una pieza sobre otra y recuperar los datos de la página anterior.
 - En la 0.10, sin errores de página: las catorce regiones y salas con su suelo y su fondo; los menús grises y la interfaz azul en PC, tablet y móvil en los dos sentidos; los iconos en taller, marcador, pausa y ruleta. Carga: unos 5 s sin tarjeta gráfica.
 
