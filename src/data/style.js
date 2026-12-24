@@ -5,23 +5,23 @@
 //   `wall`, `sky`: light of the walls and of the backdrop (1 is as drawn). `paint`: how much colour the walls keep.
 import { STAGES } from './regions.js';
 const list = s => s.split(' '), BEASTS = 'swarmer parasite finned beetle mosquito carapace reaper xiphos weaver carrier plasma cannon bioturret spike behemoth leviathan', FLEET = 'blade disk mechabug wasp stalker sentry skimmer strike barrier bomber dart rail artillery laserturret emp barrel walker dread';
-const FLESH = { body: '#b98f6e', light: '#ff8a3c', dye: .8, foes: list(BEASTS + ' brooder'), props: list('glands drip geyser cellviolet cellgold isle isle2 clutch') }, MARBLE = { body: '#cdb996', light: '#ffc04a', dye: .82, foes: list('brood parasite shardling iris geode golem pillarlaser laserturret crystalmine barrel'), props: [] };
-const AMBER = { body: '#a8713c', light: '#ffc02e', dye: .82, foes: list(BEASTS + ' brooder brood hunter'), props: [] }, DATA = { body: '#6a72c4', light: '#4dffc0', dye: .66, foes: list(FLEET), props: list('cube debris') };
+const FLESH = { body: '#b98f6e', light: '#ff8a3c', dye: .8, foes: list(BEASTS + ' brooder'), props: list('glands drip geyser cellviolet cellgold isle isle2 clutch') }, MARBLE = { body: '#cdb996', light: '#ffc04a', dye: .82, wall: .72, foes: list('brood parasite shardling iris geode golem pillarlaser laserturret crystalmine barrel'), props: [] };
+const AMBER = { body: '#a8713c', light: '#ffc02e', dye: .82, wall: .85, foes: list(BEASTS + ' brooder brood hunter'), props: [] }, DATA = { body: '#6a72c4', light: '#4dffc0', dye: .66, wall: .85, foes: list(FLEET), props: list('cube debris') };
 export const STYLE = {
   threshold: { body: '#c8bca6', light: '#46e0ff', dye: .7, props: list('cube crateface debris') },
   belt: { body: '#9a7350', light: '#ffc24a', dye: .75, props: list('rubble rockmid rockbig') },
-  eater: FLESH,
-  storm: { body: '#8a62c4', light: '#d06bff', dye: .72, props: list('gemceil icicles gemfloat glasspillar glasspillar2 bluecube islemid islebig pedestal pedestal2 gemrock arch spikes gemfloor') },
+  eater: { ...FLESH, wall: .78, paint: .9 },
+  storm: { body: '#8a62c4', light: '#d06bff', dye: .72, wall: .85, props: list('gemceil icicles gemfloat glasspillar glasspillar2 bluecube islemid islebig pedestal pedestal2 gemrock arch spikes gemfloor') },
   graveyard: { body: '#96604e', light: '#ff9a4a', dye: .7, props: list('debris cube rubble rockmid') },
-  hollow: { body: '#7fb0dc', light: '#6fe6ff', dye: .78, foes: list(BEASTS + ' spinner2 hunter fang'), props: [] },
+  hollow: { body: '#7fb0dc', light: '#6fe6ff', dye: .78, wall: .7, paint: .8, foes: list(BEASTS + ' spinner2 hunter fang'), props: [] },
   forge: { body: '#b07a48', light: '#ff8a2e', dye: .6, foes: list(FLEET), props: list('debris cube') },
-  maw: FLESH,
+  maw: { ...FLESH, wall: .82 },
   vault: DATA,
   hour: MARBLE,
-  cradle: AMBER,
-  garden: { body: '#7d9c42', light: '#ff5c9a', dye: .8, foes: list(BEASTS + ' brooder'), props: [] },
+  cradle: { ...AMBER, wall: 1 },
+  garden: { body: '#7d9c42', light: '#ff5c9a', dye: .8, wall: .82, paint: .9, foes: list(BEASTS + ' brooder'), props: [] },
   hive: AMBER,
-  reef: { body: '#3f98a0', light: '#ffa03c', dye: .8, foes: list(BEASTS + ' spinner2 fang cruiser'), props: [] },
+  reef: { body: '#3f98a0', light: '#ffa03c', dye: .8, wall: .85, foes: list(BEASTS + ' spinner2 fang cruiser'), props: [] },
   temple: MARBLE,
   datavault: DATA,
 };
