@@ -21,10 +21,10 @@ let today = false, page = 'title', met = false; const menu = make('iframe', { ti
 const dress = () => met && menu.contentWindow.postMessage({ kind: 'vf-ui', screen: page, css: today ? '' : LOOK(art) }, '*');
 function family() {
   const flip = (name, value) => on(make('button', { textContent: name, onclick: () => { today = value; draw(); } }), 'aria-pressed', today === value); dress();
-  bar.replaceChildren(...SCREENS.map(([id, name]) => on(make('button', { textContent: name, onclick: () => { page = id; draw(); } }), 'aria-pressed', page === id)), make('span', { className: 'gap' }), flip('Con lo elegido', false), flip('Como está ahora', true));
+  bar.replaceChildren(...SCREENS.map(([id, name]) => on(make('button', { textContent: name, onclick: () => { page = id; draw(); } }), 'aria-pressed', page === id)), make('span', { className: 'gap' }), flip('Con lo elegido aquí', false), flip('Como está ahora', true));
   tints.replaceChildren(...ART.colors.map(([id, name, , use]) => make('label', {}, make('span', { textContent: name }), make('input', { type: 'color', value: art.colors[id], oninput: e => { if (!e.target.held) { e.target.held = true; past.push(JSON.stringify(art)); } art.colors[id] = e.target.value; today = false; keep(); dress(); }, onchange: () => draw() }), make('small', { textContent: use })))); 
   brand.replaceChildren(choices(ART.brand));
-  return [make('h2', { textContent: 'La referencia' }), make('p', { className: 'lead', textContent: 'Tu web, el creador y los libros ya comparten una identidad: noche azul, oro viejo en línea fina, títulos con serifa e ilustración con una sola luz. Aquí se decide cuánto de eso entra en Survivors.' }),
+  return [make('h2', { textContent: 'La referencia' }), make('p', { className: 'lead', textContent: 'Tu web, el creador y los libros ya comparten una identidad: noche azul, oro viejo en línea fina, títulos con serifa e ilustración con una sola luz. Survivors ya tiene sus colores sobre tu kit metálico; aquí se decide lo demás.' }),
     make('div', { className: 'board' }, ...CANON.map(([id, name]) => make('figure', {}, make('img', { src: `img/${id}.webp`, alt: '' }), make('figcaption', { textContent: name })))), make('h2', { textContent: 'Survivors con esa identidad' })];
 }
 const bar = make('div', { className: 'under' }), tints = make('div', { className: 'swatches knobs' }), brand = make('div'); theatre.append(bar, make('h3', { textContent: 'Colores de la marca' }), tints, brand); $('#page').append(theatre);

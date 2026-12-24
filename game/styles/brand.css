@@ -1,0 +1,14 @@
+/* The colours of veilfarers.com over the author's metal kit: midnight, old gold, ivory and pale blue. It goes last.
+   The offers (upgrades.css) keep their own colours, and so do life, shield, Fear and danger: they mean something. */
+:root{--night:#06101a;--old-gold:#e1bd6d;--pale-gold:#f4ddb0;--ivory:#f5f2e9;--pale-blue:#a8d9f0}
+#menu.kit,#hud,#banner,#log,#toast{--gold:var(--old-gold);--cyan:var(--pale-blue);--dark:var(--night);--text:var(--ivory);--soft:#c8cbd0}
+#menu.kit{color:var(--ivory)}#menu.kit:not(.title,.pause,.over,.win){background-image:linear-gradient(color-mix(in srgb,var(--night) 82%,#0000),color-mix(in srgb,var(--night) 91%,#0000)),url(../art/interface/workshop.webp)}
+.kit h1,.kit h2{color:var(--pale-gold)}.lobby p,.readout strong{color:var(--ivory)}
+.dock:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,color-mix(in srgb,var(--night) 94%,#0000),color-mix(in srgb,var(--night) 50%,#0000) 38%,#0000 70%)}
+/* The metal keeps its drawing: the yellow gets older and the steel, warmer. */
+#menu.kit button.plain:not(.tile):before{filter:saturate(.34) sepia(.24) brightness(1.02) drop-shadow(0 .4rem .4rem #0009)}
+#menu.kit button:not(.plain,.tile):before{filter:saturate(.5) brightness(1.04) drop-shadow(0 .4rem .4rem #0009)}
+#menu.kit .panel,#menu.kit .bank,#menu.kit .tile,#menu.kit .bar-top{outline:1px solid color-mix(in srgb,var(--old-gold) 35%,#0000);outline-offset:-.5rem}
+#menu.kit .tile[aria-pressed=true]{outline-color:var(--old-gold)}
+.kit .meters li:last-child .on{background:linear-gradient(#f7e6c0,#e1bd6d 55%,#a87a2c);box-shadow:0 0 .8rem #e1bd6d44}
+#menu.kit .tile[aria-pressed=true]{filter:drop-shadow(0 0 .9rem #e1bd6d44)}

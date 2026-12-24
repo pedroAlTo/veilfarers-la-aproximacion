@@ -15,7 +15,9 @@ Lo que ya comparten la web, el creador y las portadas:
 - **Esquemas:** objetos y máquinas en sepia sobre azul noche, como un plano antiguo.
 - **Continuidad:** cada especie y cada Casa conserva su anatomía, sus marcas y sus colores (ver `docs/rift-spinner-art-direction.md` de ese repositorio).
 
-Cuánto entra en Survivors se elige en la página. Propuesta: el kit metálico del autor con oro viejo y medianoche; Cinzel en nombres y Michroma en mandos; el logo de las portadas; ilustraciones solo entre partidas.
+**Decidido y aplicado (0.21.1):** los menús y el HUD de Survivors son el kit metálico del autor con oro viejo, azul pálido y medianoche (`src/styles/brand.css`). Las ofertas de mejora conservan sus colores, y también vida, escudo, *Fear* y peligro.
+
+Por decidir, con mi propuesta: Cinzel en nombres y Michroma en mandos; el logo de las portadas; ilustraciones solo entre partidas; especies y Casas con sus mismos diseños.
 
 ## Pilares (propuesta)
 
