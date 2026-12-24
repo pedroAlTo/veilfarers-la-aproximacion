@@ -12,5 +12,6 @@ button{font:inherit;color:#fff;text-shadow:0 1px 3px #02131f;--edge:#ffe6ac;--fi
 #toast{position:fixed;left:50%;bottom:18px;translate:-50%;z-index:5;pointer-events:none;background:#0b1722f0;border:1.5px solid var(--cyan);padding:7px 18px;font-size:17px;max-width:calc(100vw - 24px)}
 /* A core: the green stone of the workshop. */
 .gem{display:inline-block;width:.62em;height:.8em;margin-left:.3em;vertical-align:-.06em;background:linear-gradient(115deg,#e8fffb 0 28%,#5ff0dc 28% 62%,#1b9c94 62%);clip-path:polygon(50% 0,100% 30%,100% 70%,50% 100%,0 70%,0 30%);filter:drop-shadow(0 0 4px #5ff0dc)}
-/* Titles in Michroma, which is wide and has one weight. */
-h1,#menu h2,#banner strong,#bossname,.readout strong,#menu.kit .key,#asked{font-family:Michroma,"Smooch Sans",sans-serif;font-weight:400;letter-spacing:.01em}
+/* Names and titles in Cinzel, like the character creator; the controls in Michroma, the voice of the ship. */
+h1,#menu h2,#banner strong,#bossname,.readout strong{font-family:Cinzel,Georgia,serif;font-weight:600;letter-spacing:.04em}
+#menu.kit .key,#asked{font-family:Michroma,"Smooch Sans",sans-serif;font-weight:400;letter-spacing:.01em}
