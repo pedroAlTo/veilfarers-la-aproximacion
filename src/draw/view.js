@@ -9,7 +9,8 @@ import { createGL } from './gl.js';
 import { createFire, FRAMES } from './fire.js';
 import { INK } from './pixel.js';
 import { N, soft, rough, clouds } from './noise.js';
-import { FOES, STAGES, STAGE, SHIPS, LANE, MODULE, FLIERS, DOORS } from '../data/index.js';
+import { FOES, STAGES, STAGE, SHIPS, LANE, MODULE, FLIERS, DOORS, STYLES } from '../data/index.js';
+import { tune } from './dye.js';
 import { spotAngle } from '../rules/bestiary.js';
 import { themeFor, drifts } from '../rules/lane-map.js';
 import { stats, weaponStats, boss, target, trapState, home } from '../rules/game.js';
@@ -41,12 +42,14 @@ export const ZOOMS = [[760, 'Near'], [960, 'Medium'], [1160, 'Far'], [1360, 'Ver
 const dim = (l, k) => k > .99 ? l : Object.fromEntries(Object.entries(l).map(([n, v]) => [n, Array.isArray(v) ? v.map((q, i) => i < 3 ? q * k : q) : v]));
 const CHUNK = 8, WIDE = Math.ceil(MAP_W / 4);
 
+// The backdrop of a region, lighter or darker (data/style.js).
+const under = (look, z) => z === 1 ? look : { ...look, deep: look.deep.map((v, i) => i < 3 ? v * z : v), neb1: look.neb1.map(v => v * z), neb2: look.neb2.map(v => v * z), neb3: look.neb3.map(v => v * z), fog: look.fog.map(v => v * z) };
 export function createView(canvas, S) {
   let R = 1.67, U = 1.5; const F = createFire(), gl = createGL(canvas), pic = {}, ctx = {}, parts = [], numbers = [], lamps = [], cam = { x: 0, y: 0, set: false, shake: 0 }, seen = new Uint8Array(WIDE * MAP_H / 4), chunks = new Map(); let W = 960, H = 540, zoom = 1, X0 = 0, Y0 = 0, time = 0, wave = null, hurtGlow = 0, broken = 0, quality = 2, bank = 0, flash = 0, world = null, leg = -1, lights = [];
   for (const k of 'ANE') { pic[k] = document.createElement('canvas'); ctx[k] = pic[k].getContext('2d'); } const { A, N: Nn, E } = ctx, energy = createEnergy(E), plain = gl ? null : canvas.getContext('2d');
   if (gl) { const k = document.createElement('canvas'), size = 512; k.width = k.height = size; const x = k.getContext('2d'), d = x.createImageData(size, size), a = clouds(size, 3, 4, 6), b = clouds(size, 77, 3, 6); for (let i = 0; i < size * size; i++) d.data.set([a[i] * 255, b[i] * 255, 0, 255], i * 4); x.putImageData(d, 0, 0); gl.haze(k); }
   const tileSource = w => ({ code: (x, y) => { if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H) return 1; const t = w.tiles[y * MAP_W + x]; return t === GATE ? 0 : t; }, back: (x, y) => x < 0 || y < 0 || x >= MAP_W || y >= MAP_H ? 0 : w.back[y * MAP_W + x], mat: (x, y) => w.mat[Math.max(0, Math.min(MAP_H - 1, y)) * MAP_W + Math.max(0, Math.min(MAP_W - 1, x))], worn: (x, y) => { const i = y * MAP_W + x, hp = w.hp.get(i); return hp != null && hp < (w.tiles[i] === PANEL ? 22 : 45); } });
-  function chunk(g, cx, cy, urgent) { const key = cy * 1000 + cx; let c = chunks.get(key); if (!c) { if (!urgent) return null; c = paint(tileSource(g.world), cx * CHUNK, cy * CHUNK, CHUNK, CHUNK, PLACES[g.route[Math.floor(cx * CHUNK / REGION_W)] ?? g.route[g.here]].tone); if (chunks.size > 260) chunks.delete(chunks.keys().next().value); chunks.set(key, c); } return c; }
+  function chunk(g, cx, cy, urgent) { const key = cy * 1000 + cx; let c = chunks.get(key); if (!c) { if (!urgent) return null; const n = g.route[Math.floor(cx * CHUNK / REGION_W)] ?? g.route[g.here]; c = tune(paint(tileSource(g.world), cx * CHUNK, cy * CHUNK, CHUNK, CHUNK, PLACES[n].tone), STYLES[n].wall, STYLES[n].paint); if (chunks.size > 260) chunks.delete(chunks.keys().next().value); chunks.set(key, c); } return c; }
   function tiles(g) { for (const i of g.world.changed.splice(0)) { const x = i % MAP_W, y = Math.floor(i / MAP_W); for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) chunks.delete(Math.floor((y + b) / CHUNK) * 1000 + Math.floor((x + a) / CHUNK)); } const s = CHUNK * TILE; let spare = 1; for (let cy = Math.floor(Y0 / s) - 1; cy <= (Y0 + H) / s + 1; cy++) for (let cx = Math.floor(X0 / s) - 1; cx <= (X0 + W) / s + 1; cx++) { if (cx < 0 || cy < 0) continue; const show = cx * s < X0 + W && cy * s < Y0 + H && (cx + 1) * s > X0 && (cy + 1) * s > Y0; if (!show && !(spare > 0 && !chunks.has(cy * 1000 + cx))) continue; if (!show) spare--; const c = chunk(g, cx, cy, true); if (show) { const x = snap(cx * s - X0), y = snap(cy * s - Y0); stamp(c, x, y, snap((cx + 1) * s - X0) - x, snap((cy + 1) * s - Y0) - y); } } }
 
   // Drawing helpers, in screen units.
@@ -192,7 +195,7 @@ export function createView(canvas, S) {
       // At the edge: gold for a treasure nearby, cyan for what has to be done, only when nothing has been completed for a long time.
       if (g.state === 'play' && !L) { const gem = treasure(g, inSight); if (gem) pointer(gem, '#ffcf4a', true); if (lost(g)) pointer(target(g), '#5fdcff', false); }
       hurtGlow = Math.max(0, hurtGlow - dt * 2.4); broken = Math.max(0, broken - dt); flash = Math.max(0, flash - dt * 1.4); if (flash > 0) { E.globalAlpha = Math.min(.6, flash); E.fillStyle = '#eaf6ff'; E.fillRect(0, 0, W, H); E.globalAlpha = 1; } const low = alive && p.hull < st.hull * .3 ? .17 + Math.sin(time * 6) * .07 : 0;
-      if (gl) gl.render(pic, pic.A.width, pic.A.height, { region: kind, time, scale: R, x: X0 * 2, y: Y0 * 2, look: dim(place.look, 1 - Math.min(1, g.dark || 0) * .76), tall: WORLD_H * 2, lights: lights.slice(0, [12, 22, 36][quality]), hurt: Math.max(hurtGlow, low), wave: wave ? [X(wave.x) / W, 1 - Y(wave.y) / H, wave.t * 620 * R, wave.k * (1 - wave.t / .8)] : [0, 0, 0, 0] });
+      if (gl) gl.render(pic, pic.A.width, pic.A.height, { region: kind, time, scale: R, x: X0 * 2, y: Y0 * 2, look: dim(under(place.look, STYLES[kind].sky), 1 - Math.min(1, g.dark || 0) * .76), tall: WORLD_H * 2, lights: lights.slice(0, [12, 22, 36][quality]), hurt: Math.max(hurtGlow, low), wave: wave ? [X(wave.x) / W, 1 - Y(wave.y) / H, wave.t * 620 * R, wave.k * (1 - wave.t / .8)] : [0, 0, 0, 0] });
       else { plain.fillStyle = '#0d1226'; plain.fillRect(0, 0, canvas.width, canvas.height); plain.drawImage(pic.A, 0, 0); plain.globalCompositeOperation = 'lighten'; plain.drawImage(pic.E, 0, 0); plain.globalCompositeOperation = 'source-over'; }
     },
     // Map of a region with what has been seen. Secrets never appear on it, only a lost ship once its signal has been heard; the lure of the Abismo shows them all.

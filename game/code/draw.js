@@ -60,7 +60,7 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
     n: ['#4f3540', '#96706c', '#d4b08e', '#fae9ca'], t: ['#092c3a', '#125e68', '#25a095', '#86edc9'], u: ['#141c4a', '#263c8a', '#406bd6', '#86b0ff'], v: ['#3f1140', '#86226f', '#d042a0', '#ff98d2'],
   };
   const FLAT = { w: '#ffffff', y: '#fff3a6', c: '#5fdcff', k: INK, m: '#ff6fa8', e: '#ff4433', l: '#86ff7d', f: '#ffb13d' }, GLOW$1 = new Set('ycmelf');
-  const ALIVE = new Set('pto'), rgb$1 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), PAL = {}; for (const [k, v] of Object.entries(FLAT)) PAL[k] = rgb$1(v); for (const [k, v] of Object.entries(RAMPS)) v.forEach((c, i) => { PAL[k + i] = rgb$1(c); });
+  const ALIVE = new Set('pto'), rgb$2 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), PAL = {}; for (const [k, v] of Object.entries(FLAT)) PAL[k] = rgb$2(v); for (const [k, v] of Object.entries(RAMPS)) v.forEach((c, i) => { PAL[k + i] = rgb$2(c); });
 
   function sheet(W, H) { return { W, H, a: new Uint8ClampedArray(W * H * 4), n: new Uint8ClampedArray(W * H * 4), e: new Uint8ClampedArray(W * H * 4) }; }
   const canvasOf = (data, W, H) => { const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').putImageData(new ImageData(data, W, H), 0, 0); return c; };
@@ -165,21 +165,21 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
 
   // Paints pieces of the map pixel by pixel, in world coordinates, so rock, metal and crystal run on from tile
   // to tile without repeating. Gives colour, surface direction and glow, like the sprites.
-  const T = rules.TILE * Z, mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), hex$1 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), ramp = list => { const c = list.map(hex$1); return Array.from({ length: 12 }, (_, i) => { const u = i / 11 * (c.length - 1), k = Math.min(c.length - 2, Math.floor(u)); return mix(c[k], c[k + 1], u - k); }); };
+  const T = rules.TILE * Z, mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), hex$1 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), ramp$1 = list => { const c = list.map(hex$1); return Array.from({ length: 12 }, (_, i) => { const u = i / 11 * (c.length - 1), k = Math.min(c.length - 2, Math.floor(u)); return mix(c[k], c[k + 1], u - k); }); };
   // Materials, by number. `art`: its set of drawings in art/entornos. `back`: colours of the walls behind. `light`: its windows. `map`: on the map.
   // `made`: it was built, so the walls behind have ribs and windows. In the rest they are the same ground in the shade.
   const MATERIALS = [
-    { art: '01', made: true, back: ramp(['#0b1020', '#141d35', '#1f2c4a', '#31456a']), light: hex$1('#ffd27a'), map: '#7f8ea6' }, // steel
+    { art: '01', made: true, back: ramp$1(['#0b1020', '#141d35', '#1f2c4a', '#31456a']), light: hex$1('#ffd27a'), map: '#7f8ea6' }, // steel
     { art: '02', light: hex$1('#ffb35a'), map: '#8a6248' }, // rock
-    { art: '12', made: true, back: ramp(['#120c12', '#22161a', '#352021', '#4e302a']), light: hex$1('#ff8a3c'), map: '#a83640' }, // wreck
+    { art: '12', made: true, back: ramp$1(['#120c12', '#22161a', '#352021', '#4e302a']), light: hex$1('#ff8a3c'), map: '#a83640' }, // wreck
     { art: '04', light: hex$1('#62f5dd'), map: '#8658cf' }, // Veil crystal
     { art: '03', light: hex$1('#ff8a6a'), map: '#b04a55' }, // living flesh
     { art: '05', light: hex$1('#9feaff'), map: '#3f9ad0' }, // ice
-    { art: '06', made: true, back: ramp(['#0d0a0c', '#1c1414', '#33201a', '#523020']), light: hex$1('#ff9a3c'), map: '#6a5a58' }, // lava rock
+    { art: '06', made: true, back: ramp$1(['#0d0a0c', '#1c1414', '#33201a', '#523020']), light: hex$1('#ff9a3c'), map: '#6a5a58' }, // lava rock
     { art: '07', light: hex$1('#8dffb0'), map: '#5f8a2c' }, // moss
     { art: '08', light: hex$1('#ffe17c'), map: '#cfc4ae' }, // marble
     { art: '09', light: hex$1('#ffb347'), map: '#b8691f' }, // hive
-    { art: '10', made: true, back: ramp(['#0a0a18', '#15142a', '#221e40', '#38306a']), light: hex$1('#ff5ad8'), map: '#3a4f9a' }, // data
+    { art: '10', made: true, back: ramp$1(['#0a0a18', '#15142a', '#221e40', '#38306a']), light: hex$1('#ff5ad8'), map: '#3a4f9a' }, // data
     { art: '11', light: hex$1('#7dffe8'), map: '#2f9488' }, // reef
   ];
   // The ground is painted in blocks: the sum of the neighbours that are solid (up 1, right 2, down 4, left 8, and the corners
@@ -188,7 +188,7 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
   BLOCKS.forEach((v, i) => FITS.set(v, [...(FITS.get(v) || []), i]));
   const AROUND = [[0, -1, 0], [1, 0, 0], [0, 1, 0], [-1, 0, 0], [1, -1, 3], [1, 1, 6], [-1, 1, 12], [-1, -1, 9]];
   const blockOf = (n, seed) => { let bits = 0; AROUND.forEach(([x, y, need], i) => { if ((bits & need) === need && n(x, y) > 0) bits |= 1 << i; }); const list = FITS.get(bits); return list[seed % list.length]; };
-  const TEX = {}, STEEL = ramp(['#0f1521', '#273241', '#4a5a69', '#7d8f9b', '#cfdde0']);
+  const TEX = {}, STEEL = ramp$1(['#0f1521', '#273241', '#4a5a69', '#7d8f9b', '#cfdde0']);
   function setTextures(raw) { for (const [id, r] of Object.entries(raw)) if (id.startsWith('t_')) { const read = c => c.getContext('2d').getImageData(0, 0, c.width, c.height).data; TEX[id.slice(2)] = { a: read(r.a), e: read(r.e), w: r.a.width, h: r.a.height }; } }
   const hash$1 = (x, y) => { let n = x * 374761393 + y * 668265263; n = (n ^ n >>> 13) * 1274126177; return (n ^ n >>> 16) >>> 0; };
   const CRACK = [[8, 0, 7, 4], [7, 4, 9, 7], [9, 7, 6, 11], [6, 11, 7, 16], [9, 7, 13, 5], [13, 5, 16, 6], [6, 11, 2, 9], [2, 9, 0, 10], [9, 7, 12, 12], [12, 12, 11, 16]];
@@ -196,7 +196,7 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
 
   // `w` answers code(x,y), back(x,y), mat(x,y), worn(x,y) for tiles. Paints `cols` × `rows` tiles from (tx0, ty0).
   // `tone`: { c: colour, k: how much of it }, to paint a material in another colour.
-  function paint(w, tx0, ty0, cols, rows, tone) {
+  function paint$1(w, tx0, ty0, cols, rows, tone) {
     const W = cols * T, H = rows * T, out = sheet(W, H), height = new Float32Array(W * H), metal = new Uint8Array(W * H);
     for (let ty = 0; ty < rows; ty++) for (let tx = 0; tx < cols; tx++) {
       const gx = tx0 + tx, gy = ty0 + ty, code = w.code(gx, gy), back = w.back(gx, gy); if (!code && !back) continue; const m = w.mat(gx, gy), M = MATERIALS[m], hard = M.made, ground = TEX['g' + M.art], surface = code === rules.SOLID && SURFACES[M.art], stone = surface || TEX['m' + M.art], moved = code === rules.SOLID && drift(gx, gy, T, hard || M.art === '08'), [ox, oy] = surface ? surface.shift : [0, 0], seed = hash$1(gx, gy), n = (x, y) => w.code(gx + x, gy + y), solid = code > 0, open = (x, y) => solid ? !n(x, y) : n(x, y) > 0;
@@ -242,7 +242,7 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
   //   `art`: its folder in art/entornos: the backdrop (NN.webp) and what stands closer, in the haze (NN-near.webp).
   //   `fog`: colour of the air. `neb`: clouds, from dark to bright. `amb` and `key`: the light everywhere and the light from above.
   //   `deep`: light of the backdrop. `near`: how much of the closer layer is lost in the air. `tone`: colour of its walls and how much of it.
-  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+  const rgb$1 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
   const SETS$1 = {
     threshold: { art: '01', rim: '#5fdcff', fog: '#1c3157', neb: ['#070b1e', '#16294f', '#1d5a86'], amb: [.50, .56, .74], key: [.86, .84, .80] },
     belt: { art: '02', rim: '#ffb35a', fog: '#33233f', neb: ['#0c0812', '#33203a', '#7a3f3a'], amb: [.56, .50, .62], key: [.98, .84, .66] },
@@ -262,7 +262,7 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
     hour: { art: '08', rim: '#e4ecff', fog: '#4a3a50', neb: ['#0c0a18', '#30264a', '#c08a3a'], amb: [.50, .48, .62], key: [.92, .84, .70] },
     cradle: { art: '09', rim: '#c65cff', fog: '#30143a', neb: ['#0c0410', '#280e34', '#4e8a22'], amb: [.58, .52, .62], key: [.92, .88, .80], tone: ['#c080f0', .5], wash: ['#7a34a0', .7] },
   };
-  const PLACES = data.STAGES.map(s => { const { art, rim, fog, neb, amb, key, deep = [1.55, 1.55, 1.6, .95], near = .5, tone, wash } = SETS$1[s.id] || SETS$1.threshold; return { art, rim, wash, look: { fog: rgb(fog), neb1: rgb(neb[0]), neb2: rgb(neb[1]), neb3: rgb(neb[2]), amb, keyc: key, deep, near }, tone: tone && { c: rgb(tone[0]), k: tone[1] } }; });
+  const PLACES = data.STAGES.map(s => { const { art, rim, fog, neb, amb, key, deep = [1.55, 1.55, 1.6, .95], near = .5, tone, wash } = SETS$1[s.id] || SETS$1.threshold; return { art, rim, wash, look: { fog: rgb$1(fog), neb1: rgb$1(neb[0]), neb2: rgb$1(neb[1]), neb3: rgb$1(neb[2]), amb, keyc: key, deep, near }, tone: tone && { c: rgb$1(tone[0]), k: tone[1] } }; });
   // The two pictures behind each region, painted in its colour when it borrows them from another one.
   function backdrops(load) {
     return Promise.all(PLACES.map(async p => { const list = await Promise.all([load('backdrops/' + p.art), load(`backdrops/${p.art}-near`)]), [deep, near] = p.wash ? list.map(i => dye(i, p.wash)) : list; return { deep, near }; }));
@@ -3326,6 +3326,26 @@ void main(){ vec2 u = uv; if (wave.w > 0.) { vec2 d = (uv - wave.xy) * res; floa
     }))); return out;
   }
 
+  // Gives the colours of a region to what comes from another one: the same drawing, light for light, in other tones.
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), luma = c => c[0] * .3 + c[1] * .59 + c[2] * .11, step = (a, b, v) => { const u = Math.max(0, Math.min(1, (v - a) / (b - a))); return u * u * (3 - 2 * u); };
+  // 256 steps from black to the tone and from there to white: each light has its colour.
+  const ramp = t => { const l = luma(t), out = new Float32Array(768); for (let i = 0; i < 256; i++) for (let q = 0; q < 3; q++) out[i * 3 + q] = i <= l ? t[q] * i / l : t[q] + (255 - t[q]) * (i - l) / (255 - l); return out; };
+  function paint(from, body, light, k, shine) {
+    const c = document.createElement('canvas'); c.width = from.width; c.height = from.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(from, 0, 0); const img = x.getImageData(0, 0, c.width, c.height), d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      if (!d[i + 3]) continue; const r = d[i], g = d[i + 1], b = d[i + 2], top = Math.max(r, g, b); if (!top) continue; const l = Math.round(r * .3 + g * .59 + b * .11) * 3, hot = shine ? 1 : step(.3, .62, (top - Math.min(r, g, b)) / top) * step(.4, .72, top / 255);
+      for (let q = 0; q < 3; q++) { const t = body[l + q] + (light[l + q] - body[l + q]) * hot; d[i + q] += (t - d[i + q]) * k; }
+    }
+    x.putImageData(img, 0, 0); return c;
+  }
+  const flip$1 = c => { const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; const x = o.getContext('2d'); x.translate(o.width, 0); x.scale(-1, 1); x.drawImage(c, 0, 0); return o; };
+  function dyer({ body, light, dye }) {
+    const a = ramp(rgb(body)), b = ramp(rgb(light)), one = f => ({ ...f, a: paint(f.a, a, b, dye), e: paint(f.e, a, b, dye, true) });
+    return { frames: list => list.map(one), pack(p) { const left = p.left.map(one), right = left.length === p.right.length ? p.right.map((f, i) => ({ ...f, a: flip$1(left[i].a), e: flip$1(left[i].e) })) : left.map(mirror); return Object.assign({}, p, { left, right }); } };
+  }
+  // The light and the colour of a piece of wall.
+  function tune(c, light, colour) { if (light === 1 && colour === 1) return c; const one = i => { const o = document.createElement('canvas'); o.width = i.width; o.height = i.height; const x = o.getContext('2d'); x.filter = `brightness(${light}) saturate(${colour})`; x.drawImage(i, 0, 0); return o; }; return { ...c, a: one(c.a), e: one(c.e) }; }
+
   // What the power of each ship looks like while it lasts. The rules are in rules/powers.js.
   function createPowerShow({ A, E, S, energy, ring, line, disc, box, lamp, sprite, puff, X, Y }) {
     const glow = (x, y, r, c, alpha) => { const t = E.createRadialGradient(x, y, r * .1, x, y, r); t.addColorStop(0, c + 'aa'); t.addColorStop(1, c + '00'); E.globalAlpha = alpha; E.fillStyle = t; E.beginPath(); E.arc(x, y, r, 0, 6.2832); E.fill(); E.globalAlpha = 1; };
@@ -3884,12 +3904,14 @@ void main(){ vec2 u = uv; if (wave.w > 0.) { vec2 d = (uv - wave.xy) * res; floa
   const dim = (l, k) => k > .99 ? l : Object.fromEntries(Object.entries(l).map(([n, v]) => [n, Array.isArray(v) ? v.map((q, i) => i < 3 ? q * k : q) : v]));
   const CHUNK = 8, WIDE = Math.ceil(rules.MAP_W / 4);
 
+  // The backdrop of a region, lighter or darker (data/style.js).
+  const under = (look, z) => z === 1 ? look : { ...look, deep: look.deep.map((v, i) => i < 3 ? v * z : v), neb1: look.neb1.map(v => v * z), neb2: look.neb2.map(v => v * z), neb3: look.neb3.map(v => v * z), fog: look.fog.map(v => v * z) };
   function createView(canvas, S) {
     let R = 1.67, U = 1.5; const F = createFire(), gl = createGL(canvas), pic = {}, ctx = {}, parts = [], numbers = [], lamps = [], cam = { x: 0, y: 0, set: false, shake: 0 }, seen = new Uint8Array(WIDE * rules.MAP_H / 4), chunks = new Map(); let W = 960, H = 540, zoom = 1, X0 = 0, Y0 = 0, time = 0, wave = null, hurtGlow = 0, broken = 0, quality = 2, bank = 0, flash = 0, world = null, leg = -1, lights = [];
     for (const k of 'ANE') { pic[k] = document.createElement('canvas'); ctx[k] = pic[k].getContext('2d'); } const { A, N: Nn, E } = ctx, energy = createEnergy(E), plain = gl ? null : canvas.getContext('2d');
     if (gl) { const k = document.createElement('canvas'), size = 512; k.width = k.height = size; const x = k.getContext('2d'), d = x.createImageData(size, size), a = clouds(size, 3, 4, 6), b = clouds(size, 77, 3, 6); for (let i = 0; i < size * size; i++) d.data.set([a[i] * 255, b[i] * 255, 0, 255], i * 4); x.putImageData(d, 0, 0); gl.haze(k); }
     const tileSource = w => ({ code: (x, y) => { if (x < 0 || y < 0 || x >= rules.MAP_W || y >= rules.MAP_H) return 1; const t = w.tiles[y * rules.MAP_W + x]; return t === rules.GATE ? 0 : t; }, back: (x, y) => x < 0 || y < 0 || x >= rules.MAP_W || y >= rules.MAP_H ? 0 : w.back[y * rules.MAP_W + x], mat: (x, y) => w.mat[Math.max(0, Math.min(rules.MAP_H - 1, y)) * rules.MAP_W + Math.max(0, Math.min(rules.MAP_W - 1, x))], worn: (x, y) => { const i = y * rules.MAP_W + x, hp = w.hp.get(i); return hp != null && hp < (w.tiles[i] === rules.PANEL ? 22 : 45); } });
-    function chunk(g, cx, cy, urgent) { const key = cy * 1000 + cx; let c = chunks.get(key); if (!c) { c = paint(tileSource(g.world), cx * CHUNK, cy * CHUNK, CHUNK, CHUNK, PLACES[g.route[Math.floor(cx * CHUNK / rules.REGION_W)] ?? g.route[g.here]].tone); if (chunks.size > 260) chunks.delete(chunks.keys().next().value); chunks.set(key, c); } return c; }
+    function chunk(g, cx, cy, urgent) { const key = cy * 1000 + cx; let c = chunks.get(key); if (!c) { const n = g.route[Math.floor(cx * CHUNK / rules.REGION_W)] ?? g.route[g.here]; c = tune(paint$1(tileSource(g.world), cx * CHUNK, cy * CHUNK, CHUNK, CHUNK, PLACES[n].tone), data.STYLES[n].wall, data.STYLES[n].paint); if (chunks.size > 260) chunks.delete(chunks.keys().next().value); chunks.set(key, c); } return c; }
     function tiles(g) { for (const i of g.world.changed.splice(0)) { const x = i % rules.MAP_W, y = Math.floor(i / rules.MAP_W); for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) chunks.delete(Math.floor((y + b) / CHUNK) * 1000 + Math.floor((x + a) / CHUNK)); } const s = CHUNK * rules.TILE; let spare = 1; for (let cy = Math.floor(Y0 / s) - 1; cy <= (Y0 + H) / s + 1; cy++) for (let cx = Math.floor(X0 / s) - 1; cx <= (X0 + W) / s + 1; cx++) { if (cx < 0 || cy < 0) continue; const show = cx * s < X0 + W && cy * s < Y0 + H && (cx + 1) * s > X0 && (cy + 1) * s > Y0; if (!show && !(spare > 0 && !chunks.has(cy * 1000 + cx))) continue; if (!show) spare--; const c = chunk(g, cx, cy); if (show) { const x = snap(cx * s - X0), y = snap(cy * s - Y0); stamp(c, x, y, snap((cx + 1) * s - X0) - x, snap((cy + 1) * s - Y0) - y); } } }
 
     // Drawing helpers, in screen units.
@@ -4035,7 +4057,7 @@ void main(){ vec2 u = uv; if (wave.w > 0.) { vec2 d = (uv - wave.xy) * res; floa
         // At the edge: gold for a treasure nearby, cyan for what has to be done, only when nothing has been completed for a long time.
         if (g.state === 'play' && !L) { const gem = rules.treasure(g, inSight); if (gem) pointer(gem, '#ffcf4a', true); if (rules.lost(g)) pointer(rules.target(g), '#5fdcff', false); }
         hurtGlow = Math.max(0, hurtGlow - dt * 2.4); broken = Math.max(0, broken - dt); flash = Math.max(0, flash - dt * 1.4); if (flash > 0) { E.globalAlpha = Math.min(.6, flash); E.fillStyle = '#eaf6ff'; E.fillRect(0, 0, W, H); E.globalAlpha = 1; } const low = alive && p.hull < st.hull * .3 ? .17 + Math.sin(time * 6) * .07 : 0;
-        if (gl) gl.render(pic, pic.A.width, pic.A.height, { region: kind, time, scale: R, x: X0 * 2, y: Y0 * 2, look: dim(place.look, 1 - Math.min(1, g.dark || 0) * .76), tall: rules.WORLD_H * 2, lights: lights.slice(0, [12, 22, 36][quality]), hurt: Math.max(hurtGlow, low), wave: wave ? [X(wave.x) / W, 1 - Y(wave.y) / H, wave.t * 620 * R, wave.k * (1 - wave.t / .8)] : [0, 0, 0, 0] });
+        if (gl) gl.render(pic, pic.A.width, pic.A.height, { region: kind, time, scale: R, x: X0 * 2, y: Y0 * 2, look: dim(under(place.look, data.STYLES[kind].sky), 1 - Math.min(1, g.dark || 0) * .76), tall: rules.WORLD_H * 2, lights: lights.slice(0, [12, 22, 36][quality]), hurt: Math.max(hurtGlow, low), wave: wave ? [X(wave.x) / W, 1 - Y(wave.y) / H, wave.t * 620 * R, wave.k * (1 - wave.t / .8)] : [0, 0, 0, 0] });
         else { plain.fillStyle = '#0d1226'; plain.fillRect(0, 0, canvas.width, canvas.height); plain.drawImage(pic.A, 0, 0); plain.globalCompositeOperation = 'lighten'; plain.drawImage(pic.E, 0, 0); plain.globalCompositeOperation = 'source-over'; }
       },
       // Map of a region with what has been seen. Secrets never appear on it, only a lost ship once its signal has been heard; the lure of the Abismo shows them all.
@@ -4664,7 +4686,7 @@ void main(){ vec2 u = uv; if (wave.w > 0.) { vec2 d = (uv - wave.xy) * res; floa
     S.bits = {}; S.orbs = {}; for (const id of ['vanguard', 'bastion', 'phantom', 'solaris', 'weaver', 'prism']) { S.bits[id] = pack([raw['bit_' + id]], { solaris: 24, phantom: 22 }[id] || 19); S.orbs[id] = pack(id === 'vanguard' || id === 'solaris' ? range(8, u => spin(raw['orb_' + id], u * 6.2832)) : [raw['orb_' + id]], 22); }
     const dull = (r, z) => { const e = canvas(r.e.width, r.e.height), k = e.getContext('2d'); k.drawImage(r.a, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = '#000'; k.fillRect(0, 0, e.width, e.height); k.globalCompositeOperation = 'source-atop'; k.globalAlpha = z; k.drawImage(r.e, 0, 0); return { ...r, e }; }; for (const id of ['spinner', 'droneA', 'crystalling', 'shards', 'jelly', 'crystalgun', 'golem', 'crystalmine', 'pillarlaser', 'pillarcrystal', 'icicles', 'spikes', 'bluecube', 'crystals', 'gemrock', 'amethyst', 'chestdiamond']) raw[id] = dull(raw[id], .55);
     // What is alive moves its wings, its claws and its jaws (rig.js). Its frames are made the first time it is seen.
-    const lively = (id, r, w, big, joints = JOINTS[id]) => { let made = null; Object.defineProperty(S, id, { get: () => { if (!made) { const { frames, z } = alive(r, joints); made = Object.assign(pack(frames, w * z, true, big), { alive: true }); } return made; } }); };
+    const lively = (id, r, w, big, joints = JOINTS[id]) => { let made = null; Object.defineProperty(S, id, { get: () => { if (!made) { const { frames, z } = alive(r, joints); made = Object.assign(pack(frames, w * z, true, big), { alive: true }); } return made; }, configurable: true }); };
     // Enemies that need one picture: name in the game, drawing, width.
     for (const [id, art, w] of [['scout', 'scout', 28], ['wasp', 'wasp', 33], ['blade', 'blade', 44], ['ironclad', 'ironclad', 58], ['stalker', 'stalker', 54], ['barrier', 'barrier', 56], ['layer', 'layer', 27], ['bomber', 'bomber', 60], ['seeker', 'seeker', 13], ['disk', 'disk', 34], ['mechabug', 'mechabug', 31], ['sentry', 'sentry', 50], ['skimmer', 'skimmer', 54], ['strike', 'strike', 58], ['escort', 'escort', 24],
       ['finned', 'finned', 26], ['beetle', 'beetle', 38], ['parasite', 'parasite', 27], ['mosquito', 'mosquito', 34], ['carapace', 'carapace', 48], ['spinner2', 'spinner2', 37], ['reaper', 'reaper', 68], ['carrier', 'carrier', 45], ['plasma', 'plasma', 56], ['dart', 'jet', 36], ['fang', 'crystalgun', 54], ['hunter', 'shards', 27],
@@ -4677,8 +4699,9 @@ void main(){ vec2 u = uv; if (wave.w > 0.) { vec2 d = (uv - wave.xy) * res; floa
       if (f.turns) { const [u, v, z] = f.turns, R = Math.round(r.a.width * z), disc = remake(r, R * 2, R * 2, (k, i, w, h) => { k.beginPath(); k.arc(R, R, R, 0, 6.3); k.clip(); k.drawImage(i, R - w * u, R - h * v); }), side = Math.ceil(R * 2 * 1.04); return range(6, q => { const s = spin(disc, -q * 6.2832 / 6); return remake(r, r.a.width, r.a.height, (k, i, w, h, q) => { k.drawImage(i, 0, 0); k.save(); k.globalCompositeOperation = 'destination-out'; k.beginPath(); k.arc(w * u, h * v, R * .97, 0, 6.3); k.fill(); k.restore(); k.drawImage(s[q], w * u - side / 2, h * v - side / 2); }); }); }
       return [r];
     };
-    for (const [id, f] of Object.entries(data.BESTIARY)) { if (JOINTS[id]) { lively(id, raw['foe_' + f.art], f.size[0]); continue; } let made = null; Object.defineProperty(S, id, { get: () => made ||= pack(beast(f), f.size[0], true) }); }
-    S.wake = home => { for (const id of [...Object.keys(home.mix || {}), ...(home.room || []).map(q => q[3])]) if (id) S[id]; };
+    for (const [id, f] of Object.entries(data.BESTIARY)) { if (JOINTS[id]) { lively(id, raw['foe_' + f.art], f.size[0]); continue; } let made = null; Object.defineProperty(S, id, { get: () => made ||= pack(beast(f), f.size[0], true), configurable: true }); }
+    // `S.wake` is called on the way into a region: it makes the pictures of who lives there, in the colours of the place.
+    S.wake = home => { S.wear(data.STYLES[data.STAGE[home.id]]); for (const id of [...Object.keys(home.mix || {}), home.rush, ...(home.room || []).map(q => q[3])]) if (id) S[id]; };
     const turning = (r, n = 8) => range(n, u => spin(r, u * 6.2832));
     for (const [id, art, w] of [['virus', 'virus', 34], ['spikeball', 'spikeball', 36], ['spore', 'spore2', 24], ['emp', 'emp', 28], ['spike', 'spike', 28], ['crystalmine', 'crystalmine', 32]]) S[id] = pack(turning(raw[art]), w, true); S.rock = pack(turning(raw.rockmid, 10), 21, true); S.boulder = pack(turning(raw.rockbig, 12), 46, true);
     S.brood = pack(wave(raw.crystalling, 6, 4, .4), 31, true); lively('swarmer', raw.swarmer, 30); lively('weaver', raw.weaver, 66); S.krill = pack(wave(raw.jelly, 8, 5, .3), 42, true); lively('xiphos', raw.fangmaw, 52); lively('behemoth', raw.behemoth, 128, true); lively('leviathan', raw.leviathan, 140, true);
@@ -4691,16 +4714,20 @@ void main(){ vec2 u = uv; if (wave.w > 0.) { vec2 d = (uv - wave.xy) * res; floa
     S.giants = createGiants(raw);
     // Loose pieces of the author's, as they are, for what moves in the side-scrolling stages.
     S.piece = id => raw[id]; S.stage = art => stages(art);
-    S.jewel = pack([raw.chestdiamond], 44); S.scale = pack([raw.x1], 26);
+    S.jewel = pack([raw.chestdiamond], 32); S.scale = pack([raw.x1], 26);
     // Scenery. The large pieces float far behind: they are darker, so that nobody takes them for a wall.
     const dim = (r, z) => three(q => { const c = canvas(r.a.width, r.a.height), k = c.getContext('2d'); if (q !== 'n') k.filter = `brightness(${q === 'e' ? Math.min(1, z * 1.35) : z})`; k.drawImage(r[q], 0, 0); return c; }); raw.heart = raw.ribheart; for (const id of ['dishrock', 'drillrock', 'gemmine', 'ruinisle']) raw[id] = dim(raw[id], .5);
     // Each piece is animated the first time it is seen: a run goes through a few regions, and there are many pieces.
-    const moving = (id, w, over) => { const { frames, fps } = animate(over ? remake(raw[id], raw[id].a.width, raw[id].a.height, (k, i, W, H, q) => { k.translate(0, H); k.scale(1, -1); k.drawImage(i, 0, 0); }) : raw[id], id); return { frames: frames.map(f => size(f, w)), fps }; }, later = (id, make) => { let made = null; Object.defineProperty(S.decor, id, { enumerable: true, get: () => made ||= make() }); }; S.decor = {}; for (const [id, w] of Object.entries({ coil: 48, tube: 48, boiler: 54, torch: 62, cube: 25, crateface: 20, crystals: 50, ruins: 62, amethyst: 22, rubble: 25, obelisk: 56, teeth: 62, tentacles: 44, geyser: 42, geyser2: 38, roe: 36, tumour: 34, column: 38, column2: 38, catwalk: 93, roots: 80, glands: 52, strands: 150, debris: 22, rockmid: 20, rockbig: 42, cellgold: 22, cellviolet: 21, bone1: 18, bone2: 20, bone3: 16, glowcell: 24, isle: 54, isle2: 70, gemrock: 35, heart: 124, pillarcrystal: 40, icicles: 38, spikes: 38, bluetorch: 62, bluecube: 25, islebig: 72, islemid: 50, pedestal: 29, pedestal2: 38, gemfloat: 30, glasspillar: 25, glasspillar2: 27, arch: 45, gemfloor: 45, gemceil: 46, spiral: 64, crane2: 76, vessel: 68, dishrock: 108, drillrock: 118, gemmine: 106, ruinisle: 116, clutch: 74, drip: 78, monolith: 80, gemarch: 96 })) later(id, () => id === 'tentacles' ? { frames: range(8, u => size(remake(raw[id], raw[id].a.width, raw[id].a.height, (k, i, W, H) => { for (let y = 0; y < H; y += 2) k.drawImage(i, 0, y, W, 2, Math.round(Math.sin(u * 6.2832 + y * .05) * (1 - y / H) * 5), y, W, 2); }), w)) } : moving(id, w));
+    const moving = (id, w, over) => { const { frames, fps } = animate(over ? remake(raw[id], raw[id].a.width, raw[id].a.height, (k, i, W, H, q) => { k.translate(0, H); k.scale(1, -1); k.drawImage(i, 0, 0); }) : raw[id], id); return { frames: frames.map(f => size(f, w)), fps }; }, later = (id, make) => { let made = null; Object.defineProperty(S.decor, id, { enumerable: true, get: () => made ||= make(), configurable: true }); }; S.decor = {}; for (const [id, w] of Object.entries({ coil: 48, tube: 48, boiler: 54, torch: 62, cube: 25, crateface: 20, crystals: 50, ruins: 62, amethyst: 22, rubble: 25, obelisk: 56, teeth: 62, tentacles: 44, geyser: 42, geyser2: 38, roe: 36, tumour: 34, column: 38, column2: 38, catwalk: 93, roots: 80, glands: 52, strands: 150, debris: 22, rockmid: 20, rockbig: 42, cellgold: 22, cellviolet: 21, bone1: 18, bone2: 20, bone3: 16, glowcell: 24, isle: 54, isle2: 70, gemrock: 35, heart: 124, pillarcrystal: 40, icicles: 38, spikes: 38, bluetorch: 62, bluecube: 25, islebig: 72, islemid: 50, pedestal: 29, pedestal2: 38, gemfloat: 30, glasspillar: 25, glasspillar2: 27, arch: 45, gemfloor: 45, gemceil: 46, spiral: 64, crane2: 76, vessel: 68, dishrock: 108, drillrock: 118, gemmine: 106, ruinisle: 116, clutch: 74, drip: 78, monolith: 80, gemarch: 96 })) later(id, () => id === 'tentacles' ? { frames: range(8, u => size(remake(raw[id], raw[id].a.width, raw[id].a.height, (k, i, W, H) => { for (let y = 0; y < H; y += 2) k.drawImage(i, 0, y, W, 2, Math.round(Math.sin(u * 6.2832 + y * .05) * (1 - y / H) * 5), y, W, 2); }), w)) } : moving(id, w));
     for (const id of PROPS) { const w = raw[id].a.width / 2.2 * .96; later(id, () => moving(id, w)); later(id + 's', () => moving(id, w * .56)); later(id + 'h', () => moving(id, w * .8, true)); }
     // The freighter is built with the same metal as the stations: # hull, o window, P cargo panel, - inner wall.
-    const HULL = ['.......####.............', '....###oooo###PPPPPPPP##', '#######-oo-###--------##', '..#####oooooo#PPPPPPPP##', '.....#######........###.'], cell = (x, y) => HULL[y]?.[x] || '.', freighter = paint({ code: (x, y) => ({ '#': 1, P: 3 })[cell(x, y)] || 0, back: (x, y) => ({ o: 2, '-': 1 })[cell(x, y)] || 0, mat: () => 0 }, 0, 0, 24, 5); S.prosperity = { w: freighter.w, h: freighter.h, right: [freighter], left: [freighter], hit: [freighter], hitLeft: [freighter] };
+    const HULL = ['.......####.............', '....###oooo###PPPPPPPP##', '#######-oo-###--------##', '..#####oooooo#PPPPPPPP##', '.....#######........###.'], cell = (x, y) => HULL[y]?.[x] || '.', freighter = paint$1({ code: (x, y) => ({ '#': 1, P: 3 })[cell(x, y)] || 0, back: (x, y) => ({ o: 2, '-': 1 })[cell(x, y)] || 0, mat: () => 0 }, 0, 0, 24, 5); S.prosperity = { w: freighter.w, h: freighter.h, right: [freighter], left: [freighter], hit: [freighter], hitLeft: [freighter] };
     S.poster = Object.fromEntries([['vanguard', 'dorsal0'], ...Object.entries(FLEET).map(([id, f]) => [id, f.art || id])].map(([id, art]) => { const r = raw[art], c = canvas(r.a.width, r.a.height), k = c.getContext('2d'); k.drawImage(r.a, 0, 0); k.globalCompositeOperation = 'lighter'; k.globalAlpha = .7; k.drawImage(r.e, 0, 0); return [id, c.toDataURL()]; }));
     S.portrait = id => `ship-${id === 'vanguard' ? 'dorsal0' : FLEET[id].art || id}.webp`; // the large one, for the workshop
+    // What a region gives its colours to: the drawing is asked for as always, and it comes already dyed (data/style.js).
+    let worn = null, made = new Map(), dye = null; S.wear = style => { if (style === worn && !style.fresh) return; style.fresh = false; worn = style; made = new Map(); dye = style.dye ? dyer(style) : null; };
+    const dress = (at, id, key, turn) => { const was = Object.getOwnPropertyDescriptor(at, id), plain = was.get || (() => was.value); Object.defineProperty(at, id, { enumerable: true, configurable: true, get() { const p = plain(); if (!dye || !worn[key].includes(id)) return p; const k = key + id; if (!made.has(k)) made.set(k, turn(p)); return made.get(k); } }); };
+    for (const id of new Set(data.STYLES.flatMap(s => s.foes))) dress(S, id, 'foes', p => dye.pack(p)); for (const id of new Set(data.STYLES.flatMap(s => s.props))) dress(S.decor, id, 'props', p => ({ ...p, frames: dye.frames(p.frames) }));
     S.icons = equipment(sheet); S.bit = createBits(sheet); return S;
   }
 

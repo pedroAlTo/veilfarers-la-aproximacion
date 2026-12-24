@@ -26,10 +26,12 @@ import { createNotices } from './screens/notices.js';
 import { createHud } from './screens/hud.js';
 import { createRoulette } from './screens/roulette.js';
 import { createAim } from './screens/aim.js';
+import { createStudio } from './screens/studio.js';
 import { createMerge, isBirth } from './screens/merge.js';
 
 async function start() {
   const canvas = $('stage'), menu = $('menu'), view = createView(canvas, await createArt()), icons = createIcons(view.S.icons);
+  if (location.hash === '#art') { const fit = () => view.resize(innerWidth, innerHeight); addEventListener('resize', fit); fit(); window.game = { view, studio: createStudio(view) }; return; }
   // What all the screens share.
   const hid = createHid(), ui = { g: null, view, menu, picture, won: [], shown: 'vanguard', usingPad: false, input: createInput(canvas, read('feel') == null ? 1 : load('feel')), full: createFullscreen({ on: read('full') !== '0', leave: () => pause() }), audio: createAudio(), hid, pad: createPad({ load: read, save, get: () => { const seen = navigator.getGamepads?.(); return seen && [...seen].some(Boolean) || !hid.pads().length ? seen : hid.pads(); } }), log: createLog(() => read('log'), v => save('log', v)), icon: icons.html, extras: (size = '') => `<button data-go="mute" class="plain ${size}">${ui.audio.muted ? 'Sound on' : 'Mute'}</button><button data-go="pads" class="plain ${size}">Gamepad</button>${handheld() ? `<button data-go="feel" class="plain ${size}">Touch: ${FEELS[ui.input.feel][0].toLowerCase()}</button>` : ''}${ui.full.can ? `<button data-go="full" class="plain ${size}">Full screen: ${ui.full.on ? 'on' : 'off'}</button>` : ''}` };
   const { input, audio, pad, log } = ui, notices = ui.notices = createNotices(ui); ui.toast = notices.toast; const title = ui.title = createTitle(ui), fleet = createFleet(ui), upgrades = ui.upgrades = createUpgrades(ui), workshop = createWorkshop(ui), collection = createCollection(ui), results = createResults(ui), padScreen = createPadScreen(ui), hud = createHud(ui), roulette = createRoulette($('fx'), icons, e => audio.play(e)), merge = createMerge(ui.icon, e => audio.play(e));

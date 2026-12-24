@@ -4,6 +4,7 @@ export * from './modules.js';
 export * from './bestiary.js';
 export * from './enemies.js';
 export * from './regions.js';
+export * from './style.js';
 export * from './lane.js';
 export * from './lane-masks.js';
 export * from './lane-solid.js';

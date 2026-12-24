@@ -1,0 +1,48 @@
+# Dirección de arte — Veilfarers Survivors
+
+Borrador 1 (0.21.0). Lo aceptado por el autor va marcado; el resto es propuesta y se decide en `index.html`, en esta carpeta.
+
+## Pilares (propuesta)
+
+1. **Qué es.** Pixel art oscuro y muy detallado, con luz propia: ruinas góticas y máquinas antiguas perdidas en un espacio vivo. 2D siempre.
+2. **Cada región, un mundo.** Un material, un color de materia y un color de luz. Todo lo que hay en ella los comparte.
+3. **Primero se lee, luego se admira.** De más a menos visible: nave y disparos, enemigos, objetos, decorado, muros y fondo.
+4. **La luz significa algo.** Brilla lo que importa: un arma, un peligro, un punto débil o una recompensa.
+5. **Los dibujos son del autor.**
+
+## Reglas ya decididas por el autor
+
+- No se crean dibujos. Efectos, animaciones y partículas, sí. Teñir un dibujo suyo, también.
+- Ninguna pieza se amplía: se usa a la resolución de la lámina o menor.
+- Los jefes finales son siempre grandes. Los puntos débiles no llevan círculo: se iluminan al recibir un golpe.
+- El escudo de los jefes es una cúpula curva. Los haces son los del propio juego.
+- La nave de los jugadores es la roja. Girar es instantáneo. Cámara lejana.
+- Interfaz: el kit del autor, sin cuadros blancos de selección. Michroma para títulos y Smooch Sans para textos.
+- Los poderes no tapan la pantalla: van detrás del terreno si son grandes.
+- **Aplicado en la 0.21:** cada región solo tiene decorado de su material, y los enemigos que vienen de otras se tiñen con sus colores.
+
+## Colores por región
+
+Están en `src/data/style.js` (`body`, materia; `light`, luz; `dye`, fuerza). Se tiñe luz por luz: lo claro sigue claro y lo oscuro, oscuro; solo cambia el tono. Lo que ya brillaba toma el color de luz.
+
+| Región | Materia | Luz | Idea |
+| --- | --- | --- | --- |
+| Threshold Station | `#c8bca6` | `#46e0ff` | Metal claro, luz cian |
+| Asteroid Belt | `#9a7350` | `#ffc24a` | Roca parda, luz de mina |
+| Inside the Star-Eater, The Maw | `#b98f6e` | `#ff8a3c` | Carne y hueso, luz ámbar |
+| Veil Storm | `#8a62c4` | `#d06bff` | Piedra gótica, cristal violeta |
+| Ship Graveyard | `#96604e` | `#ff9a4a` | Óxido rojo, luz naranja |
+| Crystal Hollow | `#7fb0dc` | `#6fe6ff` | Hielo, luz cian |
+| Precursor Forge | `#b07a48` | `#ff8a2e` | Bronce y magma |
+| Orbital Garden | `#7d9c42` | `#ff5c9a` | Musgo y flores, luz rosa |
+| Amber Hive, The Shed Skin | `#a8713c` | `#ffc02e` | Quitina y miel |
+| Abyssal Reef | `#3f98a0` | `#ffa03c` | Turquesa y coral |
+| Eclipse Temple, The Frozen Hour | `#cdb996` | `#ffc04a` | Mármol y oro |
+| Data Vault, Precursor Vault | `#6a72c4` | `#4dffc0` | Azul profundo, luz verde |
+
+## Para una pieza nueva
+
+1. Contorno negro continuo y dos colores fuertes: la materia y la luz de su región.
+2. Al menos 1,7 píxeles por unidad de tamaño en el juego. Mejor, 2,5.
+3. Fondo liso o transparente, sin letras ni otras piezas tocándola.
+4. Se mira en su región, a su tamaño: ¿se distingue del muro a la primera?
