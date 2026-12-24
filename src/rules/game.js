@@ -12,6 +12,7 @@ import { stepEvents, stepAllies, RIVAL } from './events.js';
 import { ENGINES } from './bosses.js';
 import { go, stepBoss, stepRays, clearField, endAct } from './acts.js';
 import { stepLane, wound } from './lane.js';
+import { breaks } from './ward.js';
 import { PARTS, tend, soak, floorOf } from './weakness.js';
 import { usePower, stepPower, habits, frozen } from './powers.js';
 import { levelOf, split, rank, ready, mates, several, openDark, reflect, flight, travel, gather, stepFusions, amp, free, spend, raise, armed, fitted as inPlace } from './fusions.js';
@@ -186,9 +187,11 @@ function stepWeapons(g, dt) {
     g.timers[id] = (g.timers[id] ?? .3) - dt; if (g.timers[id] <= 0) { g.timers[id] = w.cd * s.cooldown * (id === 'option' && g.ship === 'hive' ? .75 : 1) / hurry(g, id); FIRE[id](g, w, s); onFire(g, id, w, s); const again = gear(g, 'recycler'); if (again && w.cd > .15 && g.rng() < again) { g.timers[id] = .06; const m = rank(g, 'magazine'); if (m) { g.kit.quick = g.time < (g.kit.loaded || 0) ? Math.min(m.most, g.kit.quick + 1) : 1; g.kit.loaded = g.time + m.life; } } }
   }
   carry(g, dt, Object.assign(id => g.weapons[id] && weaponStats(g, id), { area: s.area })); stepEvolutions(g, dt);
+  const chief = boss(g), dome = chief && !(chief.hid > 0) && !(chief.enter > 0) && !(chief.morph > 0) && !chief.sleeps && !soak(g, chief) ? chief : null;
   for (const q of g.shots) {
     if (!q.set) load(g, q); if (q.kind === 'missile') { q.life -= dt; q.arm -= dt; q.speed = Math.min(250 * (q.fast || 1), q.speed + 260 * dt); if (!q.target || q.target.gone) q.target = closest(g, q.x, q.y, q.id === 'micro' ? 240 : 420, q.skip); if (q.target) q.a = turnTo(q.a, Math.atan2(q.target.y - q.y, q.target.x - q.x), 7 * dt); q.vx = Math.cos(q.a) * q.speed; q.vy = Math.sin(q.a) * q.speed; }
     q.x += q.vx * dt; q.y += q.vy * dt; const wall = solidAt(g.world, q.x, q.y); if (q.blast && (wall || q.life <= 0)) { explode(g, q, s); continue; } if (wall) { q.gone = true; hitTile(g, q.x, q.y, q.dmg); emit(g, 'spark', { x: q.x - q.vx * dt, y: q.y, wall: true }); continue; } if (Math.abs(q.x - p.x) > g.view.w + 40 || Math.abs(q.y - p.y) > g.view.h + 40) { q.gone = true; continue; }
+    if (dome && breaks(g, dome, q, dt)) { dome.parry = (dome.parry || 0) + 1; dome.struck = { x: q.x, y: q.y, at: q }; if (q.blast) explode(g, q, s); q.gone = true; continue; }
     if (q.arm > 0) continue; for (const f of g.foes) if (!f.gone && !q.hit?.has(f.id) && near(f, q.x, q.y, q.r)) { if (q.blast) { explode(g, q, s); break; } const stopped = shielded(f, Math.sign(q.vx)); g.blow = q; strike(g, f, q.dmg * (stopped ? FOES[f.kind].boss ? .35 : .15 : 1), q.id, stopped); g.blow = null; emit(g, stopped ? 'block' : 'spark', { x: q.x, y: q.y }); if (stopped || f.struck?.at === q) { q.gone = true; break; } if (q.pierce-- > 0) (q.hit ||= new Set()).add(f.id); else { q.gone = true; break; } }
   }
   for (const list of [g.beams, g.lines]) for (const b of list) if ((b.t += dt) > b.life) b.gone = true;

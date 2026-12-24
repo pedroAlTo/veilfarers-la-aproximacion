@@ -52,7 +52,7 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
   // hard edges and an outline for each part. From the shape of each part it also works out the volume, so the
   // lights of the scene can shade it. Each drawing gives three pictures: `a` colour, `n` direction of the
   // surface, and `e` what shines by itself.
-  const Z$1 = 2, INK = '#0b0911';
+  const Z = 2, INK = '#0b0911';
   const RAMPS = {
     r: ['#430d25', '#8f1a3a', '#d42f4b', '#ff7a6b'], s: ['#1a2733', '#3b5262', '#6f8b9b', '#c0d6d8'], d: ['#14121f', '#29263a', '#474360', '#777195'], g: ['#1d3330', '#3d5f55', '#6b9474', '#b0cf9c'],
     b: ['#2c1f28', '#54404a', '#836b6b', '#b9a294'], o: ['#4a1420', '#a5351a', '#ec651f', '#ffb454'], p: ['#25124a', '#51299a', '#8752dd', '#c79bff'], a: ['#4d2c0c', '#98651a', '#dea42f', '#ffe588'],
@@ -63,16 +63,16 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
 
   function sheet(W, H) { return { W, H, a: new Uint8ClampedArray(W * H * 4), n: new Uint8ClampedArray(W * H * 4), e: new Uint8ClampedArray(W * H * 4) }; }
   const canvasOf = (data, W, H) => { const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').putImageData(new ImageData(data, W, H), 0, 0); return c; };
-  const toCanvases = s => ({ a: canvasOf(s.a, s.W, s.H), n: canvasOf(s.n, s.W, s.H), e: canvasOf(s.e, s.W, s.H), w: s.W / Z$1, h: s.H / Z$1 });
+  const toCanvases = s => ({ a: canvasOf(s.a, s.W, s.H), n: canvasOf(s.n, s.W, s.H), e: canvasOf(s.e, s.W, s.H), w: s.W / Z, h: s.H / Z });
 
   // See the README for the drawing language. `parts` is a list of parts; a part is a list of strings:
   //   'r2 x,y x,y x,y' polygon, 'r2- …' line, 'r2* …' pixels, 'r2# x,y,w,h' rectangle, 'r2o x,y,rx,ry' ellipse
   // Options in the first element: { flip: h } mirrors top to bottom, { sy, cy } squeezes, { dx, dy } moves, { bare } without outline.
   function draw(w, h, parts, { sx = 1, rocky = false } = {}) {
-    const W = Math.round(w * Z$1), H = Math.round(h * Z$1), out = sheet(W, H);
+    const W = Math.round(w * Z), H = Math.round(h * Z), out = sheet(W, H);
     for (const [partNo, part] of parts.entries()) {
       let o = {}, list = part; if (typeof part[0] === 'object') { o = part[0]; list = part.slice(1); } const layer = new Array(W * H); let x0 = W, x1 = 0, y0 = H, y1 = 0;
-      const place = (x, y) => { if (o.flip) y = o.flip - y; if (o.sy) y = (y - o.cy) * o.sy + o.cy; return [((x + (o.dx || 0) - w / 2) * sx + w / 2) * Z$1, (y + (o.dy || 0)) * Z$1]; };
+      const place = (x, y) => { if (o.flip) y = o.flip - y; if (o.sy) y = (y - o.cy) * o.sy + o.cy; return [((x + (o.dx || 0) - w / 2) * sx + w / 2) * Z, (y + (o.dy || 0)) * Z]; };
       const tone = k => o.flip && RAMPS[k[0]] && +k[1] > 0 ? k[0] + (k[1] - 1) : k, put = (x, y, c) => { if (x >= 0 && y >= 0 && x < W && y < H) { layer[y * W + x] = c; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } };
       const fill = (poly, c) => { let top = H, low = 0; for (const [, y] of poly) { top = Math.min(top, y); low = Math.max(low, y); } for (let y = Math.max(0, Math.floor(top)); y < Math.min(H, low); y++) { const cuts = []; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [ax, ay] = poly[i], [bx, by] = poly[j], v = y + .5; if (ay > v !== by > v) cuts.push(ax + (v - ay) / (by - ay) * (bx - ax)); } cuts.sort((a, b) => a - b); for (let i = 0; i < cuts.length; i += 2) for (let x = Math.max(0, Math.ceil(cuts[i] - .5)); x < Math.min(W, cuts[i + 1] - .5); x++) put(x, y, c); } };
       for (const s of list) {
@@ -108,7 +108,7 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
 
   // Paints pieces of the map pixel by pixel, in world coordinates, so rock, metal and crystal run on from tile
   // to tile without repeating. Gives colour, surface direction and glow, like the sprites.
-  const T = rules.TILE * Z$1, mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), hex$1 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), ramp = list => { const c = list.map(hex$1); return Array.from({ length: 12 }, (_, i) => { const u = i / 11 * (c.length - 1), k = Math.min(c.length - 2, Math.floor(u)); return mix(c[k], c[k + 1], u - k); }); };
+  const T = rules.TILE * Z, mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), hex$1 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), ramp = list => { const c = list.map(hex$1); return Array.from({ length: 12 }, (_, i) => { const u = i / 11 * (c.length - 1), k = Math.min(c.length - 2, Math.floor(u)); return mix(c[k], c[k + 1], u - k); }); };
   // Materials, by number. `art`: its set of drawings in art/entornos. `back`: colours of the walls behind. `light`: its windows. `map`: on the map.
   // `made`: it was built, so the walls behind have ribs and windows. In the rest they are the same ground in the shade.
   const MATERIALS = [
@@ -153,9 +153,9 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
           const k = (((block >> 3) * T + fy) * ground.w + (block & 7) * T + fx) * 4; if (ground.a[k + 3] < 120) { if (back || code === rules.CRACKED) backdrop(); continue; }
           const q = ((wy % stone.h) * stone.w + wx % stone.w) * 4, z = Math.max(0, Math.min(1, (e - 7) / 6)), deep = 1.3 - .42 * Math.min(1, e / 40), pick = c => mix([ground[c][k], ground[c][k + 1], ground[c][k + 2]], [stone[c][q], stone[c][q + 1], stone[c][q + 2]], z); col = pick('a').map(c => c * deep); const lit = pick('e'); if (lit[0] + lit[1] + lit[2] > 40) glow = lit.map(c => c * .8);
           h = Math.min(e, 10) * .8 + (col[0] + col[1] + col[2]) / 70; shiny = hard || m === 3 || m === 5 ? 1 : 0;
-          if (code === rules.CRACKED) { let c = 9; for (const line of CRACK) c = Math.min(c, toLine(fx / Z$1, fy / Z$1, line)); c += (g - .5) * .5; col = col.map(q => q * 1.25 + 10); if (c < .6) { col = [14, 8, 12]; h -= 6; glow = worn ? [255, 140, 60] : [150, 78, 30]; } else if (c < 1.2) col = col.map(q => Math.min(255, q * 1.5 + 30)); if (worn && s > .52) col = col.map(q => q * .6); }
+          if (code === rules.CRACKED) { let c = 9; for (const line of CRACK) c = Math.min(c, toLine(fx / Z, fy / Z, line)); c += (g - .5) * .5; col = col.map(q => q * 1.25 + 10); if (c < .6) { col = [14, 8, 12]; h -= 6; glow = worn ? [255, 140, 60] : [150, 78, 30]; } else if (c < 1.2) col = col.map(q => Math.min(255, q * 1.5 + 30)); if (worn && s > .52) col = col.map(q => q * .6); }
         } else if (code === rules.PANEL) {
-          shiny = 1; const c = fx % 11, y = fy % 11; h = 4; const sheen = ((wx + wy * .6) % 90) / 90; col = mix([22, 34, 96], [70, 128, 236], sheen * sheen * .9 + (fy < 4 ? .2 : 0)); if (c === 0 || y === 0) { col = [12, 16, 44]; h = 2; } else if (c === 1 || y === 1) col = mix(col, [150, 200, 255], .4); if (e < 4) { col = null; v = e < 1.2 ? 0 : fy < 4 && u ? 10 : 6; h = 7; } if (worn) { const q = toLine(fx / Z$1, fy / Z$1, CRACK[(seed % 5) * 2]); if (q < .8) { col = [8, 8, 18]; h = 0; } if (s > .57) glow = [255, 150, 60]; }
+          shiny = 1; const c = fx % 11, y = fy % 11; h = 4; const sheen = ((wx + wy * .6) % 90) / 90; col = mix([22, 34, 96], [70, 128, 236], sheen * sheen * .9 + (fy < 4 ? .2 : 0)); if (c === 0 || y === 0) { col = [12, 16, 44]; h = 2; } else if (c === 1 || y === 1) col = mix(col, [150, 200, 255], .4); if (e < 4) { col = null; v = e < 1.2 ? 0 : fy < 4 && u ? 10 : 6; h = 7; } if (worn) { const q = toLine(fx / Z, fy / Z, CRACK[(seed % 5) * 2]); if (q < .8) { col = [8, 8, 18]; h = 0; } if (s > .57) glow = [255, 150, 60]; }
         } else { backdrop(); continue; }
         put(col || STEEL[Math.max(0, Math.min(11, Math.round(v)))]);
         function put(c, dark = 1) { out.a[p] = c[0] * dark; out.a[p + 1] = c[1] * dark; out.a[p + 2] = c[2] * dark; out.a[p + 3] = 255; height[i] = h; metal[i] = shiny ? 255 : 90; if (glow) { out.e[p] = glow[0]; out.e[p + 1] = glow[1]; out.e[p + 2] = glow[2]; } out.e[p + 3] = 255; }
@@ -2981,45 +2981,54 @@ void main(){ vec2 u = uv; if (wave.w > 0.) { vec2 d = (uv - wave.xy) * res; floa
     };
   }
 
-  // The shield of a boss that cannot be hurt now: energy that wraps its hull, wherever its arms and its wings go. It is
-  // denser at its edge and clear in the middle, with a mesh of cells that lights up in waves, and a ripple where each shot hits. Only light: it is made from the outline of the boss at that moment.
-  const Z = 1.5, PAD = 46, BEAT = 1 / 20, TONES = { cyan: ['#2f8dff', '#7fe3ff', '#e9fcff', [.4, 1.1, 1.7]], rose: ['#a02cff', '#ff7ae6', '#fff0fd', [1.4, .5, 1.6]] };
-  const around = (n, r) => Array.from({ length: n }, (_, i) => [Math.cos(i / n * 6.2832) * r, Math.sin(i / n * 6.2832) * r]);
-  function createWardShow({ E, S, lamp, puff, X, Y }) {
-    let made = null, hits = [], last = null, owner = null;
-    const own = (w, h) => { const c = canvas(w, h); return c.getContext('2d'); }, wipe = c => { c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.clearRect(0, 0, c.canvas.width, c.canvas.height); };
-    // The mesh: hexagonal cells, some of them full, on a piece as large as the shield.
-    function mesh(w, h) {
-      const k = own(w, h), r = 13 * Z, dx = r * 1.732, dy = r * 1.5; k.strokeStyle = '#fff'; k.fillStyle = '#fff'; k.lineWidth = 1.3; let n = 0;
-      for (let y = 0, j = 0; y < h + r; y += dy, j++) for (let x = j % 2 ? dx / 2 : 0; x < w + r; x += dx) { k.beginPath(); for (let i = 0; i < 6; i++) k.lineTo(x + Math.sin(i * 1.0472) * r * .93, y + Math.cos(i * 1.0472) * r * .93); k.closePath(); k.globalAlpha = .75; k.stroke(); n = (n * 73 + 41) % 101; k.globalAlpha = n < 14 ? .34 : .07; k.fill(); } return k.canvas;
-    }
-    function room(s) {
-      const w = Math.ceil((s.w + PAD * 2) * Z), h = Math.ceil((s.h + PAD * 2) * Z); if (made?.w === w && made.h === h) return made;
-      return made = { w, h, at: -1, body: own(w, h), field: own(w, h), rim: own(w, h), edge: own(w, h), net: own(w, h), out: own(w, h), mesh: mesh(w, h) };
-    }
-    const swell = (to, from, r, n) => { for (const [x, y] of around(n, r * Z)) to.drawImage(from.canvas, x, y); };
-    function trace(m, f, s) {
-      for (const c of [m.body, m.field, m.rim, m.edge]) wipe(c); m.body.setTransform(Z, 0, 0, Z, 0, 0); S.giants.draw({ a: m.body }, f.kind, f.t, m.w / 2 / Z, m.h / 2 / Z, f.dir, { only: 'a' });
-      // The wrapping: the boss out of focus, over itself until it is whole. Its edge: what is left of it when its own middle, out of focus, is taken away.
-      m.edge.filter = `blur(${10 * Z}px)`; m.edge.drawImage(m.body.canvas, 0, 0); m.edge.filter = 'none'; for (let i = 0; i < 9; i++) m.field.drawImage(m.edge.canvas, 0, 0); for (let i = 0; i < 2; i++) { m.rim.drawImage(m.field.canvas, 0, 0); m.field.drawImage(m.rim.canvas, 0, 0); wipe(m.rim); }
-      wipe(m.edge); m.edge.drawImage(m.field.canvas, 0, 0); m.edge.globalCompositeOperation = 'destination-out'; m.edge.filter = `blur(${11 * Z}px)`; m.edge.drawImage(m.field.canvas, 0, 0); m.edge.filter = 'none'; swell(m.rim, m.field, 1, 8);
-      m.rim.globalCompositeOperation = 'destination-out'; m.rim.drawImage(m.field.canvas, 0, 0); m.rim.drawImage(m.field.canvas, 0, 0); // the line outside
-    }
-    // The edge with its colour, that fades towards the middle.
-    const glow = (m, deep, tone) => { const c = m.veil ||= own(m.w, m.h); wipe(c); c.drawImage(m.edge.canvas, 0, 0); c.drawImage(m.edge.canvas, 0, 0); c.globalCompositeOperation = 'source-in'; const q = c.createLinearGradient(0, 0, 0, m.h); q.addColorStop(0, tone); q.addColorStop(.5, deep); q.addColorStop(1, tone); c.fillStyle = q; c.fillRect(0, 0, m.w, m.h); return c; };
-    return (g, f, time, moving) => {
-      const s = S.giants.get(f.kind); if (!s) return; const m = room(s), [deep, tone, pale, light] = TONES[f.ward > 0 ? 'rose' : 'cyan'], x = X(f.x), y = Y(f.y), left = x - m.w / 2 / Z, top = y - m.h / 2 / Z;
-      if (owner !== f.id) { owner = f.id; m.at = -1; hits = []; last = f.struck; } if (Math.abs(time - m.at) > BEAT) { m.at = time; trace(m, f); }
-      if (f.struck && f.struck !== last) { last = f.struck; if (hits.length < 7) hits.push({ x: Math.max(-s.w * .5, Math.min(s.w * .5, last.x - f.x)), y: Math.max(-s.h * .46, Math.min(s.h * .46, last.y - f.y)), t: time }); if (moving) for (let i = 0; i < 4; i++) puff({ look: 'spark', x: f.x + hits.at(-1).x, y: f.y + hits.at(-1).y, vx: (Math.random() - .5) * 240, vy: (Math.random() - .5) * 240, life: .22, c: pale }); }
-      hits = hits.filter(h => time - h.t < .55 && time >= h.t); const c = m.net, W = m.w, H = m.h, spot = (px, py, r0, r1, power) => { const q = c.createRadialGradient(px, py, Math.max(0, r0), px, py, Math.max(1, r1)); q.addColorStop(0, '#fff0'); q.addColorStop(.6, `rgba(255,255,255,${power})`); q.addColorStop(1, '#fff0'); c.fillStyle = q; c.fillRect(0, 0, W, H); };
-      // Where the mesh is lit: a slow wave along the hull, and rings that open from each hit.
-      wipe(c); c.drawImage(m.edge.canvas, 0, 0); c.drawImage(m.edge.canvas, 0, 0); c.fillStyle = 'rgba(255,255,255,.05)'; c.fillRect(0, 0, W, H); const u = (time * .42) % 1, sweep = c.createLinearGradient((u * 1.7 - .5) * W, 0, (u * 1.7 - .15) * W, H * .35); sweep.addColorStop(0, '#fff0'); sweep.addColorStop(.7, 'rgba(255,255,255,.5)'); sweep.addColorStop(1, '#fff0'); c.fillStyle = sweep; c.fillRect(0, 0, W, H);
-      for (const h of hits) { const v = (time - h.t) / .55, r = (20 + v * 130) * Z; spot(W / 2 + h.x * Z, H / 2 + h.y * Z, r - 55 * Z, r, (1 - v) * .95); }
-      c.globalCompositeOperation = 'destination-in'; c.drawImage(m.mesh, 0, 0); c.drawImage(m.field.canvas, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = tone; c.fillRect(0, 0, W, H);
-      // The two lines: a soft wide one, and a sharp one whose light runs around.
-      const o = m.out; wipe(o); o.drawImage(m.rim.canvas, 0, 0); o.globalCompositeOperation = 'source-in'; const run = o.createConicGradient(time * 1.5, W / 2, H / 2); for (const [k, v] of [[0, tone], [.12, pale], [.2, tone], [.36, deep], [.5, tone], [.62, pale], [.7, tone], [.86, deep], [1, tone]]) run.addColorStop(k, v); o.fillStyle = run; o.fillRect(0, 0, W, H);
-      const beat = .8 + Math.sin(time * 5) * .1 + (hits.length ? .15 : 0), show = (pic, a, grow = 0) => { E.globalAlpha = a; E.drawImage(pic.canvas, left - grow, top - grow, W / Z + grow * 2, H / Z + grow * 2); }; E.save(); E.globalCompositeOperation = 'lighter';
-      show(glow(m, deep, tone), .56 * beat); show(c, 1); show(o, .22 * beat, 2); show(o, Math.min(1, beat)); E.restore(); E.globalAlpha = 1; lamp(f.x, f.y, s.w * .62, light, .55 + (hits.length ? .3 : 0));
+  // The shield of a boss that cannot be hurt now: a dome of glass between it and the ship (its place and its size, in rules/ward.js).
+  // Almost clear, with a bright front edge that dies away towards its ends. Its cells follow the curve and light up where a shot breaks,
+  // it opens from its middle, and when what holds it falls it goes to pieces. Only light, by code.
+  const TONES = { cyan: { deep: '#1667e8', tone: '#4fc4ff', pale: '#e4faff', light: [.35, 1.1, 1.8] }, green: { deep: '#0a9c62', tone: '#4dffb0', pale: '#f0ffe8', light: [.4, 1.7, .9] } };
+  const LEAN$1 = .5, HOLD = .34, CELL = .135, noise = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
+  // A point of the dome: `p` radians from its middle, towards `q`. The dome leans to whoever looks, so that its inside is seen. x goes to the front.
+  const on = (p, q) => { const z = Math.sin(p) * Math.cos(q), y = Math.sin(p) * Math.sin(q), x = Math.cos(p); return [x * Math.cos(LEAN$1) - z * Math.sin(LEAN$1), y, x * Math.sin(LEAN$1) + z * Math.cos(LEAN$1)]; };
+  const MOST = data.DOME.half + LEAN$1 * .6, CELLS = [], DUST = [];
+  for (let j = -12; j <= 12; j++) for (let i = -12; i <= 12; i++) {
+    const u = (i + (j & 1) / 2) * CELL * 1.732, v = j * CELL * 1.5, p = Math.hypot(u, v); if (p > MOST) continue; const at = on(p, Math.atan2(v, u)); if (Math.abs(Math.atan2(at[1], at[0])) > data.DOME.half || at[2] < -0.12) continue;
+    const n = CELLS.length + 1, ends = 1 - Math.min(1, p / MOST); if (ends < .3 && noise(n) > ends * 2.6 + .16) continue; // its end is broken, not cut
+    CELLS.push({ at, n, fade: Math.min(1, ends * 2.1 + .1), p, rim: (1 - Math.max(0, at[2])) ** 2, line: [1, .8].map(k => Array.from({ length: 6 }, (_, c) => { const a = c * 1.0472 + .5236, U = u + Math.cos(a) * CELL * k * .95, V = v + Math.sin(a) * CELL * k * .95; return on(Math.hypot(U, V), Math.atan2(V, U)); })) });
+  }
+  for (let n = 0; n < 210; n++) { const p = Math.sqrt(noise(n + .3)) * MOST, at = on(p, noise(n + .7) * 6.2832); if (at[2] > -0.1) DUST.push({ at, p, n, fade: 1 - p / MOST * .7 }); }
+  function createWardShow({ E, energy, lamp, puff, X, Y }) {
+    const glass = {}, st = { id: null, open: 0, hits: [], last: null, tone: 'cyan', bits: [], was: 0 };
+    // The glass itself, looking to the right: a thin bright edge, a glow inside it, and nothing at the back.
+    const pane = name => glass[name] ||= (() => {
+      const R = 460, S = R * 2 + 40, c = canvas(S, S), k = c.getContext('2d'), { deep, tone, pale } = TONES[name], g = k.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, R + 14), at = r => r * R / (R + 14), hex = (h, a) => h + Math.round(a * 255).toString(16).padStart(2, '0');
+      for (const [r, q, a] of [[0, deep, 0], [.55, deep, .02], [.8, deep, .13], [.93, tone, .3], [.978, tone, .62], [.992, pale, 1], [1, pale, 1], [1.006, tone, .4], [1.03, tone, 0]]) g.addColorStop(Math.min(1, at(r)), hex(q, a)); k.fillStyle = g; k.fillRect(0, 0, S, S);
+      // Streaks in the glass, that follow the curve.
+      k.globalCompositeOperation = 'lighter'; k.lineCap = 'round'; for (let i = 0; i < 46; i++) { const r = R * (.7 + noise(i + .1) * .28), a = (noise(i + .4) - .5) * 1.9, l = .05 + noise(i + .8) * .3; k.strokeStyle = hex(i % 4 ? tone : pale, .05 + noise(i + .6) * .13); k.lineWidth = 1 + noise(i + .2) * 5; k.beginPath(); k.arc(S / 2, S / 2, r, a, a + l); k.stroke(); }
+      k.globalCompositeOperation = 'destination-in'; const m = k.createLinearGradient(S / 2 + Math.cos(data.DOME.half) * R, 0, S / 2 + R, 0); m.addColorStop(0, '#0000'); m.addColorStop(.22, '#0004'); m.addColorStop(.62, '#000'); k.fillStyle = m; k.fillRect(0, 0, S, S); return { c, R, S };
+    })();
+    return (g, f, shut, time, moving) => {
+      const dt = Math.min(.05, Math.max(0, time - st.was)); st.was = time; if (st.id !== f.id) Object.assign(st, { id: f.id, open: 0, hits: [], bits: [], last: f.struck });
+      const before = st.open; st.open = Math.max(0, Math.min(1, st.open + (shut ? dt / HOLD : -dt / .12))); if (shut) st.tone = f.ward > 0 ? 'green' : 'cyan'; const T = TONES[st.tone], o = rules.domeOf(f), c = Math.cos(o.a), s = Math.sin(o.a), put = ([x, y], r = o.r) => [X(o.x + (x * c - y * s) * r), Y(o.y + (x * s + y * c) * r)];
+      if (before === 1 && st.open < 1 && !(f.hid > 0)) for (const q of CELLS) if (noise(q.n + 5) < .75) { const [x, y] = put(q.at); st.bits.push({ x: x - X(0), y: y - Y(0), vx: (q.at[0] * c - q.at[1] * s) * 130 + (Math.random() - .5) * 90, vy: (q.at[0] * s + q.at[1] * c) * 130 + (Math.random() - .5) * 90, a: Math.random() * 6, va: (Math.random() - .5) * 12, r: CELL * o.r * (.35 + Math.random() * .5), t: 0, tone: st.tone }); }
+      if (f.struck && f.struck !== st.last) {
+        st.last = f.struck; const w = Math.atan2(f.struck.y - o.y, f.struck.x - o.x) - o.a, a = Math.max(-1.13 * .92, Math.min(data.DOME.half * .92, Math.atan2(Math.sin(w), Math.cos(w)))), near = st.hits.find(h => Math.abs(h.a - a) < .1 && time - h.t < .07);
+        if (!near && st.hits.length < 9) { st.hits.push({ a, at: [Math.cos(a), Math.sin(a), 0], t: time, n: Math.random() * 6 }); if (moving) { const [x, y] = [o.x + Math.cos(o.a + a) * o.r, o.y + Math.sin(o.a + a) * o.r]; for (let i = 0; i < 7; i++) { const b = o.a + a + (i % 2 ? 1 : -1) * (.5 + Math.random() * 1.05), v = 120 + Math.random() * 260; puff({ look: 'spark', x, y, vx: Math.cos(b) * v, vy: Math.sin(b) * v, life: .18 + Math.random() * .2, c: i % 3 ? T.tone : '#ffffff' }); } } }
+      }
+      st.hits = st.hits.filter(h => time - h.t < .6 && time >= h.t); E.save(); E.globalCompositeOperation = 'lighter'; E.lineJoin = 'round';
+      if (st.open > 0) {
+        const u = st.open, hot = st.hits.reduce((n, h) => Math.max(n, 1 - (time - h.t) / .35), 0), p = pane(st.tone), z = o.r / p.R; E.save(); E.translate(X(o.x), Y(o.y)); E.rotate(o.a); if (u < 1) { E.beginPath(); E.moveTo(0, 0); E.arc(0, 0, o.r * 1.1, -1.13 * u, data.DOME.half * u); E.clip(); } E.globalAlpha = .62 + hot * .3 + Math.sin(time * 3.1) * .05; E.drawImage(p.c, -p.S / 2 * z, -p.S / 2 * z, p.S * z, p.S * z); E.restore();
+        for (const q of CELLS) {
+          if (q.p > MOST * u) continue; let lit = Math.max(0, Math.sin(time * 1.1 + q.p * 5 - q.n * .37)) ** 6 * .16, core = 0; for (const h of st.hits) { const v = (time - h.t) / .6, d = Math.hypot(q.at[0] - h.at[0], q.at[1] - h.at[1], q.at[2] - h.at[2]); lit += Math.exp(-((d - v * 1.25) ** 2) / .018) * (1 - v) * .75; core += Math.exp(-d * d / .055) * (1 - v) ** 2; } if (u < 1) lit += Math.max(0, 1 - Math.abs(q.p / MOST - u) * 5);
+          const a = q.fade * (.1 + q.rim * .3 + lit + core), way = k => { E.beginPath(); for (const w of q.line[k]) E.lineTo(...put(w)); E.closePath(); };
+          way(0); E.globalAlpha = Math.min(.9, a); E.strokeStyle = core > .45 ? T.pale : T.tone; E.lineWidth = .9 + Math.min(1.3, core + lit); E.stroke(); const fill = q.fade * (lit * .32 + core * .5 + (noise(q.n) < .16 ? .07 : .012)); if (fill > .02) { way(1); E.globalAlpha = Math.min(.6, fill); E.fillStyle = T.tone; E.fill(); }
+        }
+        for (const q of DUST) { if (q.p > MOST * u) continue; const b = .5 + .5 * Math.sin(time * (1.4 + noise(q.n) * 3) + q.n * 2.1), [x, y] = put(q.at), r = .6 + noise(q.n + 2) * 1.1; E.globalAlpha = q.fade * b * (.55 + hot * .4); E.fillStyle = q.n % 3 ? T.tone : T.pale; E.fillRect(x - r, y - r, r * 2, r * 2); }
+        for (const h of st.hits) { const v = (time - h.t) / .6, [x, y] = put(h.at), k = Math.max(0, 1 - v * 2.6); // flat against the glass: it spreads along it
+          if (k > 0) { energy.burst(st.tone, x, y, 30 + v * 40, h.n, k); E.globalCompositeOperation = 'lighter'; E.save(); E.translate(x, y); E.rotate(o.a + h.a); E.scale(.28, 1); energy.burst('cyan', 0, 0, 34 + v * 150, h.n, k * .8); E.restore(); }
+          E.strokeStyle = '#ffffff'; E.lineCap = 'round'; for (const side of [-1, 1]) { const from = v * .5, to = from + .24 * (1 - v); E.globalAlpha = (1 - v) ** 1.5; E.lineWidth = 3.4 * (1 - v); E.beginPath(); const b = o.a + h.a; side > 0 ? E.arc(X(o.x), Y(o.y), o.r, b + from, b + Math.max(from, Math.min(to, data.DOME.half - h.a))) : E.arc(X(o.x), Y(o.y), o.r, b - Math.max(from, Math.min(to, data.DOME.half + h.a)), b - from); E.stroke(); } }
+        const front = [o.x + c * o.r * .96, o.y + s * o.r * .96]; lamp(front[0], front[1], 120 + hot * 90, T.light, .45 * u + hot * .5);
+      }
+      st.bits = st.bits.filter(b => (b.t += dt) < .7); for (const b of st.bits) { const v = b.t / .7, x = X(0) + b.x + b.vx * b.t * (1 - v * .4), y = Y(0) + b.y + b.vy * b.t * (1 - v * .4), w = TONES[b.tone]; E.beginPath(); for (let i = 0; i < 6; i++) { const q = i * 1.0472, X1 = Math.cos(q) * b.r * Math.cos(b.a + b.va * b.t), Y1 = Math.sin(q) * b.r; E.lineTo(x + X1 * Math.cos(b.a) - Y1 * Math.sin(b.a), y + X1 * Math.sin(b.a) + Y1 * Math.cos(b.a)); } E.closePath(); E.globalAlpha = (1 - v) * .8; E.strokeStyle = w.pale; E.lineWidth = 1.1; E.stroke(); E.globalAlpha = (1 - v) * .28; E.fillStyle = w.tone; E.fill(); }
+      E.restore(); E.globalAlpha = 1;
     };
   }
 
@@ -3456,7 +3465,7 @@ void main(){ vec2 u = uv; if (wave.w > 0.) { vec2 d = (uv - wave.xy) * res; floa
           if (f.core) { const q = 24 + Math.sin(time * 9) * 4; energy.burst(f.kind === 'titan' ? 'violet' : 'cyan', x + f.dir * 4, y, q * 1.6, time * 3); lamp(f.x, f.y, 170, [1.3, .5, 1.7]); }
           if (info.boss) { lamp(f.x, f.y - 40, 170, info.veil ? [.85, .55, 1.3] : [.8, .7, .6]); if (f.hp < f.maxHp / 2 && moving && Math.random() < .25) puff({ look: info.veil ? 'veil' : 'fire', x: f.x + (Math.random() - .5) * s.w * .7, y: f.y + (Math.random() - .5) * 90, r: 5 + Math.random() * 6, life: .6, vy: -14 }); } if (info.elite) { const top = y - s.h / 2 - 9; block(x - 27, top, 54, 5, INK); block(x - 26, top + 1, 52 * Math.max(0, f.hp / f.maxHp), 3, '#ff4433'); lamp(f.x, f.y - 20, 130, info.veil ? [.8, .55, 1.2] : [.95, .75, .55]); }
         }
-        if (L?.boss && !L.boss.gone) lane.boss(L.boss, time); const chief = !L && rules.boss(g); if (chief) { acts.over(g, chief, time, moving); acts.rays(g, time); acts.cover(g, chief, time, W, H); } if (chief && !chief.sleeps && !(chief.hid > 0) && !(chief.enter > 0) && !(chief.morph > 0) && !rules.soak(g, chief)) showWard(g, chief, time, moving);
+        if (L?.boss && !L.boss.gone) lane.boss(L.boss, time); const chief = !L && rules.boss(g); if (chief) { acts.over(g, chief, time, moving); acts.rays(g, time); acts.cover(g, chief, time, W, H); } if (chief) showWard(g, chief, !chief.sleeps && !(chief.hid > 0) && !(chief.enter > 0) && !(chief.morph > 0) && !rules.soak(g, chief), time, moving);
         if (g.beast) coverBeast(g.beast); arsenal.foes(g);
         const tone = data.SHIPS[view.ship].tone; for (const b of g.beams) {
           const dir = p.dir * b.back, x = px + dir * 25, u = b.steady ? .1 : b.t / b.life, h = Math.max(.8, b.width / 2 * (1 - u * u)) * 1.7, len = b.len; box(A, dir > 0 ? x : x - len, py - h * .5, len, h, '#1a1440'); energy.beam(tone === 'green' ? 'green' : 'rift', x, py, dir, len, h * 1.25, time); energy.burst('cyan', x, py, h * 2.1 + 5, time * 9); energy.burst('violet', x + dir * len, py, h * 2.3 + 7 + Math.random() * 4, -time * 7);

@@ -2,8 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, step, spawn, strike, boss, stats } from '../src/rules/game.js';
-import { FOES, STAGE, WEAK, EVENTS } from '../src/data/index.js';
+import { DOME, FOES, STAGE, WEAK, EVENTS } from '../src/data/index.js';
 import { partsOf, soak, tell, isPart } from '../src/rules/weakness.js';
+import { breaks, domeOf } from '../src/rules/ward.js';
 import { startEvent } from '../src/rules/events.js';
 import { arena, MID, TILE } from '../src/rules/world.js';
 const ALL = ['kryx', 'goliath', 'colossus', 'kraken', 'titan', 'quartz', 'sentinel', 'engine', 'heart'];
@@ -28,4 +29,9 @@ test('los eventos nuevos: el pozo arrastra, el rival deja un cofre y los suminis
   const h = calm(); startEvent(h, 'ace'); const ace = h.event.foe; run(h, 1); strike(h, ace, 1e9, 'cannon'); run(h, .1); assert.equal(h.items.filter(o => o.kind === 'chest' && !o.still).length, 1); assert.equal(h.event, null); const q = calm(); startEvent(q, 'ace'); run(q, EVENTS.ace.life + 6); assert.ok(!q.foes.some(o => o.kind === 'ace'), 'se marcha');
   const k = calm(); run(k, .3); startEvent(k, 'drop'); assert.equal(k.items.filter(o => o.pod).length, 3); run(k, EVENTS.drop.life + 1, () => { k.player.x = 200; k.player.y = 512; }); assert.equal(k.items.filter(o => o.pod).length, 0); assert.ok(stats(k).hull > 0);
 });
-test('el escudo de un jefe para los disparos, también los que atraviesan', () => { const [g, f] = meet('kryx'); f.enter = 0; f.act = null; run(g, .1); f.ward = 9; const q = { id: 'cannon', x: f.x, y: f.y, vx: 1, vy: 0, r: 4, dmg: 50, life: 2, pierce: 9, set: true }; g.shots.push(q); const was = f.hp; run(g, .05); assert.ok(q.gone); assert.equal(f.hp, was); assert.ok(f.struck && Math.abs(f.struck.x - f.x) < 60); });
+test('la cúpula de un jefe mira a la nave, para los disparos en su borde y deja pasar los que van a lo que la sostiene', () => {
+  assert.deepEqual(Object.keys(DOME.size).sort(), [...ALL].sort());
+  const fire = o => { const q = { id: 'cannon', vx: 600, vy: 0, r: 4, dmg: 50, life: 2, pierce: 9, set: true, ...o }; return q; }, [g, f] = meet('kryx'); f.enter = 0; f.act = null; run(g, 2); f.ward = 9; run(g, .1); const o = domeOf(f), q = fire({ x: o.x - o.r - 40, y: g.player.y }), was = f.hp; assert.ok(Math.abs(Math.cos(o.a - Math.atan2(g.player.y - f.y, g.player.x - f.x)) - 1) < .02);
+  q.x = o.x + Math.cos(o.a) * (o.r + 30); q.y = o.y + Math.sin(o.a) * (o.r + 30); q.vx = -Math.cos(o.a) * 600; q.vy = -Math.sin(o.a) * 600; g.foes = [f]; g.shots.push(q); run(g, .12); assert.ok(q.gone); assert.equal(f.hp, was); assert.ok(Math.abs(Math.hypot(q.x - o.x, q.y - o.y) - o.r) < 25, 'se rompe en la cúpula');
+  const [h, e] = meet('engine'); e.enter = 0; e.sleeps = false; run(h, .2); const part = partsOf(h, e)[0], d = domeOf(e), a = d.a, x = d.x + Math.cos(a) * (d.r - 2), y = d.y + Math.sin(a) * (d.r - 2); Object.assign(part, { x: d.x, y: d.y }); const to = { x, y, vx: -Math.cos(a) * 600, vy: -Math.sin(a) * 600, r: 4 }; assert.equal(breaks(h, e, to, 1 / 60), false, 'pasa hacia la esfera'); h.foes = [e]; assert.equal(breaks(h, e, to, 1 / 60), true);
+});

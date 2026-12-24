@@ -987,6 +987,9 @@ define(['exports'], (function (exports) { 'use strict';
     // The breath: debris falls and makes shelters; the ship breaks in, and whoever is outside when it comes loses this part of the hull.
     breath: { fall: 1.5, load: 5.6, burn: 1.5, share: .55, tired: 4.2, spots: 2 },
   };
+  // The dome that shuts a boss in (rules/ward.js). `size`: width and height of its hull. `near`: how much of its length is behind the dome. `gap`: units to spare.
+  // `half`: from the middle of the dome to its end, in radians. `turn`: radians a second.
+  const DOME = { near: 1, gap: 24, half: 1.13, turn: 2.6, size: { kryx: [380, 196], goliath: [400, 200], colossus: [385, 197], kraken: [430, 262], titan: [440, 175], quartz: [400, 267], sentinel: [440, 173], engine: [430, 266], heart: [360, 291] } };
 
   // The way of a run. After each boss two portals open and the player takes one of them.
   const OPTIONS = 2;
@@ -1215,6 +1218,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.BOSS_HP = BOSS_HP;
   exports.CORES = CORES;
   exports.DEVOURER = DEVOURER;
+  exports.DOME = DOME;
   exports.DOOR = DOOR;
   exports.DOORS = DOORS;
   exports.DRAG = DRAG;

@@ -1,5 +1,6 @@
 // How the bosses behave: how they come in, wake, change their body, call their own waves and choose what to do next.
 // Each act is a small plan with a warning, a blow and a rest. What each boss uses is in data/bosses.js.
+import { turnDome } from './ward.js';
 import { BOSSES, FIGHT, FOES } from '../data/index.js';
 import { arena, TILE, MAP_W, MID, SOLID, CRACKED, EMPTY, boxHits, clearTile, within } from './world.js';
 import { spawn, emit, aim, bullet, clamp, phase, stats, hurt, grade, shard } from './game.js';
@@ -105,7 +106,7 @@ export function begin(g, f, id) { f.act = { id, t: 0 }; f.last = id; f.parry = 0
 // ── One step of a boss ─────────────────────────────────────────────────────────────────────
 // `think`: how it moves and fires between two acts.
 export function stepBoss(g, f, dt, think) {
-  const plan = BOSSES[f.kind]; for (const k of ['ward', 'hid', 'bay', 'rush', 'weary']) f[k] = Math.max(0, (f[k] || 0) - dt); if (!plan) return think();
+  turnDome(g, f, dt); const plan = BOSSES[f.kind]; for (const k of ['ward', 'hid', 'bay', 'rush', 'weary']) f[k] = Math.max(0, (f[k] || 0) - dt); if (!plan) return think();
   if (f.sleeps) { f.wait = 1; const p = g.player; f.dozed = (f.dozed || 0) + dt; if (!f.waking && (Math.hypot(p.x - f.x, p.y - f.y) < FIGHT.near || f.parry > 0 || f.dozed > FIGHT.patience)) { f.waking = .01; emit(g, 'activate', { kind: f.kind, x: f.x, y: f.y }); } if (f.waking && (f.waking += dt) > FIGHT.wake) { f.sleeps = false; f.waking = 0; ring(g, f, 24, 90, 5); } return; }
   if (f.enter > 0) { f.enter -= dt; f.x += f.dir * 80 * dt; return; }
   const was = f.phase || 1; if (!f.act && phase(g, f) !== was) { endAct(g, f); f.rest = 2.4; if (plan.form === f.phase) { f.morph = FIGHT.morph; emit(g, 'morph', { kind: f.kind, x: f.x, y: f.y }); } else call(g, f, 2); }

@@ -1005,6 +1005,22 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
     },
   };
 
+  // The shield of a boss that cannot be hurt now: a dome of energy between it and the ship. It turns to face the ship, and shots break on it.
+  // The dome is a piece of a sphere, seen from the side. Its light is in draw/ward-show.js.
+  const toShip = (g, f) => Math.atan2(g.player.y - f.y, g.player.x - f.x);
+  // { x, y, r, a }: middle and radius of the sphere, and where the dome looks. Just large enough to cover the boss from that side.
+  function domeOf(f) {
+    const [w, h] = data.DOME.size[f.kind], a = f.facing ?? 0, c = Math.cos(a), s = Math.sin(a), far = Math.hypot(w / 2 * c, h / 2 * s) * data.DOME.near + data.DOME.gap, tall = Math.hypot(w / 2 * s, h / 2 * c), r = (tall + data.DOME.gap) / Math.sin(data.DOME.half);
+    return { x: f.x + c * (far - r), y: f.y + s * (far - r), r, a };
+  }
+  function turnDome(g, f, dt) { f.facing = f.facing == null ? toShip(g, f) : turnTo(f.facing, toShip(g, f), data.DOME.turn * dt); }
+  // Whether a shot breaks on the dome in this step. What flies towards a piece that holds the shield up goes through: that is how it falls.
+  function breaks(g, f, q, dt) {
+    const o = domeOf(f), x = q.x - o.x, y = q.y - o.y, now = Math.hypot(x, y); if (now > o.r + (q.r || 0) || Math.hypot(x - q.vx * dt, y - q.vy * dt) < o.r - 4) return false;
+    if (Math.abs(Math.atan2(Math.sin(Math.atan2(y, x) - o.a), Math.cos(Math.atan2(y, x) - o.a))) > data.DOME.half) return false; if (q.target?.of === f.id) return false;
+    const v = Math.hypot(q.vx, q.vy) || 1, ux = q.vx / v, uy = q.vy / v; return !g.foes.some(p => { if (p.of !== f.id || p.gone) return false; const dx = p.x - q.x, dy = p.y - q.y; return dx * ux + dy * uy > 0 && Math.abs(dx * uy - dy * ux) < data.FOES[p.kind].r + 34; });
+  }
+
   // What has to be done to hurt each boss. Every one asks for something different, and none of them is only a long bar of life:
   //   Rift Titan: at each phase, pylons shut it in a shield. Goliath: its front is armour; go behind it.
   //   Scrap Colossus: it covers itself with plates, and mends with the scrap that reaches it. Kraken: cut its tentacles.
@@ -1170,7 +1186,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   // ── One step of a boss ─────────────────────────────────────────────────────────────────────
   // `think`: how it moves and fires between two acts.
   function stepBoss(g, f, dt, think) {
-    const plan = data.BOSSES[f.kind]; for (const k of ['ward', 'hid', 'bay', 'rush', 'weary']) f[k] = Math.max(0, (f[k] || 0) - dt); if (!plan) return think();
+    turnDome(g, f, dt); const plan = data.BOSSES[f.kind]; for (const k of ['ward', 'hid', 'bay', 'rush', 'weary']) f[k] = Math.max(0, (f[k] || 0) - dt); if (!plan) return think();
     if (f.sleeps) { f.wait = 1; const p = g.player; f.dozed = (f.dozed || 0) + dt; if (!f.waking && (Math.hypot(p.x - f.x, p.y - f.y) < data.FIGHT.near || f.parry > 0 || f.dozed > data.FIGHT.patience)) { f.waking = .01; emit(g, 'activate', { kind: f.kind, x: f.x, y: f.y }); } if (f.waking && (f.waking += dt) > data.FIGHT.wake) { f.sleeps = false; f.waking = 0; ring(g, f, 24, 90, 5); } return; }
     if (f.enter > 0) { f.enter -= dt; f.x += f.dir * 80 * dt; return; }
     const was = f.phase || 1; if (!f.act && phase(g, f) !== was) { endAct(g, f); f.rest = 2.4; if (plan.form === f.phase) { f.morph = data.FIGHT.morph; emit(g, 'morph', { kind: f.kind, x: f.x, y: f.y }); } else call(g, f, 2); }
@@ -1739,9 +1755,11 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
       g.timers[id] = (g.timers[id] ?? .3) - dt; if (g.timers[id] <= 0) { g.timers[id] = w.cd * s.cooldown * (id === 'option' && g.ship === 'hive' ? .75 : 1) / hurry(g, id); FIRE[id](g, w, s); onFire(g, id, w, s); const again = gear(g, 'recycler'); if (again && w.cd > .15 && g.rng() < again) { g.timers[id] = .06; const m = rank(g, 'magazine'); if (m) { g.kit.quick = g.time < (g.kit.loaded || 0) ? Math.min(m.most, g.kit.quick + 1) : 1; g.kit.loaded = g.time + m.life; } } }
     }
     carry(g, dt, Object.assign(id => g.weapons[id] && weaponStats(g, id), { area: s.area })); stepEvolutions(g, dt);
+    const chief = boss(g), dome = chief && !(chief.hid > 0) && !(chief.enter > 0) && !(chief.morph > 0) && !chief.sleeps && !soak(g, chief) ? chief : null;
     for (const q of g.shots) {
       if (!q.set) ready(g, q); if (q.kind === 'missile') { q.life -= dt; q.arm -= dt; q.speed = Math.min(250 * (q.fast || 1), q.speed + 260 * dt); if (!q.target || q.target.gone) q.target = closest(g, q.x, q.y, q.id === 'micro' ? 240 : 420, q.skip); if (q.target) q.a = turnTo(q.a, Math.atan2(q.target.y - q.y, q.target.x - q.x), 7 * dt); q.vx = Math.cos(q.a) * q.speed; q.vy = Math.sin(q.a) * q.speed; }
       q.x += q.vx * dt; q.y += q.vy * dt; const wall = solidAt(g.world, q.x, q.y); if (q.blast && (wall || q.life <= 0)) { explode(g, q, s); continue; } if (wall) { q.gone = true; hitTile(g, q.x, q.y, q.dmg); emit(g, 'spark', { x: q.x - q.vx * dt, y: q.y, wall: true }); continue; } if (Math.abs(q.x - p.x) > g.view.w + 40 || Math.abs(q.y - p.y) > g.view.h + 40) { q.gone = true; continue; }
+      if (dome && breaks(g, dome, q, dt)) { dome.parry = (dome.parry || 0) + 1; dome.struck = { x: q.x, y: q.y, at: q }; if (q.blast) explode(g, q, s); q.gone = true; continue; }
       if (q.arm > 0) continue; for (const f of g.foes) if (!f.gone && !q.hit?.has(f.id) && near(f, q.x, q.y, q.r)) { if (q.blast) { explode(g, q, s); break; } const stopped = shielded(f, Math.sign(q.vx)); g.blow = q; strike(g, f, q.dmg * (stopped ? data.FOES[f.kind].boss ? .35 : .15 : 1), q.id, stopped); g.blow = null; emit(g, stopped ? 'block' : 'spark', { x: q.x, y: q.y }); if (stopped || f.struck?.at === q) { q.gone = true; break; } if (q.pierce-- > 0) (q.hit ||= new Set()).add(f.id); else { q.gone = true; break; } }
     }
     for (const list of [g.beams, g.lines]) for (const b of list) if ((b.t += dt) > b.life) b.gone = true;
@@ -1958,6 +1976,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   exports.boss = boss;
   exports.buy = buy;
   exports.createLog = createLog;
+  exports.domeOf = domeOf;
   exports.drifts = drifts$1;
   exports.extraCost = extraCost;
   exports.fitted = fitted;
