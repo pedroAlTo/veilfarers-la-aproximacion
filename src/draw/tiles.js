@@ -2,6 +2,7 @@
 // to tile without repeating. Gives colour, surface direction and glow, like the sprites.
 import { Z, sheet, toCanvases } from './pixel.js';
 import { at, soft, rough } from './noise.js';
+import { drift, ornaments, SURFACES } from './walls.js';
 import { TILE, SOLID, CRACKED, PANEL } from '../rules/world.js';
 const T = TILE * Z, mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), ramp = list => { const c = list.map(hex); return Array.from({ length: 12 }, (_, i) => { const u = i / 11 * (c.length - 1), k = Math.min(c.length - 2, Math.floor(u)); return mix(c[k], c[k + 1], u - k); }); };
 // Materials, by number. `art`: its set of drawings in art/entornos. `back`: colours of the walls behind. `light`: its windows. `map`: on the map.
@@ -37,7 +38,7 @@ const toLine = (x, y, [ax, ay, bx, by]) => { const dx = bx - ax, dy = by - ay, t
 export function paint(w, tx0, ty0, cols, rows, tone) {
   const W = cols * T, H = rows * T, out = sheet(W, H), height = new Float32Array(W * H), metal = new Uint8Array(W * H);
   for (let ty = 0; ty < rows; ty++) for (let tx = 0; tx < cols; tx++) {
-    const gx = tx0 + tx, gy = ty0 + ty, code = w.code(gx, gy), back = w.back(gx, gy); if (!code && !back) continue; const m = w.mat(gx, gy), M = MATERIALS[m], hard = M.made, ground = TEX['g' + M.art], stone = TEX['m' + M.art], seed = hash(gx, gy), n = (x, y) => w.code(gx + x, gy + y), solid = code > 0, open = (x, y) => solid ? !n(x, y) : n(x, y) > 0;
+    const gx = tx0 + tx, gy = ty0 + ty, code = w.code(gx, gy), back = w.back(gx, gy); if (!code && !back) continue; const m = w.mat(gx, gy), M = MATERIALS[m], hard = M.made, ground = TEX['g' + M.art], surface = code === SOLID && SURFACES[M.art], stone = surface || TEX['m' + M.art], moved = code === SOLID && drift(gx, gy, T, hard || M.art === '08'), [ox, oy] = surface ? surface.shift : [0, 0], seed = hash(gx, gy), n = (x, y) => w.code(gx + x, gy + y), solid = code > 0, open = (x, y) => solid ? !n(x, y) : n(x, y) > 0;
     const u = open(0, -1), d = open(0, 1), l = open(-1, 0), r = open(1, 0), ul = open(-1, -1), ur = open(1, -1), dl = open(-1, 1), dr = open(1, 1), plate = hash(gx >> 1, gy) % 5, worn = solid && w.worn?.(gx, gy), block = solid && code !== PANEL ? blockOf(n, seed) : 0;
     for (let fy = 0; fy < T; fy++) for (let fx = 0; fx < T; fx++) {
       const px = tx * T + fx, py = ty * T + fy, wx = gx * T + fx, wy = gy * T + fy, i = py * W + px, p = i * 4, ax = l ? fx + .5 : r ? T - fx - .5 : 99, bx = r && l ? Math.min(fx + .5, T - fx - .5) : ax, ay = u ? fy + .5 : d ? T - fy - .5 : 99, by = u && d ? Math.min(fy + .5, T - fy - .5) : ay; let e = Math.min(bx, by); // distance to the open side
@@ -46,7 +47,8 @@ export function paint(w, tx0, ty0, cols, rows, tone) {
       if (solid && code !== PANEL) {
         // The rim of the ground comes from its block, and the inside from the material, which runs on without repeating so often.
         const k = (((block >> 3) * T + fy) * ground.w + (block & 7) * T + fx) * 4; if (ground.a[k + 3] < 120) { if (back || code === CRACKED) backdrop(); continue; }
-        const q = ((wy % stone.h) * stone.w + wx % stone.w) * 4, z = Math.max(0, Math.min(1, (e - 7) / 6)), deep = 1.3 - .42 * Math.min(1, e / 40), pick = c => mix([ground[c][k], ground[c][k + 1], ground[c][k + 2]], [stone[c][q], stone[c][q + 1], stone[c][q + 2]], z); col = pick('a').map(c => c * deep); const lit = pick('e'); if (lit[0] + lit[1] + lit[2] > 40) glow = lit.map(c => c * .8);
+        let mx = wx + ox, my = wy + oy, tint = 1; if (moved) { const [dx, dy, dt] = moved, xy = fx * fy; mx += Math.round(dx[0] + dx[1] * fx + dx[2] * fy + dx[3] * xy); my += Math.round(dy[0] + dy[1] * fx + dy[2] * fy + dy[3] * xy); tint += dt[0] + dt[1] * fx + dt[2] * fy + dt[3] * xy; }
+        const q = ((my + stone.h) % stone.h * stone.w + (mx + stone.w) % stone.w) * 4, z = surface ? Math.max(0, Math.min(1, (e - 4) / 8)) : Math.max(0, Math.min(1, (e - 7) / 6)), deep = 1.3 - .42 * Math.min(1, e / 40), pick = c => mix([ground[c][k], ground[c][k + 1], ground[c][k + 2]], [stone[c][q], stone[c][q + 1], stone[c][q + 2]], z); col = pick('a').map(c => c * deep * (1 + z * (tint - 1))); const lit = pick('e'); if (lit[0] + lit[1] + lit[2] > 40) glow = lit.map(c => c * .8);
         h = Math.min(e, 10) * .8 + (col[0] + col[1] + col[2]) / 70; shiny = hard || m === 3 || m === 5 ? 1 : 0;
         if (code === CRACKED) { let c = 9; for (const line of CRACK) c = Math.min(c, toLine(fx / Z, fy / Z, line)); c += (g - .5) * .5; col = col.map(q => q * 1.25 + 10); if (c < .6) { col = [14, 8, 12]; h -= 6; glow = worn ? [255, 140, 60] : [150, 78, 30]; } else if (c < 1.2) col = col.map(q => Math.min(255, q * 1.5 + 30)); if (worn && s > .52) col = col.map(q => q * .6); }
       } else if (code === PANEL) {
@@ -67,8 +69,10 @@ export function paint(w, tx0, ty0, cols, rows, tone) {
       }
     }
   }
+  ornaments(w, tx0, ty0, out, height, MATERIALS, T, SOLID);
   if (tone) for (const map of [out.a, out.e]) for (let p = 0; p < map.length; p += 4) { if (!map[p + 3]) continue; const l = (map[p] * .34 + map[p + 1] * .42 + map[p + 2] * .24) * 1.34; for (let q = 0; q < 3; q++) map[p + q] = Math.min(255, map[p + q] * (1 - tone.k) + l * tone.c[q] * tone.k); }
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, p = i * 4; if (!out.a[p + 3]) continue; const c = height[i], f = (a, b) => a >= 0 && b >= 0 && a < W && b < H && out.a[(b * W + a) * 4 + 3] ? height[b * W + a] : c, nx = f(x - 1, y) - f(x + 1, y), ny = f(x, y - 1) - f(x, y + 1), l = Math.hypot(nx, ny, 3.2); out.n[p] = 128 - nx / l * 127; out.n[p + 1] = 128 - ny / l * 127; out.n[p + 2] = metal[i]; out.n[p + 3] = 255; }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, p = i * 4; if (!out.a[p + 3]) continue; const c = height[i], f = (a, b) => a >= 0 && b >= 0 && a < W && b < H && out.a[(b * W + a) * 4 + 3] ? height[b * W + a] : c, nx = x === 0 ? 2 * (c - f(1, y)) : x === W - 1 ? 2 * (f(x - 1, y) - c) : f(x - 1, y) - f(x + 1, y), ny = y === 0 ? 2 * (c - f(x, 1)) : y === H - 1 ? 2 * (f(x, y - 1) - c) : f(x, y - 1) - f(x, y + 1), // at the border of the piece, twice one side: no seam
+    l = Math.hypot(nx, ny, 3.2); out.n[p] = 128 - nx / l * 127; out.n[p + 1] = 128 - ny / l * 127; out.n[p + 2] = metal[i]; out.n[p + 3] = 255; }
   return toCanvases(out);
 }
 export { SOLID };

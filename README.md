@@ -47,7 +47,7 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 | `src/draw/` | Dibujo con WebGL2: naves, enemigos, energía, fuego, paredes, luces e iconos |
 | `src/screens/` | Título, taller, colección, mejoras, marcador, avisos, pausa y mando |
 | `src/controls/`, `src/sound/`, `src/styles/` | Mando y teclado, sonido, estilos |
-| `src/art/` | Dibujos ya recortados. Los escriben `scripts/cut.py` y, los de la fase lateral, `scripts/modules.py`, y, los jefes por piezas, `scripts/rigs.py` |
+| `src/art/` | Dibujos ya recortados. Los escriben `scripts/cut.py` y, los de la fase lateral, `scripts/modules.py`, y, los jefes por piezas, `scripts/rigs.py`, y los adornos de los muros, `scripts/walls.py` |
 | `art/` | Láminas, naves, entornos e iconos originales |
 | `docs/propuestas/` | Ideas por aprobar. Nada de lo que hay ahí está en el juego |
 | `docs/evoluciones/` | Kit para diseñar armas, módulos y evoluciones (abrir `index.html`). No forma parte del juego |

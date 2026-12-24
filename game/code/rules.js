@@ -2257,6 +2257,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   exports.PROBE = PROBE;
   exports.REGION_W = REGION_W;
   exports.RELAY = RELAY;
+  exports.SOLID = SOLID;
   exports.STEP = STEP;
   exports.TILE = TILE;
   exports.WORLD_H = WORLD_H;

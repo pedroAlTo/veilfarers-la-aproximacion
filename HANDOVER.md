@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.20.1**, en `main`. El juego listo para abrir es `game/index.html`.
+- **Versión 0.20.2**, en `main`. El juego listo para abrir es `game/index.html`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 57 naves, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -104,6 +104,10 @@ Trazado en `src/rules/layout.js`, casillas en `world.js`, puertas en `src/rules/
 - Al ser más largo, el reloj de fuerza va más lento (`DRAG`) y cada región superada suma un tanto fijo (`STRIDE`); el Reaper llega a los 13 min (`LATE`). Son decisiones mías.
 
 **Saltos y zonas cerradas (0.20.1).** *Thousand Cuts* (Ronin) saltaba a presas detrás de una puerta y la nave quedaba encerrada; lo encontró el autor. Ahora solo salta a donde se podría llegar volando (`arrives`, sobre el mapa de `flow`). Además, `step` devuelve la nave a su sitio si algo la mueve de golpe a un lugar sin camino, y la puerta del jefe se abre si la nave ya está dentro (el jefe sigue esperando a las misiones). Prueba en `tests/ships.test.js`. Cualquier poder nuevo que mueva la nave queda cubierto.
+
+**Veil Tear, detrás de todo (0.20.2).** Tapaba la pantalla. Las brechas (y la cicatriz de *Black Sun Lance*, que usa el mismo dibujo) son ahora casi transparentes, con el filo fino, y se pintan antes que el terreno, el decorado, los enemigos y los disparos (`arsenal.rifts`). Donde hay pared de fondo quedarían ocultas, así que ahí `overBack` (`view.js`) las repite recortadas a esa pared. Daño y tamaño, sin cambios.
+
+**Adornos en los muros grandes (0.20.2).** Paquete *Terreno v2* del autor. Originales en `art/terreno/`; `python3 scripts/walls.py` los junta en `src/art/sheets/walls.webp` y `wall-01/05/08.webp`. `src/draw/walls.js` los pone al pintar el terreno: 24 adornos en nueve materiales, y una superficie entera en la estación, el hielo y el templo. Solo entran en muro entero de un mismo material, no chocan, y nunca se dibujan por encima de su tamaño. La textura se lee con una deriva lenta para que no se note la repetición. Diferencias con el código del paquete: se cargan como el resto del arte, no se amplían por encima de 160 px, y las piezas con magma, cristal o circuitos dan luz. Prueba en `tests/walls.test.js`. De paso se quitó la línea de menos de un píxel que se veía entre trozos de mapa.
 
 ## Jefes despiezados (0.19)
 
@@ -350,7 +354,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 
 ## Pendiente
 - **Plan del autor antes de Godot (24-12).** Hecho en la 0.20: fase lateral y jefes. Las oleadas están bien como están: no añadir más. **Falta el arte (0.21):** «hay muchos detalles poco limados»; lo siguiente son hojas por región con todas las piezas a su tamaño, para que el autor marque qué cambiar.
-- **Evaluar la 0.20.1 con el autor (la está probando):** los once jefes, si el rayo de Systole deja tiempo de llegar al refugio, si los brazos del Almirante agobian lo justo, y si tres naves son pocas o muchas. El valor de los castigos es mío.
+- **Evaluar la 0.20.2 con el autor (la está probando):** los once jefes, si el rayo de Systole deja tiempo de llegar al refugio, si los brazos del Almirante agobian lo justo, y si tres naves son pocas o muchas. El valor de los castigos es mío.
 - Los textos de desbloqueo de naves que nombran a un jefe cuentan por región, así que valen con cualquiera de los dos.
 - **Historia (brief del autor; de momento no hacer nada):** se cuenta a medida que se avanza, con los sprites de personajes 2D. La nave ha entrado en una distorsión del Velo y no se puede morir: cuando te matan vuelves al principio, como en el día de la marmota, pero conservas recuerdos y experiencias. Se puede rescatar a otros navíos y tripulaciones perdidas, atrapados en el mismo bucle.
 - **Naves con condición propia:** el autor dirá qué hay que hacer para descubrir algunas.
