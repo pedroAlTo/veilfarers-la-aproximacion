@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.12.0**, en `main`. El juego listo para abrir es `game/index.html`.
+- **Versión 0.12.1**, en `main`. El juego listo para abrir es `game/index.html`.
 - Once regiones, tres salas secretas, nueve jefes y el Devorador, 37 naves, once misiones, diez sucesos, 8 armas, 12 módulos, 7 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -57,7 +57,7 @@ Datos en `src/data/regions.js` (`STAGES`) y `src/data/routes.js`; reglas en `src
 
 - **Palabras del código.** `leg`: posición en el mapa. `kind`: qué región es (índice en `STAGES`, en `g.route[leg]`). `depth`: cuántas regiones se han superado; de él sale la dificultad, no de la región.
 - **Enemigos de cada región (0.12):** 36 dibujos del autor, tres por región (pequeño, mediano y grande), con el ataque que propone su bestiario. Datos en `src/data/bestiary.js`, ataques en `src/rules/bestiary.js`, originales en `art/bestiario`. Para cortarlos: `python3 scripts/cut.py bestiary`. Los enemigos anteriores siguen, con menos de la mitad de presencia salvo los dos primeros de cada lista (`mix`), que son los que llenan la pantalla. `most` limita cuántos hay a la vez.
-  - *Eclipse Temple* (`temple`, tercer paso) y *Data Vault* (`datavault`, cuarto) son regiones desde la 0.13, con jefes prestados. Sus enemigos también duermen en las salas secretas, y dos caminos secretos nuevos pasan por ellas.
+  - *Eclipse Temple* (`temple`, tercer paso) y *Data Vault* (`datavault`, cuarto) son regiones desde la 0.12.1, con jefes prestados. Esconden a Nautilus (antes en Star-Eater) y a Scrapper (antes en Threshold); quien ya las tenía las conserva. Sus enemigos también duermen en las salas secretas, y dos caminos secretos nuevos pasan por ellas.
   - *Cryo Rift* es *Crystal Hollow*, *Solar Foundry* es *Precursor Forge* y *Crimson Wreck* es *Ship Graveyard*. *The Maw* usa los del *Star-Eater*.
 - **Añadir una región:** una entrada en `STAGES`, con `at` (en qué pasos puede salir), sus enemigos y su jefe; su material, piezas y luz en `SETS` (`places.js`). El orden de `STAGES` no se cambia: el progreso guardado usa el índice.
 - **Salas secretas:** `SECRETS` dice qué regiones seguidas abren cada una.
@@ -178,7 +178,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 ## Pendiente
 
 - **Respuesta del autor a `docs/propuestas/evoluciones-y-armas.md`** (evoluciones, evoluciones de evoluciones y armas por pantallas superadas). No programar nada de eso hasta que conteste.
-- **Mando: el autor dice que sigue sin funcionarle** (dos veces) y no sabemos la causa. Con uno simulado va, y abrir el juego como archivo no lo impide. *Gamepad* avisa ahora si solo llegan teclas (Steam suele convertir el mando en teclado) y tiene *Copy report*: hace falta ese texto para seguir.
+- **Mando: pendiente de que el autor lo pruebe (0.12.1).** Su informe: Chrome 159 en Windows, `file:` seguro, 0 mandos vistos; es un 8BitDo que Windows ve como mando genérico («Eje 6 botón 24», modo DInput), no como Xbox. La causa exacta en Chrome no está confirmada. Dos salidas: ponerlo en modo X (Start + X, o el interruptor en X), que ahora aconseja la pantalla *Gamepad*; y *Choose gamepad*, que lee el mando directamente por WebHID (`src/controls/hid.js`, solo Chrome y Edge). El orden de botones del 8BitDo en ese modo (`ANDROID`) es supuesto: si alguno baila, *Change buttons*. Probado con un mando simulado en `tests/pad.test.js`; en el navegador, que la petición funciona como archivo, sin mando real. Las teclas de Windows (Meta, Alt…) ya no hacen culpar a Steam.
 - Fluidez en una tarjeta gráfica real y sonidos de oído.
 
 ## Para trabajar
