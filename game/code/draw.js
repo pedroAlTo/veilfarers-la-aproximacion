@@ -3346,26 +3346,18 @@ void main(){ vec2 u = uv; if (wave.w > 0.) { vec2 d = (uv - wave.xy) * res; floa
   // The light and the colour of a piece of wall.
   function tune(c, light, colour) { if (light === 1 && colour === 1) return c; const one = i => { const o = document.createElement('canvas'); o.width = i.width; o.height = i.height; const x = o.getContext('2d'); x.filter = `brightness(${light}) saturate(${colour})`; x.drawImage(i, 0, 0); return o; }; return { ...c, a: one(c.a), e: one(c.e) }; }
 
-  // A thin line of light around the ship, only where the region is of its own colour (`hue` in data/style.js) and it would get lost.
-  const TINT = '#a8d9f0', NEAR = 30, PAD = 6;
+  // A thin line of light around the player's ship, so that it is found at once in any region.
+  const TINT = '#a8d9f0', PAD = 6;
   const sheet = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-  // The colour a picture is mostly of, in degrees; null when it is grey or of many colours.
-  function hueOf(d) {
-    let x = 0, y = 0, all = 0, n = 0;
-    for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 128) continue; n++; const r = d[i], g = d[i + 1], b = d[i + 2], top = Math.max(r, g, b), much = top - Math.min(r, g, b); if (much < 8) continue; const h = (top === r ? (g - b) / much : top === g ? 2 + (b - r) / much : 4 + (r - g) / much) * Math.PI / 3; x += Math.cos(h) * much; y += Math.sin(h) * much; all += much; }
-    return !n || all / n < 20 || Math.hypot(x, y) / all < .6 ? null : (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
-  }
-  const close = (a, b) => a != null && b != null && Math.abs((a - b + 540) % 360 - 180) < NEAR;
   function createRim() {
-    const hues = new Map(), lines = new WeakMap();
-    const hue = (id, f) => { if (!hues.has(id)) hues.set(id, hueOf(f.a.getContext('2d').getImageData(0, 0, f.a.width, f.a.height).data)); return hues.get(id); };
+    const lines = new WeakMap();
     function line(f) {
       let c = lines.get(f); if (c) return c; const w = f.a.width + PAD * 2, h = f.a.height + PAD * 2, solid = sheet(w, h), s = solid.getContext('2d'), k = f.a.width / f.w * .62;
       s.drawImage(f.a, PAD, PAD); s.globalCompositeOperation = 'source-in'; s.fillStyle = TINT; s.fillRect(0, 0, w, h);
       c = sheet(w, h); const x = c.getContext('2d'); x.globalAlpha = .5; x.filter = `blur(${k * 2}px)`; x.drawImage(solid, 0, 0); x.filter = 'none'; x.globalAlpha = 1;
       for (let i = 0; i < 12; i++) x.drawImage(solid, Math.cos(i * Math.PI / 6) * k, Math.sin(i * Math.PI / 6) * k); x.globalCompositeOperation = 'destination-out'; x.drawImage(f.a, PAD, PAD); lines.set(f, c); return c;
     }
-    return { draw(E, id, f, x, y, region) { if (region == null || !close(hue(id, f), region)) return false; const k = f.w / f.a.width; E.save(); E.globalAlpha = .62; E.globalCompositeOperation = 'lighter'; E.drawImage(line(f), x - f.w / 2 - PAD * k, y - f.h / 2 - PAD * k, f.w + PAD * 2 * k, f.h + PAD * 2 * k); E.restore(); return true; } };
+    return { draw(E, f, x, y) { const k = f.w / f.a.width; E.save(); E.globalAlpha = .62; E.globalCompositeOperation = 'lighter'; E.drawImage(line(f), x - f.w / 2 - PAD * k, y - f.h / 2 - PAD * k, f.w + PAD * 2 * k, f.h + PAD * 2 * k); E.restore(); } };
   }
 
   // What the power of each ship looks like while it lasts. The rules are in rules/powers.js.
@@ -4060,7 +4052,7 @@ void main(){ vec2 u = uv; if (wave.w > 0.) { vec2 d = (uv - wave.xy) * res; floa
         for (const o of g.weapons.option ? g.options : []) { sprite(S.bits[view.ship] || S.option, time * 14, X(o.x), Y(o.y), p.dir); }
         if (alive) arsenal.over(g);
         if (alive) {
-          const blink = p.inv > .15 && p.inv < 1.2 && !g.special && Math.floor(time * 20) % 2, frame = S.ships[view.ship].living ? time * 8 : Math.round(3 - bank * 3), ship = S.ships[view.ship], look = p.hull < st.hull * .3 && ship.broken || ship.whole, ghost = g.special?.id === 'phantom'; if (ghost) { A.globalAlpha = Nn.globalAlpha = .25; ring(px, py, 34 + Math.sin(time * 9) * 3, '#4dff9a', 1.5, 0, 1, .6, .7); } if (!blink) { const push = Math.abs(p.vx) > 70 ? 24 : 13; if (ship.smoke && moving) for (const [dx, dy] of ship.smoke) if (Math.random() < .16) puff({ look: 'smoke', x: p.x + p.dir * dx, y: p.y + dy, r: 3 + Math.random() * 3, life: .8, vx: -p.dir * 60, vy: dy < -10 ? -36 : 0 }); for (const [dy, m, far = ship.back] of ship.exhaust) energy.fire(g.over > 0 ? 'orange' : ship.tone || 'cyan', px - p.dir * far, py + dy, p.dir, (push * 1.7 + Math.random() * 9) * m, 7); sprite(look, frame, px, py, p.dir, hurtGlow > .85 ? .8 : 0); if (!ghost) { const list = p.dir < 0 ? look.left : look.right; rim.draw(E, view.ship, list[(Math.floor(frame) % list.length + list.length) % list.length], snap(px - look.w / 2) + look.w / 2, snap(py - look.h / 2) + look.h / 2, data.STYLES[g.route[g.here]].hue); } arms.turret(g, time); } A.globalAlpha = Nn.globalAlpha = 1;
+          const blink = p.inv > .15 && p.inv < 1.2 && !g.special && Math.floor(time * 20) % 2, frame = S.ships[view.ship].living ? time * 8 : Math.round(3 - bank * 3), ship = S.ships[view.ship], look = p.hull < st.hull * .3 && ship.broken || ship.whole, ghost = g.special?.id === 'phantom'; if (ghost) { A.globalAlpha = Nn.globalAlpha = .25; ring(px, py, 34 + Math.sin(time * 9) * 3, '#4dff9a', 1.5, 0, 1, .6, .7); } if (!blink) { const push = Math.abs(p.vx) > 70 ? 24 : 13; if (ship.smoke && moving) for (const [dx, dy] of ship.smoke) if (Math.random() < .16) puff({ look: 'smoke', x: p.x + p.dir * dx, y: p.y + dy, r: 3 + Math.random() * 3, life: .8, vx: -p.dir * 60, vy: dy < -10 ? -36 : 0 }); for (const [dy, m, far = ship.back] of ship.exhaust) energy.fire(g.over > 0 ? 'orange' : ship.tone || 'cyan', px - p.dir * far, py + dy, p.dir, (push * 1.7 + Math.random() * 9) * m, 7); sprite(look, frame, px, py, p.dir, hurtGlow > .85 ? .8 : 0); if (!ghost) { const list = p.dir < 0 ? look.left : look.right; rim.draw(E, list[(Math.floor(frame) % list.length + list.length) % list.length], snap(px - look.w / 2) + look.w / 2, snap(py - look.h / 2) + look.h / 2); } arms.turret(g, time); } A.globalAlpha = Nn.globalAlpha = 1;
           // The shield is a blue bubble: one ring for each charge. While it recharges, the ring closes little by little.
           if (p.charges) { const t = E.createRadialGradient(px, py, 12, px, py, 35); t.addColorStop(0, '#5fdcff00'); t.addColorStop(.75, '#5fdcff10'); t.addColorStop(1, '#5fdcff66'); E.save(); E.translate(px, py); E.scale(1, .66); E.translate(-px, -py); E.fillStyle = t; E.beginPath(); E.arc(px, py, 35, 0, 6.2832); E.fill(); E.restore(); for (let i = 0; i < p.charges; i++) ring(px, py, 35 + i * 4, i % 2 ? '#7da7ff' : '#5fdcff', 1.5, 0, 1, .66); const a = time * .35 % 1; ring(px, py, 35, '#ffffff', 2, a, a + .1, .66); lamp(p.x, p.y, 74, [.2, .7, 1]); } if (p.charges < st.charges) ring(px, py, 35 + p.charges * 4, '#3f63c4', 1.5, 0, 1 - p.recharge / st.recharge, .66); if (broken > 0) ring(px, py, 35 + (.45 - broken) * 80, '#bff4ff', 3, 0, 1, .66, broken / .45); if (g.over > 0) lamp(p.x, p.y, 120, [1.2, .9, .2]);
         }
