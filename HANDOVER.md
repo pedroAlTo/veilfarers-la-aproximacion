@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.20.0**, en `main`. El juego listo para abrir es `game/index.html`.
+- **Versión 0.20.1**, en `main`. El juego listo para abrir es `game/index.html`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 57 naves, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -102,6 +102,8 @@ Trazado en `src/rules/layout.js`, casillas en `world.js`, puertas en `src/rules/
 - **Lo que abre una puerta nunca está detrás de otra.** La primera misión se puede hacer entera con todo cerrado. Lo comprueban 90 mapas en `tests/game.test.js`.
 - El marcador, la flecha y `target()` llevan primero a lo que abre la puerta (`keyTo`). El minimapa pinta las puertas de su color.
 - Al ser más largo, el reloj de fuerza va más lento (`DRAG`) y cada región superada suma un tanto fijo (`STRIDE`); el Reaper llega a los 13 min (`LATE`). Son decisiones mías.
+
+**Saltos y zonas cerradas (0.20.1).** *Thousand Cuts* (Ronin) saltaba a presas detrás de una puerta y la nave quedaba encerrada; lo encontró el autor. Ahora solo salta a donde se podría llegar volando (`arrives`, sobre el mapa de `flow`). Además, `step` devuelve la nave a su sitio si algo la mueve de golpe a un lugar sin camino, y la puerta del jefe se abre si la nave ya está dentro (el jefe sigue esperando a las misiones). Prueba en `tests/ships.test.js`. Cualquier poder nuevo que mueva la nave queda cubierto.
 
 ## Jefes despiezados (0.19)
 
@@ -348,7 +350,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 
 ## Pendiente
 - **Plan del autor antes de Godot (24-12).** Hecho en la 0.20: fase lateral y jefes. Las oleadas están bien como están: no añadir más. **Falta el arte (0.21):** «hay muchos detalles poco limados»; lo siguiente son hojas por región con todas las piezas a su tamaño, para que el autor marque qué cambiar.
-- **Evaluar la 0.20.0 con el autor:** los once jefes, si el rayo de Systole deja tiempo de llegar al refugio, si los brazos del Almirante agobian lo justo, y si tres naves son pocas o muchas. El valor de los castigos es mío.
+- **Evaluar la 0.20.1 con el autor (la está probando):** los once jefes, si el rayo de Systole deja tiempo de llegar al refugio, si los brazos del Almirante agobian lo justo, y si tres naves son pocas o muchas. El valor de los castigos es mío.
 - Los textos de desbloqueo de naves que nombran a un jefe cuentan por región, así que valen con cualquiera de los dos.
 - **Historia (brief del autor; de momento no hacer nada):** se cuenta a medida que se avanza, con los sprites de personajes 2D. La nave ha entrado en una distorsión del Velo y no se puede morir: cuando te matan vuelves al principio, como en el día de la marmota, pero conservas recuerdos y experiencias. Se puede rescatar a otros navíos y tripulaciones perdidas, atrapados en el mismo bucle.
 - **Naves con condición propia:** el autor dirá qué hay que hacer para descubrir algunas.

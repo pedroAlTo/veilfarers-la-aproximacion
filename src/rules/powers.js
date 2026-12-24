@@ -1,7 +1,7 @@
 // The special power of each ship, and what some of them do by themselves. It is charged with Hope, by destroying enemies.
 import { SHIPS, FOES } from '../data/index.js';
 import { stats, emit, strike, near, seen, blast, closest, hitTile } from './game.js';
-import { boxHits, rayLength, slide } from './world.js';
+import { arrives, boxHits, flow, rayLength, slide, TILE } from './world.js';
 import { POWERS, fleetHabits } from './fleet.js';
 const all = (g, f) => { for (const o of [...g.foes]) if (!o.gone) f(o); }, boost = g => 1 + g.level * .085;
 export function usePower(g) {
@@ -25,8 +25,8 @@ const RUN = {
   eclipse(g, s, beat, dt) { all(g, f => { f.wait = FOES[f.kind].boss ? f.wait + dt * .5 : Math.max(f.wait, .35); }); },
   cryos(g, s, beat, dt) { for (const b of g.bullets) { b.x -= b.vx * dt * .7; b.y -= b.vy * dt * .7; } const hit = beat(.25); all(g, f => { if (!seen(g, f, 0)) return; if (!FOES[f.kind].lone) f.slow = Math.max(f.slow, .3); if (hit) strike(g, f, 7 * boost(g), 'nova', true); }); },
   seraph(g, s, beat) { const p = g.player; if (!beat(.12)) return; s.done = new Set(); for (const k of [-1, 1]) { const y = p.y + k * 16, f = closest(g, p.x, y, 400, s.done); if (f) s.done.add(f); const a = f ? Math.atan2(f.y - y, f.x - p.x) : (p.dir > 0 ? 0 : Math.PI) + k * .3; g.shots.push({ id: 'cannon', kind: 'pulse', x: p.x, y, vx: Math.cos(a) * 430, vy: Math.sin(a) * 430, r: 4, dmg: 24 * boost(g), pierce: 2 }); } },
-  // From prey to prey, always to a free place beside it.
-  ronin(g, s, beat) { const p = g.player; p.inv = Math.max(p.inv, .4); if (!beat(.13)) return; s.done ||= new Set(); const f = closest(g, p.x, p.y, 460, s.done) || closest(g, p.x, p.y, 460); if (!f) return; s.done.add(f); const from = [p.x, p.y], side = [1, -1].find(k => !boxHits(g.world, f.x - k * 30, f.y, 15, 8)); if (side && !FOES[f.kind].boss) { p.x = f.x - side * 30; p.y = f.y; p.dir = side; p.vx = side * 60; p.vy = 0; } g.lines.push({ path: [from, [f.x, f.y]], t: 0, life: .22 }); strike(g, f, 95 * boost(g), 'nova'); emit(g, 'arc'); },
+  // From prey to prey, always to a free place beside it that could also be reached by flying: never behind a shut door.
+  ronin(g, s, beat) { const p = g.player; p.inv = Math.max(p.inv, .4); if (!beat(.13)) return; s.done ||= new Set(); const map = flow(g.world, Math.floor(p.x / TILE), Math.floor(p.y / TILE), 42, 34), beside = f => [1, -1].find(k => !boxHits(g.world, f.x - k * 30, f.y, 15, 8) && arrives(map, f.x - k * 30, f.y)), shut = new Set(), next = done => { for (;;) { const f = closest(g, p.x, p.y, 460, new Set([...done, ...shut])); if (!f || FOES[f.kind].boss || beside(f)) return f; shut.add(f); } }; const f = next(s.done) || next([]); if (!f) return; s.done.add(f); const from = [p.x, p.y], side = beside(f); if (side && !FOES[f.kind].boss) { p.x = f.x - side * 30; p.y = f.y; p.dir = side; p.vx = side * 60; p.vy = 0; } g.lines.push({ path: [from, [f.x, f.y]], t: 0, life: .22 }); strike(g, f, 95 * boost(g), 'nova'); emit(g, 'arc'); },
   devourer(g, s, beat) { const p = g.player, len = s.len = 24 + rayLength(g.world, p.x + p.dir * 24, p.y, p.dir, g.view.w * 2), inside = (x, y, r) => (x - p.x) * p.dir > -10 && (x - p.x) * p.dir < len + r && Math.abs(y - p.y) < 30 + r; for (const b of g.bullets) if (inside(b.x, b.y, 3)) b.gone = true; if (beat(.1)) { hitTile(g, p.x + p.dir * (len + 6), p.y, 20); all(g, f => { if (inside(f.x, f.y, FOES[f.kind].r)) strike(g, f, 20 * boost(g), 'nova', true); }); } },
   helios(g, s, beat) { const p = g.player; for (const b of g.bullets) if ((b.x - p.x) ** 2 + (b.y - p.y) ** 2 < 6400) b.gone = true; if (beat(.5)) { s.pulse = s.t; all(g, f => { if (near(f, p.x, p.y, 175)) strike(g, f, 46 * boost(g), 'nova', true); }); emit(g, 'flare', { x: p.x, y: p.y }); } },
   // A cone in front of the ship: it pushes, hurts and clears the bullets.

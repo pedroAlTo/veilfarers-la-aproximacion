@@ -1,4 +1,4 @@
-VeilFarers: The Approach. Version 0.20.0
+VeilFarers: The Approach. Version 0.20.1
 
 To play, open index.html with Chrome, Edge or Firefox. No internet or installation needed.
 If you got it in a zip, extract the whole folder first: it does not work from inside the zip.
