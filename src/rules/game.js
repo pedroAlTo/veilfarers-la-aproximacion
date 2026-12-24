@@ -1,5 +1,6 @@
 // The rules, without drawing or sound, so tests and the balance pilot run them in Node.
 // World units are pixels; y grows downwards. The ship always moves forward, in the direction `player.dir`.
+import { stepGuide } from './guide.js';
 import { might, sharp, slips, stung } from './fleet.js';
 import { WEAPONS, MODULES, FUSIONS, FOES, STAGES, ITEMS, TIERS, POWER, LOGS, SHIPS, CORES, RICH, DEVOURER, UNVEIL, MAX_LEVEL, TOP_RANK, AMPS, AMP_TOP, AMP_REPAIR, WEAPON_SLOTS, MODULE_SLOTS, THREAT, RISE, LATE, LENGTH, REGION_TIME, tierOf } from '../data/index.js';
 import { HABITS } from './bestiary.js';
@@ -331,6 +332,7 @@ export function step(g, input, dt = STEP) {
     if (o.kind === 'module') { const list = makeOffers(g, 30).filter(q => q.from > 0 || q.kind === 'evolution' || q.kind === 'fusion'), grand = q => q.kind === 'evolution' || q.kind === 'fusion' && !q.from; gain = list.find(grand) || list[Math.floor(g.rng() * list.length)] || null; if (gain) apply(g, gain); else g.credits += AID.credit[0]; } emit(g, 'item', { kind: o.kind, x: o.x, y: o.y, gain, secret: o.secret, text: o.kind === 'log' ? LOGS[g.route[o.region]] : null });
   }
   for (const key of ['foes', 'shots', 'bullets', 'shards', 'items', 'lines', 'beams', 'lashes', 'zones']) if (g[key].some(o => o.gone)) g[key] = g[key].filter(o => !o.gone);
+  stepGuide(g);
   if (g.pending.length && g.state === 'play') openShop(g); return g;
 }
 // One that goes for what the ship protects, and touches it.

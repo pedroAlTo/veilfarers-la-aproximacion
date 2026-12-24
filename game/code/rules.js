@@ -1,5 +1,20 @@
 define(['exports', './data'], (function (exports, data) { 'use strict';
 
+  // The arrows at the edge of the screen: they help whoever is lost, without leading by the hand.
+  // `lost`: seconds without completing anything of what has to be done before the way is shown. `beyond`: how far past the edge a treasure is noticed.
+  const GUIDE = { lost: 300, beyond: [420, 260] };
+  const TREASURE = new Set(['chest', 'relic', 'jewel', 'scale', 'hulk']);
+  // How much of the region is done. Only going up counts: a pod that falls is no progress.
+  const done = g => g.bossOf[g.here] * 1e4 + g.round[g.here] * 1e3 + g.beacons[g.here] * 100 + (g.cargo || 0) * 10 + (g.load ? 1 : 0);
+  function stepGuide(g) { const w = g.way ||= { here: -1, done: 0, since: 0 }, now = done(g); if (g.here !== w.here || now > w.done) w.since = g.time; w.here = g.here; w.done = now; }
+  const lost = g => !!g.way && g.time - g.way.since >= GUIDE.lost;
+  // The nearest treasure that is just outside the picture, or null.
+  function treasure(g, inSight = () => false) {
+    const p = g.player, [w, h] = GUIDE.beyond; let best = null, far = Infinity;
+    for (const o of g.items) { if (!TREASURE.has(o.kind) || o.gone || o.shown != null || inSight(o)) continue; const x = Math.abs(o.x - p.x), y = Math.abs(o.y - p.y), d = Math.hypot(x, y); if (x < g.view.w + w && y < g.view.h + h && d < far && (o.region ?? g.here) === g.here) { best = o; far = d; } }
+    return best;
+  }
+
   // The map: a row of closed regions, one for each leg of the run, and portals between them. A region is built when its
   // portal is taken: `w.kinds[leg]` says which one of STAGES it is. Each one is a grid of places where structures are
   // built, and the gaps between places always stay open, so everything can be reached. No drawing here.
@@ -1287,6 +1302,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
       if (o.kind === 'module') { const list = makeOffers(g, 30).filter(q => q.from > 0 || q.kind === 'evolution' || q.kind === 'fusion'), grand = q => q.kind === 'evolution' || q.kind === 'fusion' && !q.from; gain = list.find(grand) || list[Math.floor(g.rng() * list.length)] || null; if (gain) apply(g, gain); else g.credits += AID.credit[0]; } emit(g, 'item', { kind: o.kind, x: o.x, y: o.y, gain, secret: o.secret, text: o.kind === 'log' ? data.LOGS[g.route[o.region]] : null });
     }
     for (const key of ['foes', 'shots', 'bullets', 'shards', 'items', 'lines', 'beams', 'lashes', 'zones']) if (g[key].some(o => o.gone)) g[key] = g[key].filter(o => !o.gone);
+    stepGuide(g);
     if (g.pending.length && g.state === 'play') openShop(g); return g;
   }
   // One that goes for what the ship protects, and touches it.
@@ -1345,6 +1361,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   exports.home = home;
   exports.leaveShop = leaveShop;
   exports.levelOf = levelOf;
+  exports.lost = lost;
   exports.mates = mates;
   exports.needFor = needFor;
   exports.newGame = newGame;
@@ -1356,6 +1373,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   exports.step = step;
   exports.target = target;
   exports.trapState = trapState;
+  exports.treasure = treasure;
   exports.unveiling = unveiling;
   exports.weaponStats = weaponStats;
 
