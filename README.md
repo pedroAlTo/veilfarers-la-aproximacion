@@ -67,5 +67,5 @@ Decisiones, estado y pendientes: [HANDOVER.md](HANDOVER.md).
 
 - Los dibujos salen de las láminas aportadas por el autor (carpeta `art/`). Las piezas de la interfaz, también del autor, las prepara `scripts/kit.py`.
 - La Crimson Skarrh es el plano de la nave que usa el VTT.
-- Mapas, efectos y sonidos se generan por código. Las letras son Michroma y Smooch Sans (licencia OFL).
+- Mapas, efectos y sonidos se generan por código. Las letras son Cinzel, Michroma y Smooch Sans (licencia OFL).
 - Los jefes, las regiones y los diarios son añadidos: *The Derelict's Secret* solo describe el campo de asteroides y el *Prosperity*.

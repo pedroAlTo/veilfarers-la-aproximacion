@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.21.1**, en `main`. El juego listo para abrir es `game/index.html`.
+- **Versión 0.21.2**, en `main`. El juego listo para abrir es `game/index.html`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 57 naves, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -22,7 +22,7 @@ No se cambian sin que lo pida.
 **Aspecto**
 - Sprites 2D de alta calidad con el estilo de las láminas de `art/`: la forma define el objeto y las líneas están bien delimitadas. Sin aspecto 3D y sin bloques homogéneos.
 - **La interfaz es el kit del autor** (`art/interfaz-kit/`): metal, cristal oscuro, cian para lo encendido y ámbar para lo elegido, igual fuera y dentro de la partida. Sigue sus ejemplos de menú, hangar, taller, mejoras, marcador y pausa. **Única excepción: la elección de objetos** (cartas azul, morada, dorada y diamante, con su ruleta) se queda como estaba. Lo pidió dos veces. Sustituye a los dos estilos de la 0.9.2 y la 0.10.
-- **Letras:** *Michroma* en los títulos y *Smooch Sans* en el resto. Smooch Sans sustituye a Sansation, que pidió antes.
+- **Letras:** *Cinzel* en los títulos, *Michroma* en los botones y *Smooch Sans* en el resto. Smooch Sans sustituye a Sansation, que pidió antes.
 - El móvil no es prioritario: no gastar esfuerzo en él.
 - Escenarios e iconos salen de los paquetes del autor (Fases, Suelo y Arsenal).
 - La nave roja es la de los jugadores. Al girar, la nave se voltea de golpe.
@@ -111,9 +111,10 @@ Trazado en `src/rules/layout.js`, casillas en `world.js`, puertas en `src/rules/
 
 ## Dirección de arte (0.21)
 
-**Decisión del autor (24-12): la referencia son veilfarers.com y `veilfarerscharcreator`.** La mesa virtual y El secreto del Prosperity quedan fuera. El texto está en `docs/direccion-arte/DIRECCION.md` y se configura en `docs/direccion-arte/index.html`: *Identidad* (qué toma Survivors de la web, probado sobre los menús de verdad), *Pilares*, *Decisiones* y *Regiones*. **Falta que devuelva sus elecciones** (*Copiar para el chat*); luego hay que pasar los colores de región a `src/data/style.js`, la letra de los títulos a `src/styles/` y las respuestas a `DIRECCION.md`.
+**Decisión del autor (24-12): la referencia son veilfarers.com y `veilfarerscharcreator`.** La mesa virtual y El secreto del Prosperity quedan fuera. El texto está en `docs/direccion-arte/DIRECCION.md` y se configura en `docs/direccion-arte/index.html`: *Identidad* (qué toma Survivors de la web, probado sobre los menús de verdad), *Pilares*, *Decisiones* y *Regiones*. **Falta que devuelva sus elecciones** (*Copiar para el chat*); luego hay que pasar los colores de región a `src/data/style.js`, y las respuestas a `DIRECCION.md`.
 
-- **Interfaz (0.21.1, decidido):** «Mi kit con oro viejo». `src/styles/brand.css` va el último y pone los colores de la web sobre el kit metálico, en menús y HUD. El amarillo de seis piezas del kit se ha pasado a oro viejo con `scripts/gild.py` (solo el tono; originales en `art/`). No toca las ofertas ni los colores con significado (vida, escudo, *Fear*, peligro). Los títulos siguen en Michroma hasta que el autor decida.
+- **Interfaz (0.21.1, decidido):** «Mi kit con oro viejo». `src/styles/brand.css` va el último y pone los colores de la web sobre el kit metálico, en menús y HUD. El amarillo de seis piezas del kit se ha pasado a oro viejo con `scripts/gild.py` (solo el tono; originales en `art/`). No toca las ofertas ni los colores con significado (vida, escudo, *Fear*, peligro). 
+- **Letra (0.21.2, decidido):** «Cinzel en títulos». Regiones, jefes, naves y títulos de pantalla en Cinzel; botones principales en Michroma; texto en Smooch Sans (`base.css`, `font.css`). Sustituye a «Michroma en títulos».
 
 - `index.html#ui` abre el juego para esa página: recibe pantalla y estilos por `postMessage` (final de `src/main.js`).
 - La web se ha visto desde el código de su repositorio; veilfarers.com no es accesible desde la sesión.
@@ -384,7 +385,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 
 ## Pendiente
 - **Plan del autor antes de Godot (24-12).** Hecho en la 0.20: fase lateral y jefes. Las oleadas están bien como están: no añadir más. **Arte (0.21):** revisión aplicada. Falta que el autor devuelva la dirección de arte configurada.
-- **Evaluar la 0.21.1 con el autor (la está probando):** los once jefes, si el rayo de Systole deja tiempo de llegar al refugio, si los brazos del Almirante agobian lo justo, y si tres naves son pocas o muchas. El valor de los castigos es mío.
+- **Evaluar la 0.21.2 con el autor (la está probando):** los once jefes, si el rayo de Systole deja tiempo de llegar al refugio, si los brazos del Almirante agobian lo justo, y si tres naves son pocas o muchas. El valor de los castigos es mío.
 - Los textos de desbloqueo de naves que nombran a un jefe cuentan por región, así que valen con cualquiera de los dos.
 - **Historia (brief del autor; de momento no hacer nada):** se cuenta a medida que se avanza, con los sprites de personajes 2D. La nave ha entrado en una distorsión del Velo y no se puede morir: cuando te matan vuelves al principio, como en el día de la marmota, pero conservas recuerdos y experiencias. Se puede rescatar a otros navíos y tripulaciones perdidas, atrapados en el mismo bucle.
 - **Naves con condición propia:** el autor dirá qué hay que hacer para descubrir algunas.

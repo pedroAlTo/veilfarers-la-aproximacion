@@ -17,7 +17,9 @@ Lo que ya comparten la web, el creador y las portadas:
 
 **Decidido y aplicado (0.21.1):** los menús y el HUD de Survivors son el kit metálico del autor con oro viejo, azul pálido y medianoche (`src/styles/brand.css`). Las ofertas de mejora conservan sus colores, y también vida, escudo, *Fear* y peligro.
 
-Por decidir, con mi propuesta: Cinzel en nombres y Michroma en mandos; el logo de las portadas; ilustraciones solo entre partidas; especies y Casas con sus mismos diseños.
+**Decidido y aplicado (0.21.2):** nombres y títulos en Cinzel; botones en Michroma; texto en Smooch Sans.
+
+Por decidir, con mi propuesta: el logo de las portadas; ilustraciones solo entre partidas; especies y Casas con sus mismos diseños.
 
 ## Pilares (propuesta)
 
@@ -34,7 +36,7 @@ Por decidir, con mi propuesta: Cinzel en nombres y Michroma en mandos; el logo d
 - Los jefes finales son siempre grandes. Los puntos débiles no llevan círculo: se iluminan al recibir un golpe.
 - El escudo de los jefes es una cúpula curva. Los haces son los del propio juego.
 - La nave de los jugadores es la roja. Girar es instantáneo. Cámara lejana.
-- Interfaz: el kit del autor, sin cuadros blancos de selección. Michroma para títulos y Smooch Sans para textos.
+- Interfaz: el kit del autor, sin cuadros blancos de selección. Cinzel para títulos, Michroma para botones y Smooch Sans para textos.
 - Los poderes no tapan la pantalla: van detrás del terreno si son grandes.
 - **Aplicado en la 0.21:** cada región solo tiene decorado de su material, y los enemigos que vienen de otras se tiñen con sus colores.
 
