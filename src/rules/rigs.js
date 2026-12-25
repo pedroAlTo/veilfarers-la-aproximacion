@@ -7,6 +7,7 @@ import { MODULAR } from '../data/rigs.js';
 import { RIG } from '../data/rig-frames.js';
 import { FOES, RISE } from '../data/index.js';
 import { arena, boxHits, MID, TILE } from './world.js';
+import { swallow } from './belly.js';
 import { go, call, shelter, debris, openGates, covered, dropCover } from './acts.js';
 import { spawn, emit, aim, bullet, clamp, phase, hurt, maul, fell } from './game.js';
 const { sin, cos, PI, atan2, hypot, min, max, abs, sign, floor } = Math, TAU = PI * 2, ease = v => { v = clamp(v, 0, 1); return v * v * (3 - 2 * v); }, polar = (p, l, a) => ({ x: p.x + l * cos(a), y: p.y + l * sin(a) });
@@ -198,12 +199,12 @@ const THINK = {
   },
   // A fish of the deep. Its lure opens and everything is dragged into its mouth, shots too.
   fosa(g, f, m, b) {
-    const { P, d } = b, s = P.skull.k; m.t = (m.t ?? 0) + b.dt * b.fury; const u = m.t % d.cycle, z = ease((u - .92) / .7) * (1 - ease((u - 3.96) / .68)); if (u < .5) m.spent = false; stalk(g, f, b, 0, 215);
+    const { P, d } = b, s = P.skull.k; m.t = (m.t ?? 0) + b.dt * b.fury; const u = m.t % d.cycle, cough = (m.choke = max(0, (m.choke || 0) - b.dt)) > 0, full = (m.full = max(0, (m.full || 0) - b.dt)) > 0, z = cough ? min(1, m.choke * 3) * (.86 + .14 * sin(f.t * 17)) : ease((u - .92) / .7) * (1 - ease((u - 3.96) / .68)); if (cough) m.t = 0; else if (u < .5) m.spent = false; stalk(g, f, b, 0, 215);
     b.put('tail', { x: 118, y: 0 }, 0, .1 * sin(f.t * 2)); const { tip, a } = b.maw({ x: 48, y: 0 }, s, z), o = b.spot('skull', { x: 48, y: 0 }, s, a, P.skull.bulb), eye = b.spot('skull', { x: 48, y: 0 }, s, a, P.skull.eye); for (const q of [-1, 1]) b.put(q > 0 ? 'shellR' : 'shellL', { x: o.x + q * (24 * sin(z * 1.14) - .4), y: o.y - 24 * (1 - cos(z * 1.14)) }, 0, -q * z * 1.14); b.body({ x: 20, y: 0 }, 72); b.body({ x: 110, y: 0 }, 56);
-    const mouth = { x: -62, y: 26 }, w = b.out(mouth), p = g.player, k = clamp((z - .5) / .4, 0, 1), dx = w.x - p.x, dy = w.y - p.y, D = hypot(dx, dy) || 1; f.sink = { ...w, k }; f.lure = { ...b.out(o), z }; f.eye = b.out(eye);
-    if (k > 0) { const v = d.pull * k * (1 + .3 * Math.exp(-D / 150)), spin = .2; f.drag = [(dx - dy * spin) / D * v, (dy + dx * spin) / D * v]; for (const q of g.bullets) { const e = hypot(w.x - q.x, w.y - q.y) || 1; q.vx += (w.x - q.x) / e * 60 * k * b.dt; q.vy += (w.y - q.y) / e * 60 * k * b.dt; } if (D < 52 && b.bite()) { p.vx = f.dir * 420; p.vy = -160; emit(g, 'swallow', { x: p.x, y: p.y }); } } else f.drag = null;
+    const mouth = { x: -62, y: 26 }, w = b.out(mouth), p = g.player, k = cough || full ? 0 : clamp((z - .5) / .4, 0, 1), dx = w.x - p.x, dy = w.y - p.y, D = hypot(dx, dy) || 1; f.sink = { ...w, k }; f.lure = { ...b.out(o), z }; f.eye = b.out(eye);
+    if (k > 0) { const v = d.pull * k * (1 + .3 * Math.exp(-D / 150)), spin = .2; f.drag = [(dx - dy * spin) / D * v, (dy + dx * spin) / D * v]; for (const q of g.bullets) { const e = hypot(w.x - q.x, w.y - q.y) || 1; q.vx += (w.x - q.x) / e * 60 * k * b.dt; q.vy += (w.y - q.y) / e * 60 * k * b.dt; } if (D < 52) swallow(g, f); } else f.drag = null;
     if (k > .3 && !m.told) { m.told = true; emit(g, 'gravity'); } if (u < .5) m.told = false; const open = z > .6 && !m.spent; if (open) { if (b.node('lure', o, 26, d.share, { feeds: true, look: 'amber' })) m.spent = true; } else b.drop('lure'); if (z < .3 && b.every('fire', 1)) b.fire(tip, 3 + f.phase, .28, 118, 'veil', 5);
-    f.say = z > .5 ? m.spent ? 'It swallows: fly against the current' : 'Hit its light, and fly against the current' : u < 1 ? 'Its lure is about to open' : 'The lure is shut';
+    f.say = cough ? 'It coughs: hit its light now' : z > .5 ? k <= 0 ? 'Hit its light' : m.spent ? 'It swallows: fly against the current' : 'Hit its light, and fly against the current' : u < 1 ? 'Its lure is about to open' : 'The lure is shut';
   },
   // A shipyard at war: it makes arms and lengthens them, link by link, until they reach the ship. Each one is cut from its claw backwards; once it is gone, the place it grew from lies open.
   almirante(g, f, m, b) {

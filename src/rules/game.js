@@ -14,6 +14,7 @@ import { go, stepBoss, stepRays, clearField, endAct } from './acts.js';
 import { stepLane, struck, touches, chip } from './lane.js';
 import { stepRig, isRig, heads, walled } from './rigs.js';
 import { breaks } from './ward.js';
+import { stepBelly } from './belly.js';
 import { PARTS, tend, soak, floorOf } from './weakness.js';
 import { usePower, stepPower, habits, frozen } from './powers.js';
 import { levelOf, split, rank, ready, mates, several, openDark, reflect, flight, travel, gather, stepFusions, amp, free, spend, raise, armed, fitted as inPlace } from './fusions.js';
@@ -146,7 +147,7 @@ function destroy(g, f, id) {
 }
 function pickItem(g) { const list = Object.entries(ITEMS); let n = g.rng() * list.reduce((s, [, i]) => s + i.weight, 0); for (const [id, i] of list) if ((n -= i.weight) <= 0) return id; return 'repair'; }
 export const drop = (g, x, y, kind, value = 1) => g.items.push({ x, y, kind, value, t: 0 });
-export function hitTile(g, x, y, dmg) { if (g.lane) return chip(g, x, y, dmg); const i = Math.floor(y / TILE) * MAP_W + Math.floor(x / TILE), hp = g.world.hp.get(i); if (hp == null) return; if (hp > dmg) { g.world.hp.set(i, hp - dmg); g.world.changed.push(i); return; } const panel = g.world.tiles[i] === PANEL; clearTile(g.world, i); emit(g, 'crumble', { x: (i % MAP_W + .5) * TILE, y: (Math.floor(i / MAP_W) + .5) * TILE, panel }); if (panel && g.rng() < .12) drop(g, (i % MAP_W + .5) * TILE, (Math.floor(i / MAP_W) + .5) * TILE, 'credit'); }
+export function hitTile(g, x, y, dmg) { if (g.belly) return; if (g.lane) return chip(g, x, y, dmg); const i = Math.floor(y / TILE) * MAP_W + Math.floor(x / TILE), hp = g.world.hp.get(i); if (hp == null) return; if (hp > dmg) { g.world.hp.set(i, hp - dmg); g.world.changed.push(i); return; } const panel = g.world.tiles[i] === PANEL; clearTile(g.world, i); emit(g, 'crumble', { x: (i % MAP_W + .5) * TILE, y: (Math.floor(i / MAP_W) + .5) * TILE, panel }); if (panel && g.rng() < .12) drop(g, (i % MAP_W + .5) * TILE, (Math.floor(i / MAP_W) + .5) * TILE, 'credit'); }
 export function hurt(g, amount, why = '') {
   const p = g.player; if (p.inv > 0 || g.state !== 'play' || dodge(g) || slips(g)) return false; g.fear = Math.min(FEAR_MAX, g.fear + 4 * g.kit.mul.fear); dropCapsule(g);
   if (why !== 'wall') amount *= BLOW; if (p.charges > 0) { const left = wear(g, amount * (why.startsWith('bullet') ? 1 - SHIPS[g.ship].screen : 1)); if (left <= 1) { const n = amount * LEAK * Math.max(1 - PLATED, 1 - stats(g).armour / amount); p.hull = Math.max(1, p.hull - n); emit(g, 'number', { x: p.x, y: p.y - 22, value: Math.max(1, Math.round(n)), hurt: true }); p.inv = stats(g).safe + .2; wounded(g, amount, true); return true; } amount = left; }
@@ -194,7 +195,7 @@ const FIRE = {
 // The most dangerous one in sight: bosses and elites first, then whoever is closest.
 const menace = g => { let best = null, most = -1e9; for (const f of g.foes) { if (f.gone || f.kind === 'keeper' || f.shy || isRig(f) || !seen(g, f, -20)) continue; const i = FOES[f.kind], n = (i.boss || f.kind === 'node' || i.lone ? 900 : i.elite ? 600 : f.champ ? 200 : 0) - Math.hypot(f.x - g.player.x, f.y - g.player.y); if (n > most) { most = n; best = f; } } return best; };
 // `open`: false while a weapon only reloads. In the Slipstream it fires with the button (rules/lane.js); what turns round the ship never stops.
-function stepWeapons(g, dt, open = true) {
+export function stepWeapons(g, dt, open = true) {
   const s = stats(g), p = g.player; g.over = Math.max(0, g.over - dt); p.trail.unshift([p.x, p.y]); if (p.trail.length > 90) p.trail.length = 90;
   for (const id of Object.keys(g.weapons)) {
     const w = weaponStats(g, id);
@@ -358,11 +359,11 @@ function crowd(g) { const cells = new Map(); for (const f of g.foes) { if (!CROW
 // One step. Whatever moved the ship at once, it cannot leave it where it could not have flown to.
 export function step(g, input, dt = STEP) {
   const p = g.player, { here, lane } = g, { x, y } = p; tick(g, input, dt);
-  if (!lane && !g.lane && g.here === here && Math.hypot(p.x - x, p.y - y) > TILE * 2 && !boxHits(g.world, x, y, 15, 7) && !arrives(flow(g.world, Math.floor(x / TILE), Math.floor(y / TILE), 70, 60), p.x, p.y)) { p.x = x; p.y = y; p.vx = p.vy = 0; }
+  if (!lane && !g.lane && !g.belly && g.here === here && Math.hypot(p.x - x, p.y - y) > TILE * 2 && !boxHits(g.world, x, y, 15, 7) && !arrives(flow(g.world, Math.floor(x / TILE), Math.floor(y / TILE), 70, 60), p.x, p.y)) { p.x = x; p.y = y; p.vx = p.vy = 0; }
   return g;
 }
 function tick(g, input, dt) {
-  if (g.fresh) g.fresh = false; else g.events.length = 0; const p = g.player, s = stats(g); if (g.state !== 'play') return g; g.time += dt; if (g.lane) return stepLane(g, input, dt); g.heat = 1; if ((input.nova || input.power) && usePower(g)) onPower(g); g.kit.top = s.hull; tune(g, dt); if (g.kit.stasis > 0) g.kit.stasis -= dt; const still = frozen(g) || g.kit.stasis > 0, way = home(g).room ? 0 : tierOf(depth(g) - g.from + 1); if (way > g.tier) { g.tier = way; emit(g, 'arsenal', { tier: way }); }
+  if (g.fresh) g.fresh = false; else g.events.length = 0; const p = g.player, s = stats(g); if (g.state !== 'play') return g; g.time += dt; if (g.lane) return stepLane(g, input, dt); if (g.belly) { if ((input.nova || input.power) && g.belly.s === 'in' && usePower(g)) onPower(g); g.kit.top = s.hull; tune(g, dt); stepBelly(g, input, dt); return g; } g.heat = 1; if ((input.nova || input.power) && usePower(g)) onPower(g); g.kit.top = s.hull; tune(g, dt); if (g.kit.stasis > 0) g.kit.stasis -= dt; const still = frozen(g) || g.kit.stasis > 0, way = home(g).room ? 0 : tierOf(depth(g) - g.from + 1); if (way > g.tier) { g.tier = way; emit(g, 'arsenal', { tier: way }); }
   let ix = input.x || 0, iy = input.y || 0; const len = Math.hypot(ix, iy); if (len > 1) { ix /= len; iy /= len; }
   // The ship never stops. Steering against its course turns it round.
   if (p.turn > 0) p.turn -= dt; else if (ix * p.dir < -.35) { p.turn = .15; p.dir *= -1; p.vx = p.dir * CRUISE; emit(g, 'turn'); }
