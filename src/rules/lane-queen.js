@@ -38,7 +38,6 @@ export function createQueen({ bleed }) {
       else { const o = spot(f, Q.gun), a = Math.atan2(p.y - o.y, p.x - o.x); for (let i = -2; i < 3; i++) fire(g, o.x, o.y, a + i * .2, 165, 4); f.wait = 1.3; }
     },
     bumps: (f, p) => inside(f, p.x, p.y, 6),
-    tell: f => f.warded ? 'Shielded: kill her bees' : f.eye != null ? 'Her eyes are loading: out of their line' : f.busy ? 'She is going to charge: out of her line' : 'Hit her now',
   };
 }
 // Two rays, one from each eye. They look for the ship, stop looking, and burn. From her second phase on they open like scissors.

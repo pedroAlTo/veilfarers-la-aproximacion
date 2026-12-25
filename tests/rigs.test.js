@@ -5,14 +5,14 @@ import { newGame, step, spawn, strike, stats, maul } from '../src/rules/game.js'
 import { FOES, STAGE, STAGES, MODULAR } from '../src/data/index.js';
 import { RIG } from '../src/data/rig-frames.js';
 import { arena, MID, TILE } from '../src/rules/world.js';
-import { tell, weakOf } from '../src/rules/weakness.js';
+import { weakOf } from '../src/rules/weakness.js';
 const ALL = Object.keys(MODULAR);
 function meet(kind) { const g = newGame({ seed: 4, route: [0, STAGE.belt] }); g.pending = []; g.spawnWait = g.eventWait = g.crateWait = 1e9; g.foes = []; g.weapons = {}; const a = arena(1); g.player.x = (a.x0 + a.x1) / 2 - 240; g.player.y = MID * TILE; g.bossOf[1] = 1; const f = spawn(g, kind, g.player.x + 330, MID * TILE, { region: 1 }); f.dir = -1; return [g, f]; }
 const run = (g, s, each, ask = {}) => { for (let i = 0; i < s * 60; i++) { g.pending = []; g.state = 'play'; g.player.hull = 90; each?.(i); step(g, ask); } }, safe = g => () => { g.player.inv = 9; };
 const open = f => Object.values(f.nodes || {}).filter(n => !n.gone && !n.shy);
 test('los once tienen sus piezas, su región y su dibujo sin ampliar', () => {
   assert.deepEqual(ALL.sort(), Object.keys(RIG).sort()); assert.deepEqual(ALL.sort(), Object.keys(FOES).filter(k => FOES[k].rig).sort());
-  for (const kind of ALL) { assert.ok(STAGES.some(s => [s.boss].flat()[0] === kind), kind); const [g, f] = meet(kind); let most = 0; run(g, 6, safe(g)); for (const s of f.shapes) { const p = RIG[kind].pieces[s.key]; assert.ok(p, kind + ' ' + s.key); if (['skull', 'body', 'factory', 'scale', 'thorax', 'mantle'].includes(s.key)) assert.ok(s.k <= .51, `${kind} ${s.key} se amplía`); most = Math.max(most, s.k * Math.max(p.w, p.h)); } assert.ok(most > 120, kind); assert.ok(tell(g, f), kind); assert.ok(weakOf(g, f)); }
+  for (const kind of ALL) { assert.ok(STAGES.some(s => [s.boss].flat()[0] === kind), kind); const [g, f] = meet(kind); let most = 0; run(g, 6, safe(g)); for (const s of f.shapes) { const p = RIG[kind].pieces[s.key]; assert.ok(p, kind + ' ' + s.key); if (['skull', 'body', 'factory', 'scale', 'thorax', 'mantle'].includes(s.key)) assert.ok(s.k <= .51, `${kind} ${s.key} se amplía`); most = Math.max(most, s.k * Math.max(p.w, p.h)); } assert.ok(most > 120, kind); assert.ok(weakOf(g, f)); }
 });
 test('el cuerpo no recibe nada, y ningún golpe se salta la mecánica: todos caen, por sus tres fases', () => {
   for (const kind of ALL) {

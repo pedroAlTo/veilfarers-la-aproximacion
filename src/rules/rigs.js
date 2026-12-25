@@ -52,7 +52,7 @@ function stalk(g, f, b, y = 0, w = 190) {
 }
 
 // ── Each one ───────────────────────────────────────────────────────────────────────────────
-// `m` is its memory. Each says in `f.say` what its bar tells.
+// `m` is its memory.
 // Where the Admiral makes its arms, by layers: `under` come out from behind the hull, the others in front of it. Mount in its picture, and to which side each one curls.
 const DECK = [{ at: [900, 880], side: 1 }, { at: [260, 500], side: -1, under: true }, { at: [440, 850], side: 1 }, { at: [950, 400], side: -1, under: true }, { at: [1230, 890], side: 1, under: true }];
 // How much each link has to turn for `n` links of length `l` to span a distance.
@@ -80,7 +80,6 @@ const THINK = {
     if (u > t1 && shut <= 0 && !m.slam) { m.slam = true; const w = b.out({ x, y: gap }); emit(g, 'slam', { x: w.x, y: w.y }); } if (u < t1) m.slam = false;
     if (u > t1 && k < .3 && !m.caught && within) { m.caught = true; const w = b.out({ x: x - 70, y: gap }); if (caught(g, f.kind)) { g.player.x = w.x; g.player.kx = f.dir * 620; g.player.ky = 0; } }
     if (b.every('gun', k > .3 ? 2.1 : 1.35)) b.fire(m['tip' + (m.n = (m.n || 0) + 1) % 2], 1 + (f.phase > 1), .16, 150); if (f.phase > 1 && k > .9 && !m.shot) { m.shot = true; b.fire(o, 3 + f.phase * 2, .15, 118, 'veil'); } if (u < .3) m.shot = false;
-    f.say = m.spent && within && left > 0 ? 'Reactor sealed. The gates are shutting: get out' : m.dip ? 'A feint: they open again' : open ? within ? left < 1.2 ? 'The gates are shutting: get out' : 'Hit the reactor. The faster it beats, the sooner they shut' : 'Gates open: get in between them. From outside it barely feels it' : u < t0 ? 'The gates are about to open' : m.spent ? 'Reactor sealed: wait for the gates' : 'Gates shut';
   },
   // A refinery inside a rock. It splits in two, and each half in two; the last pieces look for each other and join again.
   quebranta(g, f, m, b) {
@@ -94,7 +93,6 @@ const THINK = {
     }
     m.rocks = m.rocks.filter(o => !o.gone).concat(born);
     // Two small pieces of the same rock that live too long are a rock again.
-    f.say = m.rocks.some(o => o.k > 1) ? 'Break the small ones before they join again' : m.rocks[0]?.k ? 'Break both halves' : 'Shoot between its shards';
     for (const o of m.rocks) if (o.k === 2 && (o.age += b.dt) > d.mend) { const q = m.rocks.find(n => n !== o && n.mum === o.mum && n.age > d.mend - 1); if (!q) { continue; } const D = hypot(q.x - o.x, q.y - o.y) || 1; for (const [i, n] of [[1, o], [-1, q]]) { n.vx = i * (q.x - o.x) / D * 190; n.vy = i * (q.y - o.y) / D * 190; } if (D < 60) { b.drop(o.id); b.drop(q.id); o.gone = q.gone = true; m.again = (m.again || 0) + 1; heal(f, d.share[1]); m.rocks.push({ id: o.mum + '*' + m.again, k: 1, x: o.x, y: o.y, vx: d.speed[1] * .7, vy: d.speed[1] * .6, spin: 0 }); emit(g, 'mended', { x: o.x, y: o.y }); } break; }
     m.rocks = m.rocks.filter(o => !o.gone); if (m.rocks.length) { const o = m.rocks[0]; f.x = o.x; f.y = o.y; f.dir = sign(g.player.x - f.x) || f.dir; if (b.every('fire', 1.7)) { const q = m.rocks[floor(g.rng() * m.rocks.length)], w = atan2(g.player.y - q.y, g.player.x - q.x); for (let i = -1; i < 2; i++) bullet(g, q.x, q.y, w + i * .4, 100, 5); } }
   },
@@ -126,7 +124,6 @@ const THINK = {
     const { tip, a: turn } = b.maw({ x: 40, y: 0 }, s, open, tilt), o = b.spot('skull', { x: 40, y: 0 }, s, turn, P.skull.crystal); f.bone = { ...o, a: turn + P.skull.axis }; b.body({ x: 0, y: -6 }, 66); b.body({ x: -62, y: 8 }, 48); b.body(tip, 40, m.s === 'lunge' ? d.maul : 0);
     // The crystal can always be reached, but between two attacks it only gives so much.
     if (m.s === 'charge' || m.s === 'sweep') b.drop('gem'); else if (!m.spent) { if (b.node('gem', o, 27, d.share, { feeds: true, look: 'red' })) { m.spent = true; b.fire(o, 7, .3, 130, 'veil', 5); } } else b.drop('gem');
-    f.say = m.s === 'sweep' ? covered(g) ? 'Stay inside' : 'The ray sweeps from the floor to the ceiling' : m.s === 'charge' ? covered(g) ? 'Stay inside' : g.cover ? 'Break into the wreckage and take cover' : 'It drinks from its chains: look for cover' : m.s === 'gape' ? 'It is going to bite: out of its way' : m.s === 'tired' ? 'Exhausted: hit the crystal of its brow' : m.spent ? 'The crystal is dark: survive its next attack' : 'Hit the crystal of its brow';
   },
   // Three moths and only one of flesh: the one with the round pink crystal. Shots on a reflection come back.
   vespera(g, f, m, b) {
@@ -137,7 +134,7 @@ const THINK = {
       if (real) { b.drop('m' + j); if (!m.spent && b.node('real', o, 28, d.share, { feeds: true, look: 'pink' })) { m.spent = true; b.burst(o, 14, 115, 'veil', 4); } if (f.nodes.real && f.nodes.real.hp < f.nodes.real.maxHp) m.hurt = true; if (b.every('fire', 1.4)) b.fire(o, 3, .26, 138, 'veil'); }
       else { b.node('m' + j, o, 30, 1, { shy: true, look: 'glass' }); const q = f.nodes['m' + j]; if (q?.struck && m.glare <= 0) { m.glare = .8; b.fire(o, 3 + f.phase, .17, 190, 'veil', 5); emit(g, 'block', { x: q.x, y: q.y }); } if (q) q.struck = false; if (m.wrath > 0) b.burst(o, 10, 105, 'veil', 3); }
     }
-    m.wrath = 0; f.say = m.spent ? 'It hides among its reflections' : 'Find the round pink crystal. Reflections shoot back';
+    m.wrath = 0;
   },
   // A serpent of ice with no wound to open. What hurts it hangs over its back: three icicles, held by a crystal each.
   boreal(g, f, m, b) {
@@ -156,7 +153,7 @@ const THINK = {
       c.v += 760 * b.dt; c.fall += c.v * b.dt; const low = { x: p.x, y: p.y + 84 }, w_ = b.out(low), back = parts.find(q => hypot(q.x - low.x, q.y - low.y) < q.r + 14); if (hypot(w_.x - g.player.x, w_.y - g.player.y) < 24) b.bite(.25);
       if (back) { c.spent = true; f.hp -= f.maxHp * d.share; f.flash = .3; m.hit = 0; m.at = back.u; m.wait = min(m.wait ?? 9, 1.4); emit(g, 'crack', { ...w_ }); emit(g, 'boom', { ...w_, r: 26, kind: f.kind }); for (const o of m.ice) o.cool = max(o.cool, 2.8); for (let q = 0; q < 3; q++) b.drop('ice' + q); } else if (p.y > 300) { c.v = c.fall = 0; c.cool = 2.3; }
     }); if (m.ice.every(c => c.spent)) m.ice.forEach((c, j) => Object.assign(c, { spent: false, fall: 0, v: 0, cool: 2.4 + j * .4 }));
-    f.say = m.hit < .9 ? 'Right on its back!' : m.lunge != null ? 'It is going to bite: out of its way' : 'Shots do not hurt it. Bring the ice down on its back'; f.head = b.out(tip); void a;
+    f.head = b.out(tip); void a;
   },
   // A serpent of slag that hunts the ship round the arena. One vertebra burns; the next one lights when it breaks. It stops to breathe fire.
   caldera(g, f, m, b) {
@@ -170,7 +167,6 @@ const THINK = {
     f.shapes.push({ key: 'jaw', ...jawOf(f, jaw)[1] }, { key: 'skull', ...jawOf(f, jaw)[0] }); f.hull.push({ x: f.x + cos(m.a) * 62, y: f.y + sin(m.a) * 62, r: 40, bite: 0 }); void over;
     if (hot && m.hush <= 0) { f.shapes.push({ key: 'core', ...hot, k: .32, a: f.t * 2, alpha: 1, free: true }); if (b.node('v' + m.left, hot, 40, d.share, { feeds: true, world: true, look: 'hot' })) { m.left--; m.hush = 1.3; f.hp = min(f.hp, f.maxHp * m.left * d.share); emit(g, 'boom', { ...hot, r: 26, kind: f.kind }); for (let i = 0; i < 12; i++) bullet(g, hot.x, hot.y, i / 12 * TAU, 105, 5); } }
     if (m.fire == null && b.every('spit', 1.1)) bullet(g, f.x + cos(m.a) * 80, f.y + sin(m.a) * 80, aim(g, f) + .2 * sin(f.t), 140, 5);
-    f.say = m.fire != null ? 'It breathes fire: get out of its mouth' : 'Hit the vertebra that burns, from the tail to the head';
   },
   // A bud with three mouths. Each flower that shuts sleeps for a while: with the three asleep the bud opens.
   dionea(g, f, m, b) {
@@ -185,7 +181,6 @@ const THINK = {
     }
     const wide = m.open > 0 && !m.spent; b.put('bud', { x: 0, y: 0 }, 0, wide ? .05 * sin(f.t * 30) : 0); b.body({ x: 6, y: 6 }, 58); if (wide) { b.put('core', { x: 0, y: 0 }, 88, f.t); if (b.node('root', { x: 0, y: 0 }, 50, d.share, { feeds: true, look: 'green' })) m.open = 0; if (m.open <= .02) { b.drop('root'); m.spent = true; m.open = 0; m.sleep = [1.6, 1.6, 1.6]; b.burst({ x: 0, y: 0 }, 22, 108, 'ember', 5); } } else { b.drop('root'); }
     const awake = [0, 1, 2].filter(j => !(m.sleep[j] > 0)); if (awake.length && b.every('seed', 1.6)) b.fire(m['e' + awake[floor(g.rng() * awake.length)]], 3, .4, 100, 'ember', 5); void P;
-    f.say = wide ? 'The bud is open: hit it now' : awake.length < 3 ? `Shut the three flowers at once: ${awake.length} to go` : 'Shut the three flowers before one wakes up';
   },
   // A mask with two long arms. One marks the ship, launches and drags it in; the seals of both keep the core shut.
   meridiano(g, f, m, b) {
@@ -197,7 +192,7 @@ const THINK = {
       if (!(m.rest > 0) && b.node('seal' + j, seal, 30, d.seal, { look: 'gold' })) { m.arms[j] = 0; if (f.grip?.arm === j) f.grip = null; if (!m.arms[1 - j]) { m.open = d.open; m.spent = false; m.lid = 0; exposed(g, f); } }
       if (j === active && u > 1.95 && u < 2.9 && !f.grip && m.held !== turn && hypot(end.x - me.x, end.y - me.y) < 40 && g.player.inv <= .3) { m.held = turn; f.grip = { arm: j, t: 0, free: 0 }; emit(g, 'warn'); }
     }
-    hold(g, f, b, o); core(g, f, m, b, o, 36, () => { m.arms = [1, 1]; }); if (b.every('sun', m.open > 0 ? 1.7 : 2.2)) b.burst(o, 12, 104, 'ember', 3); f.say = f.grip ? 'Caught! Steer away from it' : m.open > 0 ? 'Core open: hit it now' : u > .7 && u < 2.4 ? 'Leave the mark before the claw comes' : 'Break the golden seals of both arms';
+    hold(g, f, b, o); core(g, f, m, b, o, 36, () => { m.arms = [1, 1]; }); if (b.every('sun', m.open > 0 ? 1.7 : 2.2)) b.burst(o, 12, 104, 'ember', 3);
   },
   // Her workers bring her food from both ends of the arena. Each one that arrives mends her; each one that falls starves her.
   vespa(g, f, m, b) {
@@ -208,7 +203,7 @@ const THINK = {
     if (b.every('hive', d.every) && m.bees.length < 7) { const q = m.bees.length % 2 ? 1 : -1, x = g.player.x + (g.rng() < .5 ? -1 : 1) * (g.view.w + 30); m.bees.push({ id: 'bee' + (m.n = (m.n || 0) + 1), x: clamp(x, a.x0 + 20, a.x1 - 20), y: clamp(f.y + q * (110 + g.rng() * 150), a.y0 + 40, a.y1 - 40), s: g.rng() * 6 }); }
     for (const o of m.bees) { const k = atan2(f.y - o.y, f.x - o.x); o.x += cos(k) * 92 * b.fury * b.dt; o.y += (sin(k) * 92 + 46 * cos(f.t * 2.4 + o.s)) * b.dt; f.shapes.push({ key: 'bee', x: o.x, y: o.y, k: .2, a: 0, alpha: 1, free: true, face: cos(k) > 0 ? 1 : -1 });
       if (b.node(o.id, o, 27, d.bee, { world: true, look: 'amber' })) { o.gone = true; f.hp -= f.maxHp * d.share; f.flash = .15; } else if (hypot(f.x - o.x, f.y - o.y) < 56) { o.gone = true; b.drop(o.id); heal(f, d.share); emit(g, 'fed', { x: f.x, y: f.y }); b.burst({ x: 0, y: 0 }, 10, 110, 'ember', 3); } }
-    m.bees = m.bees.filter(o => !o.gone); if (m.dash == null && b.every('fire', 1.5)) b.fire(tip, 2 + f.phase, .3, 136); f.say = m.dash != null ? 'It is going to sting: out of its line' : 'She does not feel your shots. Kill her workers before they feed her';
+    m.bees = m.bees.filter(o => !o.gone); if (m.dash == null && b.every('fire', 1.5)) b.fire(tip, 2 + f.phase, .3, 136);
   },
   // A fish of the deep. Its lure opens and everything is dragged into its mouth, shots too.
   fosa(g, f, m, b) {
@@ -217,7 +212,6 @@ const THINK = {
     const mouth = { x: -62, y: 26 }, w = b.out(mouth), p = g.player, k = cough || full ? 0 : clamp((z - .5) / .4, 0, 1), dx = w.x - p.x, dy = w.y - p.y, D = hypot(dx, dy) || 1; f.sink = { ...w, k }; f.lure = { ...b.out(o), z }; f.eye = b.out(eye);
     if (k > 0) { const v = d.pull * k * (1 + .3 * Math.exp(-D / 150)), spin = .2; f.drag = [(dx - dy * spin) / D * v, (dy + dx * spin) / D * v]; for (const q of g.bullets) { const e = hypot(w.x - q.x, w.y - q.y) || 1; q.vx += (w.x - q.x) / e * 60 * k * b.dt; q.vy += (w.y - q.y) / e * 60 * k * b.dt; } if (D < 52) swallow(g, f); } else f.drag = null;
     if (k > .3 && !m.told) { m.told = true; emit(g, 'gravity'); } if (u < .5) m.told = false; const open = z > .6 && !m.spent; if (open) { if (b.node('lure', o, 26, d.share, { feeds: true, look: 'amber' })) m.spent = true; } else b.drop('lure'); if (z < .3 && b.every('fire', 1)) b.fire(tip, 3 + f.phase, .28, 118, 'veil', 5);
-    f.say = cough ? 'It coughs: hit its light now' : z > .5 ? k <= 0 ? 'Hit its light' : m.spent ? 'It swallows: fly against the current' : 'Hit its light, and fly against the current' : u < 1 ? 'Its lure is about to open' : 'The lure is shut';
   },
   // A shipyard at war: it makes arms and lengthens them, link by link, until they reach the ship. Each one is cut from its claw backwards; once it is gone, the place it grew from lies open.
   almirante(g, f, m, b) {
@@ -241,7 +235,6 @@ const THINK = {
     // The guns, one after another; and every so often the whole deck at once, along four marked lines.
     if ((m.side = (m.side ?? 7) - b.dt * b.fury) <= 0) { m.side = 7.5; const y = g.player.y; for (const q of [-84, -28, 28, 84]) g.lashes.push({ y: y + q, h: 9, t: 0, warn: 1.1, life: 1.6, x: f.x + f.dir * 200, dir: f.dir, look: 'gold' }); emit(g, 'warn'); } if (b.every('gun', .7)) { const q = loc(P.body.muzzles[m.n = ((m.n ?? 0) + 1) % 4]); m.n === 3 ? b.fire(q, 3, .19, 128, 'ember', 5) : b.fire(q, 1, 0, 150, 'ember', 5); }
     if (b.me.y > 125 && abs(b.me.x) < 230 && b.every('keel', .9)) b.fire({ x: b.me.x, y: 118 }, 3, .34, 112, 'ember', 5); // nobody rests under its keel
-    f.say = open ? 'The place it grew from is open: hit it' : reach ? 'An arm can reach you: cut it back' : 'Clear a whole arm, from its claw to the hull';
   },
 };
 // The skull and the jaw of a serpent that turns every way: upside down when it goes to the right, so that its brow is always up.

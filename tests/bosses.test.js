@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, step, spawn, strike, boss, stats } from '../src/rules/game.js';
 import { DOME, FOES, STAGE, WEAK, EVENTS } from '../src/data/index.js';
-import { partsOf, soak, tell, isPart } from '../src/rules/weakness.js';
+import { partsOf, soak, isPart } from '../src/rules/weakness.js';
 import { breaks, domeOf } from '../src/rules/ward.js';
 import { startEvent } from '../src/rules/events.js';
 import { arena, MID, TILE } from '../src/rules/world.js';
@@ -15,7 +15,7 @@ test('ninguna fase se salta, por muy fuerte que sea el golpe, y todos se pueden 
   for (const kind of ALL) { const [g, f] = meet(kind), seen = new Set(); let t = 0; run(g, .1); while (!f.gone && t++ < 60 * 60) { run(g, 1 / 60); seen.add(f.phase || 1); for (const o of partsOf(g, f)) if (t % 40 === 0) strike(g, o, 1e9, 'cannon'); strike(g, f, 1e9, 'cannon'); } assert.ok(f.gone, `${kind} no cae`); assert.deepEqual([...seen], [1, 2, 3], kind); assert.ok(!g.foes.some(o => o.of === f.id && !o.gone) || (run(g, .1), !g.foes.some(o => o.of === f.id)), kind); }
 });
 test('los que se protegen no reciben nada hasta que cae lo que los protege', () => {
-  for (const kind of ['kryx', 'colossus', 'kraken', 'quartz', 'engine', 'heart']) { const [g, f] = meet(kind); run(g, .1); strike(g, f, 1e9, 'cannon'); f.morph = 0; f.phase = 1; f.hp = f.maxHp * (kind === 'engine' ? .9 : .6); run(g, .1); const parts = partsOf(g, f); assert.ok(parts.length >= 2 && parts.every(isPart), kind); assert.equal(hit(g, f), 0, kind); assert.ok(tell(g, f), kind); const a = arena(1); if (!['plate', 'sphere'].includes(parts[0].kind)) assert.ok(parts.every(o => o.x > a.x0 && o.x < a.x1 && o.y > a.y0 && o.y < a.y1), kind); for (const o of parts) strike(g, o, 1e9, 'cannon'); run(g, .1); assert.ok(hit(g, f) > 0, kind); }
+  for (const kind of ['kryx', 'colossus', 'kraken', 'quartz', 'engine', 'heart']) { const [g, f] = meet(kind); run(g, .1); strike(g, f, 1e9, 'cannon'); f.morph = 0; f.phase = 1; f.hp = f.maxHp * (kind === 'engine' ? .9 : .6); run(g, .1); const parts = partsOf(g, f); assert.ok(parts.length >= 2 && parts.every(isPart), kind); assert.equal(hit(g, f), 0, kind); const a = arena(1); if (!['plate', 'sphere'].includes(parts[0].kind)) assert.ok(parts.every(o => o.x > a.x0 && o.x < a.x1 && o.y > a.y0 && o.y < a.y1), kind); for (const o of parts) strike(g, o, 1e9, 'cannon'); run(g, .1); assert.ok(hit(g, f) > 0, kind); }
 });
 test('el Goliath se abre por detrás, el Titán a ratos, y el Centinela vuelve atrás si no se rompe su ancla', () => {
   const [g, f] = meet('goliath'); f.dir = -1; assert.equal(soak(g, f), WEAK.front); g.player.x = f.x + 200; assert.equal(soak(g, f), WEAK.rear);

@@ -6,7 +6,7 @@ import { STAGE, WEAK, TRAPPED, BELLY as STOMACH, HANGAR, RING, LANE } from '../s
 import { arena, MID, TILE } from '../src/rules/world.js';
 import { swallow, acidAt } from '../src/rules/belly.js';
 import { board, mouthOf } from '../src/rules/hold.js';
-import { soak, weakOf, tell } from '../src/rules/weakness.js';
+import { soak, weakOf } from '../src/rules/weakness.js';
 import { eyeOf, gapOf } from '../src/rules/lane-ring.js';
 import { drift } from './lane-bot.js';
 function meet(kind, stage = STAGE.belt, weapons = {}) { const g = newGame({ seed: 4, route: [0, stage] }); g.pending = []; g.spawnWait = g.eventWait = g.crateWait = 1e9; g.foes = []; g.weapons = weapons; const a = arena(1), x = (a.x0 + a.x1) / 2; Object.assign(g.player, { x: x - 240, y: MID * TILE, inv: 0 }); g.bossOf[1] = 1; const f = spawn(g, kind, x, MID * TILE, { region: 1 }); f.dir = -1; f.enter = 0; return [g, f]; }
@@ -47,7 +47,7 @@ test('Bastion IX: a poca vida a veces amaga, y quien se queda gana tiempo', () =
   const [g, f] = meet('bastion'); f.phase = 2; f.hp = f.maxHp * .5; let feints = 0, dip = false, long = 0, open = 0; until(g, () => false, () => { g.player.inv = 9; const d = f.m?.dip > 0; if (d && !dip) feints++; dip = d; open = f.gate?.open ? open + 1 / 60 : 0; long = Math.max(long, open); return {}; }, 60 * 36); assert.ok(feints >= 1 && feints <= 3, String(feints)); assert.ok(long > 5, String(long));
 });
 test('el Titán: el núcleo solo se alcanza desde dentro del pecho, y las costillas se cierran como un cepo', () => {
-  const [g, f] = meet('titan'); assert.equal(soak(g, f), 0); until(g, () => f.gape > 0 && f.gape < WEAK.gape - .5, () => { g.player.inv = 9; return {}; }); g.player.x = f.x + f.dir * 230; g.player.y = f.y; assert.equal(soak(g, f), WEAK.outside); assert.ok(weakOf(g, f).into); g.player.x = f.x + f.dir * WEAK.chest[0]; g.player.y = f.y + WEAK.chest[1]; assert.equal(soak(g, f), WEAK.inside); assert.match(tell(g, f), /core/);
+  const [g, f] = meet('titan'); assert.equal(soak(g, f), 0); until(g, () => f.gape > 0 && f.gape < WEAK.gape - .5, () => { g.player.inv = 9; return {}; }); g.player.x = f.x + f.dir * 230; g.player.y = f.y; assert.equal(soak(g, f), WEAK.outside); assert.ok(weakOf(g, f).into); g.player.x = f.x + f.dir * WEAK.chest[0]; g.player.y = f.y + WEAK.chest[1]; assert.equal(soak(g, f), WEAK.inside);
   let hull = 0; until(g, () => g.events.some(e => e.type === 'snap'), () => { g.foes = g.foes.filter(o => o === f); g.bullets = []; g.lashes = []; g.player.x = f.x + f.dir * WEAK.chest[0]; g.player.y = f.y + WEAK.chest[1]; g.player.inv = 0; hull = g.player.hull = stats(g).hull; return {}; }); assert.ok(g.player.hull <= hull - half(g) + 1); assert.ok(Math.abs(g.player.x - f.x) > 100, 'la escupe'); assert.equal(soak(g, f), 0);
 });
 test('The Ouroboros: el anillo para los disparos, el hueco gira, y si se cierra con la nave dentro la parte', () => {

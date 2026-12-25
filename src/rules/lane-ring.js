@@ -40,6 +40,5 @@ export const createRing = ({ bleed, strike }) => {
       for (const q of g.shots) { if (q.gone) continue; const u = x - q.x, v = y - q.y, l = hypot(u, v) || 1, V = hypot(q.vx || 0, q.vy || 0) || 300; if (!q.drawn) { q.drawn = true; const e = hypot(x - p.x, y - p.y) || 1; q.x = p.x + (x - p.x) / e * 16; q.y = p.y + (y - p.y) / e * 16; q.vx = (x - p.x) / e * V; q.vy = (y - p.y) / e * V; } else if (l < R.orb * .6) q.gone = true; else if (l < R.outer) { q.vx = u / l * V; q.vy = v / l * V; } if (q.a != null) q.a = atan2(q.vy, q.vx); }
     },
     bumps: () => false,
-    tell: f => f.sunk > 0 ? 'It is coming' : f.gate === 'shut' ? 'The ring is shut: wait for its gap' : f.left < R.warn ? f.in ? 'It is going to bite: out through the gap' : 'It is going to bite its tail' : f.in ? 'Turn with the gap, and shoot its sun' : 'Cross the gap: it can only be hurt from the centre',
   };
 };
