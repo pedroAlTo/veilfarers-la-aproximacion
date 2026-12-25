@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.27.1**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.27.3**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 72 naves (una por cada jefe), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -145,6 +145,16 @@ El autor lo pidió para probarlo. Es el mismo `game/` dentro de una ventana de E
 - Sin firma digital: Windows avisa de editor desconocido.
 - **Comprobado** con la versión de Linux del mismo programa: abre, juega, guarda, cambia de pantalla y cierra. **El `.exe` no se ha podido ver funcionando**: en Wine 9 arranca, pero ahí ningún Electron abre ventanas, tampoco el original sin el juego. Falta probarlo en un Windows real, con mando y con tarjeta gráfica.
 
+## Cortinilla doble y equipos lentos (0.27.3)
+
+El autor: «va terriblemente mal, la cortinilla vuelve a cargar 2 veces».
+
+- **Cortinilla:** el arreglo de la 0.26 no bastaba. `launch` leía el suceso `stage` y no lo quitaba, y el primer paso de la partida lo volvía a leer. Ahora se vacía (`src/main.js`). Visto en navegador con la partida desde la portada: una sola vez.
+- **Bajada de calidad:** `screens/speed.js` ignoraba las imágenes de más de 0,1 s, así que un equipo por debajo de 10 por segundo se quedaba siempre en la calidad máxima. Ahora cuentan si son varias seguidas, baja de dos en dos si va muy mal, y se recuerda (`vf-aprox-quality`) para la vez siguiente.
+- **Envío a la tarjeta:** se reutiliza la textura en vez de crearla en cada imagen (`send`, `draw/gl.js`).
+- La 0.26.1 y la 0.27.1 cuestan lo mismo por imagen: la lentitud no viene de las naves ni de los sonidos. **Sigue sin medirse en el equipo del autor**: falta su captura de F3. Si pone que la tarjeta gráfica no está en uso, el problema es del navegador.
+- **Pruebas:** `tests/speed.test.js`.
+
 ## Jefes como naves y mesa de sonidos (0.27.0)
 
 - **Cada jefe es una nave que se gana al vencerlo; ninguna va a la deriva** (pedido del autor). Lista en `PRIZES` (`src/data/flagships.js`): 17 ya existían con el mismo dibujo que su jefe y ahora son su premio (cambia cómo se abren *cryos*, *mantis*, *prismatic*, *loco* y *orrery*, entre otras); 15 son nuevas. La del Devorador ya se abría así.
@@ -154,7 +164,7 @@ El autor lo pidió para probarlo. Es el mismo `game/` dentro de una ventana de E
 - **Pantalla de nave desbloqueada** (`src/screens/unlock.js`): para la partida, enseña la nave y sus características, y sigue con cualquier tecla, clic o botón del mando (con 0,6 s de guarda). Sale también con las naves perdidas, cuando ya se han ido volando. Espera 1,7 s tras un jefe para que se vea caer. Si hay varias, una detrás de otra.
 - En la región 2 y la 15 ya no queda ninguna nave perdida: en su sitio hay núcleos.
 - **Todos los efectos son grabaciones entregadas por el autor.** `src/data/sounds.json` dice qué suena en cada suceso, por capas: archivo o tomas, volumen, tono, corte, variación y espera. Encargos literales: HIT10 subida de nivel, HIT15 fin de partida, STEEL00 monedas. El resto es una propuesta hecha midiendo los archivos, sin oírlos. `art/sonidos/` guarda los 164; al juego solo van los usados.
-- **Asignados por el autor (0.27.1), no cambiarlos:** `shot`, `rattle`, `charged`, `crash`, `blast` y `block`. El cañón lleva una espera de 0,27 s puesta por él. La ametralladora usa un sonido largo que se solapa consigo mismo, y por eso el límite de voces a la vez subió de 40 a 64 (`sound/samples.js`).
+- **Asignados por el autor (0.27.1), no cambiarlos:** `shot`, `rattle`, `charged`, `crash`, `blast` y `block`. El cañón suena sin espera (la quitó en la 0.27.2). La ametralladora usa un sonido largo que se solapa consigo mismo, y por eso el límite de voces a la vez subió de 40 a 64 (`sound/samples.js`).
 - **Mesa de sonidos** (`docs/sonidos/index.html`, con doble clic): cada suceso con sus sonidos, selector, deslizadores, repetidor y pestaña de música; guarda sola y copia la lista. Enseña también los sucesos que hoy no suenan. Tras cambiar la lista, ejecutar `node scripts/sounds.mjs`. En el zip va en `sonidos/`, y el juego de esa carpeta usa lo que se esté probando (`vf-sonidos`) al recargar. Quitarlo antes de vender el juego.
 - **Pruebas:** `tests/ships.test.js`, `tests/music.test.js`.
 
