@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.27.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.27.1**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 72 naves (una por cada jefe), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -154,6 +154,7 @@ El autor lo pidió para probarlo. Es el mismo `game/` dentro de una ventana de E
 - **Pantalla de nave desbloqueada** (`src/screens/unlock.js`): para la partida, enseña la nave y sus características, y sigue con cualquier tecla, clic o botón del mando (con 0,6 s de guarda). Sale también con las naves perdidas, cuando ya se han ido volando. Espera 1,7 s tras un jefe para que se vea caer. Si hay varias, una detrás de otra.
 - En la región 2 y la 15 ya no queda ninguna nave perdida: en su sitio hay núcleos.
 - **Todos los efectos son grabaciones entregadas por el autor.** `src/data/sounds.json` dice qué suena en cada suceso, por capas: archivo o tomas, volumen, tono, corte, variación y espera. Encargos literales: HIT10 subida de nivel, HIT15 fin de partida, STEEL00 monedas. El resto es una propuesta hecha midiendo los archivos, sin oírlos. `art/sonidos/` guarda los 164; al juego solo van los usados.
+- **Asignados por el autor (0.27.1), no cambiarlos:** `shot`, `rattle`, `charged`, `crash`, `blast` y `block`. El cañón lleva una espera de 0,27 s puesta por él. La ametralladora usa un sonido largo que se solapa consigo mismo, y por eso el límite de voces a la vez subió de 40 a 64 (`sound/samples.js`).
 - **Mesa de sonidos** (`docs/sonidos/index.html`, con doble clic): cada suceso con sus sonidos, selector, deslizadores, repetidor y pestaña de música; guarda sola y copia la lista. Enseña también los sucesos que hoy no suenan. Tras cambiar la lista, ejecutar `node scripts/sounds.mjs`. En el zip va en `sonidos/`, y el juego de esa carpeta usa lo que se esté probando (`vf-sonidos`) al recargar. Quitarlo antes de vender el juego.
 - **Pruebas:** `tests/ships.test.js`, `tests/music.test.js`.
 
