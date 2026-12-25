@@ -4,6 +4,8 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
   // `evo_x` is the weapon x once it has evolved.
   const $ = id => document.getElementById(id), CAT = id => data.WEAPONS[id] || data.MODULES[id] || data.FUSIONS[id] || data.AMPS[id] || { ...data.WEAPONS[id.slice(4)], name: data.WEAPONS[id.slice(4)].evolution.name };
   const read = key => { try { return localStorage.getItem('vf-aprox-' + key); } catch { return null; } }, load = key => Number(read(key)) || 0, save = (key, value) => { try { localStorage.setItem('vf-aprox-' + key, value); } catch { /* storage can be blocked */ } };
+  // The game inside its own window (desktop/main.cjs), not in a browser.
+  const desktop = / Electron\//.test(globalThis.navigator?.userAgent || '');
   const time = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const cores = n => n === 1 ? '1 core' : `${n} cores`;
   // The pieces of the kit that several screens share: a row of lights, the scope with something in it, and the bar on top.
@@ -29,7 +31,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     return { html: () => `<div class="deck">${bar('Hangar', `${FLEET.filter(log.open).length} / ${FLEET.length} ships available`, 'home', log.totals.cores)}<div class="split"><div class="grid bays" data-scroll role="group" aria-label="Ship">${FLEET.map(tile).join('')}</div><aside class="glass dossier">${sheet(ui.shown)}</aside></div></div>` };
   }
 
-  const version = "0.25.0";
+  const version = "0.25.1";
 
   // The first screen, over the hangar, and how to play.
   function createTitle(ui) {
@@ -45,7 +47,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
       padControls,
       html() {
         const s = data.SHIPS[view.ship], t = log.totals, best = [load('best') && `Best time ${time(load('best'))}`, t.deepest > 1 && `Furthest: region ${t.deepest}`, t.rooms && `Secret rooms ${t.rooms}`].filter(Boolean).join(' · ');
-        return `${dock()}<div class="deck home"><div class="tools">${bank(t.cores)}<button data-go="controls" class="plain slim">Controls</button><button data-go="hard" class="plain slim" title="Hard: walls take a tenth of your hull">${load('hard') ? 'Hard: walls hurt' : 'Difficulty: Normal'}</button><button data-go="wipeask" class="plain slim" title="For testing: ships, workshop and records go back to nothing">Reset progress</button>${ui.extras('slim')}</div>
+        return `${dock()}<div class="deck home"><div class="tools">${bank(t.cores)}<button data-go="controls" class="plain slim">Controls</button><button data-go="hard" class="plain slim" title="Hard: walls take a tenth of your hull">${load('hard') ? 'Hard: walls hurt' : 'Difficulty: Normal'}</button><button data-go="wipeask" class="plain slim" title="For testing: ships, workshop and records go back to nothing">Reset progress</button>${ui.extras('slim')}${desktop ? '<button data-go="quit" class="plain slim">Quit</button>' : ''}</div>
         <section class="lobby"><img class="logo" src="${ui.picture('logo.png')}" alt="VeilFarers"><h1>The Approach</h1><p>The <b>Prosperity</b> vanished six months ago. Its signal is back, on the far side of the storm. Reach the freighter.</p><nav>${KEYS.map(([go, name], i) => `<button data-go="${go}" class="key${i ? ' plain' : ''}"><small>0${i + 1}</small>${name}</button>`).join('')}</nav></section>
         <div class="readout panel">${scope(`<img src="${view.S.poster[view.ship]}" alt="">`)}<div><small>Active ship / ${s.role}</small><strong>${s.name}</strong></div>${meters(s)}<div><small>Starting ${Object.keys(s.start).length > 1 ? 'weapons' : 'weapon'}</small>${guns(ui, s)}</div><div><small>Special power</small><strong class="power">${s.power.name}</strong></div></div><p class="version">${best ? best + ' · ' : ''}Version ${version.replace(/\.0$/, '')}</p></div>`;
       },

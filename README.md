@@ -6,6 +6,8 @@ Juego de naves en 2D con exploración y mejoras al estilo de *Vampire Survivors*
 
 Abre `game/index.html` con doble clic en Chrome, Edge o Firefox. No necesita servidor ni conexión. Si lo tienes en un zip, extrae antes la carpeta entera.
 
+También hay un programa de Windows, sin navegador: `npm run windows` lo deja en `dist/` (`desktop/` y `scripts/windows.mjs`).
+
 | | Teclado | Mando | Móvil |
 | --- | --- | --- | --- |
 | Mover | Flechas o WASD | Palanca o cruceta | Deslizar el dedo: más lejos, más rápido |

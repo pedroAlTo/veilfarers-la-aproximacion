@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.25.0**, en `main`. El juego listo para abrir es `game/index.html`.
+- **Versión 0.25.1**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 57 naves, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -124,6 +124,16 @@ El autor aprobó la 1, la 13, la 16 y la 28 de `docs/propuestas/mecanicas-de-jef
 - **Despiece:** `puppet.js` tiene dos formas nuevas de mover una pieza, `gape` (gira) y `fold` (se pliega), más `fill` (rellena lo que destapa) y `lap` (solapa para que no se abra una grieta).
 - **Se quitó el último círculo de punto débil**, que seguía en los jefes de las fases laterales. Las flechas verdes señalan por dónde entrar; el rojo, que se cierra.
 - **Medido con el piloto** (taller completo, seis partidas): gana 4; con la 0.24.1 ganó 2 de 4. Sabiendo la mecánica la dificultad es parecida; sin saberla, Bastion quita medio casco cada vez. Prueba: `tests/inside.test.js`.
+
+## Programa de Windows (0.25.1)
+
+El autor lo pidió para probarlo. Es el mismo `game/` dentro de una ventana de Electron; el juego no cambia y sigue abriéndose también en el navegador. **No es el paso a Godot**, que sigue sin empezar (su hermano le sugirió Unreal; se le recomendó Godot, y no antes de cerrar las mecánicas).
+
+- `desktop/main.cjs` (la ventana), `desktop/icon.*` (la nave roja del hangar), `desktop/LEEME.txt` y `scripts/windows.mjs`. Sale en `dist/`, que **no se guarda en git** (unos 380 MB).
+- Pantalla completa al abrir; F11 o Alt+Intro cambian, y recuerda la última. **Quit** en la portada solo aparece en el programa (`desktop` en `screens/common.js`).
+- El progreso va a `%APPDATA%\Veilfarers Survivors`, aparte del que haya en el navegador. No se copia de uno a otro.
+- Sin firma digital: Windows avisa de editor desconocido.
+- **Comprobado** con la versión de Linux del mismo programa: abre, juega, guarda, cambia de pantalla y cierra. **El `.exe` no se ha podido ver funcionando**: en Wine 9 arranca, pero ahí ningún Electron abre ventanas, tampoco el original sin el juego. Falta probarlo en un Windows real, con mando y con tarjeta gráfica.
 
 ## Fase lateral: insignias, un arma y un misil (0.25.0)
 
