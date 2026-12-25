@@ -1,5 +1,5 @@
 // The bosses in pieces. Their bodies stop every shot: each one can only be hurt where, and when, its own rule says.
-//   Bastion IX: its reactor, while the two gates are open. Quebranta: a rock that splits; its last pieces join again. Systole: the crystal of its brow, by surviving its bite and, inside a shelter, its ray.
+//   Bastion IX: its reactor, from between its two gates while they are open. Quebranta: a rock that splits; its last pieces join again. Systole: the crystal of its brow, by surviving its bite and, inside a shelter, its ray.
 //   Vespera: the real one of three. Boreal: only the ice of the ceiling hurts it. Caldera: its burning vertebra, from the tail to the head. Dionaea: three flowers asleep at once.
 //   Meridian: the seals of both arms, and then the core. The Red Admiral: it makes arms; clear one whole and hit the place it grew from. The Wasp Queen: whoever feeds her. The Trench: its lure, against the current.
 // Poses and joints come from the author's kit. They are written looking to the left, in units from the middle of the body, and mirrored when it looks to the right.
@@ -9,7 +9,7 @@ import { FOES, RISE } from '../data/index.js';
 import { arena, boxHits, MID, TILE } from './world.js';
 import { swallow } from './belly.js';
 import { go, call, shelter, debris, openGates, covered, dropCover } from './acts.js';
-import { spawn, emit, aim, bullet, clamp, phase, hurt, maul, fell } from './game.js';
+import { spawn, emit, aim, bullet, clamp, phase, hurt, maul, caught, fell } from './game.js';
 const { sin, cos, PI, atan2, hypot, min, max, abs, sign, floor } = Math, TAU = PI * 2, ease = v => { v = clamp(v, 0, 1); return v * v * (3 - 2 * v); }, polar = (p, l, a) => ({ x: p.x + l * cos(a), y: p.y + l * sin(a) });
 export const isRig = f => !!FOES[f.kind].rig;
 export const nodesOf = f => Object.values(f.nodes || {}).filter(n => !n.gone);
@@ -34,7 +34,7 @@ function bench(g, f, dt) {
     fire(p, n, step, v, look = 'ember', r = 4, a0) { const w = out(f, p), a = a0 ?? atan2(g.player.y - w.y, g.player.x - w.x); for (let i = 0; i < n; i++) bullet(g, w.x, w.y, a + (i - (n - 1) / 2) * step, v * b.fury, r, look); f.lit = { ...w, t: f.t }; },
     burst(p, n, v, look = 'ember', gap = 0) { const w = out(f, p), hole = floor(g.rng() * n), t = g.rng(); for (let i = 0; i < n; i++) if (!gap || (i - hole + n) % n >= gap) bullet(g, w.x, w.y, t + i / n * TAU, v, 4, look); },
     // A place that can be hit. `feeds`: what it loses, the boss loses. Gives true in the step in which it breaks.
-    node(id, p, r, share, o = {}) { const w = o.world ? p : out(f, p); let n = f.nodes[id]; if (n?.gone) { bleed(f, n); delete f.nodes[id]; return true; } if (!n) { n = f.nodes[id] = spawn(g, 'node', w.x, w.y, { plain: true, of: f.id, region: f.region }); n.hp = n.maxHp = n.seen = f.maxHp * share; } n.x = w.x; n.y = w.y; n.r = r; n.feeds = !!o.feeds; n.shy = !!o.shy; n.look = o.look || ''; bleed(f, n); return false; },
+    node(id, p, r, share, o = {}) { const w = o.world ? p : out(f, p); let n = f.nodes[id]; if (n?.gone) { bleed(f, n); delete f.nodes[id]; return true; } if (!n) { n = f.nodes[id] = spawn(g, 'node', w.x, w.y, { plain: true, of: f.id, region: f.region }); n.hp = n.maxHp = n.seen = f.maxHp * share; } n.x = w.x; n.y = w.y; n.r = r; n.feeds = !!o.feeds; n.shy = !!o.shy; n.closed = !!o.closed; n.look = o.look || ''; bleed(f, n); return false; },
     drop(id) { const n = f.nodes[id]; if (n) { bleed(f, n); n.gone = true; delete f.nodes[id]; } }, has: id => !!f.nodes[id] && !f.nodes[id].gone,
     // A clock with a name: true every so many seconds.
     every(id, s) { if ((m[id] = (m[id] ?? s * .6) - dt * b.fury) > 0) return false; m[id] = s; return true; },
@@ -58,16 +58,22 @@ const DECK = [{ at: [900, 880], side: 1 }, { at: [260, 500], side: -1, under: tr
 // How much each link has to turn for `n` links of length `l` to span a distance.
 const bow = (n, l, D) => { if (n < 2 || D >= n * l * .999) return 0; let a = 0, z = min(6 / n, 2.4); for (let i = 0; i < 18; i++) { const t = (a + z) / 2; if (l * abs(sin(n * t / 2)) / sin(t / 2) > D) a = t; else z = t; } return (a + z) / 2; };
 const THINK = {
-  // Two armoured gates in front of a reactor. They open for a moment; whoever is between them when they shut is crushed.
+  // Two armoured gates in front of a reactor. Only what is fired from between them reaches it, and whoever is there when they shut is crushed.
   bastion(g, f, m, b) {
-    const { P, d, me } = b, s = P.body.k; stalk(g, f, b, 52, 235); m.t = (m.t ?? 0) + b.dt; const u = m.t % d.cycle, k = ease((u - .8) / .6) * (1 - ease((u - 3.5) / .5)), o = b.spot('body', { x: 0, y: 0 }, s, 0, P.body.socket), x = -196, half = d.travel * k, gap = o.y + 34 * sin(m.t * 1.1);
+    const { P, d, me } = b, s = P.body.k, [t0, t1] = d.open; stalk(g, f, b, 52, 235); m.t = (m.t ?? 0) + b.dt; if (m.t >= d.cycle) { m.t -= d.cycle; m.feint = f.phase > 1 && (m.odd = !m.odd); m.spent = m.caught = false; m.dip = 0; }
+    // From its second phase on, every other time it only half shuts, and opens again: whoever stays has more time.
+    if (m.feint && m.t > t1) { m.feint = false; m.dip = d.dip; m.t = t1 - d.more; } m.dip = max(0, (m.dip || 0) - b.dt); const u = m.t, k = ease((u - t0 + .6) / .6) * (1 - ease((u - t1) / .45)) * (1 - .52 * sin(PI * m.dip / d.dip)), o = b.spot('body', { x: 0, y: 0 }, s, 0, P.body.socket), x = -196, half = d.travel * k, gap = o.y + 34 * sin(f.t * 1.1);
     const guns = [{ x, y: gap - half - 118 }, { x, y: gap + half + 118 }]; for (const q of guns) b.put('truss', { x: x / 2 - 4, y: q.y });
-    b.raw('body', { x: 0, y: 0 }, s); b.put('core', o, 0, m.t * .44); b.put('port', o); b.body({ x: 20, y: -20 }, 118); b.body({ x: 40, y: 70 }, 80); m.gate = { x, gap, half, u }; f.gate = m.gate;
+    b.raw('body', { x: 0, y: 0 }, s); b.put('core', o, 0, f.t * .44); b.put('port', o); b.body({ x: 20, y: -20 }, 118); b.body({ x: 40, y: 70 }, 80);
+    // Between the gates and the reactor: the only place from which it can be hurt, and where they crush.
+    const left = t1 - u, within = me.x > x - 34 && me.x < o.x + 30 && abs(me.y - gap) < d.travel + 12, open = k > .4 && !m.spent; m.gate = { x, gap, half, u, left, open, within, hot: open && !m.dip ? clamp(1 - left / (t1 - t0), 0, 1) : 0 }; f.gate = m.gate;
     [-1, 1].forEach((q, i) => { b.put('door', { x, y: gap + q * half }, 0, q < 0 ? 0 : PI); for (let n = 0; n < 4; n++) b.wall({ x, y: gap + q * (half + 28 + n * 50) }, 34); const gun = guns[i], a = atan2(gun.y - me.y, gun.x - me.x); b.put('weapon', gun, 0, a); b.put('port', gun, 58); m['tip' + i] = b.spot('weapon', gun, P.weapon.k, a, P.weapon.muzzles[floor(m.t * 2) % 2]); });
-    if (u < .5) m.spent = false; const open = k > .4 && !m.spent; if (open) { if (b.node('core', o, 40, d.share, { feeds: true, look: 'hot' })) { m.spent = true; b.burst(o, 16, 110, 'ember', 4); } } else b.drop('core');
-    if (u > 3.5 && k < .5 && k > .02 && abs(me.x - x) < 52 && abs(me.y - gap) < half + 26) b.bite();
+    if (open) { if (b.node('core', o, 40, d.share, { feeds: true, look: 'hot', closed: !within })) { m.spent = true; m.t = max(m.t, t1 - 1.1); m.feint = false; b.burst(o, 16, 110, 'ember', 4); } } else b.drop('core');
+    // The reactor beats faster and faster until they shut.
+    if (open && (m.beat = (m.beat || 0) - b.dt) <= 0) { m.beat = .85 - .68 * m.gate.hot; const w = b.out(o); emit(g, 'beat', { x: w.x, y: w.y, k: m.gate.hot }); f.thump = f.t; }
+    if (u > t1 && k < .3 && !m.caught && within) { m.caught = true; const w = b.out({ x: x - 70, y: gap }); if (caught(g, f.kind)) { g.player.x = w.x; g.player.kx = f.dir * 620; g.player.ky = 0; } }
     if (b.every('gun', k > .3 ? 2.1 : 1.35)) b.fire(m['tip' + (m.n = (m.n || 0) + 1) % 2], 1 + (f.phase > 1), .16, 150); if (f.phase > 1 && k > .9 && !m.shot) { m.shot = true; b.fire(o, 3 + f.phase * 2, .15, 118, 'veil'); } if (u < .3) m.shot = false;
-    f.say = open ? 'Gates open: hit the reactor' : u < .8 ? 'The gates are about to open' : m.spent ? 'Reactor sealed: wait for the gates' : 'Gates shut: do not stay between them';
+    f.say = m.dip ? 'A feint: they open again' : open ? within ? left < 1.2 ? 'The gates are shutting: get out' : 'Hit the reactor. The faster it beats, the sooner they shut' : 'Gates open: only from between them can it be hurt' : u < t0 ? 'The gates are about to open' : m.spent ? 'Reactor sealed: wait for the gates' : 'Gates shut';
   },
   // A refinery inside a rock. It splits in two, and each half in two; the last pieces look for each other and join again.
   quebranta(g, f, m, b) {

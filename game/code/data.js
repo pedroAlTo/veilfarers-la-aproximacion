@@ -348,13 +348,13 @@ define(['exports'], (function (exports) { 'use strict';
   const PACING = { full: 15, fly: [.46, 1], shot: [.55, 1], gap: [1.5, .85], rest: [2, .85], crowd: [.42, 1] };
   const paceOf = (what, threat) => { const [a, b] = PACING[what]; return a + (b - a) * Math.min(1, (threat - 1) / (PACING.full - 1)); };
   // How much harder every blow of theirs is than what its own number says. CELL: points of a cell of shield; it grows half as much as their blows do.
-  const BLOW = 1.5, CELL = 26;
+  const BLOW = 1.5, CELL = 26, TRAPPED = .5;
   // hp, r: collision radius, dmg: contact damage, xp: size of the shard it drops. `mind`: how it behaves (game.js).
   // gun: { n: bullets, fan: angle between them, v: speed, wait: seconds, gap: distance it keeps }.
   // The weak spots of the bosses. `share`: life of each piece. `open`: seconds exposed before it calls its pieces again. `stun`: seconds without firing once they fall.
   // Titan: seconds with its ribs shut and gaping. Goliath: what gets through by the front and by the back. Colossus: seconds between scrap, and what each one mends.
   // Sentinel: seconds between hourglasses, until the sand falls, dazed when it breaks, and what it wins over what it had. Heart: what each artery mends in a second.
-  const WEAK = { share: { pylon: .04, plate: .035, scrap: .02, tentacle: .04, mirror: .06, hourglass: .045, sphere: .025, artery: .03 }, open: 9, stun: 1.6, shut: 5, front: .25, back: 1.5, scrap: 10, gain: .035, glass: 11, fall: 8, daze: 4.5, rewind: .03, mend: .0025 };
+  const WEAK = { share: { pylon: .04, plate: .035, scrap: .02, tentacle: .04, mirror: .06, hourglass: .045, sphere: .025, artery: .03 }, open: 9, stun: 1.6, shut: 6, gape: 6.5, snap: 1.2, chest: [2, 7, 54, 34], inside: 2, outside: .12, front: .25, back: 1.5, rear: .8, bare: .45, scrap: 10, gain: .035, glass: 11, fall: 8, daze: 4.5, rewind: .03, mend: .0025 };
   const FOES = {
     ...BESTIARY,
     // Machines: the station and the belt.
@@ -532,8 +532,11 @@ define(['exports'], (function (exports) { 'use strict';
     hold: .5, r: 21, open: 4.4, shut: 2.2, sink: .9, heights: [-46, 46, 0],
     gorger: { size: [420, 224], core: [-150, 8], own: 'inhale', tone: 'cyan' }, shellback: { size: [420, 226], core: [-104, 22], own: 'whirl', tone: 'cyan' }, crucible: { size: [410, 157], core: [-178, -4], own: 'flares', tone: 'orange' },
     oldshaft: { size: [400, 212], core: [-128, 0], own: 'rocks', tone: 'gold' }, oracle: { size: [342, 250], core: [-75, 0], own: 'whirl', tone: 'violet' }, observatory: { size: [400, 204], core: [54, 0], own: 'beams', tone: 'cyan' }, nightbloom: { size: [360, 206], core: [-155, 0], own: 'inhale', tone: 'gold' },
-    orrery: { size: [340, 254], core: [26, 0], own: 'saws', tone: 'violet' }, archivist: { size: [380, 231], core: [-122, 0], own: 'beams', tone: 'cyan' }, turbine: { size: [400, 222], core: [-103, -44], own: 'inhale', tone: 'orange' },
+    archivist: { size: [380, 231], core: [-122, 0], own: 'beams', tone: 'cyan' }, turbine: { size: [400, 222], core: [-103, -44], own: 'inhale', tone: 'orange' },
   };
+  // The Ouroboros (rules/lane-ring.js), from the middle of its sun, `core`: radii of its ring (`inner`, `mid`, `outer`) and of its sun (`orb`). `gap`: half of its opening, in radians.
+  // `open`, `shut`, `warn`: seconds that the gap is open, that it is not, and of its last warning. `turn`: radians a second, for each phase; `start`: how far to one side it opens. `arcs`: where its arcs are, from the gap; `load`: seconds that they take, `thick`: half of each one. `hurt`: how much of each blow it feels.
+  const RING = { size: [420, 313], core: [30.6, 0], tone: 'violet', hold: .46, inner: 91, mid: 110, outer: 133, orb: 38, gap: .5, open: [10, 9.2, 8.4], shut: 3, warn: 1.3, turn: [.34, .43, .52], start: .9, arcs: [Math.PI, 1.75, -1.75], load: 1.6, thick: .2, hurt: 1.7 };
   // The Hive Queen (rules/lane-queen.js). `pic`: size of her picture, `k`: its scale, and points in it: her `eyes`, her `combs` and her `gun`.
   // `open`: seconds until her next wave. `bees`: how many, and one more for each phase. `beat`: seconds between blows to the ceiling.
   // `honey`: what it leaves of the speed of the ship and for how long, its gravity, where the six drops fall between the edge and her, when each comes loose, and the radius of each kind.
@@ -1165,10 +1168,10 @@ define(['exports'], (function (exports) { 'use strict';
   //   `sleeps`: it waits, switched off, until the ship comes near. `form`: phase in which it changes its body for its second form.
   const BOSSES = {
     kryx: { acts: [['charge', 'coil'], ['charge', 'coil'], ['charge', 'tail', 'coil']], wave: { who: ['wasp', 'scout'], how: 'pincer', n: 3, every: 15.6 } },
-    goliath: { acts: [['carpet', 'hangar'], ['overload', 'ram'], ['overload', 'ram', 'carpet', 'hangar']], wave: { who: ['escort'], how: 'stream', n: 4, every: 16.9 }, form: 2, name: 'Goliath Unchained', text: 'Its armour is gone. Its reactor burns in the open.' },
+    goliath: { last: 'carpet', acts: [['carpet', 'hangar'], ['overload', 'hangar', 'ram'], ['overload', 'ram', 'carpet', 'hangar']], wave: { who: ['escort'], how: 'stream', n: 4, every: 16.9 }, form: 2, name: 'Goliath Unchained', text: 'Its armour is gone. Its reactor burns in the open.' },
     colossus: { acts: [['ram', 'magnet'], ['ram', 'magnet'], ['ram', 'magnet', 'coil']], wave: { who: ['disk', 'barrier'], how: 'wall', n: 3, every: 18.2 } },
     kraken: { acts: [['wheel', 'dive'], ['wheel', 'dive'], ['wheel', 'dive', 'squeeze']], wave: { who: ['finned', 'swarmer'], how: 'ring', n: 6, every: 15.6 } },
-    titan: { acts: [['charge', 'brood'], ['breath', 'whips'], ['breath', 'whips', 'charge']], wave: { who: ['parasite', 'mosquito'], how: 'stream', n: 5, every: 16.9 }, form: 2, name: 'Rift Titan Unbound', text: 'It has shed its ribs. Fear its breath.' },
+    titan: { acts: [['charge', 'brood'], ['breath', 'whips'], ['breath', 'whips', 'charge']], wave: { who: ['parasite', 'mosquito'], how: 'stream', n: 5, every: 16.9 }, form: 2, name: 'Rift Titan Unbound', text: 'Its breath leaves it out of air, with its ribs open.' },
     quartz: { acts: [['blink', 'prism'], ['blink', 'prism', 'coil'], ['blink', 'prism', 'coil', 'squeeze']], wave: { who: ['shardling', 'hunter'], how: 'ring', n: 5, every: 16.9 } },
     sentinel: { acts: [['hands', 'stop'], ['hands', 'stop'], ['hands', 'stop', 'squeeze']], wave: { who: ['hunter', 'lancet'], how: 'pincer', n: 3, every: 16.9 }, sleeps: true },
     engine: { acts: [['volley', 'squeeze'], ['cross', 'flare'], ['cross', 'flare', 'squeeze']], wave: { who: ['escort', 'saw'], how: 'wall', n: 4, every: 16.9 }, sleeps: true, form: 2, name: 'Celestial Engine: Supernova', text: 'Nothing feeds it now. It burns itself, and has to cool down.' },
@@ -1192,7 +1195,7 @@ define(['exports'], (function (exports) { 'use strict';
   //   `share`: part of its life that each opening, piece or round can take, so that its rule has to be played again and again, however hard the ship hits.
   //   `wave`: who answers when it calls, as in bosses.js.
   const MODULAR = {
-    bastion: { loose: 110, name: 'Bastion IX', maul: .3, far: 330, v: 60, share: .17, cycle: 5.4, travel: 66, wave: { who: ['scout', 'wasp'], how: 'pincer', n: 2, every: 17 } },
+    bastion: { loose: 110, name: 'Bastion IX', maul: .3, far: 330, v: 60, share: .17, cycle: 7.6, open: [1.5, 5.6], more: 2, dip: 1.1, travel: 66, wave: { who: ['scout', 'wasp'], how: 'pincer', n: 2, every: 17 } },
     quebranta: { name: 'Quebranta', maul: .3, far: 0, v: 0, share: [.34, .17, .08], speed: [62, 118, 178], mend: 12, wave: { who: ['dart', 'disk'], how: 'stream', n: 3, every: 18 } },
     sistole: { loose: 30, name: 'Systole', maul: .45, far: 330, home: 255, reach: 480, v: 95, share: .2, prowl: 3.4, ray: { fall: 1.5, load: 4.6, burn: 2.8, share: .55, half: 66, spots: 2 }, wave: { who: ['parasite', 'swarmer'], how: 'ring', n: 5, every: 16 } },
     vespera: { loose: 190, name: 'Vespera', maul: .3, far: 300, v: 80, share: .13, round: 3.8, wave: { who: ['brood', 'hunter'], how: 'ring', n: 4, every: 17 } },
@@ -1205,17 +1208,26 @@ define(['exports'], (function (exports) { 'use strict';
     almirante: { loose: 140, name: 'The Red Admiral', maul: .35, far: 345, v: 45, share: .15, link: .02, open: 6, yard: { arms: [2, 3, 4], next: 4, link: 2.3, most: 6, size: 84, v: 92, rest: 4 }, wave: { who: ['blade', 'wasp'], how: 'stream', n: 4, every: 17 } },
   };
 
+  // What is common to every inside of a boss (rules/den.js): its size in units, how long the dark lasts, and the way out.
+  const DEN = { size: [960, 941 * 960 / 1672], dark: .75, out: 1.5 };
   // The inside of The Trench. Its line, the glands of its ceiling, where the organ hangs from and the way out are the author's (art/fosa/fosa.json), in pixels of the picture.
   //   `k`: units for each pixel: at the usual distance the picture is never enlarged. `hold`: seconds that the acid takes from the first to the second `level`; less in each phase.
   //   `life`: seconds of hits that the organ holds: at least the first, however hard the ship hits, and at most the second. `share`: part of the life of the boss that goes with it.
-  //   `gulp`: what being swallowed takes of the hull. `melt`: what being there when it fills takes. `burn`: what each touch of the acid takes, every `sear` seconds. `choke`: seconds that the boss coughs, with its light in the open.
+  //   `gulp`: what being swallowed takes of the hull. `burn`: what each touch of the acid takes, every `sear` seconds. `choke`: seconds that the boss coughs, with its light in the open.
   const BELLY = {
-    size: [1672, 941], k: 960 / 1672, hold: [27, 25, 23], level: [800, 300], life: [7, 13], share: .16, gulp: .15, melt: .5, burn: .09, sear: .5, choke: 5, again: 9,
+    size: [1672, 941], k: 960 / 1672, hold: [27, 25, 23], level: [800, 300], life: [7, 13], share: .16, gulp: .1, burn: .09, sear: .5, choke: 5, again: 9,
     roof: [[78, 560], [118, 486], [128, 412], [158, 384], [224, 341], [275, 326], [350, 332], [438, 364], [490, 367], [550, 346], [592, 316], [643, 270], [685, 242], [715, 215], [778, 188], [828, 182], [900, 207], [943, 205], [995, 182], [1068, 126], [1116, 98], [1200, 84], [1290, 51], [1350, 45], [1410, 58], [1470, 85], [1522, 130], [1555, 187], [1579, 254], [1582, 312]],
     floor: [[78, 585], [91, 642], [126, 693], [200, 745], [300, 801], [406, 852], [501, 875], [622, 881], [679, 874], [805, 829], [884, 794], [968, 747], [1061, 695], [1130, 646], [1220, 605], [1282, 577], [1380, 540], [1454, 506], [1513, 470], [1562, 418], [1579, 364], [1582, 312]],
     // The glands: how far from the left, and how wide each one is.
     glands: [[314, 112], [507, 133], [672, 98], [887, 118], [1082, 109], [1408, 96], [1510, 87]], anchor: [1163, 96], exit: [104, 486], organ: { len: 296, sway: 61},
     drop: { every: [.78, .5], swell: .85, v: 30, g: 400, dmg: 15 },
+  };
+  // The hangar of the Iron Goliath: modules of the author's shipyard (art/stages/01), his doors (Bastion IX) and his orange reactor (art/stages/02), put together by scripts/hangar.py.
+  //   `mouth`: where it is on its hull, forwards and down, and `near`, how near the ship has to be to go in. `open`: seconds that it stays open. `hold`: seconds until the reactor is vented, and `warn`, the last ones, with the doors shutting.
+  //   `who`: its fighters, `rows`: their heights. `every`, `v`: seconds between ranks, and their speed. `tired`: seconds that it is left with its reactor broken.
+  const HANGAR = {
+    art: '01', tops: [3, 1, 7, 3, 1], floors: [1, 9, 1, 3, 1], mouth: [27, 15], near: 34, open: 6.5, hold: [15, 14, 13], warn: 3, life: [5, 9], share: .15, tired: 3.4,
+    reactor: [806, 270], exit: [10, 270], who: 'strike', rows: [160, 270, 380], every: 1.9, v: 165, dmg: 15,
   };
 
   // The way of a run. After each boss two portals open and the player takes one of them.
@@ -1492,6 +1504,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.CELL = CELL;
   exports.CHARGED = CHARGED;
   exports.CORES = CORES;
+  exports.DEN = DEN;
   exports.DEVOURER = DEVOURER;
   exports.DOME = DOME;
   exports.DOOR = DOOR;
@@ -1509,6 +1522,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.GROWTH = GROWTH;
   exports.GUARDIAN = GUARDIAN;
   exports.GUNS = GUNS;
+  exports.HANGAR = HANGAR;
   exports.HARVESTER = HARVESTER;
   exports.HELP = HELP;
   exports.HONEY = HONEY;
@@ -1544,6 +1558,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.RICH = RICH;
   exports.RIG = RIG;
   exports.RIGS = RIGS;
+  exports.RING = RING;
   exports.RISE = RISE;
   exports.SCRIPT = SCRIPT;
   exports.SECRETS = SECRETS;
@@ -1559,6 +1574,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.TIERS = TIERS;
   exports.TONGUE = TONGUE;
   exports.TOP_RANK = TOP_RANK;
+  exports.TRAPPED = TRAPPED;
   exports.UNVEIL = UNVEIL;
   exports.WALL = WALL;
   exports.WAY = WAY;
