@@ -1,10 +1,11 @@
 // How the bosses behave: how they come in, wake, change their body, call their own waves and choose what to do next.
 // Each act is a small plan with a warning, a blow and a rest. What each boss uses is in data/bosses.js.
 import { turnDome } from './ward.js';
-import { BOSSES, MODULAR, FIGHT, FOES } from '../data/index.js';
+import { BOSSES, MODULAR, FIGHT, FOES, HANGAR } from '../data/index.js';
 import { arena, TILE, MAP_W, MID, SOLID, CRACKED, EMPTY, boxHits, clearTile, within } from './world.js';
 import { spawn, emit, aim, bullet, clamp, phase, stats, maul, grade, shard } from './game.js';
 import { partsOf } from './weakness.js';
+import { board, mouthOf } from './hold.js';
 const who = g => g.mark || g.player, mid = f => { const a = arena(f.region); return [(a.x0 + a.x1) / 2, MID * TILE]; };
 // Towards a point, with weight: it speeds up, drifts and brakes. Returns how far it is.
 export function go(f, x, y, v, dt, grip = 2.6) { const dx = x - f.x, dy = y - f.y, d = Math.hypot(dx, dy) || 1, k = v * Math.min(1, d / 80), q = Math.min(1, dt * grip); f.mx = (f.mx || 0) + (dx / d * k - (f.mx || 0)) * q; f.my = (f.my || 0) + (dy / d * k - (f.my || 0)) * q; f.x += f.mx * dt; f.y += f.my * dt; return d; }
@@ -64,8 +65,11 @@ const ACTS = {
   brood(g, f, dt, a) { const p = who(g); go(f, p.x - f.dir * 360, p.y - 60, 80, dt); inside(f); if (a.t > .5 && !a.on) { a.on = true; for (let i = 0; i < 5; i++) spawn(g, 'spore', f.x + Math.cos(i * 1.2566) * 90, f.y + Math.sin(i * 1.2566) * 80, { a: aim(g, f) + (i - 2) * .55, plain: true, called: f.id }); } return a.t > 2; },
   // Flies over the ship and lets a row of bombs fall under it, once each way.
   carpet(g, f, dt, a) { const p = who(g), b = arena(f.region), top = clamp(p.y - 215, b.y0 + 105, b.y1 - 105); a.d ??= Math.sign(p.x - f.x) || 1; if (!a.on) { f.dir = a.d; if (go(f, clamp(p.x - a.d * 340, b.x0 + 205, b.x1 - 205), top, 230, dt, 4) < 40 || a.t > 2.2) { a.on = true; a.x = f.x; emit(g, 'warn'); } inside(f); return false; } f.dir = a.d; f.x += a.d * 210 * dt; f.y += (top - f.y) * Math.min(1, dt); if (every(a, 'drop', .2)) zone(g, f.x, clamp(p.y + (g.rng() - .5) * 170, b.y0 + 20, b.y1 - 20), 32, .95, 'rock', 20); if (Math.abs(f.x - a.x) < 600 && f.x > b.x0 + 195 && f.x < b.x1 - 195) return false; inside(f, 195); a.left = (a.left ?? 2) - 1; a.d *= -1; a.on = false; a.t = 0; return a.left <= 0; },
-  // Opens its hangar. While it is open its front is not armoured.
-  hangar(g, f, dt, a) { const p = who(g); f.bay = .1; go(f, p.x - f.dir * 360, p.y, 50, dt); inside(f); if (a.t > .6 && every(a, 'out', 1.3)) call(g, f); return a.t > 4; },
+  // Opens its hangar and launches its fighters. It hardly moves meanwhile, and the ship can go in: what there is inside, in hold.js.
+  hangar(g, f, dt, a) {
+    const p = who(g), m = mouthOf(f); f.bay = .1; f.guard = false; if (!a.on) { a.on = true; face(g, f); emit(g, 'hangar', { x: m.x, y: m.y }); } if (a.t < 1) go(f, p.x - f.dir * 300, p.y - 15, 60, dt); inside(f); if (a.t > .6 && every(a, 'out', 2.1)) call(g, f);
+    if (a.t > .5 && Math.hypot(g.player.x - m.x, g.player.y - m.y) < HANGAR.near) { board(g, f); return false; } return a.t > HANGAR.open;
+  },
   // The bare reactor runs wild, and then it has to cool.
   overload(g, f, dt, a) { const [x, y] = mid(f); go(f, x, y, 120, dt); if (a.t < 1) { f.glow = a.t; if (every(a, 'w', 9)) emit(g, 'warn'); return false; } f.glow = 1; if (every(a, 'fire', .16)) { a.turn = (a.turn || 0) + .33; for (let i = 0; i < 4; i++) bullet(g, f.x, f.y, a.turn + i * 1.5708, 104, 4); } if (a.t < 4.2) return false; f.glow = 0; f.weary = 3.2; return true; },
   // Its magnet drags the ship and the wrecks, and then throws them.
@@ -111,6 +115,7 @@ export function stepBoss(g, f, dt, think) {
   turnDome(g, f, dt); const plan = BOSSES[f.kind]; for (const k of ['ward', 'hid', 'bay', 'rush', 'weary']) f[k] = Math.max(0, (f[k] || 0) - dt); if (!plan) return think();
   if (f.sleeps) { f.wait = 1; const p = g.player; f.dozed = (f.dozed || 0) + dt; if (!f.waking && (Math.hypot(p.x - f.x, p.y - f.y) < FIGHT.near || f.parry > 0 || f.dozed > FIGHT.patience)) { f.waking = .01; emit(g, 'activate', { kind: f.kind, x: f.x, y: f.y }); } if (f.waking && (f.waking += dt) > FIGHT.wake) { f.sleeps = false; f.waking = 0; ring(g, f, 24, 90, 5); } return; }
   if (f.enter > 0) { f.enter -= dt; f.x += f.dir * 80 * dt; return; }
+  if (f.gape > 0) { f.wait = Math.max(f.wait, .4); return; } // with its ribs open it does nothing else
   const was = f.phase || 1; if (!f.act && phase(g, f) !== was) { endAct(g, f); f.rest = 2.4; if (plan.form === f.phase) { f.morph = FIGHT.morph; emit(g, 'morph', { kind: f.kind, x: f.x, y: f.y }); } else call(g, f, 2); }
   if (f.morph > 0) { const [x, y] = mid(f); go(f, x, y, 130, dt); f.wait = 1; const half = FIGHT.morph / 2, before = f.morph; f.morph -= dt; if (before > half && f.morph <= half) { f.form = 2; emit(g, 'transform', { kind: f.kind, x: f.x, y: f.y }); } if (f.morph <= 0) { ring(g, f, 26, 110, 6); call(g, f); f.rest = 1.6; } return; }
   if (g.spawnWait < 1e6 && f.act?.id !== 'breath' && (f.call = (f.call ?? 4) - dt) <= 0) { f.call = plan.wave.every * (g.foes.some(o => o.called === f.id && !o.gone) ? .6 : 1); call(g, f); }
@@ -118,11 +123,11 @@ export function stepBoss(g, f, dt, think) {
   // Whoever hits very hard does not skip its attacks: each part of its life brings the next one at once.
   f.toll ??= f.hp; if (f.toll - f.hp > f.maxHp * FIGHT.toll) f.rest = 0;
   if (f.weary > 0) { f.y += Math.sin(f.t * 9) * 12 * dt; f.wait = Math.max(f.wait, .3); return; }
-  if ((f.rest = (f.rest ?? 3.2) - dt) <= 0 && Math.abs(g.player.x - f.x) < 620) { const list = plan.acts[(f.phase || 1) - 1], free = list.filter(id => id !== f.last); begin(g, f, free[Math.floor(g.rng() * free.length)] || list[0]); return; } think();
+  if ((f.rest = (f.rest ?? 3.2) - dt) <= 0 && Math.abs(g.player.x - f.x) < 620) { const list = plan.acts[(f.phase || 1) - 1], free = list.filter(id => id !== (f.last ?? plan.last)); begin(g, f, free[Math.floor(g.rng() * free.length)] || list[0]); return; } think();
 }
 // Beams that turn with their owner.
 export function stepRays(g, dt) { const p = g.player; for (const r of g.rays) { r.t += dt; if (r.by.gone) { r.gone = true; continue; } r.x = r.by.x; r.y = r.by.y; if (r.t > r.warn * .6) r.a += r.va * dt; if (r.t > r.warn) { if (!r.hot) { r.hot = true; emit(g, 'ray'); } const c = Math.cos(r.a), s = Math.sin(r.a), dx = p.x - r.x, dy = p.y - r.y, u = dx * c + dy * s; if (u > 20 && u < r.len && Math.abs(dy * c - dx * s) < r.h + 5) maul(g, FIGHT.maul.ray, r.by.kind); } if (r.t > r.life) r.gone = true; } if (g.rays.some(r => r.gone)) g.rays = g.rays.filter(r => !r.gone); }
 // What the bar says during an act, and how much reaches a boss because of what it is doing (null: as always).
-export const actTell = (g, f) => f.sleeps ? f.waking ? 'It wakes up' : 'Asleep' : f.morph > 0 ? 'It is changing' : f.act?.id === 'breath' && !f.blast ? covered(g) ? 'Stay inside' : g.cover ? 'Break into the wreckage and take cover' : 'It gathers its breath: look for cover' : f.ward > 0 ? 'It throws your shots back' : f.hid > 0 ? 'It is under the ink' : f.weary > 0 ? 'Worn out: hit it now' : f.bay > 0 ? 'Hangar open: hit it from any side' : ACT_SAYS[f.act?.id] || null;
+export const actTell = (g, f) => f.sleeps ? f.waking ? 'It wakes up' : 'Asleep' : f.morph > 0 ? 'It is changing' : f.act?.id === 'breath' && !f.blast ? covered(g) ? 'Stay inside' : g.cover ? 'Break into the wreckage and take cover' : 'It gathers its breath: look for cover' : f.ward > 0 ? 'It throws your shots back' : f.hid > 0 ? 'It is under the ink' : f.weary > 0 ? 'Worn out: hit it now' : f.bay > 0 ? 'Hangar open: fly into it' : ACT_SAYS[f.act?.id] || null;
 const ACT_SAYS = { charge: 'It is going to charge: get out of its line', ram: 'It is going to charge: get out of its line', carpet: 'Bombs: do not stay under it', tail: 'Its tail sweeps: keep ahead of it', whips: 'Three whips: slip between them', wheel: 'Turn with the gaps of its wheel', prism: 'Three beams: turn with the gap', hands: 'Two hands: keep between them', cross: 'Turn with the gaps, and then back', overload: 'It overloads: keep away', magnet: 'It drags you in: fly the other way', flare: 'It drags you in: fly the other way', dive: 'It comes up under you: move', squeeze: 'The ring shuts: find its gap', walls: 'Fly through the gap of each wall', blink: 'Leave its row each time it appears', stop: 'Frozen shots: find the gap', volley: 'Its spheres fire: break them' };
-export const actSoak = f => f.sleeps || f.enter > 0 || f.morph > 0 || f.ward > 0 || f.hid > 0 ? 0 : f.weary > 0 ? FIGHT.weary : f.bay > 0 ? 1.25 : null;
+export const actSoak = f => f.sleeps || f.enter > 0 || f.morph > 0 || f.ward > 0 || f.hid > 0 ? 0 : f.weary > 0 ? FIGHT.weary : null;

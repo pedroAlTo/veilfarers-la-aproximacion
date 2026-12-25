@@ -6,6 +6,7 @@ import { ground, tusk } from './lane-map.js';
 import { place } from './lane-machines.js';
 import { emit, clamp } from './game.js';
 import { createQueen } from './lane-queen.js';
+import { createRing } from './lane-ring.js';
 import { CY, HALF, left, right, fire, to, add, finish } from './lane.js';
 const phaseTo = (g, f, n) => { f.phase = n; f.wait = 1.6; g.bullets.length = 0; emit(g, 'phase', { kind: f.kind, level: n, x: f.x, y: f.y }); };
 // Life goes down by thirds: a phase never runs over into the next one.
@@ -52,8 +53,6 @@ const OWN = {
   inhale(g, f) { f.open = Math.max(f.open, .4); g.lane.wind = f.busy > .3 ? 118 : 0; if (f.busy < .1 && !f.spat) { f.spat = true; g.lane.wind = 0; const [x, y] = mouth(f); for (let i = 0; i < 17; i++) if (i % 6 !== 3) fire(g, x, y, Math.PI / 2 + (i + .5) / 17 * Math.PI, 165, 4); emit(g, 'lash'); } },
   // Its light comes out turning, by the only way out it has.
   whirl(g, f, dt) { f.open = Math.max(f.open, .4); if ((f.drip = (f.drip || 0) - dt) > 0) return; f.drip = .14; const [x, y] = mouth(f), a = Math.PI + Math.sin(f.t * 3.1) * 1.15; fire(g, x, y, a, 150, 4); fire(g, x, y, 2 * Math.PI - a, 120, 4); },
-  // Saws that cross the hall, one after another, each by its own way.
-  saws(g, f) { if (f.busy > 2.4 - (f.thrown = f.thrown || 0) * .6 || f.thrown > f.phase) return; const y = CY + [-70, 70, 0, -110][f.thrown] * f.side; add(g, 'disc', f.x - 150, y, { wide: 70, phase: f.thrown * 2 }); f.thrown++; emit(g, 'slash'); },
   // Two cannons come up beside it, and stay until they fall.
   beams(g, f) { if (f.spat) return; f.spat = true; const near = g.foes.filter(o => o.role === 'aimer' && !o.gone).length; for (const side of [1, -1].slice(near)) { const o = place(g, 'aimer', f.x - f.own.size[0] / 2 - 40 - (side > 0 ? 0 : 40), side); o.hp = o.maxHp = 60 * g.lane.hard; emit(g, 'fell', { x: o.x, y: o.y }); } },
   // It spits what it has been digging out.
@@ -80,5 +79,5 @@ const guardian = {
   bumps: (f, p) => !hidden(f) && ((p.x - f.x) / (f.own.size[0] * .42)) ** 2 + ((p.y - f.y) / (f.own.size[1] * .45)) ** 2 < 1,
   tell: f => f.sunk > 0 ? 'It is coming back at another height' : f.busy > 0 && f.own.own === 'inhale' ? 'It breathes in: fly away, and shoot into it' : f.busy > 0 && f.own.own === 'flares' ? 'Fire from the ground: over it, or through the arch' : f.open > 0 ? 'It is open: shoot into its light' : 'It is shut. Wait for it to open.',
 };
-export const LANE_BOSS = { harvester, gorger: guardian, mandible: createQueen({ bleed }), shellback: guardian, crucible: guardian, ...Object.fromEntries(['oldshaft', 'oracle', 'observatory', 'nightbloom', 'orrery', 'archivist', 'turbine'].map(k => [k, guardian])) };
+export const LANE_BOSS = { harvester, gorger: guardian, mandible: createQueen({ bleed }), orrery: createRing({ bleed, strike }), shellback: guardian, crucible: guardian, ...Object.fromEntries(['oldshaft', 'oracle', 'observatory', 'nightbloom', 'archivist', 'turbine'].map(k => [k, guardian])) };
 export const laneTell = f => LANE_BOSS[f.kind].tell(f);

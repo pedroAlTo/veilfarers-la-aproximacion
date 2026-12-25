@@ -19,11 +19,11 @@ export function createGiants(raw) {
     get, has: kind => !!GIANTS[kind],
     // Brings it and cuts it beforehand, while the ship is still far.
     warm(kind) { get(kind); },
-    // Draws it in the three pictures. `dir`: where it looks. `only`: a single layer. `z`: smaller than it is, never larger. `aim`: what its guns follow, from its middle.
-    draw(ctx, kind, time, x, y, dir, { a = 0, z = 1, alpha = 1, only = null, glow = 1, over = false, aim = null } = {}) {
+    // Draws it in the three pictures. `dir`: where it looks. `only`: a single layer. `z`: smaller than it is, never larger. `aim`: what its guns follow, from its middle. `pose`: how open it is. `turn`: how far it has turned round `pivot`.
+    draw(ctx, kind, time, x, y, dir, { a = 0, z = 1, alpha = 1, only = null, glow = 1, over = false, aim = null, pose = 0, turn = 0, pivot = [0, 0] } = {}) {
       const s = get(kind); if (!s) return null; const k = s.k * z, back = (dir < 0) !== !!s.left, keys = ['a', 'n', 'e'].filter(q => !only || only.includes(q));
-      for (const q of keys) { const c = ctx[q]; c.save(); c.globalAlpha = alpha * (q === 'e' ? glow : 1); c.translate(x, y); if (a) c.rotate(a); if (back) c.scale(-1, 1); if (over) c.scale(1, -1); c.imageSmoothingQuality = 'high'; }
-      perform(ctx, s.doll, time, k, keys, aim && [aim[0] / k * (back ? -1 : 1), aim[1] / k]); for (const q of keys) ctx[q].restore(); return s;
+      for (const q of keys) { const c = ctx[q]; c.save(); c.globalAlpha = alpha * (q === 'e' ? glow : 1); c.translate(x, y); if (a) c.rotate(a); if (turn) { c.translate(...pivot); c.rotate(turn); c.translate(-pivot[0], -pivot[1]); } if (back) c.scale(-1, 1); if (over) c.scale(1, -1); c.imageSmoothingQuality = 'high'; }
+      perform(ctx, s.doll, time, k, keys, aim && [aim[0] / k * (back ? -1 : 1), aim[1] / k], pose); for (const q of keys) ctx[q].restore(); return s;
     },
   };
 }
