@@ -1,7 +1,7 @@
 // What the ship fires in the Slipstream when it lets go of a charge: the parts of each one are in data/lane-shots.js.
 import { CHARGED, LANE } from '../data/index.js';
 import { worth } from './lane.js';
-import { emit, stats, turnTo } from './game.js';
+import { emit, stats, turnTo, mend } from './game.js';
 import { TILE, MID, solidAt } from './world.js';
 export const chargedOf = g => CHARGED[g.ship];
 const CY = MID * TILE, HALF = LANE.half * TILE, mix = ([a, b], c) => a + (b - a) * c * c;
@@ -9,7 +9,7 @@ const CY = MID * TILE, HALF = LANE.half * TILE, mix = ([a, b], c) => a + (b - a)
 export function release(g, c) {
   const L = g.lane, p = g.player, dmg = mix(LANE.wave.dmg, c) * worth(g).damage; emit(g, 'rail');
   for (const k of chargedOf(g).parts) {
-    if (k.heal) p.hull = Math.min(stats(g).hull, p.hull + stats(g).hull * k.heal * c); if (k.safe) p.inv = Math.max(p.inv, k.safe * c); if (k.mend && !L.guard) L.back = Math.max(0, L.back - k.mend * c); if (k.clear && c > .9) for (const b of g.bullets) b.gone = true;
+    if (k.heal) mend(g, stats(g).hull * k.heal * c); if (k.safe) p.inv = Math.max(p.inv, k.safe * c); if (k.mend && !L.guard) L.back = Math.max(0, L.back - k.mend * c); if (k.clear && c > .9) for (const b of g.bullets) b.gone = true;
     if (k.beam) { L.rays.push({ ...k, n: k.n || 1, t: 0, life: k.beam * (.4 + .6 * c), beat: 0, hit: dmg * k.dmg * BEAT / k.beam }); continue; } if (!k.n) continue;
     const n = k.n < 3 ? k.n : Math.max(2, Math.round(k.n * (.4 + .6 * c))); for (let i = 0; i < n; i++) L.queue.push({ wait: i * (k.beat || 0), k, i, n, c, dmg: dmg * k.dmg });
   }

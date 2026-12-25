@@ -47,12 +47,12 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     function sheet(id) {
       const s = data.SHIPS[id], open = log.open(id), secret = !open && s.secret, [n, need] = log.progress(id), power = `<p><b>${s.power.name}</b> · ${s.power.text}</p>`;
       return `<small>${open ? `Selected / ${s.role}` : secret ? 'Secret' : `Locked / ${s.role}`}</small><h2>${secret ? 'Unknown ship' : s.name}</h2><div class="model${open ? '' : ' shut'}">${scope('')}<img src="${ui.picture(view.S.portrait(id))}" alt=""></div><div class="facts">${open ? `${meters(s)}${traits(s)}${guns(ui, s)}<p>${s.passive}</p>${power}<p>Slipstream: <b>${data.CHARGED[id].name}</b> · ${data.CHARGED[id].text}</p>`
-      : secret ? `<p class="lock">${s.secret}</p>` : `<p class="lock">${s.unlock?.text}</p>${need > 1 ? `<i class="count"><b style="width:${n / need * 100}%"></b></i><p>${n} of ${need}</p>` : ''}${power}`}</div><div class="go">${open ? '<button data-go="start">Launch</button>' : '<button disabled>Locked</button>'}</div>`;
+      : secret ? `<p class="lock">${s.secret}</p>` : `<p class="lock">${s.unlock?.text}</p>${need > 1 ? `<i class="count"><b style="width:${n / need * 100}%"></b></i><p>${Math.floor(n).toLocaleString("en-US")} of ${need.toLocaleString("en-US")}</p>` : ''}${power}`}</div><div class="go">${open ? '<button data-go="start">Launch</button>' : '<button disabled>Locked</button>'}</div>`;
     }
     return { html: () => `<div class="deck">${bar('Hangar', `${FLEET.filter(log.open).length} / ${FLEET.length} ships available`, 'home', log.totals.cores)}<div class="split"><div class="grid bays" data-scroll role="group" aria-label="Ship">${FLEET.map(tile).join('')}</div><aside class="glass dossier">${sheet(ui.shown)}</aside></div></div>` };
   }
 
-  const version = "0.26.1";
+  const version = "0.27.0";
 
   // The first screen, over the hangar, and how to play.
   function createTitle(ui) {
@@ -220,7 +220,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
   function createNotices(ui) {
     let left = 0, logLeft = 0, toastLeft = 0, gained = null; const news = [];
     const banner = (title, text = '', look = '', secs = 2.8) => { const b = $('banner'); b.className = look; b.innerHTML = `<strong>${title}</strong>${text ? `<span>${text}</span>` : ''}`; left = secs; };
-    const count = (stat, n) => { for (const id of ui.log.add(stat, n)) { ui.won.push(id); news.push(id); } }, mission = r => data.MISSIONS[ui.g.missions[r]];
+    const count = (stat, n) => { for (const id of ui.log.add(stat, n)) { ui.won.push(id); ui.unlock.add(id, 1.7); } }, mission = r => data.MISSIONS[ui.g.missions[r]];
     const last = new Map(), say = list => { const left = list.filter(t => t !== last.get(list)), t = left[Math.floor(Math.random() * left.length)]; last.set(list, t); return t; };
     const powerKey = () => ui.usingPad ? ui.pad.name(2) : ui.input.touched ? 'The small button' : 'X';
     const fireKey = () => ui.usingPad ? ui.pad.name(0) : ui.input.touched ? 'the button' : 'Space';
@@ -234,8 +234,8 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
       mission: e => banner(`Mission 2: ${data.MISSIONS[e.id].name}`, data.MISSIONS[e.id].text, 'good', 3.6), missiondone: e => { if (!ui.log.totals['done_' + e.id]) count('kinds', 1); count('done_' + e.id, 1); count('missions', 1); },
       dropped: () => banner('Pod lost', 'Go back for it.', 'danger', 1.6), capsule: e => banner(`Pod ${e.count} aboard`, 'Take it to the shuttle.', 'good', 1.6), relay: () => banner('Transmitting', 'Stay inside the circle.', 'good', 1.6), lost: () => banner('Freighter lost', 'Another one leaves from the last leg.', 'danger'),
       mast: () => banner('Repeater running', 'Do not let them destroy it.', 'good', 1.6), fallen: () => banner('Repeater down', 'It restarts in a few seconds.', 'danger', 2), probe: () => banner('Probe active', 'Destroy enemies inside the circle.', 'good', 1.8), loaded: e => banner('Charge aboard', `It blows in ${Math.ceil(e.life)} seconds. Take it to the shuttle.`, 'danger', 2.2), burnt: () => banner('The charge blew up', 'There is another where you found it.', 'danger', 2.2), courier: () => banner('Courier in sight', 'It runs. Cut it off.', 'good', 1.4), rift: () => banner('Rift open', 'It takes damage now.', 'good', 1.2),
-      signal: () => banner('Distress signal', 'A lost ship is nearby, behind a wall that breaks.', 'good', 3.4), found: e => { if (!e.ship) return; count('ship_' + e.ship, 1); const i = news.indexOf(e.ship); if (i >= 0) news.splice(i, 1); }, unveil: e => banner(e.ship ? data.SHIPS[e.ship].name : 'Only a wreck', `<q>${say(e.ship ? data.FOUND_WORDS : data.WRECK_WORDS)}</q><br><small>${e.ship ? 'Ship recovered. It waits in the hangar.' : 'Its cores stay in the workshop.'}</small>`, 'good', 5), cores: e => count('cores', e.n), revive: () => banner('Second Life', 'You return with half the hull.', 'good', 2.4),
-      gate: e => { count('boss' + e.kind, 1); count('bosses', 1); const last = ui.g.portals.some(o => o.to === 'win'), odd = ui.g.portals.some(o => o.secret); banner(odd ? 'Two portals. One of them should not be there.' : 'Two portals', last ? 'The Prosperity, or deeper into the Veil. There is no way back.' : 'Choose where to go. There is no way back.', 'good', 4); if (ui.g.portals.some(o => o.lane)) banner('Three portals', 'The one in the middle is the Slipstream: an extra stage with its own prize.', 'good', 5); }, win: () => count('wins', 1), boss: e => banner(data.FOES[e.kind].boss, '', 'danger'), phase: e => data.BOSSES[e.kind]?.form === e.level || banner(`Phase ${e.level}`, '', 'danger', 1.6),
+      signal: () => banner('Distress signal', 'A lost ship is nearby, behind a wall that breaks.', 'good', 3.4), found: e => { if (!e.ship) return; ui.log.add('ship_' + e.ship, 1); ui.won.push(e.ship); ui.unlock.add(e.ship, data.UNVEIL.at + data.UNVEIL.leave + .4); }, unveil: e => banner(e.ship ? data.SHIPS[e.ship].name : 'Only a wreck', `<q>${say(e.ship ? data.FOUND_WORDS : data.WRECK_WORDS)}</q><br><small>${e.ship ? 'Ship recovered. It waits in the hangar.' : 'Its cores stay in the workshop.'}</small>`, 'good', 5), cores: e => count('cores', e.n), revive: () => banner('Second Life', 'You return with half the hull.', 'good', 2.4),
+      gate: e => { count('boss' + e.kind, 1); count('bosses', 1); const last = ui.g.portals.some(o => o.to === 'win'), odd = ui.g.portals.some(o => o.secret); banner(odd ? 'Two portals. One of them should not be there.' : 'Two portals', last ? 'The Prosperity, or deeper into the Veil. There is no way back.' : 'Choose where to go. There is no way back.', 'good', 4); if (ui.g.portals.some(o => o.lane)) banner('Three portals', 'The one in the middle is the Slipstream: an extra stage with its own prize.', 'good', 5); }, win: () => count('wins', 1), beaten: e => { if ('beat_' + e.kind in ui.log.totals) count('beat_' + e.kind, 1); }, boss: e => banner(data.FOES[e.kind].boss, '', 'danger'), phase: e => data.BOSSES[e.kind]?.form === e.level || banner(`Phase ${e.level}`, '', 'danger', 1.6),
       activate: e => banner(data.FOES[e.kind].boss, 'It wakes up.', 'danger', 2.2), transform: e => banner(data.BOSSES[e.kind].name, '', 'danger', 2.8),
       inside: e => e.kind === 'hangar' ? banner('Inside its hangar', '', 'danger', 1.8) : banner('Swallowed', '', 'danger', 1.8), spat: e => e.kind === 'hangar' ? e.won ? banner('Reactor broken', '', 'good', 2.4) : e.own ? banner('Out in time', '', 'good', 1.2) : banner('It vented its reactor', 'Half of the hull is gone.', 'danger', 2.4) : banner(e.won ? 'It coughs you out' : 'It spits out what is left', e.won ? '' : 'Half of the hull is gone.', e.won ? 'good' : 'danger', 2.4),
       ambush: e => banner(e.name || data.FOES[e.kind].name, e.name ? `${data.FOES[e.kind].name}. It carries a chest.` : 'Keeper ambush. It carries a chest.', 'danger'), threat: e => banner(`Threat ${e.level}`, 'Enemies take more and hit harder.', '', 1.6), pass: () => banner('Access pass', 'It opens the amber door of this region.', 'good'), door: e => banner(data.DOORS[e.kind].name + ' open', data.DOORS[e.kind].open, 'good', 1.8), shut: e => banner(data.DOORS[e.kind].name, data.DOORS[e.kind].shut, '', 2), locked: e => banner('The gate is shut', `Mission ${ui.g.round[ui.g.here] + 1} of 2, ${data.MISSIONS[e.mission].name}: ${e.left} to go`),
@@ -246,9 +246,9 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
       },
     };
     return {
-      banner, count, clear() { news.length = 0; $('log').className = ''; }, react(e) { if (e.type !== 'levelup') ui.audio.play(e); ON[e.type]?.(e); },
+      banner, count, clear() { news.length = 0; ui.unlock.clear(); $('log').className = ''; }, react(e) { if (e.type !== 'levelup') ui.audio.play(e); ON[e.type]?.(e); },
       toast(s) { $('toast').textContent = s; $('toast').hidden = false; toastLeft = 4; }, always(dt) { if (toastLeft > 0 && (toastLeft -= dt) <= 0) $('toast').hidden = true; },
-      frame(dt) { if (news.length && left < .5) { const id = news.shift(), n = list => Object.values(list).filter(o => o.tier === id).length; if (n(data.ARSENAL)) banner(`Arsenal Mk ${id}`, `${n(data.ARSENAL)} new weapons and ${n(data.GEAR)} new modules, from now on and in every run.`, 'good', 4.4); else banner('New ship', `${data.SHIPS[id].name} waits in the hangar.`, 'good', 3.4); ui.audio.play({ type: 'levelup', tier: 3 }); } if (left > 0 && (left -= dt) <= 0) $('banner').className = 'gone'; if (logLeft > 0 && (logLeft -= dt) <= 0) $('log').className = ''; },
+      frame(dt) { if (news.length && left < .5) { const id = news.shift(), n = list => Object.values(list).filter(o => o.tier === id).length; banner(`Arsenal Mk ${id}`, `${n(data.ARSENAL)} new weapons and ${n(data.GEAR)} new modules, from now on and in every run.`, 'good', 4.4); ui.audio.play({ type: 'levelup', tier: 3 }); } if (left > 0 && (left -= dt) <= 0) $('banner').className = 'gone'; if (logLeft > 0 && (logLeft -= dt) <= 0) $('log').className = ''; },
     };
   }
 
@@ -469,6 +469,25 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     };
   }
 
+  // A ship has just joined the hangar: the run stops and shows it, with what it does. Any button goes on.
+  const LEAST = .6; // nobody closes it with the button that was already firing
+  function createUnlock(ui) {
+    const wait = []; let run = null;
+    function next() {
+      const id = run.list.shift(); if (!id) { const { done } = run; run = null; done(); return; } const s = data.SHIPS[id]; run.t = 0;
+      run.root.innerHTML = `<div class="joined" role="status"><p class="kicker">New ship unlocked</p><div class="glass dossier wide"><div class="model">${scope('')}<img src="${ui.picture(ui.view.S.portrait(id))}" alt=""></div><div class="told"><small>${s.role}</small><h2>${s.name}</h2><p class="why">${s.unlock.text.split('. ')[0]}</p><div class="facts">${meters(s)}${traits(s)}${guns(ui, s)}<p>${s.passive}</p><p><b>${s.power.name}</b> · ${s.power.text}</p><p>Slipstream: <b>${data.CHARGED[id].name}</b> · ${data.CHARGED[id].text}</p></div></div></div><p class="any">Press any button to go on</p></div>`;
+      ui.audio.play({ type: 'unveil', ship: id });
+    }
+    return {
+      // `secs`: what is left to see before it, like the end of a boss or a lost ship that leaves.
+      add(id, secs) { if (!wait.some(q => q.id === id)) wait.push({ id, left: secs }); }, clear() { wait.length = 0; },
+      // The ones whose time has come, all together.
+      due(dt) { for (const q of wait) q.left -= dt; if (!wait.length || wait.some(q => q.left > 0)) return null; return wait.splice(0).map(q => q.id); },
+      start(root, list, done) { run = { root, list: [...list], done, t: 0 }; next(); }, stop() { run = null; }, skip() { if (run && run.t > LEAST) next(); },
+      frame(dt) { if (!run) return; run.t += dt; run.root.firstChild?.classList.toggle('ready', run.t > LEAST); },
+    };
+  }
+
   // The iris of the curtain: a bulkhead in two halves, and eight blades that lock in the middle. The drawing and its movement are the author's (art/diafragma/diafragma.js), as they came.
   const clamp = x => Math.max(0, Math.min(1, x)), S = x => (x = clamp(x), x * x * (3 - 2 * x)), rad = Math.PI / 180;
   const pose = v => ({ lateral: 1 - S(v / .355), angle: 62 * (1 - S((v - .302) / .57)), lock: S((v - .872) / .128), sealed: v >= .872 });
@@ -530,6 +549,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
   exports.createSpeed = createSpeed;
   exports.createStudio = createStudio;
   exports.createTitle = createTitle;
+  exports.createUnlock = createUnlock;
   exports.createUpgrades = createUpgrades;
   exports.createWorkshop = createWorkshop;
   exports.desktop = desktop;

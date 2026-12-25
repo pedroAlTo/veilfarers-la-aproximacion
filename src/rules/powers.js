@@ -1,15 +1,16 @@
 // The special power of each ship, and what some of them do by themselves. It is charged with Hope, by destroying enemies.
 import { SHIPS, FOES } from '../data/index.js';
-import { stats, emit, strike, near, seen, blast, closest, hitTile } from './game.js';
+import { stats, emit, strike, near, seen, blast, closest, hitTile, mend } from './game.js';
 import { arrives, boxHits, flow, rayLength, slide, TILE } from './world.js';
 import { POWERS, fleetHabits } from './fleet.js';
+import { FLAG_POWERS, flagHabits } from './flagships.js';
 const all = (g, f) => { for (const o of [...g.foes]) if (!o.gone) f(o); }, boost = g => 1 + g.level * .085;
 export function usePower(g) {
   if (g.hope < 100 || g.state !== 'play') return false; const p = g.player, { life } = SHIPS[g.ship].power; g.hope = 0; g.special = life ? { id: g.ship, t: 0, life, beat: 0, x: p.x + p.dir * 150, y: p.y } : null; emit(g, 'nova', { x: p.x, y: p.y, ship: g.ship });
   p.inv = Math.max(p.inv, life ? 1 : 2); if (g.ship === 'vanguard') { g.bullets.length = 0; all(g, f => { if (seen(g, f, 0)) strike(g, f, FOES[f.kind].boss ? 260 + g.level * 14 : 130 + g.level * 14, 'nova'); }); } if (g.ship === 'phantom') g.decoy = { x: p.x, y: p.y, vx: 0, vy: 0 }; if (g.ship === 'weaver') g.special.x = p.x + p.dir * 150;
-  if (g.ship === 'bloom') p.hull = Math.min(stats(g).hull, p.hull + 35); if (g.ship === 'eclipse') for (const b of g.bullets) { b.gone = true; const v = Math.hypot(b.vx, b.vy) || 1; g.shots.push({ id: 'cannon', kind: 'pulse', x: b.x, y: b.y, vx: -b.vx / v * 330, vy: -b.vy / v * 330, r: 4, dmg: 34 * boost(g), pierce: 2 }); }
+  if (g.ship === 'bloom') mend(g, 35); if (g.ship === 'eclipse') for (const b of g.bullets) { b.gone = true; const v = Math.hypot(b.vx, b.vy) || 1; g.shots.push({ id: 'cannon', kind: 'pulse', x: b.x, y: b.y, vx: -b.vx / v * 330, vy: -b.vy / v * 330, r: 4, dmg: 34 * boost(g), pierce: 2 }); }
   // Back to where it was five seconds ago, with the hull it had then.
-  if (g.ship === 'chronos') { const was = g.past?.[0]; blast(g, p.x, p.y, 120, 90 * boost(g), 'nova'); if (was) { g.lines.push({ path: [[p.x, p.y], [was.x, was.y]], t: 0, life: .5 }); p.x = was.x; p.y = was.y; p.vx = p.vy = 0; p.hull = Math.max(p.hull, was.hull); blast(g, p.x, p.y, 120, 90 * boost(g), 'nova'); } g.past = []; }
+  if (g.ship === 'chronos') { const was = g.past?.[0]; blast(g, p.x, p.y, 120, 90 * boost(g), 'nova'); if (was) { g.lines.push({ path: [[p.x, p.y], [was.x, was.y]], t: 0, life: .5 }); p.x = was.x; p.y = was.y; p.vx = p.vy = 0; mend(g, Math.max(0, was.hull - p.hull)); blast(g, p.x, p.y, 120, 90 * boost(g), 'nova'); } g.past = []; }
   if (g.ship === 'hive') g.special.bees = Array.from({ length: 10 }, (_, i) => ({ x: p.x, y: p.y, a: i * .628, wait: i * .05 })); if (g.ship === 'magma') g.special.pools = []; if (g.ship === 'ark') g.special.held = new Map();
   if (g.ship === 'bulwark') g.allies = [0, 1, 2, 3].map(i => ({ x: p.x - p.dir * (g.view.w + 30 + i * 26), y: p.y + (i % 2 ? 60 : -60), dir: p.dir, side: (i % 2 ? 1 : -1) * (i < 2 ? 1 : 1.9), back: i < 2 ? 34 : 64, wait: i * .07, t: 0, life })); return true;
 }
@@ -49,19 +50,19 @@ const RUN = {
   diamond(g, s, beat) { const p = g.player, across = (x, y) => { const dx = (x - p.x) * p.dir, dy = y - p.y, d = Math.hypot(dx, dy); if (dx < 0 || d > 520) return 1e9; const a = Math.atan2(dy, dx), k = Math.max(-3, Math.min(3, Math.round(a / .15))); return Math.abs(Math.sin(a - k * .15)) * d; }; for (const b of g.bullets) if (across(b.x, b.y) < 9) b.gone = true; if (beat(.1)) all(g, f => { if (across(f.x, f.y) < FOES[f.kind].r + 7) strike(g, f, 19 * boost(g), 'nova', true); }); },
   // The engine runs people over, and so do the cars behind it.
   loco(g, s, beat, dt) { const p = g.player; p.inv = Math.max(p.inv, .15); slide(g.world, p, p.dir * 170 * dt, 0, 15, 7); s.cars = [1, 2, 3, 4, 5, 6].map(i => p.trail[Math.min(p.trail.length - 1, i * 9)]).filter(Boolean); if (beat(.1)) all(g, f => { if (near(f, p.x + p.dir * 14, p.y, 36)) strike(g, f, 44 * boost(g), 'nova'); else if (s.cars.some(([x, y]) => near(f, x, y, 17))) strike(g, f, 26 * boost(g), 'nova', true); }); },
-  angler(g, s, beat) { const p = g.player, x = p.x + p.dir * 78, y = p.y; for (const b of g.bullets) if ((b.x - x) ** 2 + (b.y - y) ** 2 < 4900) b.gone = true; if (!beat(.42)) return; s.bite = s.t; let fed = 0; all(g, f => { if (!near(f, x, y, 72)) return; strike(g, f, 120 * boost(g), 'nova'); if (f.gone) fed++; }); p.hull = Math.min(stats(g).hull, p.hull + Math.min(6, fed)); emit(g, 'slash'); },
+  angler(g, s, beat) { const p = g.player, x = p.x + p.dir * 78, y = p.y; for (const b of g.bullets) if ((b.x - x) ** 2 + (b.y - y) ** 2 < 4900) b.gone = true; if (!beat(.42)) return; s.bite = s.t; let fed = 0; all(g, f => { if (!near(f, x, y, 72)) return; strike(g, f, 120 * boost(g), 'nova'); if (f.gone) fed++; }); mend(g, Math.min(6, fed)); emit(g, 'slash'); },
   crane(g, s, beat) { const p = g.player, R = 34 + 170 * Math.abs(Math.sin(s.t * 1.5708)); s.blades = Array.from({ length: 8 }, (_, i) => { const a = s.t * 4.4 + i * .7854; return { x: p.x + Math.cos(a) * R, y: p.y + Math.sin(a) * R * .85, a }; }); for (const b of g.bullets) if (s.blades.some(q => (b.x - q.x) ** 2 + (b.y - q.y) ** 2 < 256)) b.gone = true; if (beat(.07)) all(g, f => { if (s.blades.some(q => near(f, q.x, q.y, 13))) strike(g, f, 34 * boost(g), 'nova', true); }); },
   legion(g, s, beat) { const p = g.player, R = 142 * Math.min(1, s.t * 3, (s.life - s.t) * 3); p.inv = Math.max(p.inv, .15); s.parts = Array.from({ length: 8 }, (_, i) => { const a = s.t * 1.5 + i * .7854; return { x: p.x + Math.cos(a) * R, y: p.y + Math.sin(a) * R, a }; }); for (const b of g.bullets) if (Math.abs(Math.hypot(b.x - p.x, b.y - p.y) - R) < 12) b.gone = true; if (!beat(.12)) return; all(g, f => { const d = Math.hypot(f.x - p.x, f.y - p.y), r = FOES[f.kind].r; if (Math.abs(d - R * .96) < 13 + r) strike(g, f, 30 * boost(g), 'nova', true); }); s.n = (s.n || 0) + 1; const q = s.parts[s.n * 3 % 8], f = closest(g, q.x, q.y, 220); if (f) { g.lines.push({ path: [[q.x, q.y], [f.x, f.y]], t: 0, life: .14 }); strike(g, f, 60 * boost(g), 'nova'); } },
   phantom(g) { g.player.inv = Math.max(g.player.inv, .15); },
   solaris(g, s, beat) { const p = g.player; for (const b of g.bullets) if ((b.x - p.x) ** 2 + (b.y - p.y) ** 2 < 11000) b.gone = true; if (beat(.15)) all(g, f => { if (near(f, p.x, p.y, 128)) strike(g, f, 13 * boost(g), 'nova', true); }); },
   weaver(g, s, beat, dt) { for (const b of g.bullets) { const dx = s.x - b.x, dy = s.y - b.y, d = Math.hypot(dx, dy) || 1; if (d < 34) b.gone = true; else if (d < 300) { b.vx += dx / d * 900 * dt; b.vy += dy / d * 900 * dt; } } all(g, f => { const i = FOES[f.kind], dx = s.x - f.x, dy = s.y - f.y, d = Math.hypot(dx, dy) || 1; if (d < 330 && !i.fixed && !i.boss && !FOES[f.kind].lone) { const v = Math.min(d, (i.elite ? 60 : 210) * dt); f.x += dx / d * v; f.y += dy / d * v; f.slow = .3; } }); if (beat(.2)) all(g, f => { if (near(f, s.x, s.y, 70)) strike(g, f, 11 * boost(g), 'nova', true); }); if (s.t >= s.life) { blast(g, s.x, s.y, 170, 150 * boost(g), 'nova'); emit(g, 'collapse', { x: s.x, y: s.y }); } },
 };
-Object.assign(RUN, POWERS);
+Object.assign(RUN, POWERS, FLAG_POWERS);
 export function stepPower(g, dt) { const s = g.special; if (!s) return; s.t += dt; RUN[s.id]?.(g, s, gap => { if (s.t < s.beat) return false; s.beat = s.t + gap; return true; }, dt); if (s.t >= s.life) { g.special = null; g.decoy = null; emit(g, 'spent'); } }
 export const frozen = g => g.special?.id === 'prism' || g.special?.id === 'chronos';
 // What some ships do all the time.
 export function habits(g, dt) {
-  fleetHabits(g, dt); const p = g.player; if (g.ship === 'chronos') { g.past ||= []; if ((g.tick = (g.tick || 0) - dt) <= 0) { g.tick = .25; g.past.push({ x: p.x, y: p.y, hull: p.hull }); if (g.past.length > 20) g.past.shift(); } }
+  fleetHabits(g, dt); flagHabits(g, dt); const p = g.player; if (g.ship === 'chronos') { g.past ||= []; if ((g.tick = (g.tick || 0) - dt) <= 0) { g.tick = .25; g.past.push({ x: p.x, y: p.y, hull: p.hull }); if (g.past.length > 20) g.past.shift(); } }
   if (g.ship === 'loco') g.steam = Math.min(.3, g.steam + dt * .01);
   if (g.ship === 'magma' && (g.tick = (g.tick || 0) - dt) <= 0) { g.tick = .25; all(g, f => { if (near(f, p.x, p.y, 20)) strike(g, f, 11 * boost(g), 'nova', true); }); }
 }

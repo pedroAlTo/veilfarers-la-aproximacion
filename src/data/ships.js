@@ -1,14 +1,16 @@
 import { FLEET2 } from './fleet.js';
 import { TRAITS } from './traits.js';
+import { FLAGSHIPS, PRIZES, prize } from './flagships.js';
 // The ships. `start`: weapons it brings. `bars`: speed, armour and fire on the title screen, from 1 to 6.
 // `power` takes the place of the Nova: it is charged with Hope. `unlock`: what has to be reached, over all the games.
-// A ship with `secret` shows only that hint until it opens. A ship with `found` waits adrift in that region, behind a wall that breaks, one in each game. The others open with bosses, totals or missions (`done_` and the mission).
+// A ship with `secret` shows only that hint until it opens. A ship with `found` waits adrift in that region, behind a wall that breaks, one in each game. The others open with totals or missions (`done_` and the mission).
+// Those of data/flagships.js open when their boss falls: that replaces the `found` and the `unlock` written here.
 export const SHIPS = {
   vanguard: { name: 'VF-01 Vanguard', role: 'Balanced', tone: 'cyan', hull: 100, speed: 1, damage: 1, start: { cannon: 1 }, bars: [4, 3, 3], passive: '+10% experience', power: { name: 'Nova', text: 'Clears the screen of bullets and damages everyone.', life: 0 } },
   skarrh: { name: 'Crimson Skarrh', role: 'Assault', tone: 'gold', hull: 92, speed: 1.08, damage: 1.08, start: { cannon: 1, option: 2 }, bars: [4, 2, 4], passive: '+8% critical chance', power: { name: 'Broadside', text: 'Three seconds of fire in every direction.', life: 3.2 } },
-  bastion: { name: 'VF-02 Bastion', role: 'Heavy armor', tone: 'gold', hull: 120, speed: .84, damage: .94, start: { cannon: 2 }, bars: [2, 6, 3], passive: 'Its bullet screen takes half the strength from every shot', power: { name: 'Aegis', text: 'Invulnerable for four seconds. Reflects bullets and rams.', life: 4 }, unlock: { stat: 'boss0', need: 1, text: 'Defeat the Precursor Rift Titan' } },
+  bastion: { name: 'VF-02 Bastion', role: 'Heavy armor', tone: 'gold', hull: 120, speed: .84, damage: .94, start: { cannon: 2 }, bars: [2, 6, 3], passive: 'Its bullet screen takes half the strength from every shot', power: { name: 'Aegis', text: 'Invulnerable for four seconds. Reflects bullets and rams.', life: 4 }, unlock: { stat: 'boss0', need: 1, text: 'Defeat the boss of Threshold Station' } },
   phantom: { name: 'VF-03 Phantom', role: 'Speed and stealth', tone: 'green', hull: 80, speed: 1.22, damage: 1.12, start: { laser: 3 }, bars: [6, 1, 4], passive: 'Twice as long safe after a hit', power: { name: 'Phantom Jump', text: 'Vanishes for five seconds and deals double damage.', life: 5 }, unlock: { stat: 'secrets', need: 8, text: 'Find 8 secrets' } },
-  solaris: { name: 'VF-04 Solaris', role: 'Thermal attack', tone: 'gold', hull: 84, speed: 1, damage: 1.18, start: { missile: 3 }, bars: [4, 2, 6], passive: '+20% area', power: { name: 'Flare', text: 'A ring of fire burns everything and melts bullets.', life: 5 }, unlock: { stat: 'boss1', need: 1, text: 'Defeat the Iron Goliath' } },
+  solaris: { name: 'VF-04 Solaris', role: 'Thermal attack', tone: 'gold', hull: 84, speed: 1, damage: 1.18, start: { missile: 3 }, bars: [4, 2, 6], passive: '+20% area', power: { name: 'Flare', text: 'A ring of fire burns everything and melts bullets.', life: 5 }, unlock: { stat: 'boss1', need: 1, text: 'Defeat the boss of the Asteroid Belt' } },
   weaver: { name: 'VF-05 Void Weaver', role: 'Void biology', tone: 'violet', hull: 100, speed: 1, damage: 1.05, start: { field: 3, cannon: 1 }, bars: [4, 3, 4], passive: 'Repairs 1 hull every 12 kills', power: { name: 'Abyss', text: 'A black hole pulls everyone in and bursts.', life: 3.2 }, unlock: { stat: 'kills', need: 4000, text: 'Destroy 4000 enemies' } },
   prism: { name: 'VF-06 Star Prism', role: 'Crystal technology', tone: 'cyan', hull: 90, speed: 1.05, damage: 1, start: { arc: 3 }, bars: [5, 3, 4], passive: 'Rare upgrades twice as often', power: { name: 'Stasis', text: 'Stops time for four and a half seconds. You keep going.', life: 4.5 }, unlock: { stat: 'wins', need: 1, text: 'Reach the Prosperity' } },
   tempest: { name: 'VF-07 Tempest', role: 'Storm fighter', tone: 'cyan', hull: 90, speed: 1.1, damage: 1.02, start: { arc: 2, cannon: 1 }, bars: [5, 2, 4], passive: 'Its arcs jump to two more enemies', power: { name: 'Overload', text: 'Four seconds of lightning at anything that comes close.', life: 4 }, found: 0, unlock: { stat: 'ship_tempest', need: 1, text: 'Adrift in Threshold Station. Follow its signal and break the wall' } },
@@ -42,7 +44,9 @@ export const SHIPS = {
   legion: { name: 'Legion', role: 'Modular swarm', tone: 'violet', hull: 100, speed: 1.04, damage: 1.02, start: { option: 2, arc: 1 }, bars: [4, 4, 4], passive: 'Below half hull: +25% speed and fire rate', power: { name: 'Dispersion', text: 'Five seconds: splits into eight modules joined by cutting lightning.', life: 5 }, unlock: { stat: 'kinds', need: 11, text: 'Complete one mission of each kind' } },
   diamond: { name: 'Diamond', role: 'Mythic', tone: 'rose', hull: 92, speed: 1.08, damage: 1.06, start: { laser: 1, arc: 1 }, bars: [5, 3, 6], passive: 'The diamond chest shows up ten times as often', power: { name: 'Spectrum', text: 'Four seconds: seven beams of color that pierce everything.', life: 4 }, unlock: { stat: 'diamonds', need: 5, text: 'Install 5 diamond upgrades' } },
   ...FLEET2,
+  ...FLAGSHIPS,
 };
+for (const id in PRIZES) Object.assign(SHIPS[id], prize(id));
 // Its speed, its shield and its armour are in traits.js. The bars of the hangar, from 1 to 6, come from them: speed, hull, shield and attack.
 const mark = (v, a, b) => Math.max(1, Math.min(6, Math.round(1 + (v - a) / (b - a) * 5)));
 for (const [id, s] of Object.entries(SHIPS)) { Object.assign(s, TRAITS[id]); s.bars = [mark(s.speed, .62, 1.4), mark(s.hull, 78, 150), mark(s.shield * (1 + s.screen), .7, 4), s.bars[2]]; }

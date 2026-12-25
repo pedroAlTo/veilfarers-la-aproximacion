@@ -12,7 +12,7 @@ export function createFleet(ui) {
   function sheet(id) {
     const s = SHIPS[id], open = log.open(id), secret = !open && s.secret, [n, need] = log.progress(id), power = `<p><b>${s.power.name}</b> · ${s.power.text}</p>`;
     return `<small>${open ? `Selected / ${s.role}` : secret ? 'Secret' : `Locked / ${s.role}`}</small><h2>${secret ? 'Unknown ship' : s.name}</h2><div class="model${open ? '' : ' shut'}">${scope('')}<img src="${ui.picture(view.S.portrait(id))}" alt=""></div><div class="facts">${open ? `${meters(s)}${traits(s)}${guns(ui, s)}<p>${s.passive}</p>${power}<p>Slipstream: <b>${CHARGED[id].name}</b> · ${CHARGED[id].text}</p>`
-      : secret ? `<p class="lock">${s.secret}</p>` : `<p class="lock">${s.unlock?.text}</p>${need > 1 ? `<i class="count"><b style="width:${n / need * 100}%"></b></i><p>${n} of ${need}</p>` : ''}${power}`}</div><div class="go">${open ? '<button data-go="start">Launch</button>' : '<button disabled>Locked</button>'}</div>`;
+      : secret ? `<p class="lock">${s.secret}</p>` : `<p class="lock">${s.unlock?.text}</p>${need > 1 ? `<i class="count"><b style="width:${n / need * 100}%"></b></i><p>${Math.floor(n).toLocaleString("en-US")} of ${need.toLocaleString("en-US")}</p>` : ''}${power}`}</div><div class="go">${open ? '<button data-go="start">Launch</button>' : '<button disabled>Locked</button>'}</div>`;
   }
   return { html: () => `<div class="deck">${bar('Hangar', `${FLEET.filter(log.open).length} / ${FLEET.length} ships available`, 'home', log.totals.cores)}<div class="split"><div class="grid bays" data-scroll role="group" aria-label="Ship">${FLEET.map(tile).join('')}</div><aside class="glass dossier">${sheet(ui.shown)}</aside></div></div>` };
 }

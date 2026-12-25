@@ -1,8 +1,8 @@
 // The fleet, the workshop, the missions one by one and the diamond chest.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newGame, step, spawn, hurt, stats, openShop, makeOffers, unveiling } from '../src/rules/game.js';
-import { SHIPS, PERKS, MISSIONS, RICH, WEAPONS, STAGES, UNVEIL, CORES, FOUND_WORDS, WRECK_WORDS } from '../src/data/index.js';
+import { newGame, step, spawn, hurt, mend, fell, stats, openShop, makeOffers, unveiling } from '../src/rules/game.js';
+import { FOES, PRIZES, SHIPS, PERKS, MISSIONS, RICH, WEAPONS, STAGES, UNVEIL, CORES, FOUND_WORDS, WRECK_WORDS } from '../src/data/index.js';
 import { arena, boxHits, MID, TILE } from '../src/rules/world.js';
 import { createLog } from '../src/rules/hangar.js';
 import { FLEET } from '../src/draw/ships.js';
@@ -10,11 +10,11 @@ const quiet = o => { const g = newGame(o); g.pending = []; g.spawnWait = g.crate
 const run = (g, s, ask = {}) => { for (let i = 0; i < s * 60; i++) { g.pending = []; g.state = 'play'; step(g, ask); } };
 const memory = () => { let saved = null; return createLog(() => saved, v => { saved = v; }); };
 
-test('las 57 naves tienen dibujo, datos completos y una forma de conseguirse', () => {
-  const ids = Object.keys(SHIPS), log = memory(); assert.equal(ids.length, 57);
+test('las 72 naves tienen dibujo, datos completos y una forma de conseguirse', () => {
+  const ids = Object.keys(SHIPS), log = memory(); assert.equal(ids.length, 72);
   for (const id of ids) { const s = SHIPS[id]; assert.ok(id === 'vanguard' || FLEET[id], id + ' sin dibujo'); assert.ok(s.name && s.role && s.passive && s.power.name && s.power.text && s.bars.length === 4 && s.bars.every(n => n >= 1 && n <= 6) && s.hull > 0, id); for (const w of Object.keys(s.start)) assert.ok(WEAPONS[w], id); if (s.unlock) assert.ok(s.unlock.stat in log.totals && s.unlock.text, id); if (s.found != null) assert.equal(s.unlock.stat, 'ship_' + id); }
-  assert.equal(new Set(ids.map(id => SHIPS[id].name)).size, 57); assert.equal(new Set(ids.map(id => SHIPS[id].power.name)).size, 57); assert.equal(new Set(ids.map(id => SHIPS[id].passive)).size, 57);
-  STAGES.forEach((s, r) => { if (!s.room && !s.lane && !s.needs) assert.ok(ids.some(id => SHIPS[id].found === r), s.name); }); const secret = ids.filter(id => SHIPS[id].secret); assert.deepEqual(secret, ['devourer', 'bubble']); assert.equal(SHIPS.devourer.unlock.stat, 'devourer');
+  assert.equal(new Set(ids.map(id => SHIPS[id].name)).size, 72); assert.equal(new Set(ids.map(id => SHIPS[id].power.name)).size, 72); assert.equal(new Set(ids.map(id => SHIPS[id].passive)).size, 72);
+  STAGES.forEach((s, r) => { if (s.room || s.lane) assert.ok(ids.every(id => SHIPS[id].found !== r), s.name); }); const secret = ids.filter(id => SHIPS[id].secret); assert.deepEqual(secret, ['devourer', 'bubble']); assert.equal(SHIPS.devourer.unlock.stat, 'devourer');
 });
 test('cada poder hace daño o protege, se gasta y termina', () => {
   for (const ship of Object.keys(SHIPS)) {
@@ -49,7 +49,7 @@ test('el taller cobra, mejora de verdad y devuelve todo', () => {
   const g = quiet({ perks: { revive: 1 } }); g.player.inv = 0; g.player.shield = 0; hurt(g, 999, 'test'); assert.notEqual(g.state, 'over'); assert.ok(g.player.hull > 0); g.player.inv = 0; g.player.shield = 0; hurt(g, 999, 'test'); assert.equal(g.state, 'over');
 });
 test('hacer misiones abre las naves que las piden', () => {
-  const log = memory(), byMission = Object.keys(SHIPS).filter(id => SHIPS[id].unlock?.stat.startsWith('done_')); assert.equal(byMission.length, 10); for (const id of byMission) { const u = SHIPS[id].unlock; assert.ok(MISSIONS[u.stat.slice(5)], id); assert.ok(log.add(u.stat, u.need).includes(id), id); }
+  const log = memory(), byMission = Object.keys(SHIPS).filter(id => SHIPS[id].unlock?.stat.startsWith('done_')); assert.equal(byMission.length, 7); for (const id of byMission) { const u = SHIPS[id].unlock; assert.ok(MISSIONS[u.stat.slice(5)], id); assert.ok(log.add(u.stat, u.need).includes(id), id); }
 });
 test('la nave de las burbujas se abre con el código, y las ventajas de las veinte últimas', () => {
   const log = memory(); assert.ok(!log.open('bubble')); assert.deepEqual(log.add('code', 1), ['bubble']);
@@ -68,4 +68,16 @@ test('ningún salto lleva la nave detrás de una puerta cerrada, y nadie queda e
   { const g = quiet({ ship: 'ronin' }), p = g.player; g.foes = []; g.hope = 100; p.inv = 99; const f = spawn(g, 'scout', p.x + 160, p.y, { plain: true }); f.hp = f.maxHp = 1e6; const x = p.x; for (let i = 0; i < 30; i++) step(g, { nova: i === 0 }); assert.ok(p.x > x + 90); jumps++; } assert.equal(jumps, 1);
   // Whatever moves it, the step puts it back; and inside the arena with the gate shut, the gate opens.
   const g = quiet({ ship: 'chronos' }), p = g.player, a = arena(0), x = p.x; run(g, .5); g.past = [{ x: a.x0 + 200, y: MID * TILE, hull: 1 }]; g.hope = 100; step(g, { nova: true }); assert.ok(Math.abs(p.x - x) < 200); p.x = a.x0 + 200; p.y = MID * TILE; step(g, {}); assert.ok(g.world.doors.find(d => d.kind === 'arena' && d.region === 0).open); assert.equal(g.bossOf[0], 0, 'el jefe sigue esperando a las misiones');
+});
+test('cada jefe es una nave: se gana al vencerlo, y ninguna está perdida por el mapa', () => {
+  const bosses = Object.keys(FOES).filter(k => FOES[k].boss && k !== 'devourer').sort(); assert.deepEqual(Object.values(PRIZES).sort(), bosses); assert.equal(SHIPS.devourer.unlock.stat, 'devourer');
+  for (const [id, kind] of Object.entries(PRIZES)) { const log = memory(); assert.ok(SHIPS[id].found == null && !log.open(id), id); assert.ok(log.add('beat_' + kind, 1).includes(id), id); }
+  const g = quiet({ seed: 4, route: [0] }), f = spawn(g, 'kryx', g.player.x + 120, g.player.y, { region: 0 }); g.events = []; fell(g, f); assert.ok(f.gone); assert.equal(g.events.filter(e => e.type === 'beaten' && e.kind === 'kryx').length, 1);
+});
+test('la nave hospital se abre al reparar 10 000 de casco, y solo cuenta lo reparado de verdad', () => {
+  const log = memory(); assert.ok(SHIPS.mercy.found == null); assert.deepEqual(log.add('healed', 9999.5), []); assert.deepEqual(log.add('healed', 1), ['mercy']);
+  const g = quiet({}), full = g.player.hull; mend(g, 50); assert.equal(g.healed, 0); g.player.hull = full - 10; mend(g, 50); assert.equal(g.healed, 10); assert.equal(g.player.hull, full);
+});
+test('un registro de antes conserva las naves que tenía', () => {
+  const log = createLog(() => JSON.stringify({ ship_claw: 1, done_harvest: 2, done_courier: 1, ship_mercy: 1 }), () => {}); assert.ok(log.open('claw') && log.open('cryos') && log.open('mercy')); assert.ok(!log.open('mantis') && !log.open('nautilus'));
 });

@@ -1,11 +1,11 @@
 // What is remembered between games: totals of all of them, which ships they open, the cores and what was bought with them.
-import { SHIPS, STAGES, PERKS, MISSIONS, WEAPONS, MODULES, FUSIONS, AMPS, perkCost } from '../data/index.js';
+import { SHIPS, STAGES, PERKS, MISSIONS, PRIZES, BEFORE, WEAPONS, MODULES, FUSIONS, AMPS, perkCost } from '../data/index.js';
 import { levelOf } from './fusions.js';
 export function createLog(read, write) {
-  const log = { kills: 0, secrets: 0, wins: 0, runs: 0, devourer: 0, rooms: 0, drifts: 0, deepest: 0, reach: 0, missions: 0, kinds: 0, bosses: 0, diamonds: 0, code: 0, cores: 0 }; STAGES.forEach((s, i) => { log['boss' + i] = 0; }); for (const id of Object.keys(MISSIONS)) log['done_' + id] = 0; for (const [id, s] of Object.entries(SHIPS)) if (s.found != null) log['ship_' + id] = 0; for (const id of Object.keys(PERKS)) log['perk_' + id] = 0;
+  const log = { kills: 0, secrets: 0, wins: 0, runs: 0, devourer: 0, rooms: 0, drifts: 0, deepest: 0, reach: 0, missions: 0, kinds: 0, bosses: 0, diamonds: 0, code: 0, cores: 0, healed: 0 }; for (const id in PRIZES) log['beat_' + PRIZES[id]] = 0; STAGES.forEach((s, i) => { log['boss' + i] = 0; }); for (const id of Object.keys(MISSIONS)) log['done_' + id] = 0; for (const [id, s] of Object.entries(SHIPS)) if (s.found != null) log['ship_' + id] = 0; for (const id of Object.keys(PERKS)) log['perk_' + id] = 0;
   // The best level reached with each upgrade of the runs: what was never carried stays hidden in the collection.
   for (const id of Object.keys(WEAPONS)) log['weapon_' + id] = log['evolution_' + id] = 0; for (const id of Object.keys(MODULES)) log['module_' + id] = 0; for (const id of Object.keys(FUSIONS)) log['fusion_' + id] = 0; for (const id of Object.keys(AMPS)) log[id] = 0;
-  try { for (const [k, v] of Object.entries(JSON.parse(read() || '{}'))) if (k in log) log[k] = Math.max(0, Number(v) || 0); } catch { /* a broken record starts again */ }
+  try { const old = JSON.parse(read() || '{}'); for (const [k, v] of Object.entries(old)) if (k in log) log[k] = Math.max(0, Number(v) || 0); if (!('healed' in old)) for (const [id, [stat, n]] of Object.entries(BEFORE)) if (old[stat] >= n) log[SHIPS[id].unlock.stat] = SHIPS[id].unlock.need; } catch { /* a broken record starts again */ }
   if (!log.reach) log.reach = log.deepest; // records from before the arsenal had tiers
   for (const [id, p] of Object.entries(PERKS)) log['perk_' + id] = Math.min(p.max, Math.floor(log['perk_' + id])); log.cores = Math.floor(log.cores);
   const open = id => { const u = SHIPS[id].unlock; return !u || log[u.stat] >= u.need; }, keep = () => write(JSON.stringify(log)), level = id => log['perk_' + id], cost = id => level(id) < PERKS[id].max ? perkCost(id, level(id)) : 0;

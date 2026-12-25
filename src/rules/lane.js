@@ -7,7 +7,7 @@ import { STARTS, lv, nextCapsule, inside, roam, swaps, take, lose, volley, paceO
 import { ground, shapeOf } from './lane-map.js';
 import { MACHINE, place, pressed, burning, stepThings } from './lane-machines.js';
 import { TILE, MID, MAP_W, LANE_X, CRACKED, slide, solidAt, boxHits, clearTile } from './world.js';
-import { emit, clamp, stats, earn, trapState, openShop, turnTo, stepAboard, HOPE_MAX, SPEED } from './game.js';
+import { emit, clamp, stats, earn, trapState, openShop, turnTo, stepAboard, HOPE_MAX, SPEED, mend } from './game.js';
 import { depth, choices, stepPortals, cross } from './routes.js';
 import { weaponStats, nova as usePower, frozen } from './game.js';
 import { release, guide, burst, stepCharged } from './lane-shots.js';
@@ -110,7 +110,7 @@ function bringBoss(g) { const L = g.lane, kind = L.theme.boss, hp = FOES[kind].h
 function spoils(g) { const all = Object.keys(SHIPS).filter(id => SHIPS[id].found != null && !g.found.includes(id)), id = all[Math.floor(g.rng() * all.length)], p = g.player; if (!id) { earn(g, CORES.boss, p.x, p.y); return; } g.found = [...g.found, id]; emit(g, 'found', { ship: id, x: p.x, y: p.y }); emit(g, 'unveil', { ship: id, x: p.x, y: p.y }); }
 export function finish(g, f) {
   const L = g.lane; f.gone = true; g.kills++; for (const o of g.foes) if (!o.gone && o !== f) { o.gone = true; emit(g, 'boom', { x: o.x, y: o.y, r: 8, kind: o.kind }); } g.bullets.length = g.lashes.length = 0; emit(g, 'boom', { x: f.x, y: f.y, r: 44, kind: f.kind }); wake(g); L.done = true; g.player.mire = 0; g.shots.length = 0;
-  g.bossOf[g.here] = 2; g.player.hull = stats(g).hull; earn(g, CORES.boss * 1.5, f.x, f.y); g.credits += 60; g.pending.push('elite', 'relic'); if (!L.fell) spoils(g); const all = choices(g); all.forEach((o, i) => g.portals.push({ ...o, x: L.x + g.view.w * .5, y: CY + (all.length > 1 ? i ? 118 : -118 : 0), leg: g.here, t: 0 })); emit(g, 'gate', { region: g.here, kind: g.route[g.here] });
+  g.bossOf[g.here] = 2; emit(g, 'beaten', { kind: f.kind }); mend(g, 1e6); earn(g, CORES.boss * 1.5, f.x, f.y); g.credits += 60; g.pending.push('elite', 'relic'); if (!L.fell) spoils(g); const all = choices(g); all.forEach((o, i) => g.portals.push({ ...o, x: L.x + g.view.w * .5, y: CY + (all.length > 1 ? i ? 118 : -118 : 0), leg: g.here, t: 0 })); emit(g, 'gate', { region: g.here, kind: g.route[g.here] });
 }
 
 // ── The ship ───────────────────────────────────────────────────────────────────────────────
@@ -140,7 +140,7 @@ function fly(g, ask, dt) {
   if (p.x < left(g) + 34) { p.x = left(g) + 34; if (boxHits(g.world, p.x, p.y, 17, 6)) { plough(g, p.x, p.y); strikeShip(g, LANE.hit.normal, 'wall'); for (let d = 0; d < HALF * 2; d += 4) { const at = [p.y - d, p.y + d].find(q => Math.abs(q - CY) < HALF && !boxHits(g.world, p.x, q, 19, 8)); if (at != null) { p.y = at; p.inv = Math.max(p.inv, 1.2); break; } } } }
   if (Math.hypot(p.vx, p.vy) > 20 || !L.trail.length) { L.trail.unshift([p.x - L.x, p.y]); L.trail.length = Math.min(L.trail.length, (LANE.option.most + 1) * LANE.option.gap + 2); }
   if (L.guard < W.hits && !L.done && (L.back -= dt) <= 0) { L.guard++; L.back = W.mend; emit(g, 'recharge'); }
-  const s = stats(g); if (s.regen && !(L.down > 0)) p.hull = Math.min(s.hull, p.hull + Math.min(LANE.aboard.mend, s.regen) * dt); p.trail.unshift([p.x, p.y]); if (p.trail.length > 90) p.trail.length = 90;
+  const s = stats(g); if (s.regen && !(L.down > 0)) mend(g, Math.min(LANE.aboard.mend, s.regen) * dt); p.trail.unshift([p.x, p.y]); if (p.trail.length > 90) p.trail.length = 90;
 }
 export function stepLane(g, ask, dt) {
   const L = g.lane, p = g.player; if (g.pending.length) { openShop(g); return g; } sleep(g); L.t += dt; g.head -= dt; g.doom += dt; // The clocks of the run wait.
@@ -156,7 +156,7 @@ export function stepLane(g, ask, dt) {
   for (const t of g.world.traps) if (Math.abs(p.x - t.x) < 15 && p.y > t.y0 - 4 && p.y < t.y1 + 4 && trapState(g, t)[0] === 2) strikeShip(g, LANE.hit.strong, 'trap');
   for (const v of g.world.tongues) if (Math.abs(v.x - p.x) < v.span + 40 && tongue(g, v)?.path.some(([x, y]) => (x - p.x) ** 2 + ((y - p.y) * 1.3) ** 2 < (TONGUE.r + 8) ** 2)) strikeShip(g, LANE.hit.normal, 'flare');
   for (const o of g.world.jaws) if (Math.abs(o.x - p.x) < 140 && pricks(g, o, p.x, p.y, 13, 5)) strikeShip(g, LANE.hit.minor, 'jaws'); stepThings(g, dt); if (g.world.jaws.some(o => o.from != null && L.t - o.from > 2.6)) g.world.jaws = g.world.jaws.filter(o => o.from == null || L.t - o.from < 2.6);
-  for (const o of g.items) { o.t += dt; if (!o.lane) continue; if (!o.still) { if (o.what) roam(g, o, dt); else o.x += (L.scroll * .72 - 6) * dt; } const d = Math.hypot(p.x - o.x, p.y - o.y); if (o.what && d > 80) o.clock = (o.clock || 0) + dt; if (d < 70 && !(o.what && swaps(g, inside(o)))) { o.x += (p.x - o.x) / d * 150 * dt; o.y += (p.y - o.y) / d * 150 * dt; } if (d < 24) { o.gone = true; if (o.kind === 'power') take(g, o); else if (o.kind === 'credit') g.credits += 2; else if (o.kind === 'core') { L.charge = 1; p.hull = Math.min(stats(g).hull, p.hull + stats(g).hull * .12); } else p.hull = Math.min(stats(g).hull, p.hull + stats(g).hull * .25); emit(g, 'item', { kind: o.kind, x: o.x, y: o.y }); } else if (o.x < left(g) - 30) o.gone = true; }
+  for (const o of g.items) { o.t += dt; if (!o.lane) continue; if (!o.still) { if (o.what) roam(g, o, dt); else o.x += (L.scroll * .72 - 6) * dt; } const d = Math.hypot(p.x - o.x, p.y - o.y); if (o.what && d > 80) o.clock = (o.clock || 0) + dt; if (d < 70 && !(o.what && swaps(g, inside(o)))) { o.x += (p.x - o.x) / d * 150 * dt; o.y += (p.y - o.y) / d * 150 * dt; } if (d < 24) { o.gone = true; if (o.kind === 'power') take(g, o); else if (o.kind === 'credit') g.credits += 2; else if (o.kind === 'core') { L.charge = 1; mend(g, stats(g).hull * .12); } else mend(g, stats(g).hull * .25); emit(g, 'item', { kind: o.kind, x: o.x, y: o.y }); } else if (o.x < left(g) - 30) o.gone = true; }
   if (g.state !== 'play') wake(g); tidy(g); return g;
 }
 const touchesShip = (f, p) => Math.abs(f.y - p.y) < FOES[f.kind].r + 3 && Math.abs(f.x - p.x) < FOES[f.kind].r + 11, bump = (f, p) => FOES[f.kind].parts.some(q => Math.abs(f.x + q * f.dir - p.x) < FOES[f.kind].r + 10) && Math.abs(f.y - p.y) < FOES[f.kind].r + 4;

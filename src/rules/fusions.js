@@ -1,6 +1,6 @@
 // The evolutions of two upgrades. Their numbers are in data/modules.js; the drawing, in draw/fusion-show.js.
 import { FUSIONS, WEAPONS, FOES, MAX_LEVEL, TOP_RANK, FAR, ampGain } from '../data/index.js';
-import { emit, strike, closest, near, stats, blast } from './game.js';
+import { emit, strike, closest, near, stats, blast, mend } from './game.js';
 // What an evolution gives now, or null. `levelOf`: of anything on board. `ready`: its two parts have reached the fifth level and it can be offered. `mates`: what each part makes, and with whom.
 export const levelOf = (g, id) => id.startsWith('evo_') ? (g.evolved[id.slice(4)] === true ? MAX_LEVEL : g.evolved[id.slice(4)] || 0) : g.weapons[id] || g.modules[id] || g.fused[id] || 0;
 // How many times more an amplifier gives: 1 without it.
@@ -36,7 +36,7 @@ export function reflect(g, loss) {
 export const flight = g => { const r = rank(g, 'dynamic'); return r ? 1 + r.most * Math.min(1, g.run / FAR) : 1; };
 export function travel(g, moved, dt) { if (moved < 26 * dt) { if ((g.stuck += dt) > .35) g.run = 0; } else { g.stuck = 0; g.run += moved; } }
 // Every crystal picked up. The pulses of those that come together become one, stronger.
-export function gather(g) { const r = rank(g, 'lifesupport'); if (r) { const p = g.player, most = stats(g).hull; p.hull = Math.min(most, p.hull + most * r.heal); } if (g.fused.megamagnet) g.gulp++; }
+export function gather(g) { const r = rank(g, 'lifesupport'); if (r) { const p = g.player, most = stats(g).hull; mend(g, most * r.heal); } if (g.fused.megamagnet) g.gulp++; }
 
 // Cluster Launchers: two wingmen in turn launch a missile each. What it hits makes it burst into two smaller ones, which seek
 // another enemy and burst too, as many times as its rank allows (`left`). There is a limit to how many fly at once.
