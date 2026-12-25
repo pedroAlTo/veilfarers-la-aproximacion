@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.24.0**, en `main`. El juego listo para abrir es `game/index.html`.
+- **Versión 0.24.1**, en `main`. El juego listo para abrir es `game/index.html`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 57 naves, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -110,6 +110,12 @@ Trazado en `src/rules/layout.js`, casillas en `world.js`, puertas en `src/rules/
 **Veil Tear, detrás de todo (0.20.2).** Tapaba la pantalla. Las brechas (y la cicatriz de *Black Sun Lance*, que usa el mismo dibujo) son ahora casi transparentes, con el filo fino, y se pintan antes que el terreno, el decorado, los enemigos y los disparos (`arsenal.rifts`). Donde hay pared de fondo quedarían ocultas, así que ahí `overBack` (`view.js`) las repite recortadas a esa pared. Daño y tamaño, sin cambios.
 
 **Adornos en los muros grandes (0.20.2).** Paquete *Terreno v2* del autor. Originales en `art/terreno/`; `python3 scripts/walls.py` los junta en `src/art/sheets/walls.webp` y `wall-01/05/08.webp`. `src/draw/walls.js` los pone al pintar el terreno: 24 adornos en nueve materiales, y una superficie entera en la estación, el hielo y el templo. Solo entran en muro entero de un mismo material, no chocan, y nunca se dibujan por encima de su tamaño. La textura se lee con una deriva lenta para que no se note la repetición. Diferencias con el código del paquete: se cargan como el resto del arte, no se amplían por encima de 160 px, y las piezas con magma, cristal o circuitos dan luz. Prueba en `tests/walls.test.js`. De paso se quitó la línea de menos de un píxel que se veía entre trozos de mapa.
+
+## Barras de carga: tubos de plasma (0.24.1)
+
+El autor: «los indicadores de carga no me gustan, vamos a cambiarlos», y pasó su paquete *Plasma*. Puesto tal cual, sin rediseñarlo: `src/screens/plasma.js` es su dibujo (original en `art/plasma/`) sobre el metal que ya tenían los botones, y su CSS está en `hud.css`. **Azul:** el poder de la nave, dorado con rayos al llenarse. **Violeta:** el disparo que se mantiene pulsado. Sustituye al brillo de la 0.18.0. Lee el ancho que `hud.js` da a la `b` del botón; no toca reglas ni controles. Comprobado en navegador: vacías, a medias y llena la del poder, y la violeta manteniendo Espacio.
+
+Las partidas largas de `routes.test.js` están ahora en `ends-1/2/3.test.js`, para que corran a la vez.
 
 ## Segunda calibración (0.24)
 
