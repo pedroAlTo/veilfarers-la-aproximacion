@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.25.2**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.25.3**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 57 naves, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -118,7 +118,7 @@ El autor aprobó la 1, la 13, la 16 y la 28 de `docs/propuestas/mecanicas-de-jef
 - **The Trench, el estómago** (`rules/belly.js`, `draw/belly-show.js`). Si te traga, la partida pasa dentro. Un órgano cuelga del techo; el ácido sube y caen gotas de las glándulas. Romperlo hace que te escupa tosiendo y con la luz a la vista. Si se llena, medio casco. Ácido **transparente y en corte transversal**, como su ilustración. El soporte del órgano va **detrás de las paredes** y el tubo **por encima de la abertura** del órgano; las dos cosas las pidió él.
 - **Iron Goliath, el hangar** (`rules/hold.js`, `draw/hangar-show.js`, arte con `scripts/hangar.py` a partir de módulos suyos). Al abrirlo se entra volando en la boca. Dentro, reactor al fondo y filas de cazas de cara con un hueco. En los últimos 3 s se cierran las puertas: o se sale por la izquierda o se rompe el reactor; si no, medio casco.
 - **Lo común de los interiores** está en `rules/den.js` (`g.den`): lo de fuera espera, y lo que hay que romper tiene un mínimo y un máximo de segundos, así que ni se salta ni se hace eterno. No confundir con `rules/hangar.js`, que es el registro del taller.
-- **Bastion IX.** El reactor solo recibe daño con la nave entre las compuertas. Late cada vez más deprisa. Desde la fase 2, una de cada dos veces amaga. Al romper la parte del reactor de esa ronda quedan 1,9 s para salir.
+- **Bastion IX.** El reactor recibe daño de verdad solo con la nave entre las compuertas; desde fuera, el 5 % (`outside`, desde la 0.25.3). Late cada vez más deprisa. Desde la fase 2, una de cada dos veces amaga. Al romper la parte del reactor de esa ronda quedan 1,9 s para salir. **Desde la 0.25.3 se queda clavado, él y el hueco, desde 0,9 s antes de abrirse hasta que se cierran** (pedido del autor: «es prácticamente imposible meterte dentro si el enemigo se mueve»). Medido: Vanguard y Bulwark, la más lenta, entran en 8 de 9 aperturas, en unos 2 s.
 - **Abyssal Rift Titan** (`ribs` en `weakness.js`). Costillas abiertas 6,5 s; dentro del pecho ×2, fuera ×0,12. En la segunda forma se abren cuando se queda sin aliento.
 - **The Ouroboros** (`rules/lane-ring.js`). El anillo para los disparos; se cruza el hueco y se gira con él, con arcos dentro. Al cerrarse, medio casco y fuera. Ya no lanza sierras.
 - **Despiece:** `puppet.js` tiene dos formas nuevas de mover una pieza, `gape` (gira) y `fold` (se pliega), más `fill` (rellena lo que destapa) y `lap` (solapa para que no se abra una grieta).
@@ -144,6 +144,17 @@ El autor lo pidió para probarlo. Es el mismo `game/` dentro de una ventana de E
 - El progreso va a `%APPDATA%\Veilfarers Survivors`, aparte del que haya en el navegador. No se copia de uno a otro.
 - Sin firma digital: Windows avisa de editor desconocido.
 - **Comprobado** con la versión de Linux del mismo programa: abre, juega, guarda, cambia de pantalla y cierra. **El `.exe` no se ha podido ver funcionando**: en Wine 9 arranca, pero ahí ningún Electron abre ventanas, tampoco el original sin el juego. Falta probarlo en un Windows real, con mando y con tarjeta gráfica.
+
+## Bastion IX legible y las insignias en movimiento (0.25.3)
+
+Pedido por el autor tras probar la 0.25.2. Dijo también que **la dificultad está ya más o menos donde la buscaba** («es difícil pero no desquiciante»): no moverla sin que lo pida.
+
+- **Quieto con las compuertas abiertas**, él y el hueco (`m.still`, `brace` en `data/rigs.js`), para que pueda entrar una nave lenta.
+- **Luz verde de proyector** mientras se le puede dañar: cono desde el reactor hasta las planchas y recuadro entre ellas, con líneas que lo recorren (`scan` en `draw/rig-show.js`). A falta de 1,2 s pasa al rojo de siempre.
+- **El reactor se abre y se enciende**: sus placas y su aro, cortados del dibujo del autor, se separan del centro (`split`, `opened`). Sin dibujos nuevos.
+- **Cierre de golpe** (`shutting` en `rules/rigs.js`): suben 13 px en 0,3 s, caen en 0,1 s y rebotan 2 y 1 px. Suceso `slam`: chispas incandescentes que caen, temblor y sonido.
+- **Insignias de la fase lateral**: la mitad de grandes (34 px), giran y van despacio por la pantalla rebotando en bordes y muros (`ROAM`, `roam`). A los 26 s se van por la izquierda; antes se quedaban atrás. La nave sigue atrayendo las que le sirven.
+- Pruebas nuevas en `tests/inside.test.js` y `tests/lane.test.js`.
 
 ## Fase lateral: insignias, un arma y un misil (0.25.0)
 
@@ -255,7 +266,7 @@ Salen en su región 7 de cada 10 veces; el resto, los de antes. *Data Vault* y *
 
 | Jefe (id) | Región | Cómo se le vence | Castigo |
 |---|---|---|---|
-| Bastion IX | Threshold | El reactor, con las compuertas abiertas y la nave entre ellas | Lo aplastan al cerrarse |
+| Bastion IX | Threshold | El reactor, con las compuertas abiertas y la nave entre ellas (desde fuera, 5 %) | Lo aplastan al cerrarse |
 | Quebranta | Belt | Roca que se parte en dos, y otra vez; los trozos pequeños se vuelven a juntar | Choque |
 | Systole (`sistole`) | Star-Eater | El cristal de la frente, tras sobrevivir a su ataque | Mordisco; rayo de barrido |
 | Vespera | Veil Storm | La polilla del cristal redondo, entre tres | Los disparos al reflejo vuelven |

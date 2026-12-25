@@ -679,6 +679,8 @@ define(['exports'], (function (exports) { 'use strict';
   const LANE_ARMS = { ...GUNS, ...MISSILES, ...HELP };
   // What the capsules carry, by turns. One of guns or of missiles changes of kind every `turn` seconds, and does not change while the ship is near: whoever waits, chooses.
   const BAG = ['gun', 'missile', 'gun', 'shield', 'missile', 'gun', 'speed', 'gun', 'missile', 'life', 'gun', 'missile'], CAPSULE = { gun: Object.keys(GUNS), missile: Object.keys(MISSILES), turn: 4.5 };
+  // How a badge goes about the screen: its speed, its turn, how far from the edges it turns back, and the seconds until it leaves by the left.
+  const ROAM = { v: [38, 30], spin: .7, edge: 26, stay: 26};
   // A lost ship takes this part of the levels of each thing with it.
   const LOSS = .34;
 
@@ -1195,7 +1197,7 @@ define(['exports'], (function (exports) { 'use strict';
   //   `share`: part of its life that each opening, piece or round can take, so that its rule has to be played again and again, however hard the ship hits.
   //   `wave`: who answers when it calls, as in bosses.js.
   const MODULAR = {
-    bastion: { loose: 110, name: 'Bastion IX', maul: .3, far: 330, v: 60, share: .17, cycle: 7.6, open: [1.5, 5.6], more: 2, dip: 1.1, grace: 1.9, travel: 66, wave: { who: ['scout', 'wasp'], how: 'pincer', n: 2, every: 17 } },
+    bastion: { loose: 110, name: 'Bastion IX', maul: .3, far: 330, v: 60, share: .17, cycle: 7.6, open: [1.5, 5.6], more: 2, dip: 1.1, grace: 1.9, brace: .9, outside: .05, lift: [.3, 13], slam: .1, bounce: [.24, 2], travel: 66, wave: { who: ['scout', 'wasp'], how: 'pincer', n: 2, every: 17 } },
     quebranta: { name: 'Quebranta', maul: .3, far: 0, v: 0, share: [.34, .17, .08], speed: [62, 118, 178], mend: 12, wave: { who: ['dart', 'disk'], how: 'stream', n: 3, every: 18 } },
     sistole: { loose: 30, name: 'Systole', maul: .45, far: 330, home: 255, reach: 480, v: 95, share: .2, prowl: 3.4, ray: { fall: 1.5, load: 4.6, burn: 2.8, share: .55, half: 66, spots: 2 }, wave: { who: ['parasite', 'swarmer'], how: 'ring', n: 5, every: 16 } },
     vespera: { loose: 190, name: 'Vespera', maul: .3, far: 300, v: 80, share: .13, round: 3.8, wave: { who: ['brood', 'hunter'], how: 'ring', n: 4, every: 17 } },
@@ -1560,6 +1562,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.RIGS = RIGS;
   exports.RING = RING;
   exports.RISE = RISE;
+  exports.ROAM = ROAM;
   exports.SCRIPT = SCRIPT;
   exports.SECRETS = SECRETS;
   exports.SERPENT = SERPENT;

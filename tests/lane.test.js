@@ -2,13 +2,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, step, stats, boss, home, depth, buy } from '../src/rules/game.js';
-import { STAGE, STAGES, SCRIPT, LANE_ARMS, GUNS, MISSILES, BAG, CAPSULE, ARM_TOP, FLIERS, FOES, LANE, HARVESTER, DRIFT, THEMES, MASKS, RIGS, SHAPES, AIMER, PISTON, GROWTH, MODULE, CHARGED, SHIPS, QUEEN } from '../src/data/index.js';
+import { STAGE, STAGES, SCRIPT, LANE_ARMS, GUNS, MISSILES, BAG, CAPSULE, ROAM, ARM_TOP, FLIERS, FOES, LANE, HARVESTER, DRIFT, THEMES, MASKS, RIGS, SHAPES, AIMER, PISTON, GROWTH, MODULE, CHARGED, SHIPS, QUEEN } from '../src/data/index.js';
 import { openPortals, cross, choices } from '../src/rules/routes.js';
-import { LANE_X, TILE, MID, MAP_W, MAP_H, boxHits } from '../src/rules/world.js';
+import { LANE_X, TILE, MID, MAP_W, MAP_H, boxHits, solidAt } from '../src/rules/world.js';
 import { armed } from '../src/rules/fusions.js';
 import { drift } from './lane-bot.js';
 import { place, pressed, pressAt } from '../src/rules/lane-machines.js';
-import { worth, add, finish, strikeShip } from '../src/rules/lane.js';
+import { worth, add, finish, strikeShip, CY } from '../src/rules/lane.js';
 import { inside, take, lose, swaps, paceOfGun, shotsOf, missilesOf } from '../src/rules/lane-arsenal.js';
 import { LANE_BOSS } from '../src/rules/lane-bosses.js';
 import { themeFor, ground } from '../src/rules/lane-map.js';
@@ -60,6 +60,14 @@ test('los objetos: el mismo sube de nivel 1 a 10, y cada arma mejora en lo suyo'
   { const g = calm({ focus: 1, homing: 4 }), f = Object.assign(add(g, 'barrier', g.lane.x + 100, g.player.y - 90), { hp: 1e6, maxHp: 1e6 }); g.lane.wait.homing = 0; step(g, { fire: true }); run(g, 2, {}, () => { f.x = g.lane.x + 100; f.y = g.player.y - 90; }); assert.ok(f.hp < 1e6, 'busca a quien no está en su línea'); }
   { const g = calm({ focus: 1, atomic: 1 }), w = wall(g, 4); w.forEach((f, i) => { f.y = g.player.y + (i - 1.5) * 50; }); const ys = w.map(f => f.y); g.lane.wait.atomic = 0; g.bullets.push({ x: g.lane.x + 40, y: g.player.y - 60, vx: 0, vy: 0, r: 4, look: 'ember', t: 0 }); let boom = 0; step(g, { fire: true }); run(g, 2.5, {}, () => { w.forEach((f, i) => { f.x = g.lane.x + 60; f.y = ys[i]; }); boom += g.events.filter(e => e.type === 'atom').length; }); assert.equal(boom, 1); assert.ok(w.every(f => f.hp < 1e7 - 200)); }
   { const g = calm({ focus: 6, atomic: 2 }); lose(g); assert.deepEqual(g.lane.arms, { focus: 4, atomic: 2 }); g.lane.guard = 0; give(g, 'shield'); assert.equal(g.lane.guard, worth(g).hits); g.player.hull = 10; give(g, 'life'); assert.ok(g.player.hull > 40); give(g, 'speed'); assert.equal(g.lane.arms.speed, 1); }
+});
+test('las insignias se pasean girando por la pantalla, rebotan y al final se van', () => {
+  for (const theme of ['04', '02']) {
+    const g = enter({ theme }), p = g.player; g.lane.next = SCRIPT.length; g.world.machines.length = 0; const o = { x: g.lane.x + 100, y: CY - 40, kind: 'power', what: 'gun', turn: 0, t: 0, lane: true }; g.items.push(o); let bounces = 0, was = null, low = 1e9, high = -1e9, walls = 0, still = 0;
+    const calm = () => { g.foes.length = g.bullets.length = 0; p.hull = 99; p.x = g.lane.x + (o.x > g.lane.x ? -200 : 200); p.y = CY; };
+    run(g, ROAM.stay - 1, {}, () => { calm(); const at = o.x - g.lane.x; low = Math.min(low, at); high = Math.max(high, at); if (was) { if (o.vx * was.vx < 0 || o.vy * was.vy < 0) bounces++; if (Math.hypot(at - was.at, o.y - was.y) < .1 || o.a === was.a) still++; } was = { vx: o.vx, vy: o.vy, at, y: o.y, a: o.a }; if (solidAt(g.world, o.x, o.y)) walls++; });
+    assert.ok(!o.gone && low > -g.view.w && high < g.view.w, `${theme}: sale ${low} ${high}`); assert.ok(high - low > g.view.w * .8, `${theme}: recorre poco`); assert.ok(bounces >= 2, `${theme}: ${bounces}`); assert.ok(still < 60, `${theme}: quieta ${still}`); assert.ok(walls < 90, `${theme}: dentro de un muro ${walls}`); run(g, 20, {}, calm); assert.ok(o.gone, `${theme}: se va`);
+  }
 });
 test('los enemigos de la fase aguantan más cuanto más lejos salen', () => { const g = enter(), a = add(g, 'scout', 0, 0).hp; g.lane.x += LANE.stop * TILE * .9; const b = add(g, 'scout', 0, 0).hp; assert.ok(a > LANE_FIRST && b > a * 2.4, `${a} ${b}`); });
 const LANE_FIRST = GUNS.focus.dmg[0];
