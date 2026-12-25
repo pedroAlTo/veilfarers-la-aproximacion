@@ -1,0 +1,54 @@
+{
+  "origin": "top-left",
+  "text": false,
+  "columns": 4,
+  "rows": 4,
+  "meters": [
+    {
+      "atlas": "nova-atlas.png",
+      "frame": [
+        540,
+        92
+      ],
+      "empty": "nova-vacio.png",
+      "fill": "nova-relleno.png",
+      "mode": "nova"
+    },
+    {
+      "atlas": "wave-atlas.png",
+      "frame": [
+        540,
+        112
+      ],
+      "empty": "wave-vacio.png",
+      "fill": "wave-relleno.png",
+      "mode": "wave"
+    }
+  ],
+  "fillX": 36,
+  "fillWidth": 462,
+  "previewValues": [
+    0,
+    0.25,
+    0.5,
+    0.75
+  ],
+  "ready": {
+    "frames": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "durationMs": 50,
+    "loop": true
+  }
+}

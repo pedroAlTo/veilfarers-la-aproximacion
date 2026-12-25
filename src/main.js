@@ -24,6 +24,7 @@ import { createIcons } from './screens/icons.js';
 import { createPadScreen } from './screens/gamepad.js';
 import { createNotices } from './screens/notices.js';
 import { createHud } from './screens/hud.js';
+import { createPlasma } from './screens/plasma.js';
 import { createRoulette } from './screens/roulette.js';
 import { createAim } from './screens/aim.js';
 import { createStudio } from './screens/studio.js';
@@ -38,7 +39,7 @@ async function start() {
   const hid = createHid(), ui = { g: null, view, menu, picture, won: [], shown: 'vanguard', usingPad: false, input: createInput(canvas, read('feel') == null ? 1 : load('feel')), full: createFullscreen({ on: read('full') !== '0', leave: () => pause() }), audio: createAudio(), hid, pad: createPad({ load: read, save, get: () => { const seen = navigator.getGamepads?.(); return seen && [...seen].some(Boolean) || !hid.pads().length ? seen : hid.pads(); } }), log: createLog(() => read('log'), v => save('log', v)), icon: icons.html, extras: (size = '') => `<button data-go="mute" class="plain ${size}">${ui.audio.muted ? 'Sound on' : 'Mute'}</button><button data-go="pads" class="plain ${size}">Gamepad</button>${handheld() ? `<button data-go="feel" class="plain ${size}">Touch: ${FEELS[ui.input.feel][0].toLowerCase()}</button>` : ''}${ui.full.can ? `<button data-go="full" class="plain ${size}">Full screen: ${ui.full.on ? 'on' : 'off'}</button>` : ''}` };
   const { input, audio, pad, log } = ui, notices = ui.notices = createNotices(ui); ui.toast = notices.toast; const title = ui.title = createTitle(ui), fleet = createFleet(ui), upgrades = ui.upgrades = createUpgrades(ui), workshop = createWorkshop(ui), collection = createCollection(ui), results = createResults(ui), padScreen = createPadScreen(ui), hud = createHud(ui), roulette = createRoulette($('fx'), icons, e => audio.play(e)), merge = createMerge(ui.icon, e => audio.play(e)), arrival = createArrival(), curtain = createCurtain(e => audio.play(e));
   const kept = read('fleet'); view.ship = ui.shown = kept in SHIPS && log.open(kept) ? kept : 'vanguard'; $('pilot').src = picture('pilot.webp'); view.setZoom(read('zoom') == null ? handheld() && Math.min(innerWidth, innerHeight) < 600 ? 1 : 2 : load('zoom')); // only phones start closer
-  const aim = createAim(menu, () => !roulette.busy);
+  createPlasma(); const aim = createAim(menu, () => !roulette.busy);
   let screen = 'title', warm = 3, acc = 0, last = 0, guard = 0, ending = 0, slow = 0, tally = 0, workFrom = 'title', wheel = 0, meet = 0, news = [], coming = null; const cruise = () => { ui.g = newGame({ seed: 4, ship: view.ship }); view.reset(); }; cruise();
   const fit = () => view.resize(innerWidth, innerHeight); addEventListener('resize', fit); fit(); const focusOn = q => menu.querySelector(q)?.focus({ preventScroll: true });
   function zoomBy(d) { const was = view.zoom; if (view.setZoom(was + d) !== was) { save('zoom', view.zoom); if (screen === 'play') notices.banner(`Camera: ${ZOOMS[view.zoom][1].toLowerCase()}`, '', '', .9); if (screen === 'pause') $('zoomname').textContent = ZOOMS[view.zoom][1]; } }

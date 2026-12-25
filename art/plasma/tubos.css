@@ -1,0 +1,11 @@
+/* Cargar después de hud.css. El marco y el evento de pulsación pertenecen al juego. */
+:is(#nova,#power)[data-plasma]{animation:none!important;filter:none;color:#f5fbff;overflow:visible;isolation:isolate}
+:is(#nova,#power)[data-plasma] b{visibility:hidden}
+:is(#nova,#power)[data-plasma] b:after{display:none!important}
+:is(#nova,#power)[data-plasma] .vf-tube{position:absolute;top:0;left:-31px;width:calc(100% + 64px);height:100%;z-index:0;pointer-events:none}
+:is(#nova,#power)[data-plasma] span{z-index:1;position:relative;text-shadow:0 1px 2px #000,0 0 4px #000,0 0 9px #000,0 0 15px #000;white-space:nowrap;-webkit-text-stroke:.35px #06101a;paint-order:stroke fill}
+:is(#nova,#power)[data-full]{animation:vfGlow 1.32s ease-in-out infinite!important;color:#fffef3;filter:drop-shadow(0 0 6px var(--low,#ff9a17bf))}
+@keyframes vfGlow{0%,100%{filter:drop-shadow(0 0 4px var(--low,#ff911599))}50%{filter:drop-shadow(0 0 10px var(--high,#ffae21ee))}}
+@media(prefers-reduced-motion:reduce){:is(#nova,#power)[data-full]{animation:none!important}}
+
+:is(#nova,#power)[data-tone="wave"]{--low:#a344ffb5;--high:#d276ffec}
