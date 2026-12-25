@@ -20,7 +20,7 @@ export function createSampler(ctx, out, only) {
   // Never the same take twice in a row.
   const choose = takes => { if (!Array.isArray(takes)) return takes; const left = takes.length > 1 ? takes.filter(n => n !== last.get(takes[0])) : takes, n = left[Math.floor(Math.random() * left.length)]; last.set(takes[0], n); return n; };
   return e => {
-    const parts = list[keyOf(e)]; if (!parts || voices > 40) return; const [loud, high, long] = SHAPE[e.type]?.(e) || [1, 1, 1];
+    const parts = list[keyOf(e)]; if (!parts || voices > 64) return; const [loud, high, long] = SHAPE[e.type]?.(e) || [1, 1, 1];
     for (const [file, volume, pitch = 1, secs = 0, loose = 0, late = 0] of parts) {
       const buffer = all[choose(file)]; if (!buffer) continue; const s = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime + late, rate = pitch * high * (1 + (Math.random() * 2 - 1) * loose), stop = secs * long; s.buffer = buffer; s.playbackRate.value = rate; g.gain.setValueAtTime(volume * loud, t);
       if (stop) { g.gain.setValueAtTime(volume * loud, t + stop * .4); g.gain.linearRampToValueAtTime(.0001, t + stop); } s.connect(g).connect(out); s.start(t); if (stop) s.stop(t + stop + .02); voices++; s.onended = () => { voices--; g.disconnect(); };
