@@ -11,8 +11,8 @@ test('todos los jefes finales son grandes y ninguno se dibuja más grande que su
   const sharp = 1080 / (LANE.half * 2 * TILE); for (const [kind, g] of Object.entries(GIANTS)) { assert.ok(g.w >= 340, kind); if (g.art) assert.ok(sizeOf(g.art)[0] / g.w >= sharp, `${kind} se amplía`); if (GUARDIAN[kind]) assert.equal(GUARDIAN[kind].size[0], g.w, kind); }
 });
 test('cada jefe con lámina está despiezado, y cada pieza cuelga de otra que existe', () => {
-  const arts = readdirSync(new URL('../src/art/giants/', import.meta.url)).filter(f => !f.startsWith('rig-') && !['honey.webp', 'belly.webp'].includes(f)).map(f => f.replace('.webp', '')); assert.deepEqual(Object.keys(LIMBS).sort(), arts.sort());
-  const moves = ['swing', 'jaw', 'snap', 'spin', 'shoot', 'slide', 'float', 'drill', 'spark', 'pulse', 'cylinder', 'rod', 'aim'];
+  const arts = readdirSync(new URL('../src/art/giants/', import.meta.url)).filter(f => !f.startsWith('rig-') && !['honey.webp', 'belly.webp', 'hangar.webp'].includes(f)).map(f => f.replace('.webp', '')); assert.deepEqual(Object.keys(LIMBS).sort(), arts.sort());
+  const moves = ['swing', 'jaw', 'snap', 'spin', 'shoot', 'slide', 'float', 'drill', 'spark', 'pulse', 'cylinder', 'rod', 'aim', 'gape', 'fold'];
   for (const [art, list] of Object.entries(LIMBS)) { assert.ok(list.length >= 3, art); const by = new Map(list.map(p => [p.id, p])); assert.equal(by.size, list.length, art + ': nombres repetidos'); for (const p of list) { const say = `${art} ${p.id}`; assert.ok(!p.on || by.has(p.on), say); assert.ok(!p.tip || by.has(p.tip), say); assert.ok(p.at.every(v => v > -25 && v < 125), say); assert.ok(!p.go || moves.includes(p.go[0]), say + ' ' + p.go); let up = p, n = 0; while (up.on && n++ < 40) up = by.get(up.on); assert.ok(n < 40, say + ': cuelga de sí misma'); } }
   const claw = LIMBS.claw.map(p => p.id); for (const id of ['arm', 'arm~', 'tong', 'thumb', 'gun', 'launcher', 'dart', 'sleeveA', 'rodA']) assert.ok(claw.includes(id), id);
 });

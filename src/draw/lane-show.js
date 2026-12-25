@@ -1,5 +1,5 @@
 // What only exists in the Slipstream: capsules, the wave cannon, the Force and the core of the Harvester.
-import { LANE_ARMS, CAPSULE, GUNS, MISSILES, HARVESTER, GROWTH, LANE, AIMER, SERPENT, PRESS, MODULE, RING } from '../data/index.js';
+import { CAPSULE, HARVESTER, GROWTH, LANE, AIMER, SERPENT, PRESS, MODULE, RING } from '../data/index.js';
 import { eyeOf, gapOf } from '../rules/lane-ring.js';
 import { tongue, arch, biting, CY, worth } from '../rules/lane.js';
 import { inside } from '../rules/lane-arsenal.js';
@@ -8,6 +8,7 @@ import { rigOf, muzzle, pressAt, flame } from '../rules/lane-machines.js';
 import { ground } from '../rules/lane-map.js';
 import { TILE, MAP_W, MID, LANE_X, CRACKED } from '../rules/world.js';
 import { INK } from './pixel.js';
+import { SHAPE } from './badges.js';
 export function createLaneShow({ A, Nn, E, S, energy, ring, line, box, block, lamp, X, Y, puff, on, turned, window: window_ }) {
   const pill = (k, x, y, w, h) => { k.beginPath(); k.roundRect(x - w / 2, y - h / 2, w, h, h / 2); k.fill(); };
   // One square of the blocks of the author, centred.
@@ -43,8 +44,12 @@ export function createLaneShow({ A, Nn, E, S, energy, ring, line, box, block, la
     if (!(f.arc > 0)) return; const [ex, ey] = eyeOf(f), hot = f.arc >= 1; for (const q of RING.arcs) { const a = gapOf(f) + q, n = 7, far = RING.inner + 4, near = RING.orb - 4, end = hot ? 1 : f.arc; for (const [w, c, j] of hot ? [[6, '#5a1f9a', 5], [2.6, '#c65cff', 8], [1.1, '#ffffff', 8]] : [[1.4, '#c65cff', 3]]) { E.globalAlpha = hot ? 1 : .35 + .4 * f.arc; let px, py; for (let i = 0; i <= n; i++) { const r = near + (far - near) * i / n * end, k = i && i < n ? (Math.random() - .5) * j * 2 : 0, u = x + Math.cos(a) * r - Math.sin(a) * k, v = y + Math.sin(a) * r + Math.cos(a) * k; if (i) line(E, px, py, u, v, c, w); px = u; py = v; } E.globalAlpha = 1; } energy.burst('violet', x + Math.cos(a) * far, y + Math.sin(a) * far, hot ? 17 : 6 + f.arc * 8, time * 8, .8); if (hot) lamp(ex + Math.cos(a) * 64, ey + Math.sin(a) * 64, 90, [1.4, .5, 1.9]); }
   }
   return {
-    // Its icon, over a light of its colour. One that is about to change blinks.
-    capsule(o, time) { const x = X(o.x), y = Y(o.y) + Math.sin(o.t * 5) * 2, id = inside(o), s = LANE_ARMS[id], z = 34, wait = CAPSULE[o.what] && !o.set ? 1 - o.t / CAPSULE.turn % 1 : 1; energy.burst(s.tone, x, y, 30 + Math.sin(time * 9) * 2, time, .22); for (const k of [A, E]) { k.globalAlpha = (k === E ? .16 : 1) * (wait < .25 && Math.floor(time * 16) % 2 ? .55 : 1); k.drawImage(S.icons.canvas(s.icon, 68), x - z / 2, y - z / 2, z, z); k.globalAlpha = 1; } ring(x, y, 24, id in GUNS ? '#ffcf4a' : id in MISSILES ? '#ff8f6a' : '#8dffb0', 1.8, 0, wait); lamp(o.x, o.y, 70, [.7, .7, .7]); },
+    // Its badge: blue for a gun, red for a missile, gold for help. The ring says how long until it changes, and it blinks just before.
+    capsule(o, time) {
+      const x = X(o.x), y = Y(o.y) + Math.sin(o.t * 3) * 2.5, id = inside(o), z = 68, h = z * SHAPE, t = S.badges.tone(id), css = `rgb(${t})`, wait = CAPSULE[o.what] && !o.set ? 1 - (o.clock || 0) / CAPSULE.turn % 1 : 1, dim = wait < .16 && Math.floor(time * 14) % 2;
+      A.globalAlpha = dim ? .5 : 1; A.drawImage(S.badges.canvas(id, z * 3), x - z / 2, y - h / 2, z, h); A.globalAlpha = 1; E.globalAlpha = .7; E.drawImage(S.badges.shine(id, z * 3, time + o.x * .002), x - z / 2, y - h / 2, z, h); E.globalAlpha = 1;
+      if (CAPSULE[o.what] && !o.set) ring(x, y, 41, css, 2, 0, wait); lamp(o.x, o.y, 110, t.map(v => v / 420));
+    },
     // One light of a charged shot. What each one looks like is in data/lane-shots.js.
     charge(q, time) {
       if (q.look === 'none') return; const x = X(q.x), y = Y(q.y), r = q.r, tone = q.tone || 'cyan', l = Math.hypot(q.vx, q.vy) || 1, c = q.vx / l, s = q.vy / l, mid = { cyan: '#39c8ff', violet: '#c65cff', orange: '#ff9a2e', gold: '#ffcf4a', rose: '#ff5fd0', green: '#4dff9a' }[tone], a = Math.atan2(s, c); lamp(q.x, q.y, 60 + r * 5, { cyan: [.4, 1.4, 2.2], violet: [1.3, .6, 2], orange: [2, 1, .35], gold: [2, 1.5, .5], rose: [2, .6, 1.7], green: [.4, 1.9, .9] }[tone]);

@@ -645,7 +645,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   const LANE_BOSS = { harvester, gorger: guardian, mandible: createQueen({ bleed: bleed$1 }), orrery: createRing({ bleed: bleed$1, strike: strike$1 }), shellback: guardian, crucible: guardian, ...Object.fromEntries(['oldshaft', 'oracle', 'observatory', 'nightbloom', 'archivist', 'turbine'].map(k => [k, guardian])) };
   const laneTell = f => LANE_BOSS[f.kind].tell(f);
 
-  // What the ship picks up and fires in the Slipstream: one gun, the missiles that go with it, and what helps it. Numbers in data/lane-arsenal.js.
+  // What the ship picks up and fires in the Slipstream: one gun, one kind of missile, and what helps it. Numbers in data/lane-arsenal.js.
   const STARTS = () => ({ gun: 'focus', arms: { focus: 1 } });
   const lv$1 = (g, id) => g.lane.arms[id] || 0;
   const at = ([a, b], n) => a + (b - a) * (n - 1) / (data.ARM_TOP - 1), count$1 = (s, n) => Math.round(at(s.n, n));
@@ -654,12 +654,15 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
 
   // ── Capsules ───────────────────────────────────────────────────────────────────────────────
   const nextCapsule = g => { const what = data.BAG[g.lane.bag++ % data.BAG.length]; return { what, turn: Math.floor(g.rng() * 3) }; };
-  // What it gives now. Close to the ship it does not change any more.
-  const inside$2 = o => o.set || (data.CAPSULE[o.what] ? data.CAPSULE[o.what][(Math.floor(o.t / data.CAPSULE.turn) + o.turn) % 3] : o.what);
+  // What it gives now. `clock` stops while the ship is near (lane.js), so it never changes at the last moment.
+  const inside$2 = o => o.set || (data.CAPSULE[o.what] ? data.CAPSULE[o.what][(Math.floor((o.clock || 0) / data.CAPSULE.turn) + o.turn) % 3] : o.what);
+  // Whether it would take the place of another one, that would be lost.
+  const rivals = id => id in data.GUNS ? data.GUNS : id in data.MISSILES ? data.MISSILES : null;
+  const swaps = (g, id) => { const all = rivals(id); return !!all && !g.lane.arms[id] && Object.keys(all).some(k => g.lane.arms[k]); };
   function take(g, o) {
     const L = g.lane, p = g.player, id = inside$2(o), s = data.LANE_ARMS[id], heal = part => { p.hull = Math.min(stats(g).hull, p.hull + stats(g).hull * part); };
     if (id === 'life') heal(data.HELP.life.part); else if (id === 'shield') { L.guard = worth(g).hits; L.back = 0; } else {
-      const top = s.top || data.ARM_TOP, was = lv$1(g, id); if (id in data.GUNS) L.gun = id; if (was >= top) heal(data.HELP.life.part / 2); L.arms[id] = Math.min(top, was + 1); if (id in data.MISSILES && !was) L.wait[id] = .2; }
+      const top = s.top || data.ARM_TOP, was = lv$1(g, id); if (!was) for (const k in rivals(id) || {}) delete L.arms[k]; if (id in data.GUNS) L.gun = id; if (was >= top) heal(data.HELP.life.part / 2); L.arms[id] = Math.min(top, was + 1); if (id in data.MISSILES && !was) L.wait[id] = .2; }
     emit(g, 'piece', { id, level: lv$1(g, id) });
   }
   // Another ship takes the place of a lost one, with less of everything.
@@ -670,9 +673,9 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   const paceOfGun = g => at(data.GUNS[g.lane.gun].every, lv$1(g, g.lane.gun)) * worth(g).pace;
   function volley$1(g, x, y, share, own) {
     const L = g.lane, id = L.gun, s = data.GUNS[id], n = lv$1(g, id), hit = at(s.dmg, n) * worth(g).damage * lucky(g) * share;
-    if (id === 'spread') { const all = shotsOf(n), arc = at(s.arc, n); for (let i = 0; i < all; i++) { const a = (i / (all - 1) - .5) * arc; shot$1(g, x, y, Math.cos(a) * s.v, Math.sin(a) * s.v, { dmg: hit, kind: 'dot', r: 3.5 + n * .15 }); } return; }
+    if (id === 'spread') { const all = shotsOf(n), arc = at(s.arc, n); for (let i = 0; i < all; i++) { const a = (i / (all - 1) - .5) * arc; shot$1(g, x, y, Math.cos(a) * s.v, Math.sin(a) * s.v, { dmg: hit, kind: 'dot', r: 2.5 + n * .25, size: at(s.size, n) }); } return; }
     if (id === 'laser' && own) { lance$1(g, y, at(s.w, n), hit); L.rays.push({ n: 1, tone: s.tone, w: at(s.w, n), t: 0, life: .24, beat: 1e9, through: true }); emit(g, 'laser', {}); return; }
-    const all = id === 'laser' ? 1 : count$1(s, n), v = data.GUNS.focus.v, dmg = id === 'laser' ? hit * .4 : hit; for (let i = 0; i < all; i++) shot$1(g, x - Math.abs(i - (all - 1) / 2) * 9, y + (i - (all - 1) / 2) * 7, v, 0, { dmg: dmg / all, gold: n > 6, r: 4 + n * .15 });
+    const all = id === 'laser' ? 1 : count$1(s, n), v = data.GUNS.focus.v, dmg = id === 'laser' ? hit * .4 : hit; for (let i = 0; i < all; i++) shot$1(g, x - Math.abs(i - (all - 1) / 2) * 9, y + (i - (all - 1) / 2) * 7, v, 0, { dmg: dmg / all, gold: n > 6, r: 2.5 + n * .3, size: at(data.GUNS.focus.size, n) });
   }
   // The laser at the top: lit for as long as the ship fires, or loads.
   function steady(g, dt, on) {
@@ -755,7 +758,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   const rowsOf = o => Array.from({ length: o.n }, (_, i) => (i - (o.n - 1) / 2) * (o.rows || 0) + (o.sweep ? Math.sin(o.t * 9) * o.sweep : 0));
   const reach = (g, y, through) => { if (through) return g.lane.x + g.view.w - g.player.x - 26; const p = g.player, end = g.lane.x + g.view.w; let x = p.x + 26; while (x < end && !solidAt(g.world, x, y)) x += 8; return x - p.x - 26; };
 
-  // The Slipstream: the rules of a stage of the old school, where the ship brings its main weapon, its power and what its upgrades are worth.
+  // The Slipstream: the rules of a stage of the old school, where the ship brings its power and what its upgrades are worth.
   // Everything in the air moves with the screen; what stands on the ground stays in the world. Its numbers and its script are in data/lane.js.
   const CY = MID * TILE, HALF = data.LANE.half * TILE;
   const X0 = LANE_X * TILE, KEPT$1 = ['weapons', 'evolved', 'turret', 'options', 'pearls'];
@@ -772,10 +775,8 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
       hits: clamp(1 + Math.floor((s.charges - 1) / A.cells + 1e-6), 1, A.most), mend: data.LANE.mend * clamp(s.recharge / 14, .3, 1) };
   }
   const lucky = (g, s = stats(g)) => g.rng() < s.crit ? Math.min(3, s.critical) : 1;
-  // The weapon with which the ship leaves the hangar.
-  const mainOf = g => data.SHIPS[g.ship].evolved || Object.keys(data.SHIPS[g.ship].start)[0];
-  // The rest of the arsenal goes to sleep, and comes back when the stage ends in any way.
-  function sleep(g) { const L = g.lane; if (L.kept || L.done) return; L.kept = Object.fromEntries(KEPT$1.map(k => [k, g[k]])); const id = mainOf(g), level = g.weapons[id]; Object.assign(g, { weapons: level ? { [id]: level } : {}, evolved: level && g.evolved[id] ? { [id]: g.evolved[id] } : {}, turret: null, options: [], pearls: [], shots: [], beams: [], lines: [] }); }
+  // The whole arsenal goes to sleep, the main weapon too, and comes back when the stage ends in any way: here only what is picked up fires.
+  function sleep(g) { const L = g.lane; if (L.kept || L.done) return; L.kept = Object.fromEntries(KEPT$1.map(k => [k, g[k]])); Object.assign(g, { weapons: {}, evolved: {}, turret: null, options: [], pearls: [], shots: [], beams: [], lines: [] }); }
   function wake(g) { const L = g.lane; if (!L?.kept) return; Object.assign(g, L.kept, { special: null, decoy: null, allies: [] }); L.kept = null; }
 
   // ── What the ship fires ────────────────────────────────────────────────────────────────────
@@ -810,9 +811,9 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   function touches(g, f, q) {
     if (f === g.lane.boss) return LANE_BOSS[f.kind].meets(g, f, q); const d = data.FOES[f.kind], R = tough(f) + q.r; return d.parts ? Math.abs(f.y - q.y) < R && d.parts.some(p => Math.abs(f.x + p * f.dir - q.x) < R) : (f.x - q.x) ** 2 + (f.y - q.y) ** 2 < R * R;
   }
-  // A blow of the main weapon or of the ship power. What nobody aims, such as a burst or a spark, looks for the open spot of a boss, and does less.
+  // A blow of the ship power. What nobody aims, such as a burst or a spark, looks for the open spot of a boss, and does less.
   function struck(g, f, amount, id) {
-    const A = data.LANE.aboard, L = g.lane, q = g.blow, dmg = amount * worth(g).damage * lucky(g) * (id === 'nova' ? A.power : A.gun); if (f !== L.boss) { wound(g, f, dmg, q || f); return; }
+    const A = data.LANE.aboard, L = g.lane, q = g.blow, dmg = amount * worth(g).damage * lucky(g) * A.power; if (f !== L.boss) { wound(g, f, dmg, q || f); return; }
     if (q) { wound(g, f, dmg, q); return; } const [x, y] = LANE_BOSS[f.kind].spot?.(f) || [f.x, f.y]; wound(g, f, dmg * A.bare, { x, y: id === 'laser' ? g.player.y : y, r: 6 });
   }
   // False when the blow does nothing.
@@ -904,7 +905,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
     for (const t of g.world.traps) if (Math.abs(p.x - t.x) < 15 && p.y > t.y0 - 4 && p.y < t.y1 + 4 && trapState(g, t)[0] === 2) strikeShip(g, data.LANE.hit.strong, 'trap');
     for (const v of g.world.tongues) if (Math.abs(v.x - p.x) < v.span + 40 && tongue(g, v)?.path.some(([x, y]) => (x - p.x) ** 2 + ((y - p.y) * 1.3) ** 2 < (data.TONGUE.r + 8) ** 2)) strikeShip(g, data.LANE.hit.normal, 'flare');
     for (const o of g.world.jaws) if (Math.abs(o.x - p.x) < 140 && pricks(g, o, p.x, p.y, 13, 5)) strikeShip(g, data.LANE.hit.minor, 'jaws'); stepThings(g); if (g.world.jaws.some(o => o.from != null && L.t - o.from > 2.6)) g.world.jaws = g.world.jaws.filter(o => o.from == null || L.t - o.from < 2.6);
-    for (const o of g.items) { o.t += dt; if (!o.lane) continue; if (!o.still) o.x += (L.scroll * .72 - 6) * dt; const d = Math.hypot(p.x - o.x, p.y - o.y); if (d < 70) { if (o.what) o.set ||= inside$2(o); o.x += (p.x - o.x) / d * 150 * dt; o.y += (p.y - o.y) / d * 150 * dt; } if (d < 24) { o.gone = true; if (o.kind === 'power') take(g, o); else if (o.kind === 'credit') g.credits += 2; else if (o.kind === 'core') { L.charge = 1; p.hull = Math.min(stats(g).hull, p.hull + stats(g).hull * .12); } else p.hull = Math.min(stats(g).hull, p.hull + stats(g).hull * .25); emit(g, 'item', { kind: o.kind, x: o.x, y: o.y }); } else if (o.x < left(g) - 30) o.gone = true; }
+    for (const o of g.items) { o.t += dt; if (!o.lane) continue; if (!o.still) o.x += (L.scroll * .72 - 6) * dt; const d = Math.hypot(p.x - o.x, p.y - o.y); if (o.what && d > 80) o.clock = (o.clock || 0) + dt; if (d < 70 && !(o.what && swaps(g, inside$2(o)))) { o.x += (p.x - o.x) / d * 150 * dt; o.y += (p.y - o.y) / d * 150 * dt; } if (d < 24) { o.gone = true; if (o.kind === 'power') take(g, o); else if (o.kind === 'credit') g.credits += 2; else if (o.kind === 'core') { L.charge = 1; p.hull = Math.min(stats(g).hull, p.hull + stats(g).hull * .12); } else p.hull = Math.min(stats(g).hull, p.hull + stats(g).hull * .25); emit(g, 'item', { kind: o.kind, x: o.x, y: o.y }); } else if (o.x < left(g) - 30) o.gone = true; }
     if (g.state !== 'play') wake(g); tidy(g); return g;
   }
   const touchesShip = (f, p) => Math.abs(f.y - p.y) < data.FOES[f.kind].r + 3 && Math.abs(f.x - p.x) < data.FOES[f.kind].r + 11, bump = (f, p) => data.FOES[f.kind].parts.some(q => Math.abs(f.x + q * f.dir - p.x) < data.FOES[f.kind].r + 10) && Math.abs(f.y - p.y) < data.FOES[f.kind].r + 4;
@@ -1637,12 +1638,12 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
       // Between the gates and the reactor: the only place from which it can be hurt, and where they crush.
       const left = t1 - u, within = me.x > x - 34 && me.x < o.x + 30 && abs(me.y - gap) < d.travel + 12, open = k > .4 && !m.spent; m.gate = { x, gap, half, u, left, open, within, hot: open && !m.dip ? clamp(1 - left / (t1 - t0), 0, 1) : 0 }; f.gate = m.gate;
       [-1, 1].forEach((q, i) => { b.put('door', { x, y: gap + q * half }, 0, q < 0 ? 0 : PI); for (let n = 0; n < 4; n++) b.wall({ x, y: gap + q * (half + 28 + n * 50) }, 34); const gun = guns[i], a = atan2(gun.y - me.y, gun.x - me.x); b.put('weapon', gun, 0, a); b.put('port', gun, 58); m['tip' + i] = b.spot('weapon', gun, P.weapon.k, a, P.weapon.muzzles[floor(m.t * 2) % 2]); });
-      if (open) { if (b.node('core', o, 40, d.share, { feeds: true, look: 'hot', closed: !within })) { m.spent = true; m.t = max(m.t, t1 - 1.1); m.feint = false; b.burst(o, 16, 110, 'ember', 4); } } else b.drop('core');
+      if (open) { if (b.node('core', o, 40, d.share, { feeds: true, look: 'hot', closed: !within })) { m.spent = true; m.t = max(m.t, t1 - d.grace); m.feint = false; b.burst(o, 16, 110, 'ember', 4); } } else b.drop('core');
       // The reactor beats faster and faster until they shut.
       if (open && (m.beat = (m.beat || 0) - b.dt) <= 0) { m.beat = .85 - .68 * m.gate.hot; const w = b.out(o); emit(g, 'beat', { x: w.x, y: w.y, k: m.gate.hot }); f.thump = f.t; }
       if (u > t1 && k < .3 && !m.caught && within) { m.caught = true; const w = b.out({ x: x - 70, y: gap }); if (caught(g, f.kind)) { g.player.x = w.x; g.player.kx = f.dir * 620; g.player.ky = 0; } }
       if (b.every('gun', k > .3 ? 2.1 : 1.35)) b.fire(m['tip' + (m.n = (m.n || 0) + 1) % 2], 1 + (f.phase > 1), .16, 150); if (f.phase > 1 && k > .9 && !m.shot) { m.shot = true; b.fire(o, 3 + f.phase * 2, .15, 118, 'veil'); } if (u < .3) m.shot = false;
-      f.say = m.dip ? 'A feint: they open again' : open ? within ? left < 1.2 ? 'The gates are shutting: get out' : 'Hit the reactor. The faster it beats, the sooner they shut' : 'Gates open: only from between them can it be hurt' : u < t0 ? 'The gates are about to open' : m.spent ? 'Reactor sealed: wait for the gates' : 'Gates shut';
+      f.say = m.spent && within && left > 0 ? 'Reactor sealed. The gates are shutting: get out' : m.dip ? 'A feint: they open again' : open ? within ? left < 1.2 ? 'The gates are shutting: get out' : 'Hit the reactor. The faster it beats, the sooner they shut' : 'Gates open: only from between them can it be hurt' : u < t0 ? 'The gates are about to open' : m.spent ? 'Reactor sealed: wait for the gates' : 'Gates shut';
     },
     // A refinery inside a rock. It splits in two, and each half in two; the last pieces look for each other and join again.
     quebranta(g, f, m, b) {
@@ -2420,7 +2421,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
     for (const list of [g.beams, g.lines]) for (const b of list) if ((b.t += dt) > b.life) b.gone = true;
   }
 
-  // In the Slipstream: the main weapon, the ship power and what each ship does by itself. Rules/lane.js moves the rest.
+  // In the Slipstream: the ship power and what each ship does by itself. Rules/lane.js moves the rest.
   function stepAboard(g, dt, open) {
     const own = g.shots.filter(q => q.id === 'lane'), n = g.shards.length, p = g.player; g.shots = g.shots.filter(q => q.id !== 'lane'); stepWeapons(g, dt, open);
     // What stands on something stays where it is, whatever pulls at it.
@@ -2672,7 +2673,6 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   exports.leaveShop = leaveShop;
   exports.levelOf = levelOf;
   exports.lost = lost;
-  exports.mainOf = mainOf;
   exports.mates = mates;
   exports.mouthOf = mouthOf;
   exports.muzzle = muzzle;

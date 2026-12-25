@@ -8,10 +8,10 @@ export const LANE = {
   // How much harder everything there is at the start and at the end of the way, over FLIERS; `bulk`: part of it for the gunship in the middle; `boss`: the same for the bosses.
   tough: [1.4, 4.2], bulk: .4, boss: 1.6, gives: .6, // and the part of a squadron that has to fall for it to leave its capsule
   // The fire button: each press is a `burst` of rounds, and holding it fills the charged shot of the ship (lane-shots.js), that leaves when it is let go. `least`: how full it has to be.
-  // What the ship brings with it: its main weapon, that fires along with the gun, and what its upgrades are worth here (rules/lane.js, `worth`). `soft`: the power to which its damage is raised, so that a long
-  // run does not sweep the stage; `gun` and `power`: part of the blow of the main weapon and of the ship power that gets through; `bare`: the same when nobody aims it at the open spot of a boss. `cells`: each so many cells of shield, one more hit; `most`: hits, at most.
+  // What the ship brings with it: what its upgrades are worth here (rules/lane.js, `worth`). `soft`: the power to which its damage is raised, so that a long
+  // run does not sweep the stage; `power`: part of the blow of the ship power that gets through; `bare`: the same when nobody aims it at the open spot of a boss. `cells`: each so many cells of shield, one more hit; `most`: hits, at most.
   // `plate`: what a point of armour takes off a blow, and `least`, what is left of it at best. `hope`: what each enemy charges the ship power.
-  aboard: { soft: .4, top: 1.9, gun: .8, power: .8, bare: .6, open: .5, cells: 2, most: 3, plate: .02, least: .6, hope: 1.6, pace: [.75, 1.4], mend: .4 },
+  aboard: { soft: .4, top: 1.9, power: .8, bare: .6, open: .5, cells: 2, most: 3, plate: .02, least: .6, hope: 1.6, pace: [.75, 1.4], mend: .4 },
   wave: { fill: 2.6, least: .3, dmg: [60, 420], r: [11, 34], v: 540 },
   // Three ships, each with its whole hull. With the three of them lost, the stream throws the ship out: the run goes on with half its hull and without the prize.
   lives: 3, down: 1.3, safe: 2.6, thrown: .5,

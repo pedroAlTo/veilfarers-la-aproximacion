@@ -1,4 +1,4 @@
-// What the ship picks up and fires in the Slipstream: one gun, the missiles that go with it, and what helps it. Numbers in data/lane-arsenal.js.
+// What the ship picks up and fires in the Slipstream: one gun, one kind of missile, and what helps it. Numbers in data/lane-arsenal.js.
 import { LANE, FOES, GUNS, MISSILES, HELP, LANE_ARMS, BAG, CAPSULE, ARM_TOP, LOSS } from '../data/index.js';
 import { LANE_BOSS } from './lane-bosses.js';
 import { ground } from './lane-map.js';
@@ -13,12 +13,15 @@ export const missilesOf = (id, n) => count(MISSILES[id], n), shotsOf = n => coun
 
 // ── Capsules ───────────────────────────────────────────────────────────────────────────────
 export const nextCapsule = g => { const what = BAG[g.lane.bag++ % BAG.length]; return { what, turn: Math.floor(g.rng() * 3) }; };
-// What it gives now. Close to the ship it does not change any more.
-export const inside = o => o.set || (CAPSULE[o.what] ? CAPSULE[o.what][(Math.floor(o.t / CAPSULE.turn) + o.turn) % 3] : o.what);
+// What it gives now. `clock` stops while the ship is near (lane.js), so it never changes at the last moment.
+export const inside = o => o.set || (CAPSULE[o.what] ? CAPSULE[o.what][(Math.floor((o.clock || 0) / CAPSULE.turn) + o.turn) % 3] : o.what);
+// Whether it would take the place of another one, that would be lost.
+const rivals = id => id in GUNS ? GUNS : id in MISSILES ? MISSILES : null;
+export const swaps = (g, id) => { const all = rivals(id); return !!all && !g.lane.arms[id] && Object.keys(all).some(k => g.lane.arms[k]); };
 export function take(g, o) {
   const L = g.lane, p = g.player, id = inside(o), s = LANE_ARMS[id], heal = part => { p.hull = Math.min(stats(g).hull, p.hull + stats(g).hull * part); };
   if (id === 'life') heal(HELP.life.part); else if (id === 'shield') { L.guard = worth(g).hits; L.back = 0; } else {
-    const top = s.top || ARM_TOP, was = lv(g, id); if (id in GUNS) L.gun = id; if (was >= top) heal(HELP.life.part / 2); L.arms[id] = Math.min(top, was + 1); if (id in MISSILES && !was) L.wait[id] = .2; }
+    const top = s.top || ARM_TOP, was = lv(g, id); if (!was) for (const k in rivals(id) || {}) delete L.arms[k]; if (id in GUNS) L.gun = id; if (was >= top) heal(HELP.life.part / 2); L.arms[id] = Math.min(top, was + 1); if (id in MISSILES && !was) L.wait[id] = .2; }
   emit(g, 'piece', { id, level: lv(g, id) });
 }
 // Another ship takes the place of a lost one, with less of everything.
@@ -29,9 +32,9 @@ const shot = (g, x, y, vx, vy, o) => g.shots.push({ id: 'lane', kind: 'pulse', x
 export const paceOfGun = g => at(GUNS[g.lane.gun].every, lv(g, g.lane.gun)) * worth(g).pace;
 export function volley(g, x, y, share, own) {
   const L = g.lane, id = L.gun, s = GUNS[id], n = lv(g, id), hit = at(s.dmg, n) * worth(g).damage * lucky(g) * share;
-  if (id === 'spread') { const all = shotsOf(n), arc = at(s.arc, n); for (let i = 0; i < all; i++) { const a = (i / (all - 1) - .5) * arc; shot(g, x, y, Math.cos(a) * s.v, Math.sin(a) * s.v, { dmg: hit, kind: 'dot', r: 3.5 + n * .15 }); } return; }
+  if (id === 'spread') { const all = shotsOf(n), arc = at(s.arc, n); for (let i = 0; i < all; i++) { const a = (i / (all - 1) - .5) * arc; shot(g, x, y, Math.cos(a) * s.v, Math.sin(a) * s.v, { dmg: hit, kind: 'dot', r: 2.5 + n * .25, size: at(s.size, n) }); } return; }
   if (id === 'laser' && own) { lance(g, y, at(s.w, n), hit); L.rays.push({ n: 1, tone: s.tone, w: at(s.w, n), t: 0, life: .24, beat: 1e9, through: true }); emit(g, 'laser', {}); return; }
-  const all = id === 'laser' ? 1 : count(s, n), v = GUNS.focus.v, dmg = id === 'laser' ? hit * .4 : hit; for (let i = 0; i < all; i++) shot(g, x - Math.abs(i - (all - 1) / 2) * 9, y + (i - (all - 1) / 2) * 7, v, 0, { dmg: dmg / all, gold: n > 6, r: 4 + n * .15 });
+  const all = id === 'laser' ? 1 : count(s, n), v = GUNS.focus.v, dmg = id === 'laser' ? hit * .4 : hit; for (let i = 0; i < all; i++) shot(g, x - Math.abs(i - (all - 1) / 2) * 9, y + (i - (all - 1) / 2) * 7, v, 0, { dmg: dmg / all, gold: n > 6, r: 2.5 + n * .3, size: at(GUNS.focus.size, n) });
 }
 // The laser at the top: lit for as long as the ship fires, or loads.
 export function steady(g, dt, on) {

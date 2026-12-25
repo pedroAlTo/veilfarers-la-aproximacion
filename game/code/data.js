@@ -30,7 +30,7 @@ define(['exports'], (function (exports) { 'use strict';
     { id: 'temple', at: [2], name: 'Eclipse Temple', text: 'They worshipped a sun that is no longer there. It still answers.', stuff: 8, sky: 3, wall: 8, veil: true, float: [], rush: 'parasite', beam: 'gold', boss: ['meridiano', 'quartz', 'sentinel'], elites: ['golem'], guns: ['pillarlaser', 'laserturret', 'crystalmine', 'barrel'], mix: { brood: [5, 0], horus: [3.2, 0], umbra: [1.5, 0], ziggurat: [.7, 0], shardling: [1.8, 0], iris: [1.1, 0], geode: [.4, 5] } },
     { id: 'datavault', at: [3], name: 'Data Vault', text: 'Everything they knew is stored here. You are being indexed.', stuff: 10, built: true, sky: 0, float: ['cube', 'cube', 'debris'], rush: 'blade', beam: 'rose', boss: ['engine', 'sentinel'], elites: ['walker', 'dread'], guns: [['laserturret', 'rail'], 'laserturret', 'emp', 'barrel'], mix: { blade: [4, 0], checksum: [3.2, 0], vector: [1.4, 0], stack: [.8, 0], disk: [1.6, 0], mechabug: [1.4, 0], wasp: [1.2, 0], stalker: [.68, 0], barrier: [.6, 0], sentry: [.54, 0], skimmer: [.6, 0], strike: [.54, 0] } },
     // The stage of the old school (lane.js). `lane`: the screen moves on its own. Its map, its enemies and its boss are other than those of a region.
-    { id: 'slipstream', lane: true, name: 'The Slipstream', text: 'The current carries you. Your arsenal sleeps: build another one with capsules.', stuff: 1, sky: 1, beam: 'red', boss: 'harvester', mix: Object.fromEntries(['scout', 'dart', 'wasp', 'blade', 'redeye', 'disk', 'ironclad', 'barrier'].map(k => [k, [1, 0]])) },
+    { id: 'slipstream', lane: true, name: 'The Slipstream', text: 'The current carries you. Your arsenal sleeps: build another one with badges.', stuff: 1, sky: 1, beam: 'red', boss: 'harvester', mix: Object.fromEntries(['scout', 'dart', 'wasp', 'blade', 'redeye', 'disk', 'ironclad', 'barrier'].map(k => [k, [1, 0]])) },
   ];
   const STAGE = Object.fromEntries(STAGES.map((s, i) => [s.id, i]));
 
@@ -467,10 +467,10 @@ define(['exports'], (function (exports) { 'use strict';
     // How much harder everything there is at the start and at the end of the way, over FLIERS; `bulk`: part of it for the gunship in the middle; `boss`: the same for the bosses.
     tough: [1.4, 4.2], bulk: .4, boss: 1.6, gives: .6, // and the part of a squadron that has to fall for it to leave its capsule
     // The fire button: each press is a `burst` of rounds, and holding it fills the charged shot of the ship (lane-shots.js), that leaves when it is let go. `least`: how full it has to be.
-    // What the ship brings with it: its main weapon, that fires along with the gun, and what its upgrades are worth here (rules/lane.js, `worth`). `soft`: the power to which its damage is raised, so that a long
-    // run does not sweep the stage; `gun` and `power`: part of the blow of the main weapon and of the ship power that gets through; `bare`: the same when nobody aims it at the open spot of a boss. `cells`: each so many cells of shield, one more hit; `most`: hits, at most.
+    // What the ship brings with it: what its upgrades are worth here (rules/lane.js, `worth`). `soft`: the power to which its damage is raised, so that a long
+    // run does not sweep the stage; `power`: part of the blow of the ship power that gets through; `bare`: the same when nobody aims it at the open spot of a boss. `cells`: each so many cells of shield, one more hit; `most`: hits, at most.
     // `plate`: what a point of armour takes off a blow, and `least`, what is left of it at best. `hope`: what each enemy charges the ship power.
-    aboard: { soft: .4, top: 1.9, gun: .8, power: .8, bare: .6, open: .5, cells: 2, most: 3, plate: .02, least: .6, hope: 1.6, pace: [.75, 1.4], mend: .4 },
+    aboard: { soft: .4, top: 1.9, power: .8, bare: .6, open: .5, cells: 2, most: 3, plate: .02, least: .6, hope: 1.6, pace: [.75, 1.4], mend: .4 },
     wave: { fill: 2.6, least: .3, dmg: [60, 420]},
     // Three ships, each with its whole hull. With the three of them lost, the stream throws the ship out: the run goes on with half its hull and without the prize.
     lives: 3, down: 1.3, safe: 2.6, thrown: .5,
@@ -658,16 +658,16 @@ define(['exports'], (function (exports) { 'use strict';
 
   // What is picked up in the Slipstream. Each thing goes from level 1 to 10 by taking the same one again. Each pair of numbers: what it is worth at level 1 and at level 10.
   const ARM_TOP = 10;
-  // One gun at a time; the others keep their level for when they come back. `every`: seconds between shots.
+  // One gun at a time: another one starts at level 1, and the one before is lost. `every`: seconds between shots. `size`: how large each one is drawn. All of them start slow, weak and narrow, and grow with each badge.
   const GUNS = {
     // More shots, a wider arc and harder shots.
-    spread: { name: 'Spread Shot', icon: 'cluster', tone: 'orange', every: [.18, .14], dmg: [6, 11], n: [3, 9], arc: [.3, 1.6], v: 600 },
+    spread: { name: 'Spread Shot', icon: 'cluster', tone: 'orange', every: [.38, .14], dmg: [5, 11], n: [2, 9], arc: [.1, 1.6], size: [.4, .8], v: 600 },
     // Everything to the front: harder and faster.
-    focus: { name: 'Focused Shot', icon: 'cannon', tone: 'cyan', every: [.15, .075], dmg: [12, 32], n: [1, 3], v: 680 },
+    focus: { name: 'Focused Shot', icon: 'cannon', tone: 'cyan', every: [.34, .075], dmg: [9, 32], n: [1, 3], size: [.5, 1.25], v: 680 },
     // Goes through the whole screen and hits all that is on its line at once. At level 10 it does not go out while the ship fires.
-    laser: { name: 'Laser', icon: 'laser', tone: 'violet', every: [.8, .3], dmg: [28, 62], w: [5, 16], beat: .08, steady: 25 },
+    laser: { name: 'Laser', icon: 'laser', tone: 'violet', every: [1.15, .3], dmg: [18, 62], w: [2.5, 16], beat: .08, steady: 25 },
   };
-  // They leave with the gun, each at its own pace, and all of them can be aboard at once. `n`: how many leave.
+  // They leave with the gun, at their own pace. One kind at a time, as with the guns. `n`: how many leave.
   const MISSILES = {
     // They fall to the ground and follow it. The first goes to the floor, the second to the ceiling, and so on by turns.
     ground: { name: 'Surface Missiles', icon: 'torpedo', tone: 'gold', every: [1.3, .8], dmg: [26, 46], n: [1, 6], v: 270, r: [34, 46] },
@@ -677,8 +677,8 @@ define(['exports'], (function (exports) { 'use strict';
   };
   const HELP = { speed: { name: 'Speed', icon: 'speed', tone: 'gold', top: 5 }, shield: { name: 'Shield restored', icon: 'shield', tone: 'cyan' }, life: { name: 'Hull repaired', icon: 'repair', tone: 'green', part: .35 } };
   const LANE_ARMS = { ...GUNS, ...MISSILES, ...HELP };
-  // What the capsules carry, by turns. One of guns or of missiles changes of kind every `turn` seconds, until the ship is near: whoever waits, chooses.
-  const BAG = ['gun', 'missile', 'gun', 'shield', 'missile', 'gun', 'speed', 'missile', 'gun', 'life'], CAPSULE = { gun: Object.keys(GUNS), missile: Object.keys(MISSILES), turn: 1.6 };
+  // What the capsules carry, by turns. One of guns or of missiles changes of kind every `turn` seconds, and does not change while the ship is near: whoever waits, chooses.
+  const BAG = ['gun', 'missile', 'gun', 'shield', 'missile', 'gun', 'speed', 'gun', 'missile', 'life', 'gun', 'missile'], CAPSULE = { gun: Object.keys(GUNS), missile: Object.keys(MISSILES), turn: 4.5 };
   // A lost ship takes this part of the levels of each thing with it.
   const LOSS = .34;
 
@@ -1195,7 +1195,7 @@ define(['exports'], (function (exports) { 'use strict';
   //   `share`: part of its life that each opening, piece or round can take, so that its rule has to be played again and again, however hard the ship hits.
   //   `wave`: who answers when it calls, as in bosses.js.
   const MODULAR = {
-    bastion: { loose: 110, name: 'Bastion IX', maul: .3, far: 330, v: 60, share: .17, cycle: 7.6, open: [1.5, 5.6], more: 2, dip: 1.1, travel: 66, wave: { who: ['scout', 'wasp'], how: 'pincer', n: 2, every: 17 } },
+    bastion: { loose: 110, name: 'Bastion IX', maul: .3, far: 330, v: 60, share: .17, cycle: 7.6, open: [1.5, 5.6], more: 2, dip: 1.1, grace: 1.9, travel: 66, wave: { who: ['scout', 'wasp'], how: 'pincer', n: 2, every: 17 } },
     quebranta: { name: 'Quebranta', maul: .3, far: 0, v: 0, share: [.34, .17, .08], speed: [62, 118, 178], mend: 12, wave: { who: ['dart', 'disk'], how: 'stream', n: 3, every: 18 } },
     sistole: { loose: 30, name: 'Systole', maul: .45, far: 330, home: 255, reach: 480, v: 95, share: .2, prowl: 3.4, ray: { fall: 1.5, load: 4.6, burn: 2.8, share: .55, half: 66, spots: 2 }, wave: { who: ['parasite', 'swarmer'], how: 'ring', n: 5, every: 16 } },
     vespera: { loose: 190, name: 'Vespera', maul: .3, far: 300, v: 80, share: .13, round: 3.8, wave: { who: ['brood', 'hunter'], how: 'ring', n: 4, every: 17 } },
