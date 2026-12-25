@@ -28,3 +28,4 @@ export * from './gear.js';
 export * from './amps.js';
 export * from './evolutions.js';
 export * from './music.js';
+export * from './flagships.js';

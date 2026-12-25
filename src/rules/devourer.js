@@ -2,7 +2,7 @@
 // portals. Its hide turns almost everything away; it has to be cracked, and killed while it is open. Numbers in data/routes.js.
 import { DEVOURER, STAGE, FOES, CORES } from '../data/index.js';
 import { MAP_H, TILE, REGION_W, MID, within } from './world.js';
-import { spawn, emit, aim, turnTo, clamp, bullet, drop, stats } from './game.js';
+import { spawn, emit, aim, turnTo, clamp, bullet, drop, mend } from './game.js';
 import { tearPortal } from './routes.js';
 // It wakes a minute before, arrives, and follows the ship to the next leg a few seconds later.
 export function stepHunt(g, dt) {
@@ -19,7 +19,7 @@ export function crack(g, f, crit, id) {
   if (f.crack >= 1) { f.crack = 0; f.open = DEVOURER.open; f.dash = f.mark = f.inhale = 0; emit(g, 'beastopen', { x: f.x, y: f.y }); return 1; } return DEVOURER.closed;
 }
 export function slay(g, f) {
-  g.beast = null; g.slain = true; g.bullets.length = g.lashes.length = g.zones.length = 0; g.player.hull = stats(g).hull; for (let i = 0; i < 8; i++) drop(g, f.x + Math.cos(i * .785) * 60, f.y + Math.sin(i * .785) * 36, 'core', CORES.devourer / 8);
+  g.beast = null; g.slain = true; g.bullets.length = g.lashes.length = g.zones.length = 0; mend(g, 1e6); for (let i = 0; i < 8; i++) drop(g, f.x + Math.cos(i * .785) * 60, f.y + Math.sin(i * .785) * 36, 'core', CORES.devourer / 8);
   const p = g.player, inside = within(g.here, f.x, f.y, 90), x = inside ? f.x : p.x, y = inside ? f.y : p.y; drop(g, p.x + p.dir * 40, p.y, 'jewel'); tearPortal(g, STAGE.maw, x, y); emit(g, 'slain', { x: f.x, y: f.y });
 }
 export const THINK = {

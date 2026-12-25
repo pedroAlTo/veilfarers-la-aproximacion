@@ -4,8 +4,8 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.26.1**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
-- Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 57 naves, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
+- **Versión 0.27.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 72 naves (una por cada jefe), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
 ## Decisiones del autor
@@ -145,6 +145,18 @@ El autor lo pidió para probarlo. Es el mismo `game/` dentro de una ventana de E
 - Sin firma digital: Windows avisa de editor desconocido.
 - **Comprobado** con la versión de Linux del mismo programa: abre, juega, guarda, cambia de pantalla y cierra. **El `.exe` no se ha podido ver funcionando**: en Wine 9 arranca, pero ahí ningún Electron abre ventanas, tampoco el original sin el juego. Falta probarlo en un Windows real, con mando y con tarjeta gráfica.
 
+## Jefes como naves y mesa de sonidos (0.27.0)
+
+- **Cada jefe es una nave que se gana al vencerlo; ninguna va a la deriva** (pedido del autor). Lista en `PRIZES` (`src/data/flagships.js`): 17 ya existían con el mismo dibujo que su jefe y ahora son su premio (cambia cómo se abren *cryos*, *mantis*, *prismatic*, *loco* y *orrery*, entre otras); 15 son nuevas. La del Devorador ya se abría así.
+- **Las 15 nuevas** son el arte del propio jefe, reducido: `node scripts/shapes.mjs <json>` saca las piezas en reposo y `scripts/flagships.py <json> [naves]` las compone. Sus piezas se llaman `flag_<id>`. Nombres, números, ventajas y poderes son una propuesta: reglas en `src/rules/flagships.js`, rasgos en `traits.js`, disparo del Slipstream en `lane-shots.js`.
+- **Suceso `beaten { kind }`** al caer cualquier jefe, también en la fase lateral; cuenta `beat_<kind>`. Un registro anterior conserva las naves que tenía (`BEFORE`).
+- **Nave hospital (*Mercy*):** se abre al reparar 10 000 de casco entre todas las partidas (contador `healed`). Todo lo que repara pasa por `mend` (`rules/game.js`), que solo cuenta lo reparado de verdad. No cuentan el casco que se gana al ampliarlo ni volver con otra vida. **Usar siempre `mend` para curar.**
+- **Pantalla de nave desbloqueada** (`src/screens/unlock.js`): para la partida, enseña la nave y sus características, y sigue con cualquier tecla, clic o botón del mando (con 0,6 s de guarda). Sale también con las naves perdidas, cuando ya se han ido volando. Espera 1,7 s tras un jefe para que se vea caer. Si hay varias, una detrás de otra.
+- En la región 2 y la 15 ya no queda ninguna nave perdida: en su sitio hay núcleos.
+- **Todos los efectos son grabaciones entregadas por el autor.** `src/data/sounds.json` dice qué suena en cada suceso, por capas: archivo o tomas, volumen, tono, corte, variación y espera. Encargos literales: HIT10 subida de nivel, HIT15 fin de partida, STEEL00 monedas. El resto es una propuesta hecha midiendo los archivos, sin oírlos. `art/sonidos/` guarda los 164; al juego solo van los usados.
+- **Mesa de sonidos** (`docs/sonidos/index.html`, con doble clic): cada suceso con sus sonidos, selector, deslizadores, repetidor y pestaña de música; guarda sola y copia la lista. Enseña también los sucesos que hoy no suenan. Tras cambiar la lista, ejecutar `node scripts/sounds.mjs`. En el zip va en `sonidos/`, y el juego de esa carpeta usa lo que se esté probando (`vf-sonidos`) al recargar. Quitarlo antes de vender el juego.
+- **Pruebas:** `tests/ships.test.js`, `tests/music.test.js`.
+
 ## Luces por zonas (0.26.1)
 El autor, con el programa: «va a 26 frames por segundo».
 - **Causa principal medida:** cada píxel recorría las 36 luces, le llegaran o no: un 70 % del dibujo. Ahora `lit` (`draw/gl.js`) parte la imagen en 16 × 9 zonas y cada una solo calcula las suyas. La imagen es idéntica píxel a píxel; con el procesador (aquí no hay tarjeta) un combate a 1920 × 1080 baja de 579 a 219 ms.
@@ -153,10 +165,10 @@ El autor, con el programa: «va a 26 frames por segundo».
 
 ## Música y sonidos (0.26.0)
 Todo lo eligió el autor: *Sci-Fi Action* para los lugares, *Epic Adventure* para los jefes, Kenney para armas, escenario y menús.
-- **Qué suena dónde:** `src/data/music.js` (una línea por región, fase lateral y jefe). Encargos literales: `alien-abduction` en todos los menús, `unimatrix-zero` para el Devorador, el clank de *Assault and Battery* (0:24,3) para la compuerta de Bastion IX, DSGN 16 para explosiones y DSGN 07 para el fin de partida. El resto del reparto es una propuesta hecha midiendo los temas, sin oírlos.
+- **Qué suena dónde:** `src/data/music.js` (una línea por región, fase lateral y jefe). Encargos literales: `alien-abduction` en todos los menús, `unimatrix-zero` para el Devorador, el clank de *Assault and Battery* (0:24,3) para la compuerta de Bastion IX, DSGN 16 para explosiones; el fin de partida es ahora el jingle HIT15 (0.27). El resto del reparto es una propuesta hecha midiendo los temas, sin oírlos.
 - **Último minuto antes del Devorador** (`DREAD`): 60–50 s la música se apaga, 50–30 silencio, 30–10 reloj, 10–0 Unimatrix_Zero, que sigue con él. Contador grande en `#doom`. Pasar de región lo cancela. La fase lateral para la cuenta.
 - **Cuándo cambia:** `src/rules/score.js`, solo reglas. **Reproductor:** `src/sound/music.js`, con elementos `<audio>` (con doble clic el navegador no deja mezclar un archivo suelto). Cada tema vuelve a empezar sobre su último acorde, en el segundo que dice `src/data/loops.json`.
-- **Efectos:** `src/sound/samples.js` (archivos, volumen, tono y duración por suceso). Lo que no está ahí sigue sintetizado en `audio.js`. Los menús tienen su propia salida: suenan también en pausa.
+- **Efectos:** ver «Jefes como naves y mesa de sonidos». Ya no queda ninguno sintetizado. Los menús tienen su propia salida: suenan también en pausa.
 - **Volumen** de música y de efectos por separado en portada y pausa (0–4, el normal es 3), además de Mute.
 - **Preparar archivos:** `python3 scripts/sound.py <carpeta>`; iguala el volumen y pasa a MP3 y OGG. Los originales no están en el repositorio. Licencias en `docs/licencias/`: la música se puede vender dentro del juego, no suelta, y no se puede usar para entrenar IA.
 - **Cortinilla, una sola vez:** al empezar y al cambiar de región se cierra y abre sobre la ilustración, y esta se funde con el juego. Antes saltaba dos veces.
@@ -527,6 +539,8 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - **Evaluar la 0.23.0 con el autor:** si el arranque sin taller es demasiado duro, si la mitad de velocidad se nota bien, si los once jefes por piezas agobian lo justo. Quitar *Reset progress* cuando lo diga.
 - Los textos de desbloqueo de naves que nombran a un jefe cuentan por región, así que valen con cualquiera de los dos.
 - **Historia (brief del autor; de momento no hacer nada):** se cuenta a medida que se avanza, con los sprites de personajes 2D. La nave ha entrado en una distorsión del Velo y no se puede morir: cuando te matan vuelves al principio, como en el día de la marmota, pero conservas recuerdos y experiencias. Se puede rescatar a otros navíos y tripulaciones perdidas, atrapados en el mismo bucle.
+- **Más naves del autor (en preparación, no añadir todavía):** una por facción y una por ancestro de Veilfarers. Ya enseñó la primera, un caza granate, oro y marfil. Las irá pasando. La idea, en sus palabras: «ir coleccionando y desbloqueando naves haciendo cosas especiales».
+- **Sonidos:** el autor los irá asignando con `docs/sonidos` y devolverá la lista; se aplica con `node scripts/sounds.mjs <lista.json>`.
 - **Naves con condición propia:** el autor dirá qué hay que hacer para descubrir algunas.
 - **Mando: resuelto.** El autor confirma que su 8BitDo funciona. Con el mando en modo DInput, Chrome no veía ninguno (0.12.1); las salidas eran el modo X y *Choose gamepad*. No dijo cuál usó.
 - Fluidez en una tarjeta gráfica real, y el equilibrio de música y efectos de oído (nadie lo ha escuchado aún).

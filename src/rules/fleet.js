@@ -1,9 +1,9 @@
 // The powers of the twenty ships of data/fleet.js, and what they do by themselves.
-import { stats, emit, strike, near, blast, closest, hitTile } from './game.js';
+import { stats, emit, strike, near, blast, closest, hitTile, mend } from './game.js';
 import { slide, boxHits } from './world.js';
 import { depth } from './routes.js';
 import { put, shot, ray, storm, each, inside, clear, chill, freeze, stun, ignite, poison, away, small, thick, throwAt, strength } from './tools.js';
-const TAU = Math.PI * 2, rnd = (g, n) => (g.rng() - .5) * n, heal = (g, n) => { g.player.hull = Math.min(stats(g).hull, g.player.hull + n); };
+const TAU = Math.PI * 2, rnd = (g, n) => (g.rng() - .5) * n, heal = (g, n) => mend(g, n);
 const pop = (g, s, f, q) => { s.held.delete(f); (s.pops ||= []).push({ x: q.x, y: q.y, t: s.t }); if (s.pops.length > 20) s.pops.shift(); blast(g, q.x, q.y, 50, 74 * strength(g), 'nova'); };
 export const POWERS = {
   bathy(g, s, beat) { const p = g.player; if (beat(.24)) for (const k of [-1, 1]) shot(g, { look: 'grenade', id: 'nova', x: p.x + rnd(g, 30), y: p.y + k * 10, vx: p.vx * .3 + rnd(g, 190), vy: k * (90 + g.rng() * 130), r: 7, life: .5 + g.rng() * .5, dmg: 62 * strength(g), blast: 62, steady: true }); },

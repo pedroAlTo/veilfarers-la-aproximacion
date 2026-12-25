@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mesa de sonidos</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header>
+  <h1>Mesa de sonidos</h1>
+  <nav role="tablist"><button data-tab="fx" aria-pressed="true">Efectos</button><button data-tab="music" aria-pressed="false">Música</button></nav>
+  <label>Buscar <input id="find" type="search" placeholder="misil, jefe, glass…"></label>
+  <label class="only"><input id="only" type="checkbox"> Solo lo cambiado</label>
+  <label>Volumen <input id="volume" type="range" min="0" max="1" step=".01" value=".5"></label>
+  <span class="end"><b id="count"></b><button id="copy" class="main">Copiar para Claude</button><button id="save">Descargar</button><label class="file">Cargar<input id="load" type="file" accept=".json"></label><button id="reset">Restaurar todo</button></span>
+</header>
+<main id="fx"><div id="list"></div>
+  <aside><h2>Sonidos disponibles</h2><p id="target">Elige una capa a la izquierda para poder cambiarla desde aquí.</p><p><label class="file">Añadir los tuyos<input id="mine" type="file" accept="audio/*" multiple></label></p><div id="shelf"></div></aside></main>
+<main id="music" hidden></main>
+<p id="told" role="status"></p>
+<script src="biblioteca.js"></script><script src="datos.js"></script><script src="sucesos.js"></script><script src="app.js"></script>
+</body></html>

@@ -1,0 +1,5 @@
+// The resting pieces of the bosses that come in pieces, for flagships.py: node scripts/shapes.mjs <file.json>
+import fs from 'node:fs'; const R = new URL('../src/', import.meta.url).href;
+const { newGame, spawn, step } = await import(R+'rules/game.js'); const { FOES, RIG } = await import(R+'data/index.js').then(async m=>({FOES:m.FOES,RIG:(await import(R+'data/rig-frames.js')).RIG}));
+const out={}; for (const k of 'bastion quebranta sistole vespera boreal caldera dionea meridiano vespa fosa almirante'.split(' ')) { const g=newGame({seed:4,route:[0]}); g.pending=[]; g.spawnWait=g.crateWait=g.eventWait=1e9; g.foes=[]; const f=spawn(g,k,g.player.x+300,g.player.y,{region:0}); f.sleeps=false; f.hp=f.maxHp; for(let i=0;i<6;i++){g.pending=[];g.state='play';g.player.inv=9;step(g,{});} out[k]={shapes:f.shapes.map(s=>({...s})),x:f.x,y:f.y,dir:f.dir,pieces:RIG[k].pieces}; console.log(k,f.dir,f.shapes.map(s=>s.key+(s.free?'*':'')+(s.dim?'-':'')+(s.alpha<1?'~':'')).join(' ')); }
+fs.writeFileSync(process.argv[2],JSON.stringify(out));

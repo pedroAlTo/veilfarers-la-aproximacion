@@ -1,7 +1,7 @@
 // The modules of tiers 2 to 4, and the moments of the game in which modules and evolutions have something to say:
 // a hit given, an enemy that falls, a hit taken. The evolutions themselves are in evolutions.js.
 import { FOES, FAR } from '../data/index.js';
-import { emit, strike, near, stats, blast, drop, shard } from './game.js';
+import { emit, strike, near, stats, blast, drop, shard, mend } from './game.js';
 import { rank } from './fusions.js';
 import { put, gear, small, inside, chill, away, clear } from './tools.js';
 import { onHit, onFall, onWound, onDodge, onDeadly } from './evolutions.js';
@@ -42,7 +42,7 @@ export function felled(g, f, id) {
     const s = gear(g, 'salvage'); if (s) { if (g.rng() < s * .08) drop(g, f.x, f.y, 'credit'); if (g.rng() < s * .006) drop(g, f.x, f.y, g.rng() < .6 ? 'pulse' : 'repair'); } if (g.golden) for (let i = 0; i < 3; i++) shard(g, f.x + (g.rng() - .5) * 20, f.y + (g.rng() - .5) * 20, info.xp * .5);
   } onFall(g, f, id);
 }
-export const heal = (g, n) => { const p = g.player; p.hull = Math.min(stats(g).hull, p.hull + n); };
+export const heal = mend;
 // An explosion a moment later. There are never so many waiting that the game suffers.
 export function burst(g, x, y, r, dmg, id) { if (g.fx.reduce((n, q) => n + (q.k === 'pop'), 0) < 16) put(g, 'pop', { x, y, life: .07 + g.rng() * .1, end: () => blast(g, x, y, r * stats(g).area, dmg, id) }); }
 export function dodge(g) { const n = gear(g, 'evasion'); if (!n || g.rng() >= n) return false; g.player.inv = Math.max(g.player.inv, .35); emit(g, 'dodge', { x: g.player.x, y: g.player.y }); onDodge(g); return true; }

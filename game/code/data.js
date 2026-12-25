@@ -653,6 +653,21 @@ define(['exports'], (function (exports) { 'use strict';
     mercy: s('Healing Pulse', 'A mild wave that repairs an eighth of the hull', c(1, .5, { r: 28, look: 'crescent', tone: 'green' }), { heal: .125 }),
     eagle: s('Sun Talons', 'Five eagles in formation', c(5, .32, { wedge: 24, v: 640, r: 13, tone: 'gold' })),
     racer: s('Afterburner', 'Three bolts too fast to see', c(3, .42, { beat: .07, v: 1300, r: 12, tone: 'rose' }), { safe: .6 }),
+    ninth: s('Gate Drop', 'Two gates of light close ahead', c(2, .55, { from: 'sides', v: 900, r: 26, look: 'crescent', tone: 'green' }), c(2, .2, { rows: 60, v: 300, r: 22, look: 'crescent', tone: 'gold' })),
+    breaker: s('Falling Quarry', 'Hot boulders that break walls', c(5, .28, { fan: .8, v: 340, r: 18, look: 'orb', tone: 'orange', bore: true, scatter: true })),
+    systole: s('Throat Ray', 'A wide red ray that sweeps', { beam: 1.2, w: 22, dmg: 2, sweep: 90, tone: 'rose' }),
+    vespera: s('Kaleidoscope', 'Light that bounces from wall to wall', c(9, .2, { fan: 1.9, v: 520, r: 9, tone: 'violet', bounce: true, life: 2.2 })),
+    boreal: s('Spear Rain', 'Eight spears of ice from the roof', c(8, .32, { from: 'roof', beat: .05, v: 980, r: 11 })),
+    caldera: s('Pyroclast', 'Fire that rolls ahead and swells', c(5, .24, { fan: .5, v: 280, r: 16, grow: 22, look: 'orb', tone: 'orange', again: .4, life: 1.6 })),
+    dionaea: s('Three Mouths', 'Three bites that drag and return', c(3, .4, { fan: .7, v: 420, r: 20, look: 'blade', tone: 'green', back: 430, again: .8, drag: 60 }), { heal: .03 }),
+    meridian: s('Noon', 'A ray at its highest, and the hours around it', { beam: .7, w: 16, dmg: .9, tone: 'gold' }, c(12, .14, { ring: true, v: 480, tone: 'gold' })),
+    wasp: s('Stinger', 'One great sting and its court', c(1, .7, { v: 900, r: 16, look: 'blade', tone: 'gold' }), c(8, .08, { fan: 1.6, v: 320, home: 7, r: 6, tone: 'gold' })),
+    trench: s('Rising Tide', 'A slow tide that swallows shots', c(1, .9, { v: 210, r: 26, grow: 24, look: 'orb', tone: 'green', drag: 120, again: .35, life: 2 }), { clear: true }),
+    admiral: s('Full Broadside', 'Three rows of heavy shells', c(3, .3, { rows: 34, r: 15, tone: 'orange' }), c(6, .16, { rows: 24, beat: .06, v: 460, r: 11, look: 'orb', tone: 'rose' })),
+    goliath: s('Dreadnought Salvo', 'Ten missiles behind a shell', c(1, .6, { v: 460, r: 22, look: 'orb', tone: 'orange', pop: c(8, .1, { ring: true, tone: 'orange' }) }), c(10, .09, { fan: 1.6, beat: .04, v: 280, home: 5, r: 8, tone: 'orange' })),
+    titan: s('Rift Breath', 'Three rifts that tear on their way', c(3, .24, { fan: .45, v: 250, r: 24, look: 'orb', tone: 'violet', drag: 90, again: .3, life: 2 })),
+    sentinel: s('Lost Second', 'A wave now, and the same one later', c(2, .5, { beat: .7, v: 620, r: 28, look: 'crescent' }), { mend: 8 }),
+    heart: s('Palpitation', 'Two beats that hit everything near', c(10, .16, { ring: true, v: 420, r: 13, look: 'orb', tone: 'rose' }), c(3, .28, { beat: .25, v: 480, r: 24, look: 'crescent', tone: 'rose' }), { heal: .05 }),
     bubble: s('Bubble Stream', 'Bubbles that float, bounce and burst', c(8, .16, { fan: 1.6, v: 230, slow: .5, r: 15, look: 'orb', bounce: true, life: 2, pop: c(3, .08, { ring: true, r: 6 }) })),
   };
 
@@ -1319,6 +1334,9 @@ define(['exports'], (function (exports) { 'use strict';
     phantom: t(1.32, .8), seraph: t(1.26, 1), ronin: t(1.26, .8), racer: t(1.5, .7), dragonfly: t(1.36, .8), raven: t(1.3, .8), triplane: t(1.24, 1), mantis: t(1.22, 1.1, 1), helios: t(1.2, 1), prismatic: t(1.12, 1.4), ribbon: t(1.2, 1.1), crane: t(1.24, 1), eagle: t(1.18, 1.2),
     // Those of the shield.
     nacre: t(1.08, 2.4, 0, { mend: 1.8 }), ouroboros: t(.94, 2.4, 0, { mend: 1.3 }), chronos: t(1.02, 1.6, 0, { mend: 1.6 }), legion: t(1.04, 1.8), bubble: t(1, 2.4, 0, { mend: 1.4 }), bloom: t(.98, 1.6, 1), devourer: t(.98, 1, 3), angler: t(1, 1.6, 1), obelisk: t(.96, 2.2, 2), railgun: t(1, 1.2, 1),
+    // Those that were bosses.
+    ninth: t(.68, 2.6, 4, { screen: .4 }), breaker: t(.74, 1.4, 5), systole: t(1, 1.2, 2), vespera: t(1.28, 1.2, 0, { screen: .2 }), boreal: t(1.08, 1.6, 1), caldera: t(.94, 1.4, 3), dionaea: t(.98, 1.8, 1, { mend: 1.2 }), meridian: t(1, 2, 1), wasp: t(1.3, 1, 1), trench: t(.92, 1.6, 3),
+    admiral: t(.64, 2.6, 3, { screen: .5 }), goliath: t(.66, 3, 3, { screen: .3 }), titan: t(.9, 1.6, 3), sentinel: t(1.04, 2.2, 0, { mend: 1.4 }), heart: t(.86, 2, 2, { mend: 1.3 }),
     // Those that come with a weapon already evolved.
     lancer: t(.96, 1, 0, { evolved: 'laser' }), orrery: t(1.02, 1.2, 0, { evolved: 'pearl' }), diamond: t(1.08, 1, 0, { evolved: 'arc' }), singularity: t(1.06, 1, 0, { evolved: 'field' }), rocket: t(1.08, 1.2, 1, { evolved: 'missile' }), dynamo: t(1, 1.2, 0, { evolved: 'pylon' }), comet: t(1.24, .8, 0, { evolved: 'cannon' }),
   };
@@ -1343,21 +1361,51 @@ define(['exports'], (function (exports) { 'use strict';
     dragonfly: { name: 'Dragonfly', role: 'Light skimmer', tone: 'cyan', hull: 80, speed: 1.2, damage: 1.02, start: { pearl: 1, option: 1 }, bars: [6, 1, 4], passive: 'Bullets that only graze it charge its power', power: { name: 'Gale', text: 'Four seconds of wing beats that throw back enemies and erase bullets.', life: 4 }, ...lost('dragonfly', 12, 'Caught in the Amber Hive') },
     lancer: { name: 'VF-19 Lancer', role: 'Siege lance', tone: 'cyan', hull: 90, speed: .96, damage: 1.06, start: { laser: 2 }, bars: [3, 3, 6], passive: '+25% damage to distant enemies', power: { name: 'Long Lance', text: 'Three seconds of a beam that sweeps up and down through everything.', life: 3.4 }, ...total('wins', 3, 'Reach the Prosperity 3 times') },
     rocket: { name: 'Rocket 57', role: 'Retro pioneer', tone: 'cyan', hull: 104, speed: 1.06, damage: 1, start: { missile: 1, cannon: 1 }, bars: [5, 4, 4], passive: 'Enters each new region with its power charged', power: { name: 'Liftoff', text: 'Three seconds at full thrust, untouchable, over a trail of fire. Lands with a bang.', life: 3 }, ...total('runs', 15, 'Launch 15 runs') },
-    mercy: { name: 'Mercy', role: 'Hospital ship', tone: 'cyan', hull: 128, speed: .94, damage: .96, start: { field: 1, option: 1 }, bars: [3, 6, 3], passive: 'Repairs restore 50 hull instead of 30', power: { name: 'Triage', text: 'Repairs 25 hull, and 5 more each second for five seconds. Stuns whoever comes close.', life: 5 }, ...lost('mercy', 0, 'Waiting in Threshold Station') },
+    mercy: { name: 'Mercy', role: 'Hospital ship', tone: 'cyan', hull: 128, speed: .94, damage: .96, start: { field: 1, option: 1 }, bars: [3, 6, 3], passive: 'Repairs restore 50 hull instead of 30', power: { name: 'Triage', text: 'Repairs 25 hull, and 5 more each second for five seconds. Stuns whoever comes close.', life: 5 }, ...total('healed', 10000, 'Repair 10,000 hull in total') },
     eagle: { name: 'Sun Eagle', role: 'Golden raptor', tone: 'cyan', hull: 96, speed: 1.1, damage: 1.04, start: { cannon: 1, pearl: 1 }, bars: [5, 3, 5], passive: '+1% critical chance per level, up to +20%', power: { name: 'Golden Flock', text: 'Five seconds: eagles of light cross the whole screen.', life: 5 }, ...total('diamonds', 12, 'Install 12 diamond upgrades') },
     racer: { name: 'Pink Bolt', role: 'Racer', tone: 'cyan', hull: 78, speed: 1.28, damage: 1, start: { cannon: 1, arc: 1 }, bars: [6, 1, 4], passive: 'Each level of Engines also makes it fire 5% faster', power: { name: 'Nitro', text: 'Four seconds at double speed, untouchable. The images it leaves behind explode.', life: 4 }, ...total('missions', 30, 'Complete 30 missions') },
     bubble: { name: 'Bubblefin', role: 'Bubble machine', tone: 'cyan', hull: 100, speed: 1, damage: 1.02, start: { pearl: 1, field: 1 }, bars: [4, 4, 4], passive: 'One enemy in twelve pops into extra experience', power: { name: 'Bubble Trap', text: 'Six seconds: enemies float away in bubbles that burst. Touch one to pop it.', life: 6 }, secret: 'Some very old codes still open doors in this hangar.', ...total('code', 1, 'Enter the old code in the hangar') },
   };
 
+  // The ships that were bosses. Each one joins the hangar when its boss falls for the first time, and none is ever adrift.
+  // `PRIZES`: ship and boss. The bosses that were already the picture of a ship give that ship; the other fifteen are here, with the same fields
+  // as those in ships.js. What they do is in rules/flagships.js. Their names, their powers and their numbers are a first idea: the author will tune them.
+  const PRIZES = {
+    claw: 'harvester', leviatan: 'gorger', hive: 'mandible', angler: 'shellback', magma: 'crucible', ironbore: 'oldshaft', singularity: 'oracle', cryos: 'observatory', bloom: 'nightbloom', ouroboros: 'orrery', obelisk: 'archivist', loco: 'turbine',
+    mantis: 'kryx', scrap: 'colossus', nautilus: 'kraken', prismatic: 'quartz', orrery: 'engine',
+    ninth: 'bastion', breaker: 'quebranta', systole: 'sistole', vespera: 'vespera', boreal: 'boreal', caldera: 'caldera', dionaea: 'dionea', meridian: 'meridiano', wasp: 'vespa', trench: 'fosa', admiral: 'almirante', goliath: 'goliath', titan: 'titan', sentinel: 'sentinel', heart: 'heart',
+  };
+  // What opened them before: a record from then keeps the ships it had.
+  const BEFORE = { claw: ['ship_claw', 1], leviatan: ['ship_leviatan', 1], hive: ['ship_hive', 1], angler: ['ship_angler', 1], magma: ['ship_magma', 1], ironbore: ['ship_ironbore', 1], singularity: ['ship_singularity', 1], cryos: ['done_harvest', 2], bloom: ['ship_bloom', 1], ouroboros: ['ship_ouroboros', 1], obelisk: ['ship_obelisk', 1], loco: ['missions', 12], mantis: ['done_courier', 2], scrap: ['ship_scrap', 1], nautilus: ['ship_nautilus', 1], prismatic: ['done_sabotage', 3], orrery: ['secrets', 24], mercy: ['ship_mercy', 1] };
+  const prize = id => ({ found: undefined, unlock: { stat: 'beat_' + PRIZES[id], need: 1, text: `Defeat ${FOES[PRIZES[id]].boss}` } });
+  const FLAGSHIPS = {
+    ninth: { name: 'Bastion IX', role: 'Security gate', tone: 'cyan', hull: 148, damage: 1, start: { cannon: 2, laser: 1 }, bars: [2, 6, 4], passive: '+30% damage to whoever stands right in front of it', power: { name: 'Access Denied', text: 'Five seconds: it scans what is ahead and brings its gates down on it.', life: 5 } },
+    breaker: { name: 'Quebranta', role: 'Living quarry', tone: 'orange', hull: 144, damage: 1.02, start: { cannon: 1, mines: 1 }, bars: [2, 6, 5], passive: 'One enemy in seven bursts into rock splinters', power: { name: 'Rockslide', text: 'Four seconds of burning rock that bounces off the walls.', life: 4 } },
+    systole: { name: 'Systole', role: 'Fossil predator', tone: 'rose', hull: 112, damage: 1.05, start: { laser: 1, field: 1 }, bars: [4, 4, 6], passive: 'Every twelfth kill sends out a heartbeat that hurts everyone nearby', power: { name: 'Crimson Sweep', text: 'One huge ray that sweeps from the floor to the ceiling.', life: 2.8 } },
+    vespera: { name: 'Vespera', role: 'Mirror moth', tone: 'violet', hull: 84, damage: 1.04, start: { arc: 1, option: 1 }, bars: [6, 2, 5], passive: 'Every 2 seconds its prism turns the nearest bullet against them', power: { name: 'Hall of Mirrors', text: 'Five seconds of light that never leaves the screen.', life: 5 } },
+    boreal: { name: 'Boreal', role: 'Ice wyrm', tone: 'cyan', hull: 104, damage: 1.02, start: { pearl: 1, arc: 1 }, bars: [4, 4, 5], passive: 'Whoever comes close is slowed down', power: { name: 'Northern Spears', text: 'Four seconds of spears that fall from above and freeze.', life: 4 } },
+    caldera: { name: 'Caldera', role: 'Volcanic wyrm', tone: 'orange', hull: 118, damage: 1.06, start: { missile: 1, field: 1 }, bars: [3, 5, 6], passive: 'One hit in eight sets the enemy on fire', power: { name: 'Magma Breath', text: 'Four seconds of fire that rolls forward and stays burning.', life: 4 } },
+    dionaea: { name: 'Dionaea', role: 'Three hungry mouths', tone: 'green', hull: 108, damage: 1.02, start: { option: 1, field: 1 }, bars: [4, 4, 5], passive: 'Its critical hits poison', power: { name: 'Feeding Time', text: 'Five seconds: it opens mouths among the crowds. They drag in, digest, and a little comes back as hull.', life: 5 } },
+    meridian: { name: 'Meridian', role: 'Solar judge', tone: 'gold', hull: 102, damage: 1, start: { laser: 1, pearl: 1 }, bars: [4, 4, 6], passive: '+3% damage for each minute of the run, up to +30%', power: { name: 'Twelve Strokes', text: 'Four seconds: twelve rays, one for each hour of the dial.', life: 4 } },
+    wasp: { name: 'Wasp Queen', role: 'Royal swarm', tone: 'gold', hull: 92, damage: 1.02, start: { option: 2 }, bars: [6, 3, 4], passive: 'One enemy in ten leaves honey that holds the others', power: { name: 'Royal Guard', text: 'Five seconds of stings that seek and poison.', life: 5 } },
+    trench: { name: 'The Trench', role: 'Light in the dark', tone: 'green', hull: 124, damage: 1.03, start: { pearl: 1, mines: 1 }, bars: [3, 5, 5], passive: '+35% damage to whoever comes from behind', power: { name: 'Undertow', text: 'Four and a half seconds: a current around it that drags in enemies and swallows bullets.', life: 4.5 } },
+    admiral: { name: 'Red Admiral', role: 'Ship of the line', tone: 'orange', hull: 150, damage: 1.02, start: { cannon: 2, missile: 1 }, bars: [1, 6, 6], passive: 'Every 4 seconds its batteries fire three shells at the nearest enemy', power: { name: 'Orbital Barrage', text: 'Four seconds: red rays fall on the thickest crowds.', life: 4 } },
+    goliath: { name: 'Iron Goliath', role: 'Dreadnought', tone: 'orange', hull: 150, damage: 1.04, start: { missile: 2 }, bars: [1, 6, 5], passive: 'When its shield breaks, a shock wave clears what is around', power: { name: 'Carpet Bombing', text: 'Four seconds: bombs cross the whole screen, from end to end.', life: 4 } },
+    titan: { name: 'Rift Titan', role: 'Beast of the abyss', tone: 'violet', hull: 126, damage: 1.05, start: { field: 2, cannon: 1 }, bars: [3, 5, 6], passive: 'Repairs 25 hull for each elite or boss it kills', power: { name: 'Abyssal Breath', text: 'Three seconds breathing rifts that roll forward and tear what they touch.', life: 3 } },
+    sentinel: { name: 'Temporal Sentinel', role: 'Keeper of the hour', tone: 'cyan', hull: 100, damage: 1.03, start: { arc: 1, pearl: 1 }, bars: [4, 4, 5], passive: 'One hit in twenty stops the enemy for a second', power: { name: 'Stopped Clock', text: 'Three and a half seconds: whoever is around it stands still, and each tick hurts.', life: 3.5 } },
+    heart: { name: 'Heart of the Devourer', role: 'It still beats', tone: 'rose', hull: 130, damage: 1, start: { field: 1, missile: 1 }, bars: [3, 5, 5], passive: 'Beats faster among many enemies: up to +25% fire rate', power: { name: 'Cardiac Storm', text: 'Five seconds of heartbeats that hurt everyone, erase bullets and repair 3 hull each.', life: 5 } },
+  };
+
   // The ships. `start`: weapons it brings. `bars`: speed, armour and fire on the title screen, from 1 to 6.
   // `power` takes the place of the Nova: it is charged with Hope. `unlock`: what has to be reached, over all the games.
-  // A ship with `secret` shows only that hint until it opens. A ship with `found` waits adrift in that region, behind a wall that breaks, one in each game. The others open with bosses, totals or missions (`done_` and the mission).
+  // A ship with `secret` shows only that hint until it opens. A ship with `found` waits adrift in that region, behind a wall that breaks, one in each game. The others open with totals or missions (`done_` and the mission).
+  // Those of data/flagships.js open when their boss falls: that replaces the `found` and the `unlock` written here.
   const SHIPS = {
     vanguard: { name: 'VF-01 Vanguard', role: 'Balanced', tone: 'cyan', hull: 100, speed: 1, damage: 1, start: { cannon: 1 }, bars: [4, 3, 3], passive: '+10% experience', power: { name: 'Nova', text: 'Clears the screen of bullets and damages everyone.', life: 0 } },
     skarrh: { name: 'Crimson Skarrh', role: 'Assault', tone: 'gold', hull: 92, speed: 1.08, damage: 1.08, start: { cannon: 1, option: 2 }, bars: [4, 2, 4], passive: '+8% critical chance', power: { name: 'Broadside', text: 'Three seconds of fire in every direction.', life: 3.2 } },
-    bastion: { name: 'VF-02 Bastion', role: 'Heavy armor', tone: 'gold', hull: 120, speed: .84, damage: .94, start: { cannon: 2 }, bars: [2, 6, 3], passive: 'Its bullet screen takes half the strength from every shot', power: { name: 'Aegis', text: 'Invulnerable for four seconds. Reflects bullets and rams.', life: 4 }, unlock: { stat: 'boss0', need: 1, text: 'Defeat the Precursor Rift Titan' } },
+    bastion: { name: 'VF-02 Bastion', role: 'Heavy armor', tone: 'gold', hull: 120, speed: .84, damage: .94, start: { cannon: 2 }, bars: [2, 6, 3], passive: 'Its bullet screen takes half the strength from every shot', power: { name: 'Aegis', text: 'Invulnerable for four seconds. Reflects bullets and rams.', life: 4 }, unlock: { stat: 'boss0', need: 1, text: 'Defeat the boss of Threshold Station' } },
     phantom: { name: 'VF-03 Phantom', role: 'Speed and stealth', tone: 'green', hull: 80, speed: 1.22, damage: 1.12, start: { laser: 3 }, bars: [6, 1, 4], passive: 'Twice as long safe after a hit', power: { name: 'Phantom Jump', text: 'Vanishes for five seconds and deals double damage.', life: 5 }, unlock: { stat: 'secrets', need: 8, text: 'Find 8 secrets' } },
-    solaris: { name: 'VF-04 Solaris', role: 'Thermal attack', tone: 'gold', hull: 84, speed: 1, damage: 1.18, start: { missile: 3 }, bars: [4, 2, 6], passive: '+20% area', power: { name: 'Flare', text: 'A ring of fire burns everything and melts bullets.', life: 5 }, unlock: { stat: 'boss1', need: 1, text: 'Defeat the Iron Goliath' } },
+    solaris: { name: 'VF-04 Solaris', role: 'Thermal attack', tone: 'gold', hull: 84, speed: 1, damage: 1.18, start: { missile: 3 }, bars: [4, 2, 6], passive: '+20% area', power: { name: 'Flare', text: 'A ring of fire burns everything and melts bullets.', life: 5 }, unlock: { stat: 'boss1', need: 1, text: 'Defeat the boss of the Asteroid Belt' } },
     weaver: { name: 'VF-05 Void Weaver', role: 'Void biology', tone: 'violet', hull: 100, speed: 1, damage: 1.05, start: { field: 3, cannon: 1 }, bars: [4, 3, 4], passive: 'Repairs 1 hull every 12 kills', power: { name: 'Abyss', text: 'A black hole pulls everyone in and bursts.', life: 3.2 }, unlock: { stat: 'kills', need: 4000, text: 'Destroy 4000 enemies' } },
     prism: { name: 'VF-06 Star Prism', role: 'Crystal technology', tone: 'cyan', hull: 90, speed: 1.05, damage: 1, start: { arc: 3 }, bars: [5, 3, 4], passive: 'Rare upgrades twice as often', power: { name: 'Stasis', text: 'Stops time for four and a half seconds. You keep going.', life: 4.5 }, unlock: { stat: 'wins', need: 1, text: 'Reach the Prosperity' } },
     tempest: { name: 'VF-07 Tempest', role: 'Storm fighter', tone: 'cyan', hull: 90, speed: 1.1, damage: 1.02, start: { arc: 2, cannon: 1 }, bars: [5, 2, 4], passive: 'Its arcs jump to two more enemies', power: { name: 'Overload', text: 'Four seconds of lightning at anything that comes close.', life: 4 }, found: 0, unlock: { stat: 'ship_tempest', need: 1, text: 'Adrift in Threshold Station. Follow its signal and break the wall' } },
@@ -1391,7 +1439,9 @@ define(['exports'], (function (exports) { 'use strict';
     legion: { name: 'Legion', role: 'Modular swarm', tone: 'violet', hull: 100, speed: 1.04, damage: 1.02, start: { option: 2, arc: 1 }, bars: [4, 4, 4], passive: 'Below half hull: +25% speed and fire rate', power: { name: 'Dispersion', text: 'Five seconds: splits into eight modules joined by cutting lightning.', life: 5 }, unlock: { stat: 'kinds', need: 11, text: 'Complete one mission of each kind' } },
     diamond: { name: 'Diamond', role: 'Mythic', tone: 'rose', hull: 92, speed: 1.08, damage: 1.06, start: { laser: 1, arc: 1 }, bars: [5, 3, 6], passive: 'The diamond chest shows up ten times as often', power: { name: 'Spectrum', text: 'Four seconds: seven beams of color that pierce everything.', life: 4 }, unlock: { stat: 'diamonds', need: 5, text: 'Install 5 diamond upgrades' } },
     ...FLEET2,
+    ...FLAGSHIPS,
   };
+  for (const id in PRIZES) Object.assign(SHIPS[id], prize(id));
   // Its speed, its shield and its armour are in traits.js. The bars of the hangar, from 1 to 6, come from them: speed, hull, shield and attack.
   const mark = (v, a, b) => Math.max(1, Math.min(6, Math.round(1 + (v - a) / (b - a) * 5)));
   for (const [id, s] of Object.entries(SHIPS)) { Object.assign(s, TRAITS[id]); s.bars = [mark(s.speed, .62, 1.4), mark(s.hull, 78, 150), mark(s.shield * (1 + s.screen), .7, 4), s.bars[2]]; }
@@ -1528,6 +1578,137 @@ define(['exports'], (function (exports) { 'use strict';
   }
   ;
 
+  const LIST = {
+  "shot": [[["laser0", "laser1"], 0.13, 1.5, 0.14, 0.08]],
+  "rattle": [["back_001", 0.1, 0.75, 0, 0.15]],
+  "laser": [[["laser2", "laser3"], 0.3, 1.1, 0, 0.06]],
+  "missile": [["thruster", 0.22, 1.5, 0.5, 0.12]],
+  "arc": [[["scratch_002", "scratch_003"], 0.15, 1.2, 0, 0.15]],
+  "burst": [["boom", 0.24, 1.98, 0.66, 0.12]],
+  "burst:bolt": [[["scratch_004", "scratch_005"], 0.2, 1.1, 0, 0.1]],
+  "rail": [["laser4", 0.5, 0.6], ["boom", 0.43, 1.46, 1.26, 0.12]],
+  "slash": [[["minimize_003", "maximize_003"], 0.16, 1.2, 0, 0.1]],
+  "reflect": [["glass_001", 0.2, 1.3, 0, 0.1]],
+  "pulsing": [["maximize_008", 0.1, 1.3]],
+  "charged": [["maximize_009", 0.2, 1.2]],
+  "flare": [["boom", 0.26, 1.6, 0.8, 0.1], ["thruster", 0.2, 1.8, 0.3]],
+  "nova": [["boom", 0.7, 0.8], ["thruster", 0.4, 0.7, 1.2], ["maximize_005", 0.2, 0.6]],
+  "rich": [["jingle_hit10", 0.35, 1.25], ["maximize_005", 0.2, 0.8, 0, 0, 0.15], ["confirmation_004", 0.2, 1.5, 0, 0, 0.45]],
+
+  "block": [[["glass_002", "glass_006"], 0.09, 0.8, 0, 0.15]],
+  "shield": [["glass_001", 0.3, 0.6], ["minimize_005", 0.2, 0.8]],
+  "recharge": [["maximize_007", 0.16]],
+  "hull": [["error_007", 0.4, 0.7], ["error_006", 0.3, 0.6]],
+  "crash": [["error_006", 0.4, 0.55, 0, 0.1]],
+  "boom": [["boom", 0.63, 0.9, 1.9, 0.12]],
+  "blast": [["boom", 0.23, 2.02, 0.62, 0.12]],
+  "atom": [["boom", 0.85, 0.75]],
+  "collapse": [["boom", 0.75, 0.7]],
+  "burnt": [["boom", 0.7, 0.85]],
+  "bubble": [["drop_004", 0.16, 1.4, 0, 0.3], ["drop_002", 0.12, 1.9, 0, 0.3, 0.07]],
+  "over": [["jingle_hit15", 0.7]],
+  "revive": [["open_002", 0.3, 0.6], ["jingle_hit10", 0.35, 1.12, 0, 0, 0.2]],
+  "win": [["jingle_hit10", 0.45, 0.9], ["jingle_hit10", 0.4, 1.35, 0, 0, 0.7]],
+
+  "boss": [["over", 0.6, 1.5, 1.6], ["bong_001", 0.5, 0.7], ["bong_001", 0.5, 0.7, 0, 0, 0.4], ["bong_001", 0.5, 0.55, 0, 0, 0.8]],
+  "activate": [["thruster", 0.45, 0.45, 2.4], ["maximize_006", 0.3, 0.5, 0, 0, 0.3], ["maximize_006", 0.35, 0.65, 0, 0, 1.1]],
+  "transform": [["boom", 0.7, 0.8]],
+  "morph": [["maximize_006", 0.35, 0.3], ["slime", 0.35, 0.45, 0, 0, 0.2]],
+  "clank": [["clank", 1, 0.92], ["boom", 0.3, 1.4, 0.5]],
+  "slam": [["boom", 0.6, 0.9, 0.9], ["error_006", 0.35, 0.45]],
+  "lash": [["laser4", 0.35, 0.5, 0, 0.08], ["boom", 0.25, 1.6, 0.6]],
+  "warn": [["error_004", 0.14, 1.5]],
+  "exposed": [["maximize_009", 0.25, 0.9], ["confirmation_001", 0.18, 1.5, 0, 0, 0.1]],
+  "trial": [["error_001", 0.18, 0.6], ["error_001", 0.18, 0.5, 0, 0, 0.16]],
+  "mended": [["maximize_008", 0.25, 1.1]],
+  "rewind": [["minimize_005", 0.35, 0.45], ["minimize_006", 0.3, 0.7]],
+  "gravity": [["minimize_006", 0.3, 0.35, 0, 0.05]],
+  "called": [["question_003", 0.12, 1.4]],
+  "beat": [["drop_003", 0.5, 0.35], ["bong_001", 0.35, 0.45, 0, 0, 0.02]],
+  "gap": [["maximize_006", 0.25, 0.8]],
+  "snap": [["error_006", 0.5, 0.45], ["clank", 0.35, 1.3, 0.3]],
+  "ribs": [["scratch_004", 0.35, 0.35], ["open_004", 0.2, 0.4]],
+  "swallow": [["slime", 0.7, 0.4]],
+  "inside": [["slime", 0.35, 0.28], ["minimize_006", 0.3, 0.3]],
+  "inside:hangar": [["close_002", 0.3, 0.45], ["clank", 0.3, 0.7, 0.4, 0, 0.35]],
+  "retch": [["slime", 0.6, 0.5], ["slime", 0.5, 0.35, 0, 0, 0.5]],
+  "spat": [["slime", 0.5, 0.6], ["boom", 0.45, 1.1, 0.8]],
+  "drip": [["slime", 0.08, 1.7, 0, 0.2]],
+  "drip:hit": [["slime", 0.22, 1.1, 0, 0.2]],
+  "splash": [["slime", 0.16, 1.3, 0, 0.15]],
+  "inked": [["slime", 0.4, 0.55]],
+  "board": [["minimize_005", 0.25, 0.6], ["drop_003", 0.3, 0.5, 0, 0, 0.3]],
+  "hangar": [["open_003", 0.3, 0.4], ["thruster", 0.2, 0.5, 1]],
+  "launch": [["thruster", 0.2, 1.7, 0.4]],
+
+  "wake": [["over", 0.7, 0.8], ["bong_001", 0.5, 0.5, 0, 0, 1.1], ["bong_001", 0.5, 0.45, 0, 0, 2.2]],
+  "beast": [["over", 0.9, 1], ["slime", 0.6, 0.25, 0, 0, 0.1], ["boom", 0.5, 0.55, 0, 0, 0.3]],
+  "beastback": [["over", 0.55, 1.5, 1.4], ["slime", 0.4, 0.3]],
+  "beastopen": [["glass_001", 0.35, 0.45], ["boom", 0.4, 1.1, 0.8], ["confirmation_001", 0.2, 1.3, 0, 0, 0.15]],
+  "beastshut": [["close_002", 0.35, 0.45], ["error_006", 0.3, 0.5]],
+  "breath": [["thruster", 0.35, 0.36], ["minimize_006", 0.25, 0.25, 0, 0, 2.4], ["maximize_006", 0.35, 0.25, 0, 0, 4.6]],
+  "inferno": [["thruster", 0.75, 0.6, 1.8], ["boom", 0.4, 0.7]],
+  "fell": [["boom", 0.45, 1, 0.9]],
+  "ember": [["thruster", 0.16, 0.8, 0.45, 0.1]],
+  "slain": [["boom", 0.9, 0.6], ["boom", 0.5, 1, 0, 0, 0.55], ["over", 0.5, 0.7, 0, 0, 0.3]],
+
+  "crumble": [["scratch_001", 0.26, 0.5, 0, 0.15], ["drop_003", 0.2, 0.4]],
+  "door": [["open_002", 0.28, 0.5], ["open_004", 0.16, 0.6]],
+  "shut": [["close_002", 0.24, 0.6]],
+  "locked": [["error_004", 0.22, 0.8]],
+  "depart": [["thruster", 0.32, 1.1, 1.2]],
+  "jump": [["maximize_005", 0.2, 1.2]],
+  "gate": [["open_003", 0.3, 0.45], ["jingle_hit10", 0.4, 0.8, 0, 0, 0.15]],
+  "cross": [["maximize_005", 0.35, 0.5], ["thruster", 0.35, 0.8, 1.2]],
+  "curtain": [["scratch_005", 0.16, 0.6], ["close_001", 0.14, 0.7, 0, 0, 0.22]],
+
+  "event": [["question_004", 0.3, 1], ["question_004", 0.3, 1.25, 0, 0, 0.26]],
+  "late": [["bong_001", 0.6, 0.5], ["bong_001", 0.6, 0.4, 0, 0, 0.5], ["over", 0.35, 1.6, 1.3]],
+  "ambush": [["error_003", 0.25, 0.7], ["error_003", 0.25, 0.7, 0, 0, 0.35]],
+  "beacon": [["confirmation_004", 0.28, 0.85], ["confirmation_001", 0.22, 1.5, 0, 0, 0.3]],
+  "missiondone": [["jingle_hit10", 0.4, 1.12], ["confirmation_004", 0.2, 1.2, 0, 0, 0.3]],
+  "capsule": [["confirmation_001", 0.24]],
+  "dropped": [["minimize_008", 0.3]],
+  "relay": [["question_003", 0.17]],
+  "lost": [["minimize_009", 0.3, 0.7], ["minimize_008", 0.35, 0.7, 0, 0, 0.2]],
+  "mast": [["confirmation_001", 0.24, 1.2]],
+  "fallen": [["boom", 0.45, 1.1, 0.9], ["minimize_008", 0.3, 0.7, 0, 0, 0.1]],
+  "probe": [["maximize_006", 0.3]],
+  "loaded": [["tick_004", 0.35, 0.7], ["tick_004", 0.35, 0.7, 0, 0, 0.16], ["tick_004", 0.35, 0.7, 0, 0, 0.32]],
+  "courier": [["select_005", 0.18, 1.2], ["select_005", 0.18, 1.5, 0, 0, 0.12]],
+  "rift": [["maximize_006", 0.3, 0.6], ["scratch_004", 0.18, 0.7]],
+  "pass": [["confirmation_004", 0.26]],
+  "signal": [["question_003", 0.22, 0.8], ["question_003", 0.18, 0.8, 0, 0, 0.55], ["question_003", 0.14, 0.8, 0, 0, 1.1]],
+  "found": [["maximize_006", 0.35, 0.35], ["maximize_005", 0.15, 0.4]],
+  "unveil": [["jingle_hit10", 0.45], ["maximize_005", 0.2, 0.7], ["confirmation_004", 0.2, 1.4, 0, 0, 0.4]],
+  "unveil:wreck": [["minimize_008", 0.35, 0.6], ["error_003", 0.15, 0.5, 0, 0, 0.3]],
+
+  "xp": [["pluck_002", 0.07]],
+  "item": [["confirmation_002", 0.17]],
+  "item:credit": [["jingle_steel00", 0.2, 1, 0, 0.03]],
+  "cores": [["glass_001", 0.18, 1.2], ["glass_005", 0.16, 1.5, 0, 0, 0.07]],
+  "supplies": [["confirmation_003", 0.13]],
+  "levelup": [["jingle_hit10", 0.4]],
+  "levelup:diamond": [["jingle_hit10", 0.45, 1.2], ["confirmation_004", 0.2, 1.5, 0, 0, 0.35]],
+  "land:0": [["confirmation_001", 0.2]],
+  "land:1": [["confirmation_001", 0.22, 1.2]],
+  "land:2": [["confirmation_004", 0.24]],
+  "land:3": [["confirmation_004", 0.28, 1.25], ["glass_004", 0.12, 1, 0, 0, 0.1]],
+  "melt": [["maximize_006", 0.35, 0.28], ["maximize_005", 0.15, 0.4, 0, 0, 0.3]],
+  "fusion": [["boom", 0.35, 1.2, 1], ["jingle_hit10", 0.4, 1.06, 0, 0, 0.08]],
+  "piece": [["confirmation_002", 0.22, 1.12]],
+  "pieceoff": [["minimize_006", 0.3]],
+
+  "click": [["ui_click3", 0.3]],
+  "hover": [["ui_rollover2", 0.1, 1, 0, 0.04]],
+  "back": [["ui_click4", 0.24, 0.85]],
+  "toggle": [["ui_switch2", 0.3]],
+  "nope": [["ui_switch33", 0.22, 0.8]],
+  "tick": [["ui_switch7", 0.16, 1.15]],
+  "perk": [["ui_switch33", 0.25, 1.2], ["confirmation_004", 0.25, 1.12, 0, 0, 0.06]]
+  }
+  ;
+
   // The illustration of each region, for the arrival and for the end of a run. Out of the action only: while playing, everything is pixel art.
   // `paint`: one of the author's paintings for veilfarers.com (art/interface/paint-*.webp). The rest use the painted backdrop of the region, in full light.
   const PAINTED = { forge: 'refinery', vault: 'vault', slipstream: 'galaxy' };
@@ -1543,6 +1724,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.ARRIVAL = ARRIVAL;
   exports.ARSENAL = ARSENAL;
   exports.BAG = BAG;
+  exports.BEFORE = BEFORE;
   exports.BELLY = BELLY;
   exports.BESTIARY = BESTIARY;
   exports.BLOW = BLOW;
@@ -1586,6 +1768,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.LATE = LATE;
   exports.LEAK = LEAK;
   exports.LENGTH = LENGTH;
+  exports.LIST = LIST;
   exports.LOGS = LOGS;
   exports.LOOPS = LOOPS;
   exports.LOSS = LOSS;
@@ -1609,6 +1792,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.PLATED = PLATED;
   exports.POWER = POWER;
   exports.PRESS = PRESS;
+  exports.PRIZES = PRIZES;
   exports.QUEEN = QUEEN;
   exports.REGION_TIME = REGION_TIME;
   exports.RICH = RICH;

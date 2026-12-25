@@ -4,7 +4,7 @@ import { LANE_BOSS } from './lane-bosses.js';
 import { ground } from './lane-map.js';
 import { worth, lucky, wound, touches, chip, right, CY, HALF } from './lane.js';
 import { TILE, solidAt } from './world.js';
-import { emit, clamp, stats, turnTo } from './game.js';
+import { emit, clamp, stats, turnTo, mend } from './game.js';
 export const STARTS = () => ({ gun: 'focus', arms: { focus: 1 } });
 export const lv = (g, id) => g.lane.arms[id] || 0;
 const at = ([a, b], n) => a + (b - a) * (n - 1) / (ARM_TOP - 1), count = (s, n) => Math.round(at(s.n, n));
@@ -29,7 +29,7 @@ export const inside = o => o.set || (CAPSULE[o.what] ? CAPSULE[o.what][(Math.flo
 const rivals = id => id in GUNS ? GUNS : id in MISSILES ? MISSILES : null;
 export const swaps = (g, id) => { const all = rivals(id); return !!all && !g.lane.arms[id] && Object.keys(all).some(k => g.lane.arms[k]); };
 export function take(g, o) {
-  const L = g.lane, p = g.player, id = inside(o), s = LANE_ARMS[id], heal = part => { p.hull = Math.min(stats(g).hull, p.hull + stats(g).hull * part); };
+  const L = g.lane, p = g.player, id = inside(o), s = LANE_ARMS[id], heal = part => { mend(g, stats(g).hull * part); };
   if (id === 'life') heal(HELP.life.part); else if (id === 'shield') { L.guard = worth(g).hits; L.back = 0; } else {
     const top = s.top || ARM_TOP, was = lv(g, id); if (!was) for (const k in rivals(id) || {}) delete L.arms[k]; if (id in GUNS) L.gun = id; if (was >= top) heal(HELP.life.part / 2); L.arms[id] = Math.min(top, was + 1); if (id in MISSILES && !was) L.wait[id] = .2; }
   emit(g, 'piece', { id, level: lv(g, id) });

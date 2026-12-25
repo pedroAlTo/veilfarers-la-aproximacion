@@ -7,13 +7,13 @@ import { newGame, step, spawn } from '../src/rules/game.js';
 import { score, dread } from '../src/rules/score.js';
 import { STAGES, THEMES, FOES, DEVOURER, STAGE, MENU, HUNT, CLOCK, PLACES, CURRENTS, DUELS } from '../src/data/index.js';
 registerHooks({ load: (url, ctx, next) => url.endsWith('.json') ? { format: 'module', source: 'export default ' + readFileSync(new URL(url), 'utf8'), shortCircuit: true } : next(url, ctx) });
-const { createMusic } = await import('../src/sound/music.js'), { FILES, EVENTS } = await import('../src/sound/samples.js'), LOOPS = JSON.parse(readFileSync('src/data/loops.json', 'utf8'));
+const { createMusic } = await import('../src/sound/music.js'), { FILES, LIST, keyOf } = await import('../src/sound/samples.js'), LOOPS = JSON.parse(readFileSync('src/data/loops.json', 'utf8'));
 const quiet = o => { const g = newGame({ seed: 5, ...o }); g.pending = []; g.spawnWait = g.crateWait = g.eventWait = 1e9; return g; };
 
 test('cada región, cada fase lateral y cada jefe tienen su tema, y todos los archivos existen', () => {
   for (const s of STAGES) if (!s.lane) assert.ok(PLACES[s.id], s.id); for (const t of THEMES) assert.ok(CURRENTS[t.boss], t.boss); for (const k in FOES) if (FOES[k].boss) assert.ok(DUELS[k], k);
   const used = new Set([MENU, HUNT, CLOCK, ...Object.values(PLACES), ...Object.values(CURRENTS), ...Object.values(DUELS)]); for (const id of used) assert.ok(existsSync(`src/sound/music/${id}.mp3`) && LOOPS[id] > 30, id); assert.equal(readdirSync('src/sound/music').length, used.size, 'no sobra ninguno');
-  assert.deepEqual(readdirSync('src/sound/samples').map(f => f.replace('.ogg', '')).sort(), FILES); assert.ok(Object.values(DUELS).every(id => !Object.values(PLACES).includes(id)));
+  const shelf = readdirSync('art/sonidos').map(f => f.replace('.ogg', '')); assert.ok(FILES.every(f => shelf.includes(f))); assert.ok(Object.values(DUELS).every(id => !Object.values(PLACES).includes(id)));
 });
 test('el último minuto: se apaga, 20 s de silencio, 20 s de reloj y 10 s de su tema', () => {
   const g = quiet(); assert.equal(g.doom, 900); const at = left => { g.time = g.doom - left; g.pending = []; g.state = 'play'; g.player.inv = 9; step(g, {}); return score(g).id; };
@@ -32,4 +32,11 @@ test('los temas se cruzan, vuelven a empezar sobre su último acorde y paran con
   m.hold(true); const t = m.now[0].at; run(3, a); assert.equal(m.now[0].at, t); m.hold(false); run(LOOPS.gridwalker - t + 1, a); assert.equal(m.now.length, 2); assert.equal(m.now.filter(d => d.ring).length, 1); assert.ok(m.now.find(d => !d.ring).at < 2);
   run(2, { id: null, fade: 1 }); assert.equal(m.now.length, 0); assert.ok(made.every(el => el.paused)); m.level(0); run(2, a); assert.ok(made.every(el => el.volume === 0 || el.paused));
 });
-test('los disparos no repiten la misma toma y los sonidos de cada suceso están bien escritos', () => { for (const [k, f] of Object.entries(EVENTS)) for (const [file, volume, pitch = 1] of f({ r: 12, u: .5 })) assert.ok([file].flat().every(n => FILES.includes(n)) && volume > 0 && volume <= 1 && pitch > .2 && pitch < 3, k); });
+test('cada sonido de la lista está bien escrito, y los que eligió el autor están en su sitio', () => {
+  for (const [k, layers] of Object.entries(LIST)) { assert.ok(layers.length, k); for (const [file, volume, pitch = 1, secs = 0, loose = 0, late = 0] of layers) assert.ok([file].flat().every(n => FILES.includes(n)) && volume > 0 && volume <= 1 && pitch >= .25 && pitch < 3 && secs >= 0 && loose < .6 && late >= 0, k); }
+  assert.equal(LIST.levelup[0][0], 'jingle_hit10'); assert.equal(LIST.over[0][0], 'jingle_hit15'); assert.equal(LIST[keyOf({ type: 'item', kind: 'credit' })][0][0], 'jingle_steel00'); assert.equal(LIST.clank[0][0], 'clank');
+});
+test('la mesa de sonidos conoce todo lo que suena, y va al día con el juego', () => {
+  const box = {}; new Function('window', readFileSync('docs/sonidos/sucesos.js', 'utf8'))(box); new Function('window', readFileSync('docs/sonidos/datos.js', 'utf8'))(box); const known = box.SUCESOS.flatMap(([, l]) => l.map(e => e[0])); assert.equal(new Set(known).size, known.length);
+  for (const k in LIST) assert.ok(known.includes(k), k); assert.deepEqual(box.SONIDOS.list, LIST); assert.equal(box.SONIDOS.music.MENU, MENU); assert.equal(box.SONIDOS.music['duels/bastion'], DUELS.bastion);
+});

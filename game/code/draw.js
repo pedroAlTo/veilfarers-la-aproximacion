@@ -3430,6 +3430,126 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
   257,
   264
   ]
+  },
+  "ships/ninth":{
+  "flag_ninth":[
+  0,
+  0,
+  160,
+  154
+  ]
+  },
+  "ships/breaker":{
+  "flag_breaker":[
+  0,
+  0,
+  155,
+  150
+  ]
+  },
+  "ships/systole":{
+  "flag_systole":[
+  0,
+  0,
+  185,
+  163
+  ]
+  },
+  "ships/vespera":{
+  "flag_vespera":[
+  0,
+  0,
+  85,
+  177
+  ]
+  },
+  "ships/boreal":{
+  "flag_boreal":[
+  0,
+  0,
+  240,
+  106
+  ]
+  },
+  "ships/caldera":{
+  "flag_caldera":[
+  0,
+  0,
+  180,
+  165
+  ]
+  },
+  "ships/dionaea":{
+  "flag_dionaea":[
+  0,
+  0,
+  180,
+  158
+  ]
+  },
+  "ships/meridian":{
+  "flag_meridian":[
+  0,
+  0,
+  175,
+  209
+  ]
+  },
+  "ships/wasp":{
+  "flag_wasp":[
+  0,
+  0,
+  205,
+  139
+  ]
+  },
+  "ships/trench":{
+  "flag_trench":[
+  0,
+  0,
+  210,
+  112
+  ]
+  },
+  "ships/admiral":{
+  "flag_admiral":[
+  0,
+  0,
+  260,
+  153
+  ]
+  },
+  "ships/goliath":{
+  "flag_goliath":[
+  0,
+  0,
+  260,
+  89
+  ]
+  },
+  "ships/titan":{
+  "flag_titan":[
+  0,
+  0,
+  250,
+  100
+  ]
+  },
+  "ships/sentinel":{
+  "flag_sentinel":[
+  0,
+  0,
+  245,
+  96
+  ]
+  },
+  "ships/heart":{
+  "flag_heart":[
+  0,
+  0,
+  215,
+  123
+  ]
   }
   };
 
@@ -5219,6 +5339,22 @@ void main(){
     mercy: { w: 76, tone: 'cyan', back: 36.0, fire: [[-1.5, 1.3]] },
     eagle: { w: 70, tone: 'cyan', back: 33.0, fire: [[-0.1, 0.7], [6.9, 0.7]] },
     racer: { art: 'pinkbolt', w: 74, tone: 'cyan', back: 35.0, fire: [[-3.6, 1.3], [5.3, 1.4]] },
+    // Those that were bosses (scripts/flagships.py).
+    ninth: { w: 64, art: 'flag_ninth', tone: 'cyan', back: 30, fire: [[6, 1.2]] },
+    breaker: { w: 62, art: 'flag_breaker', tone: 'orange', back: 29, fire: [[0, 1.2, 18]], loose: true },
+    systole: { w: 74, art: 'flag_systole', tone: 'rose', back: 35, fire: [[-4, 1]] },
+    vespera: { w: 34, art: 'flag_vespera', tone: 'violet', back: 15, fire: [[0, .8]] },
+    boreal: { w: 96, art: 'flag_boreal', tone: 'cyan', back: 46, fire: [], wave: [7, 6, .5, .7] },
+    caldera: { w: 72, art: 'flag_caldera', tone: 'orange', back: 34, fire: [[4, 1]] },
+    dionaea: { w: 72, art: 'flag_dionaea', tone: 'green', back: 34, fire: [] },
+    meridian: { w: 70, art: 'flag_meridian', tone: 'gold', back: 33, fire: [[0, 1.2]] },
+    wasp: { w: 82, art: 'flag_wasp', tone: 'gold', back: 39, fire: [] },
+    trench: { w: 84, art: 'flag_trench', tone: 'cyan', back: 40, fire: [], wave: [8, 4, .5, .6] },
+    admiral: { w: 104, art: 'flag_admiral', tone: 'orange', back: 50, fire: [[0, 1.4], [8, 1.1]] },
+    goliath: { w: 104, art: 'flag_goliath', tone: 'orange', back: 50, fire: [[-4.4, 1.2], [4.4, 1.2], [0, 1]] },
+    titan: { w: 100, art: 'flag_titan', tone: 'violet', back: 48, fire: [], wave: [8, 4, .5, .6] },
+    sentinel: { w: 98, art: 'flag_sentinel', tone: 'violet', back: 47, fire: [], wave: [7, 3, .45, .6] },
+    heart: { w: 86, art: 'flag_heart', tone: 'cyan', back: 41, fire: [[2, 1.1]] },
   };
 
   // The drawings of the game. They come from the art sheets of the project (folder art), cut by scripts/cut.py
