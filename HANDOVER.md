@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.23.0**, en `main`. El juego listo para abrir es `game/index.html`.
+- **Versión 0.24.0**, en `main`. El juego listo para abrir es `game/index.html`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 57 naves, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -111,6 +111,26 @@ Trazado en `src/rules/layout.js`, casillas en `world.js`, puertas en `src/rules/
 
 **Adornos en los muros grandes (0.20.2).** Paquete *Terreno v2* del autor. Originales en `art/terreno/`; `python3 scripts/walls.py` los junta en `src/art/sheets/walls.webp` y `wall-01/05/08.webp`. `src/draw/walls.js` los pone al pintar el terreno: 24 adornos en nueve materiales, y una superficie entera en la estación, el hielo y el templo. Solo entran en muro entero de un mismo material, no chocan, y nunca se dibujan por encima de su tamaño. La textura se lee con una deriva lenta para que no se note la repetición. Diferencias con el código del paquete: se cargan como el resto del arte, no se amplían por encima de 160 px, y las piezas con magma, cristal o circuitos dan luz. Prueba en `tests/walls.test.js`. De paso se quitó la línea de menos de un píxel que se veía entre trozos de mapa.
 
+## Segunda calibración (0.24)
+
+Pedido del autor tras jugar la 0.23: «los enemigos son demasiado débiles, mueren siempre del primer impacto, han de ganar potencia con el tiempo (es una carrera de optimización para sobrevivir)».
+
+- **Vida de los enemigos:** `RISE.hp` empieza en 2,1 veces la suya (antes 1) y crece más rápido, sobre todo desde el minuto 15–20; más campeones y jefes más duros cuanto más lejos. **Depende solo del reloj, no de tu arsenal:** quien optimiza mejor gana ventaja. No poner nada que se adapte al jugador.
+- **Choques:** «no recibo daño de los choques». Tenía razón: empujar contra un muro solo contaba la primera vez y en Hard se lo comía el escudo. Ahora cada medio segundo de roce quita 0,5 % (Normal) o 10 % **directo al casco** (Hard), en el mapa y en la fase lateral, pendientes incluidas; con número rojo, sonido y temblor (`WALL`, `crash`, `scrape`).
+- **El casco se resiente con el escudo puesto:** un 25 % de cada golpe pasa (`LEAK`), y nunca mata. El blindaje no quita más del 65 % de un golpe (`PLATED`). En la fase lateral no: allí el escudo para el golpe entero.
+- El + 50 % de daño cuenta también contra convoyes y repetidores. La velocidad en la fase lateral es ya la mitad justa (89; antes de la 0.23, 178).
+- **Objetos de la fase lateral** (`src/data/lane-arsenal.js`, `src/rules/lane-arsenal.js`), todos de nivel 1 a 10 cogiendo el mismo. Sustituyen a la escalera de cápsulas y a los *options*.
+  - *Armas, una a la vez* (las otras guardan su nivel): abierto (de 3 a 9 disparos, más arco y daño), concentrado (daño y rapidez) y láser (atraviesa toda la pantalla, terreno incluido, y da a todos a la vez; en el 10 es continuo mientras se dispara o se carga).
+  - *Misiles, todos a la vez y cada uno con su cadencia:* de superficie (siguen el terreno; el primero al suelo, el segundo al techo…), teledirigidos y atómico (cada 8 a 4,5 s; también apaga los disparos).
+  - *Ayudas:* casco +35 %, escudo entero, y velocidad para esa fase (hasta 5).
+  - Mías: la cápsula de arma o de misil **cambia de tipo cada 1,6 s** hasta que te acercas, para poder elegir; el orden de lo que sale (`BAG`); que baste con derribar el 60 % de un escuadrón; y que perder una nave quite un tercio de los niveles.
+  - Los enemigos de la fase aguantan de 1,4 veces al principio a 4,2 al final (`LANE.tough`); los jefes, 1,6.
+- **The Hive Queen:** nunca recibió daño con abejas vivas (comprobado), pero entraba descubierta y se la podía herir antes de la primera oleada. Ahora **llega con la cúpula y sus abejas**, salen más (12, 14 y 16) y la ventana para herirla baja de 11 a 7 s.
+- **Cortinilla** (`src/screens/curtain.js`) entre pantallas: dos planchas del metal de los menús con filo de oro viejo. Al empezar, al llegar a una región, al salir de su ilustración, al acabar y entre portada, hangar, taller y colección. El juego espera mientras se mueve.
+- **Mecánicas de los 32 jefes:** propuestas en `docs/propuestas/mecanicas-de-jefes.md`. **Solo descritas; el autor las irá aprobando. No hacer ninguna sin su sí.**
+- **Medido** con el piloto automático, inmortal y con medio taller: de 3–5 golpes por enemigo en la segunda mitad a 4–10; muertos al primer golpe, de 25–55 % a 5–28 %. Fase lateral: sin mejoras 1 de 8, a media partida 2 de 5, a tope 3 de 5. Partidas: sin taller muere siempre en la primera región; con medio taller 0 de 3; con el taller entero, 1 de 3 (antes, 2 de 2). Las pruebas `pilot` y `routes` se han ajustado a eso: la victoria se comprueba con el taller entero, y la forja tiene más tiempo.
+- **Comprobado:** los 21 grupos de pruebas; en navegador, las armas a varios niveles, las cápsulas, la explosión atómica, el choque con su número y la cortinilla. Sin probar en una GPU real, con mando físico ni de oído.
+
 ## Calibración (0.23)
 
 Pedida por el autor punto por punto. Entre paréntesis, dónde se ajusta.
@@ -205,8 +225,8 @@ Salen en su región 7 de cada 10 veces; el resto, los de antes. *Data Vault* y *
 Datos en `src/data/lane.js` (números, guion, `THEMES`, jefes), siluetas en `lane-masks.js` y `lane-solid.js` y ejes de las torretas en `lane-rigs.js` (generados), mapa en `src/rules/lane-map.js`, reglas en `lane.js`, `lane-machines.js` y `lane-bosses.js`, dibujo en `src/draw/lane-show.js`. Ocupa una franja propia al final del mapa (`LANE_X`).
 
 - **Cómo se entra:** un tercer portal, en el centro, tras la primera región y después cada tres (`DRIFT` en `routes.js`). Es opcional y no cuenta como paso; los relojes se paran dentro.
-- **Cómo se juega:** la pantalla avanza sola y mide justo del techo al suelo. Se conservan el arma principal, el poder y las pasivas; el resto del arsenal duerme y vuelve intacto. Se monta otro con cápsulas (`LADDER`).
-- **Tres naves (0.23.0):** escudo de un golpe y casco por partes, ver «Calibración (0.23)». Al perder una nave se pierde la mitad de las piezas y la siguiente entra por la izquierda con unos segundos a salvo. Una cápsula con todo a bordo da otra, hasta tres.
+- **Cómo se juega:** la pantalla avanza sola y mide justo del techo al suelo. Se conservan el arma principal, el poder y las pasivas; el resto del arsenal duerme y vuelve intacto. Se monta otro con objetos, ver «Segunda calibración (0.24)».
+- **Tres naves (0.23.0):** escudo de un golpe y casco por partes, ver «Calibración (0.23)». Al perder una nave se pierde un tercio de los niveles y la siguiente entra por la izquierda con unos segundos a salvo.
 - **Sin naves, la corriente te suelta:** la partida sigue en el primer camino, con la mitad del casco como mucho y sin premio. No se puede morir dentro.
 - **Premio:** *Elite Arsenal*, a elegir una de tres armas ya evolucionadas, de cualquier Mark, que no ocupa hueco; y si no se pierde ninguna nave, una de las naves perdidas que falten (núcleos, si no falta ninguna).
 - **Ritmo:** avanza a 48 por segundo; antes, a 60. Los relojes de enemigos, jefes y viento van más despacio (`LANE.pace`).

@@ -4,9 +4,11 @@ export const THREAT = 45, REGION_TIME = 150; // strength that a region adds, in 
 // The regions are mazes and take longer than that: the clock of the enemies goes this much slower than that of the run.
 export const DRAG = .45, STRIDE = 72; // and what each region crossed adds to it
 export const LATE = 1080; // Seconds in a region before the Reaper comes for the ship. After the arrow that helps whoever is lost (rules/guide.js), so that it is of use.
-// By second, and by level of threat. From LONG seconds on their life grows in a straight line, and from level HARD their blows grow half as fast.
-const LONG = 620, HARD = 14, life = t => 1 + t / 92 + (t / 160) ** 2;
-export const RISE = { hp: t => t < LONG ? life(t) : life(LONG) * (1 + (t - LONG) / 640), blow: n => 1 + .056 * (n < HARD ? n : HARD + (n - HARD) * .5), speed: .018, haste: .035, champion: .013 };
+// By second, and by level of threat. A small ship takes two or three blows from the start. From LONG seconds on their life grows in a straight line, and from level HARD their blows grow half as fast.
+const LONG = 620, HARD = 14, life = t => 2.1 + t / 72 + (t / 128) ** 2;
+// While the shield holds, this part of a blow still reaches the hull. Armour never takes off more than `armour` of a blow.
+export const LEAK = .25, PLATED = .65;
+export const RISE = { hp: t => t < LONG ? life(t) : life(LONG) * (1 + (t - LONG) / 260), blow: n => 1 + .056 * (n < HARD ? n : HARD + (n - HARD) * .5), speed: .018, haste: .035, champion: .018, most: .22, boss: .14 };
 
 // The waves start slow and far away. With each level of threat, up to the last of PACE.full, the enemies fly faster, come closer, fire more often and are more.
 // Each pair: at the first level, and at that one. `fly`: their speed. `shot`: that of their bullets. `gap`: the distance they keep. `rest`: time between attacks. `crowd`: how many.

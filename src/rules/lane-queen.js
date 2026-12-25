@@ -11,16 +11,16 @@ const Q = QUEEN, ease = u => u * u * (3 - 2 * u), mix = (a, b, u) => a + (b - a)
 const spot = (f, [x, y]) => ({ x: f.x - (x - Q.pic[0] / 2) * Q.k, y: f.y + (y - Q.pic[1] / 2) * Q.k });
 const inside = (f, x, y, more = 0) => ((x - f.x) / (Q.size[0] * .42 + more)) ** 2 + ((y - f.y - 6) / (Q.size[1] * .36 + more)) ** 2 < 1;
 const bees = g => g.foes.filter(o => o.role === 'bee' && !o.gone).length;
-const swarm = (g, f) => { Object.assign(f, { s: 'hive', t0: 0, left: Q.bees + f.phase, next: .8, hit: true, eye: null, lasers: null, lunge: 0, busy: 0, warded: true }); emit(g, 'trial', { kind: f.kind }); };
+const swarm = (g, f) => { Object.assign(f, { s: 'hive', t0: 0, left: Q.bees + f.phase * 2, next: .8, hit: true, eye: null, lasers: null, lunge: 0, busy: 0, warded: true }); emit(g, 'trial', { kind: f.kind }); };
 export function createQueen({ bleed }) {
   return {
-    make: f => Object.assign(f, { own: { size: Q.size }, s: 'open', t0: 0, eye: null, rain: [], bits: [], drips: [], turn: 0, lunge: 0, busy: 0, wait: 1.6, warded: false, facing: Math.PI, tip: Q.size[0] / 2 }),
+    make: f => Object.assign(f, { own: { size: Q.size }, s: 'open', t0: 0, eye: null, rain: [], bits: [], drips: [], turn: 0, lunge: 0, busy: 0, wait: 1.6, warded: true, facing: Math.PI, tip: Q.size[0] / 2 }),
     // Shielded, shots break on the dome; what flies past it, towards a bee, goes on.
     meets(g, f, q) { if (f.warded) { const o = domeOf(f), x = q.x - o.x, y = q.y - o.y, d = Math.hypot(x, y); if (Math.abs(Math.atan2(Math.sin(Math.atan2(y, x) - o.a), Math.cos(Math.atan2(y, x) - o.a))) < DOME.half && d < o.r + q.r * .5 && d > o.r - 30) return true; } return inside(f, q.x, q.y, q.r * .5); },
-    wound(g, f, dmg, q) { if (f.warded || f.t < 2) { if (q.x != null) f.struck = { x: q.x, y: q.y }; return false; } const was = f.phase; bleed(g, f, dmg, q, [.66, .33]); if (f.phase !== was && !f.gone) swarm(g, f); return true; },
+    wound(g, f, dmg, q) { if (f.warded) { if (q.x != null) f.struck = { x: q.x, y: q.y }; return false; } const was = f.phase; bleed(g, f, dmg, q, [.66, .33]); if (f.phase !== was && !f.gone) swarm(g, f); return true; },
     think(g, f, dt) {
       const L = g.lane, p = g.player, home = L.x + g.view.w * Q.hold; f.dir = -1; f.t0 += dt; f.wait -= dt; f.seat = f.seat ?? f.x; f.seat = f.seat > home ? Math.max(home, f.seat - 150 * dt) : home; f.x = f.seat - f.lunge; const here = f.seat <= home, roof = ground(g.world, f.x, -1);
-      f.core = !f.warded; honey(g, f, dt); if (!here) return;
+      f.core = !f.warded; honey(g, f, dt); if (!here) return; if (!f.begun) { f.begun = true; swarm(g, f); return; } // She arrives covered: first, her bees.
       if (f.s === 'hive') {
         // Down, and up with all her strength. The hall shakes, and the honey of the ceiling comes loose.
         const u = f.t0 % Q.beat / Q.beat, top = Math.max(CY - HALF, roof) + Q.size[1] * .44, low = top + 72, y = u < .62 ? mix(top, low, ease(u / .62)) : u < .76 ? mix(low, top, (u - .62) / .14) : top; f.y += clamp(y - f.y, -560 * dt, 560 * dt);
