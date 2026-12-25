@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.26.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.26.1**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 57 naves, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -144,6 +144,12 @@ El autor lo pidió para probarlo. Es el mismo `game/` dentro de una ventana de E
 - El progreso va a `%APPDATA%\Veilfarers Survivors`, aparte del que haya en el navegador. No se copia de uno a otro.
 - Sin firma digital: Windows avisa de editor desconocido.
 - **Comprobado** con la versión de Linux del mismo programa: abre, juega, guarda, cambia de pantalla y cierra. **El `.exe` no se ha podido ver funcionando**: en Wine 9 arranca, pero ahí ningún Electron abre ventanas, tampoco el original sin el juego. Falta probarlo en un Windows real, con mando y con tarjeta gráfica.
+
+## Luces por zonas (0.26.1)
+El autor, con el programa: «va a 26 frames por segundo».
+- **Causa principal medida:** cada píxel recorría las 36 luces, le llegaran o no: un 70 % del dibujo. Ahora `lit` (`draw/gl.js`) parte la imagen en 16 × 9 zonas y cada una solo calcula las suyas. La imagen es idéntica píxel a píxel; con el procesador (aquí no hay tarjeta) un combate a 1920 × 1080 baja de 579 a 219 ms.
+- Si el juego baja de calidad, las láminas se reducen con un filtro más barato.
+- **F3** dice además cuánto se va en reglas, dibujo, panel y tarjeta. **Falta medirlo en el equipo del autor.** Si «drawing» o «card» son bajos y aun así va lento, mirar los tres lienzos 2D (`pic`) y el paso de sus láminas a la tarjeta.
 
 ## Música y sonidos (0.26.0)
 Todo lo eligió el autor: *Sci-Fi Action* para los lugares, *Epic Adventure* para los jefes, Kenney para armas, escenario y menús.

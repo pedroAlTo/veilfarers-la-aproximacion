@@ -3653,21 +3653,41 @@ void main(){
       acid ??= program(ACID); if (shape !== s.mask) { shape = s.mask; glass ??= texture(true); send(glass, shape); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.MIRRORED_REPEAT); }
       const to = target('wet', W, H); gl.useProgram(acid.p); bind(acid, 0, 'scene', from.tex); bind(acid, 1, 'N', input.N); bind(acid, 2, 'mask', glass); gl.uniform4f(acid.u('view'), ...s.view); gl.uniform2f(acid.u('span'), ...s.span); gl.uniform1f(acid.u('level'), s.level); gl.uniform1f(acid.u('t'), s.t); gl.uniform3f(acid.u('lamp'), ...s.lamp); rip.fill(0); s.rip.forEach((q, i) => rip.set(q, i * 3)); gl.uniform3fv(acid.u('rip'), rip); pass(to.fb, W, H); return to;
     }
+    // The picture is lit in pieces, each one only with the lights that reach it: a light costs where it shines and nowhere else.
+    const COLS = 16, ROWS = 9;
+    function lit(to, W, H, lights) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, to); gl.viewport(0, 0, W, H); gl.enable(gl.SCISSOR_TEST); let was = null;
+      for (let j = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++) {
+        const x = Math.floor(i * W / COLS), y = Math.floor(j * H / ROWS), x2 = Math.floor((i + 1) * W / COLS), y2 = Math.floor((j + 1) * H / ROWS); let n = 0, key = '';
+        for (let k = 0; k < lights.length; k++) { const l = lights[k], dx = l.x - Math.max(x, Math.min(l.x, x2)), dy = l.y - Math.max(y, Math.min(l.y, y2)); if (dx * dx + dy * dy >= l.r * l.r) continue; pos[n * 4] = l.x; pos[n * 4 + 1] = l.y; pos[n * 4 + 2] = l.r; pos[n * 4 + 3] = l.z || 26; col.set(l.c, n * 3); n++; key += k + ' '; }
+        if (key !== was) { was = key; gl.uniform1f(light.u('count'), n); if (n) { gl.uniform4fv(light.u('L'), pos, 0, n * 4); gl.uniform3fv(light.u('C'), col, 0, n * 3); } }
+        gl.scissor(x, H - y2, x2 - x, y2 - y); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
+      gl.disable(gl.SCISSOR_TEST);
+    }
+    // How long the card takes with a frame, for F3. The answer comes a few frames later.
+    const clock = gl.getExtension('EXT_disjoint_timer_query_webgl2'); let asked = null, waiting = false, spent = null;
+    function timed(work) {
+      if (!clock) { work(); return; } if (waiting && gl.getQueryParameter(asked, gl.QUERY_RESULT_AVAILABLE)) { if (!gl.getParameter(clock.GPU_DISJOINT_EXT)) spent = gl.getQueryParameter(asked, gl.QUERY_RESULT) / 1e6; waiting = false; }
+      if (waiting || !api.watch) { work(); return; } asked ??= gl.createQuery(); gl.beginQuery(clock.TIME_ELAPSED_EXT, asked); work(); gl.endQuery(clock.TIME_ELAPSED_EXT); waiting = true;
+    }
     const info = gl.getExtension('WEBGL_debug_renderer_info');
-    return {
-      card: String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)),
+    const api = {
+      watch: false, get spent() { return spent; }, card: String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)),
       haze(source) { send(haze, source); }, layer(id, { deep, near }) { const [d, n] = [deep, near].map(i => { const t = texture(true, true); send(t, i); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, i === deep ? gl.MIRRORED_REPEAT : gl.CLAMP_TO_EDGE); return t; }); layers.set(id, { d, n, deep, near }); }, hasLayer: id => layers.has(id),
-      render(pictures, W, H, s) {
+      render(pictures, W, H, s) { timed(() => frame(pictures, W, H, s)); },
+    };
+    function frame(pictures, W, H, s) {
         send(input.A, pictures.A); send(input.N, pictures.N); send(input.E, pictures.E); let scene = target('scene', W, H); const w2 = W >> 2, h2 = H >> 2, w3 = W >> 4, h3 = H >> 4, L = layers.get(s.region);
         gl.useProgram(light.p); bind(light, 0, 'A', input.A); bind(light, 1, 'N', input.N); bind(light, 2, 'E', input.E); bind(light, 3, 'near', L.n); bind(light, 4, 'haze', haze); bind(light, 5, 'deep', L.d); const zoom = 2 / s.scale, tall = part => H * zoom + part * Math.max(0, s.tall - H * zoom), high = (i, most) => Math.min(most, i.height * zoom), dh = high(L.deep, tall(.03)), nh = tall(.34), nr = high(L.near, nh); // never larger than they are: a pixel of theirs is, at most, a pixel of the picture
         gl.uniform3f(light.u('deepSize'), dh * L.deep.width / L.deep.height, dh, (tall(.03) - dh) / 2); gl.uniform3f(light.u('nearSize'), nr * L.near.width / L.near.height, nr, nh); gl.uniform1f(light.u('nearFog'), s.look.near); gl.uniform4f(light.u('deepTint'), ...s.look.deep); gl.uniform2f(light.u('res'), W, H); gl.uniform2f(light.u('cam'), s.x, s.y); gl.uniform1f(light.u('t'), s.time); gl.uniform1f(light.u('zoom'), zoom);
         for (const k of ['fog', 'neb1', 'neb2', 'neb3', 'amb', 'keyc']) gl.uniform3fv(light.u(k), s.look[k]);
-        const n = Math.min(MAX_LIGHTS, s.lights.length); s.lights.slice(0, n).forEach((l, i) => { pos.set([l.x, l.y, l.r, l.z || 26], i * 4); col[i * 3] = l.c[0]; col[i * 3 + 1] = l.c[1]; col[i * 3 + 2] = l.c[2]; }); gl.uniform1f(light.u('count'), n); gl.uniform4fv(light.u('L'), pos); gl.uniform3fv(light.u('C'), col); pass(scene.fb, W, H); if (s.acid) scene = liquid(s.acid, scene, W, H);
+        lit(scene.fb, W, H, s.lights.slice(0, MAX_LIGHTS)); if (s.acid) scene = liquid(s.acid, scene, W, H);
         gl.useProgram(blur.p); const go = (from, extra, to, w, h, dx, dy, first) => { bind(blur, 0, 'src', from); bind(blur, 1, 'src2', extra); gl.uniform2f(blur.u('step1'), dx, dy); gl.uniform1f(blur.u('first'), first); pass(to.fb, w, h); }, a1 = target('a1', w2, h2), a2 = target('a2', w2, h2), b1 = target('b1', w3, h3), b2 = target('b2', w3, h3);
         go(input.E, scene.tex, a1, w2, h2, 1.4 / W, 0, 1); go(a1.tex, a1.tex, a2, w2, h2, 0, 1 / h2, 0); go(a2.tex, a2.tex, b1, w3, h3, .8 / w3, 0, 0); go(b1.tex, b1.tex, b2, w3, h3, 0, .9 / h3, 0);
         gl.useProgram(final.p); bind(final, 0, 'scene', scene.tex); bind(final, 1, 'g1', a2.tex); bind(final, 2, 'g2', b2.tex); gl.uniform2f(final.u('res'), W, H); gl.uniform2f(final.u('outp'), canvas.width, canvas.height); gl.uniform4f(final.u('wave'), ...s.wave); gl.uniform1f(final.u('hurt'), s.hurt); gl.uniform3f(final.u('iris'), ...(s.iris || [0, 0, -1])); gl.uniform1f(final.u('t'), s.time); pass(null, canvas.width, canvas.height);
-      },
-    };
+    }
+    return api;
   }
 
   // Fire and smoke, computed as noise that eats a ball from the inside out. Each frame has the three pictures.
@@ -4506,9 +4526,9 @@ void main(){
       // The screen shape decides the picture: always about the same area, so a phone held upright also works.
       resize(w, h) { const k = narrow === 'belly' ? Math.max(INSIDE[0] / w, INSIDE[1] / h) : narrow ? data.LANE.half * 2 * rules.TILE / h : Math.min(Math.sqrt(ZOOMS[zoom][0] ** 2 * .5625 / (w * h)), (rules.WORLD_H - 8) / h), wide = narrow ? w * k : ZOOMS[zoom][0]; // the side-scrolling stage fills the screen from its ceiling to its floor
         R = Math.min(QUALITY[quality].wide, Math.max(1280, Math.round(w * (devicePixelRatio || 1)))) / wide; // at its best, a pixel of the picture is a pixel of the screen
-        U = wide / 640; W = Math.round(w * k); H = Math.round(h * k); for (const q of 'ANE') { pic[q].width = Math.round(W * R); pic[q].height = Math.round(H * R); ctx[q].setTransform(R, 0, 0, R, 0, 0); ctx[q].imageSmoothingEnabled = true; ctx[q].imageSmoothingQuality = 'medium'; } const ratio = Math.min(QUALITY[quality].dense, devicePixelRatio || 1); canvas.width = gl ? Math.round(w * ratio) : pic.A.width; canvas.height = gl ? Math.round(h * ratio) : pic.A.height; canvas.style.width = w + 'px'; canvas.style.height = h + 'px'; },
+        U = wide / 640; W = Math.round(w * k); H = Math.round(h * k); for (const q of 'ANE') { pic[q].width = Math.round(W * R); pic[q].height = Math.round(H * R); ctx[q].setTransform(R, 0, 0, R, 0, 0); ctx[q].imageSmoothingEnabled = true; ctx[q].imageSmoothingQuality = quality === BEST ? 'medium' : 'low'; } const ratio = Math.min(QUALITY[quality].dense, devicePixelRatio || 1); canvas.width = gl ? Math.round(w * ratio) : pic.A.width; canvas.height = gl ? Math.round(h * ratio) : pic.A.height; canvas.style.width = w + 'px'; canvas.style.height = h + 'px'; },
       // For slow machines: first fewer lights, and then a smaller picture. main.js calls it when the game runs under 40 images per second, and goes back up when there is room.
-      get quality() { return quality; }, get best() { return BEST; }, get picture() { return [pic.A.width, pic.A.height, canvas.width, canvas.height]; }, get card() { return gl ? gl.card : 'no WebGL'; }, get pieces() { return chunks.size; }, turn(by) { const to = Math.max(0, Math.min(BEST, quality + by)); if (to === quality) return false; quality = to; view.resize(innerWidth, innerHeight); return true; },
+      get quality() { return quality; }, get best() { return BEST; }, get picture() { return [pic.A.width, pic.A.height, canvas.width, canvas.height]; }, get spent() { return gl?.spent; }, set watch(v) { if (gl) gl.watch = v; }, get card() { return gl ? gl.card : 'no WebGL'; }, get pieces() { return chunks.size; }, turn(by) { const to = Math.max(0, Math.min(BEST, quality + by)); if (to === quality) return false; quality = to; view.resize(innerWidth, innerHeight); return true; },
       reset() { fusions.reset(); evolved.reset(); parts.length = numbers.length = lamps.length = 0; cam.set = false; wave = null; hurtGlow = 0; seen.fill(0); empty(); },
       draw(g, dt, moving = true) {
         const room_ = g.den?.kind === 'hangar' ? hangar : belly, I = g.den && g.den.s !== 'gulp' && room_.ready ? g.den : null, form = g.lane ? 'lane' : I ? 'belly' : ''; opened += dt; if (inner !== !!I) { inner = !!I; opened = 0; empty(); parts.length = numbers.length = lamps.length = 0; } if (narrow !== form) { narrow = form; view.resize(innerWidth, innerHeight); cam.set = false; }
