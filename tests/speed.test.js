@@ -1,0 +1,7 @@
+// The quality that lowers itself, and the arrival that must not be told twice.
+import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
+globalThis.addEventListener ??= () => {}; const { createSpeed } = await import('../src/screens/speed.js');
+const make = () => { const kept = [], view = { quality: 4, best: 4, card: 'x', turn(by) { const to = Math.max(0, Math.min(4, view.quality + by)), moved = to !== view.quality; view.quality = to; return moved; } }; return { view, kept, s: createSpeed(view, () => {}, q => kept.push(q)) }; };
+test('un equipo que no llega ni a diez imágenes por segundo también baja la calidad, y se recuerda', () => { const { view, kept, s } = make(); for (let i = 0; i < 100; i++) s.frame(.1); assert.ok(view.quality <= 1, String(view.quality)); assert.equal(kept.at(-1), view.quality); });
+test('una imagen larga suelta no baja nada, y con margen vuelve a subir', () => { const { view, s } = make(); for (let i = 0; i < 1200; i++) s.frame(i % 100 ? 1 / 60 : .1); assert.equal(view.quality, 4); view.turn(-1); for (let i = 0; i < 1200; i++) s.frame(1 / 60); assert.equal(view.quality, 4); });
+test('la llegada a la primera región no queda pendiente: la cortinilla sale una vez', () => { const t = readFileSync('src/main.js', 'utf8'), at = t.indexOf('function launch('); assert.match(t.slice(at, at + 1100), /coming = e\.kind; \} ui\.g\.events = \[\];/); });
