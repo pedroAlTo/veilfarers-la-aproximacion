@@ -1,5 +1,5 @@
 // The bosses of the side-scrolling stage. Each one has a single place where it can be hurt.
-//   `make`: what it needs. `meets`: whether a shot touches it. `wound`: false when the blow does nothing. `think`: what it does. `tell`: what its bar says. `bumps`: whether it touches the ship.
+//   `make`: what it needs. `meets`: whether a shot touches it. `wound`: false when the blow does nothing. `think`: what it does. `bumps`: whether it touches the ship.
 import { HARVESTER, GUARDIAN, FOES } from '../data/index.js';
 import { TILE } from './world.js';
 import { ground, tusk } from './lane-map.js';
@@ -35,7 +35,6 @@ const H = HARVESTER, harvester = {
     for (const y of [-84, -52, 52, 84]) fire(g, f.x - 196, f.y + y, Math.PI, 260, 4); if (f.phase > 2) for (const q of [-.5, .5]) fire(g, f.x - 190, f.y, to(g, f) + q, 150); f.wait = f.phase > 1 ? 1.05 : 1.35;
   },
   bumps: (f, p) => FOES.harvester.parts.some(q => Math.abs(f.x + q * f.dir - p.x) < FOES.harvester.r + 10) && Math.abs(f.y - p.y) < FOES.harvester.r + 4,
-  tell: f => f.shutters.length ? 'Fly in front of its mouth: break the shutters' : f.open > 0 ? 'Core open' : 'Core shut',
 };
 
 // ── The guardians: only the inside of the mouth, and only while it is open. What grows in front of them guards it ──
@@ -77,7 +76,5 @@ const guardian = {
     else { if (n % 4) for (let i = -2; i < 3; i++) fire(g, x, y, a + i * .2, 165, 4); else for (let i = 0; i < 15; i++) if (i % 5 !== 2) fire(g, x, y, Math.PI / 2 + (i + .5) / 15 * Math.PI, 118, 4); if (f.phase > 2) ray(g, f, 11, 1, .8, f.own.core[1]); f.wait = 1.7 * quick; }
   },
   bumps: (f, p) => !hidden(f) && ((p.x - f.x) / (f.own.size[0] * .42)) ** 2 + ((p.y - f.y) / (f.own.size[1] * .45)) ** 2 < 1,
-  tell: f => f.sunk > 0 ? 'It is coming back at another height' : f.busy > 0 && f.own.own === 'inhale' ? 'It breathes in: fly away, and shoot into it' : f.busy > 0 && f.own.own === 'flares' ? 'Fire from the ground: over it, or through the arch' : f.open > 0 ? 'It is open: shoot into its light' : 'It is shut. Wait for it to open.',
 };
 export const LANE_BOSS = { harvester, gorger: guardian, mandible: createQueen({ bleed }), orrery: createRing({ bleed, strike }), shellback: guardian, crucible: guardian, ...Object.fromEntries(['oldshaft', 'oracle', 'observatory', 'nightbloom', 'archivist', 'turbine'].map(k => [k, guardian])) };
-export const laneTell = f => LANE_BOSS[f.kind].tell(f);

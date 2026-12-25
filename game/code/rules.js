@@ -488,7 +488,6 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
         else { const o = spot(f, Q.gun), a = Math.atan2(p.y - o.y, p.x - o.x); for (let i = -2; i < 3; i++) fire(g, o.x, o.y, a + i * .2, 165, 4); f.wait = 1.3; }
       },
       bumps: (f, p) => inside$3(f, p.x, p.y, 6),
-      tell: f => f.warded ? 'Shielded: kill her bees' : f.eye != null ? 'Her eyes are loading: out of their line' : f.busy ? 'She is going to charge: out of her line' : 'Hit her now',
     };
   }
   // Two rays, one from each eye. They look for the ship, stop looking, and burn. From her second phase on they open like scissors.
@@ -565,12 +564,11 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
         for (const q of g.shots) { if (q.gone) continue; const u = x - q.x, v = y - q.y, l = hypot$4(u, v) || 1, V = hypot$4(q.vx || 0, q.vy || 0) || 300; if (!q.drawn) { q.drawn = true; const e = hypot$4(x - p.x, y - p.y) || 1; q.x = p.x + (x - p.x) / e * 16; q.y = p.y + (y - p.y) / e * 16; q.vx = (x - p.x) / e * V; q.vy = (y - p.y) / e * V; } else if (l < data.RING.orb * .6) q.gone = true; else if (l < data.RING.outer) { q.vx = u / l * V; q.vy = v / l * V; } if (q.a != null) q.a = atan2$1(q.vy, q.vx); }
       },
       bumps: () => false,
-      tell: f => f.sunk > 0 ? 'It is coming' : f.gate === 'shut' ? 'The ring is shut: wait for its gap' : f.left < data.RING.warn ? f.in ? 'It is going to bite: out through the gap' : 'It is going to bite its tail' : f.in ? 'Turn with the gap, and shoot its sun' : 'Cross the gap: it can only be hurt from the centre',
     };
   };
 
   // The bosses of the side-scrolling stage. Each one has a single place where it can be hurt.
-  //   `make`: what it needs. `meets`: whether a shot touches it. `wound`: false when the blow does nothing. `think`: what it does. `tell`: what its bar says. `bumps`: whether it touches the ship.
+  //   `make`: what it needs. `meets`: whether a shot touches it. `wound`: false when the blow does nothing. `think`: what it does. `bumps`: whether it touches the ship.
   const phaseTo = (g, f, n) => { f.phase = n; f.wait = 1.6; g.bullets.length = 0; emit(g, 'phase', { kind: f.kind, level: n, x: f.x, y: f.y }); };
   // Life goes down by thirds: a phase never runs over into the next one.
   function bleed$1(g, f, dmg, q, cuts) { const cut = f.maxHp * (cuts[f.phase - 1] ?? 0); f.hp = Math.max(cut, f.hp - dmg); f.flash = .08; if (q.kind === 'charge' && dmg > 45) emit(g, 'number', { x: f.x, y: f.y - 40, value: Math.round(dmg), crit: true }); if (f.hp <= 0) finish$1(g, f); else if (f.hp <= cut) phaseTo(g, f, f.phase + 1); return true; }
@@ -598,7 +596,6 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
       for (const y of [-84, -52, 52, 84]) fire(g, f.x - 196, f.y + y, Math.PI, 260, 4); if (f.phase > 2) for (const q of [-0.5, .5]) fire(g, f.x - 190, f.y, to(g, f) + q, 150); f.wait = f.phase > 1 ? 1.05 : 1.35;
     },
     bumps: (f, p) => data.FOES.harvester.parts.some(q => Math.abs(f.x + q * f.dir - p.x) < data.FOES.harvester.r + 10) && Math.abs(f.y - p.y) < data.FOES.harvester.r + 4,
-    tell: f => f.shutters.length ? 'Fly in front of its mouth: break the shutters' : f.open > 0 ? 'Core open' : 'Core shut',
   };
 
   // ── The guardians: only the inside of the mouth, and only while it is open. What grows in front of them guards it ──
@@ -640,10 +637,8 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
       else { if (n % 4) for (let i = -2; i < 3; i++) fire(g, x, y, a + i * .2, 165, 4); else for (let i = 0; i < 15; i++) if (i % 5 !== 2) fire(g, x, y, Math.PI / 2 + (i + .5) / 15 * Math.PI, 118, 4); if (f.phase > 2) ray$2(g, f, 11, 1, .8, f.own.core[1]); f.wait = 1.7 * quick; }
     },
     bumps: (f, p) => !hidden(f) && ((p.x - f.x) / (f.own.size[0] * .42)) ** 2 + ((p.y - f.y) / (f.own.size[1] * .45)) ** 2 < 1,
-    tell: f => f.sunk > 0 ? 'It is coming back at another height' : f.busy > 0 && f.own.own === 'inhale' ? 'It breathes in: fly away, and shoot into it' : f.busy > 0 && f.own.own === 'flares' ? 'Fire from the ground: over it, or through the arch' : f.open > 0 ? 'It is open: shoot into its light' : 'It is shut. Wait for it to open.',
   };
   const LANE_BOSS = { harvester, gorger: guardian, mandible: createQueen({ bleed: bleed$1 }), orrery: createRing({ bleed: bleed$1, strike: strike$1 }), shellback: guardian, crucible: guardian, ...Object.fromEntries(['oldshaft', 'oracle', 'observatory', 'nightbloom', 'archivist', 'turbine'].map(k => [k, guardian])) };
-  const laneTell = f => LANE_BOSS[f.kind].tell(f);
 
   // What the ship picks up and fires in the Slipstream: one gun, one kind of missile, and what helps it. Numbers in data/lane-arsenal.js.
   const STARTS = () => ({ gun: 'focus', arms: { focus: 1 } });
@@ -1514,7 +1509,6 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
       for (const o of g.foes) { if (o === b.foe || o.gone) continue; o.t += dt; o.flash -= dt; o.pearl -= dt; o.frozen -= dt; o.dir = -1; if (!(o.frozen > 0)) { o.x -= (data.HANGAR.v + b.phase * 14) * dt * (o.slow > 0 ? .5 : 1); o.y = b.y + o.row + sin$3(o.t * 2.2 + o.seed) * 9; } o.slow -= dt; if (o.x < b.x - 20) o.gone = true; else if (hypot$3(o.x - p.x, o.y - p.y) < 25 && p.inv <= 0) { o.gone = true; emit(g, 'boom', { x: o.x, y: o.y, r: 8, kind: data.HANGAR.who }); hurt(g, data.HANGAR.dmg + grade(g) * 3, data.HANGAR.who); if (g.state !== 'play') return; } }
       if (b.u >= 1) { b.vent = 1; emit(g, 'inferno', { x: b.foe.x, y: b.foe.y }); caught(g, 'reactor'); if (g.state === 'play') eject(g, false); }
     },
-    tell: b => b.s === 'gulp' ? 'Into the hangar' : b.s === 'spit' ? b.won ? 'Its reactor is broken' : b.own ? 'Out in time' : 'It vents the reactor on you' : b.shut > 0 ? 'The doors are shutting: out, or break the reactor now' : 'Shoot the reactor. Its fighters come head-on',
   };
 
   // Inside a boss. The Trench swallows the ship (belly.js); into the hangar of the Iron Goliath it goes by itself (hold.js).
@@ -1550,7 +1544,6 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
     const raw = o.seen - o.hp, [least, most] = P.life; o.hp = o.seen = 1e9; o.gone = false; if (raw > 0) { b.hit = .35; b.store = min$2(1 / least, b.store + raw / (b.by.maxHp * P.share)); } if ((b.hit -= dt) > 0) { const n = clamp(b.store, dt / most, dt / least); b.store = max$2(0, b.store - n); b.life -= n; }
     if (b.life <= 0) { eject(g, true); return; } P.step(g, b, dt, s, raw > 0); for (const key of ['foes', 'shots', 'lines', 'beams', 'bullets', 'items', 'shards']) if (g[key].some(q => q.gone)) g[key] = g[key].filter(q => !q.gone);
   }
-  const denTell = b => placeOf(b).tell(b);
 
   // The stomach of The Trench (what is common to every inside, in den.js). Acid rises and drips from the ceiling, and an organ hangs from it. Break the organ and it spits the ship out, coughing, with its light in the open.
   const K = data.BELLY.k, { sin: sin$1, cos: cos$1, max: max$1, min: min$1, hypot: hypot$1, abs: abs$1 } = Math;
@@ -1582,7 +1575,6 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
       b.sear -= dt; b.wet = p.y + 6 > b.y + acidAt(b, x); if (b.wet && b.sear <= 0) { b.sear = data.BELLY.sear; p.inv = min$1(p.inv, p.sore || 0); if (p.inv < .5) p.inv = 0; hurt(g, s.hull * data.BELLY.burn, 'acid'); p.ky = -150; b.ripples.push({ x, y: b.level, t: 0, wet: true }); emit(g, 'drip', { x: p.x, y: b.y + b.level, hit: true }); }
       if (g.state === 'play' && u >= 1) { caught(g, 'acid'); if (g.state === 'play') eject(g, false); }
     },
-    tell: b => b.s === 'gulp' ? 'It swallows you' : b.s === 'spit' ? b.won ? 'It coughs you out' : 'It spits out what is left' : b.u > .72 ? 'The acid is almost at the top' : 'Break the organ that hangs before the acid fills it',
   };
 
   // The bosses in pieces. Their bodies stop every shot: each one can only be hurt where, and when, its own rule says.
@@ -1632,7 +1624,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   }
 
   // ── Each one ───────────────────────────────────────────────────────────────────────────────
-  // `m` is its memory. Each says in `f.say` what its bar tells.
+  // `m` is its memory.
   // Where the Admiral makes its arms, by layers: `under` come out from behind the hull, the others in front of it. Mount in its picture, and to which side each one curls.
   const DECK = [{ at: [900, 880], side: 1 }, { at: [260, 500], side: -1, under: true }, { at: [440, 850], side: 1 }, { at: [950, 400], side: -1, under: true }, { at: [1230, 890], side: 1, under: true }];
   // How much each link has to turn for `n` links of length `l` to span a distance.
@@ -1660,7 +1652,6 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
       if (u > t1 && shut <= 0 && !m.slam) { m.slam = true; const w = b.out({ x, y: gap }); emit(g, 'slam', { x: w.x, y: w.y }); } if (u < t1) m.slam = false;
       if (u > t1 && k < .3 && !m.caught && within) { m.caught = true; const w = b.out({ x: x - 70, y: gap }); if (caught(g, f.kind)) { g.player.x = w.x; g.player.kx = f.dir * 620; g.player.ky = 0; } }
       if (b.every('gun', k > .3 ? 2.1 : 1.35)) b.fire(m['tip' + (m.n = (m.n || 0) + 1) % 2], 1 + (f.phase > 1), .16, 150); if (f.phase > 1 && k > .9 && !m.shot) { m.shot = true; b.fire(o, 3 + f.phase * 2, .15, 118, 'veil'); } if (u < .3) m.shot = false;
-      f.say = m.spent && within && left > 0 ? 'Reactor sealed. The gates are shutting: get out' : m.dip ? 'A feint: they open again' : open ? within ? left < 1.2 ? 'The gates are shutting: get out' : 'Hit the reactor. The faster it beats, the sooner they shut' : 'Gates open: get in between them. From outside it barely feels it' : u < t0 ? 'The gates are about to open' : m.spent ? 'Reactor sealed: wait for the gates' : 'Gates shut';
     },
     // A refinery inside a rock. It splits in two, and each half in two; the last pieces look for each other and join again.
     quebranta(g, f, m, b) {
@@ -1674,7 +1665,6 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
       }
       m.rocks = m.rocks.filter(o => !o.gone).concat(born);
       // Two small pieces of the same rock that live too long are a rock again.
-      f.say = m.rocks.some(o => o.k > 1) ? 'Break the small ones before they join again' : m.rocks[0]?.k ? 'Break both halves' : 'Shoot between its shards';
       for (const o of m.rocks) if (o.k === 2 && (o.age += b.dt) > d.mend) { const q = m.rocks.find(n => n !== o && n.mum === o.mum && n.age > d.mend - 1); if (!q) { continue; } const D = hypot(q.x - o.x, q.y - o.y) || 1; for (const [i, n] of [[1, o], [-1, q]]) { n.vx = i * (q.x - o.x) / D * 190; n.vy = i * (q.y - o.y) / D * 190; } if (D < 60) { b.drop(o.id); b.drop(q.id); o.gone = q.gone = true; m.again = (m.again || 0) + 1; heal$2(f, d.share[1]); m.rocks.push({ id: o.mum + '*' + m.again, k: 1, x: o.x, y: o.y, vx: d.speed[1] * .7, vy: d.speed[1] * .6, spin: 0 }); emit(g, 'mended', { x: o.x, y: o.y }); } break; }
       m.rocks = m.rocks.filter(o => !o.gone); if (m.rocks.length) { const o = m.rocks[0]; f.x = o.x; f.y = o.y; f.dir = sign(g.player.x - f.x) || f.dir; if (b.every('fire', 1.7)) { const q = m.rocks[floor(g.rng() * m.rocks.length)], w = atan2(g.player.y - q.y, g.player.x - q.x); for (let i = -1; i < 2; i++) bullet(g, q.x, q.y, w + i * .4, 100, 5); } }
     },
@@ -1706,7 +1696,6 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
       const { tip, a: turn } = b.maw({ x: 40, y: 0 }, s, open, tilt), o = b.spot('skull', { x: 40, y: 0 }, s, turn, P.skull.crystal); f.bone = { ...o, a: turn + P.skull.axis }; b.body({ x: 0, y: -6 }, 66); b.body({ x: -62, y: 8 }, 48); b.body(tip, 40, m.s === 'lunge' ? d.maul : 0);
       // The crystal can always be reached, but between two attacks it only gives so much.
       if (m.s === 'charge' || m.s === 'sweep') b.drop('gem'); else if (!m.spent) { if (b.node('gem', o, 27, d.share, { feeds: true, look: 'red' })) { m.spent = true; b.fire(o, 7, .3, 130, 'veil', 5); } } else b.drop('gem');
-      f.say = m.s === 'sweep' ? covered(g) ? 'Stay inside' : 'The ray sweeps from the floor to the ceiling' : m.s === 'charge' ? covered(g) ? 'Stay inside' : g.cover ? 'Break into the wreckage and take cover' : 'It drinks from its chains: look for cover' : m.s === 'gape' ? 'It is going to bite: out of its way' : m.s === 'tired' ? 'Exhausted: hit the crystal of its brow' : m.spent ? 'The crystal is dark: survive its next attack' : 'Hit the crystal of its brow';
     },
     // Three moths and only one of flesh: the one with the round pink crystal. Shots on a reflection come back.
     vespera(g, f, m, b) {
@@ -1717,7 +1706,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
         if (real) { b.drop('m' + j); if (!m.spent && b.node('real', o, 28, d.share, { feeds: true, look: 'pink' })) { m.spent = true; b.burst(o, 14, 115, 'veil', 4); } if (f.nodes.real && f.nodes.real.hp < f.nodes.real.maxHp) m.hurt = true; if (b.every('fire', 1.4)) b.fire(o, 3, .26, 138, 'veil'); }
         else { b.node('m' + j, o, 30, 1, { shy: true, look: 'glass' }); const q = f.nodes['m' + j]; if (q?.struck && m.glare <= 0) { m.glare = .8; b.fire(o, 3 + f.phase, .17, 190, 'veil', 5); emit(g, 'block', { x: q.x, y: q.y }); } if (q) q.struck = false; if (m.wrath > 0) b.burst(o, 10, 105, 'veil', 3); }
       }
-      m.wrath = 0; f.say = m.spent ? 'It hides among its reflections' : 'Find the round pink crystal. Reflections shoot back';
+      m.wrath = 0;
     },
     // A serpent of ice with no wound to open. What hurts it hangs over its back: three icicles, held by a crystal each.
     boreal(g, f, m, b) {
@@ -1736,7 +1725,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
         c.v += 760 * b.dt; c.fall += c.v * b.dt; const low = { x: p.x, y: p.y + 84 }, w_ = b.out(low), back = parts.find(q => hypot(q.x - low.x, q.y - low.y) < q.r + 14); if (hypot(w_.x - g.player.x, w_.y - g.player.y) < 24) b.bite(.25);
         if (back) { c.spent = true; f.hp -= f.maxHp * d.share; f.flash = .3; m.hit = 0; m.at = back.u; m.wait = min(m.wait ?? 9, 1.4); emit(g, 'crack', { ...w_ }); emit(g, 'boom', { ...w_, r: 26, kind: f.kind }); for (const o of m.ice) o.cool = max(o.cool, 2.8); for (let q = 0; q < 3; q++) b.drop('ice' + q); } else if (p.y > 300) { c.v = c.fall = 0; c.cool = 2.3; }
       }); if (m.ice.every(c => c.spent)) m.ice.forEach((c, j) => Object.assign(c, { spent: false, fall: 0, v: 0, cool: 2.4 + j * .4 }));
-      f.say = m.hit < .9 ? 'Right on its back!' : m.lunge != null ? 'It is going to bite: out of its way' : 'Shots do not hurt it. Bring the ice down on its back'; f.head = b.out(tip);  },
+      f.head = b.out(tip);  },
     // A serpent of slag that hunts the ship round the arena. One vertebra burns; the next one lights when it breaks. It stops to breathe fire.
     caldera(g, f, m, b) {
       const { d } = b, a = arena(f.region), p = g.player, N = 9, GAP = 58; m.a ??= f.dir > 0 ? 0 : PI; m.left ??= 6; m.trail ??= Array.from({ length: 140 }, (_, i) => ({ x: f.x - cos(m.a) * i * 5, y: f.y - sin(m.a) * i * 5 })); m.wait = (m.wait ?? 4) - b.dt * b.fury; f.band = null;
@@ -1748,7 +1737,6 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
       for (let i = N - 1; i >= 0; i--) { const q = spot(i), r = m.trail[min(139, floor(26 / 5 + i * GAP / 5) + 4)], back = atan2(r.y - q.y, r.x - q.x); f.shapes.push({ key: 'scale', x: q.x, y: q.y, k: (138 - i * 6) / 324, a: back + sin(f.t + i) * .25, alpha: 1, free: true }); f.hull.push({ x: q.x, y: q.y, r: 42 - i * 2, bite: 0 }); if (i === m.left + 1) hot = q; }
       f.shapes.push({ key: 'jaw', ...jawOf(f, jaw)[1] }, { key: 'skull', ...jawOf(f, jaw)[0] }); f.hull.push({ x: f.x + cos(m.a) * 62, y: f.y + sin(m.a) * 62, r: 40, bite: 0 });    if (hot && m.hush <= 0) { f.shapes.push({ key: 'core', ...hot, k: .32, a: f.t * 2, alpha: 1, free: true }); if (b.node('v' + m.left, hot, 40, d.share, { feeds: true, world: true, look: 'hot' })) { m.left--; m.hush = 1.3; f.hp = min(f.hp, f.maxHp * m.left * d.share); emit(g, 'boom', { ...hot, r: 26, kind: f.kind }); for (let i = 0; i < 12; i++) bullet(g, hot.x, hot.y, i / 12 * TAU$1, 105, 5); } }
       if (m.fire == null && b.every('spit', 1.1)) bullet(g, f.x + cos(m.a) * 80, f.y + sin(m.a) * 80, aim(g, f) + .2 * sin(f.t), 140, 5);
-      f.say = m.fire != null ? 'It breathes fire: get out of its mouth' : 'Hit the vertebra that burns, from the tail to the head';
     },
     // A bud with three mouths. Each flower that shuts sleeps for a while: with the three asleep the bud opens.
     dionea(g, f, m, b) {
@@ -1762,8 +1750,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
         const { tip } = b.maw(q, .4, m['snap' + j] > 0 ? (reach ? .1 : 1) : .5 + .5 * sin(f.t * 3 + j), .11 * sin(f.t + j)); b.put('core', q); b.body(tip, 30, reach ? d.maul : 0); b.body(q, 26, reach ? d.maul : 0); if (b.node('h' + j, q, 32, d.head, { look: 'green' })) { m.sleep[j] = d.sleep; if (m.sleep.every(v => v > 0)) { m.open = d.open; m.spent = false; exposed(g, f); } } if (m['snap' + j] <= 0 && hypot(me.x - tip.x, me.y - tip.y) < 135 && b.every('snap', 1.2)) { m['snap' + j] = 1.15; emit(g, 'warn'); }
       }
       const wide = m.open > 0 && !m.spent; b.put('bud', { x: 0, y: 0 }, 0, wide ? .05 * sin(f.t * 30) : 0); b.body({ x: 6, y: 6 }, 58); if (wide) { b.put('core', { x: 0, y: 0 }, 88, f.t); if (b.node('root', { x: 0, y: 0 }, 50, d.share, { feeds: true, look: 'green' })) m.open = 0; if (m.open <= .02) { b.drop('root'); m.spent = true; m.open = 0; m.sleep = [1.6, 1.6, 1.6]; b.burst({ x: 0, y: 0 }, 22, 108, 'ember', 5); } } else { b.drop('root'); }
-      const awake = [0, 1, 2].filter(j => !(m.sleep[j] > 0)); if (awake.length && b.every('seed', 1.6)) b.fire(m['e' + awake[floor(g.rng() * awake.length)]], 3, .4, 100, 'ember', 5);    f.say = wide ? 'The bud is open: hit it now' : awake.length < 3 ? `Shut the three flowers at once: ${awake.length} to go` : 'Shut the three flowers before one wakes up';
-    },
+      const awake = [0, 1, 2].filter(j => !(m.sleep[j] > 0)); if (awake.length && b.every('seed', 1.6)) b.fire(m['e' + awake[floor(g.rng() * awake.length)]], 3, .4, 100, 'ember', 5);  },
     // A mask with two long arms. One marks the ship, launches and drags it in; the seals of both keep the core shut.
     meridiano(g, f, m, b) {
       const { P, d, me } = b, s = P.body.k * .98; stalk(g, f, b, 0, 190); m.t = (m.t ?? 0) + b.dt * b.fury; m.arms ??= [1, 1]; const u = m.t % d.cycle, turn = floor(m.t / d.cycle), o = b.spot('body', { x: 0, y: 0 }, s, 0, P.body.socket); b.raw('body', { x: 0, y: 0 }, s); b.body({ x: 0, y: 0 }, 118);
@@ -1774,7 +1761,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
         if (!(m.rest > 0) && b.node('seal' + j, seal, 30, d.seal, { look: 'gold' })) { m.arms[j] = 0; if (f.grip?.arm === j) f.grip = null; if (!m.arms[1 - j]) { m.open = d.open; m.spent = false; m.lid = 0; exposed(g, f); } }
         if (j === active && u > 1.95 && u < 2.9 && !f.grip && m.held !== turn && hypot(end.x - me.x, end.y - me.y) < 40 && g.player.inv <= .3) { m.held = turn; f.grip = { arm: j, t: 0, free: 0 }; emit(g, 'warn'); }
       }
-      hold(g, f, b, o); core(g, f, m, b, o, 36, () => { m.arms = [1, 1]; }); if (b.every('sun', m.open > 0 ? 1.7 : 2.2)) b.burst(o, 12, 104, 'ember', 3); f.say = f.grip ? 'Caught! Steer away from it' : m.open > 0 ? 'Core open: hit it now' : u > .7 && u < 2.4 ? 'Leave the mark before the claw comes' : 'Break the golden seals of both arms';
+      hold(g, f, b, o); core(g, f, m, b, o, 36, () => { m.arms = [1, 1]; }); if (b.every('sun', m.open > 0 ? 1.7 : 2.2)) b.burst(o, 12, 104, 'ember', 3);
     },
     // Her workers bring her food from both ends of the arena. Each one that arrives mends her; each one that falls starves her.
     vespa(g, f, m, b) {
@@ -1785,7 +1772,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
       if (b.every('hive', d.every) && m.bees.length < 7) { const q = m.bees.length % 2 ? 1 : -1, x = g.player.x + (g.rng() < .5 ? -1 : 1) * (g.view.w + 30); m.bees.push({ id: 'bee' + (m.n = (m.n || 0) + 1), x: clamp(x, a.x0 + 20, a.x1 - 20), y: clamp(f.y + q * (110 + g.rng() * 150), a.y0 + 40, a.y1 - 40), s: g.rng() * 6 }); }
       for (const o of m.bees) { const k = atan2(f.y - o.y, f.x - o.x); o.x += cos(k) * 92 * b.fury * b.dt; o.y += (sin(k) * 92 + 46 * cos(f.t * 2.4 + o.s)) * b.dt; f.shapes.push({ key: 'bee', x: o.x, y: o.y, k: .2, a: 0, alpha: 1, free: true, face: cos(k) > 0 ? 1 : -1 });
         if (b.node(o.id, o, 27, d.bee, { world: true, look: 'amber' })) { o.gone = true; f.hp -= f.maxHp * d.share; f.flash = .15; } else if (hypot(f.x - o.x, f.y - o.y) < 56) { o.gone = true; b.drop(o.id); heal$2(f, d.share); emit(g, 'fed', { x: f.x, y: f.y }); b.burst({ x: 0, y: 0 }, 10, 110, 'ember', 3); } }
-      m.bees = m.bees.filter(o => !o.gone); if (m.dash == null && b.every('fire', 1.5)) b.fire(tip, 2 + f.phase, .3, 136); f.say = m.dash != null ? 'It is going to sting: out of its line' : 'She does not feel your shots. Kill her workers before they feed her';
+      m.bees = m.bees.filter(o => !o.gone); if (m.dash == null && b.every('fire', 1.5)) b.fire(tip, 2 + f.phase, .3, 136);
     },
     // A fish of the deep. Its lure opens and everything is dragged into its mouth, shots too.
     fosa(g, f, m, b) {
@@ -1794,13 +1781,11 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
       const mouth = { x: -62, y: 26 }, w = b.out(mouth), p = g.player, k = cough || full ? 0 : clamp((z - .5) / .4, 0, 1), dx = w.x - p.x, dy = w.y - p.y, D = hypot(dx, dy) || 1; f.sink = { ...w, k }; f.lure = { ...b.out(o), z }; f.eye = b.out(eye);
       if (k > 0) { const v = d.pull * k * (1 + .3 * Math.exp(-D / 150)), spin = .2; f.drag = [(dx - dy * spin) / D * v, (dy + dx * spin) / D * v]; for (const q of g.bullets) { const e = hypot(w.x - q.x, w.y - q.y) || 1; q.vx += (w.x - q.x) / e * 60 * k * b.dt; q.vy += (w.y - q.y) / e * 60 * k * b.dt; } if (D < 52) swallow(g, f); } else f.drag = null;
       if (k > .3 && !m.told) { m.told = true; emit(g, 'gravity'); } if (u < .5) m.told = false; const open = z > .6 && !m.spent; if (open) { if (b.node('lure', o, 26, d.share, { feeds: true, look: 'amber' })) m.spent = true; } else b.drop('lure'); if (z < .3 && b.every('fire', 1)) b.fire(tip, 3 + f.phase, .28, 118, 'veil', 5);
-      f.say = cough ? 'It coughs: hit its light now' : z > .5 ? k <= 0 ? 'Hit its light' : m.spent ? 'It swallows: fly against the current' : 'Hit its light, and fly against the current' : u < 1 ? 'Its lure is about to open' : 'The lure is shut';
     },
     // A shipyard at war: it makes arms and lengthens them, link by link, until they reach the ship. Each one is cut from its claw backwards; once it is gone, the place it grew from lies open.
     almirante(g, f, m, b) {
       const { P, d } = b, s = P.body.k, loc = q => b.spot('body', { x: 0, y: 0 }, s, 0, q), o = loc(P.body.socket), Y = d.yard; stalk(g, f, b, 30, 250); m.t = (m.t ?? 0) + b.dt * b.fury; m.arms ??= DECK.map((_, j) => ({ s: j < 2 ? 'grow' : 'shut', n: j < 2 ? 3 : 0, t: 0, wait: 0 }));
-      const busy = m.arms.filter(a => a.s !== 'shut').length, slide = clamp((-b.me.x - d.far) * .05, -13, 13); let reach = false, open = 0;
-      // A new one, wherever there is room.
+      const busy = m.arms.filter(a => a.s !== 'shut').length, slide = clamp((-b.me.x - d.far) * .05, -13, 13);    // A new one, wherever there is room.
       if (busy < Y.arms[(f.phase || 1) - 1] && (m.next = (m.next ?? Y.next) - b.dt * b.fury) <= 0) { const free = m.arms.filter(a => a.s === 'shut' && a.wait <= 0); if (free.length) { m.next = Y.next; Object.assign(free[floor(g.rng() * free.length)], { s: 'grow', n: 1, t: 0, tip: null, born: 0 }); } }
       const arm = j => {
         const D = DECK[j], a = m.arms[j], at = loc(D.at), q0 = { x: at.x + slide * (D.under ? 1 : -0.5), y: at.y }, look = n => D.under && n < a.n * .55 ? { dim: true } : undefined; a.wait = max(0, a.wait - b.dt); a.at = q0; b.put('port', q0, 62, 0, 1, D.under ? { dim: true } : undefined); if (a.s !== 'grow') return;
@@ -1809,16 +1794,15 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
         // Its claw goes after the ship as far as it can, slowly; the links fold to fit.
         const l = Y.size, long = l * (a.n - 1 + a.born), dx = b.me.x - q0.x, dy = b.me.y - q0.y + (j - 2) * 14 * sin(f.t * .9 + j), away = hypot(dx, dy) || 1, near = long + 70 > away, want = min(long * .985, max(60, away - 66)), to = { x: q0.x + dx / away * want, y: q0.y + dy / away * want + 12 * sin(f.t * 1.5 + j * 2) }; a.tip ??= { x: q0.x - 40, y: q0.y }; const ex = to.x - a.tip.x, ey = to.y - a.tip.y, e = hypot(ex, ey) || 1, v = min(e, Y.v * b.fury * b.dt); a.tip.x += ex / e * v; a.tip.y += ey / e * v;
         const cx = a.tip.x - q0.x, cy = a.tip.y - q0.y, D0 = clamp(hypot(cx, cy), 20, long), ln = long / a.n, th = bow(a.n, ln, D0) * D.side; let q = q0, w = atan2(cy, cx) + (a.n - 1) * th / 2; for (let n = 0; n < a.n; n++) { const z = polar(q, ln, w); b.link(n % 2 ? 'forearm' : 'upper', q, z, undefined, look(n)); if (n) b.put('joint', q, 46, w, 1, look(n)); q = z; w -= th; }
-        const claw = polar(q, 96, atan2(b.me.y - q.y, b.me.x - q.x)); b.link('weapon', q, claw); b.put('joint', q); b.body(claw, 28, d.maul); b.body(q, 20, d.maul); if (near) { reach = true; if (!a.told) { a.told = true; emit(g, 'warn'); } } else a.told = false;
+        const claw = polar(q, 96, atan2(b.me.y - q.y, b.me.x - q.x)); b.link('weapon', q, claw); b.put('joint', q); b.body(claw, 28, d.maul); b.body(q, 20, d.maul); if (near) { if (!a.told) { a.told = true; emit(g, 'warn'); } } else a.told = false;
         if (b.node('link' + j, q, 34, d.link, { look: 'red' })) { const w0 = b.out(q); emit(g, 'boom', { x: w0.x, y: w0.y, r: 14, kind: f.kind }); a.n--; a.t = -0.4; a.born = 1; a.tip = { x: q0.x + (a.tip.x - q0.x) * .8, y: q0.y + (a.tip.y - q0.y) * .8 }; if (a.n < 1) { a.s = 'open'; a.t = 0; exposed(g, f); } }
       };
       m.arms.forEach((a, j) => { if (DECK[j].under) arm(j); }); b.raw('body', { x: 0, y: 0 }, s); b.body({ x: -150, y: 30 }, 82); b.body({ x: 0, y: 40 }, 100); b.body({ x: 140, y: 20 }, 95); b.put('core', o, 0, m.t * .4); b.put('port', o); for (const q of [-1, 1]) b.put(q < 0 ? 'lockL' : 'lockR', o); m.arms.forEach((a, j) => { if (!DECK[j].under) arm(j); });
       // An arm fully cleared: where it was made is open, for a while.
-      m.arms.forEach((a, j) => { if (a.s !== 'open') return; open++; a.t += b.dt; b.put('core', a.at, 58, f.t * 2); b.put('port', a.at, 70); const done = b.node('yard' + j, a.at, 36, d.share, { feeds: true, look: 'hot' }); if (done) { a.s = 'shut'; a.wait = Y.rest; const w = b.out(a.at); emit(g, 'boom', { x: w.x, y: w.y, r: 26, kind: f.kind }); b.burst(a.at, 14, 108, 'ember', 4); } else if (a.t > d.open) { b.drop('yard' + j); Object.assign(a, { s: 'grow', n: 1, t: 0, born: 0, tip: null }); } });
+      m.arms.forEach((a, j) => { if (a.s !== 'open') return; a.t += b.dt; b.put('core', a.at, 58, f.t * 2); b.put('port', a.at, 70); const done = b.node('yard' + j, a.at, 36, d.share, { feeds: true, look: 'hot' }); if (done) { a.s = 'shut'; a.wait = Y.rest; const w = b.out(a.at); emit(g, 'boom', { x: w.x, y: w.y, r: 26, kind: f.kind }); b.burst(a.at, 14, 108, 'ember', 4); } else if (a.t > d.open) { b.drop('yard' + j); Object.assign(a, { s: 'grow', n: 1, t: 0, born: 0, tip: null }); } });
       // The guns, one after another; and every so often the whole deck at once, along four marked lines.
       if ((m.side = (m.side ?? 7) - b.dt * b.fury) <= 0) { m.side = 7.5; const y = g.player.y; for (const q of [-84, -28, 28, 84]) g.lashes.push({ y: y + q, h: 9, t: 0, warn: 1.1, life: 1.6, x: f.x + f.dir * 200, dir: f.dir, look: 'gold' }); emit(g, 'warn'); } if (b.every('gun', .7)) { const q = loc(P.body.muzzles[m.n = ((m.n ?? 0) + 1) % 4]); m.n === 3 ? b.fire(q, 3, .19, 128, 'ember', 5) : b.fire(q, 1, 0, 150, 'ember', 5); }
       if (b.me.y > 125 && abs(b.me.x) < 230 && b.every('keel', .9)) b.fire({ x: b.me.x, y: 118 }, 3, .34, 112, 'ember', 5); // nobody rests under its keel
-      f.say = open ? 'The place it grew from is open: hit it' : reach ? 'An arm can reach you: cut it back' : 'Clear a whole arm, from its claw to the hull';
     },
   };
   // The skull and the jaw of a serpent that turns every way: upside down when it goes to the right, so that its brow is always up.
@@ -1902,13 +1886,6 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
     if (f.form === 2) return f.kind === 'goliath' ? data.WEAK.bare : data.FIGHT.armoured;
     if (f.kind === 'goliath') return f.stun > 0 ? 1.4 : (g.player.x - f.x) * f.dir > 0 ? data.WEAK.front : data.WEAK.rear;
     if (f.kind === 'sentinel') return f.dazed > 0 ? data.WEAK.back : f.trial ? data.WEAK.front : 1; return f.trial ? 0 : 1;
-  }
-  const SAY = { kryx: 'Shielded: destroy the pylons', colossus: 'Covered: break its plates', kraken: 'Cut the tentacles', titan: 'Ribs shut: wait for them to open', quartz: 'Break its reflections', engine: 'Destroy the spheres that feed it', heart: 'Cut the arteries: they mend it' };
-  function tell(g, f) {
-    if (isRig(f)) return f.say || '';
-    if (f.gape > 0) return f.gape < data.WEAK.snap ? 'Its ribs are shutting: get out' : inChest(f, g.player) ? 'You are at its core: fire' : 'Ribs open: get into its chest. From outside it barely feels it'; const now = actTell(g, f); if (now) return now; if (f.form === 2) return { goliath: f.guard ? 'Shield up in front: get around it' : 'Wait for its hangar, and go in', titan: 'Survive its breath: its ribs open when it is out of air', engine: 'It burns hot: wait for it to cool' }[f.kind];
-    if (f.kind === 'goliath') return f.stun > 0 || soak(g, f) > 1 ? 'Reactor in sight' : 'Armoured front. Its hangar is the way in'; if (f.kind === 'sentinel') { const o = partsOf(g, f)[0]; return o ? `It goes back in time in ${Math.ceil(o.left)} s: break its anchor` : f.dazed > 0 ? 'Out of time: hit it' : ''; }
-    if (f.kind === 'colossus' && !f.trial && partsOf(g, f).length) return 'Stop the scrap: it mends with it'; return f.trial ? SAY[f.kind] || '' : f.core || f.open > 0 && f.stun > 0 ? 'Exposed' : '';
   }
   const owner = (g, f) => g.foes.find(o => o.id === f.of && !o.gone), circle = (f, o, dt, v) => { f.turn += v * dt; f.x = o.x + Math.cos(f.turn) * f.orbit; f.y = o.y + Math.sin(f.turn) * f.orbit * .72; };
   const part = think => (g, f, dt, v) => { const o = owner(g, f); if (!o) { f.gone = true; return; } think(g, f, dt, v, o); };
@@ -2047,8 +2024,6 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   // Beams that turn with their owner.
   function stepRays(g, dt) { const p = g.player; for (const r of g.rays) { r.t += dt; if (r.by.gone) { r.gone = true; continue; } r.x = r.by.x; r.y = r.by.y; if (r.t > r.warn * .6) r.a += r.va * dt; if (r.t > r.warn) { if (!r.hot) { r.hot = true; emit(g, 'ray'); } const c = Math.cos(r.a), s = Math.sin(r.a), dx = p.x - r.x, dy = p.y - r.y, u = dx * c + dy * s; if (u > 20 && u < r.len && Math.abs(dy * c - dx * s) < r.h + 5) maul(g, data.FIGHT.maul.ray, r.by.kind); } if (r.t > r.life) r.gone = true; } if (g.rays.some(r => r.gone)) g.rays = g.rays.filter(r => !r.gone); }
   // What the bar says during an act, and how much reaches a boss because of what it is doing (null: as always).
-  const actTell = (g, f) => f.sleeps ? f.waking ? 'It wakes up' : 'Asleep' : f.morph > 0 ? 'It is changing' : f.act?.id === 'breath' && !f.blast ? covered(g) ? 'Stay inside' : g.cover ? 'Break into the wreckage and take cover' : 'It gathers its breath: look for cover' : f.ward > 0 ? 'It throws your shots back' : f.hid > 0 ? 'It is under the ink' : f.weary > 0 ? 'Worn out: hit it now' : f.bay > 0 ? 'Hangar open: fly into it' : ACT_SAYS[f.act?.id] || null;
-  const ACT_SAYS = { charge: 'It is going to charge: get out of its line', ram: 'It is going to charge: get out of its line', carpet: 'Bombs: do not stay under it', tail: 'Its tail sweeps: keep ahead of it', whips: 'Three whips: slip between them', wheel: 'Turn with the gaps of its wheel', prism: 'Three beams: turn with the gap', hands: 'Two hands: keep between them', cross: 'Turn with the gaps, and then back', overload: 'It overloads: keep away', magnet: 'It drags you in: fly the other way', flare: 'It drags you in: fly the other way', dive: 'It comes up under you: move', squeeze: 'The ring shuts: find its gap', walls: 'Fly through the gap of each wall', blink: 'Leave its row each time it appears', stop: 'Frozen shots: find the gap', volley: 'Its spheres fire: break them' };
   const actSoak = f => f.sleeps || f.enter > 0 || f.morph > 0 || f.ward > 0 || f.hid > 0 ? 0 : f.weary > 0 ? data.FIGHT.weary : null;
 
   // What the evolutions of data/evolutions.js do. Those that only change a number of a weapon or a module are read there, with `rank`.
@@ -2670,7 +2645,6 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   exports.cell = cell;
   exports.chargedOf = chargedOf;
   exports.createLog = createLog;
-  exports.denTell = denTell;
   exports.domeOf = domeOf;
   exports.drifts = drifts$1;
   exports.extraCost = extraCost;
@@ -2686,7 +2660,6 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   exports.inside = inside$2;
   exports.isPart = isPart;
   exports.isRig = isRig;
-  exports.laneTell = laneTell;
   exports.leaveShop = leaveShop;
   exports.levelOf = levelOf;
   exports.lost = lost;
@@ -2712,7 +2685,6 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   exports.stats = stats;
   exports.step = step;
   exports.target = target;
-  exports.tell = tell;
   exports.themeFor = themeFor;
   exports.tongue = tongue;
   exports.trapState = trapState;

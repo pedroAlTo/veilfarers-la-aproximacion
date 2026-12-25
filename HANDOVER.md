@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.25.3**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.25.4**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 57 naves, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -144,6 +144,12 @@ El autor lo pidió para probarlo. Es el mismo `game/` dentro de una ventana de E
 - El progreso va a `%APPDATA%\Veilfarers Survivors`, aparte del que haya en el navegador. No se copia de uno a otro.
 - Sin firma digital: Windows avisa de editor desconocido.
 - **Comprobado** con la versión de Linux del mismo programa: abre, juega, guarda, cambia de pantalla y cierra. **El `.exe` no se ha podido ver funcionando**: en Wine 9 arranca, pero ahí ningún Electron abre ventanas, tampoco el original sin el juego. Falta probarlo en un Windows real, con mando y con tarjeta gráfica.
+
+## Los jefes se descubren jugando (0.25.4)
+
+- **Nada explica cómo se vence a un jefe** (pedido del autor: «quiero que el jugador lo descubra, no quiero railrolear todo»). Fuera la línea bajo la barra del jefe (`bosscue`, `tell`, `f.say`), los rótulos con instrucciones, también los del Devorador, los avisos de cambio de fase y las flechas verdes del hueco del Bastion. Quedan nombres, número de fase y consecuencias. Lo vigila `tests/style.test.js`. No volver a añadirlos: la pista ha de ser visual o sonora.
+- **Quién diseña los jefes.** El autor los va a afinar uno a uno, a mano, a medida que los pruebe. No proponer ni cambiar mecánicas por iniciativa propia: aplicar lo que indique, literalmente.
+- **Bastion IX en el lore** (idea del autor): un robot de seguridad averiado. Escanea la nave, no la reconoce, cierra de golpe, y el fallo le hace repetir la verificación en bucle. No se cuenta con texto en el juego.
 
 ## Bastion IX legible y las insignias en movimiento (0.25.3)
 

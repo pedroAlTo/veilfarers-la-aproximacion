@@ -31,5 +31,4 @@ export const BELLY = {
     b.sear -= dt; b.wet = p.y + 6 > b.y + acidAt(b, x); if (b.wet && b.sear <= 0) { b.sear = B.sear; p.inv = min(p.inv, p.sore || 0); if (p.inv < .5) p.inv = 0; hurt(g, s.hull * B.burn, 'acid'); p.ky = -150; b.ripples.push({ x, y: b.level, t: 0, wet: true }); emit(g, 'drip', { x: p.x, y: b.y + b.level, hit: true }); }
     if (g.state === 'play' && u >= 1) { caught(g, 'acid'); if (g.state === 'play') eject(g, false); }
   },
-  tell: b => b.s === 'gulp' ? 'It swallows you' : b.s === 'spit' ? b.won ? 'It coughs you out' : 'It spits out what is left' : b.u > .72 ? 'The acid is almost at the top' : 'Break the organ that hangs before the acid fills it',
 };

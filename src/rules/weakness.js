@@ -4,7 +4,7 @@
 //   Abyssal Titan: its ribs open and close, and its core is only reached from inside its chest. Quartz: its reflections have to be broken. Sentinel: it goes back in time unless the hourglass falls.
 //   Celestial Engine: its spheres feed it. Heart: the arteries mend it.
 // The life of a phase never runs over into the next one, so however hard the ship hits, each phase is played. Shares and seconds are in data/enemies.js.
-import { actSoak, actTell } from './acts.js';
+import { actSoak } from './acts.js';
 import { FOES, WEAK, FIGHT } from '../data/index.js';
 import { arena } from './world.js';
 import { isRig, rigAim } from './rigs.js';
@@ -60,15 +60,8 @@ export function soak(g, f) {
   if (f.kind === 'goliath') return f.stun > 0 ? 1.4 : (g.player.x - f.x) * f.dir > 0 ? WEAK.front : WEAK.rear;
   if (f.kind === 'sentinel') return f.dazed > 0 ? WEAK.back : f.trial ? WEAK.front : 1; return f.trial ? 0 : 1;
 }
-// Where to hit, for the pilot of the tests, and what the bar of the boss says.
+// Where to hit, for the pilot of the tests.
 export function weakOf(g, f) { if (isRig(f)) return rigAim(g, f); if (f.kind === 'goliath' && f.bay > 0) return { ...mouthOf(f), into: true }; if (f.gape > WEAK.snap) return { x: f.x + f.dir * (WEAK.chest[0] + 26), y: f.y + WEAK.chest[1], into: true }; if (f.kind === 'goliath' && f.form !== 2) return { x: f.x - f.dir * 285, y: f.y, behind: true }; const p = g.player, list = partsOf(g, f); return list.length ? list.reduce((a, b) => Math.hypot(b.x - p.x, b.y - p.y) < Math.hypot(a.x - p.x, a.y - p.y) ? b : a) : f; }
-const SAY = { kryx: 'Shielded: destroy the pylons', colossus: 'Covered: break its plates', kraken: 'Cut the tentacles', titan: 'Ribs shut: wait for them to open', quartz: 'Break its reflections', engine: 'Destroy the spheres that feed it', heart: 'Cut the arteries: they mend it' };
-export function tell(g, f) {
-  if (isRig(f)) return f.say || '';
-  if (f.gape > 0) return f.gape < WEAK.snap ? 'Its ribs are shutting: get out' : inChest(f, g.player) ? 'You are at its core: fire' : 'Ribs open: get into its chest. From outside it barely feels it'; const now = actTell(g, f); if (now) return now; if (f.form === 2) return { goliath: f.guard ? 'Shield up in front: get around it' : 'Wait for its hangar, and go in', titan: 'Survive its breath: its ribs open when it is out of air', engine: 'It burns hot: wait for it to cool' }[f.kind];
-  if (f.kind === 'goliath') return f.stun > 0 || soak(g, f) > 1 ? 'Reactor in sight' : 'Armoured front. Its hangar is the way in'; if (f.kind === 'sentinel') { const o = partsOf(g, f)[0]; return o ? `It goes back in time in ${Math.ceil(o.left)} s: break its anchor` : f.dazed > 0 ? 'Out of time: hit it' : ''; }
-  if (f.kind === 'colossus' && !f.trial && partsOf(g, f).length) return 'Stop the scrap: it mends with it'; return f.trial ? SAY[f.kind] || '' : f.core || f.open > 0 && f.stun > 0 ? 'Exposed' : '';
-}
 const owner = (g, f) => g.foes.find(o => o.id === f.of && !o.gone), circle = (f, o, dt, v) => { f.turn += v * dt; f.x = o.x + Math.cos(f.turn) * f.orbit; f.y = o.y + Math.sin(f.turn) * f.orbit * .72; };
 const part = think => (g, f, dt, v) => { const o = owner(g, f); if (!o) { f.gone = true; return; } think(g, f, dt, v, o); };
 export const PARTS = {

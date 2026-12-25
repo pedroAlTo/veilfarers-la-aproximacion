@@ -25,5 +25,4 @@ export const HOLD = {
     for (const o of g.foes) { if (o === b.foe || o.gone) continue; o.t += dt; o.flash -= dt; o.pearl -= dt; o.frozen -= dt; o.dir = -1; if (!(o.frozen > 0)) { o.x -= (B.v + b.phase * 14) * dt * (o.slow > 0 ? .5 : 1); o.y = b.y + o.row + sin(o.t * 2.2 + o.seed) * 9; } o.slow -= dt; if (o.x < b.x - 20) o.gone = true; else if (hypot(o.x - p.x, o.y - p.y) < 25 && p.inv <= 0) { o.gone = true; emit(g, 'boom', { x: o.x, y: o.y, r: 8, kind: B.who }); hurt(g, B.dmg + grade(g) * 3, B.who); if (g.state !== 'play') return; } }
     if (b.u >= 1) { b.vent = 1; emit(g, 'inferno', { x: b.foe.x, y: b.foe.y }); caught(g, 'reactor'); if (g.state === 'play') eject(g, false); }
   },
-  tell: b => b.s === 'gulp' ? 'Into the hangar' : b.s === 'spit' ? b.won ? 'Its reactor is broken' : b.own ? 'Out in time' : 'It vents the reactor on you' : b.shut > 0 ? 'The doors are shutting: out, or break the reactor now' : 'Shoot the reactor. Its fighters come head-on',
 };

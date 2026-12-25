@@ -39,4 +39,3 @@ export function stepDen(g, input, dt) {
   const raw = o.seen - o.hp, [least, most] = P.life; o.hp = o.seen = 1e9; o.gone = false; if (raw > 0) { b.hit = .35; b.store = min(1 / least, b.store + raw / (b.by.maxHp * P.share)); } if ((b.hit -= dt) > 0) { const n = clamp(b.store, dt / most, dt / least); b.store = max(0, b.store - n); b.life -= n; }
   if (b.life <= 0) { eject(g, true); return; } P.step(g, b, dt, s, raw > 0); for (const key of ['foes', 'shots', 'lines', 'beams', 'bullets', 'items', 'shards']) if (g[key].some(q => q.gone)) g[key] = g[key].filter(q => !q.gone);
 }
-export const denTell = b => placeOf(b).tell(b);
