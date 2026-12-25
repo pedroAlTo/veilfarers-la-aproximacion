@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.25.1**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.25.2**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 57 naves, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -124,6 +124,16 @@ El autor aprobó la 1, la 13, la 16 y la 28 de `docs/propuestas/mecanicas-de-jef
 - **Despiece:** `puppet.js` tiene dos formas nuevas de mover una pieza, `gape` (gira) y `fold` (se pliega), más `fill` (rellena lo que destapa) y `lap` (solapa para que no se abra una grieta).
 - **Se quitó el último círculo de punto débil**, que seguía en los jefes de las fases laterales. Las flechas verdes señalan por dónde entrar; el rojo, que se cierra.
 - **Medido con el piloto** (taller completo, seis partidas): gana 4; con la 0.24.1 ganó 2 de 4. Sabiendo la mecánica la dificultad es parecida; sin saberla, Bastion quita medio casco cada vez. Prueba: `tests/inside.test.js`.
+
+## Rendimiento (0.25.2)
+
+El autor, con el programa de Windows: «va muy lento», «sale borroso y de repente empieza a ir mal».
+
+- **Memoria.** Cada trozo del mapa creaba cinco imágenes, se guardaban 260 y las sobrantes no se soltaban: el mapa llegaba a 444 MB y el total pasaba de 1 GB y seguía subiendo. Ahora el color se calcula sobre los píxeles (`tune` en `draw/dye.js`), lo vacío no crea imagen (`drawn` en `draw/pixel.js`), solo se guarda lo que está cerca y lo que se tira se libera al momento (`drop` en `draw/view.js`). Los adornos animados de la región que se deja también se sueltan (`S.rest` en `draw/art.js`). El mapa queda en unos 50 MB.
+- **Lo borroso** era la bajada automática de resolución, que no volvía atrás. Ahora hay cinco pasos (`QUALITY` en `draw/view.js`): primero menos luces, después menos imagen, y **sube sola** cuando hay margen (`screens/speed.js`).
+- **F3** enseña imágenes por segundo, calidad y tarjeta en uso, y avisa si el juego va sin tarjeta gráfica.
+- El programa ya no deja fuera las tarjetas que Chromium tiene en su lista de excluidas (`ignore-gpu-blocklist`).
+- Comprobado que la imagen es la misma que antes (diferencia máxima, 3 de 255). **No medido en una tarjeta gráfica real**: aquí no hay. Falta que el autor lo confirme.
 
 ## Programa de Windows (0.25.1)
 

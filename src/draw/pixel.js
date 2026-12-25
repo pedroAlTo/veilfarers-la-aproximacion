@@ -14,6 +14,8 @@ const ALIVE = new Set('pto'), rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, 
 
 export function sheet(W, H) { return { W, H, a: new Uint8ClampedArray(W * H * 4), n: new Uint8ClampedArray(W * H * 4), e: new Uint8ClampedArray(W * H * 4) }; }
 const canvasOf = (data, W, H) => { const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').putImageData(new ImageData(data, W, H), 0, 0); return c; };
+// For the pieces of the map: a picture with nothing in it is not made.
+export const drawn = (s, any = d => { for (let i = 3; i < d.length; i += 4) if (d[i]) return true; return false; }) => ({ a: any(s.a) ? canvasOf(s.a, s.W, s.H) : null, n: any(s.n) ? canvasOf(s.n, s.W, s.H) : null, e: any(s.e) ? canvasOf(s.e, s.W, s.H) : null, w: s.W / Z, h: s.H / Z });
 export const toCanvases = s => ({ a: canvasOf(s.a, s.W, s.H), n: canvasOf(s.n, s.W, s.H), e: canvasOf(s.e, s.W, s.H), w: s.W / Z, h: s.H / Z });
 
 // See the README for the drawing language. `parts` is a list of parts; a part is a list of strings:

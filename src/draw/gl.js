@@ -15,7 +15,9 @@ export function createGL(canvas) {
     acid ??= program(ACID); if (shape !== s.mask) { shape = s.mask; glass ??= texture(true); send(glass, shape); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.MIRRORED_REPEAT); }
     const to = target('wet', W, H); gl.useProgram(acid.p); bind(acid, 0, 'scene', from.tex); bind(acid, 1, 'N', input.N); bind(acid, 2, 'mask', glass); gl.uniform4f(acid.u('view'), ...s.view); gl.uniform2f(acid.u('span'), ...s.span); gl.uniform1f(acid.u('level'), s.level); gl.uniform1f(acid.u('t'), s.t); gl.uniform3f(acid.u('lamp'), ...s.lamp); rip.fill(0); s.rip.forEach((q, i) => rip.set(q, i * 3)); gl.uniform3fv(acid.u('rip'), rip); pass(to.fb, W, H); return to;
   }
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
   return {
+    card: String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)),
     haze(source) { send(haze, source); }, layer(id, { deep, near }) { const [d, n] = [deep, near].map(i => { const t = texture(true, true); send(t, i); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, i === deep ? gl.MIRRORED_REPEAT : gl.CLAMP_TO_EDGE); return t; }); layers.set(id, { d, n, deep, near }); }, hasLayer: id => layers.has(id),
     render(pictures, W, H, s) {
       send(input.A, pictures.A); send(input.N, pictures.N); send(input.E, pictures.E); let scene = target('scene', W, H); const w2 = W >> 2, h2 = H >> 2, w3 = W >> 4, h3 = H >> 4, L = layers.get(s.region);

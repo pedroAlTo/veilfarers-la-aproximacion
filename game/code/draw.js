@@ -64,6 +64,8 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
 
   function sheet$1(W, H) { return { W, H, a: new Uint8ClampedArray(W * H * 4), n: new Uint8ClampedArray(W * H * 4), e: new Uint8ClampedArray(W * H * 4) }; }
   const canvasOf = (data, W, H) => { const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').putImageData(new ImageData(data, W, H), 0, 0); return c; };
+  // For the pieces of the map: a picture with nothing in it is not made.
+  const drawn = (s, any = d => { for (let i = 3; i < d.length; i += 4) if (d[i]) return true; return false; }) => ({ a: any(s.a) ? canvasOf(s.a, s.W, s.H) : null, n: any(s.n) ? canvasOf(s.n, s.W, s.H) : null, e: any(s.e) ? canvasOf(s.e, s.W, s.H) : null, w: s.W / Z, h: s.H / Z });
   const toCanvases = s => ({ a: canvasOf(s.a, s.W, s.H), n: canvasOf(s.n, s.W, s.H), e: canvasOf(s.e, s.W, s.H), w: s.W / Z, h: s.H / Z });
 
   // See the README for the drawing language. `parts` is a list of parts; a part is a list of strings:
@@ -106,6 +108,29 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
   }
   function mirror(s) { const flip = (c, fix) => { const k = document.createElement('canvas'); k.width = c.width; k.height = c.height; const x = k.getContext('2d'); x.translate(k.width, 0); x.scale(-1, 1); x.drawImage(c, 0, 0); if (fix) { const d = x.getImageData(0, 0, k.width, k.height); for (let i = 0; i < d.data.length; i += 4) d.data[i] = 256 - d.data[i]; x.putImageData(d, 0, 0); } return k; }; return { a: flip(s.a), n: flip(s.n, true), e: flip(s.e), w: s.w, h: s.h }; }
   function white(s) { const k = document.createElement('canvas'); k.width = s.a.width; k.height = s.a.height; const x = k.getContext('2d'); x.drawImage(s.a, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0, 0, k.width, k.height); return { ...s, a: k, e: k }; }
+
+  // Gives the colours of a region to what comes from another one: the same drawing, light for light, in other tones.
+  const rgb$1 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), luma = c => c[0] * .3 + c[1] * .59 + c[2] * .11, step = (a, b, v) => { const u = Math.max(0, Math.min(1, (v - a) / (b - a))); return u * u * (3 - 2 * u); };
+  // 256 steps from black to the tone and from there to white: each light has its colour.
+  const ramp$1 = t => { const l = luma(t), out = new Float32Array(768); for (let i = 0; i < 256; i++) for (let q = 0; q < 3; q++) out[i * 3 + q] = i <= l ? t[q] * i / l : t[q] + (255 - t[q]) * (i - l) / (255 - l); return out; };
+  function paint$1(from, body, light, k, shine) {
+    const c = document.createElement('canvas'); c.width = from.width; c.height = from.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(from, 0, 0); const img = x.getImageData(0, 0, c.width, c.height), d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      if (!d[i + 3]) continue; const r = d[i], g = d[i + 1], b = d[i + 2], top = Math.max(r, g, b); if (!top) continue; const l = Math.round(r * .3 + g * .59 + b * .11) * 3, hot = shine ? 1 : step(.3, .62, (top - Math.min(r, g, b)) / top) * step(.4, .72, top / 255);
+      for (let q = 0; q < 3; q++) { const t = body[l + q] + (light[l + q] - body[l + q]) * hot; d[i + q] += (t - d[i + q]) * k; }
+    }
+    x.putImageData(img, 0, 0); return c;
+  }
+  const flip$1 = c => { const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; const x = o.getContext('2d'); x.translate(o.width, 0); x.scale(-1, 1); x.drawImage(c, 0, 0); return o; };
+  function dyer({ body, light, dye }) {
+    const a = ramp$1(rgb$1(body)), b = ramp$1(rgb$1(light)), one = f => ({ ...f, a: paint$1(f.a, a, b, dye), e: paint$1(f.e, a, b, dye, true) });
+    return { frames: list => list.map(one), pack(p) { const left = p.left.map(one), right = left.length === p.right.length ? p.right.map((f, i) => ({ ...f, a: flip$1(left[i].a), e: flip$1(left[i].e) })) : left.map(mirror); return Object.assign({}, p, { left, right }); } };
+  }
+  // The light and the colour of a piece of wall, over its pixels: what brightness() and saturate() do, without making more pictures.
+  function tune(d, light, colour) {
+    if (light === 1 && colour === 1) return; const k = colour, R = .213 * (1 - k), G = .715 * (1 - k), B = .072 * (1 - k);
+    for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const r = Math.min(255, d[i] * light), g = Math.min(255, d[i + 1] * light), b = Math.min(255, d[i + 2] * light), l = R * r + G * g + B * b; d[i] = l + k * r; d[i + 1] = l + k * g; d[i + 2] = l + k * b; }
+  }
 
   // What breaks the monotony of the big masses of ground: ornaments set into the wall (roots, fossils, pipes, geodes) and,
   // in three places, a whole surface instead of a small tile. By the author of the game (art/terreno, packed by
@@ -165,21 +190,21 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
 
   // Paints pieces of the map pixel by pixel, in world coordinates, so rock, metal and crystal run on from tile
   // to tile without repeating. Gives colour, surface direction and glow, like the sprites.
-  const T = rules.TILE * Z, mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), hex$1 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), ramp$1 = list => { const c = list.map(hex$1); return Array.from({ length: 12 }, (_, i) => { const u = i / 11 * (c.length - 1), k = Math.min(c.length - 2, Math.floor(u)); return mix(c[k], c[k + 1], u - k); }); };
+  const T = rules.TILE * Z, mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), hex$1 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), ramp = list => { const c = list.map(hex$1); return Array.from({ length: 12 }, (_, i) => { const u = i / 11 * (c.length - 1), k = Math.min(c.length - 2, Math.floor(u)); return mix(c[k], c[k + 1], u - k); }); };
   // Materials, by number. `art`: its set of drawings in art/entornos. `back`: colours of the walls behind. `light`: its windows. `map`: on the map.
   // `made`: it was built, so the walls behind have ribs and windows. In the rest they are the same ground in the shade.
   const MATERIALS = [
-    { art: '01', made: true, back: ramp$1(['#0b1020', '#141d35', '#1f2c4a', '#31456a']), light: hex$1('#ffd27a'), map: '#7f8ea6' }, // steel
+    { art: '01', made: true, back: ramp(['#0b1020', '#141d35', '#1f2c4a', '#31456a']), light: hex$1('#ffd27a'), map: '#7f8ea6' }, // steel
     { art: '02', light: hex$1('#ffb35a'), map: '#8a6248' }, // rock
-    { art: '12', made: true, back: ramp$1(['#120c12', '#22161a', '#352021', '#4e302a']), light: hex$1('#ff8a3c'), map: '#a83640' }, // wreck
+    { art: '12', made: true, back: ramp(['#120c12', '#22161a', '#352021', '#4e302a']), light: hex$1('#ff8a3c'), map: '#a83640' }, // wreck
     { art: '04', light: hex$1('#62f5dd'), map: '#8658cf' }, // Veil crystal
     { art: '03', light: hex$1('#ff8a6a'), map: '#b04a55' }, // living flesh
     { art: '05', light: hex$1('#9feaff'), map: '#3f9ad0' }, // ice
-    { art: '06', made: true, back: ramp$1(['#0d0a0c', '#1c1414', '#33201a', '#523020']), light: hex$1('#ff9a3c'), map: '#6a5a58' }, // lava rock
+    { art: '06', made: true, back: ramp(['#0d0a0c', '#1c1414', '#33201a', '#523020']), light: hex$1('#ff9a3c'), map: '#6a5a58' }, // lava rock
     { art: '07', light: hex$1('#8dffb0'), map: '#5f8a2c' }, // moss
     { art: '08', light: hex$1('#ffe17c'), map: '#cfc4ae' }, // marble
     { art: '09', light: hex$1('#ffb347'), map: '#b8691f' }, // hive
-    { art: '10', made: true, back: ramp$1(['#0a0a18', '#15142a', '#221e40', '#38306a']), light: hex$1('#ff5ad8'), map: '#3a4f9a' }, // data
+    { art: '10', made: true, back: ramp(['#0a0a18', '#15142a', '#221e40', '#38306a']), light: hex$1('#ff5ad8'), map: '#3a4f9a' }, // data
     { art: '11', light: hex$1('#7dffe8'), map: '#2f9488' }, // reef
   ];
   // The ground is painted in blocks: the sum of the neighbours that are solid (up 1, right 2, down 4, left 8, and the corners
@@ -188,7 +213,7 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
   BLOCKS.forEach((v, i) => FITS.set(v, [...(FITS.get(v) || []), i]));
   const AROUND = [[0, -1, 0], [1, 0, 0], [0, 1, 0], [-1, 0, 0], [1, -1, 3], [1, 1, 6], [-1, 1, 12], [-1, -1, 9]];
   const blockOf = (n, seed) => { let bits = 0; AROUND.forEach(([x, y, need], i) => { if ((bits & need) === need && n(x, y) > 0) bits |= 1 << i; }); const list = FITS.get(bits); return list[seed % list.length]; };
-  const TEX = {}, STEEL = ramp$1(['#0f1521', '#273241', '#4a5a69', '#7d8f9b', '#cfdde0']);
+  const TEX = {}, STEEL = ramp(['#0f1521', '#273241', '#4a5a69', '#7d8f9b', '#cfdde0']);
   function setTextures(raw) { for (const [id, r] of Object.entries(raw)) if (id.startsWith('t_')) { const read = c => c.getContext('2d').getImageData(0, 0, c.width, c.height).data; TEX[id.slice(2)] = { a: read(r.a), e: read(r.e), w: r.a.width, h: r.a.height }; } }
   const hash$1 = (x, y) => { let n = x * 374761393 + y * 668265263; n = (n ^ n >>> 13) * 1274126177; return (n ^ n >>> 16) >>> 0; };
   const CRACK = [[8, 0, 7, 4], [7, 4, 9, 7], [9, 7, 6, 11], [6, 11, 7, 16], [9, 7, 13, 5], [13, 5, 16, 6], [6, 11, 2, 9], [2, 9, 0, 10], [9, 7, 12, 12], [12, 12, 11, 16]];
@@ -196,7 +221,7 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
 
   // `w` answers code(x,y), back(x,y), mat(x,y), worn(x,y) for tiles. Paints `cols` × `rows` tiles from (tx0, ty0).
   // `tone`: { c: colour, k: how much of it }, to paint a material in another colour.
-  function paint$1(w, tx0, ty0, cols, rows, tone) {
+  function paint(w, tx0, ty0, cols, rows, tone, light = 1, colour = 1) {
     const W = cols * T, H = rows * T, out = sheet$1(W, H), height = new Float32Array(W * H), metal = new Uint8Array(W * H);
     for (let ty = 0; ty < rows; ty++) for (let tx = 0; tx < cols; tx++) {
       const gx = tx0 + tx, gy = ty0 + ty, code = w.code(gx, gy), back = w.back(gx, gy); if (!code && !back) continue; const m = w.mat(gx, gy), M = MATERIALS[m], hard = M.made, ground = TEX['g' + M.art], surface = code === rules.SOLID && SURFACES[M.art], stone = surface || TEX['m' + M.art], moved = code === rules.SOLID && drift(gx, gy, T, hard || M.art === '08'), [ox, oy] = surface ? surface.shift : [0, 0], seed = hash$1(gx, gy), n = (x, y) => w.code(gx + x, gy + y), solid = code > 0, open = (x, y) => solid ? !n(x, y) : n(x, y) > 0;
@@ -234,7 +259,7 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
     if (tone) for (const map of [out.a, out.e]) for (let p = 0; p < map.length; p += 4) { if (!map[p + 3]) continue; const l = (map[p] * .34 + map[p + 1] * .42 + map[p + 2] * .24) * 1.34; for (let q = 0; q < 3; q++) map[p + q] = Math.min(255, map[p + q] * (1 - tone.k) + l * tone.c[q] * tone.k); }
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, p = i * 4; if (!out.a[p + 3]) continue; const c = height[i], f = (a, b) => a >= 0 && b >= 0 && a < W && b < H && out.a[(b * W + a) * 4 + 3] ? height[b * W + a] : c, nx = x === 0 ? 2 * (c - f(1, y)) : x === W - 1 ? 2 * (f(x - 1, y) - c) : f(x - 1, y) - f(x + 1, y), ny = y === 0 ? 2 * (c - f(x, 1)) : y === H - 1 ? 2 * (f(x, y - 1) - c) : f(x, y - 1) - f(x, y + 1), // at the border of the piece, twice one side: no seam
       l = Math.hypot(nx, ny, 3.2); out.n[p] = 128 - nx / l * 127; out.n[p + 1] = 128 - ny / l * 127; out.n[p + 2] = metal[i]; out.n[p + 3] = 255; }
-    return toCanvases(out);
+    tune(out.a, light, colour); tune(out.e, light, colour); return drawn(out);
   }
 
   // How each region looks: its set of art, its light, and the rim of the portals that lead to it.
@@ -242,7 +267,7 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
   //   `art`: its folder in art/entornos: the backdrop (NN.webp) and what stands closer, in the haze (NN-near.webp).
   //   `fog`: colour of the air. `neb`: clouds, from dark to bright. `amb` and `key`: the light everywhere and the light from above.
   //   `deep`: light of the backdrop. `near`: how much of the closer layer is lost in the air. `tone`: colour of its walls and how much of it.
-  const rgb$1 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
   const SETS$1 = {
     threshold: { art: '01', rim: '#5fdcff', fog: '#1c3157', neb: ['#070b1e', '#16294f', '#1d5a86'], amb: [.50, .56, .74], key: [.86, .84, .80] },
     belt: { art: '02', rim: '#ffb35a', fog: '#33233f', neb: ['#0c0812', '#33203a', '#7a3f3a'], amb: [.56, .50, .62], key: [.98, .84, .66] },
@@ -262,7 +287,7 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
     hour: { art: '08', rim: '#e4ecff', fog: '#4a3a50', neb: ['#0c0a18', '#30264a', '#c08a3a'], amb: [.50, .48, .62], key: [.92, .84, .70] },
     cradle: { art: '09', rim: '#c65cff', fog: '#30143a', neb: ['#0c0410', '#280e34', '#4e8a22'], amb: [.58, .52, .62], key: [.92, .88, .80], tone: ['#c080f0', .5], wash: ['#7a34a0', .7] },
   };
-  const PLACES = data.STAGES.map(s => { const { art, rim, fog, neb, amb, key, deep = [1.55, 1.55, 1.6, .95], near = .5, tone, wash } = SETS$1[s.id] || SETS$1.threshold; return { art, rim, wash, look: { fog: rgb$1(fog), neb1: rgb$1(neb[0]), neb2: rgb$1(neb[1]), neb3: rgb$1(neb[2]), amb, keyc: key, deep, near }, tone: tone && { c: rgb$1(tone[0]), k: tone[1] } }; });
+  const PLACES = data.STAGES.map(s => { const { art, rim, fog, neb, amb, key, deep = [1.55, 1.55, 1.6, .95], near = .5, tone, wash } = SETS$1[s.id] || SETS$1.threshold; return { art, rim, wash, look: { fog: rgb(fog), neb1: rgb(neb[0]), neb2: rgb(neb[1]), neb3: rgb(neb[2]), amb, keyc: key, deep, near }, tone: tone && { c: rgb(tone[0]), k: tone[1] } }; });
   // The two pictures behind each region, painted in its colour when it borrows them from another one.
   function backdrops(load) {
     return Promise.all(PLACES.map(async p => { const list = await Promise.all([load('backdrops/' + p.art), load(`backdrops/${p.art}-near`)]), [deep, near] = p.wash ? list.map(i => dye(i, p.wash)) : list; return { deep, near }; }));
@@ -3628,7 +3653,9 @@ void main(){
       acid ??= program(ACID); if (shape !== s.mask) { shape = s.mask; glass ??= texture(true); send(glass, shape); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.MIRRORED_REPEAT); }
       const to = target('wet', W, H); gl.useProgram(acid.p); bind(acid, 0, 'scene', from.tex); bind(acid, 1, 'N', input.N); bind(acid, 2, 'mask', glass); gl.uniform4f(acid.u('view'), ...s.view); gl.uniform2f(acid.u('span'), ...s.span); gl.uniform1f(acid.u('level'), s.level); gl.uniform1f(acid.u('t'), s.t); gl.uniform3f(acid.u('lamp'), ...s.lamp); rip.fill(0); s.rip.forEach((q, i) => rip.set(q, i * 3)); gl.uniform3fv(acid.u('rip'), rip); pass(to.fb, W, H); return to;
     }
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
     return {
+      card: String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)),
       haze(source) { send(haze, source); }, layer(id, { deep, near }) { const [d, n] = [deep, near].map(i => { const t = texture(true, true); send(t, i); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, i === deep ? gl.MIRRORED_REPEAT : gl.CLAMP_TO_EDGE); return t; }); layers.set(id, { d, n, deep, near }); }, hasLayer: id => layers.has(id),
       render(pictures, W, H, s) {
         send(input.A, pictures.A); send(input.N, pictures.N); send(input.E, pictures.E); let scene = target('scene', W, H); const w2 = W >> 2, h2 = H >> 2, w3 = W >> 4, h3 = H >> 4, L = layers.get(s.region);
@@ -3654,26 +3681,6 @@ void main(){
       return toCanvases(s);
     }))); return out;
   }
-
-  // Gives the colours of a region to what comes from another one: the same drawing, light for light, in other tones.
-  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), luma = c => c[0] * .3 + c[1] * .59 + c[2] * .11, step = (a, b, v) => { const u = Math.max(0, Math.min(1, (v - a) / (b - a))); return u * u * (3 - 2 * u); };
-  // 256 steps from black to the tone and from there to white: each light has its colour.
-  const ramp = t => { const l = luma(t), out = new Float32Array(768); for (let i = 0; i < 256; i++) for (let q = 0; q < 3; q++) out[i * 3 + q] = i <= l ? t[q] * i / l : t[q] + (255 - t[q]) * (i - l) / (255 - l); return out; };
-  function paint(from, body, light, k, shine) {
-    const c = document.createElement('canvas'); c.width = from.width; c.height = from.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(from, 0, 0); const img = x.getImageData(0, 0, c.width, c.height), d = img.data;
-    for (let i = 0; i < d.length; i += 4) {
-      if (!d[i + 3]) continue; const r = d[i], g = d[i + 1], b = d[i + 2], top = Math.max(r, g, b); if (!top) continue; const l = Math.round(r * .3 + g * .59 + b * .11) * 3, hot = shine ? 1 : step(.3, .62, (top - Math.min(r, g, b)) / top) * step(.4, .72, top / 255);
-      for (let q = 0; q < 3; q++) { const t = body[l + q] + (light[l + q] - body[l + q]) * hot; d[i + q] += (t - d[i + q]) * k; }
-    }
-    x.putImageData(img, 0, 0); return c;
-  }
-  const flip$1 = c => { const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; const x = o.getContext('2d'); x.translate(o.width, 0); x.scale(-1, 1); x.drawImage(c, 0, 0); return o; };
-  function dyer({ body, light, dye }) {
-    const a = ramp(rgb(body)), b = ramp(rgb(light)), one = f => ({ ...f, a: paint(f.a, a, b, dye), e: paint(f.e, a, b, dye, true) });
-    return { frames: list => list.map(one), pack(p) { const left = p.left.map(one), right = left.length === p.right.length ? p.right.map((f, i) => ({ ...f, a: flip$1(left[i].a), e: flip$1(left[i].e) })) : left.map(mirror); return Object.assign({}, p, { left, right }); } };
-  }
-  // The light and the colour of a piece of wall.
-  function tune(c, light, colour) { if (light === 1 && colour === 1) return c; const one = i => { const o = document.createElement('canvas'); o.width = i.width; o.height = i.height; const x = o.getContext('2d'); x.filter = `brightness(${light}) saturate(${colour})`; x.drawImage(i, 0, 0); return o; }; return { ...c, a: one(c.a), e: one(c.e) }; }
 
   // A thin line of light around the player's ship, so that it is found at once in any region.
   const TINT = '#a8d9f0', PAD = 6;
@@ -4394,21 +4401,25 @@ void main(){
   // How much of the map fits in the width of the screen, in world units.
   const ZOOMS = [[760, 'Near'], [960, 'Medium'], [1160, 'Far'], [1360, 'Very far']];
   const dim = (l, k) => k > .99 ? l : Object.fromEntries(Object.entries(l).map(([n, v]) => [n, Array.isArray(v) ? v.map((q, i) => i < 3 ? q * k : q) : v]));
+  // `wide`: pixels of the picture. `dense`: how many of the canvas for each one of the page.
+  const QUALITY = [{ wide: 960, dense: 1, lights: 12 }, { wide: 1280, dense: 1, lights: 14 }, { wide: 1600, dense: 1, lights: 18 }, { wide: 1920, dense: 1, lights: 22 }, { wide: 1920, dense: 2, lights: 36 }], BEST = QUALITY.length - 1;
   const CHUNK = 8, WIDE = Math.ceil(rules.MAP_W / 4);
 
   // The backdrop of a region, lighter or darker (data/style.js).
   const under = (look, z) => z === 1 ? look : { ...look, deep: look.deep.map((v, i) => i < 3 ? v * z : v), neb1: look.neb1.map(v => v * z), neb2: look.neb2.map(v => v * z), neb3: look.neb3.map(v => v * z), fog: look.fog.map(v => v * z) };
   function createView(canvas, S) {
-    let R = 1.67, U = 1.5; const F = createFire(), gl = createGL(canvas), pic = {}, ctx = {}, parts = [], numbers = [], lamps = [], cam = { x: 0, y: 0, set: false, shake: 0 }, seen = new Uint8Array(WIDE * rules.MAP_H / 4), chunks = new Map(), rim = createRim(); let W = 960, H = 540, zoom = 1, X0 = 0, Y0 = 0, time = 0, wave = null, hurtGlow = 0, broken = 0, quality = 2, bank = 0, flash = 0, world = null, leg = -1, lights = [];
+    let R = 1.67, U = 1.5; const F = createFire(), gl = createGL(canvas), pic = {}, ctx = {}, parts = [], numbers = [], lamps = [], cam = { x: 0, y: 0, set: false, shake: 0 }, seen = new Uint8Array(WIDE * rules.MAP_H / 4), chunks = new Map(), rim = createRim(); let W = 960, H = 540, zoom = 1, X0 = 0, Y0 = 0, time = 0, wave = null, hurtGlow = 0, broken = 0, quality = BEST, bank = 0, flash = 0, world = null, leg = -1, lights = [];
     for (const k of 'ANE') { pic[k] = document.createElement('canvas'); ctx[k] = pic[k].getContext('2d'); } const { A, N: Nn, E } = ctx, energy = createEnergy(E), plain = gl ? null : canvas.getContext('2d');
     if (gl) { const k = document.createElement('canvas'), size = 512; k.width = k.height = size; const x = k.getContext('2d'), d = x.createImageData(size, size), a = clouds(size, 3, 4, 6), b = clouds(size, 77, 3, 6); for (let i = 0; i < size * size; i++) d.data.set([a[i] * 255, b[i] * 255, 0, 255], i * 4); x.putImageData(d, 0, 0); gl.haze(k); }
     const tileSource = w => ({ code: (x, y) => { if (x < 0 || y < 0 || x >= rules.MAP_W || y >= rules.MAP_H) return 1; const t = w.tiles[y * rules.MAP_W + x]; return t === rules.GATE ? 0 : t; }, back: (x, y) => x < 0 || y < 0 || x >= rules.MAP_W || y >= rules.MAP_H ? 0 : w.back[y * rules.MAP_W + x], mat: (x, y) => w.mat[Math.max(0, Math.min(rules.MAP_H - 1, y)) * rules.MAP_W + Math.max(0, Math.min(rules.MAP_W - 1, x))], worn: (x, y) => { const i = y * rules.MAP_W + x, hp = w.hp.get(i); return hp != null && hp < (w.tiles[i] === rules.PANEL ? 22 : 45); } });
-    function chunk(g, cx, cy, urgent) { const key = cy * 1000 + cx; let c = chunks.get(key); if (!c) { const n = g.route[Math.floor(cx * CHUNK / rules.REGION_W)] ?? g.route[g.here]; c = tune(paint$1(tileSource(g.world), cx * CHUNK, cy * CHUNK, CHUNK, CHUNK, PLACES[n].tone), data.STYLES[n].wall, data.STYLES[n].paint); if (chunks.size > 260) chunks.delete(chunks.keys().next().value); chunks.set(key, c); } return c; }
-    function tiles(g) { for (const i of g.world.changed.splice(0)) { const x = i % rules.MAP_W, y = Math.floor(i / rules.MAP_W); for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) chunks.delete(Math.floor((y + b) / CHUNK) * 1000 + Math.floor((x + a) / CHUNK)); } const s = CHUNK * rules.TILE; let spare = 1; for (let cy = Math.floor(Y0 / s) - 1; cy <= (Y0 + H) / s + 1; cy++) for (let cx = Math.floor(X0 / s) - 1; cx <= (X0 + W) / s + 1; cx++) { if (cx < 0 || cy < 0) continue; const show = cx * s < X0 + W && cy * s < Y0 + H && (cx + 1) * s > X0 && (cy + 1) * s > Y0; if (!show && !(spare > 0 && !chunks.has(cy * 1000 + cx))) continue; if (!show) spare--; const c = chunk(g, cx, cy); if (show) { const x = snap(cx * s - X0), y = snap(cy * s - Y0); stamp(c, x, y, snap((cx + 1) * s - X0) - x, snap((cy + 1) * s - Y0) - y); } } }
+    function chunk(g, cx, cy, urgent) { const key = cy * 1000 + cx; let c = chunks.get(key); if (!c) { const n = g.route[Math.floor(cx * CHUNK / rules.REGION_W)] ?? g.route[g.here]; c = paint(tileSource(g.world), cx * CHUNK, cy * CHUNK, CHUNK, CHUNK, PLACES[n].tone, data.STYLES[n].wall, data.STYLES[n].paint); } else chunks.delete(key); chunks.set(key, c); return c; } // the last one used goes to the end
+    // The memory of a picture is given back at once: left to the browser, it filled the graphics card.
+    const drop = key => { const c = chunks.get(key); if (!c) return; for (const q of 'ane') if (c[q]) c[q].width = c[q].height = 0; chunks.delete(key); }, empty = () => { for (const key of [...chunks.keys()]) drop(key); };
+    function tiles(g) { for (const i of g.world.changed.splice(0)) { const x = i % rules.MAP_W, y = Math.floor(i / rules.MAP_W); for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) drop(Math.floor((y + b) / CHUNK) * 1000 + Math.floor((x + a) / CHUNK)); } const s = CHUNK * rules.TILE; let spare = 1, shown = 0; for (let cy = Math.floor(Y0 / s) - 1; cy <= (Y0 + H) / s + 1; cy++) for (let cx = Math.floor(X0 / s) - 1; cx <= (X0 + W) / s + 1; cx++) { if (cx < 0 || cy < 0) continue; const show = cx * s < X0 + W && cy * s < Y0 + H && (cx + 1) * s > X0 && (cy + 1) * s > Y0; if (!show && !(spare > 0 && !chunks.has(cy * 1000 + cx))) continue; if (show) shown++; else spare--; const c = chunk(g, cx, cy); if (show) { const x = snap(cx * s - X0), y = snap(cy * s - Y0); stamp(c, x, y, snap((cx + 1) * s - X0) - x, snap((cy + 1) * s - Y0) - y); } } for (const key of chunks.keys()) { if (chunks.size <= shown * 1.5 + 24) break; drop(key); } }
 
     // Drawing helpers, in screen units.
     const snap = v => Math.round(v * R) / R;
-    function stamp(s, x, y, w = s.w, h = s.h) { x = snap(x); y = snap(y); A.drawImage(s.a, x, y, w, h); Nn.drawImage(s.n, x, y, w, h); E.drawImage(s.e, x, y, w, h); }
+    function stamp(s, x, y, w = s.w, h = s.h) { x = snap(x); y = snap(y); if (s.a) A.drawImage(s.a, x, y, w, h); if (s.n) Nn.drawImage(s.n, x, y, w, h); if (s.e) E.drawImage(s.e, x, y, w, h); }
     const sprite = (s, frame, x, y, dir, hit, z = 1) => { const list = dir < 0 ? s.left : s.right, i = (Math.floor(frame) % list.length + list.length) % list.length; stamp(list[i], x - s.w / 2 * z, y - s.h / 2 * z, list[i].w * z, list[i].h * z); if (hit && s.hit) { E.globalAlpha = hit; E.drawImage((dir < 0 ? s.hitLeft : s.hit)[i].e, snap(x - s.w / 2 * z), snap(y - s.h / 2 * z), s.w * z, s.h * z); E.globalAlpha = 1; } };
     // A loose piece, turned and mirrored, in the three pictures. Without `n` it is only light.
     function turned(s, x, y, w, h, a = 0, flip = false, over = false) { for (const [k, i] of [[A, s.a], [Nn, s.n], [E, s.e]]) { if (!i) continue; if (!s.n && k === A) continue; k.save(); k.translate(x, y); if (a) k.rotate(a); k.scale(flip ? -1 : 1, over ? -1 : 1); k.drawImage(i, -w / 2, -h / 2, w, h); k.restore(); } }
@@ -4473,14 +4484,14 @@ void main(){
       S, seen, ship: 'vanguard', get zoom() { return zoom; }, setZoom(n) { zoom = Math.max(0, Math.min(ZOOMS.length - 1, n)); view.resize(innerWidth, innerHeight); cam.set = false; return zoom; },
       // The screen shape decides the picture: always about the same area, so a phone held upright also works.
       resize(w, h) { const k = narrow === 'belly' ? Math.max(INSIDE[0] / w, INSIDE[1] / h) : narrow ? data.LANE.half * 2 * rules.TILE / h : Math.min(Math.sqrt(ZOOMS[zoom][0] ** 2 * .5625 / (w * h)), (rules.WORLD_H - 8) / h), wide = narrow ? w * k : ZOOMS[zoom][0]; // the side-scrolling stage fills the screen from its ceiling to its floor
-        R = [960, 1280, Math.max(1280, Math.min(1920, Math.round(w * (devicePixelRatio || 1))))][quality] / wide; // at its best, a pixel of the picture is a pixel of the screen
-        U = wide / 640; W = Math.round(w * k); H = Math.round(h * k); for (const q of 'ANE') { pic[q].width = Math.round(W * R); pic[q].height = Math.round(H * R); ctx[q].setTransform(R, 0, 0, R, 0, 0); ctx[q].imageSmoothingEnabled = true; ctx[q].imageSmoothingQuality = 'medium'; } const ratio = [.75, 1, Math.min(2, devicePixelRatio || 1)][quality]; canvas.width = gl ? Math.round(w * ratio) : pic.A.width; canvas.height = gl ? Math.round(h * ratio) : pic.A.height; canvas.style.width = w + 'px'; canvas.style.height = h + 'px'; },
-      // For slow machines: fewer lights and a smaller final picture. Called when the game runs under 40 images per second.
-      lower() { if (quality > 0) { quality--; view.resize(innerWidth, innerHeight); } },
-      reset() { fusions.reset(); evolved.reset(); parts.length = numbers.length = lamps.length = 0; cam.set = false; wave = null; hurtGlow = 0; seen.fill(0); chunks.clear(); },
+        R = Math.min(QUALITY[quality].wide, Math.max(1280, Math.round(w * (devicePixelRatio || 1)))) / wide; // at its best, a pixel of the picture is a pixel of the screen
+        U = wide / 640; W = Math.round(w * k); H = Math.round(h * k); for (const q of 'ANE') { pic[q].width = Math.round(W * R); pic[q].height = Math.round(H * R); ctx[q].setTransform(R, 0, 0, R, 0, 0); ctx[q].imageSmoothingEnabled = true; ctx[q].imageSmoothingQuality = 'medium'; } const ratio = Math.min(QUALITY[quality].dense, devicePixelRatio || 1); canvas.width = gl ? Math.round(w * ratio) : pic.A.width; canvas.height = gl ? Math.round(h * ratio) : pic.A.height; canvas.style.width = w + 'px'; canvas.style.height = h + 'px'; },
+      // For slow machines: first fewer lights, and then a smaller picture. main.js calls it when the game runs under 40 images per second, and goes back up when there is room.
+      get quality() { return quality; }, get best() { return BEST; }, get picture() { return [pic.A.width, pic.A.height, canvas.width, canvas.height]; }, get card() { return gl ? gl.card : 'no WebGL'; }, get pieces() { return chunks.size; }, turn(by) { const to = Math.max(0, Math.min(BEST, quality + by)); if (to === quality) return false; quality = to; view.resize(innerWidth, innerHeight); return true; },
+      reset() { fusions.reset(); evolved.reset(); parts.length = numbers.length = lamps.length = 0; cam.set = false; wave = null; hurtGlow = 0; seen.fill(0); empty(); },
       draw(g, dt, moving = true) {
-        const room_ = g.den?.kind === 'hangar' ? hangar : belly, I = g.den && g.den.s !== 'gulp' && room_.ready ? g.den : null, form = g.lane ? 'lane' : I ? 'belly' : ''; opened += dt; if (inner !== !!I) { inner = !!I; opened = 0; chunks.clear(); parts.length = numbers.length = lamps.length = 0; } if (narrow !== form) { narrow = form; view.resize(innerWidth, innerHeight); cam.set = false; }
-        if (world !== g.world) { world = g.world; leg = -1; chunks.clear(); } if (leg !== g.here) { leg = g.here; S.wake(data.STAGES[g.route[leg]]); if (g.world.lane) for (const id of Object.values(g.world.lane.theme.cast)) S[id]; for (const key of chunks.keys()) if (key % 1000 >= leg * rules.REGION_W / CHUNK) chunks.delete(key); cam.set = false; } if (moving) { time += dt; for (const e of g.events) event(g, e); } lights = []; g.view.w = W / 2; g.view.h = H / 2; const p = g.player, k = cam.set ? 1 - Math.exp(-5 * dt) : 1, gx = p.x + p.dir * W * .1, L = g.lane; if (moving || !cam.set) { cam.x += (gx - cam.x) * k; cam.y += (p.y - cam.y) * (cam.set ? 1 - Math.exp(-8 * dt) : 1); cam.set = true; } if (I) { cam.x = I.x + INSIDE[0] / 2; cam.y = I.y + INSIDE[1] / 2; } if (L) { cam.x = L.x; cam.y = rules.MID * rules.TILE; } cam.shake = Math.max(0, cam.shake - dt * 18);
+        const room_ = g.den?.kind === 'hangar' ? hangar : belly, I = g.den && g.den.s !== 'gulp' && room_.ready ? g.den : null, form = g.lane ? 'lane' : I ? 'belly' : ''; opened += dt; if (inner !== !!I) { inner = !!I; opened = 0; empty(); parts.length = numbers.length = lamps.length = 0; } if (narrow !== form) { narrow = form; view.resize(innerWidth, innerHeight); cam.set = false; }
+        if (world !== g.world) { world = g.world; leg = -1; empty(); } if (leg !== g.here) { leg = g.here; S.wake(data.STAGES[g.route[leg]]); if (g.world.lane) for (const id of Object.values(g.world.lane.theme.cast)) S[id]; for (const key of chunks.keys()) if (key % 1000 >= leg * rules.REGION_W / CHUNK) drop(key); S.rest(new Set((g.world.decor[leg] || []).map(d => d.kind))); cam.set = false; } if (moving) { time += dt; for (const e of g.events) event(g, e); } lights = []; g.view.w = W / 2; g.view.h = H / 2; const p = g.player, k = cam.set ? 1 - Math.exp(-5 * dt) : 1, gx = p.x + p.dir * W * .1, L = g.lane; if (moving || !cam.set) { cam.x += (gx - cam.x) * k; cam.y += (p.y - cam.y) * (cam.set ? 1 - Math.exp(-8 * dt) : 1); cam.set = true; } if (I) { cam.x = I.x + INSIDE[0] / 2; cam.y = I.y + INSIDE[1] / 2; } if (L) { cam.x = L.x; cam.y = rules.MID * rules.TILE; } cam.shake = Math.max(0, cam.shake - dt * 18);
         const jolt = () => cam.shake && moving ? (Math.random() - .5) * cam.shake * 1.3 : 0; X0 = snap((L || I ? cam.x - W / 2 : Math.max(leg * rules.REGION_W * rules.TILE, Math.min((leg + 1) * rules.REGION_W * rules.TILE - W, cam.x - W / 2))) + jolt()); Y0 = snap(Math.max(0, Math.min(rules.WORLD_H - H, cam.y - H / 2)) + jolt()); const kind = L ? data.STAGE[L.theme.place] : g.route[leg], place = PLACES[kind], st = rules.stats(g); if (gl && !gl.hasLayer(kind)) gl.layer(kind, S.behind[kind]);
         const next = g.woken && !g.slain ? 'devourer' : L ? L.theme.boss : g.bossOf[leg] < 2 && [rules.home(g).boss].flat().slice(0, 2); for (const k of [next || []].flat()) data.FOES[k]?.rig ? rigs.warm(k) : S.giants.warm(k); if (next?.includes?.('fosa')) belly.warm(); if (next?.includes?.('goliath')) hangar.warm(); // its boss gets ready while the ship is on its way
         const wide = ((rules.gear(g, 'radar') || 1) - 1) * W / 2; for (let y = Math.floor((Y0 - wide) / 64); y <= (Y0 + H + wide) / 64; y++) for (let x = Math.floor((X0 - wide) / 64); x <= (X0 + W + wide) / 64; x++) if (x >= 0 && y >= 0 && x < WIDE) seen[y * WIDE + x] = 1; for (const c of [A, Nn, E]) c.clearRect(0, 0, W, H);
@@ -4554,7 +4565,7 @@ void main(){
         if (g.state === 'play' && !L && !g.den) { const gem = rules.treasure(g, inSight); if (gem) pointer(gem, '#ffcf4a', true); if (rules.lost(g)) pointer(rules.target(g), '#5fdcff', false); }
         hurtGlow = Math.max(0, hurtGlow - dt * 2.4); broken = Math.max(0, broken - dt); flash = Math.max(0, flash - dt * 1.4); if (flash > 0) { E.globalAlpha = Math.min(.6, flash); E.fillStyle = '#eaf6ff'; E.fillRect(0, 0, W, H); E.globalAlpha = 1; } const low = alive && p.hull < st.hull * .3 ? .17 + Math.sin(time * 6) * .07 : 0;
         const B = g.den, eye = B && (B.s === 'gulp' ? 1.25 - B.t / .72 * 1.25 : B.s === 'spit' && B.out > .95 ? 1.25 - (B.out - .95) / .5 * 1.25 : 9), iris = Math.min(eye || (B ? 0 : 9), opened < .6 ? opened / .6 * 1.3 : 9);
-        if (gl) gl.render(pic, pic.A.width, pic.A.height, { region: kind, time, scale: R, x: X0 * 2, y: Y0 * 2, look: dim(under(place.look, data.STYLES[kind].sky), 1 - Math.min(1, g.dark || 0) * .76), tall: rules.WORLD_H * 2, lights: lights.slice(0, [12, 22, 36][quality]), acid: I?.kind === 'belly' && belly.acid(I, X0, Y0, W, H), iris: iris < 2 ? [px / W, 1 - py / H, Math.max(0, iris)] : null, hurt: Math.max(hurtGlow, low), wave: wave ? [X(wave.x) / W, 1 - Y(wave.y) / H, wave.t * 620 * R, wave.k * (1 - wave.t / .8)] : [0, 0, 0, 0] });
+        if (gl) gl.render(pic, pic.A.width, pic.A.height, { region: kind, time, scale: R, x: X0 * 2, y: Y0 * 2, look: dim(under(place.look, data.STYLES[kind].sky), 1 - Math.min(1, g.dark || 0) * .76), tall: rules.WORLD_H * 2, lights: lights.slice(0, QUALITY[quality].lights), acid: I?.kind === 'belly' && belly.acid(I, X0, Y0, W, H), iris: iris < 2 ? [px / W, 1 - py / H, Math.max(0, iris)] : null, hurt: Math.max(hurtGlow, low), wave: wave ? [X(wave.x) / W, 1 - Y(wave.y) / H, wave.t * 620 * R, wave.k * (1 - wave.t / .8)] : [0, 0, 0, 0] });
         else { plain.fillStyle = '#0d1226'; plain.fillRect(0, 0, canvas.width, canvas.height); plain.drawImage(pic.A, 0, 0); plain.globalCompositeOperation = 'lighten'; plain.drawImage(pic.E, 0, 0); plain.globalCompositeOperation = 'source-over'; if (I) { const y = Y(I.y + I.level) * R, t = plain.createLinearGradient(0, y, 0, y + 260 * R); t.addColorStop(0, '#9dff6a88'); t.addColorStop(1, '#0a4a2a99'); plain.fillStyle = t; plain.fillRect(0, y, canvas.width, canvas.height); } }
       },
       // Map of a region with what has been seen. Secrets never appear on it, only a lost ship once its signal has been heard; the lure of the Abismo shows them all.
@@ -5223,10 +5234,10 @@ void main(){
     // Scenery. The large pieces float far behind: they are darker, so that nobody takes them for a wall.
     const dim = (r, z) => three(q => { const c = canvas(r.a.width, r.a.height), k = c.getContext('2d'); if (q !== 'n') k.filter = `brightness(${q === 'e' ? Math.min(1, z * 1.35) : z})`; k.drawImage(r[q], 0, 0); return c; }); raw.heart = raw.ribheart; for (const id of ['dishrock', 'drillrock', 'gemmine', 'ruinisle']) raw[id] = dim(raw[id], .5);
     // Each piece is animated the first time it is seen: a run goes through a few regions, and there are many pieces.
-    const moving = (id, w, over) => { const { frames, fps } = animate(over ? remake(raw[id], raw[id].a.width, raw[id].a.height, (k, i, W, H, q) => { k.translate(0, H); k.scale(1, -1); k.drawImage(i, 0, 0); }) : raw[id], id); return { frames: frames.map(f => size(f, w)), fps }; }, later = (id, make) => { let made = null; Object.defineProperty(S.decor, id, { enumerable: true, get: () => made ||= make(), configurable: true }); }; S.decor = {}; for (const [id, w] of Object.entries({ coil: 48, tube: 48, boiler: 54, torch: 62, cube: 25, crateface: 20, crystals: 50, ruins: 62, amethyst: 22, rubble: 25, obelisk: 56, teeth: 62, tentacles: 44, geyser: 42, geyser2: 38, roe: 36, tumour: 34, column: 38, column2: 38, catwalk: 93, roots: 80, glands: 52, strands: 150, debris: 22, rockmid: 20, rockbig: 42, cellgold: 22, cellviolet: 21, bone1: 18, bone2: 20, bone3: 16, glowcell: 24, isle: 54, isle2: 70, gemrock: 35, heart: 124, pillarcrystal: 40, icicles: 38, spikes: 38, bluetorch: 62, bluecube: 25, islebig: 72, islemid: 50, pedestal: 29, pedestal2: 38, gemfloat: 30, glasspillar: 25, glasspillar2: 27, arch: 45, gemfloor: 45, gemceil: 46, spiral: 64, crane2: 76, vessel: 68, dishrock: 108, drillrock: 118, gemmine: 106, ruinisle: 116, clutch: 74, drip: 78, monolith: 80, gemarch: 96 })) later(id, () => id === 'tentacles' ? { frames: range(8, u => size(remake(raw[id], raw[id].a.width, raw[id].a.height, (k, i, W, H) => { for (let y = 0; y < H; y += 2) k.drawImage(i, 0, y, W, 2, Math.round(Math.sin(u * 6.2832 + y * .05) * (1 - y / H) * 5), y, W, 2); }), w)) } : moving(id, w));
+    const moving = (id, w, over) => { const { frames, fps } = animate(over ? remake(raw[id], raw[id].a.width, raw[id].a.height, (k, i, W, H, q) => { k.translate(0, H); k.scale(1, -1); k.drawImage(i, 0, 0); }) : raw[id], id); return { frames: frames.map(f => size(f, w)), fps }; }, rests = [], later = (id, make) => { let made = null; rests.push(keep => { if (!keep.has(id)) made = null; }); Object.defineProperty(S.decor, id, { enumerable: true, get: () => made ||= make(), configurable: true }); }; S.decor = {}; S.rest = keep => rests.forEach(f => f(keep)); /* the ones of the region that is left */ for (const [id, w] of Object.entries({ coil: 48, tube: 48, boiler: 54, torch: 62, cube: 25, crateface: 20, crystals: 50, ruins: 62, amethyst: 22, rubble: 25, obelisk: 56, teeth: 62, tentacles: 44, geyser: 42, geyser2: 38, roe: 36, tumour: 34, column: 38, column2: 38, catwalk: 93, roots: 80, glands: 52, strands: 150, debris: 22, rockmid: 20, rockbig: 42, cellgold: 22, cellviolet: 21, bone1: 18, bone2: 20, bone3: 16, glowcell: 24, isle: 54, isle2: 70, gemrock: 35, heart: 124, pillarcrystal: 40, icicles: 38, spikes: 38, bluetorch: 62, bluecube: 25, islebig: 72, islemid: 50, pedestal: 29, pedestal2: 38, gemfloat: 30, glasspillar: 25, glasspillar2: 27, arch: 45, gemfloor: 45, gemceil: 46, spiral: 64, crane2: 76, vessel: 68, dishrock: 108, drillrock: 118, gemmine: 106, ruinisle: 116, clutch: 74, drip: 78, monolith: 80, gemarch: 96 })) later(id, () => id === 'tentacles' ? { frames: range(8, u => size(remake(raw[id], raw[id].a.width, raw[id].a.height, (k, i, W, H) => { for (let y = 0; y < H; y += 2) k.drawImage(i, 0, y, W, 2, Math.round(Math.sin(u * 6.2832 + y * .05) * (1 - y / H) * 5), y, W, 2); }), w)) } : moving(id, w));
     for (const id of PROPS) { const w = raw[id].a.width / 2.2 * .96; later(id, () => moving(id, w)); later(id + 's', () => moving(id, w * .56)); later(id + 'h', () => moving(id, w * .8, true)); }
     // The freighter is built with the same metal as the stations: # hull, o window, P cargo panel, - inner wall.
-    const HULL = ['.......####.............', '....###oooo###PPPPPPPP##', '#######-oo-###--------##', '..#####oooooo#PPPPPPPP##', '.....#######........###.'], cell = (x, y) => HULL[y]?.[x] || '.', freighter = paint$1({ code: (x, y) => ({ '#': 1, P: 3 })[cell(x, y)] || 0, back: (x, y) => ({ o: 2, '-': 1 })[cell(x, y)] || 0, mat: () => 0 }, 0, 0, 24, 5); S.prosperity = { w: freighter.w, h: freighter.h, right: [freighter], left: [freighter], hit: [freighter], hitLeft: [freighter] };
+    const HULL = ['.......####.............', '....###oooo###PPPPPPPP##', '#######-oo-###--------##', '..#####oooooo#PPPPPPPP##', '.....#######........###.'], cell = (x, y) => HULL[y]?.[x] || '.', freighter = paint({ code: (x, y) => ({ '#': 1, P: 3 })[cell(x, y)] || 0, back: (x, y) => ({ o: 2, '-': 1 })[cell(x, y)] || 0, mat: () => 0 }, 0, 0, 24, 5); S.prosperity = { w: freighter.w, h: freighter.h, right: [freighter], left: [freighter], hit: [freighter], hitLeft: [freighter] };
     S.poster = Object.fromEntries([['vanguard', 'dorsal0'], ...Object.entries(FLEET).map(([id, f]) => [id, f.art || id])].map(([id, art]) => { const r = raw[art], c = canvas(r.a.width, r.a.height), k = c.getContext('2d'); k.drawImage(r.a, 0, 0); k.globalCompositeOperation = 'lighter'; k.globalAlpha = .7; k.drawImage(r.e, 0, 0); return [id, c.toDataURL()]; }));
     S.portrait = id => `ship-${id === 'vanguard' ? 'dorsal0' : FLEET[id].art || id}.webp`; // the large one, for the workshop
     // What a region gives its colours to: the drawing is asked for as always, and it comes already dyed (data/style.js).
