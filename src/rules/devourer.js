@@ -1,4 +1,4 @@
-// The Devourer: at thirty minutes, and ten more for each region left behind, it comes for the ship and does not stop. Walls do not hold it and it goes through the
+// The Devourer: at fifteen minutes, and ten more for each region left behind, it comes for the ship and does not stop. Walls do not hold it and it goes through the
 // portals. Its hide turns almost everything away; it has to be cracked, and killed while it is open. Numbers in data/routes.js.
 import { DEVOURER, STAGE, FOES, CORES } from '../data/index.js';
 import { MAP_H, TILE, REGION_W, MID, within } from './world.js';

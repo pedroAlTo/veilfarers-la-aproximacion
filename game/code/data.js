@@ -1262,7 +1262,7 @@ define(['exports'], (function (exports) { 'use strict';
   // each level of Cold Trail in the workshop), and how its hide works. Closed, it takes `closed` of the damage and heals.
   // Critical hits (`crit`), Black Matter (`dark`) and the Energy Reflector (`bite`) crack it; left alone, it mends by `mend` a second.
   // Full of cracks, it stays open for `open` seconds. The others keep away from it: only `crowd` of them come.
-  const DEVOURER = { at: 1800, extra: 600, perk: 60, warn: 60, closed: .06, heal: .0022, crit: .011, dark: .035, bite: .05, mend: .055, open: 7, scale: 1.6, crowd: .4 };
+  const DEVOURER = { at: 900, extra: 600, perk: 60, warn: 60, closed: .06, heal: .0022, crit: .011, dark: .035, bite: .05, mend: .055, open: 7, scale: 1.6, crowd: .4 };
 
   // What opens the way to the boss. Each run draws eight different ones; `first`: it can be the first of all.
   const MISSIONS = {
@@ -1431,7 +1431,7 @@ define(['exports'], (function (exports) { 'use strict';
     'Log of the Prosperity, day 1. We passed a graveyard of ships. One of them has our name.',
     'Log of the Prosperity, day 1. The crystal hums at night. The cook hums along and does not notice.',
     'Log of the Prosperity, day 1. A machine asked for our orders. We gave it the ones it gave us yesterday.',
-    'Log of the Prosperity, day 1. Something follows us. It is always thirty minutes behind.',
+    'Log of the Prosperity, day 1. Something follows us. It is always fifteen minutes behind.',
   ];
 
   // The amplifiers: they take no place on board, and each level doubles the one before: 1 %, 2 %, 4 %... up to 512 %.
@@ -1446,6 +1446,26 @@ define(['exports'], (function (exports) { 'use strict';
     amp_duration: { name: 'Duration Amplifier', what: 'duration', text: 'Multiplies how long your fires, fields, traps and states last.' },
     amp_haste: { name: 'Frequency Amplifier', what: 'fire frequency', text: 'Multiplies how often your weapons fire.' },
   };
+
+  // Which theme sounds in each place. The files are in src/sound/music; loops.json (scripts/sound.py) says where each one starts again.
+  // Sci-Fi Action is for the places and Epic Adventure for the bosses, as the author asked.
+  const MENU = 'alien-abduction', HUNT = 'unimatrix-zero', CLOCK = 'clock';
+  const PLACES = {
+    threshold: 'robot-invasion', belt: 'flight-risk', eater: 'cybernetic-organism', storm: 'critical-conditions', graveyard: 'assault-and-battery', hollow: 'alien-ice', forge: 'android-army', maw: 'cybernetic-organism',
+    garden: 'flight-risk', hive: 'red-alert', reef: 'alien-ice', temple: 'gridwalker', datavault: 'gridwalker', vault: 'gridwalker', hour: 'alien-ice', cradle: 'cybernetic-organism',
+  };
+  // The side-scrolling stages, each one by its boss.
+  const CURRENTS = {
+    harvester: 'flight-risk', oldshaft: 'assault-and-battery', gorger: 'cybernetic-organism', oracle: 'red-alert', observatory: 'alien-ice', crucible: 'android-army',
+    nightbloom: 'critical-conditions', orrery: 'gridwalker', mandible: 'red-alert', archivist: 'robot-invasion', shellback: 'alien-ice', turbine: 'critical-conditions',
+  };
+  const DUELS = {
+    bastion: 'brawler', kryx: 'guerrilla-warfare', quebranta: 'thunderhead', goliath: 'guerrilla-warfare', sistole: 'scourge', titan: 'monster-slayer', kraken: 'high-seas-mutiny', vespera: 'darkest-dawn', sentinel: 'awakening',
+    almirante: 'high-seas-mutiny', colossus: 'brawler', boreal: 'thunderhead', quartz: 'awakening', caldera: 'meteor-storm', engine: 'meteor-storm', heart: 'darkest-dawn', dionea: 'scourge', vespa: 'adventurama', fosa: 'monster-slayer', meridiano: 'awakening',
+    harvester: 'guerrilla-warfare', oldshaft: 'brawler', gorger: 'monster-slayer', oracle: 'darkest-dawn', observatory: 'thunderhead', crucible: 'meteor-storm', nightbloom: 'scourge', orrery: 'awakening', mandible: 'adventurama', archivist: 'guerrilla-warfare', shellback: 'high-seas-mutiny', turbine: 'adventurama',
+  };
+  // The last minute before the Devourer, by the seconds left: the music dies away, silence, a clock, and its theme.
+  const DREAD = { fade: 60, silence: 50, clock: 30, theme: 10 };
 
   // Passages between two walls, 20 × 12: '#' is solid. A ship fits through all of them. They come from the set of stages in art/entornos.
   const PASSAGES = [
@@ -1482,11 +1502,37 @@ define(['exports'], (function (exports) { 'use strict';
     almirante: {"pieces":{"body":{"w":1484,"h":1060,"k":0.3261,"at":[742,521],"socket":[1018,642],"muzzles":[[152,471],[341,433],[529,394],[733,353]],"mounts":[[180,598],[871,870]]},"lockL":{"w":152,"h":306,"k":0.2745,"at":[150,153]},"lockR":{"w":152,"h":306,"k":0.2745,"at":[2,153]},"port":{"w":307,"h":289,"k":0.3388,"at":[153.5,144.5]},"weapon":{"w":324,"h":252,"k":0.3765,"at":[305,131],"tip":[5,131]},"joint":{"w":239,"h":244,"k":0.2705,"at":[119.5,122]},"core":{"w":229,"h":230,"k":0.3391,"at":[114.5,115]},"forearm":{"w":285,"h":148,"k":0.3719,"at":[241,80],"end":[24,86]},"upper":{"w":305,"h":142,"k":0.3672,"at":[251,80],"end":[56,80]}}},
   };
 
+  const LOOPS = {
+   "adventurama": 117.8,
+   "alien-abduction": 109.4,
+   "alien-ice": 118.4,
+   "android-army": 119.4,
+   "assault-and-battery": 118.4,
+   "awakening": 117.3,
+   "brawler": 121.0,
+   "clock": 39.2,
+   "critical-conditions": 117.2,
+   "cybernetic-organism": 116.6,
+   "darkest-dawn": 107.6,
+   "flight-risk": 113.9,
+   "gridwalker": 116.1,
+   "guerrilla-warfare": 117.2,
+   "high-seas-mutiny": 118.5,
+   "meteor-storm": 114.7,
+   "monster-slayer": 118.6,
+   "red-alert": 116.2,
+   "robot-invasion": 116.5,
+   "scourge": 116.9,
+   "thunderhead": 116.7,
+   "unimatrix-zero": 119.4
+  }
+  ;
+
   // The illustration of each region, for the arrival and for the end of a run. Out of the action only: while playing, everything is pixel art.
   // `paint`: one of the author's paintings for veilfarers.com (art/interface/paint-*.webp). The rest use the painted backdrop of the region, in full light.
   const PAINTED = { forge: 'refinery', vault: 'vault', slipstream: 'galaxy' };
   // Seconds that an arrival stays, and how soon it can be skipped.
-  const ARRIVAL = { secs: 2.8, wait: .3 };
+  const ARRIVAL = { melt: .45, secs: 2.8, wait: .3 };
 
   exports.ACES = ACES;
   exports.AIMER = AIMER;
@@ -1505,14 +1551,18 @@ define(['exports'], (function (exports) { 'use strict';
   exports.CAPSULE = CAPSULE;
   exports.CELL = CELL;
   exports.CHARGED = CHARGED;
+  exports.CLOCK = CLOCK;
   exports.CORES = CORES;
+  exports.CURRENTS = CURRENTS;
   exports.DEN = DEN;
   exports.DEVOURER = DEVOURER;
   exports.DOME = DOME;
   exports.DOOR = DOOR;
   exports.DOORS = DOORS;
   exports.DRAG = DRAG;
+  exports.DREAD = DREAD;
   exports.DRIFT = DRIFT;
+  exports.DUELS = DUELS;
   exports.EVENTS = EVENTS;
   exports.FAR = FAR;
   exports.FIGHT = FIGHT;
@@ -1528,6 +1578,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.HARVESTER = HARVESTER;
   exports.HELP = HELP;
   exports.HONEY = HONEY;
+  exports.HUNT = HUNT;
   exports.ITEMS = ITEMS;
   exports.JAWS = JAWS;
   exports.LANE = LANE;
@@ -1536,10 +1587,12 @@ define(['exports'], (function (exports) { 'use strict';
   exports.LEAK = LEAK;
   exports.LENGTH = LENGTH;
   exports.LOGS = LOGS;
+  exports.LOOPS = LOOPS;
   exports.LOSS = LOSS;
   exports.MACHINES = MACHINES;
   exports.MASKS = MASKS;
   exports.MAX_LEVEL = MAX_LEVEL;
+  exports.MENU = MENU;
   exports.MISSILES = MISSILES;
   exports.MISSIONS = MISSIONS;
   exports.MODULAR = MODULAR;
@@ -1552,6 +1605,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.PASSAGES = PASSAGES;
   exports.PERKS = PERKS;
   exports.PISTON = PISTON;
+  exports.PLACES = PLACES;
   exports.PLATED = PLATED;
   exports.POWER = POWER;
   exports.PRESS = PRESS;

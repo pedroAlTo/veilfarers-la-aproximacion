@@ -28,4 +28,4 @@ export const SECRETS = [
 // each level of Cold Trail in the workshop), and how its hide works. Closed, it takes `closed` of the damage and heals.
 // Critical hits (`crit`), Black Matter (`dark`) and the Energy Reflector (`bite`) crack it; left alone, it mends by `mend` a second.
 // Full of cracks, it stays open for `open` seconds. The others keep away from it: only `crowd` of them come.
-export const DEVOURER = { at: 1800, extra: 600, perk: 60, warn: 60, closed: .06, heal: .0022, crit: .011, dark: .035, bite: .05, mend: .055, open: 7, scale: 1.6, crowd: .4 };
+export const DEVOURER = { at: 900, extra: 600, perk: 60, warn: 60, closed: .06, heal: .0022, crit: .011, dark: .035, bite: .05, mend: .055, open: 7, scale: 1.6, crowd: .4 };

@@ -1,0 +1,35 @@
+// The music: every place and every boss has its theme, the last minute before the Devourer, and how one theme gives way to another.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { registerHooks } from 'node:module';
+import { newGame, step, spawn } from '../src/rules/game.js';
+import { score, dread } from '../src/rules/score.js';
+import { STAGES, THEMES, FOES, DEVOURER, STAGE, MENU, HUNT, CLOCK, PLACES, CURRENTS, DUELS } from '../src/data/index.js';
+registerHooks({ load: (url, ctx, next) => url.endsWith('.json') ? { format: 'module', source: 'export default ' + readFileSync(new URL(url), 'utf8'), shortCircuit: true } : next(url, ctx) });
+const { createMusic } = await import('../src/sound/music.js'), { FILES, EVENTS } = await import('../src/sound/samples.js'), LOOPS = JSON.parse(readFileSync('src/data/loops.json', 'utf8'));
+const quiet = o => { const g = newGame({ seed: 5, ...o }); g.pending = []; g.spawnWait = g.crateWait = g.eventWait = 1e9; return g; };
+
+test('cada región, cada fase lateral y cada jefe tienen su tema, y todos los archivos existen', () => {
+  for (const s of STAGES) if (!s.lane) assert.ok(PLACES[s.id], s.id); for (const t of THEMES) assert.ok(CURRENTS[t.boss], t.boss); for (const k in FOES) if (FOES[k].boss) assert.ok(DUELS[k], k);
+  const used = new Set([MENU, HUNT, CLOCK, ...Object.values(PLACES), ...Object.values(CURRENTS), ...Object.values(DUELS)]); for (const id of used) assert.ok(existsSync(`src/sound/music/${id}.mp3`) && LOOPS[id] > 30, id); assert.equal(readdirSync('src/sound/music').length, used.size, 'no sobra ninguno');
+  assert.deepEqual(readdirSync('src/sound/samples').map(f => f.replace('.ogg', '')).sort(), FILES); assert.ok(Object.values(DUELS).every(id => !Object.values(PLACES).includes(id)));
+});
+test('el último minuto: se apaga, 20 s de silencio, 20 s de reloj y 10 s de su tema', () => {
+  const g = quiet(); assert.equal(g.doom, 900); const at = left => { g.time = g.doom - left; g.pending = []; g.state = 'play'; g.player.inv = 9; step(g, {}); return score(g).id; };
+  assert.equal(at(61), PLACES.threshold); assert.equal(dread(g), null); assert.equal(at(59.5), null); assert.equal(score(g).fade, 10, 'se apaga en diez segundos'); assert.ok(dread(g) > 59);
+  assert.equal(at(49), null); assert.equal(at(30.5), null); assert.equal(at(29.9), CLOCK); assert.equal(at(10.5), CLOCK); assert.equal(at(9.9), HUNT); assert.equal(at(-.1), HUNT); assert.equal(g.beast.kind, 'devourer'); assert.equal(dread(g), null);
+  g.state = 'over'; assert.equal(score(g).id, null); assert.equal(score(g, true).id, MENU);
+});
+test('un jefe despierto cambia el tema; dormido, no', () => {
+  const g = quiet(), b = spawn(g, 'bastion', g.player.x + 300, g.player.y, { region: 0 }); b.sleeps = true; assert.equal(score(g).id, PLACES.threshold); b.sleeps = false; assert.equal(score(g).id, DUELS.bastion); b.gone = true; g.foes = []; assert.equal(score(g).id, PLACES.threshold);
+  const l = quiet({ route: [0, STAGE.slipstream], stage: 1 }); if (l.lane) assert.equal(score(l).id, CURRENTS[l.lane.theme.boss]);
+});
+test('los temas se cruzan, vuelven a empezar sobre su último acorde y paran con la pausa', () => {
+  const made = [], m = createMusic(src => { const el = { src, currentTime: 0, volume: 1, paused: true, ended: false, play() { this.paused = false; }, pause() { this.paused = true; } }; made.push(el); return el; }), run = (s, want) => { for (let i = 0; i < s * 20; i++) { for (const el of made) if (!el.paused) el.currentTime += .05; m.frame(.05, want); } };
+  const a = { id: 'gridwalker', fade: 1, back: true }, b = { id: 'brawler', fade: 1 }; run(1, a); assert.equal(made.length, 0, 'nada antes de tocar algo'); m.start(); run(2, a); assert.equal(m.now.length, 1); assert.ok(made[0].volume > .3);
+  run(.5, b); assert.equal(m.now.length, 2); run(1, b); assert.deepEqual(m.now.map(d => d.id), ['brawler']); assert.ok(made[0].paused); run(2, a); assert.ok(m.now[0].at > 3, 'sigue donde estaba');
+  m.hold(true); const t = m.now[0].at; run(3, a); assert.equal(m.now[0].at, t); m.hold(false); run(LOOPS.gridwalker - t + 1, a); assert.equal(m.now.length, 2); assert.equal(m.now.filter(d => d.ring).length, 1); assert.ok(m.now.find(d => !d.ring).at < 2);
+  run(2, { id: null, fade: 1 }); assert.equal(m.now.length, 0); assert.ok(made.every(el => el.paused)); m.level(0); run(2, a); assert.ok(made.every(el => el.volume === 0 || el.paused));
+});
+test('los disparos no repiten la misma toma y los sonidos de cada suceso están bien escritos', () => { for (const [k, f] of Object.entries(EVENTS)) for (const [file, volume, pitch = 1] of f({ r: 12, u: .5 })) assert.ok([file].flat().every(n => FILES.includes(n)) && volume > 0 && volume <= 1 && pitch > .2 && pitch < 3, k); });

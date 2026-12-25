@@ -351,7 +351,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
     const h = g.hauler; return h ? { x: h.x, y: h.y, kind: 'escort', of: h } : { ...dock(r), kind: 'shuttle' };
   }
 
-  // The Devourer: at thirty minutes, and ten more for each region left behind, it comes for the ship and does not stop. Walls do not hold it and it goes through the
+  // The Devourer: at fifteen minutes, and ten more for each region left behind, it comes for the ship and does not stop. Walls do not hold it and it goes through the
   // portals. Its hide turns almost everything away; it has to be cracked, and killed while it is open. Numbers in data/routes.js.
   // It wakes a minute before, arrives, and follows the ship to the next leg a few seconds later.
   function stepHunt(g, dt) {
@@ -1649,7 +1649,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
       if (open) { if (b.node('core', o, 40, d.share, { feeds: true, look: 'hot', dull: within ? 0 : d.outside })) { m.spent = true; m.t = max(m.t, t1 - d.grace); m.feint = false; b.burst(o, 16, 110, 'ember', 4); } } else b.drop('core');
       // The reactor beats faster and faster until they shut.
       if (open && (m.beat = (m.beat || 0) - b.dt) <= 0) { m.beat = .85 - .68 * m.gate.hot; const w = b.out(o); emit(g, 'beat', { x: w.x, y: w.y, k: m.gate.hot }); f.thump = f.t; }
-      if (u > t1 && shut <= 0 && !m.slam) { m.slam = true; const w = b.out({ x, y: gap }); emit(g, 'slam', { x: w.x, y: w.y }); } if (u < t1) m.slam = false;
+      if (u > t1 && shut <= 0 && !m.slam) { m.slam = true; const w = b.out({ x, y: gap }); emit(g, 'clank', { x: w.x, y: w.y }); } if (u < t1) m.slam = false;
       if (u > t1 && k < .3 && !m.caught && within) { m.caught = true; const w = b.out({ x: x - 70, y: gap }); if (caught(g, f.kind)) { g.player.x = w.x; g.player.kx = f.dir * 620; g.player.ky = 0; } }
       if (b.every('gun', k > .3 ? 2.1 : 1.35)) b.fire(m['tip' + (m.n = (m.n || 0) + 1) % 2], 1 + (f.phase > 1), .16, 150); if (f.phase > 1 && k > .9 && !m.shot) { m.shot = true; b.fire(o, 3 + f.phase * 2, .15, 118, 'veil'); } if (u < .3) m.shot = false;
     },
@@ -2617,6 +2617,16 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
     };
   }
 
+  // What should be sounding now: a theme, or none, and the seconds it takes to change. Nothing here touches the sound.
+  const dread = g => g.woken && !g.beast && !g.slain && !(g.lane && !g.lane.done) && g.state !== 'over' && g.state !== 'win' ? Math.max(0, g.doom - g.time) : null;
+  function score(g, menu) {
+    if (menu) return { id: data.MENU, fade: 1.6, back: true }; if (g.state === 'over') return { id: null, fade: .5 }; if (g.state === 'win') return { id: data.MENU, fade: 4 };
+    const b = boss(g), L = g.lane && !g.lane.done ? g.lane : null; if (L) return { id: b ? data.DUELS[b.kind] : data.CURRENTS[L.theme.boss], fade: 1.2, back: !b };
+    if (g.beast || g.scent) return { id: data.HUNT, fade: .8 };
+    const left = dread(g); if (left != null) return left <= data.DREAD.theme ? { id: data.HUNT, fade: .25 } : left <= data.DREAD.clock ? { id: data.CLOCK, fade: .3 } : { id: null, fade: data.DREAD.fade - data.DREAD.silence };
+    return b && !b.sleeps && data.DUELS[b.kind] ? { id: data.DUELS[b.kind], fade: 1.2 } : { id: data.PLACES[data.STAGES[g.route[g.here]].id], fade: 2, back: true };
+  }
+
   exports.AID = AID;
   exports.BEACONS = BEACONS;
   exports.CRACKED = CRACKED;
@@ -2646,6 +2656,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   exports.chargedOf = chargedOf;
   exports.createLog = createLog;
   exports.domeOf = domeOf;
+  exports.dread = dread;
   exports.drifts = drifts$1;
   exports.extraCost = extraCost;
   exports.eyeOf = eyeOf;
@@ -2677,6 +2688,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   exports.rigOf = rigOf;
   exports.roofAt = roofAt;
   exports.rowsOf = rowsOf;
+  exports.score = score;
   exports.soak = soak;
   exports.solidAt = solidAt;
   exports.spawn = spawn;

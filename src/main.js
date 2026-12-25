@@ -1,9 +1,9 @@
 // Starts the game and passes from one screen to another. Each screen is in screens/, the rules in rules/,
 // the numbers in data/ and everything that is seen in draw/.
-import { spawn, newGame, step, buy, reroll, leaveShop, boss, STEP, target, unveiling } from './rules/game.js';
+import { spawn, newGame, step, buy, reroll, leaveShop, STEP, target, unveiling } from './rules/game.js';
 import { startEvent } from './rules/events.js';
 import { createLog } from './rules/hangar.js';
-import { SHIPS, UNVEIL } from './data/index.js';
+import { SHIPS, UNVEIL, CLOCK, HUNT } from './data/index.js';
 import { createView, ZOOMS } from './draw/view.js';
 import { createArt } from './draw/art.js';
 import { frame as picture } from './draw/pictures.js';
@@ -14,7 +14,8 @@ import { FEELS } from './controls/touch.js';
 import { createSpeed } from './screens/speed.js';
 import { handheld, createFullscreen, hushGestures, holdBack } from './controls/handheld.js';
 import { createAudio } from './sound/audio.js';
-import { $, read, load, save } from './screens/common.js';
+import { score, dread } from './rules/score.js';
+import { $, read, load, save, desktop } from './screens/common.js';
 import { createFleet } from './screens/fleet.js';
 import { createTitle } from './screens/title.js';
 import { createWorkshop } from './screens/workshop.js';
@@ -37,7 +38,7 @@ async function start() {
   const canvas = $('stage'), menu = $('menu'), view = createView(canvas, await createArt()), icons = createIcons(view.S.icons);
   if (location.hash === '#art') { const fit = () => view.resize(innerWidth, innerHeight); addEventListener('resize', fit); fit(); window.game = { view, studio: createStudio(view) }; return; }
   // What all the screens share.
-  const hid = createHid(), ui = { g: null, view, menu, picture, won: [], shown: 'vanguard', usingPad: false, input: createInput(canvas, read('feel') == null ? 1 : load('feel')), full: createFullscreen({ on: read('full') !== '0', leave: () => pause() }), audio: createAudio(), hid, pad: createPad({ load: read, save, get: () => { const seen = navigator.getGamepads?.(); return seen && [...seen].some(Boolean) || !hid.pads().length ? seen : hid.pads(); } }), log: createLog(() => read('log'), v => save('log', v)), icon: icons.html, extras: (size = '') => `<button data-go="mute" class="plain ${size}">${ui.audio.muted ? 'Sound on' : 'Mute'}</button><button data-go="pads" class="plain ${size}">Gamepad</button>${handheld() ? `<button data-go="feel" class="plain ${size}">Touch: ${FEELS[ui.input.feel][0].toLowerCase()}</button>` : ''}${ui.full.can ? `<button data-go="full" class="plain ${size}">Full screen: ${ui.full.on ? 'on' : 'off'}</button>` : ''}` };
+  const hid = createHid(), ui = { g: null, view, menu, picture, won: [], shown: 'vanguard', usingPad: false, input: createInput(canvas, read('feel') == null ? 1 : load('feel')), full: createFullscreen({ on: read('full') !== '0', leave: () => pause() }), audio: createAudio(), hid, pad: createPad({ load: read, save, get: () => { const seen = navigator.getGamepads?.(); return seen && [...seen].some(Boolean) || !hid.pads().length ? seen : hid.pads(); } }), log: createLog(() => read('log'), v => save('log', v)), icon: icons.html, extras: (size = '') => `${[['music', 'Music'], ['effects', 'Effects']].map(([k, name]) => `<button data-go="${k}" class="plain ${size}">${name}: ${ui.audio.volume(k) ? ui.audio.volume(k) + '/4' : 'off'}</button>`).join('')}<button data-go="mute" class="plain ${size}">${ui.audio.muted ? 'Sound on' : 'Mute'}</button><button data-go="pads" class="plain ${size}">Gamepad</button>${handheld() ? `<button data-go="feel" class="plain ${size}">Touch: ${FEELS[ui.input.feel][0].toLowerCase()}</button>` : ''}${ui.full.can ? `<button data-go="full" class="plain ${size}">Full screen: ${ui.full.on ? 'on' : 'off'}</button>` : ''}` };
   const { input, audio, pad, log } = ui, notices = ui.notices = createNotices(ui); ui.toast = notices.toast; const speed = createSpeed(view, ui.toast); const title = ui.title = createTitle(ui), fleet = createFleet(ui), upgrades = ui.upgrades = createUpgrades(ui), workshop = createWorkshop(ui), collection = createCollection(ui), results = createResults(ui), padScreen = createPadScreen(ui), hud = createHud(ui), roulette = createRoulette($('fx'), icons, e => audio.play(e)), merge = createMerge(ui.icon, e => audio.play(e)), arrival = createArrival(), curtain = createCurtain(e => audio.play(e), picture);
   const kept = read('fleet'); view.ship = ui.shown = kept in SHIPS && log.open(kept) ? kept : 'vanguard'; $('pilot').src = picture('pilot.webp'); view.setZoom(read('zoom') == null ? handheld() && Math.min(innerWidth, innerHeight) < 600 ? 1 : 2 : load('zoom')); // only phones start closer
   createPlasma(); const aim = createAim(menu, () => !roulette.busy);
@@ -58,16 +59,17 @@ async function start() {
   function look(on) { if (on === ui.usingPad) return; ui.usingPad = on; document.body.classList.toggle('pad', on); if (screen === 'controls') refresh(); }
   function launch(route) { ui.g = newGame({ seed: Math.floor(Math.random() * 1e6) + 1, route, ship: view.ship, hard: !!load('hard'), perks: log.perks, found: log.found, known: { devourer: log.totals.devourer, reach: log.totals.reach } }); ui.won = []; news = []; log.meet(ui.g); notices.clear(); notices.count('runs', 1); view.reset(); input.reset(); hud.reset(); acc = 0; tally = 0; coming = null; for (const e of ui.g.events) { notices.react(e); if (e.type === 'stage') coming = e.kind; } if (coming == null) show('play'); else { const kind = coming; coming = null; land(kind); } }
   // The illustration of the region that has just been reached. If a level-up came first, it waits for it.
-  const land = kind => { show('arrive'); arrival.start(menu, kind, () => curtain.run(() => { input.reset(); show('play'); })); };
+  const land = kind => { show('arrive'); arrival.start(menu, kind, () => { input.reset(); show('play'); }); };
   function arrive() { if (coming == null || curtain.busy || screen !== 'play' || ui.g.state !== 'play') return; const kind = coming; coming = null; curtain.run(() => land(kind)); }
   // From now on the levels with nothing to improve give this, and the run does not stop.
   const always = id => { const i = ui.g.offers?.findIndex(o => o.id === id) ?? -1; if (i < 0 || performance.now() < guard) return; ui.g.auto = id; pick(i); };
+  const back = () => { if (workFrom === 'pause') audio.pause(); show(workFrom); };
   const ACTS = {
     autorepair: () => always('repair'), autocredit: () => always('credit'), auto() { ui.g.auto = { '': 'repair', repair: 'credit', credit: '' }[ui.g.auto]; refresh(); },
-    mute() { audio.toggle(); refresh(); }, pads() { if (screen !== 'pads' && screen !== 'learn') padScreen.from = screen; pad.stop(); show('pads'); }, padback() { show(padScreen.from); focusOn('[data-go=pads]'); }, learn: () => show('learn'), padreport: () => padScreen.copy(), padchoose: () => padScreen.choose().then(() => screen === 'pads' && refresh()), forget() { pad.forget(); show('pads'); }, shake() { pad.shake = !pad.shake; refresh(); pad.rumble(.5, .5, 180); },
+    mute() { audio.toggle(); refresh(); }, music() { audio.turn('music'); refresh(); }, effects() { audio.turn('effects'); refresh(); }, pads() { if (screen !== 'pads' && screen !== 'learn') padScreen.from = screen; pad.stop(); show('pads'); }, padback() { show(padScreen.from); focusOn('[data-go=pads]'); }, learn: () => show('learn'), padreport: () => padScreen.copy(), padchoose: () => padScreen.choose().then(() => screen === 'pads' && refresh()), forget() { pad.forget(); show('pads'); }, shake() { pad.shake = !pad.shake; refresh(); pad.rumble(.5, .5, 180); },
     feel() { input.feel = (input.feel + 1) % FEELS.length; save('feel', input.feel); refresh(); }, full() { save('full', +ui.full.toggle()); refresh(); },
-    hard() { save('hard', load('hard') ? 0 : 1); refresh(); }, collection() { workFrom = screen; show('collection'); }, collectback() { show(workFrom); focusOn('[data-go=collection]'); },
-    workshop() { if (screen !== 'workshop') workFrom = screen; show('workshop'); }, workback() { show(workFrom); focusOn('[data-go=workshop]'); }, refund() { log.refund(); audio.play({ type: 'perk' }); show('workshop'); }, wipeask() { show('wipe'); }, wipe() { log.wipe(); for (const k of ['best', 'fleet']) save(k, k === 'fleet' ? 'vanguard' : 0); ui.won.length = 0; ui.shown = view.ship = 'vanguard'; ui.g.ship = 'vanguard'; audio.play({ type: 'perk' }); show('title'); ui.toast('Progress reset'); },
+    hard() { save('hard', load('hard') ? 0 : 1); refresh(); }, collection() { workFrom = screen; audio.resume(); show('collection'); }, collectback() { back(); focusOn('[data-go=collection]'); },
+    workshop() { if (screen !== 'workshop') workFrom = screen; audio.resume(); show('workshop'); }, workback() { back(); focusOn('[data-go=workshop]'); }, refund() { log.refund(); audio.play({ type: 'perk' }); show('workshop'); }, wipeask() { show('wipe'); }, wipe() { log.wipe(); for (const k of ['best', 'fleet']) save(k, k === 'fleet' ? 'vanguard' : 0); ui.won.length = 0; ui.shown = view.ship = 'vanguard'; ui.g.ship = 'vanguard'; audio.play({ type: 'perk' }); show('title'); ui.toast('Progress reset'); },
     zoom() { if (view.zoom === ZOOMS.length - 1) { view.setZoom(0); save('zoom', 0); $('zoomname').textContent = ZOOMS[0][1]; } else zoomBy(1); }, fleet: () => show('fleet'), controls: () => show('controls'), quit: () => close(), home() { ui.shown = view.ship; show('title'); }, review: () => show('workshop', 'sure'), hangar() { cruise(); audio.resume(); show('fleet'); }, start: () => launch(), retry: () => launch(ui.g.route), resume() { audio.resume(); input.reset(); show('play'); },
     reroll() { if (reroll(ui.g)) { audio.play({ type: 'item', kind: 'credit' }); show('shop', 'reroll'); } }, leave() { leaveShop(ui.g); show('play'); },
   };
@@ -76,12 +78,15 @@ async function start() {
   function discover(born) { const fresh = log.meet(ui.g).map(([kind, id]) => kind + id); for (const e of born) e.first = fresh.includes((e.type === 'evolve' ? 'evolution' : 'fusion') + e.id); }
   function evolve(list, then) { show('merge'); merge.start(menu, list, () => show(then)); input.reset(); }
   // From one full screen to another, the curtain falls.
-  const FAR = new Set(['fleet', 'home', 'hangar', 'workshop', 'workback', 'collection', 'collectback', 'start', 'retry']), act = go => { audio.start(); if (curtain.busy) return; if (FAR.has(go) && ACTS[go]) curtain.run(ACTS[go]); else ACTS[go]?.(); };
+  const FAR = new Set(['fleet', 'home', 'hangar', 'workshop', 'workback', 'collection', 'collectback', 'start', 'retry']), TURN = new Set(['mute', 'music', 'effects', 'feel', 'full', 'hard', 'auto', 'zoom', 'shake']), BACK = new Set(['home', 'workback', 'collectback', 'padback', 'resume', 'leave']), act = go => { audio.start(); if (curtain.busy) return; audio.play({ type: TURN.has(go) ? 'toggle' : BACK.has(go) ? 'back' : 'click' }); if (FAR.has(go) && ACTS[go]) curtain.run(ACTS[go]); else ACTS[go]?.(); };
   function pick(i) { if (screen !== 'shop' || performance.now() < guard) return; if (roulette.busy) { roulette.skip(); return; } const o = ui.g.offers?.[i]; ui.g.events = []; if (!buy(ui.g, i)) return; const born = ui.g.events.filter(isBirth); news.push(...ui.g.events.filter(e => !isBirth(e))); ui.g.events = []; discover(born); if (o.tier === 3) notices.count('diamonds', 1); audio.play({ type: 'item', kind: 'module' }); input.reset(); const then = ui.g.state === 'play' ? 'play' : 'shop'; if (born.length) evolve(born, then); else show(then); guard = performance.now() + 180; }
   // The tiles of the hangar, the workshop and the collection: one is shown beside them.
   function choose(d) { if (d.ship) { ui.shown = d.ship; if (log.open(d.ship)) { view.ship = ui.g.ship = d.ship; save('fleet', d.ship); } } else if (d.pick) workshop.shown = d.pick; else if (d.tab) collection.tab = +d.tab; else if (d.item) collection.item = +d.item; else return false; refresh(d); return true; }
   const chosen = d => d.ship ? d.ship === ui.shown : d.pick ? d.pick === workshop.shown : false;
-  menu.addEventListener('click', e => { if (curtain.busy) return; if (screen === 'arrive') { arrival.skip(); return; } if (screen === 'merge') { merge.skip(); return; } const b = e.target.closest('button'); if (!b || b.disabled) return; if (roulette.busy) roulette.skip(); else if (chosen(b.dataset) && !e.detail) menu.querySelector('.glass .go button:not(:disabled)')?.click(); else if (choose(b.dataset)) audio.start(); else if (b.dataset.perk) { audio.start(); if (workshop.buy(b.dataset.perk)) refresh(); } else if (b.dataset.buy) pick(+b.dataset.buy); else act(b.dataset.go); });
+  menu.addEventListener('click', e => { if (curtain.busy) return; if (screen === 'arrive') { arrival.skip(); return; } if (screen === 'merge') { merge.skip(); return; } const b = e.target.closest('button'); if (!b || b.disabled) return; if (roulette.busy) roulette.skip(); else if (chosen(b.dataset) && !e.detail) menu.querySelector('.glass .go button:not(:disabled)')?.click(); else if (choose(b.dataset)) { audio.start(); audio.play({ type: 'click' }); } else if (b.dataset.perk) { audio.start(); if (workshop.buy(b.dataset.perk)) refresh(); else audio.play({ type: 'nope' }); } else if (b.dataset.buy) pick(+b.dataset.buy); else act(b.dataset.go); });
+  menu.addEventListener('mouseover', e => { const b = e.target.closest('button'); if (b && !b.disabled && !b.contains(e.relatedTarget)) audio.play({ type: 'hover' }); });
+  // Browsers give no sound until something is pressed; the program can start at once. Out of sight, the music waits.
+  if (desktop) audio.start(); else for (const n of ['pointerdown', 'keydown']) addEventListener(n, () => audio.start(), { once: true }); document.addEventListener('visibilitychange', () => { if (document.hidden) audio.pause(); else if (screen !== 'pause') audio.resume(); });
   menu.addEventListener('dblclick', e => { if (e.target.closest('[data-ship]') && log.open(ui.shown)) act('start'); });
   const pause = () => { if (screen === 'play' && ui.g.state === 'play') { audio.pause(); show('pause'); } }; $('bpause').onclick = pause; $('nova').onclick = e => { input.press(); e.currentTarget.blur(); }; $('power').onclick = e => { input.special(); e.currentTarget.blur(); }; addEventListener('blur', () => ui.full.busy || pause());
   // With a finger on the stick, the browser does not give the taps of another as clicks.
@@ -93,7 +98,7 @@ async function start() {
   // The gamepad: in the menus a direction moves, the lower button accepts and the right one goes back.
   const RUMBLE = { hull: [.8, .5, 180], shield: [.3, .6, 120], nova: [.8, .8, 300], collapse: [.6, .3, 200], boss: [.6, .3, 350], phase: [.6, .5, 300], over: [1, 1, 600], crash: [.35, .5, 90], gate: [.8, .8, 500], rail: [.7, .7, 160], found: [.2, .4, 900], unveil: [.7, .9, 350], revive: [1, 1, 500], cross: [.7, .9, 350], wake: [.9, .4, 900], beast: [1, .8, 1200], beastopen: [.8, .8, 300], slain: [1, 1, 1500] };
   // The tile that is reached with the arrows is shown at once.
-  const go = way => { moveFocus(menu, way); const d = document.activeElement?.dataset; if (d && document.activeElement.getAttribute('aria-pressed') === 'false') choose(d); };
+  const go = way => { const was = document.activeElement; moveFocus(menu, way); if (document.activeElement !== was) audio.play({ type: 'hover' }); const d = document.activeElement?.dataset; if (d && document.activeElement.getAttribute('aria-pressed') === 'false') choose(d); };
   function usePad(dt) {
     const q = pad.poll(dt), hit = i => q.down.has(i); if (screen === 'pads') padScreen.frame();
     if (q.left) { ui.toast('Gamepad disconnected'); if (screen === 'learn' || screen === 'pads') show('pads'); if (ui.usingPad) pause(); look(false); return q; }
@@ -127,7 +132,7 @@ async function start() {
   }
   function frame(now) {
     requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; const q = usePad(dt); notices.always(dt); aim.frame(dt); curtain.frame(dt); if (screen === 'shop') roulette.frame(dt); if (screen === 'merge') merge.frame(dt); if (screen === 'arrive' && !curtain.busy) arrival.frame(dt);
-    if ((screen === 'play' || ending > 0) && !curtain.busy) play(dt, q); else if (!$('hud').hidden || warm-- > 0) view.draw(ui.g, dt, false); audio.mood($('hud').hidden ? 0 : boss(ui.g) ? 2 : 1);
+    if ((screen === 'play' || ending > 0) && !curtain.busy) play(dt, q); else if (!$('hud').hidden || warm-- > 0) view.draw(ui.g, dt, false); { const now = score(ui.g, $('hud').hidden || screen === 'workshop' || screen === 'collection'); audio.music.frame(dt, now); if (dread(ui.g) != null) { audio.music.warm(CLOCK); audio.music.warm(HUNT); } }
   }
   window.game = { spawn, get g() { return ui.g; }, set g(v) { ui.g = v; }, step: (n, ask) => { for (let i = 0; i < n; i++) step(ui.g, ask); }, show, view, log, roulette, target, event: startEvent, fresh: o => { ui.g = newGame(o); view.reset(); } }; show('title'); requestAnimationFrame(frame);
   // Opened from docs/direccion-arte: another page chooses the screen and tries styles over the menus.
