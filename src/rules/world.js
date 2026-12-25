@@ -142,8 +142,9 @@ const LANE_AT = LANE_X * TILE, rough = (w, x, y) => {
   const m = v < 42 ? L.tops[L.cols[n].top] : v >= L.high - 42 ? L.bottoms[L.cols[n].bottom] : null; if (!m) return false; const i = (v < 42 ? v : v - L.high + 42) * 40 + u % 40; return m[i >> 3] >> (7 - (i & 7)) & 1;
 };
 export const CELL = 5;
-export const solidAt = (w, x, y) => x >= LANE_AT && w.lane ? !!rough(w, x, y) : tile(w, Math.floor(x / TILE), Math.floor(y / TILE)) !== EMPTY;
-export const boxHits = (w, x, y, hw, hh) => { if (x >= LANE_AT && w.lane) { for (let v = -hh; ; v = Math.min(hh, v + CELL)) { for (let u = -hw; ; u = Math.min(hw, u + CELL)) { if (rough(w, x + u, y + v)) return true; if (u >= hw) break; } if (v >= hh) return false; } } for (let ty = Math.floor((y - hh) / TILE); ty <= Math.floor((y + hh) / TILE); ty++) for (let tx = Math.floor((x - hw) / TILE); tx <= Math.floor((x + hw) / TILE); tx++) if (tile(w, tx, ty)) return true; return false; };
+// `inside`: the line of the place where the ship is, when it is not the map (rules/belly.js).
+export const solidAt = (w, x, y) => w.inside ? w.inside(x, y) : x >= LANE_AT && w.lane ? !!rough(w, x, y) : tile(w, Math.floor(x / TILE), Math.floor(y / TILE)) !== EMPTY;
+export const boxHits = (w, x, y, hw, hh) => { if (w.inside) { for (const u of [-hw, 0, hw]) for (const v of [-hh, 0, hh]) if (w.inside(x + u, y + v)) return true; return false; } if (x >= LANE_AT && w.lane) { for (let v = -hh; ; v = Math.min(hh, v + CELL)) { for (let u = -hw; ; u = Math.min(hw, u + CELL)) { if (rough(w, x + u, y + v)) return true; if (u >= hw) break; } if (v >= hh) return false; } } for (let ty = Math.floor((y - hh) / TILE); ty <= Math.floor((y + hh) / TILE); ty++) for (let tx = Math.floor((x - hw) / TILE); tx <= Math.floor((x + hw) / TILE); tx++) if (tile(w, tx, ty)) return true; return false; };
 // Moves a box and slides along walls. Returns which sides touched.
 export function slide(w, o, dx, dy, hw, hh) { let hit = 0; if (dx) { if (!boxHits(w, o.x + dx, o.y, hw, hh)) o.x += dx; else hit |= 1; } if (dy) { if (!boxHits(w, o.x, o.y + dy, hw, hh)) o.y += dy; else hit |= 2; } return hit; }
 export function sight(w, x0, y0, x1, y1) { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 7); for (let i = 1; i < n; i++) if (solidAt(w, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n)) return false; return true; }

@@ -79,6 +79,7 @@ export const FOES = {
   // Bosses: all of them large, between 340 and 445 units long (their pictures, in draw/giants.js). `at`: the step of the run their life is meant for; found at another, it changes (routes.js).
   // The bosses in pieces (data/rigs.js). `rig`: their bodies stop every shot. `node`: a place of theirs that can be hit.
   node: { hp: 1, r: 30, dmg: 0, speed: 0, xp: 0, fixed: true, part: true },
+  organ: { hp: 1, r: 48, dmg: 0, speed: 0, xp: 0, fixed: true, lone: true },
   bastion: { hp: 1200, at: 0, r: 90, dmg: 13, speed: 60, xp: 80, boss: 'Bastion IX', rig: true }, quebranta: { hp: 13000, at: 1, r: 80, dmg: 20, speed: 60, xp: 120, boss: 'Quebranta', rig: true }, sistole: { hp: 12000, at: 1, r: 80, dmg: 20, speed: 90, xp: 120, boss: 'Systole', rig: true, veil: true },
   vespera: { hp: 12500, at: 1, r: 80, dmg: 18, speed: 80, xp: 120, boss: 'Vespera', rig: true, veil: true }, boreal: { hp: 11000, at: 1, r: 80, dmg: 20, speed: 70, xp: 120, boss: 'Boreal', rig: true }, caldera: { hp: 13000, at: 1, r: 80, dmg: 20, speed: 110, xp: 120, boss: 'Caldera', rig: true },
   dionea: { hp: 11000, at: 1, r: 80, dmg: 18, speed: 45, xp: 120, boss: 'Dionaea', rig: true }, meridiano: { hp: 11500, at: 1, r: 90, dmg: 20, speed: 45, xp: 120, boss: 'Meridian', rig: true }, vespa: { hp: 12000, at: 1, r: 80, dmg: 20, speed: 90, xp: 120, boss: 'The Wasp Queen', rig: true },
