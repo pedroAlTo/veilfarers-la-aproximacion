@@ -25,9 +25,9 @@
 
 /* What has to be done to hurt the boss, over its bar. */
 #bosscue{position:absolute;left:0;right:0;bottom:calc(100% + 2px);text-align:center;font-style:normal;font-weight:700;font-size:21px;line-height:1.1;color:#ffe9a0;text-shadow:0 0 3px #000,0 1px 6px #000,0 0 12px #000}
-/* The ladder of the Slipstream: what is on, and what the next capsule gives. */
+/* The arsenal of the Slipstream, with the level of each thing. The gun in use, in gold. */
 #kit.ladder div{display:flex;gap:5px}#kit.ladder span{display:grid;justify-items:center;opacity:.42;filter:saturate(.3)}#kit.ladder em{font-style:normal;font-size:14px;line-height:1.1;white-space:nowrap}
-#kit.ladder .got{opacity:1;filter:none}#kit.ladder .next{opacity:.9;filter:none;color:#ffcf4a;animation:next 1s infinite alternate}@keyframes next{to{opacity:.5}}@media(prefers-reduced-motion:reduce){#kit.ladder .next{animation:none}}
+#kit.ladder .got{opacity:1;filter:none}#kit.ladder .on{color:#ffcf4a}#kit.ladder .on .icon{outline:1.5px solid #ffcf4a}
 #hud.drift .right .row{display:none}#hud.fight #kit.ladder{bottom:112px}
 @media(prefers-reduced-motion:reduce){:is(#nova,#power).ready{animation:none;filter:drop-shadow(0 0 14px #ffc65a) brightness(1.2)}:is(#nova,#power).ready b:after{animation:none}}
 

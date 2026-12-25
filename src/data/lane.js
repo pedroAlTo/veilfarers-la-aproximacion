@@ -4,7 +4,9 @@
 export const LANE = {
   pace: { fly: .78, shot: .72, boss: .85, wind: .6 }, // how fast everything else goes there: what flies, its shots, the bosses, and what they drag with
   length: 864, scroll: 48, half: 17, stop: 810, // tiles of the way; units a second; half its height; where the screen stops for the boss
-  speed: 104, faster: 14, gun: { every: .15, dmg: 11, v: 620 }, missile: { every: .85, dmg: 26 }, option: { most: 3, share: .6, gap: 15 }, laser: { every: .11, dmg: 13, pierce: 3 }, burst: 3,
+  speed: 89, faster: 14, option: { most: 3, share: .6, gap: 15 }, burst: 3, press: .42, // what one press of the button lasts, at least `burst` rounds
+  // How much harder everything there is at the start and at the end of the way, over FLIERS; `bulk`: part of it for the gunship in the middle; `boss`: the same for the bosses.
+  tough: [1.4, 4.2], bulk: .4, boss: 1.6, gives: .6, // and the part of a squadron that has to fall for it to leave its capsule
   // The fire button: each press is a `burst` of rounds, and holding it fills the charged shot of the ship (lane-shots.js), that leaves when it is let go. `least`: how full it has to be.
   // What the ship brings with it: its main weapon, that fires along with the gun, and what its upgrades are worth here (rules/lane.js, `worth`). `soft`: the power to which its damage is raised, so that a long
   // run does not sweep the stage; `gun` and `power`: part of the blow of the main weapon and of the ship power that gets through; `bare`: the same when nobody aims it at the open spot of a boss. `cells`: each so many cells of shield, one more hit; `most`: hits, at most.
@@ -46,8 +48,6 @@ export const PISTON = { period: 4.4, warn: .9, high: .62, stem: 11 }, SERPENT = 
 export const TONGUE = { period: 5.6, warn: 1, grow: 1.35, hold: .25, leave: .95, r: 13, span: [170, 260], high: [.52, .74] };
 // Tusks of the floor and of the ceiling, by turns: there is always a way between them, and it moves. A wall is made of blocks of 2 × 2 tiles, that hold `hp`.
 export const JAWS = { rows: 3, gap: 118, period: 3.9, high: .6 }, GROWTH = { hp: 26, thick: [2, 3] };
-export const LADDER = ['speed', 'missile', 'spread', 'option', 'guard', 'laser', 'option', 'speed', 'option'];
-export const PIECES = { speed: ['Speed', 'speed'], missile: ['Missiles', 'missile'], spread: ['Spread', 'cluster'], option: ['Option', 'option'], guard: ['Shield', 'shield'], laser: ['Laser', 'laser'] };
 // Who flies there. `spot`: only its core, this high, can be hurt; the rest stops the shots. Life, how it moves (rules/lane.js) and speed over the screen. `fire`: seconds between its shots.
 export const FLIERS = {
   scout: { hp: 9, way: 'sine', v: 150 }, dart: { hp: 9, way: 'loop', v: 210 }, wasp: { hp: 18, way: 'dive', v: 230 }, blade: { hp: 22, way: 'chase', v: 130 }, redeye: { hp: 48, way: 'sine', v: 90, fire: 1.8 },
@@ -82,10 +82,10 @@ export const GUARDIAN = {
 export const QUEEN = {
   hold: .27, size: [420, 202],
   honey: { slow: .3, secs: 2.5, g: 640, lanes: [.21, .02, .42, .64, .82, .97], wait: [.55, 1.08, .72, 1.3, .9, .38], r: [26, 19, 29, 23, 12, 31] }, pic: [1050, 504], k: .4, eyes: [[895, 305], [846, 272]], gun: [1015, 350], combs: [[600, 288], [695, 338], [485, 398], [580, 420], [430, 430], [510, 455], [225, 298], [365, 300]],
-  open: 11, bite: 2.4, bees: 8,
+  open: 7, bite: 2.4, bees: 10,
   // Her bees, in the order in which they come out. `v`: speed, `hp`: times the common life, `k`: units for each pixel, `turn`: how fast it changes its way. The guard stops, aims and dashes; the forager leaves a drop of honey when it dies.
   breeds: { obrera: { v: 92, hp: 1, k: .4, turn: 2.4 }, exploradora: { v: 130, hp: .5, k: .36, turn: 3.4 }, recolectora: { v: 70, hp: 1.1, k: .4, turn: 2 }, guardiana: { v: 74, hp: 2, k: .42, turn: 2, dash: 330, every: 3.4 } },
   beat: 3.2, laser: { lock: 1.15, load: 1.6, burn: .75, rest: 1.1, half: 7, len: 900, wide: .3 },
 };
 // What a wall takes of the whole hull, in any region, and how hard it throws the ship back. In normal the shield has nothing to do with it.
-export const WALL = { normal: .005, hard: .1, back: 150, side: 95 };
+export const WALL = { every: .5, normal: .005, hard: .1, back: 150, side: 95 };

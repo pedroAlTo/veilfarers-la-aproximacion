@@ -38,4 +38,4 @@ export function stepCharged(g, dt) {
   for (const o of L.rays) { o.t += dt; if ((o.beat -= dt) > 0) continue; o.beat += BEAT; for (const y of rowsOf(o)) g.shots.push({ id: 'lane', kind: 'charge', wide: true, look: 'none', k: {}, t: 0, life: 9, x: p.x + 26, y: p.y + y, vx: 1500, vy: 0, r: o.w, dmg: o.hit, pierce: 99 }); } if (L.rays.some(o => o.t > o.life)) L.rays = L.rays.filter(o => o.t <= o.life);
 }
 export const rowsOf = o => Array.from({ length: o.n }, (_, i) => (i - (o.n - 1) / 2) * (o.rows || 0) + (o.sweep ? Math.sin(o.t * 9) * o.sweep : 0));
-export const reach = (g, y) => { const p = g.player, end = g.lane.x + g.view.w; let x = p.x + 26; while (x < end && !solidAt(g.world, x, y)) x += 8; return x - p.x - 26; };
+export const reach = (g, y, through) => { if (through) return g.lane.x + g.view.w - g.player.x - 26; const p = g.player, end = g.lane.x + g.view.w; let x = p.x + 26; while (x < end && !solidAt(g.world, x, y)) x += 8; return x - p.x - 26; };

@@ -337,9 +337,11 @@ define(['exports'], (function (exports) { 'use strict';
   // The regions are mazes and take longer than that: the clock of the enemies goes this much slower than that of the run.
   const DRAG = .45, STRIDE = 72; // and what each region crossed adds to it
   const LATE = 1080; // Seconds in a region before the Reaper comes for the ship. After the arrow that helps whoever is lost (rules/guide.js), so that it is of use.
-  // By second, and by level of threat. From LONG seconds on their life grows in a straight line, and from level HARD their blows grow half as fast.
-  const LONG = 620, HARD = 14, life = t => 1 + t / 92 + (t / 160) ** 2;
-  const RISE = { hp: t => t < LONG ? life(t) : life(LONG) * (1 + (t - LONG) / 640), blow: n => 1 + .056 * (n < HARD ? n : HARD + (n - HARD) * .5), speed: .018, haste: .035, champion: .013 };
+  // By second, and by level of threat. A small ship takes two or three blows from the start. From LONG seconds on their life grows in a straight line, and from level HARD their blows grow half as fast.
+  const LONG = 620, HARD = 14, life = t => 2.1 + t / 72 + (t / 128) ** 2;
+  // While the shield holds, this part of a blow still reaches the hull. Armour never takes off more than `armour` of a blow.
+  const LEAK = .25, PLATED = .65;
+  const RISE = { hp: t => t < LONG ? life(t) : life(LONG) * (1 + (t - LONG) / 260), blow: n => 1 + .056 * (n < HARD ? n : HARD + (n - HARD) * .5), speed: .018, haste: .035, champion: .018, most: .22, boss: .14 };
 
   // The waves start slow and far away. With each level of threat, up to the last of PACE.full, the enemies fly faster, come closer, fire more often and are more.
   // Each pair: at the first level, and at that one. `fly`: their speed. `shot`: that of their bullets. `gap`: the distance they keep. `rest`: time between attacks. `crowd`: how many.
@@ -460,7 +462,9 @@ define(['exports'], (function (exports) { 'use strict';
   const LANE = {
     pace: { fly: .78, shot: .72, boss: .85, wind: .6 }, // how fast everything else goes there: what flies, its shots, the bosses, and what they drag with
     length: 864, scroll: 48, half: 17, stop: 810, // tiles of the way; units a second; half its height; where the screen stops for the boss
-    speed: 104, faster: 14, gun: { every: .15, dmg: 11, v: 620 }, missile: { every: .85, dmg: 26 }, option: { most: 3, share: .6, gap: 15 }, laser: { every: .11, dmg: 13, pierce: 3 }, burst: 3,
+    speed: 89, faster: 14, option: { most: 3, share: .6, gap: 15 }, burst: 3, press: .42, // what one press of the button lasts, at least `burst` rounds
+    // How much harder everything there is at the start and at the end of the way, over FLIERS; `bulk`: part of it for the gunship in the middle; `boss`: the same for the bosses.
+    tough: [1.4, 4.2], bulk: .4, boss: 1.6, gives: .6, // and the part of a squadron that has to fall for it to leave its capsule
     // The fire button: each press is a `burst` of rounds, and holding it fills the charged shot of the ship (lane-shots.js), that leaves when it is let go. `least`: how full it has to be.
     // What the ship brings with it: its main weapon, that fires along with the gun, and what its upgrades are worth here (rules/lane.js, `worth`). `soft`: the power to which its damage is raised, so that a long
     // run does not sweep the stage; `gun` and `power`: part of the blow of the main weapon and of the ship power that gets through; `bare`: the same when nobody aims it at the open spot of a boss. `cells`: each so many cells of shield, one more hit; `most`: hits, at most.
@@ -502,8 +506,6 @@ define(['exports'], (function (exports) { 'use strict';
   const TONGUE = { period: 5.6, warn: 1, grow: 1.35, hold: .25, leave: .95, r: 13, span: [170, 260], high: [.52, .74] };
   // Tusks of the floor and of the ceiling, by turns: there is always a way between them, and it moves. A wall is made of blocks of 2 × 2 tiles, that hold `hp`.
   const JAWS = { rows: 3, gap: 118, period: 3.9, high: .6 }, GROWTH = { hp: 26, thick: [2, 3] };
-  const LADDER = ['speed', 'missile', 'spread', 'option', 'guard', 'laser', 'option', 'speed', 'option'];
-  const PIECES = { speed: ['Speed', 'speed'], missile: ['Missiles', 'missile'], spread: ['Spread', 'cluster'], option: ['Option', 'option'], guard: ['Shield', 'shield'], laser: ['Laser', 'laser'] };
   // Who flies there. `spot`: only its core, this high, can be hurt; the rest stops the shots. Life, how it moves (rules/lane.js) and speed over the screen. `fire`: seconds between its shots.
   const FLIERS = {
     scout: { hp: 9, way: 'sine', v: 150 }, dart: { hp: 9, way: 'loop', v: 210 }, wasp: { hp: 18, way: 'dive', v: 230 }, blade: { hp: 22, way: 'chase', v: 130 }, redeye: { hp: 48, way: 'sine', v: 90, fire: 1.8 },
@@ -538,13 +540,13 @@ define(['exports'], (function (exports) { 'use strict';
   const QUEEN = {
     hold: .27, size: [420, 202],
     honey: { slow: .3, secs: 2.5, g: 640, lanes: [.21, .02, .42, .64, .82, .97], wait: [.55, 1.08, .72, 1.3, .9, .38], r: [26, 19, 29, 23, 12, 31] }, pic: [1050, 504], k: .4, eyes: [[895, 305], [846, 272]], gun: [1015, 350], combs: [[600, 288], [695, 338], [485, 398], [580, 420], [430, 430], [510, 455], [225, 298], [365, 300]],
-    open: 11, bite: 2.4, bees: 8,
+    open: 7, bite: 2.4, bees: 10,
     // Her bees, in the order in which they come out. `v`: speed, `hp`: times the common life, `k`: units for each pixel, `turn`: how fast it changes its way. The guard stops, aims and dashes; the forager leaves a drop of honey when it dies.
     breeds: { obrera: { v: 92, hp: 1, k: .4, turn: 2.4 }, exploradora: { v: 130, hp: .5, k: .36, turn: 3.4 }, recolectora: { v: 70, hp: 1.1, k: .4, turn: 2 }, guardiana: { v: 74, hp: 2, k: .42, turn: 2, dash: 330, every: 3.4 } },
     beat: 3.2, laser: { lock: 1.15, load: 1.6, burn: .75, rest: 1.1, half: 7, len: 900, wide: .3 },
   };
   // What a wall takes of the whole hull, in any region, and how hard it throws the ship back. In normal the shield has nothing to do with it.
-  const WALL = { normal: .005, hard: .1, back: 150, side: 95 };
+  const WALL = { every: .5, normal: .005, hard: .1, back: 150, side: 95 };
 
   // Written by scripts/honey.py from the author's kit: size, pivot and radius of the bulb of each piece, in pixels of its picture.
   const HONEY = {
@@ -649,6 +651,32 @@ define(['exports'], (function (exports) { 'use strict';
     racer: s('Afterburner', 'Three bolts too fast to see', c(3, .42, { beat: .07, v: 1300, r: 12, tone: 'rose' }), { safe: .6 }),
     bubble: s('Bubble Stream', 'Bubbles that float, bounce and burst', c(8, .16, { fan: 1.6, v: 230, slow: .5, r: 15, look: 'orb', bounce: true, life: 2, pop: c(3, .08, { ring: true, r: 6 }) })),
   };
+
+  // What is picked up in the Slipstream. Each thing goes from level 1 to 10 by taking the same one again. Each pair of numbers: what it is worth at level 1 and at level 10.
+  const ARM_TOP = 10;
+  // One gun at a time; the others keep their level for when they come back. `every`: seconds between shots.
+  const GUNS = {
+    // More shots, a wider arc and harder shots.
+    spread: { name: 'Spread Shot', icon: 'cluster', tone: 'orange', every: [.18, .14], dmg: [6, 11], n: [3, 9], arc: [.3, 1.6], v: 600 },
+    // Everything to the front: harder and faster.
+    focus: { name: 'Focused Shot', icon: 'cannon', tone: 'cyan', every: [.15, .075], dmg: [12, 32], n: [1, 3], v: 680 },
+    // Goes through the whole screen and hits all that is on its line at once. At level 10 it does not go out while the ship fires.
+    laser: { name: 'Laser', icon: 'laser', tone: 'violet', every: [.8, .3], dmg: [28, 62], w: [5, 16], beat: .08, steady: 25 },
+  };
+  // They leave with the gun, each at its own pace, and all of them can be aboard at once. `n`: how many leave.
+  const MISSILES = {
+    // They fall to the ground and follow it. The first goes to the floor, the second to the ceiling, and so on by turns.
+    ground: { name: 'Surface Missiles', icon: 'torpedo', tone: 'gold', every: [1.3, .8], dmg: [26, 46], n: [1, 6], v: 270, r: [34, 46] },
+    homing: { name: 'Homing Missiles', icon: 'missile', tone: 'rose', every: [1.2, .65], dmg: [18, 32], n: [1, 5], v: [300, 560] },
+    // One every so often, and a great blast that also puts out the shots.
+    atomic: { name: 'Atomic Missile', icon: 'gravbomb', tone: 'green', every: [8, 4.5], dmg: [280, 1300], n: [1, 1], v: 230, r: [110, 200], far: 300 },
+  };
+  const HELP = { speed: { name: 'Speed', icon: 'speed', tone: 'gold', top: 5 }, shield: { name: 'Shield restored', icon: 'shield', tone: 'cyan' }, life: { name: 'Hull repaired', icon: 'repair', tone: 'green', part: .35 } };
+  const LANE_ARMS = { ...GUNS, ...MISSILES, ...HELP };
+  // What the capsules carry, by turns. One of guns or of missiles changes of kind every `turn` seconds, until the ship is near: whoever waits, chooses.
+  const BAG = ['gun', 'missile', 'gun', 'shield', 'missile', 'gun', 'speed', 'missile', 'gun', 'life'], CAPSULE = { gun: Object.keys(GUNS), missile: Object.keys(MISSILES), turn: 1.6 };
+  // A lost ship takes this part of the levels of each thing with it.
+  const LOSS = .34;
 
   // What is solid in each module of the side-scrolling stages: 40 × 42 bits, row by row. Written by scripts/modules.py.
   const MASKS = {
@@ -1437,12 +1465,15 @@ define(['exports'], (function (exports) { 'use strict';
   exports.AMPS = AMPS;
   exports.AMP_REPAIR = AMP_REPAIR;
   exports.AMP_TOP = AMP_TOP;
+  exports.ARM_TOP = ARM_TOP;
   exports.ARRIVAL = ARRIVAL;
   exports.ARSENAL = ARSENAL;
+  exports.BAG = BAG;
   exports.BESTIARY = BESTIARY;
   exports.BLOW = BLOW;
   exports.BOSSES = BOSSES;
   exports.BOSS_HP = BOSS_HP;
+  exports.CAPSULE = CAPSULE;
   exports.CELL = CELL;
   exports.CHARGED = CHARGED;
   exports.CORES = CORES;
@@ -1462,18 +1493,23 @@ define(['exports'], (function (exports) { 'use strict';
   exports.GEAR = GEAR;
   exports.GROWTH = GROWTH;
   exports.GUARDIAN = GUARDIAN;
+  exports.GUNS = GUNS;
   exports.HARVESTER = HARVESTER;
+  exports.HELP = HELP;
   exports.HONEY = HONEY;
   exports.ITEMS = ITEMS;
   exports.JAWS = JAWS;
-  exports.LADDER = LADDER;
   exports.LANE = LANE;
+  exports.LANE_ARMS = LANE_ARMS;
   exports.LATE = LATE;
+  exports.LEAK = LEAK;
   exports.LENGTH = LENGTH;
   exports.LOGS = LOGS;
+  exports.LOSS = LOSS;
   exports.MACHINES = MACHINES;
   exports.MASKS = MASKS;
   exports.MAX_LEVEL = MAX_LEVEL;
+  exports.MISSILES = MISSILES;
   exports.MISSIONS = MISSIONS;
   exports.MODULAR = MODULAR;
   exports.MODULE = MODULE;
@@ -1484,8 +1520,8 @@ define(['exports'], (function (exports) { 'use strict';
   exports.PAINTED = PAINTED;
   exports.PASSAGES = PASSAGES;
   exports.PERKS = PERKS;
-  exports.PIECES = PIECES;
   exports.PISTON = PISTON;
+  exports.PLATED = PLATED;
   exports.POWER = POWER;
   exports.PRESS = PRESS;
   exports.QUEEN = QUEEN;

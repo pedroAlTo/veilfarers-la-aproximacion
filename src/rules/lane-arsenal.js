@@ -1,0 +1,77 @@
+// What the ship picks up and fires in the Slipstream: one gun, the missiles that go with it, and what helps it. Numbers in data/lane-arsenal.js.
+import { LANE, FOES, GUNS, MISSILES, HELP, LANE_ARMS, BAG, CAPSULE, ARM_TOP, LOSS } from '../data/index.js';
+import { LANE_BOSS } from './lane-bosses.js';
+import { ground } from './lane-map.js';
+import { worth, lucky, wound, touches, chip, right, CY, HALF } from './lane.js';
+import { TILE, solidAt } from './world.js';
+import { emit, clamp, stats, turnTo } from './game.js';
+export const STARTS = () => ({ gun: 'focus', arms: { focus: 1 } });
+export const lv = (g, id) => g.lane.arms[id] || 0;
+const at = ([a, b], n) => a + (b - a) * (n - 1) / (ARM_TOP - 1), count = (s, n) => Math.round(at(s.n, n));
+// How many missiles leave at that level, and how many shots a spread has.
+export const missilesOf = (id, n) => count(MISSILES[id], n), shotsOf = n => count(GUNS.spread, n);
+
+// ── Capsules ───────────────────────────────────────────────────────────────────────────────
+export const nextCapsule = g => { const what = BAG[g.lane.bag++ % BAG.length]; return { what, turn: Math.floor(g.rng() * 3) }; };
+// What it gives now. Close to the ship it does not change any more.
+export const inside = o => o.set || (CAPSULE[o.what] ? CAPSULE[o.what][(Math.floor(o.t / CAPSULE.turn) + o.turn) % 3] : o.what);
+export function take(g, o) {
+  const L = g.lane, p = g.player, id = inside(o), s = LANE_ARMS[id], heal = part => { p.hull = Math.min(stats(g).hull, p.hull + stats(g).hull * part); };
+  if (id === 'life') heal(HELP.life.part); else if (id === 'shield') { L.guard = worth(g).hits; L.back = 0; } else {
+    const top = s.top || ARM_TOP, was = lv(g, id); if (id in GUNS) L.gun = id; if (was >= top) heal(HELP.life.part / 2); L.arms[id] = Math.min(top, was + 1); if (id in MISSILES && !was) L.wait[id] = .2; }
+  emit(g, 'piece', { id, level: lv(g, id) });
+}
+// Another ship takes the place of a lost one, with less of everything.
+export function lose(g) { const L = g.lane; for (const id in L.arms) L.arms[id] -= Math.floor(L.arms[id] * LOSS); }
+
+// ── Guns ───────────────────────────────────────────────────────────────────────────────────
+const shot = (g, x, y, vx, vy, o) => g.shots.push({ id: 'lane', kind: 'pulse', x, y, vx, vy, r: 4, pierce: 0, ...o });
+export const paceOfGun = g => at(GUNS[g.lane.gun].every, lv(g, g.lane.gun)) * worth(g).pace;
+export function volley(g, x, y, share, own) {
+  const L = g.lane, id = L.gun, s = GUNS[id], n = lv(g, id), hit = at(s.dmg, n) * worth(g).damage * lucky(g) * share;
+  if (id === 'spread') { const all = shotsOf(n), arc = at(s.arc, n); for (let i = 0; i < all; i++) { const a = (i / (all - 1) - .5) * arc; shot(g, x, y, Math.cos(a) * s.v, Math.sin(a) * s.v, { dmg: hit, kind: 'dot', r: 3.5 + n * .15 }); } return; }
+  if (id === 'laser' && own) { lance(g, y, at(s.w, n), hit); L.rays.push({ n: 1, tone: s.tone, w: at(s.w, n), t: 0, life: .24, beat: 1e9, through: true }); emit(g, 'laser', {}); return; }
+  const all = id === 'laser' ? 1 : count(s, n), v = GUNS.focus.v, dmg = id === 'laser' ? hit * .4 : hit; for (let i = 0; i < all; i++) shot(g, x - Math.abs(i - (all - 1) / 2) * 9, y + (i - (all - 1) / 2) * 7, v, 0, { dmg: dmg / all, gold: n > 6, r: 4 + n * .15 });
+}
+// The laser at the top: lit for as long as the ship fires, or loads.
+export function steady(g, dt, on) {
+  const L = g.lane, s = GUNS.laser; if (L.gun !== 'laser' || lv(g, 'laser') < ARM_TOP) return false; let o = L.rays.find(q => q.steady);
+  if (on) { if (!o) { L.rays.push(o = { n: 1, tone: s.tone, w: s.w[1], t: 0, life: .5, beat: 1e9, through: true, steady: true }); L.beat = 0; emit(g, 'laser', {}); } o.t = Math.min(.2, o.t); if ((L.beat -= dt) <= 0) { L.beat += s.beat; lance(g, g.player.y, s.w[1], s.steady * worth(g).damage * lucky(g)); } }
+  return true;
+}
+// Everything on that row, at once. What is broken with shots, breaks; ground does not stop it. In a boss it looks for a place that can be hurt.
+function lance(g, y, w, dmg) {
+  const x0 = g.player.x + 26, x1 = right(g); for (let x = x0; x < x1; x += TILE) for (const q of [-w * .6, w * .6]) if (solidAt(g.world, x, y + q)) chip(g, x, y + q, dmg);
+  for (const f of [...g.foes]) { if (f.gone) continue; const d = FOES[f.kind];
+    if (f === g.lane.boss) { for (let x = Math.max(x0, f.x - 260); x < Math.min(x1, f.x + 160); x += 8) { const q = { x, y, r: w }; if (touches(g, f, q) && wound(g, f, dmg, q)) { emit(g, 'spark', { x, y }); break; } } continue; }
+    if (f.x < x0 - d.r || f.x > x1 || Math.abs(f.y - y) > d.r + 3 + w) continue; emit(g, wound(g, f, dmg, { x: f.x, y, r: w }) ? 'spark' : 'block', { x: f.x - d.r, y }); }
+}
+
+// ── Missiles ───────────────────────────────────────────────────────────────────────────────
+export function launch(g, dt, open) {
+  const L = g.lane, p = g.player; for (const id in MISSILES) {
+    const n = lv(g, id), s = MISSILES[id]; if (!n) continue; L.wait[id] = (L.wait[id] ?? 0) - dt; if (!open || L.wait[id] > 0) continue; L.wait[id] = at(s.every, n) * worth(g).pace; const all = missilesOf(id, n), hit = at(s.dmg, n) * worth(g).damage * lucky(g);
+    for (let i = 0; i < all; i++) { const q = { id: 'lane', kind: 'missile', way: id, x: p.x, y: p.y, vx: 0, vy: 0, a: 0, r: 6, dmg: hit, pierce: 0, life: 6, speed: 130 };
+      if (id === 'ground') { q.side = i % 2 ? -1 : 1; q.x -= Math.floor(i / 2) * 30; q.y += q.side * 8; q.speed = s.v; q.area = at(s.r, n); } else if (id === 'homing') { q.a = (i % 2 ? -1 : 1) * (.7 + i * .2); q.y += Math.sin(q.a) * 8; q.top = at(s.v, n); q.life = 3; } else { q.x += 20; q.r = 11; q.speed = s.v; q.area = at(s.r, n); q.from = p.x - L.x; }
+      g.shots.push(q); }
+    emit(g, 'missile');
+  }
+}
+// Moves one. True while it goes on.
+export function guideMissile(g, q, dt) {
+  const L = g.lane; if ((q.life -= dt) <= 0) { if (q.area) explode(g, q); q.gone = true; return false; }
+  if (q.way === 'ground') {
+    const old = q.y, x = q.x, floor = x => ground(g.world, x, q.side) - q.side * 7; if (!q.on) { q.vx = q.speed * .5; q.vy = q.side * 230; if ((q.y + q.vy * dt - floor(q.x)) * q.side >= 0) q.on = true; }
+    if (q.on) { q.vx = q.speed; q.vy = 0; q.y = floor(x + q.vx * dt); } q.a = turnTo(q.a, Math.atan2(q.on ? (q.y - old) / dt : q.vy, q.vx), 9 * dt); return true; }
+  if (q.way === 'atomic') { q.vx = q.speed; q.vy = 0; if (q.x - L.x - q.from > MISSILES.atomic.far) { explode(g, q); q.gone = true; return false; } return true; }
+  q.speed = Math.min(q.top, q.speed + 480 * dt); if (!q.target || q.target.gone) { let most = 1e9; q.target = null; for (const f of g.foes) { const d = Math.hypot(f.x - q.x, f.y - q.y); if (!f.gone && f.x > q.x - 40 && f.x < right(g) && d < most) { most = d; q.target = f; } } }
+  const [x, y] = q.target ? q.target === L.boss && LANE_BOSS[q.target.kind].spot?.(q.target) || [q.target.x, q.target.y] : [q.x + 99, q.y]; q.a = turnTo(q.a, Math.atan2(y - q.y, x - q.x), 7 * dt); q.vx = Math.cos(q.a) * q.speed; q.vy = Math.sin(q.a) * q.speed; return true;
+}
+// A blast reaches whatever is near, spots included. The great one also puts out the shots.
+export function explode(g, q) {
+  if (q.blown) return; q.blown = true; const big = q.way === 'atomic', R = q.area; emit(g, big ? 'atom' : 'blast', { x: q.x, y: q.y, r: R }); const boss = g.lane.boss;
+  for (const f of [...g.foes]) { if (f.gone) continue; if (f === boss) { const [x, y] = LANE_BOSS[f.kind].spot?.(f) || [f.x, f.y]; if (touches(g, f, q) || Math.hypot(x - q.x, y - q.y) < R + 30) wound(g, f, q.dmg * (big ? LANE.aboard.bare : 1), { x, y, r: 6 }); continue; }
+    if (Math.hypot(f.x - q.x, f.y - q.y) < R + FOES[f.kind].r) wound(g, f, q.dmg, { x: f.x, y: f.y, r: 6 }); }
+  for (let x = q.x - R * .8; x <= q.x + R * .8; x += TILE) for (let y = clamp(q.y - R * .8, CY - HALF, CY + HALF); y <= Math.min(CY + HALF, q.y + R * .8); y += TILE) if (solidAt(g.world, x, y)) chip(g, x, y, q.dmg);
+  if (big) for (const b of g.bullets) if (Math.hypot(b.x - q.x, b.y - q.y) < R) b.gone = true;
+}

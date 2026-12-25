@@ -55,7 +55,7 @@ test('la nave de las burbujas se abre con el código, y las ventajas de las vein
   const log = memory(); assert.ok(!log.open('bubble')); assert.deepEqual(log.add('code', 1), ['bubble']);
   const base = quiet({ ship: 'comet' }), a = stats(base).damage; base.depths = base.depths.map(() => 3); assert.ok(stats(base).damage > a * 1.1);
   const ace = quiet({ ship: 'triplane' }), b = stats(ace).damage; ace.streak = 60; assert.ok(stats(ace).damage > b * 1.09); ace.player.inv = 0; ace.player.charges = 0; hurt(ace, 5, 'test'); assert.equal(ace.streak, 0);
-  const pearl = quiet({ ship: 'nacre' }); assert.ok(pearl.player.charges > 1); pearl.player.hull = 50; pearl.player.inv = 0; pearl.player.charges = .1; hurt(pearl, 1.7, 'test'); assert.equal(pearl.player.hull, 60);
+  const pearl = quiet({ ship: 'nacre' }); assert.ok(pearl.player.charges > 1); pearl.player.hull = 50; pearl.player.inv = 0; pearl.player.charges = .1; hurt(pearl, 1.7, 'test'); assert.ok(pearl.player.hull > 59 && pearl.player.hull <= 60);
   const hit = ship => { const g = quiet({ ship }); g.player.inv = 0; g.player.charges = 0; const h = g.player.hull; hurt(g, 20, 'test'); return h - g.player.hull; }; assert.ok(hit('bathy') < hit('comet'));
   const fly = quiet({ ship: 'dragonfly' }); fly.weapons = {}; fly.bullets.push({ x: fly.player.x + 22, y: fly.player.y + 16, vx: 0, vy: 0, t: 0, r: 2 }); step(fly, {}); assert.ok(fly.hope > 0);
   const lift = quiet({ ship: 'rocket' }); step(lift, {}); assert.ok(lift.hope < 50); lift.pad = -1; step(lift, {}); assert.equal(lift.hope, 100);
