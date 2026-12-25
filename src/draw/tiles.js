@@ -1,7 +1,8 @@
 // Paints pieces of the map pixel by pixel, in world coordinates, so rock, metal and crystal run on from tile
 // to tile without repeating. Gives colour, surface direction and glow, like the sprites.
-import { Z, sheet, toCanvases } from './pixel.js';
+import { Z, sheet, drawn } from './pixel.js';
 import { at, soft, rough } from './noise.js';
+import { tune } from './dye.js';
 import { drift, ornaments, SURFACES } from './walls.js';
 import { TILE, SOLID, CRACKED, PANEL } from '../rules/world.js';
 const T = TILE * Z, mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), ramp = list => { const c = list.map(hex); return Array.from({ length: 12 }, (_, i) => { const u = i / 11 * (c.length - 1), k = Math.min(c.length - 2, Math.floor(u)); return mix(c[k], c[k + 1], u - k); }); };
@@ -35,7 +36,7 @@ const toLine = (x, y, [ax, ay, bx, by]) => { const dx = bx - ax, dy = by - ay, t
 
 // `w` answers code(x,y), back(x,y), mat(x,y), worn(x,y) for tiles. Paints `cols` × `rows` tiles from (tx0, ty0).
 // `tone`: { c: colour, k: how much of it }, to paint a material in another colour.
-export function paint(w, tx0, ty0, cols, rows, tone) {
+export function paint(w, tx0, ty0, cols, rows, tone, light = 1, colour = 1) {
   const W = cols * T, H = rows * T, out = sheet(W, H), height = new Float32Array(W * H), metal = new Uint8Array(W * H);
   for (let ty = 0; ty < rows; ty++) for (let tx = 0; tx < cols; tx++) {
     const gx = tx0 + tx, gy = ty0 + ty, code = w.code(gx, gy), back = w.back(gx, gy); if (!code && !back) continue; const m = w.mat(gx, gy), M = MATERIALS[m], hard = M.made, ground = TEX['g' + M.art], surface = code === SOLID && SURFACES[M.art], stone = surface || TEX['m' + M.art], moved = code === SOLID && drift(gx, gy, T, hard || M.art === '08'), [ox, oy] = surface ? surface.shift : [0, 0], seed = hash(gx, gy), n = (x, y) => w.code(gx + x, gy + y), solid = code > 0, open = (x, y) => solid ? !n(x, y) : n(x, y) > 0;
@@ -73,6 +74,6 @@ export function paint(w, tx0, ty0, cols, rows, tone) {
   if (tone) for (const map of [out.a, out.e]) for (let p = 0; p < map.length; p += 4) { if (!map[p + 3]) continue; const l = (map[p] * .34 + map[p + 1] * .42 + map[p + 2] * .24) * 1.34; for (let q = 0; q < 3; q++) map[p + q] = Math.min(255, map[p + q] * (1 - tone.k) + l * tone.c[q] * tone.k); }
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, p = i * 4; if (!out.a[p + 3]) continue; const c = height[i], f = (a, b) => a >= 0 && b >= 0 && a < W && b < H && out.a[(b * W + a) * 4 + 3] ? height[b * W + a] : c, nx = x === 0 ? 2 * (c - f(1, y)) : x === W - 1 ? 2 * (f(x - 1, y) - c) : f(x - 1, y) - f(x + 1, y), ny = y === 0 ? 2 * (c - f(x, 1)) : y === H - 1 ? 2 * (f(x, y - 1) - c) : f(x, y - 1) - f(x, y + 1), // at the border of the piece, twice one side: no seam
     l = Math.hypot(nx, ny, 3.2); out.n[p] = 128 - nx / l * 127; out.n[p + 1] = 128 - ny / l * 127; out.n[p + 2] = metal[i]; out.n[p + 3] = 255; }
-  return toCanvases(out);
+  tune(out.a, light, colour); tune(out.e, light, colour); return drawn(out);
 }
 export { SOLID };

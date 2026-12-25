@@ -16,5 +16,8 @@ export function dyer({ body, light, dye }) {
   const a = ramp(rgb(body)), b = ramp(rgb(light)), one = f => ({ ...f, a: paint(f.a, a, b, dye), e: paint(f.e, a, b, dye, true) });
   return { frames: list => list.map(one), pack(p) { const left = p.left.map(one), right = left.length === p.right.length ? p.right.map((f, i) => ({ ...f, a: flip(left[i].a), e: flip(left[i].e) })) : left.map(mirror); return Object.assign({}, p, { left, right }); } };
 }
-// The light and the colour of a piece of wall.
-export function tune(c, light, colour) { if (light === 1 && colour === 1) return c; const one = i => { const o = document.createElement('canvas'); o.width = i.width; o.height = i.height; const x = o.getContext('2d'); x.filter = `brightness(${light}) saturate(${colour})`; x.drawImage(i, 0, 0); return o; }; return { ...c, a: one(c.a), e: one(c.e) }; }
+// The light and the colour of a piece of wall, over its pixels: what brightness() and saturate() do, without making more pictures.
+export function tune(d, light, colour) {
+  if (light === 1 && colour === 1) return; const k = colour, R = .213 * (1 - k), G = .715 * (1 - k), B = .072 * (1 - k);
+  for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const r = Math.min(255, d[i] * light), g = Math.min(255, d[i + 1] * light), b = Math.min(255, d[i + 2] * light), l = R * r + G * g + B * b; d[i] = l + k * r; d[i + 1] = l + k * g; d[i + 2] = l + k * b; }
+}

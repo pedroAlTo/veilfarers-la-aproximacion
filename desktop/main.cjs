@@ -3,6 +3,8 @@
 const { app, BrowserWindow, Menu, shell } = require('electron'), { join } = require('node:path'), fs = require('node:fs');
 app.setName('Veilfarers Survivors'); app.setPath('userData', join(app.getPath('appData'), 'Veilfarers Survivors'));
 app.commandLine.appendSwitch('force_high_performance_gpu'); // laptops with two graphics cards
+app.commandLine.appendSwitch('ignore-gpu-blocklist'); // without this, some cards are left out and the processor does it all
+app.commandLine.appendSwitch('enable-gpu-rasterization');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 const file = () => join(app.getPath('userData'), 'window.json'), read = () => { try { return JSON.parse(fs.readFileSync(file(), 'utf8')); } catch { return {}; } };
 let win = null;

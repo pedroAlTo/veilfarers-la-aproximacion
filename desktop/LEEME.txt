@@ -4,8 +4,10 @@ Veilfarers Survivors: The Approach
 2. Doble clic en "Veilfarers Survivors.exe". No se instala nada.
 
 Windows puede avisar de que el programa es de un editor desconocido, porque no lleva firma:
-"Más información" y "Ejecutar de todas formas".
+"Más información" y "Ejecutar de todas formas". Para que no salga: antes de extraer, clic derecho
+en el zip, Propiedades, marca "Desbloquear" y Aceptar.
 
+F3: imágenes por segundo, calidad y tarjeta gráfica en uso. Si va lento, manda una captura con eso.
 F11 o Alt+Intro: pantalla completa o ventana. Para salir, Quit en la portada o Alt+F4.
 El progreso se guarda en %APPDATA%\Veilfarers Survivors y se conserva al cambiar de versión.
 Es aparte del progreso que tengas en el navegador.
