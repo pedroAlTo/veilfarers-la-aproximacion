@@ -1,0 +1,52 @@
+// The bosses that have to be entered: The Trench, the Goliath's hangar, the gates of Bastion IX, the Titan's chest and the ring of The Ouroboros.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { newGame, step, spawn, strike, stats } from '../src/rules/game.js';
+import { STAGE, WEAK, TRAPPED, BELLY as STOMACH, HANGAR, RING, LANE } from '../src/data/index.js';
+import { arena, MID, TILE } from '../src/rules/world.js';
+import { swallow, acidAt } from '../src/rules/belly.js';
+import { board, mouthOf } from '../src/rules/hold.js';
+import { soak, weakOf, tell } from '../src/rules/weakness.js';
+import { eyeOf, gapOf } from '../src/rules/lane-ring.js';
+import { drift } from './lane-bot.js';
+function meet(kind, stage = STAGE.belt, weapons = {}) { const g = newGame({ seed: 4, route: [0, stage] }); g.pending = []; g.spawnWait = g.eventWait = g.crateWait = 1e9; g.foes = []; g.weapons = weapons; const a = arena(1), x = (a.x0 + a.x1) / 2; Object.assign(g.player, { x: x - 240, y: MID * TILE, inv: 0 }); g.bossOf[1] = 1; const f = spawn(g, kind, x, MID * TILE, { region: 1 }); f.dir = -1; f.enter = 0; return [g, f]; }
+const tick = (g, ask = {}) => { g.pending = []; step(g, ask); return g.events; };
+const until = (g, done, each, most = 60 * 60) => { for (let i = 0; i < most; i++) { const ask = each?.() || {}; tick(g, ask); if (done()) return i / 60; } return Infinity; };
+const to = (g, x, y) => { const dx = x - g.player.x, dy = y - g.player.y, l = Math.hypot(dx, dy); return l < 5 ? {} : { x: dx / l, y: dy / l }; };
+const half = g => stats(g).hull * TRAPPED;
+test('el estómago: quien rompe el órgano sale tosido y el jefe lo paga; quien no hace nada pierde medio casco', () => {
+  for (const fight of [true, false]) {
+    const [g, f] = meet('fosa', STAGE.reef, { cannon: 3 }); until(g, () => false, null, 60); g.player.inv = 0; g.player.hull = stats(g).hull; const hp = f.hp; assert.ok(swallow(g, f)); let seen = null, low = 1e9, first = null, before = 0; until(g, () => g.den?.s === 'in'); assert.equal(g.den.kind, 'belly');
+    const t = until(g, () => { for (const e of g.events) if (e.type === 'spat') seen = e; if (g.den?.s === 'in') { first ??= g.den.level; low = Math.min(low, g.den.level); } return !g.den; }, () => { if (!g.den || g.den.s !== 'in') return {}; if (!fight) { before = g.player.hull = Math.max(g.player.hull, stats(g).hull); return { y: -.6 }; } g.player.inv = 9; const o = g.den.foe; return to(g, o.x - 130, Math.min(o.y, g.den.y + acidAt(g.den, g.player.x - g.den.x) - 34)); });
+    assert.ok(t < 32 && seen, String(t)); assert.equal(seen.won, fight); assert.ok(low < first - 20, 'el ácido sube'); assert.equal(g.world.inside, null); if (fight) { assert.ok(f.hp < hp - f.maxHp * STOMACH.share * .9); assert.ok(f.m.choke > 0); } else assert.ok(g.player.hull <= before - half(g) + 1, 'medio casco');
+  }
+});
+test('el órgano cuelga del techo, y nadie lo rompe antes de tiempo ni por muy fuerte que pegue', () => {
+  const [g, f] = meet('fosa', STAGE.reef); until(g, () => false, null, 30); g.player.inv = 0; swallow(g, f); until(g, () => g.den?.s === 'in'); const t = until(g, () => g.den?.s !== 'in', () => { g.player.inv = 9; if (g.den.s === 'in') strike(g, g.den.foe, 1e8, 'cannon'); return {}; }); assert.ok(t >= STOMACH.life[0] - .2, String(t)); assert.ok(g.den.won);
+});
+test('el hangar del Goliath: se entra solo, los cazas dejan un hueco, y se sale por la boca, con el reactor roto o quemado', () => {
+  const [far, h] = meet('goliath'); assert.ok(mouthOf(h).x < h.x); let into = false; until(far, () => far.den, () => { far.player.inv = 9; if (h.bay > 0) into ||= weakOf(far, h).into; return h.bay > 0 ? to(far, weakOf(far, h).x, weakOf(far, h).y) : to(far, h.x + h.dir * 250, h.y); }); assert.ok(into && far.den.kind === 'hangar');
+  for (const how of ['break', 'flee', 'stay']) {
+    const [g, f] = meet('goliath'); until(g, () => false, null, 20); const hp = f.hp; board(g, f); until(g, () => g.den?.s === 'in'); let out = null, hull = 0; const b = g.den; until(g, () => { const rank = g.foes.filter(o => o !== b.foe && o.x > b.x + 965); assert.ok(rank.length < HANGAR.rows.length); for (const e of g.events) if (e.type === 'spat') out = e; return !g.den; }, () => { if (g.den?.s !== 'in') return {}; if (how !== 'stay') g.player.inv = 9; else { g.foes = g.foes.filter(o => o === b.foe); hull = g.player.hull = stats(g).hull; } if (how === 'break') strike(g, b.foe, 60, 'cannon'); return how === 'flee' ? { x: -1 } : {}; });
+    assert.equal(!!out.won, how === 'break', how); assert.equal(!!out.own, how === 'flee', how); if (how === 'break') { assert.ok(f.hp < hp && f.weary > 0); } if (how === 'stay') assert.ok(g.player.hull <= hull - half(g) + 1); if (how === 'flee') assert.equal(f.hp, hp);
+  }
+});
+test('Bastion IX: desde fuera de las compuertas rebota, dentro duele, y al cerrarse aplastan', () => {
+  const [g, f] = meet('bastion'); const core = () => g.foes.find(o => o.of === f.id && o.kind === 'node'); let quick = 0; const beats = []; until(g, () => f.gate?.open && f.gate.left > 2, () => { g.player.inv = 9; return {}; });
+  g.player.x = f.x + f.dir * 420; g.player.y = f.y; tick(g); let n = core(), was = n.hp; strike(g, n, 40, 'cannon'); assert.equal(n.hp, was, 'desde fuera no');
+  const inside = () => { g.player.x = f.x - f.dir * (f.gate.x + 60); g.player.y = f.y + f.gate.gap; }; inside(); tick(g); inside(); tick(g); n = core(); was = n.hp; assert.ok(f.gate.within); strike(g, n, 5, 'cannon'); assert.ok(n.hp < was, 'desde dentro sí');
+  let hull = 0, t = 0; const crushed = until(g, () => { t++; for (const e of g.events) { if (e.type === 'beat') { beats.push(t); quick++; } } return g.events.some(e => e.type === 'maul'); }, () => { inside(); g.bullets = []; g.player.inv = 0; hull = g.player.hull = stats(g).hull; return {}; }, 600); assert.ok(crushed < 8); assert.ok(quick > 3 && beats.at(-1) - beats.at(-2) < beats[1] - beats[0], 'late cada vez más deprisa'); assert.ok(g.player.hull <= hull - half(g) + 1); assert.ok(!f.gate.within || Math.abs(g.player.kx) > 300, 'sale despedida');
+});
+test('Bastion IX: a poca vida a veces amaga, y quien se queda gana tiempo', () => {
+  const [g, f] = meet('bastion'); f.phase = 2; f.hp = f.maxHp * .5; let feints = 0, dip = false, long = 0, open = 0; until(g, () => false, () => { g.player.inv = 9; const d = f.m?.dip > 0; if (d && !dip) feints++; dip = d; open = f.gate?.open ? open + 1 / 60 : 0; long = Math.max(long, open); return {}; }, 60 * 36); assert.ok(feints >= 1 && feints <= 3, String(feints)); assert.ok(long > 5, String(long));
+});
+test('el Titán: el núcleo solo se alcanza desde dentro del pecho, y las costillas se cierran como un cepo', () => {
+  const [g, f] = meet('titan'); assert.equal(soak(g, f), 0); until(g, () => f.gape > 0 && f.gape < WEAK.gape - .5, () => { g.player.inv = 9; return {}; }); g.player.x = f.x + f.dir * 230; g.player.y = f.y; assert.equal(soak(g, f), WEAK.outside); assert.ok(weakOf(g, f).into); g.player.x = f.x + f.dir * WEAK.chest[0]; g.player.y = f.y + WEAK.chest[1]; assert.equal(soak(g, f), WEAK.inside); assert.match(tell(g, f), /core/);
+  let hull = 0; until(g, () => g.events.some(e => e.type === 'snap'), () => { g.foes = g.foes.filter(o => o === f); g.bullets = []; g.lashes = []; g.player.x = f.x + f.dir * WEAK.chest[0]; g.player.y = f.y + WEAK.chest[1]; g.player.inv = 0; hull = g.player.hull = stats(g).hull; return {}; }); assert.ok(g.player.hull <= hull - half(g) + 1); assert.ok(Math.abs(g.player.x - f.x) > 100, 'la escupe'); assert.equal(soak(g, f), 0);
+});
+test('The Ouroboros: el anillo para los disparos, el hueco gira, y si se cierra con la nave dentro la parte', () => {
+  let bit = null, inside = 0, spins = [], b = null, shut = null, out = null; drift({ seed: 1, theme: '08', setup: g => { g.lane.x += (LANE.stop - 60) * TILE; g.player.x += (LANE.stop - 60) * TILE; g.lane.next = 1e9; }, each: g => {
+    if (out && !bit && g.events.some(q => q.type === 'snap')) bit = { hull: g.player.hull, max: stats(g).hull }; b = g.lane?.boss; if (!b || b.sunk > 0 || bit) return; const [x, y] = eyeOf(b), p = g.player; g.shots = []; p.inv = Math.max(p.inv, .2); if (b.gate !== 'open') { shut ??= b.hp; p.x = x - 260; p.y = y; return; } spins.push(gapOf(b)); if (g.events.some(e => e.type === 'snap')) return;
+    p.x = x + Math.cos(gapOf(b)) * (RING.orb + 24); p.y = y + Math.sin(gapOf(b)) * (RING.orb + 24); if (b.in) inside++; if (b.left < .1) { p.inv = 0; p.hull = stats(g).hull; g.lane.guard = 1; out = g; } } });
+  assert.ok(inside > 200, 'está dentro ' + inside); assert.ok(Math.abs(spins.at(-1) - spins[0]) > 1, 'gira'); assert.ok(bit && bit.hull <= bit.max * .5 + 1, JSON.stringify(bit));
+});

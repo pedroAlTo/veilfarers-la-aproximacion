@@ -1,12 +1,12 @@
 # Mecánicas de jefes: propuesta para aprobar
 
-**Solo es una descripción. Nada de esto está hecho.** Responde con el número y «sí», «no» o el cambio que quieras.
+**Hechos en la 0.25.0: 1, 11, 13, 16 y 28 (marcados con ✔). El resto solo está descrito.** Responde con el número y «sí», «no» o el cambio que quieras.
 
 Regla común que propongo, sacada de tu ejemplo: *para hacer daño hay que meterse donde el jefe puede castigarte*. Cada jefe avisa antes de castigar, y el castigo quita mucho aunque lleves escudo. Uso las piezas de arte que ya existen; donde haría falta arte nuevo lo digo.
 
 ## Regiones normales: jefes por piezas
 
-**1. Bastion IX** (Threshold Station)
+**1. Bastion IX** (Threshold Station) ✔
 - *Hoy:* solo se le hiere el reactor con las compuertas abiertas, pero puedes disparar desde lejos.
 - *Propuesta:* las compuertas se abren y **solo cuenta el daño que haces desde dentro de ellas**. Lo de fuera rebota. El reactor late cada vez más deprisa: es la cuenta atrás del cierre.
 - *Castigo:* si te pillan dentro, te aplastan: 50 % del casco y sales despedido.
@@ -57,7 +57,7 @@ Regla común que propongo, sacada de tu ejemplo: *para hacer daño hay que meter
 - *Propuesta:* pone una celda real que late. Si nace la larva, recupera vida. Para romperla hay que entrar **en el panal, entre paredes de cera** que se cierran detrás de ti; la salida se abre a tiros.
 - *Castigo:* el aguijón atraviesa el panal en línea recta mientras estás dentro.
 
-**11. The Trench** (Abyssal Reef)
+**11. The Trench** (Abyssal Reef) ✔ con otra mecánica, la del autor: te traga y peleas en su estómago. No se hizo lo de apagar la luz.
 - *Hoy:* se ataca su señuelo volando contra la corriente.
 - *Propuesta:* apaga la luz de la sala: **solo se ve lo que ilumina su señuelo**. Hay que acercarse para verla y herirla, y su boca está justo detrás de la luz.
 - *Castigo:* si la luz parpadea, muerde. Te traga (50 %) y sales tras romperla por dentro.
@@ -69,7 +69,7 @@ Regla común que propongo, sacada de tu ejemplo: *para hacer daño hay que meter
 - *Propuesta:* levanta las dos guadañas y, mientras están arriba, su pecho queda descubierto. **Solo se le alcanza de cerca y de frente**, justo donde van a caer.
 - *Castigo:* el tajo doble (40 %). Si las guadañas fallan se clavan en el suelo: 4 s de daño libre.
 
-**13. Iron Goliath** (Asteroid Belt)
+**13. Iron Goliath** (Asteroid Belt) ✔
 - *Hoy:* blindado por delante, débil por detrás.
 - *Propuesta:* abre el hangar para lanzar cazas. **Se puede entrar en el hangar** y dispararle al reactor desde dentro, con los cazas saliendo de cara.
 - *Castigo:* cierra las puertas y ventila el reactor contigo dentro (50 %).
@@ -84,7 +84,7 @@ Regla común que propongo, sacada de tu ejemplo: *para hacer daño hay que meter
 - *Propuesta:* los tentáculos hacen una jaula a tu alrededor. Hay que cortar uno para salir, y **el ojo solo se abre mientras la jaula está cerrada contigo dentro**. Tú decides cuánto aguantas.
 - *Castigo:* la jaula se estrecha hasta estrujarte.
 
-**16. Abyssal Rift Titan** (Star-Eater, Hive)
+**16. Abyssal Rift Titan** (Star-Eater, Hive) ✔
 - *Hoy:* las costillas se abren y se cierran; aliento con refugio.
 - *Propuesta:* al abrirse las costillas hay que **meterse en el pecho** para tocar el núcleo; desde fuera apenas le hace daño.
 - *Castigo:* las costillas se cierran como un cepo (50 %). El aliento se queda como está.
@@ -146,7 +146,7 @@ Regla común que propongo, sacada de tu ejemplo: *para hacer daño hay que meter
 - *Propuesta:* se abre solo en la oscuridad. **Disparar da luz y la cierra**: hay que acercarse sin disparar y soltar el disparo cargado dentro de la flor.
 - *Castigo:* el polen te frena y las raíces cierran el paso.
 
-**28. The Ouroboros** (Sunken Procession)
+**28. The Ouroboros** (Sunken Procession) ✔
 - *Hoy:* lanza sierras.
 - *Propuesta:* gira en anillo con un solo hueco. **Hay que cruzar el hueco y atacar desde el centro**, girando con él.
 - *Castigo:* se muerde la cola y el anillo se cierra: medio casco.

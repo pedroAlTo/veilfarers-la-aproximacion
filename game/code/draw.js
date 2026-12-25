@@ -3536,7 +3536,7 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
   const VERT = `#version 300 es
 in vec2 p; out vec2 uv; void main(){ uv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`;
   const MAX_LIGHTS = 36;
-  const LIGHT = `#version 300 es
+  const LIGHT$1 = `#version 300 es
 precision highp float; in vec2 uv; out vec4 o;
 uniform sampler2D A, N, E, near, haze; uniform vec2 res, cam; uniform float t, count; uniform vec3 fog, neb1, neb2, neb3, amb, keyc; uniform vec4 L[${MAX_LIGHTS}]; uniform vec3 C[${MAX_LIGHTS}]; uniform float zoom, nearFog; uniform vec3 nearSize; uniform vec3 deepSize; uniform sampler2D deep; uniform vec4 deepTint;
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -3617,7 +3617,7 @@ void main(){
   function createGL(canvas) {
     const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' }); if (!gl) return null;
     const program = frag => { const p = gl.createProgram(); for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, frag]]) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s); } gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p); const names = {}; return { p, u: n => names[n] ??= gl.getUniformLocation(p, n) }; };
-    const light = program(LIGHT), blur = program(BLUR), final = program(FINAL), quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    const light = program(LIGHT$1), blur = program(BLUR), final = program(FINAL), quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     const texture = (smooth, wrap) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, smooth ? gl.LINEAR : gl.NEAREST], [gl.TEXTURE_MAG_FILTER, smooth ? gl.LINEAR : gl.NEAREST], [gl.TEXTURE_WRAP_S, wrap ? gl.REPEAT : gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, wrap ? gl.REPEAT : gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
     const targets = {}, target = (name, w, h) => { let t = targets[name]; if (!t) t = targets[name] = { tex: texture(true), fb: gl.createFramebuffer() }; if (t.w !== w || t.h !== h) { t.w = w; t.h = h; gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t.tex, 0); } return t; };
     const input = { A: texture(), N: texture(), E: texture(true) }, haze = texture(true, true), layers = new Map(), pos = new Float32Array(MAX_LIGHTS * 4), col = new Float32Array(MAX_LIGHTS * 3);
@@ -3826,8 +3826,8 @@ void main(){
 
   // The inside of The Trench. From back to front: the hollow, what holds the organ and the organ, the glands and their drops; then the ship and its shots, drawn by view.js; then the walls, which hide where everything hangs from.
   // The acid is light and lens, not a picture: it is made in draw/acid.js over the finished scene. The pictures are the author's, at their own size.
-  const K$1 = data.BELLY.k, W$1 = data.BELLY.size[0] * K$1, H$1 = data.BELLY.size[1] * K$1, AT = [50 * K$1, 15 * K$1]; // where the hollow goes in the picture (scripts/belly.py)
-  const INSIDE = [W$1, H$1, 1 / K$1];
+  const K$1 = data.BELLY.k, W$2 = data.BELLY.size[0] * K$1, H$2 = data.BELLY.size[1] * K$1, AT = [50 * K$1, 15 * K$1]; // where the hollow goes in the picture (scripts/belly.py)
+  const INSIDE = [W$2, H$2, 1 / K$1];
   // Past its edges the picture goes on, mirrored: a wide screen sees more of it, not a larger one.
   function mirrored(layers, pic, x, y, w, h, wide, tall) { for (const [c, l] of layers) for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const u = x + i * w, v = y + j * h; if (u > wide || v > tall || u + w < 0 || v + h < 0) continue; c.save(); c.translate(i ? 2 * (i > 0 ? x + w : x) : 0, j ? 2 * (j > 0 ? y + h : y) : 0); c.scale(i ? -1 : 1, j ? -1 : 1); c.drawImage(pic[l], x, y, w, h); c.restore(); } }
   function createBellyShow({ A, Nn, E, energy, lamp, puff, X, Y }) {
@@ -3852,8 +3852,8 @@ void main(){
       },
       front(b, W_, H_, time) {
         const x = X(b.x), y = Y(b.y); for (const q of b.ripples) { const u = q.t / .42; if (u < 1) put('salpicadura', x + q.x, y + q.y + 3, 26 + 46 * u, .5, .93, 0, { alpha: (1 - u) * .9, h: (12 + 30 * Math.sin(u * 2.6)) }); if (q.t < .6) lamp(b.x + q.x, b.y + q.y, 120, [.5, 1.5, .3], 1 - q.t / .6); }
-        const step = 150; for (let i = 60; i < W$1; i += step) lamp(b.x + i, b.y + rules.acidAt(b, i) + 6, 150, [.16, .62, .16]);
-        mirrored(LAYERS, pics.walls, x, y, W$1, H$1, W_, H_);
+        const step = 150; for (let i = 60; i < W$2; i += step) lamp(b.x + i, b.y + rules.acidAt(b, i) + 6, 150, [.16, .62, .16]);
+        mirrored(LAYERS, pics.walls, x, y, W$2, H$2, W_, H_);
         // The way out opens.
         if (b.s === 'spit') { const u = Math.min(1, b.out / 1.2), ex = x + data.BELLY.exit[0] * K$1, ey = y + data.BELLY.exit[1] * K$1; energy.burst('gold', ex, ey, 30 + 150 * u, time * 2, u); energy.burst('orange', ex, ey, 60 + 210 * u, -time, u * .6); lamp(b.x + data.BELLY.exit[0] * K$1, b.y + data.BELLY.exit[1] * K$1, 330 * u, [2, 1.4, .7]); }
       },
@@ -3867,26 +3867,26 @@ void main(){
 
   // The inside of the hangar of the Iron Goliath. From back to front: its far wall, the doors, the reactor on its mount; then the ship, the fighters and the shots, drawn by view.js; then its ceiling and its floor.
   // All of it is the author's, put together by scripts/hangar.py; here there is only light.
-  const [W, H] = data.DEN.size, K = .5;
+  const [W$1, H$1] = data.DEN.size, K = .5;
   function createHangarShow({ A, Nn, E, energy, lamp, puff, X, Y }) {
     let pics = null, asked = false; const LAYERS = [[A, 'a'], [Nn, 'n'], [E, 'e']], get = () => { if (!asked) { asked = true; bringAll('giants/hangar').then(p => { pics = p; }, e => { console.error(e); asked = false; }); } return pics; };
     const put = (key, x, y, { a = 0, z = 1, flip = 1, glow = 0 } = {}) => { const q = pics[key], w = q.a.width * K * z, h = q.a.height * K * z; for (const [c, l] of LAYERS) { c.save(); c.translate(x, y); c.rotate(a); c.scale(1, flip); c.imageSmoothingQuality = 'high'; c.drawImage(q[l], -w / 2, -h / 2, w, h); if (glow && l === 'e') { c.globalCompositeOperation = 'lighter'; c.globalAlpha = glow; c.drawImage(q.a, -w / 2, -h / 2, w, h); } c.restore(); } };
     return {
       warm: get, get ready() { return !!get(); },
       back(b, W_, H_, time, moving) {
-        const x = X(b.x), y = Y(b.y), out = b.s === 'spit' ? Math.min(1, b.out / 1.2) : 0; A.fillStyle = '#05060a'; A.fillRect(0, 0, W_, H_); mirrored(LAYERS, pics.back, x, y, W, H, W_, H_);
+        const x = X(b.x), y = Y(b.y), out = b.s === 'spit' ? Math.min(1, b.out / 1.2) : 0; A.fillStyle = '#05060a'; A.fillRect(0, 0, W_, H_); mirrored(LAYERS, pics.back, x, y, W$1, H$1, W_, H_);
         // The way out: the light of outside, until the doors shut.
         const open = b.s === 'spit' ? b.vent ? 0 : 1 : 1 - b.shut, g = E.createLinearGradient(x, 0, x + 170, 0); g.addColorStop(0, '#7fd0ff'); g.addColorStop(1, '#7fd0ff00'); E.globalAlpha = .5 * open; E.fillStyle = g; E.fillRect(x - 200, y + 60 + 210 * (1 - open), 370, 420 * open); E.globalAlpha = 1; for (let i = 0; i < 4; i++) lamp(b.x + 20, b.y + 110 + i * 105, 190, [.5, .9, 1.4], open);
-        const half = 209 * (1 - open), shake = b.shut > 0 && b.shut < 1 ? Math.sin(time * 60) * .8 : 0; put('door', x + 42 + shake, y + 61 + half - 104.5); put('door', x + 42 - shake, y + H - 61 - half + 104.5, { flip: -1 });
+        const half = 209 * (1 - open), shake = b.shut > 0 && b.shut < 1 ? Math.sin(time * 60) * .8 : 0; put('door', x + 42 + shake, y + 61 + half - 104.5); put('door', x + 42 - shake, y + H$1 - 61 - half + 104.5, { flip: -1 });
         // Its reactor beats faster as the end comes.
         const u = b.u || 0, rate = 3 + u * 13, beat = Math.max(0, Math.sin(b.t * rate)) ** 3, hot = Math.min(1, Math.max(0, b.foe.flash) / .08), rx = X(b.foe.x), ry = Y(b.foe.y);
         if (!(b.won && b.out > .5)) { put('mount', rx, ry, { a: time * .12 }); put('reactor', rx, ry, { z: 1 + .02 * beat, glow: hot * .3 }); energy.burst(u > .7 ? 'rose' : 'orange', rx, ry, 26 + beat * 22 + u * 14, time * 2, .5 + beat * .4); } else energy.burst('gold', rx, ry, 150 * (1.5 - b.out), time * 6, Math.max(0, 1.5 - b.out));
-        lamp(b.foe.x, b.foe.y, 300 + beat * 60, [2, 1.05 - u * .5, .35], .7 + beat * .4); if (hot > 0) lamp(b.foe.x, b.foe.y, 220, [2, 1.6, .9]); for (const v of [250, 480, 700]) { lamp(b.x + v, b.y + 120, 210, [.75, .85, 1.1]); lamp(b.x + v, b.y + H - 90, 210, [.7, .75, .9]); }
+        lamp(b.foe.x, b.foe.y, 300 + beat * 60, [2, 1.05 - u * .5, .35], .7 + beat * .4); if (hot > 0) lamp(b.foe.x, b.foe.y, 220, [2, 1.6, .9]); for (const v of [250, 480, 700]) { lamp(b.x + v, b.y + 120, 210, [.75, .85, 1.1]); lamp(b.x + v, b.y + H$1 - 90, 210, [.7, .75, .9]); }
         if (moving && b.life < .6 && b.s === 'in' && Math.random() < .35) puff({ look: Math.random() < .5 ? 'smoke' : 'fire', x: b.foe.x + (Math.random() - .5) * 90, y: b.foe.y + (Math.random() - .5) * 90, r: 5 + Math.random() * 6, life: .7, vy: -26 });
         if (b.vent) { energy.burst('orange', rx, ry, 120 + out * 700, time * 3, 1 - out * .5); lamp(b.foe.x, b.foe.y, 900, [2.4, 1.3, .5], 1.4 - out); }
       },
       front(b, W_, H_, time) {
-        const x = X(b.x), y = Y(b.y); mirrored(LAYERS, pics.walls, x, y, W, H, W_, H_);
+        const x = X(b.x), y = Y(b.y); mirrored(LAYERS, pics.walls, x, y, W$1, H$1, W_, H_);
         // The lights of the alarm.
         if (b.shut > 0 && b.s === 'in' && Math.floor(time * 5) % 2) for (let i = 0; i < 5; i++) lamp(b.x + 100 + i * 190, b.y + 70, 210, [2, .3, .15]); if (b.s === 'spit' && b.won) { const u = Math.min(1, b.out / 1.2); energy.burst('gold', X(b.foe.x), Y(b.foe.y), 80 + 520 * u, -time, u * .8); }
       },
@@ -3932,7 +3932,7 @@ void main(){
         if (f.band) for (const q of [-66, 66]) { const y = Y(f.band.y) + q * (1.3 - f.band.u * .3); dash(X(f.x) + f.band.dir * 90, y, X(f.x) + f.band.dir * (f.band.len || 620), y, time, blink(time), 2.4); } if (f.band) { E.globalAlpha = .07 + f.band.u * .09; const x = X(f.x), w = f.band.len || 620; box(E, f.band.dir > 0 ? x : x - w, Y(f.band.y) - 68, w, 136, '#ff4433'); E.globalAlpha = 1; }
         for (const m of f.marks || []) { const x = X(m.x), y = Y(m.y); if (m.line) dash(x, y, x + Math.cos(m.a) * m.len, y + Math.sin(m.a) * m.len, time, blink(time), 3); if (m.lock) { const r = 62 - 26 * m.u, c = m.hot ? '#ff4433' : '#ffa64d'; ring(x, y, r, c, 2.6, time * .4 % 1, time * .4 % 1 + .8); ring(x, y, 40, c, 1.2, 0, 1, 1, .5); for (let i = 0; i < 4; i++) { const a = i * 1.5708 + time; line(E, x + Math.cos(a) * (r + 4), y + Math.sin(a) * (r + 4), x + Math.cos(a) * (r + 16), y + Math.sin(a) * (r + 16), c, 3); } if (m.hot) { E.globalAlpha = .22; disc(E, x, y, 40, '#ff4433'); E.globalAlpha = 1; } } }
         if (f.gate?.open) { const q = f.gate, x = X(f.x - f.dir * q.x), y = Y(f.y + q.gap), n = f.nodes?.core, beat = Math.exp(-(f.t - (f.thump ?? -9)) * 7); if (n) { energy.burst(q.hot > .7 ? 'rose' : 'gold', X(n.x), Y(n.y), 30 + beat * (26 + q.hot * 30), time * 3, .45 + beat * .5); lamp(n.x, n.y, 130 + beat * 170, [2, 1.3 - q.hot * .8, .4], .5 + beat); } if (!q.within) for (let i = 0; i < 3; i++) { const u = (time * 1.5 + i / 3) % 1, d = f.dir * (34 + (1 - u) * 80); E.globalAlpha = Math.sin(u * Math.PI); for (const s of [-1, 1]) line(E, x + d + f.dir * 9, y + s * 11, x + d, y, '#8dffb0', 3.2); E.globalAlpha = 1; } }
-        if (f.gate?.open && f.gate.left < 1.2 && f.gate.half > 2) { const q = f.gate, x = X(f.x - f.dir * q.x), y = Y(f.y + q.gap); E.globalAlpha = .1 + .12 * (Math.floor(time * 10) % 2); box(E, x - 48, y - q.half - 20, 96, q.half * 2 + 40, '#ff4433'); E.globalAlpha = 1; for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const yy = y + s * (q.half + 14 - ((time * 1.8 + i / 3) % 1) * q.half); line(E, x - 18, yy + s * 10, x, yy, '#ff7a4d', 3); line(E, x + 18, yy + s * 10, x, yy, '#ff7a4d', 3); } }
+        if (f.gate?.left < 1.2 && f.gate.half > 2) { const q = f.gate, x = X(f.x - f.dir * q.x), y = Y(f.y + q.gap); E.globalAlpha = .1 + .12 * (Math.floor(time * 10) % 2); box(E, x - 48, y - q.half - 20, 96, q.half * 2 + 40, '#ff4433'); E.globalAlpha = 1; for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const yy = y + s * (q.half + 14 - ((time * 1.8 + i / 3) % 1) * q.half); line(E, x - 18, yy + s * 10, x, yy, '#ff7a4d', 3); line(E, x + 18, yy + s * 10, x, yy, '#ff7a4d', 3); } }
         if (f.flame) { const q = f.flame, x = X(f.x + Math.cos(q.a) * 62), y = Y(f.y + Math.sin(q.a) * 62), c = Math.cos(q.a), s = Math.sin(q.a); if (!q.on) { for (const w of [-q.half, q.half]) dash(x, y, x + Math.cos(q.a + w) * q.len, y + Math.sin(q.a + w) * q.len, time, blink(time), 3); energy.burst('orange', x, y, 20 + q.t * 34, time * 5, .9); }
           else { for (let i = 0; i < 26; i++) { const u = (time * 2.3 + i / 26) % 1, w = q.a + Math.sin(i * 7.1 + time * 3) * q.half * .95, d = 14 + u * (q.len - 30); energy.comet(i % 3 ? 'orange' : 'gold', x + Math.cos(w) * d, y + Math.sin(w) * d, Math.cos(w), Math.sin(w), .5 + u * 1.1); } for (let i = 1; i < 6; i++) energy.burst('orange', x + c * i * 58, y + s * i * 58, 26 + i * 13, time * 4 + i, .55); energy.burst('gold', x, y, 34, time * 9); for (let d = 60; d < q.len; d += 90) lamp(f.x + c * (62 + d), f.y + s * (62 + d), 190, [2, 1, .35]); } }
         if (f.sink?.k > 0) { const x = X(f.sink.x), y = Y(f.sink.y), k = f.sink.k; for (let i = 0; i < 46; i++) { const u = (time * .8 + i / 46) % 1, a = i * 2.4 + u * 2.2, r = (1 - u) * 430 + 20; line(E, x + Math.cos(a) * r, y + Math.sin(a) * r * .8, x + Math.cos(a + .1) * r * .92, y + Math.sin(a + .1) * r * .74, i % 3 ? '#4fb8ff' : '#e6fbff', (1 + u * 1.8) * k); } energy.burst('cyan', x, y, 50 * k, -time * 3, .5); }
@@ -4027,6 +4027,25 @@ void main(){
     } };
   }
 
+  // The badges of what is picked up in the Slipstream: blue for guns, red for missiles, gold for what helps. The drawings are the author's (scripts/badges.py), 384 × 320, three in a row.
+  const W = 384, H = 320, ORDER = ['laser', 'focus', 'spread', 'ground', 'homing', 'atomic', 'shield', 'life', 'speed'], LIGHT = [[70, 170, 255], [255, 80, 60], [255, 205, 90]];
+  const SHAPE = H / W;
+  function createBadges(sheet) {
+    const made = {}, at = id => ORDER.indexOf(id);
+    const draw = (id, px) => { const i = at(id); let c = canvas(W, H), w = W; c.getContext('2d').drawImage(sheet, i % 3 * W, Math.floor(i / 3) * H, W, H, 0, 0, W, H); while (w > px) { const to = Math.max(px, w / 2), n = canvas(to, to * SHAPE), k = n.getContext('2d'); k.imageSmoothingQuality = 'high'; k.drawImage(c, 0, 0, n.width, n.height); c = n; w = to; } return c; };
+    const still = (id, px) => made[id + px] ||= draw(id, Math.min(W, Math.round(px))), over = canvas(4, 4);
+    return {
+      canvas: still, tone: id => LIGHT[Math.floor(at(id) / 3)], picture: (id, px) => made['#' + id + Math.round(px)] ||= still(id, px).toDataURL(),
+      // What shines on it, cut to its shape: a reflection that crosses the metal, and its display, that breathes. Good until the next call.
+      shine(id, px, time) {
+        const c = still(id, px), w = c.width, h = c.height; if (over.width !== w || over.height !== h) { over.width = w; over.height = h; } const k = over.getContext('2d'), [r, g, b] = LIGHT[Math.floor(at(id) / 3)]; k.globalCompositeOperation = 'source-over'; k.clearRect(0, 0, w, h);
+        const glow = k.createRadialGradient(w / 2, h * .42, 0, w / 2, h * .42, w * .36), a = .2 + .14 * Math.sin(time * 4.2); glow.addColorStop(0, `rgba(${r},${g},${b},${a})`); glow.addColorStop(1, `rgba(${r},${g},${b},0)`); k.fillStyle = glow; k.fillRect(0, 0, w, h);
+        const u = time * .62 % 1.5; if (u < 1) { const x = (u * 1.9 - .45) * w, band = k.createLinearGradient(x - w * .16, 0, x + w * .16, h * .16); for (const [q, v] of [[0, 0], [.32, .12], [.46, .85], [.52, .95], [.6, .3], [.72, .45], [.8, .08], [1, 0]]) band.addColorStop(q, `rgba(235,246,255,${v})`); k.globalCompositeOperation = 'lighter'; k.fillStyle = band; k.fillRect(0, 0, w, h); }
+        k.globalCompositeOperation = 'destination-in'; k.drawImage(c, 0, 0); return over;
+      },
+    };
+  }
+
   // What only exists in the Slipstream: capsules, the wave cannon, the Force and the core of the Harvester.
   function createLaneShow({ A, Nn, E, S, energy, ring, line, box, block, lamp, X, Y, puff, on, turned, window: window_ }) {
     // One square of the blocks of the author, centred.
@@ -4062,8 +4081,12 @@ void main(){
       if (!(f.arc > 0)) return; const [ex, ey] = rules.eyeOf(f), hot = f.arc >= 1; for (const q of data.RING.arcs) { const a = rules.gapOf(f) + q, n = 7, far = data.RING.inner + 4, near = data.RING.orb - 4, end = hot ? 1 : f.arc; for (const [w, c, j] of hot ? [[6, '#5a1f9a', 5], [2.6, '#c65cff', 8], [1.1, '#ffffff', 8]] : [[1.4, '#c65cff', 3]]) { E.globalAlpha = hot ? 1 : .35 + .4 * f.arc; let px, py; for (let i = 0; i <= n; i++) { const r = near + (far - near) * i / n * end, k = i && i < n ? (Math.random() - .5) * j * 2 : 0, u = x + Math.cos(a) * r - Math.sin(a) * k, v = y + Math.sin(a) * r + Math.cos(a) * k; if (i) line(E, px, py, u, v, c, w); px = u; py = v; } E.globalAlpha = 1; } energy.burst('violet', x + Math.cos(a) * far, y + Math.sin(a) * far, hot ? 17 : 6 + f.arc * 8, time * 8, .8); if (hot) lamp(ex + Math.cos(a) * 64, ey + Math.sin(a) * 64, 90, [1.4, .5, 1.9]); }
     }
     return {
-      // Its icon, over a light of its colour. One that is about to change blinks.
-      capsule(o, time) { const x = X(o.x), y = Y(o.y) + Math.sin(o.t * 5) * 2, id = rules.inside(o), s = data.LANE_ARMS[id], z = 34, wait = data.CAPSULE[o.what] && !o.set ? 1 - o.t / data.CAPSULE.turn % 1 : 1; energy.burst(s.tone, x, y, 30 + Math.sin(time * 9) * 2, time, .22); for (const k of [A, E]) { k.globalAlpha = (k === E ? .16 : 1) * (wait < .25 && Math.floor(time * 16) % 2 ? .55 : 1); k.drawImage(S.icons.canvas(s.icon, 68), x - z / 2, y - z / 2, z, z); k.globalAlpha = 1; } ring(x, y, 24, id in data.GUNS ? '#ffcf4a' : id in data.MISSILES ? '#ff8f6a' : '#8dffb0', 1.8, 0, wait); lamp(o.x, o.y, 70, [.7, .7, .7]); },
+      // Its badge: blue for a gun, red for a missile, gold for help. The ring says how long until it changes, and it blinks just before.
+      capsule(o, time) {
+        const x = X(o.x), y = Y(o.y) + Math.sin(o.t * 3) * 2.5, id = rules.inside(o), z = 68, h = z * SHAPE, t = S.badges.tone(id), css = `rgb(${t})`, wait = data.CAPSULE[o.what] && !o.set ? 1 - (o.clock || 0) / data.CAPSULE.turn % 1 : 1, dim = wait < .16 && Math.floor(time * 14) % 2;
+        A.globalAlpha = dim ? .5 : 1; A.drawImage(S.badges.canvas(id, z * 3), x - z / 2, y - h / 2, z, h); A.globalAlpha = 1; E.globalAlpha = .7; E.drawImage(S.badges.shine(id, z * 3, time + o.x * .002), x - z / 2, y - h / 2, z, h); E.globalAlpha = 1;
+        if (data.CAPSULE[o.what] && !o.set) ring(x, y, 41, css, 2, 0, wait); lamp(o.x, o.y, 110, t.map(v => v / 420));
+      },
       // One light of a charged shot. What each one looks like is in data/lane-shots.js.
       charge(q, time) {
         if (q.look === 'none') return; const x = X(q.x), y = Y(q.y), r = q.r, tone = q.tone || 'cyan', l = Math.hypot(q.vx, q.vy) || 1, c = q.vx / l, s = q.vy / l, mid = { cyan: '#39c8ff', violet: '#c65cff', orange: '#ff9a2e', gold: '#ffcf4a', rose: '#ff5fd0', green: '#4dff9a' }[tone], a = Math.atan2(s, c); lamp(q.x, q.y, 60 + r * 5, { cyan: [.4, 1.4, 2.2], violet: [1.3, .6, 2], orange: [2, 1, .35], gold: [2, 1.5, .5], rose: [2, .6, 1.7], green: [.4, 1.9, .9] }[tone]);
@@ -4505,7 +4528,7 @@ void main(){
         fusions.over(g, dt, time); for (const l of g.lines) { if (l.gold) continue; for (const [w, c, j] of [[5, '#1d3f9a', 3], [2.5, '#5fdcff', 6], [1, '#ffffff', 6]]) { E.strokeStyle = c; E.lineWidth = w; E.beginPath(); l.path.slice(1).forEach(([bx, by], i) => { const [ax, ay] = l.path[i], n = Math.max(2, Math.ceil(Math.hypot(bx - ax, by - ay) / 10)); E.moveTo(X(ax), Y(ay)); for (let q = 1; q <= n; q++) { const u = q / n, z = q < n ? j : 0, r = hash(Math.floor(time * 30) + q * 7, i) % 100 / 100 - .5, v = hash(q * 13 + Math.floor(time * 30), i + 9) % 100 / 100 - .5; E.lineTo(X(ax + (bx - ax) * u) + r * z * 2, Y(ay + (by - ay) * u) + v * z * 2); } }); E.stroke(); } for (const [x, y] of l.path.slice(1, 5)) lamp(x, y, 80, [.4, 1.2, 2]); }
         let lit = 0; for (const q of g.shots) {
           if (q.kind === 'charge') { lane.charge(q, time); continue; } if (arms.round(q) || arms.micro(q, moving)) continue; const x = X(q.x), y = Y(q.y); if (q.kind === 'missile') { const c = Math.cos(q.a), s = Math.sin(q.a), m = S.missile, f = m.right[0]; for (const [k, z] of [[A, 'a'], [Nn, 'n'], [E, 'e']]) { k.save(); k.transform(c, s, -s, c, x, y); k.drawImage(f[z], -m.w / 2, -m.h / 2, m.w, m.h); k.restore(); } energy.comet('orange', x - c * 9, y - s * 9, c, s, .42); if (lit++ < 6) lamp(q.x, q.y, 50, [1.5, .7, .25]); if (moving && Math.random() < .7) puff({ look: 'smoke', x: q.x - c * 12, y: q.y - s * 12, r: 2.6 + Math.random(), life: .55, v: Math.random() < .5 ? 0 : 1 }); continue; }
-          const l = Math.hypot(q.vx, q.vy), c = q.vx / l, s = q.vy / l, small = q.kind === 'dot'; energy.comet(q.gold ? 'gold' : small ? 'violet' : tone, x + c * 4, y + s * 4, c, s, small ? .6 : .85); if (lit++ < 8) lamp(q.x, q.y, 52, q.gold ? [1.5, 1, .3] : small ? [.9, .4, 1.4] : [.25, .85, 1.5], .8);
+          const l = Math.hypot(q.vx, q.vy), c = q.vx / l, s = q.vy / l, small = q.kind === 'dot'; energy.comet(q.gold ? 'gold' : small ? 'violet' : tone, x + c * 4, y + s * 4, c, s, q.size || (small ? .6 : .85)); if (lit++ < 8) lamp(q.x, q.y, 52, q.gold ? [1.5, 1, .3] : small ? [.9, .4, 1.4] : [.25, .85, 1.5], .8);
         }
         for (const o of g.weapons.option && !L ? g.options : []) { sprite(S.bits[view.ship] || S.option, time * 14, X(o.x), Y(o.y), p.dir); }
         if (alive) arsenal.over(g);
@@ -5151,7 +5174,7 @@ void main(){
   const three = f => ({ a: f('a'), n: f('n'), e: f('e') });
 
   async function createArt() {
-    const S = createSprites(), [raw, sheet] = await Promise.all([loadPieces(), load('icons'), loadWalls(load)]); setTextures(raw); S.behind = await backdrops(load);
+    const S = createSprites(), [raw, sheet, badges] = await Promise.all([loadPieces(), load('icons'), load('badges'), loadWalls(load)]); setTextures(raw); S.behind = await backdrops(load);
     // `paint(k, picture, w, h)` draws one of the three pictures again, in another way.
     const remake = (r, w, h, paint) => three(q => { const c = canvas(w, h), k = c.getContext('2d'); k.imageSmoothingQuality = 'high'; paint(k, r[q], r.a.width, r.a.height, q); return c; });
     const size = (r, width) => Object.assign({}, r, { w: width, h: width * r.a.height / r.a.width });
@@ -5210,7 +5233,7 @@ void main(){
     let worn = null, made = new Map(), dye = null; S.wear = style => { if (style === worn && !style.fresh) return; style.fresh = false; worn = style; made = new Map(); dye = style.dye ? dyer(style) : null; };
     const dress = (at, id, key, turn) => { const was = Object.getOwnPropertyDescriptor(at, id), plain = was.get || (() => was.value); Object.defineProperty(at, id, { enumerable: true, configurable: true, get() { const p = plain(); if (!dye || !worn[key].includes(id)) return p; const k = key + id; if (!made.has(k)) made.set(k, turn(p)); return made.get(k); } }); };
     for (const id of new Set(data.STYLES.flatMap(s => s.foes))) dress(S, id, 'foes', p => dye.pack(p)); for (const id of new Set(data.STYLES.flatMap(s => s.props))) dress(S.decor, id, 'props', p => ({ ...p, frames: dye.frames(p.frames) }));
-    S.icons = equipment(sheet); S.bit = createBits(sheet); return S;
+    S.icons = equipment(sheet); S.badges = createBadges(badges); S.bit = createBits(sheet); return S;
   }
 
   exports.PLACES = PLACES;

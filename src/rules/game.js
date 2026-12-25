@@ -225,7 +225,7 @@ export function stepWeapons(g, dt, open = true) {
   for (const list of [g.beams, g.lines]) for (const b of list) if ((b.t += dt) > b.life) b.gone = true;
 }
 
-// In the Slipstream: the main weapon, the ship power and what each ship does by itself. Rules/lane.js moves the rest.
+// In the Slipstream: the ship power and what each ship does by itself. Rules/lane.js moves the rest.
 export function stepAboard(g, dt, open) {
   const own = g.shots.filter(q => q.id === 'lane'), n = g.shards.length, p = g.player; g.shots = g.shots.filter(q => q.id !== 'lane'); stepWeapons(g, dt, open);
   // What stands on something stays where it is, whatever pulls at it.

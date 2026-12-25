@@ -1,0 +1,95 @@
+{
+  "name": "VeilFarers · Iris",
+  "origin": "top-left",
+  "reference": [
+    1672,
+    941
+  ],
+  "panelSplitX": 836,
+  "hub": [
+    834,
+    467
+  ],
+  "blade": {
+    "count": 8,
+    "stepDeg": 45,
+    "rotationOpenDeg": -62,
+    "rotationClosedDeg": 0,
+    "pivotFromCenter": [
+      445,
+      0
+    ],
+    "sprite": "png/hoja.png",
+    "pngSize": [
+      1350,
+      660
+    ],
+    "drawAt": [
+      -420,
+      -12,
+      900,
+      440
+    ],
+    "pivotInPNG": [
+      1297.5,
+      18
+    ]
+  },
+  "bolt": {
+    "image": "png/buje.png",
+    "drawSize": [
+      150,
+      150
+    ],
+    "lockTurnDeg": 22.5
+  },
+  "transition": {
+    "closeMs": 780,
+    "holdMs": 180,
+    "openMs": 690,
+    "swapAt": 1
+  },
+  "sequence": {
+    "folder": "frames",
+    "frameSize": [
+      960,
+      540
+    ],
+    "fps": 30,
+    "frames": [
+      "iris-00.png",
+      "iris-01.png",
+      "iris-02.png",
+      "iris-03.png",
+      "iris-04.png",
+      "iris-05.png",
+      "iris-06.png",
+      "iris-07.png",
+      "iris-08.png",
+      "iris-09.png",
+      "iris-10.png",
+      "iris-11.png",
+      "iris-12.png",
+      "iris-13.png",
+      "iris-14.png",
+      "iris-15.png",
+      "iris-16.png",
+      "iris-17.png",
+      "iris-18.png",
+      "iris-19.png",
+      "iris-20.png",
+      "iris-21.png",
+      "iris-22.png",
+      "iris-23.png",
+      "iris-24.png"
+    ],
+    "solidFrames": [
+      21,
+      22,
+      23,
+      24
+    ],
+    "hold": 24,
+    "open": "reverse"
+  }
+}

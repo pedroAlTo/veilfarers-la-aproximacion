@@ -29,7 +29,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     return { html: () => `<div class="deck">${bar('Hangar', `${FLEET.filter(log.open).length} / ${FLEET.length} ships available`, 'home', log.totals.cores)}<div class="split"><div class="grid bays" data-scroll role="group" aria-label="Ship">${FLEET.map(tile).join('')}</div><aside class="glass dossier">${sheet(ui.shown)}</aside></div></div>` };
   }
 
-  const version = "0.24.1";
+  const version = "0.25.0";
 
   // The first screen, over the hangar, and how to play.
   function createTitle(ui) {
@@ -204,7 +204,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     const powerKey = () => ui.usingPad ? ui.pad.name(2) : ui.input.touched ? 'The small button' : 'X';
     const fireKey = () => ui.usingPad ? ui.pad.name(0) : ui.input.touched ? 'the button' : 'Space';
     const ON = {
-      stage: e => { const s = data.STAGES[e.kind]; if (s.lane) { count('drifts', 1); gained = null; banner(ui.g.lane.theme.name.split(': ')[1], `${ui.g.lane.theme.text}<br><small>${s.name}: take the same capsule again to raise it, up to level 10.<br>Your shield takes one hit of anything and comes back. After that, hits tear the hull.<br><b>Press ${fireKey()} to fire. Hold it and let go: ${data.CHARGED[ui.g.ship].name}<br>${powerKey()}: ${data.SHIPS[ui.g.ship].power.name}</b><br>An elite weapon waits at the end. Lose no ship, and a lost one of the fleet joins you</small>`, 'good', 7.5); return; } const far = gained ? `<br><small class="far">${gained.lost ? 'It has lost your trail. ' : ''}The Devourer: +${gained.more / 60} minutes</small>` : ''; gained = null; if (s.room) { count('rooms', 1); banner(s.name, `Secret room<br><small>${s.text}</small>${far}`, 'good', 4.4); return; } const life = e.depth + 1 - ui.g.from; if (life > ui.log.totals.reach) count('reach', life - ui.log.totals.reach); if (e.depth + 1 > ui.log.totals.deepest) count('deepest', e.depth + 1 - ui.log.totals.deepest); banner(`Mission 1: ${mission(e.index).name}`, `${mission(e.index).text}${far}`, '', 4.2); },
+      stage: e => { const s = data.STAGES[e.kind]; if (s.lane) { count('drifts', 1); gained = null; banner(ui.g.lane.theme.name.split(': ')[1], `${ui.g.lane.theme.text}<br><small>${s.name}: only what you pick up here fires. <b>Blue badges are guns, red ones missiles.</b><br>Take the same one again to raise it, up to level 10. Another kind takes its place and starts from level 1.<br>Your shield takes one hit of anything and comes back. After that, hits tear the hull.<br><b>Press ${fireKey()} to fire. Hold it and let go: ${data.CHARGED[ui.g.ship].name}<br>${powerKey()}: ${data.SHIPS[ui.g.ship].power.name}</b><br>An elite weapon waits at the end. Lose no ship, and a lost one of the fleet joins you</small>`, 'good', 7.5); return; } const far = gained ? `<br><small class="far">${gained.lost ? 'It has lost your trail. ' : ''}The Devourer: +${gained.more / 60} minutes</small>` : ''; gained = null; if (s.room) { count('rooms', 1); banner(s.name, `Secret room<br><small>${s.text}</small>${far}`, 'good', 4.4); return; } const life = e.depth + 1 - ui.g.from; if (life > ui.log.totals.reach) count('reach', life - ui.log.totals.reach); if (e.depth + 1 > ui.log.totals.deepest) count('deepest', e.depth + 1 - ui.log.totals.deepest); banner(`Mission 1: ${mission(e.index).name}`, `${mission(e.index).text}${far}`, '', 4.2); },
       piece: e => ui.toast(data.LANE_ARMS[e.id].name + (e.level ? e.level >= (data.LANE_ARMS[e.id].top || data.ARM_TOP) ? ': top level' : ` ${e.level}` : '')), life: e => { if (e.left > 0) banner(e.left === 1 ? 'Last ship' : `${e.left} ships left`, 'Its weapons have lost a third of their levels.', 'danger', 1.8); }, thrown: () => ui.toast('Thrown out of the Slipstream: no prize'), maul: e => { if (data.FOES[e.why]?.boss && !ui.g.toldMaul) { ui.g.toldMaul = true; ui.toast('Direct hit: the shield only takes off a part'); } }, freed: () => banner('Free', '', 'good', 1), exposed: e => { if (e.kind !== 'titan') banner('Exposed', 'Now!', 'good', 1.3); }, rewind: () => banner('It went back in time', 'Break its anchor before the ring runs out.', 'danger', 2.4), mended: () => { const b = rules.boss(ui.g)?.kind; ui.toast({ quebranta: 'Two pieces have joined again', dionea: 'A flower wakes up' }[b] || 'The scrap mends it'); }, fed: () => ui.toast('A worker has fed her'),
       supplies: e => ui.toast(e.id === 'repair' ? `Level ${ui.g.level}: +${e.n} hull` : `Level ${ui.g.level}: +${e.n} credits`), arsenal: e => news.push(e.tier), trail: e => { gained = e; }, wake: () => banner('Something has woken up', 'It knows where you are. It arrives in one minute.', 'danger', 4.5), beast: () => banner('The Devourer', 'Its hide stops almost everything. Critical hits crack it.', 'danger', 4.5), beastback: () => banner('It followed you', '', 'danger', 1.8),
       beastopen: () => banner('Its hide is open', 'Everything you have, now!', 'good', 2.4), beastshut: () => banner('Its hide closes', 'Crack it again.', 'danger', 1.6), slain: () => { count('devourer', 1); banner('The Devourer has fallen', 'A way opens where it fell.', 'good', 6); },
@@ -253,7 +253,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
         put('goal', goal(g, b)); $('goal').className = g.load && g.load.life - g.load.t < 8 ? 'hot' : ''; const q = g.beast; $('beastbar').hidden = !q; if (q) { $('beasthp').style.width = Math.max(0, q.hp / q.maxHp * 100) + '%'; $('beastbar').className = q.open > 0 ? 'open' : ''; $('beastcrack').style.width = (q.open > 0 ? q.open / data.DEVOURER.open : q.crack) * 100 + '%'; put('beaststate', q.open > 0 ? 'Open' : 'Hide'); } $('bossbar').hidden = !b; if (b) { put('bossname', I && I.s !== 'gulp' ? `Inside ${data.FOES[b.kind].boss}` : data.FOES[b.kind].boss); $('bosshp').style.width = Math.max(0, I && I.s !== 'gulp' ? I.life : b.hp / b.maxHp) * 100 + '%'; put('bosscue', I ? rules.denTell(I) : data.FOES[b.kind].lane ? rules.laneTell(b) : rules.tell(g, b)); }
         const L = g.lane && !g.lane.done ? g.lane : null; put('novaname', L ? data.CHARGED[g.ship].name : data.SHIPS[g.ship].power.name); $('nova').className = (L ? L.charge === 1 : g.hope >= 100) ? 'ready' : ''; $('nova').firstChild.style.width = (L ? L.charge * 100 : g.special ? (1 - g.special.t / g.special.life) * 100 : g.hope) * .9 + '%';
         if (L) { put('powername', data.SHIPS[g.ship].power.name); $('power').className = g.hope >= 100 ? 'ready' : ''; $('power').firstChild.style.width = (g.special ? (1 - g.special.t / g.special.life) * 100 : g.hope) * .9 + '%'; }
-        const kit = L ? 'lane' + L.gun + JSON.stringify(L.arms) : JSON.stringify([g.weapons, g.modules, g.evolved, g.fused, g.amps]); if (kit !== lastKit) { lastKit = kit; if (L) { $('kit').className = 'ladder'; $('kit').innerHTML = `<div>${g.weapons[rules.mainOf(g)] ? `<span class="got">${ui.icon(rules.mainOf(g), g.evolved[rules.mainOf(g)] ? 'evo-' : '')}<em>Main</em></span>` : ''}${Object.keys(data.LANE_ARMS).filter(id => L.arms[id]).map(id => `<span class="${id in data.GUNS ? id === L.gun ? 'got on' : '' : 'got'}">${ui.icon(data.LANE_ARMS[id].icon)}<b>${L.arms[id]}</b><em>${data.LANE_ARMS[id].name.split(' ')[0]}</em></span>`).join('')}</div>`; } else { const some = (list, from) => Object.fromEntries(list.map(id => [id, from[id]])), born = { ...some(Object.keys(g.evolved).filter(id => !g.spent['evo_' + id]), g.weapons), ...some(Object.keys(g.fused).filter(id => !g.spent[id]), g.fused) }, rows = [g.amps, born, some(rules.armed(g), g.weapons), some(rules.fitted(g), g.modules)]; $('kit').className = rows.slice(1).some(o => Object.keys(o).length > 6) ? 'many' : ''; $('kit').innerHTML = rows.filter(o => Object.keys(o).length).map(group => `<div${group === g.amps ? ' class="amps"' : ''}>${Object.entries(group).map(([id, n]) => `<span class="${g.evolved[id] || g.fused[id] ? 'evolved' : ''}">${ui.icon(id, g.evolved[id] ? 'evo-' : '')}<b>${g.evolved[id] ? rules.levelOf(g, 'evo_' + id) : n}</b></span>`).join('')}</div>`).join(''); } }
+        const kit = L ? 'lane' + L.gun + JSON.stringify(L.arms) : JSON.stringify([g.weapons, g.modules, g.evolved, g.fused, g.amps]); if (kit !== lastKit) { lastKit = kit; if (L) { $('kit').className = 'ladder'; const px = 78 * (devicePixelRatio || 1), all = ui.view.S.badges; $('kit').innerHTML = `<div>${[...Object.keys(data.GUNS), ...Object.keys(data.MISSILES), 'speed'].filter(id => L.arms[id]).map(id => { const src = all.picture(id, px); return `<span class="badge"><img src="${src}" alt=""><i style="-webkit-mask-image:url(${src});mask-image:url(${src})"></i><b>${L.arms[id]}</b><em>${data.LANE_ARMS[id].name.split(' ')[0]}</em></span>`; }).join('')}</div>`; } else { const some = (list, from) => Object.fromEntries(list.map(id => [id, from[id]])), born = { ...some(Object.keys(g.evolved).filter(id => !g.spent['evo_' + id]), g.weapons), ...some(Object.keys(g.fused).filter(id => !g.spent[id]), g.fused) }, rows = [g.amps, born, some(rules.armed(g), g.weapons), some(rules.fitted(g), g.modules)]; $('kit').className = rows.slice(1).some(o => Object.keys(o).length > 6) ? 'many' : ''; $('kit').innerHTML = rows.filter(o => Object.keys(o).length).map(group => `<div${group === g.amps ? ' class="amps"' : ''}>${Object.entries(group).map(([id, n]) => `<span class="${g.evolved[id] || g.fused[id] ? 'evolved' : ''}">${ui.icon(id, g.evolved[id] ? 'evo-' : '')}<b>${g.evolved[id] ? rules.levelOf(g, 'evo_' + id) : n}</b></span>`).join('')}</div>`).join(''); } }
         if ((mapWait -= dt) <= 0) { mapWait = .2; ui.view.map($('minimap'), g, g.here); } const t = ui.input.stick, k = $('stick'); k.hidden = !t; if (t) { k.style.left = t.x + 'px'; k.style.top = t.y + 'px'; k.style.setProperty('--r', t.reach + 'px'); k.firstChild.style.transform = `translate(${t.dx}px,${t.dy}px)`; }
       },
     };
@@ -261,10 +261,10 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
 
   // The two charge bars: tubes of plasma. The drawing is the author's (art/plasma/tubos.js), as it came: a clear canvas over the metal of the button.
   // Blue, the power of the ship, and gold once it is full; violet, the shot that is being held. It reads the width that hud.js gives to the `b` of each button, and its class `ready`.
-  const sin=Math.sin, clamp=x=>Math.min(1,Math.max(0,x));
+  const sin=Math.sin, clamp$1=x=>Math.min(1,Math.max(0,x));
   function paint(c,w,h,value,t,ready=value>=1,reduced=false,seed=0,mode="nova"){
    const wave=mode==="wave";
-   const p=clamp(value),on=ready&&p>=1, a=on?(wave?'#ce42ff':'#ff9b11'):(wave?'#8c55ff':'#00c7ff'), b=on?(wave?'#ffe1ff':'#fff39a'):(wave?'#ddacff':'#93fbff');
+   const p=clamp$1(value),on=ready&&p>=1, a=on?(wave?'#ce42ff':'#ff9b11'):(wave?'#8c55ff':'#00c7ff'), b=on?(wave?'#ffe1ff':'#fff39a'):(wave?'#ddacff':'#93fbff');
    t=reduced ? .42 : t+seed;
    c.save();c.clearRect(0,0,w,h);c.lineJoin='round';c.lineCap='round';
    const x=18,y=11,L=w-39,H=h-23,e=x+L*p;
@@ -313,7 +313,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
    function tick(ms){
    if(!el.isConnected){stop();return}raf=requestAnimationFrame(tick);
    if(!w||!h||document.hidden||ms-last<1000/40)return;
-   let v=clamp((parseFloat(bar.style.width)||0)/90),ready=el.classList.contains('ready')&&v>=1,still=motion.matches||!v;
+   let v=clamp$1((parseFloat(bar.style.width)||0)/90),ready=el.classList.contains('ready')&&v>=1,still=motion.matches||!v;
    const tone=typeof mode==='function'?mode():mode; if(el.dataset.tone!==tone)el.dataset.tone=tone;let key=tone+'-'+v+'-'+ready+'-'+still;if(key===prev&&still)return;prev=key;last=ms;
    if(el.hasAttribute('data-full')!==ready)el.toggleAttribute('data-full',ready);paint(ctx,w,h,v,ms/1000,ready,motion.matches,seed,tone);
    }
@@ -447,17 +447,47 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     };
   }
 
-  // The curtain between two screens: two sheets of the metal of the menus shut over what there is, the screen changes behind them, and they open.
-  const SHUT = .26, WAIT = .1, OPEN = .34, ease = k => k * k * (3 - 2 * k);
-  function createCurtain(sound = () => {}) {
-    const root = document.createElement('div'), calm = matchMedia('(prefers-reduced-motion:reduce)'); root.id = 'curtain'; root.hidden = true; root.setAttribute('aria-hidden', 'true'); root.innerHTML = '<i></i><i></i>'; document.body.append(root); let t = -1, change = null;
-    // How shut it is, from 0 to 1. Whoever asks for less movement gets a fade.
-    const set = k => { const [a, b] = root.children; if (calm.matches) { root.style.opacity = k; a.style.transform = b.style.transform = ''; return; } root.style.opacity = ''; a.style.transform = `translateX(${(k - 1) * 101}%)`; b.style.transform = `translateX(${(1 - k) * 101}%)`; };
+  // The iris of the curtain: a bulkhead in two halves, and eight blades that lock in the middle. The drawing and its movement are the author's (art/diafragma/diafragma.js), as they came.
+  const clamp = x => Math.max(0, Math.min(1, x)), S = x => (x = clamp(x), x * x * (3 - 2 * x)), rad = Math.PI / 180;
+  const pose = v => ({ lateral: 1 - S(v / .355), angle: 62 * (1 - S((v - .302) / .57)), lock: S((v - .872) / .128), sealed: v >= .872 });
+  function shine(c, x, y, r, tint, a) { if (a <= 0) return; c.save(); const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, tint); g.addColorStop(1, tint + '00'); c.globalCompositeOperation = 'lighter'; c.globalAlpha = a; c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); c.restore(); }
+  // `art`: { panel, blade, hub }. `progress`: from 0, open, to 1, locked.
+  function drawIris(c, art, progress) {
+    const w = c.canvas.width, h = c.canvas.height; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, w, h); if (!(progress > 0) || !w || !h) { c.restore(); return; }
+    const { lateral, angle, lock, sealed } = pose(clamp(progress)); if (sealed) { c.fillStyle = '#03070a'; c.fillRect(0, 0, w, h); } // the soft edges too, once the screen may change behind
+    const s = Math.max(h / 941, 0), extra = Math.max(0, (w / s - 1672) / 2), gap = (840 + extra) * lateral; c.translate((w - 1672 * s) / 2, 0); c.scale(s, s); c.imageSmoothingEnabled = true;
+    if (gap < .001) {
+      c.save(); c.translate(834, 467); c.beginPath(); c.arc(0, 0, 401, 0, 2 * Math.PI); c.clip(); const turn = i => { c.rotate(i * Math.PI / 4); c.translate(445, 0); c.rotate(-angle * rad); c.translate(-445, 0); };
+      // An eighth of the lock goes at the tip of each blade.
+      const blade = i => { c.save(); turn(i); c.drawImage(art.blade, -420, -12, 900, 440); c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(30, 0, 60, 4.32, 90, 12.96); c.lineTo(90, 110); c.lineTo(54.48, 72.8); c.bezierCurveTo(38.18, 46.5, 21.21, 21.21, 0, 0); c.closePath(); c.clip(); c.rotate(-i * Math.PI / 4); c.drawImage(art.hub, -75, -75, 150, 150); c.restore(); };
+      for (let i = 0; i < 8; i++) blade(i);
+      // The last blade over the first one, without a seam.
+      c.save(); turn(0); c.beginPath(); c.moveTo(-420, 282.24); c.bezierCurveTo(-120, -120.96, 180, -92.16, 480, 368.64); c.lineTo(480, 428); c.lineTo(-420, 428); c.closePath(); c.clip(); c.translate(445, 0); c.rotate(angle * rad); c.translate(-445, 0); for (let i = 0; i < 4; i++) blade(i); c.restore();
+      if (sealed) { c.save(); c.rotate(lock * Math.PI / 8); c.drawImage(art.hub, -75, -75, 150, 150); c.restore(); shine(c, 0, 0, 49, '#00cbff', lock * .51); shine(c, 0, 0, 14, '#dcffff', lock * .83); } c.restore();
+    }
+    // The opening stays round on a very wide screen.
+    const panel = art.panel; if (!extra && !gap) c.drawImage(panel, 0, 0); else if (!extra) { c.drawImage(panel, 0, 0, 836, 941, -gap, 0, 836, 941); c.drawImage(panel, 836, 0, 836, 941, 836 + gap, 0, 836, 941); }
+    else { c.drawImage(panel, 0, 0, 340, 941, -gap - extra, 0, 340 + extra + .6, 941); c.drawImage(panel, 1332, 0, 340, 941, 1332 + gap - .6, 0, 340 + extra + .6, 941); if (!gap) c.drawImage(panel, 340, 0, 992, 941, 340, 0, 992, 941); else { c.drawImage(panel, 340, 0, 496, 941, 340 - gap, 0, 496, 941); c.drawImage(panel, 836, 0, 496, 941, 836 + gap, 0, 496, 941); } }
+    for (const x of [100 - extra * .706, 1571 + extra * .703]) for (const y of [275, 650]) shine(c, x, y, 53, '#10caff', lock * .48); c.restore();
+  }
+
+  // The curtain between two screens: an iris shuts over what there is, the screen changes behind it once it is locked, and it opens. Its times are the author's.
+  const SHUT = .78, WAIT = .18, OPEN = .69, FADE = .2;
+  // `picture`: where a file of the interface is.
+  function createCurtain(sound = () => {}, picture) {
+    const root = document.createElement('canvas'), pen = root.getContext('2d'), calm = matchMedia('(prefers-reduced-motion:reduce)'), art = {}; root.id = 'curtain'; root.hidden = true; root.setAttribute('aria-hidden', 'true'); document.body.append(root); let t = -1, change = null, ready = false, fade = false;
+    Promise.all(['panel', 'blade', 'hub'].map(async n => { const i = new Image(); i.src = picture(`iris-${n}.webp`); await i.decode(); art[n] = i; })).then(() => { ready = true; }, () => {});
+    const fit = () => { const k = Math.min(devicePixelRatio || 1, 1920 / innerWidth), w = Math.round(innerWidth * k), h = Math.round(innerHeight * k); if (root.width !== w || root.height !== h) { root.width = w; root.height = h; } };
+    // How shut it is, from 0 to 1. Whoever asks for less movement gets a fade, and so does whoever comes before its drawings.
+    const set = k => { fit(); if (!fade) { drawIris(pen, art, k); return; } pen.clearRect(0, 0, root.width, root.height); pen.globalAlpha = k; pen.fillStyle = '#03070a'; pen.fillRect(0, 0, root.width, root.height); pen.globalAlpha = 1; };
     return {
       // While it moves, nobody plays or presses anything.
       get busy() { return t >= 0; },
-      run(then) { if (t >= 0) return false; t = 0; change = then; root.hidden = false; set(0); sound({ type: 'curtain' }); return true; },
-      frame(dt) { if (t < 0) return; t += Math.min(dt, .05); if (change && t >= SHUT) { set(1); const f = change; change = null; t = SHUT; f(); return; } if (t >= SHUT + WAIT + OPEN) { t = -1; root.hidden = true; return; } set(t < SHUT ? ease(t / SHUT) : 1 - ease(Math.max(0, t - SHUT - WAIT) / OPEN)); },
+      run(then) { if (t >= 0) return false; t = 0; change = then; fade = !ready || calm.matches; root.hidden = false; set(0); sound({ type: 'curtain' }); return true; },
+      frame(dt) {
+        if (t < 0) return; const shut = fade ? FADE : SHUT, open = fade ? FADE : OPEN; t += Math.min(dt, .05);
+        if (change && t >= shut) { set(1); const f = change; change = null; t = shut; f(); return; } if (t >= shut + WAIT + open) { t = -1; root.hidden = true; return; } set(t < shut ? t / shut : 1 - Math.max(0, t - shut - WAIT) / open);
+      },
     };
   }
 

@@ -1,9 +1,9 @@
-// The Slipstream: the rules of a stage of the old school, where the ship brings its main weapon, its power and what its upgrades are worth.
+// The Slipstream: the rules of a stage of the old school, where the ship brings its power and what its upgrades are worth.
 // Everything in the air moves with the screen; what stands on the ground stays in the world. Its numbers and its script are in data/lane.js.
 import { LANE, SHIPS, FLIERS, SCRIPT, FOES, CORES, TONGUE, JAWS, WALL, QUEEN } from '../data/index.js';
 import { LANE_BOSS } from './lane-bosses.js';
 import { bee, spill } from './lane-queen.js';
-import { STARTS, lv, nextCapsule, inside, take, lose, volley, paceOfGun, steady, launch, guideMissile, explode } from './lane-arsenal.js';
+import { STARTS, lv, nextCapsule, inside, swaps, take, lose, volley, paceOfGun, steady, launch, guideMissile, explode } from './lane-arsenal.js';
 import { ground, shapeOf } from './lane-map.js';
 import { MACHINE, place, pressed, burning, stepThings } from './lane-machines.js';
 import { TILE, MID, MAP_W, LANE_X, CRACKED, slide, solidAt, boxHits, clearTile } from './world.js';
@@ -26,10 +26,8 @@ export function worth(g) {
     hits: clamp(1 + Math.floor((s.charges - 1) / A.cells + 1e-6), 1, A.most), mend: LANE.mend * clamp(s.recharge / 14, .3, 1) };
 }
 export const lucky = (g, s = stats(g)) => g.rng() < s.crit ? Math.min(3, s.critical) : 1;
-// The weapon with which the ship leaves the hangar.
-export const mainOf = g => SHIPS[g.ship].evolved || Object.keys(SHIPS[g.ship].start)[0];
-// The rest of the arsenal goes to sleep, and comes back when the stage ends in any way.
-function sleep(g) { const L = g.lane; if (L.kept || L.done) return; L.kept = Object.fromEntries(KEPT.map(k => [k, g[k]])); const id = mainOf(g), level = g.weapons[id]; Object.assign(g, { weapons: level ? { [id]: level } : {}, evolved: level && g.evolved[id] ? { [id]: g.evolved[id] } : {}, turret: null, options: [], pearls: [], shots: [], beams: [], lines: [] }); }
+// The whole arsenal goes to sleep, the main weapon too, and comes back when the stage ends in any way: here only what is picked up fires.
+function sleep(g) { const L = g.lane; if (L.kept || L.done) return; L.kept = Object.fromEntries(KEPT.map(k => [k, g[k]])); Object.assign(g, { weapons: {}, evolved: {}, turret: null, options: [], pearls: [], shots: [], beams: [], lines: [] }); }
 export function wake(g) { const L = g.lane; if (!L?.kept) return; Object.assign(g, L.kept, { special: null, decoy: null, allies: [] }); L.kept = null; }
 
 // ── What the ship fires ────────────────────────────────────────────────────────────────────
@@ -64,9 +62,9 @@ const tough = f => FOES[f.kind].r + 3;
 export function touches(g, f, q) {
   if (f === g.lane.boss) return LANE_BOSS[f.kind].meets(g, f, q); const d = FOES[f.kind], R = tough(f) + q.r; return d.parts ? Math.abs(f.y - q.y) < R && d.parts.some(p => Math.abs(f.x + p * f.dir - q.x) < R) : (f.x - q.x) ** 2 + (f.y - q.y) ** 2 < R * R;
 }
-// A blow of the main weapon or of the ship power. What nobody aims, such as a burst or a spark, looks for the open spot of a boss, and does less.
+// A blow of the ship power. What nobody aims, such as a burst or a spark, looks for the open spot of a boss, and does less.
 export function struck(g, f, amount, id) {
-  const A = LANE.aboard, L = g.lane, q = g.blow, dmg = amount * worth(g).damage * lucky(g) * (id === 'nova' ? A.power : A.gun); if (f !== L.boss) { wound(g, f, dmg, q || f); return; }
+  const A = LANE.aboard, L = g.lane, q = g.blow, dmg = amount * worth(g).damage * lucky(g) * A.power; if (f !== L.boss) { wound(g, f, dmg, q || f); return; }
   if (q) { wound(g, f, dmg, q); return; } const [x, y] = LANE_BOSS[f.kind].spot?.(f) || [f.x, f.y]; wound(g, f, dmg * A.bare, { x, y: id === 'laser' ? g.player.y : y, r: 6 });
 }
 // False when the blow does nothing.
@@ -158,7 +156,7 @@ export function stepLane(g, ask, dt) {
   for (const t of g.world.traps) if (Math.abs(p.x - t.x) < 15 && p.y > t.y0 - 4 && p.y < t.y1 + 4 && trapState(g, t)[0] === 2) strikeShip(g, LANE.hit.strong, 'trap');
   for (const v of g.world.tongues) if (Math.abs(v.x - p.x) < v.span + 40 && tongue(g, v)?.path.some(([x, y]) => (x - p.x) ** 2 + ((y - p.y) * 1.3) ** 2 < (TONGUE.r + 8) ** 2)) strikeShip(g, LANE.hit.normal, 'flare');
   for (const o of g.world.jaws) if (Math.abs(o.x - p.x) < 140 && pricks(g, o, p.x, p.y, 13, 5)) strikeShip(g, LANE.hit.minor, 'jaws'); stepThings(g, dt); if (g.world.jaws.some(o => o.from != null && L.t - o.from > 2.6)) g.world.jaws = g.world.jaws.filter(o => o.from == null || L.t - o.from < 2.6);
-  for (const o of g.items) { o.t += dt; if (!o.lane) continue; if (!o.still) o.x += (L.scroll * .72 - 6) * dt; const d = Math.hypot(p.x - o.x, p.y - o.y); if (d < 70) { if (o.what) o.set ||= inside(o); o.x += (p.x - o.x) / d * 150 * dt; o.y += (p.y - o.y) / d * 150 * dt; } if (d < 24) { o.gone = true; if (o.kind === 'power') take(g, o); else if (o.kind === 'credit') g.credits += 2; else if (o.kind === 'core') { L.charge = 1; p.hull = Math.min(stats(g).hull, p.hull + stats(g).hull * .12); } else p.hull = Math.min(stats(g).hull, p.hull + stats(g).hull * .25); emit(g, 'item', { kind: o.kind, x: o.x, y: o.y }); } else if (o.x < left(g) - 30) o.gone = true; }
+  for (const o of g.items) { o.t += dt; if (!o.lane) continue; if (!o.still) o.x += (L.scroll * .72 - 6) * dt; const d = Math.hypot(p.x - o.x, p.y - o.y); if (o.what && d > 80) o.clock = (o.clock || 0) + dt; if (d < 70 && !(o.what && swaps(g, inside(o)))) { o.x += (p.x - o.x) / d * 150 * dt; o.y += (p.y - o.y) / d * 150 * dt; } if (d < 24) { o.gone = true; if (o.kind === 'power') take(g, o); else if (o.kind === 'credit') g.credits += 2; else if (o.kind === 'core') { L.charge = 1; p.hull = Math.min(stats(g).hull, p.hull + stats(g).hull * .12); } else p.hull = Math.min(stats(g).hull, p.hull + stats(g).hull * .25); emit(g, 'item', { kind: o.kind, x: o.x, y: o.y }); } else if (o.x < left(g) - 30) o.gone = true; }
   if (g.state !== 'play') wake(g); tidy(g); return g;
 }
 const touchesShip = (f, p) => Math.abs(f.y - p.y) < FOES[f.kind].r + 3 && Math.abs(f.x - p.x) < FOES[f.kind].r + 11, bump = (f, p) => FOES[f.kind].parts.some(q => Math.abs(f.x + q * f.dir - p.x) < FOES[f.kind].r + 10) && Math.abs(f.y - p.y) < FOES[f.kind].r + 4;

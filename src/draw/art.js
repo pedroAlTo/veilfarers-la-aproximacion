@@ -9,6 +9,7 @@ import { animate, loose, PROPS } from './scenery.js';
 import { alive, JOINTS } from './rig.js';
 import { createGiants } from './giants.js';
 import { equipment } from './icons.js';
+import { createBadges } from './badges.js';
 import { createBits } from './bits.js';
 import { FLEET } from './ships.js';
 import { backdrops } from './places.js';
@@ -17,7 +18,7 @@ import { BESTIARY, STYLES, STAGE } from '../data/index.js';
 const three = f => ({ a: f('a'), n: f('n'), e: f('e') });
 
 export async function createArt() {
-  const S = createSprites(), [raw, sheet] = await Promise.all([loadPieces(), load('icons'), loadWalls(load)]); setTextures(raw); S.behind = await backdrops(load);
+  const S = createSprites(), [raw, sheet, badges] = await Promise.all([loadPieces(), load('icons'), load('badges'), loadWalls(load)]); setTextures(raw); S.behind = await backdrops(load);
   // `paint(k, picture, w, h)` draws one of the three pictures again, in another way.
   const remake = (r, w, h, paint) => three(q => { const c = canvas(w, h), k = c.getContext('2d'); k.imageSmoothingQuality = 'high'; paint(k, r[q], r.a.width, r.a.height, q); return c; });
   const size = (r, width) => Object.assign({}, r, { w: width, h: width * r.a.height / r.a.width });
@@ -76,5 +77,5 @@ export async function createArt() {
   let worn = null, made = new Map(), dye = null; S.wear = style => { if (style === worn && !style.fresh) return; style.fresh = false; worn = style; made = new Map(); dye = style.dye ? dyer(style) : null; };
   const dress = (at, id, key, turn) => { const was = Object.getOwnPropertyDescriptor(at, id), plain = was.get || (() => was.value); Object.defineProperty(at, id, { enumerable: true, configurable: true, get() { const p = plain(); if (!dye || !worn[key].includes(id)) return p; const k = key + id; if (!made.has(k)) made.set(k, turn(p)); return made.get(k); } }); };
   for (const id of new Set(STYLES.flatMap(s => s.foes))) dress(S, id, 'foes', p => dye.pack(p)); for (const id of new Set(STYLES.flatMap(s => s.props))) dress(S.decor, id, 'props', p => ({ ...p, frames: dye.frames(p.frames) }));
-  S.icons = equipment(sheet); S.bit = createBits(sheet); return S;
+  S.icons = equipment(sheet); S.badges = createBadges(badges); S.bit = createBits(sheet); return S;
 }

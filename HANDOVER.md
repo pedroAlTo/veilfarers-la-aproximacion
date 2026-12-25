@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.24.1**, en `main`. El juego listo para abrir es `game/index.html`.
+- **Versión 0.25.0**, en `main`. El juego listo para abrir es `game/index.html`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 57 naves, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -111,6 +111,32 @@ Trazado en `src/rules/layout.js`, casillas en `world.js`, puertas en `src/rules/
 
 **Adornos en los muros grandes (0.20.2).** Paquete *Terreno v2* del autor. Originales en `art/terreno/`; `python3 scripts/walls.py` los junta en `src/art/sheets/walls.webp` y `wall-01/05/08.webp`. `src/draw/walls.js` los pone al pintar el terreno: 24 adornos en nueve materiales, y una superficie entera en la estación, el hielo y el templo. Solo entran en muro entero de un mismo material, no chocan, y nunca se dibujan por encima de su tamaño. La textura se lee con una deriva lenta para que no se note la repetición. Diferencias con el código del paquete: se cargan como el resto del arte, no se amplían por encima de 160 px, y las piezas con magma, cristal o circuitos dan luz. Prueba en `tests/walls.test.js`. De paso se quitó la línea de menos de un píxel que se veía entre trozos de mapa.
 
+## Jefes en los que hay que entrar (0.25.0)
+
+El autor aprobó la 1, la 13, la 16 y la 28 de `docs/propuestas/mecanicas-de-jefes.md`, y diseñó él mismo la de The Trench. **Las demás siguen sin aprobar: no hacer ninguna sin su sí.** Regla común: solo se hace daño de verdad desde donde el jefe puede castigar, y el castigo (`caught`, `TRAPPED`) quita medio casco atravesando escudos.
+
+- **The Trench, el estómago** (`rules/belly.js`, `draw/belly-show.js`). Si te traga, la partida pasa dentro. Un órgano cuelga del techo; el ácido sube y caen gotas de las glándulas. Romperlo hace que te escupa tosiendo y con la luz a la vista. Si se llena, medio casco. Ácido **transparente y en corte transversal**, como su ilustración. El soporte del órgano va **detrás de las paredes** y el tubo **por encima de la abertura** del órgano; las dos cosas las pidió él.
+- **Iron Goliath, el hangar** (`rules/hold.js`, `draw/hangar-show.js`, arte con `scripts/hangar.py` a partir de módulos suyos). Al abrirlo se entra volando en la boca. Dentro, reactor al fondo y filas de cazas de cara con un hueco. En los últimos 3 s se cierran las puertas: o se sale por la izquierda o se rompe el reactor; si no, medio casco.
+- **Lo común de los interiores** está en `rules/den.js` (`g.den`): lo de fuera espera, y lo que hay que romper tiene un mínimo y un máximo de segundos, así que ni se salta ni se hace eterno. No confundir con `rules/hangar.js`, que es el registro del taller.
+- **Bastion IX.** El reactor solo recibe daño con la nave entre las compuertas. Late cada vez más deprisa. Desde la fase 2, una de cada dos veces amaga. Al romper la parte del reactor de esa ronda quedan 1,9 s para salir.
+- **Abyssal Rift Titan** (`ribs` en `weakness.js`). Costillas abiertas 6,5 s; dentro del pecho ×2, fuera ×0,12. En la segunda forma se abren cuando se queda sin aliento.
+- **The Ouroboros** (`rules/lane-ring.js`). El anillo para los disparos; se cruza el hueco y se gira con él, con arcos dentro. Al cerrarse, medio casco y fuera. Ya no lanza sierras.
+- **Despiece:** `puppet.js` tiene dos formas nuevas de mover una pieza, `gape` (gira) y `fold` (se pliega), más `fill` (rellena lo que destapa) y `lap` (solapa para que no se abra una grieta).
+- **Se quitó el último círculo de punto débil**, que seguía en los jefes de las fases laterales. Las flechas verdes señalan por dónde entrar; el rojo, que se cierra.
+- **Medido con el piloto** (taller completo, seis partidas): gana 4; con la 0.24.1 ganó 2 de 4. Sabiendo la mecánica la dificultad es parecida; sin saberla, Bastion quita medio casco cada vez. Prueba: `tests/inside.test.js`.
+
+## Fase lateral: insignias, un arma y un misil (0.25.0)
+
+Pedido del autor tras probar la 0.24. **Sustituye a lo que diga la sección 0.24** sobre armas que guardan nivel, misiles a la vez, arma principal y cápsulas.
+
+- **Solo dispara lo que recoges.** El arma principal de la partida ya no va a la fase lateral: disparaba a la vez con su nivel, y por eso «parecía al máximo nivel ya de empezar». Siguen las mejoras pasivas, el poder y el disparo cargado de cada nave.
+- **Un arma y un tipo de misil.** Coger otro distinto borra el anterior y empieza en nivel 1 (`take`, `swaps` en `rules/lane-arsenal.js`).
+- **El nivel 1 es flojo, lento y estrecho**, y crece con cada insignia: cadencia, daño, tamaño (`size`) y arco en `data/lane-arsenal.js`.
+- **Cambian de tipo cada 4,5 s** (antes 1,6). El reloj de la insignia (`clock`) se para cuando la nave está cerca, y la que te haría perder lo que llevas **no se pega a la nave** (mío, para que no se cambie sin querer).
+- **Insignias del autor** (`art/insignias`, `scripts/badges.py`, `draw/badges.js`): azul para disparos, **rojo para misiles** (en su lámina venían en verde; pidió rojo por escrito, se recolorean) y oro para ayudas. Con reflejo que cruza el metal y brillo que respira, en el escenario y en el marcador.
+- **Cortinilla de iris del autor** (`art/diafragma`, `screens/iris.js`, `screens/curtain.js`): su dibujo y sus tiempos (0,78 s, 0,18 s, 0,69 s). Sustituye a las dos chapas. Con «reducir movimiento», un fundido.
+- **Medido:** el piloto de la fase lateral no veía el rayo de aviso de las torretas ni las prensas; ahora sí. Con media partida de mejoras termina 3 de 6 antes de los 420 s que se le dan, dos más seguían vivas y una perdió las tres naves. La dureza de los enemigos es la de la 0.24. Quien no cambia de arma llega al nivel 6 a 8.
+
 ## Barras de carga: tubos de plasma (0.24.1)
 
 El autor: «los indicadores de carga no me gustan, vamos a cambiarlos», y pasó su paquete *Plasma*. Puesto tal cual, sin rediseñarlo: `src/screens/plasma.js` es su dibujo (original en `art/plasma/`) sobre el metal que ya tenían los botones, y su CSS está en `hud.css`. **Azul:** el poder de la nave, dorado con rayos al llenarse. **Violeta:** el disparo que se mantiene pulsado. Sustituye al brillo de la 0.18.0. Lee el ancho que `hud.js` da a la `b` del botón; no toca reglas ni controles. Comprobado en navegador: vacías, a medias y llena la del poder, y la violeta manteniendo Espacio.
@@ -129,11 +155,12 @@ Pedido del autor tras jugar la 0.23: «los enemigos son demasiado débiles, muer
   - *Armas, una a la vez* (las otras guardan su nivel): abierto (de 3 a 9 disparos, más arco y daño), concentrado (daño y rapidez) y láser (atraviesa toda la pantalla, terreno incluido, y da a todos a la vez; en el 10 es continuo mientras se dispara o se carga).
   - *Misiles, todos a la vez y cada uno con su cadencia:* de superficie (siguen el terreno; el primero al suelo, el segundo al techo…), teledirigidos y atómico (cada 8 a 4,5 s; también apaga los disparos).
   - *Ayudas:* casco +35 %, escudo entero, y velocidad para esa fase (hasta 5).
+  - ***Cambiado en la 0.25.0:*** *un arma y un misil, empezando de cero al cambiar; giran cada 4,5 s.*
   - Mías: la cápsula de arma o de misil **cambia de tipo cada 1,6 s** hasta que te acercas, para poder elegir; el orden de lo que sale (`BAG`); que baste con derribar el 60 % de un escuadrón; y que perder una nave quite un tercio de los niveles.
   - Los enemigos de la fase aguantan de 1,4 veces al principio a 4,2 al final (`LANE.tough`); los jefes, 1,6.
 - **The Hive Queen:** nunca recibió daño con abejas vivas (comprobado), pero entraba descubierta y se la podía herir antes de la primera oleada. Ahora **llega con la cúpula y sus abejas**, salen más (12, 14 y 16) y la ventana para herirla baja de 11 a 7 s.
-- **Cortinilla** (`src/screens/curtain.js`) entre pantallas: dos planchas del metal de los menús con filo de oro viejo. Al empezar, al llegar a una región, al salir de su ilustración, al acabar y entre portada, hangar, taller y colección. El juego espera mientras se mueve.
-- **Mecánicas de los 32 jefes:** propuestas en `docs/propuestas/mecanicas-de-jefes.md`. **Solo descritas; el autor las irá aprobando. No hacer ninguna sin su sí.**
+- **Cortinilla** (`src/screens/curtain.js`; *desde la 0.25.0 es el iris del autor*) entre pantallas: dos planchas del metal de los menús con filo de oro viejo. Al empezar, al llegar a una región, al salir de su ilustración, al acabar y entre portada, hangar, taller y colección. El juego espera mientras se mueve.
+- **Mecánicas de los 32 jefes:** propuestas en `docs/propuestas/mecanicas-de-jefes.md`. **Hechas la 1, 11, 13, 16 y 28 (0.25.0). El resto, solo descritas; no hacer ninguna sin su sí.**
 - **Medido** con el piloto automático, inmortal y con medio taller: de 3–5 golpes por enemigo en la segunda mitad a 4–10; muertos al primer golpe, de 25–55 % a 5–28 %. Fase lateral: sin mejoras 1 de 8, a media partida 2 de 5, a tope 3 de 5. Partidas: sin taller muere siempre en la primera región; con medio taller 0 de 3; con el taller entero, 1 de 3 (antes, 2 de 2). Las pruebas `pilot` y `routes` se han ajustado a eso: la victoria se comprueba con el taller entero, y la forja tiene más tiempo.
 - **Comprobado:** los 21 grupos de pruebas; en navegador, las armas a varios niveles, las cápsulas, la explosión atómica, el choque con su número y la cortinilla. Sin probar en una GPU real, con mando físico ni de oído.
 
@@ -208,7 +235,7 @@ Salen en su región 7 de cada 10 veces; el resto, los de antes. *Data Vault* y *
 
 | Jefe (id) | Región | Cómo se le vence | Castigo |
 |---|---|---|---|
-| Bastion IX | Threshold | El reactor, con las compuertas abiertas | Lo aplastan al cerrarse |
+| Bastion IX | Threshold | El reactor, con las compuertas abiertas y la nave entre ellas | Lo aplastan al cerrarse |
 | Quebranta | Belt | Roca que se parte en dos, y otra vez; los trozos pequeños se vuelven a juntar | Choque |
 | Systole (`sistole`) | Star-Eater | El cristal de la frente, tras sobrevivir a su ataque | Mordisco; rayo de barrido |
 | Vespera | Veil Storm | La polilla del cristal redondo, entre tres | Los disparos al reflejo vuelven |
@@ -217,7 +244,7 @@ Salen en su región 7 de cada 10 veces; el resto, los de antes. *Data Vault* y *
 | Caldera | Forge | La vértebra encendida, de la cola a la cabeza | Llamarada |
 | Dionaea | Garden | Tres flores dormidas a la vez | Dentellada |
 | The Wasp Queen (`vespa`) | Hive | Las obreras que la alimentan | Aguijón |
-| The Trench (`fosa`) | Reef | Su señuelo, volando contra la corriente | Se traga la nave |
+| The Trench (`fosa`) | Reef | Su señuelo, volando contra la corriente | Se traga la nave: hay que salir de su estómago |
 | Meridian | Temple | Los sellos de los dos brazos y luego el núcleo | Agarra y aplasta |
 
 - **Systole, como lo pidió el autor:** cuelga de cadenas que cruzan suelo y techo y se salen de la pantalla, y de otras más pequeñas y en sombra que se hunden en la pared. Alterna el mordisco con el rayo: la luz corre por los nudos hasta la boca, caen escombros que forman un refugio con entrada que hay que romper (los del aliento, `shelter` y `debris` en `acts.js`), y el rayo barre 180° del suelo al techo. Dentro del refugio no alcanza; fuera quita el 55 %. En la última fase vuelve. El rayo **nace en la garganta, en una capa por debajo de la cabeza** (las piezas de la cabeza se recortan de la capa de luz), y es enorme: 132 unidades de ancho para el daño. Nadie puede ponerse detrás.
@@ -247,7 +274,7 @@ Datos en `src/data/lane.js` (números, guion, `THEMES`, jefes), siluetas en `lan
 | Glacier Throat | 05 | Hielo que sube y baja | The Glacier Lance (saca torretas) |
 | Solar Forge | 06 | Lenguas de fuego y bordes que arden | The Crucible (llamaradas) |
 | The Overgrowth | 07 | Helechos, serpientes, muros | The Nightbloom (aspira) |
-| Sunken Procession | 08 | Columnas, sierras, compuertas | The Ouroboros (lanza sierras) |
+| Sunken Procession | 08 | Columnas, sierras, compuertas | The Ouroboros (cruzar el hueco del anillo) |
 | Amber Combs | 09 | Panales, serpientes, muros | The Hive Queen (rayos, abejas y miel) |
 | Cold Storage | 10 | Láseres, pistones | The Archivist (saca torretas) |
 | Abyssal Trench | 11 | Coral, serpientes | The Lurker (espiral de luz) |
@@ -274,10 +301,10 @@ Reglas en `src/rules/weakness.js`, números en `WEAK` (`src/data/enemies.js`), d
 | Jefe | Mecánica |
 |---|---|
 | Precursor Mantis (`kryx`) | Pilones que lo cubren en las fases 2 y 3 |
-| Goliath | Blindado por delante (×0,25), débil por detrás (×1,5) |
+| Goliath | Blindado por delante (×0,25), por detrás ×0,8; de verdad, desde dentro de su hangar |
 | Colossus | Placas en órbita; la chatarra que le llega lo cura |
 | Kraken | Tentáculos que hay que cortar |
-| Titan | Las costillas se cierran y se abren cada 5 s |
+| Titan | Las costillas se abren a ratos; el núcleo, solo desde dentro del pecho |
 | Quartz | Reflejos alrededor de la nave |
 | Sentinel | Si no se rompe su ancla en 8 s, vuelve atrás y recupera la vida |
 | Engine | Esferas que lo alimentan; al caer queda expuesto 9 s |
