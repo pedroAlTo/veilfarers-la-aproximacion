@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.25.4**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.26.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 57 naves, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -65,7 +65,7 @@ No se cambian sin que lo pida.
 
 **Recorrido y Devorador**
 - Al superar una región **se abren siempre 2 opciones** y se elige una. Ciertas combinaciones llevan a salas secretas. El autor irá añadiendo fases.
-- A los 30 minutos llega el Devorador. Tiene vida, pero matarlo es casi imposible en una partida normal y posible con la combinación correcta. Matarlo abre su nave secreta y una pantalla secreta.
+- A los **15 minutos** (0.26.0; antes 30) llega el Devorador; cada región superada lo retrasa 10. Tiene vida, pero matarlo es casi imposible en una partida normal y posible con la combinación correcta. Matarlo abre su nave secreta y una pantalla secreta.
 - **Cada pantalla superada da siempre 10 minutos más** antes de que llegue, y eso se mejora en el taller.
 
 **Evoluciones**
@@ -145,6 +145,17 @@ El autor lo pidió para probarlo. Es el mismo `game/` dentro de una ventana de E
 - Sin firma digital: Windows avisa de editor desconocido.
 - **Comprobado** con la versión de Linux del mismo programa: abre, juega, guarda, cambia de pantalla y cierra. **El `.exe` no se ha podido ver funcionando**: en Wine 9 arranca, pero ahí ningún Electron abre ventanas, tampoco el original sin el juego. Falta probarlo en un Windows real, con mando y con tarjeta gráfica.
 
+## Música y sonidos (0.26.0)
+Todo lo eligió el autor: *Sci-Fi Action* para los lugares, *Epic Adventure* para los jefes, Kenney para armas, escenario y menús.
+- **Qué suena dónde:** `src/data/music.js` (una línea por región, fase lateral y jefe). Encargos literales: `alien-abduction` en todos los menús, `unimatrix-zero` para el Devorador, el clank de *Assault and Battery* (0:24,3) para la compuerta de Bastion IX, DSGN 16 para explosiones y DSGN 07 para el fin de partida. El resto del reparto es una propuesta hecha midiendo los temas, sin oírlos.
+- **Último minuto antes del Devorador** (`DREAD`): 60–50 s la música se apaga, 50–30 silencio, 30–10 reloj, 10–0 Unimatrix_Zero, que sigue con él. Contador grande en `#doom`. Pasar de región lo cancela. La fase lateral para la cuenta.
+- **Cuándo cambia:** `src/rules/score.js`, solo reglas. **Reproductor:** `src/sound/music.js`, con elementos `<audio>` (con doble clic el navegador no deja mezclar un archivo suelto). Cada tema vuelve a empezar sobre su último acorde, en el segundo que dice `src/data/loops.json`.
+- **Efectos:** `src/sound/samples.js` (archivos, volumen, tono y duración por suceso). Lo que no está ahí sigue sintetizado en `audio.js`. Los menús tienen su propia salida: suenan también en pausa.
+- **Volumen** de música y de efectos por separado en portada y pausa (0–4, el normal es 3), además de Mute.
+- **Preparar archivos:** `python3 scripts/sound.py <carpeta>`; iguala el volumen y pasa a MP3 y OGG. Los originales no están en el repositorio. Licencias en `docs/licencias/`: la música se puede vender dentro del juego, no suelta, y no se puede usar para entrenar IA.
+- **Cortinilla, una sola vez:** al empezar y al cambiar de región se cierra y abre sobre la ilustración, y esta se funde con el juego. Antes saltaba dos veces.
+- **Pruebas:** `tests/music.test.js`. En `ends-*` se aparta al Devorador, porque ahí se prueban los jefes: en Precursor Forge el piloto automático tarda 18 minutos y ya no llegaba. En navegador con doble clic y en Electron se comprobó que suena cada tema a su hora.
+
 ## Los jefes se descubren jugando (0.25.4)
 
 - **Nada explica cómo se vence a un jefe** (pedido del autor: «quiero que el jugador lo descubra, no quiero railrolear todo»). Fuera la línea bajo la barra del jefe (`bosscue`, `tell`, `f.say`), los rótulos con instrucciones, también los del Devorador, los avisos de cambio de fase y las flechas verdes del hueco del Bastion. Quedan nombres, número de fase y consecuencias. Lo vigila `tests/style.test.js`. No volver a añadirlos: la pista ha de ser visual o sonora.
@@ -158,7 +169,7 @@ Pedido por el autor tras probar la 0.25.2. Dijo también que **la dificultad est
 - **Quieto con las compuertas abiertas**, él y el hueco (`m.still`, `brace` en `data/rigs.js`), para que pueda entrar una nave lenta.
 - **Luz verde de proyector** mientras se le puede dañar: cono desde el reactor hasta las planchas y recuadro entre ellas, con líneas que lo recorren (`scan` en `draw/rig-show.js`). A falta de 1,2 s pasa al rojo de siempre.
 - **El reactor se abre y se enciende**: sus placas y su aro, cortados del dibujo del autor, se separan del centro (`split`, `opened`). Sin dibujos nuevos.
-- **Cierre de golpe** (`shutting` en `rules/rigs.js`): suben 13 px en 0,3 s, caen en 0,1 s y rebotan 2 y 1 px. Suceso `slam`: chispas incandescentes que caen, temblor y sonido.
+- **Cierre de golpe** (`shutting` en `rules/rigs.js`): suben 13 px en 0,3 s, caen en 0,1 s y rebotan 2 y 1 px. Suceso `slam`: chispas incandescentes que caen, temblor y sonido (desde la 0.26.0 el suceso es `clank`: `slam` estaba repetido y sonaba el de la Queen).
 - **Insignias de la fase lateral**: la mitad de grandes (34 px), giran y van despacio por la pantalla rebotando en bordes y muros (`ROAM`, `roam`). A los 26 s se van por la izquierda; antes se quedaban atrás. La nave sigue atrayendo las que le sirven.
 - Pruebas nuevas en `tests/inside.test.js` y `tests/lane.test.js`.
 
@@ -196,7 +207,7 @@ Pedido del autor tras jugar la 0.23: «los enemigos son demasiado débiles, muer
   - Mías: la cápsula de arma o de misil **cambia de tipo cada 1,6 s** hasta que te acercas, para poder elegir; el orden de lo que sale (`BAG`); que baste con derribar el 60 % de un escuadrón; y que perder una nave quite un tercio de los niveles.
   - Los enemigos de la fase aguantan de 1,4 veces al principio a 4,2 al final (`LANE.tough`); los jefes, 1,6.
 - **The Hive Queen:** nunca recibió daño con abejas vivas (comprobado), pero entraba descubierta y se la podía herir antes de la primera oleada. Ahora **llega con la cúpula y sus abejas**, salen más (12, 14 y 16) y la ventana para herirla baja de 11 a 7 s.
-- **Cortinilla** (`src/screens/curtain.js`; *desde la 0.25.0 es el iris del autor*) entre pantallas: dos planchas del metal de los menús con filo de oro viejo. Al empezar, al llegar a una región, al salir de su ilustración, al acabar y entre portada, hangar, taller y colección. El juego espera mientras se mueve.
+- **Cortinilla** (`src/screens/curtain.js`; *desde la 0.25.0 es el iris del autor*) entre pantallas: dos planchas del metal de los menús con filo de oro viejo. Al empezar, al llegar a una región, al acabar y entre portada, hangar, taller y colección. El juego espera mientras se mueve.
 - **Mecánicas de los 32 jefes:** propuestas en `docs/propuestas/mecanicas-de-jefes.md`. **Hechas la 1, 11, 13, 16 y 28 (0.25.0). El resto, solo descritas; no hacer ninguna sin su sí.**
 - **Medido** con el piloto automático, inmortal y con medio taller: de 3–5 golpes por enemigo en la segunda mitad a 4–10; muertos al primer golpe, de 25–55 % a 5–28 %. Fase lateral: sin mejoras 1 de 8, a media partida 2 de 5, a tope 3 de 5. Partidas: sin taller muere siempre en la primera región; con medio taller 0 de 3; con el taller entero, 1 de 3 (antes, 2 de 2). Las pruebas `pilot` y `routes` se han ajustado a eso: la victoria se comprueba con el taller entero, y la forja tiene más tiempo.
 - **Comprobado:** los 21 grupos de pruebas; en navegador, las armas a varios niveles, las cápsulas, la explosión atómica, el choque con su número y la cortinilla. Sin probar en una GPU real, con mando físico ni de oído.
@@ -512,7 +523,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - **Historia (brief del autor; de momento no hacer nada):** se cuenta a medida que se avanza, con los sprites de personajes 2D. La nave ha entrado en una distorsión del Velo y no se puede morir: cuando te matan vuelves al principio, como en el día de la marmota, pero conservas recuerdos y experiencias. Se puede rescatar a otros navíos y tripulaciones perdidas, atrapados en el mismo bucle.
 - **Naves con condición propia:** el autor dirá qué hay que hacer para descubrir algunas.
 - **Mando: resuelto.** El autor confirma que su 8BitDo funciona. Con el mando en modo DInput, Chrome no veía ninguno (0.12.1); las salidas eran el modo X y *Choose gamepad*. No dijo cuál usó.
-- Fluidez en una tarjeta gráfica real y sonidos de oído.
+- Fluidez en una tarjeta gráfica real, y el equilibrio de música y efectos de oído (nadie lo ha escuchado aún).
 
 ## Para trabajar
 

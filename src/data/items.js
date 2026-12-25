@@ -10,5 +10,5 @@ export const LOGS = [
   'Log of the Prosperity, day 1. We passed a graveyard of ships. One of them has our name.',
   'Log of the Prosperity, day 1. The crystal hums at night. The cook hums along and does not notice.',
   'Log of the Prosperity, day 1. A machine asked for our orders. We gave it the ones it gave us yesterday.',
-  'Log of the Prosperity, day 1. Something follows us. It is always thirty minutes behind.',
+  'Log of the Prosperity, day 1. Something follows us. It is always fifteen minutes behind.',
 ];

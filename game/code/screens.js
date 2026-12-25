@@ -49,7 +49,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     return { html: () => `<div class="deck">${bar('Hangar', `${FLEET.filter(log.open).length} / ${FLEET.length} ships available`, 'home', log.totals.cores)}<div class="split"><div class="grid bays" data-scroll role="group" aria-label="Ship">${FLEET.map(tile).join('')}</div><aside class="glass dossier">${sheet(ui.shown)}</aside></div></div>` };
   }
 
-  const version = "0.25.4";
+  const version = "0.26.0";
 
   // The first screen, over the hangar, and how to play.
   function createTitle(ui) {
@@ -143,17 +143,17 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     };
   }
 
-  // The illustration of a region, on the way in. The run waits behind it; any button that is not a direction skips it.
+  // The illustration of a region, on the way in. The curtain opens it, only once; at the end it melts into the game. The run waits behind it; any button that is not a direction skips it.
   // `wash` is the colour that a region gives to a backdrop it shares with another one.
   function scene(kind) {
     const paint = data.PAINTED[data.STAGES[kind].id], { art, wash } = draw.PLACES[kind];
     return `<div class="scene${paint ? '' : ' dim'}"><img src="${paint ? draw.frame(`paint-${paint}.webp`) : draw.backdrop(art)}" alt="">${wash && !paint ? `<i style="background:${wash[0]};opacity:${wash[1]}"></i>` : ''}</div>`;
   }
   function createArrival() {
-    let run = null; const end = () => { const { done } = run; run = null; done(); };
+    let run = null; const end = () => { const { done, root } = run; root.style.opacity = ''; run = null; done(); };
     return {
-      start(root, kind, done) { const s = data.STAGES[kind]; run = { t: 0, done }; root.innerHTML = `${scene(kind)}<div class="where" role="status"><small>${s.lane ? 'Extra stage' : s.room ? 'Secret room' : 'Entering'}</small><h1>${s.name}</h1><p>${s.text}</p></div>`; },
-      frame(dt) { if (!run) return; run.t += dt; if (run.t >= data.ARRIVAL.secs) end(); }, skip() { if (run?.t > data.ARRIVAL.wait) run.t = data.ARRIVAL.secs; }, stop() { run = null; },
+      start(root, kind, done) { const s = data.STAGES[kind]; run = { t: 0, done, root }; root.style.opacity = ''; root.innerHTML = `${scene(kind)}<div class="where" role="status"><small>${s.lane ? 'Extra stage' : s.room ? 'Secret room' : 'Entering'}</small><h1>${s.name}</h1><p>${s.text}</p></div>`; },
+      frame(dt) { if (!run) return; run.t += dt; const left = data.ARRIVAL.secs + data.ARRIVAL.melt - run.t; if (left <= 0) end(); else if (left < data.ARRIVAL.melt) run.root.style.opacity = left / data.ARRIVAL.melt; }, skip() { if (run?.t > data.ARRIVAL.wait) run.t = Math.max(run.t, data.ARRIVAL.secs); }, stop() { if (run) run.root.style.opacity = ''; run = null; },
     };
   }
 
@@ -267,8 +267,9 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
         $('xp').firstChild.style.width = g.xp / rules.needFor(g.level) * 100 + '%'; put('level', `Lv ${g.level}`); $('hull').style.width = p.hull / s.hull * 100 + '%'; put('hulltext', `${Math.ceil(p.hull)}/${s.hull}`); $('fear').style.width = g.fear + '%'; put('money', g.credits === 1 ? '1 credit' : `${g.credits} credits`); put('corenum', String(g.cores)); put('clock', time(g.time)); put('threat', String(g.threat)); $('hud').classList.toggle('drift', !!g.lane); $('hud').classList.toggle('fight', !!b); if (!g.lane || g.lane.done) put('place', g.lane ? g.lane.theme.name : rules.home(g).name);
         const Q = g.lane && !g.lane.done ? g.lane : null, W = Q && rules.worth(g), wait = Q && Q.guard < W.hits ? Math.ceil(Q.back) : 0, share = Q ? (Q.guard + (wait ? 1 - wait / W.mend : 0)) / W.hits : p.charges / s.charges, points = n => Math.round(n * rules.cell(g));
         $('shield').innerHTML = `<i><b style="width:${share * 100}%" class="${Q ? Q.guard ? 'full' : '' : share > .05 ? 'full' : ''}"></b></i><em>${Q ? Q.guard ? `Takes ${Q.guard} hit${Q.guard > 1 ? 's' : ''}${wait ? ` · +1 in ${time(wait)}` : ''}` : `Back in ${time(wait)}` : `${points(p.charges)}/${points(s.charges)}`}</em>`; if (Q) put('place', `${Q.lives === 1 ? 'Last ship' : Q.lives + ' ships left'} · ${Q.theme.name.split(': ')[1]}`);
-        const limit = rules.home(g).room ? 80 : data.LATE, hunt = g.woken && !g.beast && !g.slain && g.time < g.doom, ev = hunt ? null : g.event, late = !hunt && !b && !g.beast && (rules.home(g).room || g.bossOf[g.here] < 2) && g.stay > limit - 30 && g.time > 5; if (hunt) { $('event').hidden = false; put('eventname', `The Devourer arrives in ${Math.ceil(g.doom - g.time)} s`); $('event').className = 'beast'; $('eventtime').style.width = (1 - (g.doom - g.time) / data.DEVOURER.warn) * 100 + '%'; } else { $('event').hidden = !ev && !late; } if (ev || late) { put('eventname', ev ? data.EVENTS[ev.id].name : g.stay < limit ? `The Reaper arrives in ${Math.ceil(limit - g.stay)} s` : 'The Reaper is after you'); $('event').className = ev && data.EVENTS[ev.id].good ? 'good' : ''; $('eventtime').style.width = (ev ? 1 - ev.t / ev.life : g.stay < limit ? (limit - g.stay) / 30 : 1) * 100 + '%'; }
-        put('goal', goal(g, b)); $('goal').className = g.load && g.load.life - g.load.t < 8 ? 'hot' : ''; const q = g.beast; $('beastbar').hidden = !q; if (q) { $('beasthp').style.width = Math.max(0, q.hp / q.maxHp * 100) + '%'; $('beastbar').className = q.open > 0 ? 'open' : ''; $('beastcrack').style.width = (q.open > 0 ? q.open / data.DEVOURER.open : q.crack) * 100 + '%'; put('beaststate', q.open > 0 ? 'Open' : 'Hide'); } $('bossbar').hidden = !b; if (b) { put('bossname', I && I.s !== 'gulp' ? `Inside ${data.FOES[b.kind].boss}` : data.FOES[b.kind].boss); $('bosshp').style.width = Math.max(0, I && I.s !== 'gulp' ? I.life : b.hp / b.maxHp) * 100 + '%'; }
+        const limit = rules.home(g).room ? 80 : data.LATE, hunt = g.woken && !g.beast && !g.slain && g.time < g.doom, ev = hunt ? null : g.event, late = !hunt && !b && !g.beast && (rules.home(g).room || g.bossOf[g.here] < 2) && g.stay > limit - 30 && g.time > 5; $('event').hidden = !ev && !late; if (ev || late) { put('eventname', ev ? data.EVENTS[ev.id].name : g.stay < limit ? `The Reaper arrives in ${Math.ceil(limit - g.stay)} s` : 'The Reaper is after you'); $('event').className = ev && data.EVENTS[ev.id].good ? 'good' : ''; $('eventtime').style.width = (ev ? 1 - ev.t / ev.life : g.stay < limit ? (limit - g.stay) / 30 : 1) * 100 + '%'; }
+        const left = rules.dread(g); $('doom').hidden = left == null; if (left != null) { put('doomleft', String(Math.ceil(left))); $('doom').className = left <= data.DREAD.theme ? 'now' : left <= data.DREAD.clock ? 'near' : ''; $('doomleft').style.transform = left <= data.DREAD.clock ? `scale(${1 + .28 * Math.max(0, left % 1 - .6) / .4})` : ''; }
+        put('goal', goal(g, b)); $('goal').className = g.load && g.load.life - g.load.t < 8 ? 'hot' : ''; const q = g.beast; $('beastbar').hidden = !q; if (q) { $('beasthp').style.width = Math.max(0, q.hp / q.maxHp * 100) + '%'; $('beastbar').className = q.open > 0 ? 'open' : ''; $('beastcrack').style.width = (q.open > 0 ? q.open / DEVOURER.open : q.crack) * 100 + '%'; put('beaststate', q.open > 0 ? 'Open' : 'Hide'); } $('bossbar').hidden = !b; if (b) { put('bossname', I && I.s !== 'gulp' ? `Inside ${data.FOES[b.kind].boss}` : data.FOES[b.kind].boss); $('bosshp').style.width = Math.max(0, I && I.s !== 'gulp' ? I.life : b.hp / b.maxHp) * 100 + '%'; }
         const L = g.lane && !g.lane.done ? g.lane : null; put('novaname', L ? data.CHARGED[g.ship].name : data.SHIPS[g.ship].power.name); $('nova').className = (L ? L.charge === 1 : g.hope >= 100) ? 'ready' : ''; $('nova').firstChild.style.width = (L ? L.charge * 100 : g.special ? (1 - g.special.t / g.special.life) * 100 : g.hope) * .9 + '%';
         if (L) { put('powername', data.SHIPS[g.ship].power.name); $('power').className = g.hope >= 100 ? 'ready' : ''; $('power').firstChild.style.width = (g.special ? (1 - g.special.t / g.special.life) * 100 : g.hope) * .9 + '%'; }
         const kit = L ? 'lane' + L.gun + JSON.stringify(L.arms) : JSON.stringify([g.weapons, g.modules, g.evolved, g.fused, g.amps]); if (kit !== lastKit) { lastKit = kit; if (L) { $('kit').className = 'ladder'; const px = 78 * (devicePixelRatio || 1), all = ui.view.S.badges; $('kit').innerHTML = `<div>${[...Object.keys(data.GUNS), ...Object.keys(data.MISSILES), 'speed'].filter(id => L.arms[id]).map(id => { const src = all.picture(id, px); return `<span class="badge"><img src="${src}" alt=""><i style="-webkit-mask-image:url(${src});mask-image:url(${src})"></i><b>${L.arms[id]}</b><em>${data.LANE_ARMS[id].name.split(' ')[0]}</em></span>`; }).join('')}</div>`; } else { const some = (list, from) => Object.fromEntries(list.map(id => [id, from[id]])), born = { ...some(Object.keys(g.evolved).filter(id => !g.spent['evo_' + id]), g.weapons), ...some(Object.keys(g.fused).filter(id => !g.spent[id]), g.fused) }, rows = [g.amps, born, some(rules.armed(g), g.weapons), some(rules.fitted(g), g.modules)]; $('kit').className = rows.slice(1).some(o => Object.keys(o).length > 6) ? 'many' : ''; $('kit').innerHTML = rows.filter(o => Object.keys(o).length).map(group => `<div${group === g.amps ? ' class="amps"' : ''}>${Object.entries(group).map(([id, n]) => `<span class="${g.evolved[id] || g.fused[id] ? 'evolved' : ''}">${ui.icon(id, g.evolved[id] ? 'evo-' : '')}<b>${g.evolved[id] ? rules.levelOf(g, 'evo_' + id) : n}</b></span>`).join('')}</div>`).join(''); } }
@@ -528,6 +529,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
   exports.createTitle = createTitle;
   exports.createUpgrades = createUpgrades;
   exports.createWorkshop = createWorkshop;
+  exports.desktop = desktop;
   exports.isBirth = isBirth;
   exports.load = load;
   exports.read = read;

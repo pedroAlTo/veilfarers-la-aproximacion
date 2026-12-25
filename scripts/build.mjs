@@ -35,6 +35,10 @@ for (const f of await readdir(at('src/art/giants'))) { const name = 'giants/' + 
 for (const n of await readdir(at('src/art/stages'))) { let text = 'window.ART ??= {};\n'; for (const f of (await readdir(at('src/art/stages', n))).sort()) text += `ART['stages/${n}/${f.replace('.webp', '')}'] = 'data:image/webp;base64,${(await readFile(at('src/art/stages', n, f))).toString('base64')}';\n`; await put(`art/stages/${n}.js`, text); }
 await mkdir(resolve(OUT, 'art/interface'), { recursive: true }); for (const f of await readdir(at('src/art/interface'))) await copyFile(at('src/art/interface', f), resolve(OUT, 'art/interface', f));
 
+// ── Sound: the effects inside a script, as the drawings; the music as loose files, which a page opened with a double click can play ──
+{ let text = 'window.SOUNDS = {};\n'; for (const f of (await readdir(at('src/sound/samples'))).sort()) text += `SOUNDS['${f.replace('.ogg', '')}'] = '${(await readFile(at('src/sound/samples', f))).toString('base64')}';\n`; await put('art/sounds.js', text); art.push('art/sounds.js'); }
+await mkdir(resolve(OUT, 'music'), { recursive: true }); for (const f of await readdir(at('src/sound/music'))) await copyFile(at('src/sound/music', f), resolve(OUT, 'music', f));
+
 // ── Page ──
 const swap = (text, from, to) => { if (!text.includes(from)) throw new Error('index.html has no ' + from); return text.replace(from, () => to); }, script = f => `<script defer src="${f}"></script>`;
 let page = await readFile(at('index.html'), 'utf8'); page = swap(page, '<link rel="stylesheet" href="/src/styles/index.css">\n', ''); page = swap(page, '</head>', sheets.map(f => `<link rel="stylesheet" href="styles/${f}">`).join('\n') + '\n</head>'); page = swap(page, '/src/art/interface/logo.png', 'art/interface/logo.png');
@@ -47,7 +51,8 @@ If you got it in a zip, extract the whole folder first: it does not work from in
 index.html   the page
 code/        rules, data, drawing, screens, gamepad and sound
 styles/      colors, sizes and font
-art/         ships, enemies, scenery, backdrops and interface
+art/         ships, enemies, scenery, backdrops and interface, and the effects
+music/       the themes
 `);
 let total = 0; for (const f of await readdir(OUT, { recursive: true, withFileTypes: true })) if (f.isFile()) total += (await readFile(resolve(f.parentPath, f.name))).length;
 console.log(`game/ ${version}: ${order.map(c => c.fileName).join(', ')}; ${sheets.length} styles, ${art.length} pieces of art, ${(total / 1e6).toFixed(1)} MB`);

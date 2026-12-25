@@ -1,14 +1,19 @@
-// All sound is synthesised: no files to download or license.
+// The sound: the music (music.js), the recorded effects (samples.js) and, for the rest, synthesised ones.
+import { createMusic } from './music.js';
+import { createSampler, EVENTS } from './samples.js';
+const PRESS = new Set(['click', 'hover', 'back', 'toggle', 'nope']);
 export function createAudio() {
-  let ctx, master, music, noise, muted = false, timer, beat = 0, next = 0, mood = 0;
-  try { muted = localStorage.getItem('vf-aprox-mute') === '1'; } catch { /* storage can be blocked */ }
+  // `desk` is the sound of the menus: it goes on when the game stops.
+  let ctx, master, noise, sampler, desk, click, tap, muted = false; const music = createMusic(), level = { music: 3, effects: 3 }, kept = (key, v) => { try { if (v == null) return localStorage.getItem('vf-aprox-' + key); localStorage.setItem('vf-aprox-' + key, v); } catch { /* storage can be blocked */ } return null; };
+  muted = kept('mute') === '1'; for (const k in level) if (/^[0-4]$/.test(kept('vol-' + k))) level[k] = +kept('vol-' + k);
+  function mix() { music.level(muted ? 0 : level.music / 3); const v = muted ? 0 : .5 * level.effects / 3; if (master) master.gain.value = v; if (desk) desk.gain.value = v; } mix();
   function start() {
-    if (ctx) { ctx.resume(); return; }
+    music.start();
+    if (ctx) { tap.resume(); return; }
     const Context = window.AudioContext || window.webkitAudioContext; if (!Context) return;
-    ctx = new Context(); master = ctx.createGain(); master.gain.value = muted ? 0 : .5; const comp = ctx.createDynamicsCompressor(); master.connect(comp).connect(ctx.destination);
-    music = ctx.createGain(); music.gain.value = .42; music.connect(master);
+    ctx = new Context(); master = ctx.createGain(); const comp = ctx.createDynamicsCompressor(); master.connect(comp).connect(ctx.destination);
     noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    next = ctx.currentTime + .1; timer = setInterval(schedule, 60);
+    sampler = createSampler(ctx, master); tap = new Context(); desk = tap.createGain(); desk.connect(tap.destination); click = createSampler(tap, desk, 'ui_'); mix();
   }
   function tone(type, from, to, length, volume, at = 0, out = master, cut = 0) {
     const t = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + length);
@@ -18,21 +23,6 @@ export function createAudio() {
   function hiss(length, volume, from, to, at = 0, out = master, type = 'lowpass') {
     const t = ctx.currentTime + at, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise; s.loop = true; f.type = type; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + length);
     g.gain.setValueAtTime(volume, t); g.gain.exponentialRampToValueAtTime(.0001, t + length); s.connect(f).connect(g).connect(out); s.start(t, Math.random()); s.stop(t + length + .03);
-  }
-  const NOTE = n => 55 * 2 ** (n / 12), ROOTS = [0, 0, -4, -4, 3, 3, -2, -5];
-  function schedule() {
-    if (!ctx || ctx.state !== 'running') return; if (next < ctx.currentTime - .3) next = ctx.currentTime + .05;
-    const step = 60 / (mood === 2 ? 138 : 116) / 4;
-    while (next < ctx.currentTime + .16) {
-      const at = next - ctx.currentTime, i = beat % 16, root = ROOTS[Math.floor(beat / 16) % 8], tense = mood === 2;
-      if (mood > 0) {
-        if ([0, 3, 6, 8, 11, 14].includes(i) || tense) tone('sawtooth', NOTE(root), NOTE(root), .16, .28, at, music, tense ? 700 : 420);
-        if (i % 4 === 0) tone('sine', 130, 38, .2, .75, at, music); if (i % 8 === 4) hiss(.14, .24, 3500, 900, at, music); if (i % 2) hiss(.03, .07, 9000, 8000, at, music, 'highpass');
-        const arp = [0, 7, 12, 15, 19, 15, 12, 7]; if (tense || beat % 128 > 47) tone('square', NOTE(24 + root + arp[beat % 8]), NOTE(24 + root + arp[beat % 8]), .11, .05, at, music, 2400);
-      }
-      if (i === 0) for (const n of [12, 19, tense ? 22 : 24, 27]) tone('sawtooth', NOTE(n + root) * (1 + n * .0002), NOTE(n + root), step * 17, mood ? .045 : .07, at, music, 760);
-      beat++; next += step;
-    }
   }
   const notes = (list, type, length, volume, gap) => list.forEach((f, i) => tone(type, f, f, length, volume, i * gap));
   const FX = {
@@ -55,14 +45,16 @@ export function createAudio() {
     rail: () => { hiss(.7, .5, 9000, 120); tone('sawtooth', 1800, 60, .4, .25); tone('sine', 110, 30, .6, .5); }, slash: () => { hiss(.14, .22, 1200, 9000, 0, master, 'highpass'); }, flare: () => { hiss(.35, .22, 2600, 300); tone('sine', 180, 70, .3, .18); }, rich: () => { hiss(1.4, .16, 1500, 11000, 0, master, 'highpass'); notes([523, 659, 784, 1047, 1319, 1568, 2093, 2637], 'triangle', .45, .17, .085); },
     cross: () => { hiss(1.3, .4, 300, 9000); tone('sine', 90, 760, .7, .3); notes([392, 523, 784], 'triangle', .5, .16, .12); }, jump: () => { hiss(.2, .22, 9000, 2000, 0, master, 'highpass'); tone('sine', 1200, 300, .18, .12); }, wake: () => [0, 1.1, 2.2].forEach(t => { tone('sawtooth', 48, 34, 1, .4, t, master, 300); hiss(.9, .22, 500, 90, t); }), beast: () => { hiss(1.8, .5, 900, 60); tone('sawtooth', 160, 36, 1.7, .42, 0, master, 700); tone('sawtooth', 171, 33, 1.7, .34, .05, master, 700); }, beastback: () => { hiss(.9, .3, 900, 80); tone('sawtooth', 120, 40, .9, .34, 0, master, 600); }, beastopen: () => { hiss(.5, .4, 6000, 300); notes([523, 784, 1047, 1568], 'square', .16, .15, .06); }, beastshut: () => { hiss(.3, .3, 700, 120); tone('square', 110, 55, .3, .2); }, slain: () => { hiss(2.4, .6, 6000, 40); tone('sine', 200, 24, 2, .6); notes([262, 392, 523, 659, 784, 1047, 1319, 1568, 2093], 'triangle', .7, .22, .12); },
     breath: () => { tone('sawtooth', 40, 420, 6.6, .2, 0, master, 700); hiss(6.4, .12, 200, 5200); }, inferno: () => { hiss(1.7, .75, 6500, 160); tone('sawtooth', 130, 34, 1.6, .5, 0, master, 900); tone('sine', 62, 28, 1.7, .6); }, fell: () => { hiss(.5, .45, 900, 90); tone('sine', 90, 32, .45, .5); }, ember: () => hiss(.4, .2, 500, 1800), activate: () => { tone('sawtooth', 45, 230, 2, .3, 0, master, 800); notes([98, 147, 196, 294], 'square', .5, .1, .4); }, morph: () => tone('sawtooth', 60, 340, 1.5, .28, 0, master, 900), transform: () => { hiss(.9, .6, 5000, 120); tone('sine', 120, 30, .9, .6); }, inked: () => hiss(.8, .3, 900, 120), called: () => notes([233, 311], 'square', .12, .07, .09),
-    slam: () => { tone('square', 96, 30, .28, .5, 0, master, 420); tone('sine', 62, 28, .5, .5); hiss(.22, .5, 4200, 300); tone('triangle', 1450, 900, .16, .1, .02); },
+    clank: () => { tone('square', 96, 30, .28, .5, 0, master, 420); tone('sine', 62, 28, .5, .5); hiss(.22, .5, 4200, 300); tone('triangle', 1450, 900, .16, .1, .02); },
     swallow: () => { tone('sine', 190, 34, .8, .5); hiss(.7, .4, 900, 60); }, inside: e => { if (e.kind === 'hangar') { tone('square', 120, 60, .4, .2, 0, master, 500); hiss(.6, .3, 700, 200); return; } tone('sine', 44, 58, 1.8, .3); hiss(1.6, .12, 300, 900); }, board: () => { tone('sine', 160, 60, .5, .4); hiss(.5, .3, 1600, 200); }, hangar: () => { tone('square', 70, 110, .7, .22, 0, master, 500); hiss(.8, .3, 400, 1800); }, launch: () => hiss(.3, .16, 1800, 500), beat: e => { tone('sine', 88 + e.k * 50, 40, .16, .3 + e.k * .25); }, ribs: () => { tone('sawtooth', 60, 130, .7, .3, 0, master, 500); hiss(.6, .25, 300, 1500); }, gap: () => { tone('sine', 220, 440, .5, .25); }, snap: () => { tone('square', 150, 34, .35, .5, 0, master, 700); hiss(.25, .5, 3000, 120); }, drip: e => { tone('sine', 520 + Math.random() * 260, 150, .11, e.hit ? .16 : .07); if (e.hit) hiss(.35, .22, 5200, 900); }, retch: () => { tone('sawtooth', 70, 210, 1.1, .4, 0, master, 600); hiss(1.3, .45, 300, 2600); }, spat: () => { hiss(.5, .5, 2600, 90); tone('sine', 120, 36, .5, .5); },
     gravity: () => tone('sawtooth', 60, 170, 1.4, .25, 0, master, 500), slam: () => { hiss(.4, .5, 700, 70); tone('sine', 80, 28, .5, .55); }, splash: () => { tone('sine', 420, 130, .12, .1); hiss(.1, .1, 2400, 500); }, warn: () => tone('square', 700, 700, .07, .08), lash: () => { hiss(.35, .35, 1500, 200); tone('sine', 220, 45, .35, .4); }, over: () => notes([392, 330, 262, 196], 'triangle', .5, .25, .24), win: () => notes([392, 523, 659, 784, 1047], 'triangle', .7, .22, .18),
   };
-  let pitch = 0; const last = {}, GAP = { fell: .1, ember: .15, called: .5, rattle: .075, shot: .05, xp: .045, boom: .04, block: .06, blast: .06, item: .05, crumble: .05, arc: .1, burst: .07, cores: .12, slash: .1, pulsing: .12, reflect: .1, courier: 1 };
+  let pitch = 0; const last = {}, GAP = { fell: .1, ember: .15, called: .5, rattle: .075, shot: .06, hull: .1, crash: .12, drip: .08, xp: .045, boom: .04, block: .06, blast: .06, item: .05, crumble: .05, arc: .1, burst: .07, cores: .12, slash: .1, pulsing: .12, reflect: .1, courier: 1 };
   return {
-    start, play(e) { if (!ctx || ctx.state !== 'running' || !FX[e.type]) return; const now = ctx.currentTime; if (now - (last[e.type] ?? -1) < (GAP[e.type] || 0)) return; last[e.type] = now; FX[e.type](e); },
-    mood(value) { mood = value; }, pause() { ctx?.suspend(); }, resume() { ctx?.resume(); },
-    get muted() { return muted; }, toggle() { muted = !muted; if (master) master.gain.value = muted ? 0 : .5; try { localStorage.setItem('vf-aprox-mute', muted ? '1' : '0'); } catch { /* storage can be blocked */ } return muted; },
+    start, play(e) { if (PRESS.has(e.type)) { if (click && tap.state === 'running') click(e); return; } if (!ctx || ctx.state !== 'running' || !FX[e.type] && !EVENTS[e.type]) return; const now = ctx.currentTime; if (now - (last[e.type] ?? -1) < (GAP[e.type] || 0)) return; last[e.type] = now; if (!sampler(e)) FX[e.type]?.(e); },
+    music, pause() { ctx?.suspend(); music.hold(true); }, resume() { ctx?.resume(); music.hold(false); },
+    get muted() { return muted; }, toggle() { muted = !muted; kept('mute', muted ? '1' : '0'); mix(); return muted; },
+    // Music and effects each have their volume: 0 is off, 3 the usual one and 4 louder.
+    volume: k => level[k], turn(k) { level[k] = (level[k] + 1) % 5; kept('vol-' + k, level[k]); mix(); },
   };
 }
