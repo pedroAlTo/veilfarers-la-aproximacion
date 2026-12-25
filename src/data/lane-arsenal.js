@@ -21,5 +21,7 @@ export const HELP = { speed: { name: 'Speed', icon: 'speed', tone: 'gold', top: 
 export const LANE_ARMS = { ...GUNS, ...MISSILES, ...HELP };
 // What the capsules carry, by turns. One of guns or of missiles changes of kind every `turn` seconds, and does not change while the ship is near: whoever waits, chooses.
 export const BAG = ['gun', 'missile', 'gun', 'shield', 'missile', 'gun', 'speed', 'gun', 'missile', 'life', 'gun', 'missile'], CAPSULE = { gun: Object.keys(GUNS), missile: Object.keys(MISSILES), turn: 4.5 };
+// How a badge goes about the screen: its speed, its turn, how far from the edges it turns back, and the seconds until it leaves by the left.
+export const ROAM = { v: [38, 30], spin: .7, edge: 26, stay: 26, leave: 60 };
 // A lost ship takes this part of the levels of each thing with it.
 export const LOSS = .34;

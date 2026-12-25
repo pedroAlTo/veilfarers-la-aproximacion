@@ -46,9 +46,9 @@ export function createLaneShow({ A, Nn, E, S, energy, ring, line, box, block, la
   return {
     // Its badge: blue for a gun, red for a missile, gold for help. The ring says how long until it changes, and it blinks just before.
     capsule(o, time) {
-      const x = X(o.x), y = Y(o.y) + Math.sin(o.t * 3) * 2.5, id = inside(o), z = 68, h = z * SHAPE, t = S.badges.tone(id), css = `rgb(${t})`, wait = CAPSULE[o.what] && !o.set ? 1 - (o.clock || 0) / CAPSULE.turn % 1 : 1, dim = wait < .16 && Math.floor(time * 14) % 2;
-      A.globalAlpha = dim ? .5 : 1; A.drawImage(S.badges.canvas(id, z * 3), x - z / 2, y - h / 2, z, h); A.globalAlpha = 1; E.globalAlpha = .7; E.drawImage(S.badges.shine(id, z * 3, time + o.x * .002), x - z / 2, y - h / 2, z, h); E.globalAlpha = 1;
-      if (CAPSULE[o.what] && !o.set) ring(x, y, 41, css, 2, 0, wait); lamp(o.x, o.y, 110, t.map(v => v / 420));
+      const x = X(o.x), y = Y(o.y), id = inside(o), z = 34, h = z * SHAPE, t = S.badges.tone(id), css = `rgb(${t})`, wait = CAPSULE[o.what] && !o.set ? 1 - (o.clock || 0) / CAPSULE.turn % 1 : 1, dim = wait < .16 && Math.floor(time * 14) % 2;
+      for (const [c, pic, al] of [[A, S.badges.canvas(id, z * 3), dim ? .5 : 1], [E, S.badges.shine(id, z * 3, time + o.x * .002), .7]]) { c.save(); c.translate(x, y); c.rotate(o.a || 0); c.globalAlpha = al; c.drawImage(pic, -z / 2, -h / 2, z, h); c.restore(); }
+      if (CAPSULE[o.what] && !o.set) ring(x, y, 22, css, 1.5, 0, wait); lamp(o.x, o.y, 70, t.map(v => v / 420));
     },
     // One light of a charged shot. What each one looks like is in data/lane-shots.js.
     charge(q, time) {

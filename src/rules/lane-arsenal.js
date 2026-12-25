@@ -1,5 +1,5 @@
 // What the ship picks up and fires in the Slipstream: one gun, one kind of missile, and what helps it. Numbers in data/lane-arsenal.js.
-import { LANE, FOES, GUNS, MISSILES, HELP, LANE_ARMS, BAG, CAPSULE, ARM_TOP, LOSS } from '../data/index.js';
+import { LANE, FOES, GUNS, MISSILES, HELP, LANE_ARMS, BAG, CAPSULE, ROAM, ARM_TOP, LOSS } from '../data/index.js';
 import { LANE_BOSS } from './lane-bosses.js';
 import { ground } from './lane-map.js';
 import { worth, lucky, wound, touches, chip, right, CY, HALF } from './lane.js';
@@ -13,6 +13,16 @@ export const missilesOf = (id, n) => count(MISSILES[id], n), shotsOf = n => coun
 
 // ── Capsules ───────────────────────────────────────────────────────────────────────────────
 export const nextCapsule = g => { const what = BAG[g.lane.bag++ % BAG.length]; return { what, turn: Math.floor(g.rng() * 3) }; };
+// It goes slowly about the screen, turning, and bounces on its edges and on the walls, until its time is up.
+export function roam(g, o, dt) {
+  const L = g.lane, half = Math.min(HALF, g.view.h) - ROAM.edge, x0 = L.x - g.view.w + ROAM.edge, x1 = L.x + g.view.w - ROAM.edge, shut = (x, y) => solidAt(g.world, x, y - 12) || solidAt(g.world, x, y + 12);
+  o.vx ??= -ROAM.v[0]; o.vy ??= ROAM.v[1] * (o.y > CY ? -1 : 1); if (o.t > ROAM.stay) o.vx = -ROAM.leave;
+  const vx = o.vx, vy = o.vy;
+  if (o.x > x1) o.vx = -Math.abs(o.vx); else if (o.x < x0 && o.t <= ROAM.stay) o.vx = Math.abs(o.vx); if (o.y > CY + half) o.vy = -Math.abs(o.vy); else if (o.y < CY - half) o.vy = Math.abs(o.vy);
+  o.x += (L.scroll + o.vx) * dt; const y = o.y + o.vy * dt; if (!shut(o.x, y)) o.y = y; else if (!shut(o.x, o.y)) o.vy *= -1; else { o.vy = Math.abs(o.vy) * (o.y > CY ? -1 : 1); o.y += Math.sign(o.vy) * 120 * dt; }
+  // Each bounce turns it the other way.
+  o.spin ??= ROAM.spin; if (o.vx * vx < 0 || o.vy * vy < 0) o.spin *= -1; o.a = (o.a || 0) + o.spin * dt;
+}
 // What it gives now. `clock` stops while the ship is near (lane.js), so it never changes at the last moment.
 export const inside = o => o.set || (CAPSULE[o.what] ? CAPSULE[o.what][(Math.floor((o.clock || 0) / CAPSULE.turn) + o.turn) % 3] : o.what);
 // Whether it would take the place of another one, that would be lost.
