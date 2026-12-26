@@ -497,7 +497,7 @@ define(['exports'], (function (exports) { 'use strict';
     { art: '03', place: 'eater', name: 'Slipstream: The Gullet', text: 'Everything here is alive, and all of it is hungry.', boss: 'gorger', tusk: ['prop3', 'prop5'], has: { stalks: 9, jaws: 0, serpents: 0, saws: 1, pistons: 0, walls: 3, presses: 0 }, cast: { scout: 'rasp', dart: 'parasite', wasp: 'mosquito', blade: 'bonemaw', redeye: 'iris', disk: 'carapace', ironclad: 'hatchery', barrier: 'bonemaw', flak: 'bioturret', rock: 'spikeball', boulder: 'virus', gunner: 'brooder' } },
     { art: '04', place: 'storm', name: 'Slipstream: The Hollow Choir', text: 'The stones remember a song. Do not listen.', boss: 'oracle', tusk: ['prop3'], has: { jaws: 2, saws: 2, serpents: 2 }, cast: { scout: 'shardling', dart: 'brood', wasp: 'finned', blade: 'fang', redeye: 'umbra', disk: 'iris', ironclad: 'geode', barrier: 'fang', rock: 'spikeball', gunner: 'leviathan' } },
     { art: '05', place: 'hollow', name: 'Slipstream: Glacier Throat', text: 'It is not the cold that moves the ice.', boss: 'observatory', tusk: ['prop3'], has: { icicles: 14, jaws: 0, saws: 2, pistons: 1 }, cast: { scout: 'glider', dart: 'shears', wasp: 'finned', blade: 'shears', redeye: 'glider', ironclad: 'iceberg' } },
-    { art: '06', place: 'forge', name: 'Slipstream: Solar Forge', text: 'The star is awake. Fly through its flares, or under them.', boss: 'crucible', tusk: ['prop6'], has: { stalks: 7, tongues: 7, heat: 9, jaws: 0, saws: 2, pistons: 1, serpents: 0 }, cast: { scout: 'saw', dart: 'lancet', blade: 'lancet', redeye: 'kiln', disk: 'kiln', ironclad: 'smelter', gunner: 'dread' } },
+    { art: '06', place: 'forge', name: 'Slipstream: Solar Forge', text: 'The star is awake. Fly through its flares, or under them.', boss: 'crucible', tusk: ['prop6'], has: { icicles: 9, stalks: 7, tongues: 7, heat: 9, jaws: 0, saws: 2, pistons: 1, serpents: 0 }, cast: { scout: 'saw', dart: 'lancet', blade: 'lancet', redeye: 'kiln', disk: 'kiln', ironclad: 'smelter', gunner: 'dread' } },
     { art: '07', place: 'garden', name: 'Slipstream: The Overgrowth', text: 'Nobody has pruned it in a thousand years.', boss: 'nightbloom', tusk: ['prop3'], has: { jaws: 3, serpents: 3, walls: 3, pistons: 0 }, cast: { scout: 'briar', dart: 'beetle', wasp: 'mosquito', blade: 'briar', redeye: 'flytrap', disk: 'flytrap', ironclad: 'orchard', barrier: 'flytrap', gunner: 'behemoth' } },
     { art: '08', place: 'temple', name: 'Slipstream: Sunken Procession', text: 'They built it to keep the sun inside.', boss: 'orrery', tusk: ['prop3'], has: { jaws: 2, saws: 3, presses: 2, pistons: 2 }, cast: { scout: 'horus', dart: 'brood', wasp: 'horus', blade: 'fang', redeye: 'umbra', disk: 'umbra', ironclad: 'ziggurat', barrier: 'fang', gunner: 'dread' } },
     { art: '09', place: 'hive', name: 'Slipstream: Amber Combs', text: 'They have heard you. All of them.', boss: 'mandible', tusk: [], has: { stalks: 12, jaws: 0, serpents: 0, walls: 3, pistons: 0, presses: 0 }, cast: { scout: 'lancet', dart: 'beetle', wasp: 'mosquito', blade: 'sickle', redeye: 'beetle', disk: 'carapace', ironclad: 'horn', barrier: 'sickle', flak: 'bioturret', rock: 'spikeball', boulder: 'virus', gunner: 'behemoth' } },
@@ -506,7 +506,7 @@ define(['exports'], (function (exports) { 'use strict';
     { art: '12', place: 'graveyard', name: 'Slipstream: Red Wake', text: 'The crew left. The engines did not.', boss: 'turbine', tusk: ['prop5'], has: { jaws: 1, saws: 3, pistons: 3, presses: 2, beams: 1 }, cast: { scout: 'mauler', dart: 'hook', blade: 'mauler', redeye: 'sentry', ironclad: 'mutiny' } },
   ];
   // What moves in a stage, unless its place says otherwise. `walls`: blocks that shut the way until they are shot. `isles`: loose ground in the middle.
-  // `presses`: two columns with a saw at each end; they never break, and the way between them moves. `heat`: modules whose edges burn. `stalks`: tentacles that look for the ship (stalks.js). `icicles`: they hang and fall (icicles.js).
+  // `presses`: two columns with a saw at each end; they never break, and the way between them moves. `heat`: modules whose edges burn. `stalks`: tentacles that look for the ship (stalks.js). `icicles`: they hang and fall, of ice or of lava rock (icicles.js).
   const MACHINES = { saws: 2, pistons: 2, serpents: 1, presses: 1, isles: 4, walls: 2, jaws: 2, cores: 5, gates: 1, beams: 0, tongues: 0, heat: 0, stalks: 0, icicles: 0 };
   // A module of the author, of floor or of ceiling, is 200 units long. `room`: least height left between the two. Pieces are drawn at `scale` units for each pixel.
   const MODULE = { wide: 200, room: 165, quiet: 128, scale: .5 };
@@ -667,12 +667,58 @@ define(['exports'], (function (exports) { 'use strict';
     shard8: {"w":14,"h":14,"at":[7,7]},
   };
 
-  // The icicles of the ice stage (rules/lane-ice.js, draw/ice-show.js). Their pieces, in icicle-frames.js.
+  // Written by scripts/spine.py from the author's spines of lava rock: the same as icicle-frames.js.
+  const SPINE = {
+    body0: {"w":169,"h":673,"at":[84,11],"long":660,"rows":[[-4,81],[-67,74],[-77,71],[-75,65],[-70,50],[-55,49],[-48,51],[-47,46],[-43,43],[-46,33],[-46,32],[-42,28],[-37,30],[-35,31],[-34,26],[-37,23],[-34,17],[-26,14],[-21,14],[-19,12],[-20,8],[-15,7],[-13,3],[-7,-1]]},
+    crack0_1: {"w":169,"h":673,"at":[84,11]},
+    crack0_2: {"w":169,"h":673,"at":[84,11]},
+    bit0_0: {"w":169,"h":157,"at":[84,78],"off":[0,68]},
+    bit0_1: {"w":106,"h":131,"at":[53,66],"off":[0,200]},
+    bit0_2: {"w":86,"h":132,"at":[44,66],"off":[-8,326]},
+    bit0_3: {"w":72,"h":117,"at":[36,58],"off":[-4,442]},
+    bit0_4: {"w":41,"h":154,"at":[20,77],"off":[-5,582]},
+    crack0_3: {"w":169,"h":670,"at":[84,11]},
+    body1: {"w":155,"h":654,"at":[78,11],"long":641,"rows":[[-8,73],[-46,69],[-73,64],[-68,55],[-68,55],[-61,55],[-60,49],[-60,32],[-66,26],[-71,20],[-64,20],[-50,28],[-41,30],[-29,39],[-29,41],[-23,39],[-27,23],[-29,16],[-36,6],[-32,5],[-23,1],[-19,4],[-7,7],[4,9]]},
+    crack1_1: {"w":155,"h":654,"at":[78,11]},
+    crack1_2: {"w":155,"h":654,"at":[78,11]},
+    bit1_0: {"w":155,"h":149,"at":[78,75],"off":[0,64]},
+    bit1_1: {"w":122,"h":144,"at":[60,72],"off":[-2,188]},
+    bit1_2: {"w":104,"h":133,"at":[52,66],"off":[-21,320]},
+    bit1_3: {"w":75,"h":130,"at":[38,65],"off":[7,440]},
+    bit1_4: {"w":50,"h":133,"at":[25,66],"off":[-14,570]},
+    crack1_3: {"w":155,"h":647,"at":[78,11]},
+    body2: {"w":174,"h":662,"at":[88,10],"long":650,"rows":[[-6,83],[-54,81],[-84,72],[-79,71],[-77,69],[-76,53],[-71,48],[-54,49],[-49,50],[-48,45],[-45,46],[-45,50],[-50,46],[-46,10],[-42,5],[-42,6],[-37,1],[-39,-2],[-33,-2],[-32,-4],[-28,-8],[-26,-10],[-23,-13],[-21,-14]]},
+    crack2_1: {"w":174,"h":662,"at":[88,10]},
+    crack2_2: {"w":174,"h":662,"at":[88,10]},
+    bit2_0: {"w":174,"h":188,"at":[87,94],"off":[-1,84]},
+    bit2_1: {"w":113,"h":135,"at":[56,68],"off":[-2,230]},
+    bit2_2: {"w":105,"h":171,"at":[52,86],"off":[0,366]},
+    bit2_3: {"w":28,"h":101,"at":[14,51],"off":[32,456]},
+    bit2_4: {"w":48,"h":203,"at":[24,101],"off":[-17,554]},
+    crack2_3: {"w":174,"h":666,"at":[88,10]},
+    chunk0: {"w":25,"h":29,"at":[13,14]},
+    chunk1: {"w":26,"h":25,"at":[12,12]},
+    chunk2: {"w":23,"h":25,"at":[12,13]},
+    chunk3: {"w":24,"h":20,"at":[12,9]},
+    shard0: {"w":23,"h":23,"at":[10,12]},
+    shard1: {"w":19,"h":19,"at":[10,10]},
+    shard2: {"w":17,"h":22,"at":[8,10]},
+    shard3: {"w":15,"h":24,"at":[8,11]},
+    shard4: {"w":20,"h":17,"at":[10,9]},
+    shard5: {"w":18,"h":16,"at":[9,7]},
+    shard6: {"w":16,"h":14,"at":[7,6]},
+    shard7: {"w":13,"h":14,"at":[6,7]},
+    shard8: {"w":12,"h":13,"at":[6,7]},
+  };
+
+  // What hangs from the ceiling and breaks (rules/lane-ice.js, draw/ice-show.js): the icicles of the ice stage and the spines of rock of the lava stage, that behave the same. Their pieces, in icicle-frames.js and spine-frames.js.
+  // `skins`: which of the two each stage has, by its look.
   // `share`: how far down each one comes, in parts of the room there, by turns; `k`: least and most units for each pixel of its picture; `free`: units left under its tip. `bury`: how much of its upper end is behind the rock, as the author asked, and `holes`: how much of that the rock may leave to be seen.
-  // `walls`: how many shut the way, in the narrow places, with `shut` units under their tip (less than none: it goes behind the ground): the only way on is through them. They never fall by themselves.
+  // `walls`: how many shut the way in each stage, in the narrow places, with `shut` units under their tip (less than none: it goes behind the ground): the only way on is through them. They never fall by themselves.
   // `near`: how far ahead of the ship, least and most, the others stir. `fates`: what becomes of each four of them, in any order: it falls, it only trembles and lets some rubble go, or nothing (`stay`). `warn`: seconds that it trembles, while small splinters fall that do no harm; `g`, `top`: how it falls.
   // `cracks`: the parts of its strength at which its drawing breaks a little more; with none left, each piece falls on its own. `lag`: seconds between one piece and the next, from the tip up.
-  const ICICLE = { share: [.36, .62, .47, .72, .3, .55], k: [.146, .35], free: 78, bury: .12, holes: .04, walls: 5, shut: -6, wide: .46, near: [80, 210], fates: ['fall', 'fall', 'scare', 'stay'], warn: 1, g: 620, top: 470, cracks: [.8, .5, .25], lag: .07 };
+  const HANG = { ice: ICE, lava: SPINE };
+  const ICICLE = { skins: { '05': 'ice', '06': 'lava' }, share: [.36, .62, .47, .72, .3, .55], k: [.146, .35], free: 78, bury: .12, holes: .04, walls: { ice: 5, lava: 3 }, shut: -6, wide: .46, near: [80, 210], fates: ['fall', 'fall', 'scare', 'stay'], warn: 1, g: 620, top: 470, cracks: [.8, .5, .25], lag: .07 };
 
   // The charged shot of each ship in the Slipstream: hold the fire button, let go, and it leaves. None is the same as another.
   // Each one is a list of parts, that rules/lane-shots.js fires:
@@ -1852,6 +1898,9 @@ define(['exports'], (function (exports) { 'use strict';
   "icecrack": [["glass_002",0.2,0.6],["scratch_001",0.16,0.5,0,0.2]],
   "loose": [["glass_003",0.24,0.5]],
   "shatter": [["glass_004",0.32,0.7,0,0.12],["glass_006",0.24,1,0,0.15,0.05]],
+  "icecrack:lava": [["golpe_roca",0.3,0.8,0,0.12]],
+  "loose:lava": [["golpe_roca",0.4,0.55]],
+  "shatter:lava": [["exp_escombros",0.35,1.1,1.2,0.12],["golpe_roca",0.3,0.7,0,0.15]],
   "door": [["open_002",0.28,0.5],["open_004",0.16,0.6]],
   "shut": [["close_002",0.24,0.6]],
   "locked": [["error_004",0.22,0.8]],
@@ -1953,12 +2002,12 @@ define(['exports'], (function (exports) { 'use strict';
   exports.GROWTH = GROWTH;
   exports.GUARDIAN = GUARDIAN;
   exports.GUNS = GUNS;
+  exports.HANG = HANG;
   exports.HANGAR = HANGAR;
   exports.HARVESTER = HARVESTER;
   exports.HELP = HELP;
   exports.HIDDEN = HIDDEN;
   exports.HONEY = HONEY;
-  exports.ICE = ICE;
   exports.ICICLE = ICICLE;
   exports.ITEMS = ITEMS;
   exports.JAWS = JAWS;

@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.38.3**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.39.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 92 naves (una por cada jefe, y una por cada casa, ancestro y facción), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -194,6 +194,13 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - El efecto no actúa en el Slipstream, como las evoluciones; el daño extra sí.
 - Las naves que salen con el arma evolucionada tienen el efecto desde el principio.
 - Se explica en el hangar, al desbloquear la nave y en la carta de mejora. Primeros números: el autor los afinará.
+
+## Espinas de roca de lava (0.39.0)
+- **Petición del autor:** «te paso algunos parecidos a los de hielo pero para las fases de lava», con tres láminas (`art/espina-lava/`): enteras, en trozos y sus tres estados.
+- **Arte:** `scripts/spine.py` → `src/art/giants/spine.webp` y `src/data/spine-frames.js`, con los mismos nombres que los carámbanos. La lámina de estados es pequeña (235 px por espina) y habría que ampliarla: sirve solo de guía. Los estados salen de las otras dos, que coinciden punto por punto: entera con las vetas casi apagadas, a medio encender, como la dibujó el autor, y sus trozos unidos por lava. Si manda los estados en grande, se usan los suyos.
+- **Reglas:** las mismas que las del hielo (`lane-ice.js`, `hangIce`): detrás del techo, unas caen, otras amagan, otras no, y a tiros se rompen. `ICICLE.skins` dice qué fase lleva cuál; `HANG`, las piezas. En *Solar Forge*: 9, y hasta 3 que cierran el paso (en el hielo, 14 y hasta 5). Se conservan sus tentáculos, lenguas y sierras.
+- **Sonidos:** `icecrack:lava`, `loose:lava` y `shatter:lava` (roca y escombros), también en la mesa de sonidos.
+- **Comprobado:** `tests/icicles.test.js` en las dos fases, todas las demás, fotos en el navegador; el piloto automático termina la fase en 4 de 4 sin que le golpee ninguna. **Sin comprobar:** cómo se siente al jugar y los sonidos de oído.
 
 ## Capas descolocadas (arreglado en 0.38.3)
 - **Qué se veía:** a ratos, la nave fuera de su escudo, el cofre lejos de su brillo, el láser separado de sus emisores. **Causa más probable:** el navegador reinicia por su cuenta uno de los tres lienzos (A, N, E) y este pierde su escala, que solo se ponía al cambiar el tamaño. Vaciar a mano el lienzo A da la misma imagen, con la misma proporción.

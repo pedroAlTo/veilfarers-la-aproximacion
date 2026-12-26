@@ -10,6 +10,7 @@ export * from './honey-frames.js';
 export * from './stalk-frames.js';
 export * from './stalks.js';
 export * from './icicle-frames.js';
+export * from './spine-frames.js';
 export * from './icicles.js';
 export * from './lane-shots.js';
 export * from './lane-arsenal.js';

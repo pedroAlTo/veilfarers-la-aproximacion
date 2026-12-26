@@ -1,6 +1,6 @@
 // The way of the Slipstream, after the last region of the map: the author's modules of floor and ceiling, all of the same place.
 // What is solid follows the drawing (data/lane-masks.js). No drawing here.
-import { LANE, STALK, STALK_PIECES, ICE, ICICLE, THEMES, MACHINES, MODULE, MASKS, STAGES, TONGUE, JAWS, GROWTH, SHAPES } from '../data/index.js';
+import { LANE, STALK, STALK_PIECES, HANG, ICICLE, THEMES, MACHINES, MODULE, MASKS, STAGES, TONGUE, JAWS, GROWTH, SHAPES } from '../data/index.js';
 import { TILE, MAP_W, MAP_H, MID, LANE_X, SOLID, EMPTY, CRACKED, rng, shuffle, solidAt } from './world.js';
 const read = {}, span = () => ({ X0: LANE_X * TILE, CY: MID * TILE, HALF: LANE.half * TILE }); // world.js and this file need each other: nothing of it is used while loading
 const unpack = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
@@ -24,7 +24,7 @@ export function buildLane(w, region, seed = 1) {
   // `n` places along the way, none of them on another, where there is room between the floor and the ceiling.
   const put = (n, wide, make, least = 230) => { for (let i = 0; i < n; i++) for (let k = 0; k < 30; k++) { const x = from + (k < 15 ? (i + .1 + r() * .8) / n : r()) * (to - from), up = ground(w, x, -1), down = ground(w, x, 1); if (down - up < least || used.some(([q, d]) => Math.abs(q - x) < d + wide)) continue; used.push([x, wide]); make(x, up, down, i); break; } };
   // The icicles that shut the way go first: there, the ceiling and the floor are a pair of modules between which one fits.
-  w.icicles = []; for (let i = 0, n = has.icicles ? ICICLE.walls : 0; i < n; i++) { const c = Math.floor((from + (i + .25 + r() * .5) * (to - from) / n - X0) / MODULE.wide), was = cols[c], x = X0 + (c + .5) * MODULE.wide; let o = null; for (let k = 0; k < 60 && !o; k++) { const q = { top: pick(12), bottom: pick(12) }; if (room(q.top, q.bottom) < MODULE.room) continue; cols[c] = q; o = hangIce(w, x, 1, (i + k + seed) % 3, true); }
+  const skin = ICICLE.skins[w.lane.theme.art]; w.icicles = []; for (let i = 0, n = has.icicles ? ICICLE.walls[skin] : 0; i < n; i++) { const c = Math.floor((from + (i + .25 + r() * .5) * (to - from) / n - X0) / MODULE.wide), was = cols[c], x = X0 + (c + .5) * MODULE.wide; let o = null; for (let k = 0; k < 60 && !o; k++) { const q = { top: pick(12), bottom: pick(12) }; if (room(q.top, q.bottom) < MODULE.room) continue; cols[c] = q; o = hangIce(w, x, 1, (i + k + seed) % 3, true); }
     if (!o) { cols[c] = was; continue; } used.push([o.x, 100]); w.icicles.push({ ...o, shut: true }); w.machines.push({ role: 'icicle', ...o, up: o.y, down: o.y, flip: 1, near: 0, stay: true, shut: true }); }
   put(has.isles, 150, (x, up, down, i) => { const piece = 'prop' + (i + pick(2)) % 3, art3 = `${art}/${piece}`, S = SHAPES[art3], wide = Math.min(150 + r() * 30, S.w * MODULE.scale), high = wide * S.h / S.w, flip = r() < .5, at = rooted(w, art3, x, 1, wide, high, flip, 90); if (at.y - high - up < 150) return; w.lane.isles.push({ art: piece, x: at.x, y: at.y - high / 2, wide, high, flip, bits: shapeOf(art3) }); }, 260);
   // Blocks of 2 × 2 tiles, from the floor to the ceiling.
@@ -72,10 +72,10 @@ const clampTo = (v, m) => Math.max(-m, Math.min(m, v));
 // An icicle (lane-ice.js) near `x`. It comes out from behind the rock, that hides its upper end (ICICLE.bury), and its tip is as far down as `share` of the room says. `out`: where it begins to be seen. Null when there is no place.
 // With `shut`, it comes down to the ground, where it is narrow, and closes the way.
 export function hangIce(w, x, share, shape, shut) {
-  let best = null; const long = ICE['body' + shape].long, [least, top] = shut ? [ICICLE.k[0], ICICLE.wide] : ICICLE.k, seen = 1 - ICICLE.bury; for (let d = 0; d <= (shut ? 60 : 200); d += 10) for (const q of d ? [x + d, x - d] : [x]) {
+  let best = null; const skin = ICICLE.skins[w.lane.theme.art], long = HANG[skin]['body' + shape].long, [least, top] = shut ? [ICICLE.k[0], ICICLE.wide] : ICICLE.k, seen = 1 - ICICLE.bury; for (let d = 0; d <= (shut ? 60 : 200); d += 10) for (const q of d ? [x + d, x - d] : [x]) {
     if (w.lane.isles.some(o => Math.abs(o.x - q) < o.wide / 2 + 20)) continue; const floor = Math.min(...(shut ? [-6, 0, 6] : [-24, -12, 0, 12, 24]).map(u => surface(w, q + u, 1))), room = floor - surface(w, q, -1); let k = Math.min(top, Math.max(least, (shut ? room - ICICLE.shut : room * share) / long / seen));
     const us = Array.from({ length: 13 }, (_, i) => (i - 6) / 6 * 80 * k), line = us.map(u => surface(w, q + u, -1)), out = Math.min(...line); if (shut) k = (floor - out - ICICLE.shut) / long / seen; if (k < least || k > top || !shut && out + long * k * seen > floor - ICICLE.free) continue;
-    const y = out - long * k * ICICLE.bury; let bare = 0, all = 0; for (const [i, u] of us.entries()) for (let v = y; v < line[i] - 4; v += 5) { all++; if (!solidAt(w, q + u, v)) bare++; } if (bare > all * ICICLE.holes) continue; const cost = bare / Math.max(1, all) * 200 + (Math.max(...line) - out) * .3 + d * (shut ? .02 : .06); if (!best || cost < best.cost) best = { cost, x: q, y, out, k, shape };
+    const y = out - long * k * ICICLE.bury; let bare = 0, all = 0; for (const [i, u] of us.entries()) for (let v = y; v < line[i] - 4; v += 5) { all++; if (!solidAt(w, q + u, v)) bare++; } if (bare > all * ICICLE.holes) continue; const cost = bare / Math.max(1, all) * 200 + (Math.max(...line) - out) * .3 + d * (shut ? .02 : .06); if (!best || cost < best.cost) best = { cost, x: q, y, out, k, shape, skin };
   } return best;
 }
 // The connector of the honeycomb stage (lane-stalks.js), near `x`. As the author asked, its root goes either on the very edge of the screen, below or above, where the ground is lowest,

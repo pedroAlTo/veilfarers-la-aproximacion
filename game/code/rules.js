@@ -39,7 +39,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
     // `n` places along the way, none of them on another, where there is room between the floor and the ceiling.
     const put = (n, wide, make, least = 230) => { for (let i = 0; i < n; i++) for (let k = 0; k < 30; k++) { const x = from + (k < 15 ? (i + .1 + r() * .8) / n : r()) * (to - from), up = ground(w, x, -1), down = ground(w, x, 1); if (down - up < least || used.some(([q, d]) => Math.abs(q - x) < d + wide)) continue; used.push([x, wide]); make(x, up, down, i); break; } };
     // The icicles that shut the way go first: there, the ceiling and the floor are a pair of modules between which one fits.
-    w.icicles = []; for (let i = 0, n = has.icicles ? data.ICICLE.walls : 0; i < n; i++) { const c = Math.floor((from + (i + .25 + r() * .5) * (to - from) / n - X0) / data.MODULE.wide), was = cols[c], x = X0 + (c + .5) * data.MODULE.wide; let o = null; for (let k = 0; k < 60 && !o; k++) { const q = { top: pick(12), bottom: pick(12) }; if (room(q.top, q.bottom) < data.MODULE.room) continue; cols[c] = q; o = hangIce(w, x, 1, (i + k + seed) % 3, true); }
+    const skin = data.ICICLE.skins[w.lane.theme.art]; w.icicles = []; for (let i = 0, n = has.icicles ? data.ICICLE.walls[skin] : 0; i < n; i++) { const c = Math.floor((from + (i + .25 + r() * .5) * (to - from) / n - X0) / data.MODULE.wide), was = cols[c], x = X0 + (c + .5) * data.MODULE.wide; let o = null; for (let k = 0; k < 60 && !o; k++) { const q = { top: pick(12), bottom: pick(12) }; if (room(q.top, q.bottom) < data.MODULE.room) continue; cols[c] = q; o = hangIce(w, x, 1, (i + k + seed) % 3, true); }
       if (!o) { cols[c] = was; continue; } used.push([o.x, 100]); w.icicles.push({ ...o, shut: true }); w.machines.push({ role: 'icicle', ...o, up: o.y, down: o.y, flip: 1, near: 0, stay: true, shut: true }); }
     put(has.isles, 150, (x, up, down, i) => { const piece = 'prop' + (i + pick(2)) % 3, art3 = `${art}/${piece}`, S = data.SHAPES[art3], wide = Math.min(150 + r() * 30, S.w * data.MODULE.scale), high = wide * S.h / S.w, flip = r() < .5, at = rooted(w, art3, x, 1, wide, high, flip, 90); if (at.y - high - up < 150) return; w.lane.isles.push({ art: piece, x: at.x, y: at.y - high / 2, wide, high, flip, bits: shapeOf(art3) }); }, 260);
     // Blocks of 2 × 2 tiles, from the floor to the ceiling.
@@ -87,10 +87,10 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   // An icicle (lane-ice.js) near `x`. It comes out from behind the rock, that hides its upper end (ICICLE.bury), and its tip is as far down as `share` of the room says. `out`: where it begins to be seen. Null when there is no place.
   // With `shut`, it comes down to the ground, where it is narrow, and closes the way.
   function hangIce(w, x, share, shape, shut) {
-    let best = null; const long = data.ICE['body' + shape].long, [least, top] = shut ? [data.ICICLE.k[0], data.ICICLE.wide] : data.ICICLE.k, seen = 1 - data.ICICLE.bury; for (let d = 0; d <= (shut ? 60 : 200); d += 10) for (const q of d ? [x + d, x - d] : [x]) {
+    let best = null; const skin = data.ICICLE.skins[w.lane.theme.art], long = data.HANG[skin]['body' + shape].long, [least, top] = shut ? [data.ICICLE.k[0], data.ICICLE.wide] : data.ICICLE.k, seen = 1 - data.ICICLE.bury; for (let d = 0; d <= (shut ? 60 : 200); d += 10) for (const q of d ? [x + d, x - d] : [x]) {
       if (w.lane.isles.some(o => Math.abs(o.x - q) < o.wide / 2 + 20)) continue; const floor = Math.min(...(shut ? [-6, 0, 6] : [-24, -12, 0, 12, 24]).map(u => surface(w, q + u, 1))), room = floor - surface(w, q, -1); let k = Math.min(top, Math.max(least, (shut ? room - data.ICICLE.shut : room * share) / long / seen));
       const us = Array.from({ length: 13 }, (_, i) => (i - 6) / 6 * 80 * k), line = us.map(u => surface(w, q + u, -1)), out = Math.min(...line); if (shut) k = (floor - out - data.ICICLE.shut) / long / seen; if (k < least || k > top || !shut && out + long * k * seen > floor - data.ICICLE.free) continue;
-      const y = out - long * k * data.ICICLE.bury; let bare = 0, all = 0; for (const [i, u] of us.entries()) for (let v = y; v < line[i] - 4; v += 5) { all++; if (!solidAt(w, q + u, v)) bare++; } if (bare > all * data.ICICLE.holes) continue; const cost = bare / Math.max(1, all) * 200 + (Math.max(...line) - out) * .3 + d * (shut ? .02 : .06); if (!best || cost < best.cost) best = { cost, x: q, y, out, k, shape };
+      const y = out - long * k * data.ICICLE.bury; let bare = 0, all = 0; for (const [i, u] of us.entries()) for (let v = y; v < line[i] - 4; v += 5) { all++; if (!solidAt(w, q + u, v)) bare++; } if (bare > all * data.ICICLE.holes) continue; const cost = bare / Math.max(1, all) * 200 + (Math.max(...line) - out) * .3 + d * (shut ? .02 : .06); if (!best || cost < best.cost) best = { cost, x: q, y, out, k, shape, skin };
     } return best;
   }
   // The connector of the honeycomb stage (lane-stalks.js), near `x`. As the author asked, its root goes either on the very edge of the screen, below or above, where the ground is lowest,
@@ -519,13 +519,13 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
     const x = w.parts.reduce((s, q) => s + q.x, 0) / w.parts.length, y = w.parts.reduce((s, q) => s + q.y, 0) / w.parts.length; emit(g, 'boom', { x, y, r: 46, kind: 'wreck' }); emit(g, 'perish', { x, y, kind: w.f.kind, at: w.parts.map(q => [q.x, q.y, q.wide, q.low]) }); g.wreck = null;
   }
 
-  // The icicles of the ice stage. They come out from behind the ceiling at different heights; when the ship comes near some tremble, with small rubble, and then come loose and fall; others only tremble, and others do nothing. Some shut the way.
+  // The icicles of the ice stage and the spines of the lava stage. They come out from behind the ceiling at different heights; when the ship comes near some tremble, with small rubble, and then come loose and fall; others only tremble, and others do nothing. Some shut the way.
   // Shots crack them in three steps, and then they come apart: each piece falls on its own, turning, and breaks against the ground.
-  const bodyOf = f => data.ICE['body' + f.shape];
+  const bodyOf = f => data.HANG[f.skin]['body' + f.shape];
   const cracksOf = f => Math.max(data.ICICLE.cracks.filter(v => f.hp / f.max <= v).length, f.s === 'shake' ? 1 : f.s === 'fall' ? 2 : 0);
-  const bitsOf = shape => Object.keys(data.ICE).filter(k => k.startsWith(`bit${shape}_`));
+  const bitsOf = ({ shape, skin }) => Object.keys(data.HANG[skin]).filter(k => k.startsWith(`bit${shape}_`));
   // The piece that something of this size touches.
-  const bitAt = (f, x, y, w = 0, h = 0) => f.bits.find(b => !b.gone && ((x - b.x) / (data.ICE[b.id].w * f.k * .42 + w)) ** 2 + ((y - b.y) / (data.ICE[b.id].h * f.k * .45 + h)) ** 2 < 1);
+  const bitAt = (f, x, y, w = 0, h = 0) => f.bits.find(b => !b.gone && ((x - b.x) / (data.HANG[f.skin][b.id].w * f.k * .42 + w)) ** 2 + ((y - b.y) / (data.HANG[f.skin][b.id].h * f.k * .45 + h)) ** 2 < 1);
   // Whether it touches something of this size: strip by strip, as its drawing.
   function touchesIce(f, x, y, w = 0, h = 0) {
     if (f.s === 'bare') return false; if (f.s === 'apart') return !!bitAt(f, x, y, w, h); const B = bodyOf(f), n = B.rows.length, one = B.long * f.k / n, v = y - f.y0 - f.drop;
@@ -533,24 +533,24 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   }
   function moveIce(g, f, dt) {
     f.s ||= 'hang'; f.drop ||= 0; f.max ||= f.hp; const long = bodyOf(f).long * f.k, p = g.player;
-    if (f.s === 'hang' && !f.stay && f.x0 < right(g) - 10 && f.x0 - p.x < f.near && f.x0 > p.x - 30) { f.s = 'shake'; f.wind = 0; emit(g, 'icecrack', { x: f.x0, y: f.out, k: f.k }); }
-    else if (f.s === 'shake' && (f.wind += dt) >= data.ICICLE.warn) { if (f.fate === 'scare') { f.s = 'hang'; f.stay = true; } else { f.s = 'fall'; f.v = 0; emit(g, 'loose', { x: f.x0, y: f.out, k: f.k }); } }
+    if (f.s === 'hang' && !f.stay && f.x0 < right(g) - 10 && f.x0 - p.x < f.near && f.x0 > p.x - 30) { f.s = 'shake'; f.wind = 0; emit(g, 'icecrack', { skin: f.skin, x: f.x0, y: f.out, k: f.k }); }
+    else if (f.s === 'shake' && (f.wind += dt) >= data.ICICLE.warn) { if (f.fate === 'scare') { f.s = 'hang'; f.stay = true; } else { f.s = 'fall'; f.v = 0; emit(g, 'loose', { skin: f.skin, x: f.x0, y: f.out, k: f.k }); } }
     else if (f.s === 'fall') { f.v = Math.min(data.ICICLE.top, f.v + data.ICICLE.g * dt); f.drop += f.v * dt; if (solidAt(g.world, f.x0 + (bodyOf(f).rows.at(-1)[0] + 6) * f.k * f.flip, f.y0 + f.drop + long - 5) && f.drop + f.y0 + long > f.out + 20) comeApart(g, f, f.v * .35); }
     else if (f.s === 'apart') {
-      for (const b of f.bits) { if (b.gone || (b.wait -= dt) > 0) continue; b.v = Math.min(data.ICICLE.top, b.v + data.ICICLE.g * dt); b.y += b.v * dt; b.x += b.vx * dt; b.a += b.w * dt; const foot = b.y + data.ICE[b.id].h * f.k * .4; if (foot > f.out + 16 && solidAt(g.world, b.x, foot)) crumble(g, f, b); }
+      for (const b of f.bits) { if (b.gone || (b.wait -= dt) > 0) continue; b.v = Math.min(data.ICICLE.top, b.v + data.ICICLE.g * dt); b.y += b.v * dt; b.x += b.vx * dt; b.a += b.w * dt; const foot = b.y + data.HANG[f.skin][b.id].h * f.k * .4; if (foot > f.out + 16 && solidAt(g.world, b.x, foot)) crumble(g, f, b); }
       if (f.bits.every(b => b.gone)) f.s = 'bare';
     }
     f.x = f.x0; f.y = f.y0 + f.drop + long * .45; if (f.x0 < left(g) - 120) f.gone = true;
   }
   // The pieces, where they were in the whole one.
   function comeApart(g, f, v = 0) {
-    const ids = bitsOf(f.shape), spin = () => (g.rng() - .5) * 2.4; f.bits = ids.map((id, i) => ({ id, x: f.x0 + data.ICE[id].off[0] * f.k * f.flip, y: f.y0 + f.drop + data.ICE[id].off[1] * f.k, v, vx: (i % 2 ? 1 : -1) * (6 + g.rng() * 16), a: 0, w: spin(), wait: (ids.length - 1 - i) * data.ICICLE.lag }));
-    f.s = 'apart'; f.hp = 1; emit(g, 'shatter', { x: f.x0, y: f.y0 + f.drop, k: f.k, long: bodyOf(f).long * f.k, all: true });
+    const ids = bitsOf(f), spin = () => (g.rng() - .5) * 2.4; f.bits = ids.map((id, i) => ({ id, x: f.x0 + data.HANG[f.skin][id].off[0] * f.k * f.flip, y: f.y0 + f.drop + data.HANG[f.skin][id].off[1] * f.k, v, vx: (i % 2 ? 1 : -1) * (6 + g.rng() * 16), a: 0, w: spin(), wait: (ids.length - 1 - i) * data.ICICLE.lag }));
+    f.s = 'apart'; f.hp = 1; emit(g, 'shatter', { skin: f.skin, x: f.x0, y: f.y0 + f.drop, k: f.k, long: bodyOf(f).long * f.k, all: true });
   }
-  function crumble(g, f, b) { b.gone = true; emit(g, 'shatter', { x: b.x, y: b.y - data.ICE[b.id].h * f.k * .4, k: f.k, long: data.ICE[b.id].h * f.k * .8 }); }
+  function crumble(g, f, b) { b.gone = true; emit(g, 'shatter', { skin: f.skin, x: b.x, y: b.y - data.HANG[f.skin][b.id].h * f.k * .4, k: f.k, long: data.HANG[f.skin][b.id].h * f.k * .8 }); }
   function hitIce(g, f, dmg, q) {
     if (!f.s || f.s === 'bare') return false; f.flash = .08; if (f.s === 'apart') { const b = bitAt(f, q.x, q.y, q.r + 2, q.r + 2); if (b) crumble(g, f, b); return !!b; }
-    const was = cracksOf(f); f.hp -= dmg; if (f.hp <= 0) comeApart(g, f, f.v || 0); else if (cracksOf(f) > was) emit(g, 'icecrack', { x: f.x0, y: q?.y ?? f.y, k: f.k, hit: true }); return true;
+    const was = cracksOf(f); f.hp -= dmg; if (f.hp <= 0) comeApart(g, f, f.v || 0); else if (cracksOf(f) > was) emit(g, 'icecrack', { skin: f.skin, x: f.x0, y: q?.y ?? f.y, k: f.k, hit: true }); return true;
   }
 
   // The connector of the honeycomb stage: a tentacle rooted on the floor or on the ceiling that looks for the ship. Each blow takes one of its links, and they grow back one by one.
