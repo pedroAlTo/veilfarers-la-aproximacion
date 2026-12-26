@@ -5072,7 +5072,7 @@ void main(){
   function createWreckShow({ A, Nn, E, S, rigs, sprite, lamp, puff, X, Y }) {
     const pic = { a: A, n: Nn, e: E }, all = [A, Nn, E];
     return (g, moving) => {
-      const w = g.wreck; if (!w) return; const f = w.f, u = w.t / 20;
+      const w = g.wreck; if (!w) return; const f = w.f, u = w.t / data.WRECK.life;
       for (const q of w.parts) {
         const x = X(q.x) + (q.jolt || 0), y = Y(q.y); if (q.key) rigs.piece(f.kind, q, x, y);
         else { for (const c of all) { c.save(); c.translate(x, y); c.rotate(q.a); } const kind = f.kind === 'goliath' && f.form === 2 ? 'goliath2' : f.kind; if (S.giants.has(kind)) S.giants.draw(pic, kind, f.t, 0, 0, w.lane ? -1 : f.dir, { pose: f.ribs || 0 }); else sprite(S[f.kind], 0, 0, 0, f.dir, 0, 1); for (const c of all) c.restore(); }
@@ -5586,7 +5586,7 @@ void main(){
     const line = (c, x0, y0, x1, y1, col, w = 1) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); }, box = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(snap(x), snap(y), snap(w), snap(h)); }, block = (x, y, w, h, col) => { box(A, x, y, w, h, col); box(E, x, y, w, h, col); };
 
     // `lean`: the machine cannot keep up, so there are half as many sparks and less smoke.
-    const puff = o => { if (parts.length < (view.lean ? 220 : 620) && !(view.lean && (o.look === 'spark' || o.look === 'smoke' || o.look === 'chip') && Math.random() < .5)) parts.push({ vx: 0, vy: 0, t: 0, life: .4, r: 3, ...o }); }, flashLamp = (x, y, r, c, life) => { if (lamps.length < 24) lamps.push({ x, y, r, c, life, t: 0 }); };
+    const puff = o => { if (parts.length < (view.lean ? 220 : 620) + (o.look === 'fire' || o.look === 'flash' ? 160 : 0) && !(view.lean && (o.look === 'spark' || o.look === 'smoke' || o.look === 'chip') && Math.random() < .5)) parts.push({ vx: 0, vy: 0, t: 0, life: .4, r: 3, ...o }); }, flashLamp = (x, y, r, c, life) => { if (lamps.length < 24) lamps.push({ x, y, r, c, life, t: 0 }); };
     function explode(x, y, r, look, late = 0) {
       const n = Math.min(7, 1 + Math.round(r / 6)), warm = look === 'veil' ? [1.5, .6, 1.9] : [2.2, 1.15, .45]; flashLamp(x, y, 40 + r * 5, warm, .3 + r * .008); puff({ look: 'flash', c: look === 'veil' ? 'violet' : 'orange', x, y, r: r * 1.5 + 9, life: .16 + r * .003, vx: 0, a: Math.random() * 6, delay: late });
       for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, q = i ? Math.random() * r * .8 : 0; puff({ look, x: x + Math.cos(a) * q, y: y + Math.sin(a) * q, vx: Math.cos(a) * 14, vy: Math.sin(a) * 14 - 5, r: (i ? .5 + Math.random() * .4 : 1.15) * r * .8 + 3, life: .4 + Math.random() * .35 + r * .006, delay: late + (i ? Math.random() * .12 : 0), v: i % 2 }); }
