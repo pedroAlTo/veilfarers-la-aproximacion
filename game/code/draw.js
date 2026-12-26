@@ -7075,237 +7075,225 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
   ]
   },
   "giants/icicle":{
-  "whole":[
-  0,
-  0,
-  249,
-  701
-  ],
   "body0":[
-  253,
+  0,
   0,
   167,
   668
   ],
   "crack0_2":[
-  424,
+  171,
   0,
   177,
   667
   ],
   "crack0_1":[
-  605,
+  352,
   0,
   169,
   666
   ],
   "crack0_3":[
-  778,
+  525,
   0,
   169,
   666
   ],
   "crack2_1":[
+  698,
   0,
-  705,
   173,
   642
   ],
   "crack2_2":[
-  177,
-  705,
+  875,
+  0,
   185,
   642
   ],
   "crack2_3":[
-  366,
-  705,
+  0,
+  672,
   173,
   642
   ],
   "body2":[
-  543,
-  705,
+  177,
+  672,
   171,
   640
   ],
   "crack1_2":[
-  718,
-  705,
+  352,
+  672,
   163,
   634
   ],
   "crack1_1":[
-  885,
-  705,
+  519,
+  672,
   152,
   633
   ],
   "crack1_3":[
-  0,
-  1351,
+  675,
+  672,
   152,
   633
   ],
   "body1":[
-  156,
-  1351,
+  831,
+  672,
   151,
   632
   ],
   "bit2_0":[
-  311,
-  1351,
+  0,
+  1318,
   185,
   304
   ],
   "bit0_0":[
-  500,
-  1351,
+  189,
+  1318,
   177,
   291
   ],
   "bit0_1":[
-  681,
-  1351,
+  370,
+  1318,
   91,
   208
   ],
   "bit2_1":[
-  776,
-  1351,
+  465,
+  1318,
   110,
   204
   ],
   "bit1_0":[
-  890,
-  1351,
+  579,
+  1318,
   163,
   190
   ],
   "bit0_2":[
-  1057,
-  1351,
+  746,
+  1318,
   42,
   167
   ],
   "bit2_2":[
-  0,
-  1988,
+  792,
+  1318,
   35,
   142
   ],
   "bit1_4":[
-  39,
-  1988,
+  831,
+  1318,
   50,
   129
   ],
-  "cap":[
-  93,
-  1988,
-  249,
-  125
-  ],
   "bit1_2":[
-  346,
-  1988,
+  885,
+  1318,
   109,
   124
   ],
   "bit1_3":[
-  459,
-  1988,
+  998,
+  1318,
   87,
   112
   ],
   "bit2_3":[
-  550,
-  1988,
+  0,
+  1626,
   36,
   112
   ],
   "bit1_1":[
-  590,
-  1988,
+  40,
+  1626,
   132,
   107
   ],
   "chunk0":[
-  726,
-  1988,
+  176,
+  1626,
   54,
   53
   ],
   "chunk1":[
-  784,
-  1988,
+  234,
+  1626,
   50,
   50
   ],
   "chunk3":[
-  838,
-  1988,
+  288,
+  1626,
   37,
   46
   ],
   "chunk2":[
-  879,
-  1988,
+  329,
+  1626,
   54,
   37
   ],
   "shard4":[
-  937,
-  1988,
+  387,
+  1626,
   30,
   23
   ],
   "shard5":[
-  971,
-  1988,
+  421,
+  1626,
   25,
   23
   ],
   "shard0":[
-  1000,
-  1988,
+  450,
+  1626,
   23,
   22
   ],
   "shard7":[
-  1027,
-  1988,
+  477,
+  1626,
   16,
   22
   ],
   "shard2":[
-  1047,
-  1988,
+  497,
+  1626,
   16,
   20
   ],
   "shard6":[
-  1067,
-  1988,
+  517,
+  1626,
   24,
   20
   ],
   "shard1":[
-  0,
-  2134,
+  545,
+  1626,
   24,
   19
   ],
   "shard3":[
-  28,
-  2134,
+  573,
+  1626,
   14,
   14
   ],
   "shard8":[
-  46,
-  2134,
+  591,
+  1626,
   14,
   14
   ]
@@ -8265,7 +8253,7 @@ void main(){
     };
   }
 
-  // The icicles of the ice stage, with the author's pieces: whole, in its three states of breaking, in pieces that fall, and the loose crystals of his pictures. The cap stays on the rock. Rules in rules/lane-ice.js.
+  // The icicles of the ice stage, with the author's pieces: whole, in its three states of breaking, in pieces that fall, and the loose crystals of his pictures. They are drawn behind the ground, that hides where they begin. Rules in rules/lane-ice.js.
   function createIceShow({ A, Nn, E, lamp, puff, X, Y }) {
     let pics = null, asked = false, bits = [], was = 0; const LAYERS = [[A, 'a'], [Nn, 'n'], [E, 'e']], SHARDS = Object.keys(data.ICE).filter(k => k.startsWith('shard')), CHUNKS = Object.keys(data.ICE).filter(k => k.startsWith('chunk'));
     const piece = (id, x, y, k, flip = 1, a = 0, lit = 0, alpha = 1) => { const q = data.ICE[id]; for (const [c, l] of LAYERS) { c.save(); c.globalAlpha = alpha; c.imageSmoothingQuality = 'high'; c.translate(x, y); if (a) c.rotate(a); c.scale(k * flip, k); c.drawImage(pics[id][l], -q.at[0], -q.at[1]); if (lit && l === 'e') { c.globalAlpha = lit; c.globalCompositeOperation = 'lighter'; c.drawImage(pics[id].a, -q.at[0], -q.at[1]); } c.restore(); } };
@@ -8277,12 +8265,12 @@ void main(){
         if (!pics || !f.s) return; const x = X(f.x0), y = Y(f.y0), shake = f.s === 'shake' ? Math.sin(time * 62) * (.5 + f.wind * 1.6) : 0, lit = f.flash > 0 ? .4 : 0;
         if (f.s === 'apart') for (const b of f.bits) { if (!b.gone) piece(b.id, X(b.x), Y(b.y), f.k, f.flip, b.a, lit); }
         else if (f.s !== 'bare') { const n = rules.cracksOf(f); piece(n ? `crack${f.shape}_${n}` : 'body' + f.shape, x + shake, y + f.drop, f.k, f.flip, 0, lit); lamp(f.x, f.y, 90 + f.k * 160, [.5, .85, 1.15], .55); }
-        if (f.s === 'hang' && !f.shape && !rules.cracksOf(f)) piece('whole', x, y, f.k, f.flip, 0, lit); else piece('cap', x, y, f.k, f.flip); if (moving && (f.s === 'shake' || f.s === 'fall') && Math.random() < .5) dust(f.x0, f.y0 + f.drop + 12, 1, 150 * f.k);
+        if (moving && (f.s === 'shake' || f.s === 'fall') && Math.random() < .5) dust(f.x0, Math.max(f.out, f.y0 + f.drop) + 4, 1, 150 * f.k);
       },
       // What is left of the broken ones: it flies, turns and fades.
       bits(time, moving) { const dt = moving ? Math.min(.05, Math.max(0, time - was)) : 0; was = time; if (!pics) return; for (const q of bits) { q.t += dt; q.vy += 520 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.a += q.w * dt; piece(q.id, X(q.x), Y(q.y), q.k, 1, q.a, 0, Math.min(1, (q.life - q.t) * 3.5)); } bits = bits.filter(q => q.t < q.life - .02); },
       event(e) {
-        if (e.type === 'icecrack') { dust(e.x, e.y + (e.hit ? 0 : 14), 8, 150 * e.k); if (e.hit) crystals({ ...e, y: e.y - 12, long: 24 }, 6); } if (e.type === 'loose') dust(e.x, e.y + 14, 16, 190 * e.k); if (e.type !== 'shatter') return;
+        if (e.type === 'icecrack') { dust(e.x, e.y, 8, 150 * e.k); if (e.hit) crystals({ ...e, y: e.y - 12, long: 24 }, 6); } if (e.type === 'loose') dust(e.x, e.y + 14, 16, 190 * e.k); if (e.type !== 'shatter') return;
         crystals(e, e.all ? 16 : 7); for (let i = 0; i < (e.all ? 5 : 2); i++) dust(e.x, e.y + e.long * i / 5, 5, 120 * e.k);
       },
     };
@@ -8661,7 +8649,7 @@ void main(){
         const next = g.woken && !g.slain ? 'devourer' : L ? L.theme.boss : g.bossOf[leg] < 2 && [rules.home(g).boss].flat().slice(0, 2); for (const k of [next || []].flat()) data.FOES[k]?.rig ? rigs.warm(k) : S.giants.warm(k); if (next?.includes?.('fosa')) belly.warm(); if (next?.includes?.('goliath')) hangar.warm(); // its boss gets ready while the ship is on its way
         const wide = ((rules.gear(g, 'radar') || 1) - 1) * W / 2; for (let y = Math.floor((Y0 - wide) / 64); y <= (Y0 + H + wide) / 64; y++) for (let x = Math.floor((X0 - wide) / 64); x <= (X0 + W + wide) / 64; x++) if (x >= 0 && y >= 0 && x < WIDE$1) seen[y * WIDE$1 + x] = 1; for (const c of [A, Nn, E]) c.clearRect(0, 0, W, H);
         if (moving) bank += (Math.max(-1, Math.min(1, p.vy / 52)) * (Math.abs(p.vx) > 35 ? 2 / 3 : 1) - bank) * (1 - Math.exp(-11 * dt)); const px = X(p.x), py = Y(p.y), alive = g.state !== 'over' && !(L?.down > 0); if (alive) { if (g.dark) { lamp(p.x, p.y, 210, [.9, .9, 1], g.dark); lamp(p.x + p.dir * 170, p.y, 250, [1.3, 1.25, 1.1], g.dark); } lamp(p.x + p.dir * 10, p.y, 130, [.34, .32, .32]); lamp(p.x - p.dir * 44, p.y, 74, [.3, .85, 1.5], .9 + Math.random() * .25); }
-        let glows = 0; const decor = g.world.decor[leg] || []; const prop = d => { if (!on(d.x, d.y, 90)) return; const s = S.decor[d.kind].frames, f = s[Math.floor(time * (S.decor[d.kind].fps || 7) + d.phase * s.length) % s.length], x = X(d.x) - f.w / 2, y = Y(d.y) - (d.side > 0 ? f.h - 1 : d.side < 0 ? 1 : f.h / 2 + Math.sin(time * .5 + d.phase * 6) * 5); stamp(f, x, y); const l = GLOW[d.kind]; if (l && glows++ < 8) lamp(d.x, Y0 + y + f.h * (d.side > 0 ? .45 : .6), l[3] || 90, l, FIRE[d.kind] ? .8 + Math.sin(time * 13 + d.phase * 9) * .12 + Math.sin(time * 31 + d.phase * 5) * .1 : .85 + Math.sin(time * 3 + d.phase * 9) * .2); if (FIRE[d.kind] && moving && Math.random() < .05) puff({ look: 'spark', x: d.x + (Math.random() - .5) * f.w * .5, y: Y0 + y + f.h * .3, vx: (Math.random() - .5) * 26, vy: -30 - Math.random() * 40, life: .9, c: FIRE[d.kind] }); }; arsenal.start(time, moving); arsenal.rifts(g); for (const d of decor) if (!d.side && !I) prop(d); if (I) I.kind === 'hangar' ? hangar.back(I, W, H, time, moving) : belly.back(I, time, moving); else if (L) { const P = S.stage(L.theme.art); if (P) { lane.under(g, P, time, moving); modules(g, P); if (L.theme.has.stalks) { stalks.ready(L.theme.art); for (const f of g.foes) if (f.role === 'stalk' && !f.gone && on(f.x0, f.y0, 330)) stalks.draw(f); } if (L.theme.has.icicles) { ice.ready(); for (const f of g.foes) if (f.role === 'icicle' && !f.gone && on(f.x0, f.y0, 330)) ice.draw(f, time, moving); ice.bits(time, moving); } lane.over(g, P, time, moving); } lane.fire(g, time, moving); } else { tiles(g); showDoors.under(g, time, moving, ground); overBack(g); } if (g.portals.some(o => o.lane)) S.stage(rules.themeFor(g.world.seed, rules.drifts(g.route)).art);
+        let glows = 0; const decor = g.world.decor[leg] || []; const prop = d => { if (!on(d.x, d.y, 90)) return; const s = S.decor[d.kind].frames, f = s[Math.floor(time * (S.decor[d.kind].fps || 7) + d.phase * s.length) % s.length], x = X(d.x) - f.w / 2, y = Y(d.y) - (d.side > 0 ? f.h - 1 : d.side < 0 ? 1 : f.h / 2 + Math.sin(time * .5 + d.phase * 6) * 5); stamp(f, x, y); const l = GLOW[d.kind]; if (l && glows++ < 8) lamp(d.x, Y0 + y + f.h * (d.side > 0 ? .45 : .6), l[3] || 90, l, FIRE[d.kind] ? .8 + Math.sin(time * 13 + d.phase * 9) * .12 + Math.sin(time * 31 + d.phase * 5) * .1 : .85 + Math.sin(time * 3 + d.phase * 9) * .2); if (FIRE[d.kind] && moving && Math.random() < .05) puff({ look: 'spark', x: d.x + (Math.random() - .5) * f.w * .5, y: Y0 + y + f.h * .3, vx: (Math.random() - .5) * 26, vy: -30 - Math.random() * 40, life: .9, c: FIRE[d.kind] }); }; arsenal.start(time, moving); arsenal.rifts(g); for (const d of decor) if (!d.side && !I) prop(d); if (I) I.kind === 'hangar' ? hangar.back(I, W, H, time, moving) : belly.back(I, time, moving); else if (L) { const P = S.stage(L.theme.art); if (P) { lane.under(g, P, time, moving); if (L.theme.has.icicles) { ice.ready(); for (const f of g.foes) if (f.role === 'icicle' && !f.gone && on(f.x0, f.y0, 330)) ice.draw(f, time, moving); } modules(g, P); if (L.theme.has.stalks) { stalks.ready(L.theme.art); for (const f of g.foes) if (f.role === 'stalk' && !f.gone && on(f.x0, f.y0, 330)) stalks.draw(f); } if (L.theme.has.icicles) ice.bits(time, moving); lane.over(g, P, time, moving); } lane.fire(g, time, moving); } else { tiles(g); showDoors.under(g, time, moving, ground); overBack(g); } if (g.portals.some(o => o.lane)) S.stage(rules.themeFor(g.world.seed, rules.drifts(g.route)).art);
         if (!I) for (let y = Math.floor(Y0 / rules.TILE); y <= (Y0 + H) / rules.TILE; y++) for (let x = Math.floor(X0 / rules.TILE); x <= (X0 + W) / rules.TILE; x++) { if (x < 0 || y < 0 || x >= rules.MAP_W || y >= rules.MAP_H) continue; const i = y * rules.MAP_W + x; if (g.world.back[i] === 2 && !g.world.tiles[i] && x % 3 === 1 && lights.length < 9) lamp(x * rules.TILE + 8, y * rules.TILE + 8, 56, times(MATERIALS[g.world.mat[i]].light, 1 / 255), .55); }
         if (!I) for (const d of decor) if (d.side) prop(d); if (!I) showPortals(g, time, moving, U); if (!L && !I) showDoors.over(g, time, moving);
 

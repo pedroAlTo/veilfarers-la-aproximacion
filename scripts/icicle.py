@@ -1,6 +1,6 @@
-"""The icicles of the ice stage, from the author's three pictures (art/carambano): the whole one, the same one torn off, two more that are torn off, and the four states in which the three break (estado1 to estado4).
-Writes src/art/giants/icicle.webp, its place in src/art/pieces.json and src/data/icicle-frames.js. `cap` is what stays on the ceiling: the whole one without what falls. `shard`: the loose crystals round the torn ones. `crackS_N`: body S after N blows. `bitS_N`: the pieces of the last state, each on its own; `off`: from the point it hangs from to the middle of the piece.
-Needs scipy. Every body hangs from the same point, `at`: where the middle of the cap touches the rock. `rows`: from where to where it is solid, in 24 strips from `at` to its tip."""
+"""The icicles of the ice stage, from the author's three pictures (art/carambano): one torn off (the whole one, with its snow, is not used: the ground hides where they begin), two more that are torn off, and the four states in which the three break (estado1 to estado4).
+Writes src/art/giants/icicle.webp, its place in src/art/pieces.json and src/data/icicle-frames.js. `shard`: the loose crystals round the torn ones. `crackS_N`: body S after N blows. `bitS_N`: the pieces of the last state, each on its own; `off`: from the point it hangs from to the middle of the piece.
+Needs scipy. Every body hangs from the same point, `at`: where the middle of its top would touch the rock. `rows`: from where to where it is solid, in 24 strips from `at` to its tip."""
 import json
 import numpy as np
 from PIL import Image
@@ -40,14 +40,10 @@ CUT = [ # The breaks of the last state, from above: the lower edge of a piece an
 TOOTH = (1130, 462, 1184, 582); CHUNKS = [(293, 286, 348, 341), (147, 337, 199, 390), (1170, 298, 1227, 353), (729, 214, 768, 262)]
 def main():
     global SCALE
-    whole, torn, more = load('entera.png'), load('suelta.png'), load('variaciones.webp'); more[1085:, :, 3] = 0; art, frames = {}, {}; AT = [430, 78]
+    torn, more = load('suelta.png'), load('variaciones.webp'); more[1085:, :, 3] = 0; art, frames = {}, {}; AT = [430, 78]
     lab, size = parts(torn); body = only(torn, lab, size[0][0]); loose = [only(torn, lab, i) for i, n in size[1:] if n > 130]
     lab2, size2 = parts(more); two = sorted(size2[:2], key=lambda q: np.where(lab2 == q[0])[1].min()); bodies = [(body, AT), *((only(more, lab2, i), at) for (i, _), at in zip(two, ([228, 92], [623, 84])))]; loose += [only(more, lab2, i) for i, n in size2[2:] if n > 130]
-    # The cap: down to where the torn one begins, column by column, and a little over it, with the dark edge of a break.
-    solid = body[..., 3] > 120; top = np.where(solid.any(0), solid.argmax(0), 9999); near = nd.minimum_filter1d(top, 9); limit = np.where(near < 9999, near + 34, 9999); Y = np.arange(whole.shape[0])[:, None]; cap = whole.copy(); cap[..., 3] *= Y < limit; edge = (limit - Y); cap[..., :3] *= np.where((edge > 0) & (edge < 9), .45, 1)[..., None]
-    lab3, size3 = parts(cap); keep = nd.binary_dilation(lab3 == size3[0][0], iterations=3); soft = np.zeros(cap.shape[:2], bool); soft[:130] = True; cap[..., 3] *= keep | (soft & (Y < near)); 
     def put(id, a, at, more={}): art[id], q = piece(a, at); frames[id] = {'w': art[id].shape[1], 'h': art[id].shape[0], 'at': q, **more}
-    put('whole', whole, AT); put('cap', cap, AT)
     for i, (a, at) in enumerate(bodies): r, long = rows(a, at); put(f'body{i}', a, at, {'long': round(long * SCALE), 'rows': [[round(v * SCALE) for v in q] for q in r]})
     # The states: put over the first body by their bounds, so that all of them hang from the same point and come down as far.
     def bounds(a): ys, xs = np.where(a[..., 3] > 120); return xs.min(), ys.min(), xs.max() + 1, ys.max() + 1

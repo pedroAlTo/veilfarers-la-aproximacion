@@ -628,8 +628,6 @@ define(['exports'], (function (exports) { 'use strict';
 
   // Written by scripts/icicle.py from the author's icicles, in pixels: size, the point each one hangs from, how far down it comes and its solid strips from there to the tip.
   const ICE = {
-    whole: {"w":249,"h":701,"at":[124,28]},
-    cap: {"w":249,"h":125,"at":[124,28]},
     body0: {"w":167,"h":668,"at":[77,-5],"long":671,"rows":[[24,49],[-43,85],[-73,76],[-68,75],[-68,58],[-63,53],[-45,56],[-41,53],[-38,51],[-38,39],[-42,37],[-37,35],[-34,33],[-30,37],[-29,33],[-29,32],[-30,30],[-28,20],[-17,19],[-14,19],[-14,14],[-10,13],[-7,9],[-3,6]]},
     body1: {"w":151,"h":632,"at":[70,-7],"long":638,"rows":[[47,79],[-9,75],[-48,74],[-66,64],[-60,58],[-60,61],[-52,57],[-54,55],[-54,33],[-61,27],[-62,25],[-56,28],[-53,34],[-28,37],[-22,47],[-21,46],[-16,43],[-20,26],[-26,18],[-30,11],[-20,8],[-16,9],[-8,10],[4,14]]},
     body2: {"w":171,"h":640,"at":[79,-5],"long":644,"rows":[[58,90],[-8,87],[-49,83],[-75,77],[-68,78],[-69,73],[-65,56],[-62,54],[-43,57],[-39,54],[-39,51],[-35,55],[-38,54],[-41,52],[-35,15],[-33,13],[-31,12],[-30,7],[-30,5],[-24,6],[-23,1],[-19,-1],[-16,-4],[-14,-7]]},
@@ -670,11 +668,11 @@ define(['exports'], (function (exports) { 'use strict';
   };
 
   // The icicles of the ice stage (rules/lane-ice.js, draw/ice-show.js). Their pieces, in icicle-frames.js.
-  // `share`: how far down each one comes, in parts of the room there, by turns; `k`: least and most units for each pixel of its picture; `free`: units left under its tip. `flat`: how uneven the rock over its cap may be.
-  // `walls`: how many shut the way, in the narrow places, with `shut` units under their tip: the only way on is through them. They never fall by themselves.
+  // `share`: how far down each one comes, in parts of the room there, by turns; `k`: least and most units for each pixel of its picture; `free`: units left under its tip. `bury`: how much of its upper end is behind the rock, as the author asked, and `holes`: how much of that the rock may leave to be seen.
+  // `walls`: how many shut the way, in the narrow places, with `shut` units under their tip (less than none: it goes behind the ground): the only way on is through them. They never fall by themselves.
   // `near`: how far ahead of the ship, least and most, the others come loose; one in `stay` never does. `warn`: seconds that it trembles; `g`, `top`: how it falls.
   // `cracks`: the parts of its strength at which its drawing breaks a little more; with none left, each piece falls on its own. `lag`: seconds between one piece and the next, from the tip up.
-  const ICICLE = { share: [.36, .62, .47, .72, .3, .55], k: [.146, .35], free: 78, flat: 30, walls: 5, shut: 9, wide: .42, near: [80, 210], stay: 4, warn: .8, g: 620, top: 470, cracks: [.8, .5, .25], lag: .07 };
+  const ICICLE = { share: [.36, .62, .47, .72, .3, .55], k: [.146, .35], free: 78, bury: .12, holes: .04, walls: 5, shut: -6, wide: .46, near: [80, 210], stay: 4, warn: .8, g: 620, top: 470, cracks: [.8, .5, .25], lag: .07 };
 
   // The charged shot of each ship in the Slipstream: hold the fire button, let go, and it leaves. None is the same as another.
   // Each one is a list of parts, that rules/lane-shots.js fires:

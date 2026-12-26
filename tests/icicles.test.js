@@ -11,7 +11,7 @@ const upTo = (seed, pick = m => m.role === 'icicle' && !m.stay) => { const g = e
 test('cuelgan solo en el hielo, muchos, a alturas bien distintas, del techo y con sitio debajo para pasar', () => {
   for (const t of THEMES) assert.equal(!!t.has.icicles, t.art === '05');
   for (let seed = 1; seed < 9; seed++) { const w = enter(seed).world, list = w.icicles, long = list.map(o => ICE['body' + o.shape].long * o.k); assert.ok(list.length >= 11, `${seed}: ${list.length}`); assert.ok(Math.max(...long) > Math.min(...long) * 1.8); assert.ok(list.filter(o => o.shut).length >= 2, `${seed}: shut`); assert.equal(new Set(list.map(o => o.shape)).size, 3);
-    list.forEach((o, i) => { assert.ok(Math.abs(o.y - surface(w, o.x, -1)) < ICICLE.flat + (o.shut ? 18 : 4)); assert.ok(surface(w, o.x, 1) - o.y - long[i] >= (o.shut ? 0 : ICICLE.free - 12), `${seed} ${i}`); assert.ok(o.k <= .42, 'never enlarged'); }); }
+    list.forEach((o, i) => { for (const u of [-70, -35, 0, 35, 70]) assert.ok(surface(w, o.x + u * o.k, -1) >= o.y + long[i] * ICICLE.bury - 1, 'its upper end is behind the rock'); assert.ok(surface(w, o.x, 1) - o.y - long[i] >= (o.shut ? -20 : ICICLE.free - 12), `${seed} ${i}`); assert.ok(o.k <= .46, 'never enlarged'); }); }
 });
 test('al acercarse la nave avisa, se suelta, cae cada vez más deprisa y se hace pedazos contra el suelo', () => {
   const { g, f } = upTo(3); assert.equal(f.s, 'hang'); const seen = [], said = []; let last = 0;

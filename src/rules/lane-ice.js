@@ -1,5 +1,5 @@
-// The icicles of the ice stage. They hang from the ceiling at different heights; when the ship comes near they tremble, come loose and fall. Some shut the way.
-// Shots crack them in three steps, and then they come apart: each piece falls on its own, turning, and breaks against the ground. Their cap stays on the rock.
+// The icicles of the ice stage. They come out from behind the ceiling at different heights; when the ship comes near they tremble, come loose and fall. Some shut the way.
+// Shots crack them in three steps, and then they come apart: each piece falls on its own, turning, and breaks against the ground.
 import { ICICLE as I, ICE } from '../data/index.js';
 import { emit } from './game.js';
 import { solidAt } from './world.js';
@@ -16,11 +16,11 @@ export function touchesIce(f, x, y, w = 0, h = 0) {
 }
 export function moveIce(g, f, dt) {
   f.s ||= 'hang'; f.drop ||= 0; f.max ||= f.hp; const long = bodyOf(f).long * f.k, p = g.player;
-  if (f.s === 'hang' && !f.stay && f.x0 < right(g) - 10 && f.x0 - p.x < f.near && f.x0 > p.x - 30) { f.s = 'shake'; f.wind = 0; emit(g, 'icecrack', { x: f.x0, y: f.y0, k: f.k }); }
-  else if (f.s === 'shake' && (f.wind += dt) >= I.warn) { f.s = 'fall'; f.v = 0; emit(g, 'loose', { x: f.x0, y: f.y0, k: f.k }); }
-  else if (f.s === 'fall') { f.v = Math.min(I.top, f.v + I.g * dt); f.drop += f.v * dt; if (solidAt(g.world, f.x0 + (bodyOf(f).rows.at(-1)[0] + 6) * f.k * f.flip, f.y0 + f.drop + long - 5)) comeApart(g, f, f.v * .35); }
+  if (f.s === 'hang' && !f.stay && f.x0 < right(g) - 10 && f.x0 - p.x < f.near && f.x0 > p.x - 30) { f.s = 'shake'; f.wind = 0; emit(g, 'icecrack', { x: f.x0, y: f.out, k: f.k }); }
+  else if (f.s === 'shake' && (f.wind += dt) >= I.warn) { f.s = 'fall'; f.v = 0; emit(g, 'loose', { x: f.x0, y: f.out, k: f.k }); }
+  else if (f.s === 'fall') { f.v = Math.min(I.top, f.v + I.g * dt); f.drop += f.v * dt; if (solidAt(g.world, f.x0 + (bodyOf(f).rows.at(-1)[0] + 6) * f.k * f.flip, f.y0 + f.drop + long - 5) && f.drop + f.y0 + long > f.out + 20) comeApart(g, f, f.v * .35); }
   else if (f.s === 'apart') {
-    for (const b of f.bits) { if (b.gone || (b.wait -= dt) > 0) continue; b.v = Math.min(I.top, b.v + I.g * dt); b.y += b.v * dt; b.x += b.vx * dt; b.a += b.w * dt; if (solidAt(g.world, b.x, b.y + ICE[b.id].h * f.k * .4)) crumble(g, f, b); }
+    for (const b of f.bits) { if (b.gone || (b.wait -= dt) > 0) continue; b.v = Math.min(I.top, b.v + I.g * dt); b.y += b.v * dt; b.x += b.vx * dt; b.a += b.w * dt; const foot = b.y + ICE[b.id].h * f.k * .4; if (foot > f.out + 16 && solidAt(g.world, b.x, foot)) crumble(g, f, b); }
     if (f.bits.every(b => b.gone)) f.s = 'bare';
   }
   f.x = f.x0; f.y = f.y0 + f.drop + long * .45; if (f.x0 < left(g) - 120) f.gone = true;

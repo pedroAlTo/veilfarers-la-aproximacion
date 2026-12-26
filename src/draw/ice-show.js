@@ -1,4 +1,4 @@
-// The icicles of the ice stage, with the author's pieces: whole, in its three states of breaking, in pieces that fall, and the loose crystals of his pictures. The cap stays on the rock. Rules in rules/lane-ice.js.
+// The icicles of the ice stage, with the author's pieces: whole, in its three states of breaking, in pieces that fall, and the loose crystals of his pictures. They are drawn behind the ground, that hides where they begin. Rules in rules/lane-ice.js.
 import { ICE } from '../data/index.js';
 import { cracksOf } from '../rules/lane-ice.js';
 import { bringAll } from './pictures.js';
@@ -13,12 +13,12 @@ export function createIceShow({ A, Nn, E, lamp, puff, X, Y }) {
       if (!pics || !f.s) return; const x = X(f.x0), y = Y(f.y0), shake = f.s === 'shake' ? Math.sin(time * 62) * (.5 + f.wind * 1.6) : 0, lit = f.flash > 0 ? .4 : 0;
       if (f.s === 'apart') for (const b of f.bits) { if (!b.gone) piece(b.id, X(b.x), Y(b.y), f.k, f.flip, b.a, lit); }
       else if (f.s !== 'bare') { const n = cracksOf(f); piece(n ? `crack${f.shape}_${n}` : 'body' + f.shape, x + shake, y + f.drop, f.k, f.flip, 0, lit); lamp(f.x, f.y, 90 + f.k * 160, [.5, .85, 1.15], .55); }
-      if (f.s === 'hang' && !f.shape && !cracksOf(f)) piece('whole', x, y, f.k, f.flip, 0, lit); else piece('cap', x, y, f.k, f.flip); if (moving && (f.s === 'shake' || f.s === 'fall') && Math.random() < .5) dust(f.x0, f.y0 + f.drop + 12, 1, 150 * f.k);
+      if (moving && (f.s === 'shake' || f.s === 'fall') && Math.random() < .5) dust(f.x0, Math.max(f.out, f.y0 + f.drop) + 4, 1, 150 * f.k);
     },
     // What is left of the broken ones: it flies, turns and fades.
     bits(time, moving) { const dt = moving ? Math.min(.05, Math.max(0, time - was)) : 0; was = time; if (!pics) return; for (const q of bits) { q.t += dt; q.vy += 520 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.a += q.w * dt; piece(q.id, X(q.x), Y(q.y), q.k, 1, q.a, 0, Math.min(1, (q.life - q.t) * 3.5)); } bits = bits.filter(q => q.t < q.life - .02); },
     event(e) {
-      if (e.type === 'icecrack') { dust(e.x, e.y + (e.hit ? 0 : 14), 8, 150 * e.k); if (e.hit) crystals({ ...e, y: e.y - 12, long: 24 }, 6); } if (e.type === 'loose') dust(e.x, e.y + 14, 16, 190 * e.k); if (e.type !== 'shatter') return;
+      if (e.type === 'icecrack') { dust(e.x, e.y, 8, 150 * e.k); if (e.hit) crystals({ ...e, y: e.y - 12, long: 24 }, 6); } if (e.type === 'loose') dust(e.x, e.y + 14, 16, 190 * e.k); if (e.type !== 'shatter') return;
       crystals(e, e.all ? 16 : 7); for (let i = 0; i < (e.all ? 5 : 2); i++) dust(e.x, e.y + e.long * i / 5, 5, 120 * e.k);
     },
   };
