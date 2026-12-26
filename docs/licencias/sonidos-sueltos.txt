@@ -1,0 +1,15 @@
+Sonidos sueltos entregados por el autor (0.36.1). Por el nombre de los archivos parecen descargados de Pixabay; origen y licencia, sin comprobar.
+
+exp_submarina         dragon-studio-large-underwater-explosion-454253
+exp_grande            freesound_community-large-explosion-1-43636
+exp_escombros         dragon-studio-explosion-with-debris-494320
+exp_nieve             ribhavagrawal-explosion-under-snow-sfx-230505
+exp_pixel             lumora_studios-pixel-explosion-319166
+golpe_roca            dragon-studio-boulder-impact-487673
+golpe_bala_metal      freesound_community-bullet-hit-metal-84818
+golpe_viscoso         universfield-wet-squelch-impact-352302
+arma_disparo_scifi    soundreality-sci-fi-gun-shot-312659
+arma_energia          freesound_community-sci-fi-energy-gun-39409
+arma_ametralladora    freesound_community-machine-gun-burst-43670
+premio_ruleta         floraphonic-playful-casino-slot-machine-jackpot-1-183922
+premio_especial       floraphonic-playful-casino-slot-machine-jackpot-3-183921

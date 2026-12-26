@@ -5,7 +5,7 @@
 //   Celestial Engine: its spheres feed it. Heart: the arteries mend it.
 // The life of a phase never runs over into the next one, so however hard the ship hits, each phase is played. Shares and seconds are in data/enemies.js.
 import { actSoak } from './acts.js';
-import { FOES, WEAK, FIGHT } from '../data/index.js';
+import { FOES, WEAK, FIGHT, MANTIS } from '../data/index.js';
 import { arena } from './world.js';
 import { isRig, rigAim } from './rigs.js';
 import { mouthOf } from './hold.js';
@@ -40,7 +40,9 @@ function ribs(g, f, dt) {
 }
 // After each step of a boss.
 export function tend(g, f, dt) {
-  const now = f.phase || 1; if (!CALL[f.kind]) return; if (f.kind === 'kryx' && f.tried) f.tried = now; /* its turrets do not come back */ if (f.tried !== now) { f.tried = now; f.open = 0; for (const o of partsOf(g, f)) o.gone = true; CALL[f.kind](g, f, now); f.trial = g.foes.some(o => o.of === f.id && !o.gone); if (f.trial) emit(g, 'trial', { kind: f.kind }); }
+  const now = f.phase || 1; if (!CALL[f.kind]) return; // Those of the Mantis come back together, a while after the last one has fallen, and not when it changes of phase.
+  if (f.kind === 'kryx' && f.tried) { f.tried = now; if (partsOf(g, f).length) f.unarmed = null; else if (g.time - (f.unarmed ??= g.time) >= MANTIS.again) { f.unarmed = null; f.tried = 0; } }
+  if (f.tried !== now) { f.tried = now; f.open = 0; for (const o of partsOf(g, f)) o.gone = true; CALL[f.kind](g, f, now); f.trial = g.foes.some(o => o.of === f.id && !o.gone); if (f.trial) emit(g, 'trial', { kind: f.kind }); }
   const left = partsOf(g, f).length; f.stun = Math.max(0, (f.stun || 0) - dt); if (f.stun > 0) f.wait = Math.max(f.wait, .3);
   if (f.trial && !left && f.kind !== 'sentinel' && f.kind !== 'titan') { f.trial = false; f.open = WEAK.open; f.stun = WEAK.stun; emit(g, 'exposed', { kind: f.kind, x: f.x, y: f.y }); }
   if (f.kind === 'titan' && !(f.morph > 0)) { ribs(g, f, dt); return; }

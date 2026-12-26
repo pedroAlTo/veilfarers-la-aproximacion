@@ -1243,7 +1243,7 @@ define(['exports'], (function (exports) { 'use strict';
   //   `aim`: it picks its line, and for the last `lock` it no longer corrects it. `dash`: units a second. `stun`: against the wall, bare.
   //   `gap`: between the two beams, one ship and a half. `half`: half the width of a beam. `reach`: from its middle to the points of its claws. `rocks`: debris that falls when it hits a wall.
   //   `gun`: what each of its four turrets fires, and how often. `seat`: from the wall to the middle of a turret.
-  const MANTIS = { back: 1.8, track: 1.5, turn: 1.7, charge: .9, close: 3, follow: .9, sweep: 5, drift: 40, most: .26, fade: .35, aim: 1.6, lock: .9, dash: 600, stun: 4.5, gap: 117, half: 7, reach: 186, rocks: 8, gun: { n: 3, fan: .24, v: 104, wait: 2.8 }, seat: 13 };
+  const MANTIS = { back: 1.8, track: 1.5, turn: 1.7, charge: .9, close: 3, follow: .9, sweep: 5, drift: 40, most: .26, fade: .35, aim: 1.6, lock: .9, dash: 600, stun: 4.5, gap: 117, half: 7, reach: 186, rocks: 8, gun: { n: 3, fan: .24, v: 104, wait: 2.8 }, again: 10, seat: 13 };
 
   // The bosses in pieces, one for each region: the author's kit. How they move and what has to be done to each is in rules/rigs.js; their pieces, in rig-frames.js.
   //   `maul`: part of the hull that its punishment takes. It goes through the shields. `far`: how far it stays from the ship. `v`: speed. `loose`: how far over or under it the ship can go before it follows. `level`: its height in the arena, when it does not follow.
@@ -1693,7 +1693,8 @@ define(['exports'], (function (exports) { 'use strict';
 
   const LIST = {
   "shot": [["scratch_001",0.13,0.26,0.1,0.33]],
-  "rattle": [["scroll_001",0.1,0.62,0,0.17]],
+  "rattle": [["arma_ametralladora",0.2]],
+  "battery": [["arma_ametralladora",0.4,0.8,0.42,0.04]],
   "laser": [[["laser2","laser3"],0.3,1.1,0,0.06]],
   "missile": [["thruster",0.22,1.5,0.5,0.12]],
   "arc": [[["scratch_002","scratch_003"],0.15,1.2,0,0.15]],
@@ -1706,7 +1707,6 @@ define(['exports'], (function (exports) { 'use strict';
   "charged": [["scratch_001",0.2,2.17,0.05]],
   "flare": [["boom",0.26,1.6,0.8,0.1],["thruster",0.2,1.8,0.3]],
   "nova": [["boom",0.7,0.8],["thruster",0.4,0.7,1.2],["maximize_005",0.2,0.6]],
-  "rich": [["jingle_hit10",0.35,1.25],["maximize_005",0.2,0.8,0,0,0.15],["confirmation_004",0.2,1.5,0,0,0.45]],
   "block": [["close_001",0.09,0.8,0,0.15]],
   "shield": [["glass_001",0.3,0.6],["minimize_005",0.2,0.8]],
   "recharge": [["maximize_007",0.16]],
@@ -1815,7 +1815,8 @@ define(['exports'], (function (exports) { 'use strict';
   "back": [["ui_click4",0.24,0.85]],
   "toggle": [["ui_switch2",0.3]],
   "nope": [["ui_switch33",0.22,0.8]],
-  "tick": [["ui_switch7",0.16,1.15]],
+  "spin": [["premio_ruleta",0.5]],
+  "spin:rare": [["premio_especial",0.6]],
   "perk": [["ui_switch33",0.25,1.2],["confirmation_004",0.25,1.12,0,0,0.06]]
   }
   ;

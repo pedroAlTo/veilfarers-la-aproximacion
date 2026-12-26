@@ -21,7 +21,7 @@ export function turretsOf(g, f) {
   const a = arena(f.region), cx = (a.x0 + a.x1) / 2, cy = MID * TILE, wait = i => ({ wait: 1.6 + i * M.gun.wait / 4 });
   return [['top', cx, a.y0 + 90], ['right', a.x1 - 90, cy + 190], ['bottom', cx, a.y1 - 90], ['left', a.x0 + 90, cy - 190]].map(([wall, x, y], i) => { const [u, v] = inward[wall]; if (v) x = [0, 60, -60, 120, -120, 180, -180].map(q => cx + q).find(q => !(g.world.decor[f.region] || []).some(d => d.side && Math.abs(d.x - q) < 46 && Math.abs(d.y - y) < 130)) ?? cx; let n = 0; while (n < 88 && !solidAt(g.world, x - u * n, y - v * n)) n++; n -= M.seat; return { wall, x: x - u * n, y: y - v * n, ...wait(i) }; });
 }
-export function stepTurret(g, f, dt, v, o) { if (o.enter > 0 || (f.wait -= dt) > 0) return; const { gun } = M; f.wait = gun.wait; f.shot = f.t; const [u, w] = inward[f.wall]; for (let i = 0; i < gun.n; i++) bullet(g, f.x + u * 9, f.y + w * 9, aim(g, f) + (i - (gun.n - 1) / 2) * gun.fan, gun.v, 4); }
+export function stepTurret(g, f, dt, v, o) { if (o.enter > 0 || (f.wait -= dt) > 0) return; const { gun } = M; f.wait = gun.wait; f.shot = f.t; emit(g, 'battery', { x: f.x, y: f.y }); const [u, w] = inward[f.wall]; for (let i = 0; i < gun.n; i++) bullet(g, f.x + u * 9, f.y + w * 9, aim(g, f) + (i - (gun.n - 1) / 2) * gun.fan, gun.v, 4); }
 function pose(f) { const up = f.dir > 0 ? f.head : f.head - PI; f.tilt = Math.atan2(sin(up), cos(up)); f.hull = BODY.map(p => ({ x: f.x + cos(f.head) * p, y: f.y + sin(f.head) * p, r: 34 })); }
 const to = (m, s) => { m.s = s; m.t = 0; };
 // Against a wall: debris falls from the ceiling, the turret of that wall goes with it, and it is left bare.

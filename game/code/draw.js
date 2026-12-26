@@ -7649,9 +7649,9 @@ void main(){
           if (moving) for (const q of [-1, 1]) { const at = mid + q * run; if (at < from || at > to) continue; const x = flat ? at : w.x, y = flat ? w.y : at; puff({ look: 'flash', c: 'green', x: x + u * 18, y: y + v * 18, r: 46 + Math.random() * 26, life: .22, a: Math.random() * 6 }); for (let i = 0; i < 6; i++) puff({ look: i % 3 ? 'spark' : 'fire', x: x + u * 10, y: y + v * 10, vx: u * (90 + Math.random() * 260) + (flat ? (Math.random() - .5) * 220 : 0), vy: v * (90 + Math.random() * 260) + (flat ? 0 : (Math.random() - .5) * 220), r: 7 + Math.random() * 8, life: .3 + Math.random() * .4, c: i % 2 ? '#4dffb0' : '#eafff4' }); }
         } waves = waves.filter(w => !w.done);
       },
-      // A turret, on its wall and turned to it.
+      // A turret, on its wall and turned to it. It comes out of the wall.
       turret(g, f, time) {
-        const x = X(f.x), y = Y(f.y), a = TURN[f.wall], [u, v] = IN[f.wall], dir = (g.player.x - f.x) * Math.cos(a) + (g.player.y - f.y) * Math.sin(a) < 0 ? -1 : 1, z = 1.25; for (const c of all) { c.save(); c.translate(x, y); c.rotate(a); } sprite(S.flak, f.t * 6, 0, 0, dir, f.flash > 0 ? .5 : 0, z); for (const c of all) c.restore();
+        const a = TURN[f.wall], [u, v] = IN[f.wall], out = Math.max(0, 1 - f.t / .6) ** 2 * 44, x = X(f.x) - u * out, y = Y(f.y) - v * out, dir = (g.player.x - f.x) * Math.cos(a) + (g.player.y - f.y) * Math.sin(a) < 0 ? -1 : 1, z = 1.25; for (const c of all) { c.save(); c.translate(x, y); c.rotate(a); } sprite(S.flak, f.t * 6, 0, 0, dir, f.flash > 0 ? .5 : 0, z); for (const c of all) c.restore();
         if (f.shot != null && f.t - f.shot < .16) energy.burst('orange', x + u * 14, y + v * 14, 26, time * 9, 1); else if (f.wait < .45) energy.burst('orange', x + u * 14, y + v * 14, 6 + (1 - f.wait / .45) * 14, time * 6, .8);
         energy.burst('green', x - u * 8, y - v * 8, 15 + Math.sin(time * 5 + f.seed) * 2, time, .6); block(x + u * 34 - 17, y + v * 34 - 2, 34, 5, INK); block(x + u * 34 - 16, y + v * 34 - 1, 32 * Math.max(0, f.hp / f.maxHp), 3, '#4dffb0'); lamp(f.x + u * 14, f.y + v * 14, 120, [.6, 1.5, .9]);
       },

@@ -33,4 +33,4 @@ export const DOME = { near: 1, gap: 24, half: 1.13, turn: 2.6, size: { kryx: [38
 //   `aim`: it picks its line, and for the last `lock` it no longer corrects it. `dash`: units a second. `stun`: against the wall, bare.
 //   `gap`: between the two beams, one ship and a half. `half`: half the width of a beam. `reach`: from its middle to the points of its claws. `rocks`: debris that falls when it hits a wall.
 //   `gun`: what each of its four turrets fires, and how often. `seat`: from the wall to the middle of a turret.
-export const MANTIS = { back: 1.8, track: 1.5, turn: 1.7, charge: .9, close: 3, follow: .9, sweep: 5, drift: 40, most: .26, fade: .35, aim: 1.6, lock: .9, dash: 600, stun: 4.5, gap: 117, half: 7, reach: 186, rocks: 8, gun: { n: 3, fan: .24, v: 104, wait: 2.8 }, seat: 13 };
+export const MANTIS = { back: 1.8, track: 1.5, turn: 1.7, charge: .9, close: 3, follow: .9, sweep: 5, drift: 40, most: .26, fade: .35, aim: 1.6, lock: .9, dash: 600, stun: 4.5, gap: 117, half: 7, reach: 186, rocks: 8, gun: { n: 3, fan: .24, v: 104, wait: 2.8 }, again: 10, seat: 13 };

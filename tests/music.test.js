@@ -34,7 +34,7 @@ test('los temas se cruzan, vuelven a empezar sobre su último acorde y paran con
 });
 test('cada sonido de la lista está bien escrito, y los que eligió el autor están en su sitio', () => {
   for (const [k, layers] of Object.entries(LIST)) { assert.ok(layers.length, k); for (const [file, volume, pitch = 1, secs = 0, loose = 0, late = 0] of layers) assert.ok([file].flat().every(n => FILES.includes(n)) && volume > 0 && volume <= 1 && pitch >= .25 && pitch < 3 && secs >= 0 && loose < .6 && late >= 0, k); }
-  assert.equal(LIST.levelup[0][0], 'jingle_hit10'); assert.equal(LIST.over[0][0], 'jingle_hit15'); assert.equal(LIST[keyOf({ type: 'item', kind: 'credit' })][0][0], 'jingle_steel00'); assert.equal(LIST.clank[0][0], 'clank');
+  assert.equal(LIST.levelup[0][0], 'jingle_hit10'); assert.equal(LIST.over[0][0], 'jingle_hit15'); assert.equal(LIST[keyOf({ type: 'item', kind: 'credit' })][0][0], 'jingle_steel00'); assert.equal(LIST.clank[0][0], 'clank'); assert.equal(LIST.rattle[0][0], 'arma_ametralladora'); assert.equal(LIST[keyOf({ type: 'spin' })][0][0], 'premio_ruleta'); assert.equal(LIST[keyOf({ type: 'spin', rare: true })][0][0], 'premio_especial');
 });
 test('la mesa de sonidos conoce todo lo que suena, y va al día con el juego', () => {
   const box = {}; new Function('window', readFileSync('docs/sonidos/sucesos.js', 'utf8'))(box); new Function('window', readFileSync('docs/sonidos/datos.js', 'utf8'))(box); const known = box.SUCESOS.flatMap(([, l]) => l.map(e => e[0])); assert.equal(new Set(known).size, known.length);

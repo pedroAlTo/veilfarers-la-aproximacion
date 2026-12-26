@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.36.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.36.1**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 92 naves (una por cada jefe, y una por cada casa, ancestro y facción), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -205,6 +205,14 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - **Rendimiento, dato del autor (RTX 3060, minuto 54, pantalla llena):** 31 imágenes/s; reglas 10,4 ms, dibujo 14,4, tarjeta 11,4, y la imagen ya en el nivel de calidad más bajo. El freno es el procesador (reglas y dibujo), así que bajar la resolución apenas ayuda. Tratado en la 0.30.0; falta que el autor lo mida otra vez.
 - **Sin comprobar:** el equilibrio de la nueva curva en partidas largas de verdad.
 
+## Trece sonidos nuevos (0.36.1)
+
+- **Entregados por el autor**, convertidos a `art/sonidos` sin el silencio de los extremos: cinco explosiones (`exp_*`), tres golpes (`golpe_*`), tres armas (`arma_*`) y dos premios (`premio_*`). En la mesa (`docs/sonidos`) tienen grupo propio: *Explosiones*, *Golpes*, *Armas* y *Premios*. Las explosiones no están asignadas a nada: las reparte el autor desde la mesa.
+- **Turret Fire** (`rattle`) usa la ráfaga de ametralladora entera. Mientras el arma dispara, una ráfaga empieza justo donde acaba la anterior (`HELD`, `src/sound/samples.js`), sin cortes ni montones de copias encima. Vale para cualquier sonido que se ponga ahí.
+- **Ruleta:** `spin` (subida de nivel, cofre corriente y volver a tirar) usa el tragaperras 1 y `spin:rare` (cofre de reliquia y cofre diamante) el 3. Se repite mientras gira y se apaga al abrirse o al saltarla (`spun`). Sustituyen al chasquido de cada icono (`tick`) y a la fanfarria del cofre diamante (`rich`), que siguen en la mesa, sin sonido. Los avisos de cada marco y el jingle final siguen.
+- **Torretas de la Mantis** (`battery`, suceso nuevo; antes eran mudas): tres tiros de la misma ráfaga, algo más graves.
+- **Licencia sin comprobar:** por los nombres de archivo parecen de Pixabay. Falta confirmarlo antes de vender el juego (`docs/licencias/sonidos-sueltos.txt`).
+
 ## Salas secretas detrás de muros (0.36.0)
 
 Petición del autor: paredes que se rompen y descubren una o varias salas; dentro, jefe secreto, acceso a una fase especial, cofres especiales o naves que solo se consiguen así. **Nunca contienen nada que haga falta para pasar la fase, y no salen en el mapa hasta que se descubren.**
@@ -227,7 +235,7 @@ Todo pedido por el autor. **Los jefes los diseña él: no añadir ni cambiar mec
 
 - **Mantis** (`rules/mantis.js`, `draw/mantis-show.js`, números en `MANTIS`, `data/bosses.js`). Ya no llama oleadas ni usa `acts.js`, `BOSSES` ni pilones. Bucle: quieta y girando hacia la nave → abre las pinzas y salen dos haces a 180° → los cierra hasta quedar paralelos, a 117 unidades (1,5 naves) → gira entera con ellos (`drift`: 40 unidades por segundo donde está la nave) → los apaga, apunta 1,6 s (los últimos 0,9 ya no corrige) → embiste hasta una pared.
   - **Choque:** tiembla toda la pantalla, el plasma recorre la pared entera, caen escombros, cae la torreta de esa pared y queda expuesta 4,5 s.
-  - **Escudo:** siempre arriba salvo en ese aturdimiento o cuando no quedan torretas. Las torretas **no vuelven** (el autor no lo pidió; preguntado).
+  - **Escudo:** siempre arriba salvo en ese aturdimiento o cuando no quedan torretas. Las torretas vuelven las cuatro juntas **10 s después de caer la última** (`MANTIS.again`, 0.36.1), y con ellas el escudo; mientras quede alguna en pie no vuelve ninguna.
   - **Torretas:** una por pared, abanico de 3, y un hilo de 1 px con energía que viaja hasta ella.
   - **Pinzas:** siguen siendo las piezas de `limbs.js`; `arm` y `claw` (`puppet.js`) las mueven según `f.m.open` y `f.m.reach`, y `beamsOf` calcula el haz con la misma cuenta. `f.head` es a dónde mira, `f.tilt` el giro del dibujo y `f.hull` su cuerpo girado. Solo se da la vuelta (`dir`) sin haces.
 - **Puertas de la sala de los jefes** (`sealed` en `rules/doors.js`, `gates` en `draw/door-show.js`). Se cierran al entrar la nave y se abren al caer el jefe; con todos menos Bastion IX. En el Slipstream no hay sala, así que no hay puertas. Son las compuertas de Bastion (`scripts/gate.py` → `giants/gate.webp`). Van **por debajo del suelo** (la capa de suelo se repinta encima, `ground` en `view.js`) y **no sobresalen del muro** (`face` mide dónde acaba en cada región). Si la nave acabase fuera, se abren.

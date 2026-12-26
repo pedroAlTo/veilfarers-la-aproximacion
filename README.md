@@ -80,5 +80,5 @@ Naves del autor con alabeo, nuevas o para cambiar el dibujo de una: `python3 -I 
 
 - Los dibujos salen de las láminas aportadas por el autor (carpeta `art/`). Las piezas de la interfaz, también del autor, las prepara `scripts/kit.py`.
 - La Crimson Skarrh es el plano de la nave que usa el VTT.
-- Los mapas se generan por código. Música de Joel Steudler (*Sci-Fi Action* y *Epic Adventure*); efectos de Kenney (CC0) y 344 Audio. Licencias en `docs/licencias/`. Las letras son Cinzel, Michroma y Smooch Sans (licencia OFL).
+- Los mapas se generan por código. Música de Joel Steudler (*Sci-Fi Action* y *Epic Adventure*); efectos de Kenney (CC0), 344 Audio y varios sueltos entregados por el autor. Licencias en `docs/licencias/`. Las letras son Cinzel, Michroma y Smooch Sans (licencia OFL).
 - Los jefes, las regiones y los diarios son añadidos: *The Derelict's Secret* solo describe el campo de asteroides y el *Prosperity*.

@@ -1864,7 +1864,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
     const a = arena(f.region), cx = (a.x0 + a.x1) / 2, cy = MID * TILE, wait = i => ({ wait: 1.6 + i * data.MANTIS.gun.wait / 4 });
     return [['top', cx, a.y0 + 90], ['right', a.x1 - 90, cy + 190], ['bottom', cx, a.y1 - 90], ['left', a.x0 + 90, cy - 190]].map(([wall, x, y], i) => { const [u, v] = inward[wall]; if (v) x = [0, 60, -60, 120, -120, 180, -180].map(q => cx + q).find(q => !(g.world.decor[f.region] || []).some(d => d.side && Math.abs(d.x - q) < 46 && Math.abs(d.y - y) < 130)) ?? cx; let n = 0; while (n < 88 && !solidAt(g.world, x - u * n, y - v * n)) n++; n -= data.MANTIS.seat; return { wall, x: x - u * n, y: y - v * n, ...wait(i) }; });
   }
-  function stepTurret(g, f, dt, v, o) { if (o.enter > 0 || (f.wait -= dt) > 0) return; const { gun } = data.MANTIS; f.wait = gun.wait; f.shot = f.t; const [u, w] = inward[f.wall]; for (let i = 0; i < gun.n; i++) bullet(g, f.x + u * 9, f.y + w * 9, aim(g, f) + (i - (gun.n - 1) / 2) * gun.fan, gun.v, 4); }
+  function stepTurret(g, f, dt, v, o) { if (o.enter > 0 || (f.wait -= dt) > 0) return; const { gun } = data.MANTIS; f.wait = gun.wait; f.shot = f.t; emit(g, 'battery', { x: f.x, y: f.y }); const [u, w] = inward[f.wall]; for (let i = 0; i < gun.n; i++) bullet(g, f.x + u * 9, f.y + w * 9, aim(g, f) + (i - (gun.n - 1) / 2) * gun.fan, gun.v, 4); }
   function pose(f) { const up = f.dir > 0 ? f.head : f.head - PI$1; f.tilt = Math.atan2(sin$4(up), cos$2(up)); f.hull = BODY.map(p => ({ x: f.x + cos$2(f.head) * p, y: f.y + sin$4(f.head) * p, r: 34 })); }
   const to = (m, s) => { m.s = s; m.t = 0; };
   // Against a wall: debris falls from the ceiling, the turret of that wall goes with it, and it is left bare.
@@ -2384,7 +2384,9 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   }
   // After each step of a boss.
   function tend(g, f, dt) {
-    const now = f.phase || 1; if (!CALL[f.kind]) return; if (f.kind === 'kryx' && f.tried) f.tried = now; /* its turrets do not come back */ if (f.tried !== now) { f.tried = now; f.open = 0; for (const o of partsOf(g, f)) o.gone = true; CALL[f.kind](g, f, now); f.trial = g.foes.some(o => o.of === f.id && !o.gone); if (f.trial) emit(g, 'trial', { kind: f.kind }); }
+    const now = f.phase || 1; if (!CALL[f.kind]) return; // Those of the Mantis come back together, a while after the last one has fallen, and not when it changes of phase.
+    if (f.kind === 'kryx' && f.tried) { f.tried = now; if (partsOf(g, f).length) f.unarmed = null; else if (g.time - (f.unarmed ??= g.time) >= data.MANTIS.again) { f.unarmed = null; f.tried = 0; } }
+    if (f.tried !== now) { f.tried = now; f.open = 0; for (const o of partsOf(g, f)) o.gone = true; CALL[f.kind](g, f, now); f.trial = g.foes.some(o => o.of === f.id && !o.gone); if (f.trial) emit(g, 'trial', { kind: f.kind }); }
     const left = partsOf(g, f).length; f.stun = Math.max(0, (f.stun || 0) - dt); if (f.stun > 0) f.wait = Math.max(f.wait, .3);
     if (f.trial && !left && f.kind !== 'sentinel' && f.kind !== 'titan') { f.trial = false; f.open = data.WEAK.open; f.stun = data.WEAK.stun; emit(g, 'exposed', { kind: f.kind, x: f.x, y: f.y }); }
     if (f.kind === 'titan' && !(f.morph > 0)) { ribs(g, f, dt); return; }
