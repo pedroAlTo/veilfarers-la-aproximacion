@@ -9,7 +9,7 @@ import { board, mouthOf } from '../src/rules/hold.js';
 import { soak, weakOf } from '../src/rules/weakness.js';
 import { eyeOf, gapOf } from '../src/rules/lane-ring.js';
 import { drift } from './lane-bot.js';
-function meet(kind, stage = STAGE.belt, weapons = {}) { const g = newGame({ seed: 4, route: [0, stage] }); g.pending = []; g.spawnWait = g.eventWait = g.crateWait = 1e9; g.foes = []; g.weapons = weapons; const a = arena(1), x = (a.x0 + a.x1) / 2; Object.assign(g.player, { x: x - 240, y: MID * TILE, inv: 0 }); g.bossOf[1] = 1; const f = spawn(g, kind, x, MID * TILE, { region: 1 }); f.dir = -1; f.enter = 0; return [g, f]; }
+function meet(kind, stage = STAGE.belt, weapons = {}) { const g = newGame({ seed: 4, route: [0, stage] }); g.pending = []; g.spawnWait = g.eventWait = g.crateWait = 1e9; g.foes = []; g.modules = { speed: 3 }; /* fast enough for the boss to go at its full pace (rules/tempo.js) */ g.weapons = weapons; const a = arena(1), x = (a.x0 + a.x1) / 2; Object.assign(g.player, { x: x - 240, y: MID * TILE, inv: 0 }); g.bossOf[1] = 1; const f = spawn(g, kind, x, MID * TILE, { region: 1 }); f.dir = -1; f.enter = 0; return [g, f]; }
 const tick = (g, ask = {}) => { g.pending = []; step(g, ask); return g.events; };
 const until = (g, done, each, most = 60 * 60) => { for (let i = 0; i < most; i++) { const ask = each?.() || {}; tick(g, ask); if (done()) return i / 60; } return Infinity; };
 const to = (g, x, y) => { const dx = x - g.player.x, dy = y - g.player.y, l = Math.hypot(dx, dy); return l < 5 ? {} : { x: dx / l, y: dy / l }; };
