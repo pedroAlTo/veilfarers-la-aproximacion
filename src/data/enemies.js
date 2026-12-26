@@ -18,6 +18,9 @@ export const RISE = { hp: t => t < LONG ? life(t) : life(LONG) * (1 + (t - LONG)
 export const PACING = { full: 15, fly: [.46, 1], shot: [.55, 1], gap: [1.5, .85], rest: [2, .85], crowd: [.42, 1] };
 export const paceOf = (what, threat) => { const [a, b] = PACING[what]; return a + (b - a) * Math.min(1, (threat - 1) / (PACING.full - 1)); };
 // How much harder every blow of theirs is than what its own number says. CELL: points of a cell of shield; it grows half as much as their blows do.
+// The bosses follow the clock and the level of the ship. There are two values, one of each, and what counts is the middle of both; when one is much greater than the other, the middle between that and the greater.
+// `life`: that of the level is its cube by this. `blow`: what its hits grow with each level past `calm`, up to `most` times. `apart`: from how many times one is greater the change begins, and where it is complete.
+export const RIVAL = { life: 8, calm: 10, blow: .024, most: 3, apart: [2, 4] };
 export const BLOW = 1.5, CELL = 26, TRAPPED = .5;
 // hp, r: collision radius, dmg: contact damage, xp: size of the shard it drops. `mind`: how it behaves (game.js).
 // gun: { n: bullets, fan: angle between them, v: speed, wait: seconds, gap: distance it keeps }.

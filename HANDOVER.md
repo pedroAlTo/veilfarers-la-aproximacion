@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.36.1**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.36.2**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 92 naves (una por cada jefe, y una por cada casa, ancestro y facción), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -205,6 +205,14 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - **Rendimiento, dato del autor (RTX 3060, minuto 54, pantalla llena):** 31 imágenes/s; reglas 10,4 ms, dibujo 14,4, tarjeta 11,4, y la imagen ya en el nivel de calidad más bajo. El freno es el procesador (reglas y dibujo), así que bajar la resolución apenas ayuda. Tratado en la 0.30.0; falta que el autor lo mida otra vez.
 - **Sin comprobar:** el equilibrio de la nueva curva en partidas largas de verdad.
 
+## Los jefes siguen el nivel de la nave (0.36.2)
+
+- **Petición del autor:** «el boss muere muy rápido si tienes mucho nivel, escala el daño y los hp con el nivel del jugador». Y después: «hagamos las dos variantes, reloj y nivel (una media entre ambos); si la diferencia es muy elevada se coge el punto medio entre la media y el mayor». Hasta ahora solo contaban la región y el reloj. Todo en `RIVAL` (`src/data/enemies.js`).
+- **La mezcla** (`blend`, `src/rules/routes.js`): media de los dos valores. «Muy elevada» es de 2 a 4 veces: ahí se pasa poco a poco al punto medio entre la media y el mayor, para que un nivel más no dé un salto.
+- **Vida** (`levelLife`): la del reloj es la de siempre (región y minutos); la del nivel, 8 × nivel³ por la dureza propia de cada jefe. Se fija al aparecer. Sus piezas, que son parte de su vida, crecen igual.
+- **Golpes** (`levelBlow`): mientras hay un jefe, todo lo que da en la nave. El valor del reloj es el golpe de siempre; el del nivel, un 2,4 % más por cada nivel desde el 10, hasta el triple. La mezcla deja un +12 % a nivel 20, +36 % a 40 y +93 % a 77. Los golpes por mecánica fallada también, sin pasar nunca del 85 % del casco; quedar atrapado sigue siendo la mitad. Los muros, no.
+- **Fuera:** los jefes de la fase lateral (allí las armas son otras) y el Devorador.
+
 ## Trece sonidos nuevos (0.36.1)
 
 - **Entregados por el autor**, convertidos a `art/sonidos` sin el silencio de los extremos: cinco explosiones (`exp_*`), tres golpes (`golpe_*`), tres armas (`arma_*`) y dos premios (`premio_*`). En la mesa (`docs/sonidos`) tienen grupo propio: *Explosiones*, *Golpes*, *Armas* y *Premios*. Las explosiones no están asignadas a nada: las reparte el autor desde la mesa.
@@ -343,7 +351,7 @@ Las partidas largas de `routes.test.js` están ahora en `ends-1/2/3.test.js`, pa
 
 Pedido del autor tras jugar la 0.23: «los enemigos son demasiado débiles, mueren siempre del primer impacto, han de ganar potencia con el tiempo (es una carrera de optimización para sobrevivir)».
 
-- **Vida de los enemigos:** `RISE.hp` empieza en 2,1 veces la suya (antes 1) y crece más rápido, sobre todo desde el minuto 15–20; más campeones y jefes más duros cuanto más lejos. **Depende solo del reloj, no de tu arsenal:** quien optimiza mejor gana ventaja. No poner nada que se adapte al jugador.
+- **Vida de los enemigos:** `RISE.hp` empieza en 2,1 veces la suya (antes 1) y crece más rápido, sobre todo desde el minuto 15–20; más campeones y jefes más duros cuanto más lejos. **Depende solo del reloj, no de tu arsenal:** quien optimiza mejor gana ventaja. No poner nada que se adapte al jugador, **salvo en los jefes** (0.36.2, pedido por el autor).
 - **Choques:** «no recibo daño de los choques». Tenía razón: empujar contra un muro solo contaba la primera vez y en Hard se lo comía el escudo. Ahora cada medio segundo de roce quita 0,5 % (Normal) o 10 % **directo al casco** (Hard), en el mapa y en la fase lateral, pendientes incluidas; con número rojo, sonido y temblor (`WALL`, `crash`, `scrape`).
 - **El casco se resiente con el escudo puesto:** un 25 % de cada golpe pasa (`LEAK`), y nunca mata. El blindaje no quita más del 65 % de un golpe (`PLATED`). En la fase lateral no: allí el escudo para el golpe entero.
 - El + 50 % de daño cuenta también contra convoyes y repetidores. La velocidad en la fase lateral es ya la mitad justa (89; antes de la 0.23, 178).

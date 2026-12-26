@@ -1,10 +1,11 @@
 // Hard but fair: the bosses go at the pace of the ship, so that every blow can be dodged with any of them and with no upgrades.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newGame, step, stats, boss, spawn } from '../src/rules/game.js';
+import { newGame, step, stats, boss, spawn, hurt, maul, caught } from '../src/rules/game.js';
 import { STAGE, SCRIPT, LANE, SHIPS, QUEEN, FAIR } from '../src/data/index.js';
 import { LANE_X, TILE } from '../src/rules/world.js';
 import { CY } from '../src/rules/lane.js';
+import { blend } from '../src/rules/routes.js';
 import { begin } from '../src/rules/acts.js';
 import { tempo } from '../src/rules/tempo.js';
 const REACT = .35, ids = Object.keys(SHIPS);
@@ -21,4 +22,13 @@ test('el reloj del jefe va a la velocidad de la nave, y solo el del jefe', () =>
   assert.equal(tempo(FAIR.map, FAIR.map), 1); assert.equal(tempo(300, 100), 1, 'nunca va más deprisa'); assert.equal(tempo(1, 100), FAIR.least);
   const time = ship => { const g = newGame({ seed: 4, ship }); g.pending = []; const p = g.player; step(g, {}); assert.equal(g.tempo, 1, 'sin jefe no cambia nada'); const f = spawn(g, 'colossus', p.x + 300, p.y, { plain: true }); f.enter = 0; begin(g, f, 'ram'); g.zones.push({ x: p.x + 900, y: p.y, r: 9, warn: 1, t: 0, life: 9, look: 'bolt', dmg: 1 }); const z = g.zones.at(-1); let n = 0; while (!z.hit && n < 400) { p.inv = 1; step(g, {}); n++; } return [n / 60, g.tempo, stats(g).speed]; };
   const slow = time('bulwark'), fast = time('racer'); assert.ok(slow[0] > 1.5 && fast[0] < 1.05, `${slow} ${fast}`); assert.ok(Math.abs(slow[1] - Math.max(FAIR.least, slow[2] / FAIR.map)) < 1e-9);
+});
+test('la vida y los golpes de un jefe crecen con el nivel de la nave', () => {
+  const at = (level, step = 0) => { const g = newGame({ seed: 4, route: [...Array(step).fill(0), STAGE.belt] }); g.level = level; g.pending = []; g.foes = []; return g; };
+  for (const kind of ['kryx', 'bastion']) { const life = (l, d) => spawn(at(l, d), kind, 0, 0).maxHp; let last = life(5); for (const l of [15, 20, 30, 45, 77]) { const now = life(l); assert.ok(now > last * 1.4, `${kind} ${l}`); last = now; } assert.ok(life(77, 7) > life(30, 7) * 1.2, 'también lejos'); }
+  const blow = (level, fight, hit) => { const g = at(level); Object.assign(g.player, { inv: 0, mauled: 0, charges: 0, hull: 1e4 }); if (fight) spawn(g, 'kryx', 0, 0); hit(g); return 1e4 - g.player.hull; }, shot = g => hurt(g, 60, 'bullet:'), ray = g => maul(g, .3, 'ray');
+  assert.equal(blow(60, false, shot), blow(5, false, shot), 'sin jefe no cambia'); for (const hit of [shot, ray]) { assert.ok(blow(60, true, hit) > blow(5, true, hit) * 1.3); } const g = at(150), top = stats(g).hull; assert.ok(blow(150, true, q => maul(q, .5)) < top, 'ningún golpe quita el casco entero'); assert.equal(blow(60, true, q => caught(q)), blow(5, true, q => caught(q)), 'quedar atrapado sigue quitando la mitad');
+});
+test('entre el reloj y el nivel cuenta la media; muy separados, el punto medio entre la media y el mayor', () => {
+  assert.equal(blend(100, 200), 150); assert.equal(blend(200, 100), 150); assert.equal(blend(100, 100), 100); assert.equal(blend(100, 1000), 775); assert.equal(blend(1000, 100), 775);
 });

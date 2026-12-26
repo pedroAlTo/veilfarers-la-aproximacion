@@ -1048,6 +1048,10 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   const home = (g, leg = g.here) => data.STAGES[g.route[leg]];
   const depth = (g, leg = g.here) => g.depths[leg], grade = (g, leg = g.here) => data.gradeAt(g.depths[leg]), crowdOf = g => home(g).room ? [0, 0] : data.crowdAt(depth(g));
   const bossLife = (kind, d) => data.FOES[kind].hp * data.bossAt(d) / data.BOSS_HP[Math.min(data.FOES[kind].at, 3)];
+  // Half way between what the clock asks and what the level asks; if they are far apart, nearer the greater.
+  const blend = (a, b) => { const top = Math.max(a, b), low = Math.min(a, b), [from, to] = data.RIVAL.apart, far = Math.max(0, Math.min(1, (top / low - from) / (to - from))), mean = (top + low) / 2; return mean + (top - mean) / 2 * far; };
+  const levelLife = (kind, life, level) => blend(life, data.FOES[kind].hp / data.BOSS_HP[Math.min(data.FOES[kind].at, 3)] * data.RIVAL.life * level ** 3);
+  const levelBlow = level => blend(1, Math.min(data.RIVAL.most, 1 + data.RIVAL.blow * Math.max(0, level - data.RIVAL.calm)));
   // Secret rooms and the Slipstream are extras: they take no step of the run.
   const extra = k => !!(data.STAGES[k].room || data.STAGES[k].lane), regions = route => route.filter(k => !extra(k));
   const depthsOf = route => route.map((_, i) => extra(route[i]) ? regions(route.slice(0, i)).length : regions(route.slice(0, i + 1)).length - 1);
@@ -2709,12 +2713,14 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   const clock = g => { const t = g.time - g.away; return t * data.DRAG + data.SURGE.k * Math.max(0, t - data.SURGE.from) ** 2 + depth(g) * data.STRIDE + g.head; }; // `away`: seconds in the Slipstream, which do not count. // A region tried again keeps the strength its enemies had.
   function spawn(g, kind, x, y, extra = {}) {
     // Fixed ones are born with the map, so they grow by step. A boss is stronger the later the ship reaches it.
-    const f = data.FOES[kind], late = depth(g), champ = !f.boss && !f.elite && !f.fixed && f.dmg > 0 && f.xp > 0 && !f.lone && !extra.plain && g.rng() < Math.min(data.RISE.most, data.RISE.champion * (g.threat - 2)), hp = (f.boss ? bossLife(kind, late) * (1 + data.RISE.boss * late) * (1 + clamp((clock(g) - data.REGION_TIME * (late + 1)) / 400, -0.15, 1.2)) : f.lone ? f.hp : f.hp * (f.fixed ? f.blast ? 1 : data.RISE.hp(late * data.REGION_TIME) : data.RISE.hp(clock(g)))) * (champ ? 3 : 1);
+    const f = data.FOES[kind], late = depth(g), champ = !f.boss && !f.elite && !f.fixed && f.dmg > 0 && f.xp > 0 && !f.lone && !extra.plain && g.rng() < Math.min(data.RISE.most, data.RISE.champion * (g.threat - 2)), hp = (f.boss ? levelLife(kind, bossLife(kind, late) * (1 + data.RISE.boss * late) * (1 + clamp((clock(g) - data.REGION_TIME * (late + 1)) / 400, -0.15, 1.2)), g.level) : f.lone ? f.hp : f.hp * (f.fixed ? f.blast ? 1 : data.RISE.hp(late * data.REGION_TIME) : data.RISE.hp(clock(g)))) * (champ ? 3 : 1);
     const foe = { id: ++g.ids, kind, x, y, hp, maxHp: hp, t: 0, dir: x > (g.player?.x || 0) ? -1 : 1, wait: 1 + g.rng() * 1.5, flash: 0, seed: g.rng() * 6.28, slow: 0, pearl: 0, champ, ...extra }; if (f.boss) foe.since = g.time; g.foes.push(foe); return foe;
   }
   // How much faster a weapon is because of an evolution of its own.
   const hurry = (g, id) => { const v = id === 'turret' && rank(g, 'vulcan'), x = id === 'option' && rank(g, 'crossfire'); return (v ? 1 + v.most * Math.min(1, g.kit.calm / 12) : 1) * (x ? 1 + x.rate : 1); };
   const boss = g => g.foes.find(f => data.FOES[f.kind].boss) || null;
+  // How much harder everything hits while a boss is fought. Not in the Slipstream, where the ship carries other arms.
+  const fury = g => !g.lane && boss(g) ? levelBlow(g.level) : 1;
   const near = (f, x, y, r) => { const info = data.FOES[f.kind], R = (f.r ?? info.r) + r; if (f.hull) return f.hull.some(h => (h.x - x) ** 2 + (h.y - y) ** 2 < (h.r + r) ** 2); if (!info.parts) return (f.x - x) ** 2 + (f.y - y) ** 2 < R * R; return Math.abs(f.y - y) < R && info.parts.some(p => (f.x + p * f.dir - x) ** 2 + (f.y - y) ** 2 < R * R); };
   const seen = (g, f, extra = 24) => Math.abs(f.x - g.player.x) < g.view.w + extra + 40 && Math.abs(f.y - g.player.y) < g.view.h + extra + 40;
   function strike(g, f, amount, id, quiet) {
@@ -2736,7 +2742,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   function hitTile(g, x, y, dmg) { if (g.den) return; if (g.lane) return chip(g, x, y, dmg); const i = Math.floor(y / TILE) * MAP_W + Math.floor(x / TILE), hp = g.world.hp.get(i); if (hp == null) return; if (hp > dmg) { g.world.hp.set(i, hp - dmg); g.world.changed.push(i); return; } const panel = g.world.tiles[i] === PANEL; clearTile(g.world, i); emit(g, 'crumble', { x: (i % MAP_W + .5) * TILE, y: (Math.floor(i / MAP_W) + .5) * TILE, panel }); if (panel && g.rng() < .12) drop(g, (i % MAP_W + .5) * TILE, (Math.floor(i / MAP_W) + .5) * TILE, 'credit'); }
   function hurt(g, amount, why = '') {
     const p = g.player; if (p.inv > 0 || g.state !== 'play' || dodge(g) || slips(g) || phased(g)) return false; g.fear = Math.min(FEAR_MAX, g.fear + 4 * g.kit.mul.fear); dropCapsule(g);
-    if (why !== 'wall') amount *= data.BLOW; if (p.charges > 0) { const left = wear(g, amount * (why.startsWith('bullet') ? 1 - data.SHIPS[g.ship].screen : 1)); if (left <= 1) { const n = amount * data.LEAK * Math.max(1 - data.PLATED, 1 - stats(g).armour / amount); p.hull = Math.max(1, p.hull - n); emit(g, 'number', { x: p.x, y: p.y - 22, value: Math.max(1, Math.round(n)), hurt: true }); p.inv = stats(g).safe + .2; wounded(g, amount, true); return true; } amount = left; }
+    if (why !== 'wall') amount *= data.BLOW * fury(g); if (p.charges > 0) { const left = wear(g, amount * (why.startsWith('bullet') ? 1 - data.SHIPS[g.ship].screen : 1)); if (left <= 1) { const n = amount * data.LEAK * Math.max(1 - data.PLATED, 1 - stats(g).armour / amount); p.hull = Math.max(1, p.hull - n); emit(g, 'number', { x: p.x, y: p.y - 22, value: Math.max(1, Math.round(n)), hurt: true }); p.inv = stats(g).safe + .2; wounded(g, amount, true); return true; } amount = left; }
     lose(g, amount, why); return true;
   }
   // A blow wears the shield down, and only what the shield cannot hold goes on to the hull. It gives back that part.
@@ -2745,11 +2751,11 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   // It comes back by itself, little by little, once nothing has hit the ship for a while.
   function mendShield(g, cells) { const p = g.player, top = stats(g).charges, was = p.charges; if (was >= top) return; p.charges = Math.min(top, was + cells); if (p.charges === top) emit(g, 'recharge'); }
   // The blow of a boss whose rule has not been played. The shield does not stop it: a cell takes off a part. Nor does the moment of safety after a smaller hit; that of a power does.
-  function maul(g, share, why = '') {
-    const p = g.player, s = stats(g); if (g.state !== 'play' || p.mauled > 0 || p.inv > (p.sore || 0) + .05) return false; let n = Math.min(.85, share * data.BLOW); if (p.charges > 0) { const part = Math.min(1, p.charges); wear(g, part * cell(g)); n *= 1 - .4 * part; } p.mauled = 1.5; emit(g, 'maul', { x: p.x, y: p.y, why }); lose(g, s.hull * n + s.armour, why); return true;
+  function maul(g, share, why = '', more = fury(g)) {
+    const p = g.player, s = stats(g); if (g.state !== 'play' || p.mauled > 0 || p.inv > (p.sore || 0) + .05) return false; let n = Math.min(.85, share * data.BLOW * more); if (p.charges > 0) { const part = Math.min(1, p.charges); wear(g, part * cell(g)); n *= 1 - .4 * part; } p.mauled = 1.5; emit(g, 'maul', { x: p.x, y: p.y, why }); lose(g, s.hull * n + s.armour, why); return true;
   }
   // Caught inside something that shuts: half of the hull, whatever it had to protect it.
-  function caught(g, why) { const p = g.player; p.inv = p.mauled = 0; p.charges = 0; return maul(g, data.TRAPPED / data.BLOW, why); }
+  function caught(g, why) { const p = g.player; p.inv = p.mauled = 0; p.charges = 0; return maul(g, data.TRAPPED / data.BLOW, why, 1); }
   function lose(g, amount, why) {
     const p = g.player; p.calm = 0; p.hull -= reflect(g, Math.max(2, amount * (1 - data.PLATED), amount - stats(g).armour)); p.inv = p.sore = stats(g).safe; g.steam = 0; stung(g); scar(g); touched(g); if (g.ship === 'nautilus') { for (const f of g.foes) if (near(f, p.x, p.y, 210)) f.slow = Math.max(f.slow, 2.5); for (const b of g.bullets) if ((b.x - p.x) ** 2 + (b.y - p.y) ** 2 < 32400) b.gone = true; emit(g, 'ink', { x: p.x, y: p.y }); } emit(g, 'hull', { x: p.x, y: p.y, why, amount }); wounded(g, amount); if (p.hull <= 0 && g.safe) p.hull = stats(g).hull; if (p.hull <= 0) deadly(g); if (p.hull <= 0) stubborn(g); if (p.hull <= 0 && g.perks.revive && !g.revived) { g.revived = true; p.hull = stats(g).hull / 2; p.inv = 3; g.bullets.length = 0; blast(g, p.x, p.y, 150, 200 * data.RISE.hp(clock(g)) / stats(g).damage); emit(g, 'revive', { x: p.x, y: p.y }); } if (p.hull <= 0) { p.hull = 0; g.state = 'over'; did(g, 'falls'); emit(g, 'boom', { x: p.x, y: p.y, r: 24, kind: 'player' }); emit(g, 'over'); }
   }

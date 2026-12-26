@@ -1,6 +1,6 @@
 // The way of the run: which two portals open after each boss, and what happens on going through one.
 // `g.route[leg]` is the region of each leg, and `g.depths[leg]` its step: how hard it is. The way back does not exist.
-import { STAGES, STAGE, FOES, BOSS_HP, WAY, SECRETS, OPTIONS, DRIFT, crowdAt, bossAt, gradeAt } from '../data/index.js';
+import { STAGES, STAGE, FOES, BOSS_HP, RIVAL, WAY, SECRETS, OPTIONS, DRIFT, crowdAt, bossAt, gradeAt } from '../data/index.js';
 import { buildRegion, wipe, flow, solidAt, LEGS, REGION_W, TILE, MID, END, ROOM } from './world.js';
 import { emit, settle, solid } from './game.js';
 import { setMission, STEPS } from './missions.js';
@@ -12,6 +12,10 @@ export const MAIN = [0, 1, 2, 3]; // The way a test or a tool takes when it does
 export const home = (g, leg = g.here) => STAGES[g.route[leg]];
 export const depth = (g, leg = g.here) => g.depths[leg], grade = (g, leg = g.here) => gradeAt(g.depths[leg]), crowdOf = g => home(g).room ? [0, 0] : crowdAt(depth(g));
 export const bossLife = (kind, d) => FOES[kind].hp * bossAt(d) / BOSS_HP[Math.min(FOES[kind].at, 3)];
+// Half way between what the clock asks and what the level asks; if they are far apart, nearer the greater.
+export const blend = (a, b) => { const top = Math.max(a, b), low = Math.min(a, b), [from, to] = RIVAL.apart, far = Math.max(0, Math.min(1, (top / low - from) / (to - from))), mean = (top + low) / 2; return mean + (top - mean) / 2 * far; };
+export const levelLife = (kind, life, level) => blend(life, FOES[kind].hp / BOSS_HP[Math.min(FOES[kind].at, 3)] * RIVAL.life * level ** 3);
+export const levelBlow = level => blend(1, Math.min(RIVAL.most, 1 + RIVAL.blow * Math.max(0, level - RIVAL.calm)));
 // Secret rooms and the Slipstream are extras: they take no step of the run.
 const extra = k => !!(STAGES[k].room || STAGES[k].lane), regions = route => route.filter(k => !extra(k));
 export const depthsOf = route => route.map((_, i) => extra(route[i]) ? regions(route.slice(0, i)).length : regions(route.slice(0, i + 1)).length - 1);
