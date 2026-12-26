@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.38.2**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.38.3**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 92 naves (una por cada jefe, y una por cada casa, ancestro y facción), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -195,7 +195,12 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - Las naves que salen con el arma evolucionada tienen el efecto desde el principio.
 - Se explica en el hangar, al desbloquear la nave y en la carta de mejora. Primeros números: el autor los afinará.
 
+## Capas descolocadas (arreglado en 0.38.3)
+- **Qué se veía:** a ratos, la nave fuera de su escudo, el cofre lejos de su brillo, el láser separado de sus emisores. **Causa más probable:** el navegador reinicia por su cuenta uno de los tres lienzos (A, N, E) y este pierde su escala, que solo se ponía al cambiar el tamaño. Vaciar a mano el lienzo A da la misma imagen, con la misma proporción.
+- **Arreglo:** `square()` en `src/draw/view.js` fija escala y estado de los tres al empezar cada imagen; con `contextrestored` se repintan los trozos del mapa. No volver a poner nada de esto solo en `resize`.
+
 ## Modo desarrollador y amenaza (0.29.0)
+- **Fases (0.38.3):** pestaña *Stages*, junto a *Boss*: las 12 laterales (cada una con su aspecto) y todas las regiones normales, secretas incluidas, desde su comienzo (`PHASES`). En las laterales, *Begin at* permite empezar al principio, a un cuarto, a la mitad o a tres cuartos (`STARTS`); lo que queda atrás se quita. Se juegan enteras, con su jefe al final, y con las mismas opciones de nave, nivel y equipo.
 - **Dónde:** botón *Developer* de la portada (junto a *Reset progress*; los dos se quitarán antes de vender). Pantalla en `src/screens/developer.js`, reglas en `src/rules/trial.js`, pruebas en `tests/trial.test.js`.
 - **Qué permite:** elegir jefe (`RIVALS`: los 18 de región, los 12 del Slipstream, el Devorador, o ninguno), cualquier nave aunque esté bloqueada, y nivel de cada arma, módulo, arma evolucionada, evolución y amplificador (cada pulsación sube uno; tras el último, vuelve a cero). Una evolución trae sus piezas. *Random kit* sube la nave nivel a nivel con las ofertas del propio juego. Condiciones: regiones ya pasadas, minuto, nivel, taller (nada, el tuyo, entero), arma y misiles en el Slipstream, y si la nave puede morir (`g.safe`: recibe los golpes, pero al llegar a cero se rellena).
 - **Devourer timer:** apagado, normal, a un minuto o completo (llega ya). En la pausa de una prueba, *Devourer: now* lo completa en cualquier momento; también *Repeat test* y *Change test*.

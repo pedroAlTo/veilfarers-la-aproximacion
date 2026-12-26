@@ -16,8 +16,13 @@ RIVALS.push({ kind: 'devourer', stage: STAGE.belt, name: 'The Devourer', place: 
 // A secret room of each kind, in front of the wall that hides it.
 for (const [holds, name] of [['chest', 'Secret rooms: chests'], ['ship', 'Secret rooms: a ship'], ['portal', 'Secret rooms: a portal'], ['boss', 'Secret rooms: a boss']]) RIVALS.push({ kind: 'secret-' + holds, holds, stage: STAGE.belt, name, place: 'In front of the wall' });
 
+// Every stage, from its start: the side-scrolling ones, each with its look, and the regions of the map. `kind` is only its name in a plan.
+export const PHASES = [...THEMES.map(t => ({ kind: 'lane-' + t.art, phase: true, face: t.boss, stage: STAGE.slipstream, theme: t.art, name: t.name.replace('Slipstream: ', ''), place: FOES[t.boss].boss })), ...STAGES.flatMap((s, stage) => s.lane ? [] : [{ kind: 'region-' + s.id, phase: true, face: [s.boss || []].flat()[0], stage, name: s.name, place: s.room ? 'Secret region' : 'Region' }])];
+// Where a side-scrolling stage begins, in parts of the way to its boss.
+export const STARTS = [['The start', 0], ['A quarter in', .25], ['Halfway', .5], ['Three quarters in', .75]];
+
 export const HUNTS = ['Off', 'Normal', '1 minute left', 'Full: it comes'], WORKS = ['Nothing', 'Yours', 'Everything'], NOTHING = () => ({ weapons: {}, modules: {}, evolved: {}, fused: {}, amps: {}, power: {} });
-export const PLAN = () => ({ boss: 'bastion', ship: 'vanguard', depth: 0, minute: 0, level: 1, work: 1, hunt: 0, safe: 0, gun: 'focus', guns: 1, missile: '', missiles: 1, gear: NOTHING() });
+export const PLAN = () => ({ boss: 'bastion', start: 0, ship: 'vanguard', depth: 0, minute: 0, level: 1, work: 1, hunt: 0, safe: 0, gun: 'focus', guns: 1, missile: '', missiles: 1, gear: NOTHING() });
 
 // Something on board, with everything that it is made of.
 function fit(g, id) {
@@ -29,15 +34,19 @@ export function equip(g, gear) {
   const up = (id, n) => { fit(g, id); const was = levelOf(g, id), evo = id.startsWith('evo_'); if (n > was) { (evo ? g.evolved : g.fused)[evo ? id.slice(4) : id] = n; raise(g, id, n - was); } };
   for (const [id, n] of Object.entries(gear.evolved)) up('evo_' + id, n); for (const [id, n] of Object.entries(gear.fused)) up(id, n);
 }
-const works = (plan, perks) => [{}, perks, Object.fromEntries(Object.entries(PERKS).map(([id, p]) => [id, p.max]))][plan.work] || {}, rival = plan => RIVALS.find(r => r.kind === plan.boss) || RIVALS[0], before = n => Array.from({ length: n }, (_, i) => i ? 1 + (i - 1) % 3 : 0);
+export { rival };
+const works = (plan, perks) => [{}, perks, Object.fromEntries(Object.entries(PERKS).map(([id, p]) => [id, p.max]))][plan.work] || {}, rival = plan => [...RIVALS, ...PHASES].find(r => r.kind === plan.boss) || RIVALS[0], before = n => Array.from({ length: n }, (_, i) => i ? 1 + (i - 1) % 3 : 0);
 
 export function trial(plan, { seed = 7, perks = {}, found = [], hard = false } = {}) {
   const r = rival(plan), lane = STAGES[r.stage].lane, g = newGame({ seed, route: [...before(plan.depth + (lane ? 1 : 0)), r.stage], theme: r.theme, ship: plan.ship, perks: works(plan, perks), found, hard, known: { devourer: 1, reach: plan.depth + 1 } }), p = g.player;
   g.time = plan.minute * 60; g.head = 0; g.pending = []; g.level = plan.level; g.tier = Math.max(g.tier, tierOf(plan.depth + 1)); g.events.length = 0; g.safe = !!plan.safe; g.hope = HOPE_MAX; equip(g, plan.gear); g.threat = threatOf(g);
   const s = stats(g); p.hull = s.hull; p.charges = s.charges; const hunt = r.kind === 'devourer' ? 3 : plan.hunt; g.slain = !hunt; if (hunt) g.doom = [0, Math.max(g.time + DEVOURER.warn + 1, DEVOURER.at + DEVOURER.extra * plan.depth), g.time + DEVOURER.warn, g.time][hunt]; if (hunt === 3) g.woken = true;
-  if (lane) { const L = g.lane; g.world.growths.length = 0; Object.assign(L, { x: X0 + LANE.stop * TILE, next: SCRIPT.length, scroll: 0, guard: worth(g).hits, gun: plan.gun, arms: { [plan.gun]: plan.guns, ...(plan.missile ? { [plan.missile]: plan.missiles } : {}) } }); p.x = L.x - g.view.w * .55; p.y = CY; }
+  if (lane) {
+    const L = g.lane, w = g.world, x = r.phase ? L.x + (X0 + LANE.stop * TILE - L.x) * (STARTS[plan.start] || STARTS[0])[1] : X0 + LANE.stop * TILE, edge = x + g.view.w; if (!r.phase) w.growths.length = 0; else if (plan.start) { w.machines = w.machines.filter(m => m.x > edge); w.growths = w.growths.filter(at => at > edge); }
+    Object.assign(L, { x, ...(r.phase ? { next: plan.start ? SCRIPT.findIndex(s => X0 + s.at * TILE > edge) : 0 } : { next: SCRIPT.length, scroll: 0 }), guard: worth(g).hits, gun: plan.gun, arms: { [plan.gun]: plan.guns, ...(plan.missile ? { [plan.missile]: plan.missiles } : {}) } }); p.x = L.x - g.view.w * .55; p.y = CY;
+  }
   else if (r.holds) { buried(g, r.holds); }
-  else if (r.kind && r.kind !== 'devourer') { const a = arena(g.here); g.want = r.kind; g.round[g.here] = 1; g.beacons[g.here] = BEACONS; p.x = a.x0 + 72; p.y = MID * TILE; }
+  else if (r.kind && r.kind !== 'devourer' && !r.phase) { const a = arena(g.here); g.want = r.kind; g.round[g.here] = 1; g.beacons[g.here] = BEACONS; p.x = a.x0 + 72; p.y = MID * TILE; }
   return g;
 }
 // Builds the region again until it has that room, and leaves the ship before its wall.
