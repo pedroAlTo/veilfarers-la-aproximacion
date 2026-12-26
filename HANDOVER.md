@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.28.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.29.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 92 naves (una por cada jefe, y una por cada casa, ancestro y facción), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -144,6 +144,16 @@ El autor lo pidió para probarlo. Es el mismo `game/` dentro de una ventana de E
 - El progreso va a `%APPDATA%\Veilfarers Survivors`, aparte del que haya en el navegador. No se copia de uno a otro.
 - Sin firma digital: Windows avisa de editor desconocido.
 - **Comprobado** con la versión de Linux del mismo programa: abre, juega, guarda, cambia de pantalla y cierra. **El `.exe` no se ha podido ver funcionando**: en Wine 9 arranca, pero ahí ningún Electron abre ventanas, tampoco el original sin el juego. Falta probarlo en un Windows real, con mando y con tarjeta gráfica.
+
+## Modo desarrollador y amenaza (0.29.0)
+- **Dónde:** botón *Developer* de la portada (junto a *Reset progress*; los dos se quitarán antes de vender). Pantalla en `src/screens/developer.js`, reglas en `src/rules/trial.js`, pruebas en `tests/trial.test.js`.
+- **Qué permite:** elegir jefe (`RIVALS`: los 18 de región, los 12 del Slipstream, el Devorador, o ninguno), cualquier nave aunque esté bloqueada, y nivel de cada arma, módulo, arma evolucionada, evolución y amplificador (cada pulsación sube uno; tras el último, vuelve a cero). Una evolución trae sus piezas. *Random kit* sube la nave nivel a nivel con las ofertas del propio juego. Condiciones: regiones ya pasadas, minuto, nivel, taller (nada, el tuyo, entero), arma y misiles en el Slipstream, y si la nave puede morir (`g.safe`: recibe los golpes, pero al llegar a cero se rellena).
+- **Devourer timer:** apagado, normal, a un minuto o completo (llega ya). En la pausa de una prueba, *Devourer: now* lo completa en cualquier momento; también *Repeat test* y *Change test*.
+- **No deja rastro:** `log.trial` hace que `add`, `deeds` y `meet` no apunten nada. La configuración se guarda en `vf-aprox-trial`.
+- **Fallo corregido:** en el Slipstream el reloj de los enemigos iba hacia atrás (`g.head -= dt` restaba más de lo que `DRAG` sumaba): cada fase lateral quitaba amenaza. Ahora `g.away` cuenta esos segundos y `clock` los descuenta: se para.
+- **Curva (`SURGE`, `src/data/enemies.js`):** petición del autor (nivel 77 con amenaza 25 a los 54 min). Hasta el minuto 15, igual que antes; desde ahí acelera. Con el ritmo de regiones habitual: 22 a los 24 min, 30 a los 30, 50 a los 42 y unos 72 a los 54. Afecta a vida, golpes y todo lo que depende de `clock`; la vida de los jefes sigue con su mismo tope. La velocidad de las balas (`RISE.swift`) cuenta la mitad desde el nivel 14, para que no se dispare.
+- **Rendimiento, dato del autor (RTX 3060, minuto 54, pantalla llena):** 31 imágenes/s; reglas 10,4 ms, dibujo 14,4, tarjeta 11,4, y la imagen ya en el nivel de calidad más bajo. El freno es el procesador (reglas y dibujo), así que bajar la resolución apenas ayuda. Pendiente.
+- **Sin comprobar:** el equilibrio de la nueva curva en partidas largas de verdad.
 
 ## Naves que alabean: casas, ancestros y facciones (0.28.0)
 

@@ -1,8 +1,8 @@
 // How the enemies of each place attack. All of them give a warning: a pause, a line or a light that grows.
-import { FOES, paceOf } from '../data/index.js';
+import { FOES, RISE, paceOf } from '../data/index.js';
 import { aim, bullet, chase, emit, heading, seen, spawn, walk } from './game.js';
 import { rayLength } from './world.js';
-const nose = f => f.x + f.dir * FOES[f.kind].size[0] * .42, look = f => FOES[f.kind].look === 'veil' ? 'veil' : 'ember', quick = g => 1 + .014 * g.threat;
+const nose = f => f.x + f.dir * FOES[f.kind].size[0] * .42, look = f => FOES[f.kind].look === 'veil' ? 'veil' : 'ember', quick = g => RISE.swift(g.threat);
 const ready = (g, f, dt) => (f.wait -= dt) < 0 && f.clear && seen(g, f, -50);
 const face = (g, f) => { f.dir = Math.sign(g.mark.x - f.x) || 1; };
 // The large ones leave room to each other, so that each can be told apart.

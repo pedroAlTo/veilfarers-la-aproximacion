@@ -53,7 +53,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     return { html: () => `<div class="deck">${bar('Hangar', `${FLEET.filter(log.open).length} / ${FLEET.length} ships available`, 'home', log.totals.cores)}<div class="split"><div class="grid bays" data-scroll role="group" aria-label="Ship">${FLEET.map(tile).join('')}</div><aside class="glass dossier">${sheet(ui.shown)}</aside></div></div>` };
   }
 
-  const version = "0.28.0";
+  const version = "0.29.0";
 
   // The first screen, over the hangar, and how to play.
   function createTitle(ui) {
@@ -69,7 +69,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
       padControls,
       html() {
         const s = data.SHIPS[view.ship], t = log.totals, best = [load('best') && `Best time ${time(load('best'))}`, t.deepest > 1 && `Furthest: region ${t.deepest}`, t.rooms && `Secret rooms ${t.rooms}`].filter(Boolean).join(' · ');
-        return `${dock()}<div class="deck home"><div class="tools">${bank(t.cores)}<button data-go="controls" class="plain slim">Controls</button><button data-go="hard" class="plain slim" title="Hard: walls take a tenth of your hull">${load('hard') ? 'Hard: walls hurt' : 'Difficulty: Normal'}</button><button data-go="wipeask" class="plain slim" title="For testing: ships, workshop and records go back to nothing">Reset progress</button>${ui.extras('slim')}${desktop ? '<button data-go="quit" class="plain slim">Quit</button>' : ''}</div>
+        return `${dock()}<div class="deck home"><div class="tools">${bank(t.cores)}<button data-go="controls" class="plain slim">Controls</button><button data-go="hard" class="plain slim" title="Hard: walls take a tenth of your hull">${load('hard') ? 'Hard: walls hurt' : 'Difficulty: Normal'}</button><button data-go="wipeask" class="plain slim" title="For testing: ships, workshop and records go back to nothing">Reset progress</button><button data-go="dev" class="plain slim" title="For testing: any boss, with any ship and equipment">Developer</button>${ui.extras('slim')}${desktop ? '<button data-go="quit" class="plain slim">Quit</button>' : ''}</div>
         <section class="lobby"><img class="logo" src="${ui.picture('logo.png')}" alt="VeilFarers"><h1>The Approach</h1><p>The <b>Prosperity</b> vanished six months ago. Its signal is back, on the far side of the storm. Reach the freighter.</p><nav>${KEYS.map(([go, name], i) => `<button data-go="${go}" class="key${i ? ' plain' : ''}"><small>0${i + 1}</small>${name}</button>`).join('')}</nav></section>
         <div class="readout panel">${scope(`<img src="${view.S.poster[view.ship]}" alt="">`)}<div><small>Active ship / ${s.role}</small><strong>${s.name}</strong></div>${meters(s)}<div><small>Starting ${Object.keys(s.start).length > 1 ? 'weapons' : 'weapon'}</small>${guns(ui, s)}</div><div><small>Special power</small><strong class="power">${s.power.name}</strong></div></div><p class="version">${best ? best + ' · ' : ''}Version ${version.replace(/\.0$/, '')}</p></div>`;
       },
@@ -168,10 +168,12 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     const way = () => { const g = ui.g; return `<ol class="way" aria-label="Route">${g.route.map((k, i) => `<li${i === g.here ? ' aria-current="step"' : ''} style="--rim:${draw.PLACES[k].rim}">${data.STAGES[k].name}</li>`).join('')}${g.portals.length ? `<li class="next">${g.portals.map(o => `<span style="--rim:${draw.rimOf(o)}">${draw.nameOf(o)}</span>`).join('<i>or</i>')}</li>` : ''}</ol>`; };
     const hunt = () => { const g = ui.g, n = Math.max(0, Math.ceil(g.doom - g.time)); return g.slain ? '' : `<p class="hunt">${g.beast || g.scent ? 'The Devourer is after you' : `The Devourer arrives in <b>${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}</b>. Each region you pass puts it further away.`}</p>`; };
     const work = () => `<button data-go="workshop" class="plain">Workshop: ${ui.log.totals.cores}<i class="gem"></i></button>`;
+    // In a test of the author: the same again, another one, or the Devourer at once.
+    const again = first => ui.trial ? `<button data-go="trial"${first ? '' : ' class="plain"'}>Repeat test</button><button data-go="dev" class="plain">Change test</button>` : '', call = () => ui.trial && !ui.g.beast && !rules.home(ui.g).lane ? '<button data-go="summon" class="plain">Devourer: now</button>' : '';
     return {
-      pause: () => { const g = ui.g; return `<div class="card wide paused"><div class="top"><h1>Paused</h1><p class="note">Tactical map / ${rules.home(g).name}</p></div><canvas id="bigmap" aria-label="Map of the region"></canvas>${way()}<div class="top"><p class="note">${rules.home(g).room ? 'Secret room' : rules.home(g).lane ? 'Extra stage' : `Mission ${g.round[g.here] + 1} of 2 · ${mission().name} ${Math.min(rules.BEACONS, g.beacons[g.here])}/${rules.BEACONS}`}</p><p class="sums">Secrets ${g.secrets}/${g.secretTotal}<span>Cores ${g.cores}</span></p></div><p>${rules.home(g).room || rules.home(g).lane ? rules.home(g).text : mission().text}</p>${hunt()}${ui.upgrades.build()}<div class="go"><button data-go="resume">Resume</button><button data-go="start" class="plain">Start over</button><button data-go="hangar" class="plain">Change ship</button><button data-go="zoom" class="plain">Camera: <span id="zoomname">${draw.ZOOMS[ui.view.zoom][1]}</span></button>${g.auto == null ? '' : `<button data-go="auto" class="plain">Supplies: ${{ repair: 'always repairs', credit: 'always credits' }[g.auto] || 'ask me'}</button>`}${ui.extras()}</div></div>`; },
-      over: () => `${scene(ui.g.route[ui.g.here])}<div class="card"><h1>Ship lost</h1>${way()}${totals()}<div class="go">${ui.g.stage ? '<button data-go="retry">Retry this region</button><button data-go="start" class="plain">Start over</button>' : '<button data-go="start">New run</button>'}${work()}<button data-go="hangar" class="plain">Change ship</button></div></div>`,
-      win: () => `<div class="scene"><img src="${draw.frame('paint-galaxy.webp')}" alt=""></div><div class="card"><h1>Prosperity in Sight</h1><p>The freighter is intact. The lights are still on and nobody answers. The hatch opens by itself.</p>${way()}${totals()}${ui.upgrades.build()}<div class="go"><button data-go="start">New run</button>${work()}<button data-go="hangar" class="plain">Change ship</button></div></div>`,
+      pause: () => { const g = ui.g; return `<div class="card wide paused"><div class="top"><h1>Paused</h1><p class="note">Tactical map / ${rules.home(g).name}</p></div><canvas id="bigmap" aria-label="Map of the region"></canvas>${way()}<div class="top"><p class="note">${rules.home(g).room ? 'Secret room' : rules.home(g).lane ? 'Extra stage' : `Mission ${g.round[g.here] + 1} of 2 · ${mission().name} ${Math.min(rules.BEACONS, g.beacons[g.here])}/${rules.BEACONS}`}</p><p class="sums">Secrets ${g.secrets}/${g.secretTotal}<span>Cores ${g.cores}</span></p></div><p>${rules.home(g).room || rules.home(g).lane ? rules.home(g).text : mission().text}</p>${hunt()}${ui.upgrades.build()}<div class="go"><button data-go="resume">Resume</button>${again()}${call()}<button data-go="start" class="plain">Start over</button><button data-go="hangar" class="plain">Change ship</button><button data-go="zoom" class="plain">Camera: <span id="zoomname">${draw.ZOOMS[ui.view.zoom][1]}</span></button>${g.auto == null ? '' : `<button data-go="auto" class="plain">Supplies: ${{ repair: 'always repairs', credit: 'always credits' }[g.auto] || 'ask me'}</button>`}${ui.extras()}</div></div>`; },
+      over: () => `${scene(ui.g.route[ui.g.here])}<div class="card"><h1>Ship lost</h1>${way()}${totals()}<div class="go">${ui.trial ? again(true) : ui.g.stage ? '<button data-go="retry">Retry this region</button><button data-go="start" class="plain">Start over</button>' : '<button data-go="start">New run</button>'}${work()}<button data-go="hangar" class="plain">Change ship</button></div></div>`,
+      win: () => `<div class="scene"><img src="${draw.frame('paint-galaxy.webp')}" alt=""></div><div class="card"><h1>Prosperity in Sight</h1><p>The freighter is intact. The lights are still on and nobody answers. The hatch opens by itself.</p>${way()}${totals()}${ui.upgrades.build()}<div class="go">${again(true)}<button data-go="start"${ui.trial ? ' class="plain"' : ''}>New run</button>${work()}<button data-go="hangar" class="plain">Change ship</button></div></div>`,
     };
   }
 
@@ -235,7 +237,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
       mission: e => banner(`Mission 2: ${data.MISSIONS[e.id].name}`, data.MISSIONS[e.id].text, 'good', 3.6), missiondone: e => { if (!ui.log.totals['done_' + e.id]) count('kinds', 1); count('done_' + e.id, 1); count('missions', 1); },
       dropped: () => banner('Pod lost', 'Go back for it.', 'danger', 1.6), capsule: e => banner(`Pod ${e.count} aboard`, 'Take it to the shuttle.', 'good', 1.6), relay: () => banner('Transmitting', 'Stay inside the circle.', 'good', 1.6), lost: () => banner('Freighter lost', 'Another one leaves from the last leg.', 'danger'),
       mast: () => banner('Repeater running', 'Do not let them destroy it.', 'good', 1.6), fallen: () => banner('Repeater down', 'It restarts in a few seconds.', 'danger', 2), probe: () => banner('Probe active', 'Destroy enemies inside the circle.', 'good', 1.8), loaded: e => banner('Charge aboard', `It blows in ${Math.ceil(e.life)} seconds. Take it to the shuttle.`, 'danger', 2.2), burnt: () => banner('The charge blew up', 'There is another where you found it.', 'danger', 2.2), courier: () => banner('Courier in sight', 'It runs. Cut it off.', 'good', 1.4), rift: () => banner('Rift open', 'It takes damage now.', 'good', 1.2),
-      signal: () => banner('Distress signal', 'A lost ship is nearby, behind a wall that breaks.', 'good', 3.4), found: e => { if (!e.ship) return; ui.log.add('ship_' + e.ship, 1); ui.won.push(e.ship); ui.unlock.add(e.ship, data.UNVEIL.at + data.UNVEIL.leave + .4); }, unveil: e => banner(e.ship ? data.SHIPS[e.ship].name : 'Only a wreck', `<q>${say(e.ship ? data.FOUND_WORDS : data.WRECK_WORDS)}</q><br><small>${e.ship ? 'Ship recovered. It waits in the hangar.' : 'Its cores stay in the workshop.'}</small>`, 'good', 5), cores: e => count('cores', e.n), revive: () => banner('Second Life', 'You return with half the hull.', 'good', 2.4),
+      signal: () => banner('Distress signal', 'A lost ship is nearby, behind a wall that breaks.', 'good', 3.4), found: e => { if (!e.ship || ui.log.trial) return; ui.log.add('ship_' + e.ship, 1); ui.won.push(e.ship); ui.unlock.add(e.ship, data.UNVEIL.at + data.UNVEIL.leave + .4); }, unveil: e => banner(e.ship ? data.SHIPS[e.ship].name : 'Only a wreck', `<q>${say(e.ship ? data.FOUND_WORDS : data.WRECK_WORDS)}</q><br><small>${e.ship ? 'Ship recovered. It waits in the hangar.' : 'Its cores stay in the workshop.'}</small>`, 'good', 5), cores: e => count('cores', e.n), revive: () => banner('Second Life', 'You return with half the hull.', 'good', 2.4),
       gate: e => { count('boss' + e.kind, 1); count('bosses', 1); const last = ui.g.portals.some(o => o.to === 'win'), odd = ui.g.portals.some(o => o.secret); banner(odd ? 'Two portals. One of them should not be there.' : 'Two portals', last ? 'The Prosperity, or deeper into the Veil. There is no way back.' : 'Choose where to go. There is no way back.', 'good', 4); if (ui.g.portals.some(o => o.lane)) banner('Three portals', 'The one in the middle is the Slipstream: an extra stage with its own prize.', 'good', 5); }, win: () => count('wins', 1), beaten: e => { if ('beat_' + e.kind in ui.log.totals) count('beat_' + e.kind, 1); }, boss: e => banner(data.FOES[e.kind].boss, '', 'danger'), phase: e => data.BOSSES[e.kind]?.form === e.level || banner(`Phase ${e.level}`, '', 'danger', 1.6),
       activate: e => banner(data.FOES[e.kind].boss, 'It wakes up.', 'danger', 2.2), transform: e => banner(data.BOSSES[e.kind].name, '', 'danger', 2.8),
       inside: e => e.kind === 'hangar' ? banner('Inside its hangar', '', 'danger', 1.8) : banner('Swallowed', '', 'danger', 1.8), spat: e => e.kind === 'hangar' ? e.won ? banner('Reactor broken', '', 'good', 2.4) : e.own ? banner('Out in time', '', 'good', 1.2) : banner('It vented its reactor', 'Half of the hull is gone.', 'danger', 2.4) : banner(e.won ? 'It coughs you out' : 'It spits out what is left', e.won ? '' : 'Half of the hull is gone.', e.won ? 'good' : 'danger', 2.4),
@@ -285,10 +287,10 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
 
   // The two charge bars: tubes of plasma. The drawing is the author's (art/plasma/tubos.js), as it came: a clear canvas over the metal of the button.
   // Blue, the power of the ship, and gold once it is full; violet, the shot that is being held. It reads the width that hud.js gives to the `b` of each button, and its class `ready`.
-  const sin=Math.sin, clamp$1=x=>Math.min(1,Math.max(0,x));
+  const sin=Math.sin, clamp$2=x=>Math.min(1,Math.max(0,x));
   function paint(c,w,h,value,t,ready=value>=1,reduced=false,seed=0,mode="nova"){
    const wave=mode==="wave";
-   const p=clamp$1(value),on=ready&&p>=1, a=on?(wave?'#ce42ff':'#ff9b11'):(wave?'#8c55ff':'#00c7ff'), b=on?(wave?'#ffe1ff':'#fff39a'):(wave?'#ddacff':'#93fbff');
+   const p=clamp$2(value),on=ready&&p>=1, a=on?(wave?'#ce42ff':'#ff9b11'):(wave?'#8c55ff':'#00c7ff'), b=on?(wave?'#ffe1ff':'#fff39a'):(wave?'#ddacff':'#93fbff');
    t=reduced ? .42 : t+seed;
    c.save();c.clearRect(0,0,w,h);c.lineJoin='round';c.lineCap='round';
    const x=18,y=11,L=w-39,H=h-23,e=x+L*p;
@@ -337,7 +339,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
    function tick(ms){
    if(!el.isConnected){stop();return}raf=requestAnimationFrame(tick);
    if(!w||!h||document.hidden||ms-last<1000/40)return;
-   let v=clamp$1((parseFloat(bar.style.width)||0)/90),ready=el.classList.contains('ready')&&v>=1,still=motion.matches||!v;
+   let v=clamp$2((parseFloat(bar.style.width)||0)/90),ready=el.classList.contains('ready')&&v>=1,still=motion.matches||!v;
    const tone=typeof mode==='function'?mode():mode; if(el.dataset.tone!==tone)el.dataset.tone=tone;let key=tone+'-'+v+'-'+ready+'-'+still;if(key===prev&&still)return;prev=key;last=ms;
    if(el.hasAttribute('data-full')!==ready)el.toggleAttribute('data-full',ready);paint(ctx,w,h,v,ms/1000,ready,motion.matches,seed,tone);
    }
@@ -491,13 +493,13 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
   }
 
   // The iris of the curtain: a bulkhead in two halves, and eight blades that lock in the middle. The drawing and its movement are the author's (art/diafragma/diafragma.js), as they came.
-  const clamp = x => Math.max(0, Math.min(1, x)), S = x => (x = clamp(x), x * x * (3 - 2 * x)), rad = Math.PI / 180;
+  const clamp$1 = x => Math.max(0, Math.min(1, x)), S = x => (x = clamp$1(x), x * x * (3 - 2 * x)), rad = Math.PI / 180;
   const pose = v => ({ lateral: 1 - S(v / .355), angle: 62 * (1 - S((v - .302) / .57)), lock: S((v - .872) / .128), sealed: v >= .872 });
   function shine(c, x, y, r, tint, a) { if (a <= 0) return; c.save(); const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, tint); g.addColorStop(1, tint + '00'); c.globalCompositeOperation = 'lighter'; c.globalAlpha = a; c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); c.restore(); }
   // `art`: { panel, blade, hub }. `progress`: from 0, open, to 1, locked.
   function drawIris(c, art, progress) {
     const w = c.canvas.width, h = c.canvas.height; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, w, h); if (!(progress > 0) || !w || !h) { c.restore(); return; }
-    const { lateral, angle, lock, sealed } = pose(clamp(progress)); if (sealed) { c.fillStyle = '#03070a'; c.fillRect(0, 0, w, h); } // the soft edges too, once the screen may change behind
+    const { lateral, angle, lock, sealed } = pose(clamp$1(progress)); if (sealed) { c.fillStyle = '#03070a'; c.fillRect(0, 0, w, h); } // the soft edges too, once the screen may change behind
     const s = Math.max(h / 941, 0), extra = Math.max(0, (w / s - 1672) / 2), gap = (840 + extra) * lateral; c.translate((w - 1672 * s) / 2, 0); c.scale(s, s); c.imageSmoothingEnabled = true;
     if (gap < .001) {
       c.save(); c.translate(834, 467); c.beginPath(); c.arc(0, 0, 401, 0, 2 * Math.PI); c.clip(); const turn = i => { c.rotate(i * Math.PI / 4); c.translate(445, 0); c.rotate(-angle * rad); c.translate(-445, 0); };
@@ -534,11 +536,40 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     };
   }
 
+  // For the author: choose a boss, the ship, what it carries and how things stand, and go straight there. The rules are in rules/trial.js.
+  const FACE = Object.fromEntries(Object.entries(data.PRIZES).map(([ship, kind]) => [kind, ship])), wrap = (n, top) => (n + top + 1) % (top + 1), next = (list, now, d) => list[(list.indexOf(now) + d + list.length) % list.length], clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+  const EVOLVED = Object.keys(data.WEAPONS).filter(id => data.WEAPONS[id].evolution);
+  const SHELVES = [['weapons', 'Weapons', Object.keys(data.WEAPONS), data.MAX_LEVEL, id => data.WEAPONS[id].name], ['modules', 'Modules', Object.keys(data.MODULES), data.MAX_LEVEL, id => data.MODULES[id].name], ['evolved', 'Evolved', EVOLVED, data.TOP_RANK, id => data.WEAPONS[id].evolution.name, 'evo-'], ['fused', 'Evolutions', Object.keys(data.FUSIONS), data.TOP_RANK, id => data.FUSIONS[id].name], ['amps', 'Amplifiers', Object.keys(data.AMPS), data.AMP_TOP, id => data.AMPS[id].name]], TABS = ['Boss', 'Ship', ...SHELVES.map(s => s[1])];
+  function createDeveloper(ui) {
+    let tab = 0, plan = rules.PLAN(); try { const old = JSON.parse(read('trial') || '{}'); plan = { ...plan, ...old, gear: { ...rules.NOTHING(), ...old.gear } }; } catch { /* a broken plan starts again */ }
+    if (!data.SHIPS[plan.ship]) plan.ship = 'vanguard';
+    const boss = () => rules.RIVALS.find(r => r.kind === plan.boss) || rules.RIVALS[0], poster = id => id ? `<img class="icon" src="${ui.view.S.poster[id]}" alt="">` : '<i class="icon"></i>', tile = (act, on, face, name, more, end = '') => `<button data-dev="${act}" class="tile unit" aria-pressed="${on}">${face}<span><b>${name}</b>${more}</span><em>${end}</em></button>`;
+    const shelf = ([key, , list, top, name, set]) => list.map(id => { const least = key === 'weapons' && data.SHIPS[plan.ship].start[id] || 0, n = Math.max(least, plan.gear[key][id] || 0); return tile(`gear:${key}.${id}`, n > 0, ui.icon(id, set), name(id), top > 5 ? '' : ticks(n, top), n ? `${n}/${top}` : ''); }).join('');
+    const grid = () => tab === 0 ? rules.RIVALS.map(r => tile(`boss:${r.kind}`, r === boss(), poster(r.kind === 'devourer' ? 'devourer' : FACE[r.kind]), r.name, `<small>${r.place}</small>`)).join('') : tab === 1 ? Object.keys(data.SHIPS).map(id => tile(`ship:${id}`, id === plan.ship, poster(id), data.SHIPS[id].name, `<small>${data.SHIPS[id].role}</small>`)).join('') : shelf(SHELVES[tab - 2]);
+    const knob = (key, name, value) => `<li><span>${name}</span><button data-dev="${key}:-1" class="plain slim" aria-label="${name}: less">−</button><b>${value}</b><button data-dev="${key}:1" class="plain slim" aria-label="${name}: more">+</button></li>`;
+    const sheet = () => {
+      const r = boss(), lane = !!r.theme, held = SHELVES.map(([key,, , , , set]) => Object.entries(plan.gear[key]).map(([id, n]) => `<span>${ui.icon(id, set)}${n}</span>`).join('')).join('');
+      return `<small>Test / ${r.place}</small><h2>${r.name}</h2><div class="facts"><p>${data.SHIPS[plan.ship].name} · Threat <b>${rules.threatAt(plan)}</b></p><ul class="knobs">${knob('depth', 'Regions behind', plan.depth)}${knob('minute', 'Clock', time(plan.minute * 60))}${knob('level', 'Ship level', plan.level)}${knob('work', 'Workshop', rules.WORKS[plan.work])}${lane ? knob('gun', 'Gun', data.LANE_ARMS[plan.gun].name) + knob('guns', 'Gun level', plan.guns) + knob('missile', 'Missiles', plan.missile ? data.LANE_ARMS[plan.missile].name : 'None') + (plan.missile ? knob('missiles', 'Missile level', plan.missiles) : '') : r.kind === 'devourer' ? '' : knob('hunt', 'Devourer timer', rules.HUNTS[plan.hunt])}${knob('safe', 'Ship can die', plan.safe ? 'No' : 'Yes')}</ul>${lane ? '<p>In the Slipstream only the gun and the missiles fire; the modules still count.</p>' : ''}<p class="held">${held}</p></div><div class="go"><button data-dev="kit:0" class="plain slim">Random kit, level ${plan.level}</button><button data-dev="clear:0" class="plain slim">Clear kit</button><button data-go="trial">Start test</button></div>`;
+    };
+    const turn = {
+      tab: v => { tab = +v; }, boss: v => { plan.boss = v; }, ship: v => { plan.ship = v; }, depth: v => { plan.depth = clamp(plan.depth + +v, 0, 12); }, minute: v => { plan.minute = clamp(plan.minute + v * 3, 0, 120); }, level: v => { const was = plan.level, step = was + +v < 10 || was === 10 && v < 0 ? 1 : 5; plan.level = clamp(was + v * step, 1, 150); },
+      work: v => { plan.work = wrap(plan.work + +v, 2); }, hunt: v => { plan.hunt = wrap(plan.hunt + +v, 3); }, safe: () => { plan.safe = +!plan.safe; }, gun: v => { plan.gun = next(Object.keys(data.GUNS), plan.gun, +v); }, missile: v => { plan.missile = next(['', ...Object.keys(data.MISSILES)], plan.missile, +v); }, guns: v => { plan.guns = clamp(plan.guns + +v, 1, data.ARM_TOP); }, missiles: v => { plan.missiles = clamp(plan.missiles + +v, 1, data.ARM_TOP); },
+      // One more level with each press, and after the last one, nothing.
+      gear: v => { const [key, id] = v.split('.'), top = SHELVES.find(s => s[0] === key)[3], least = key === 'weapons' && data.SHIPS[plan.ship].start[id] || 0, n = Math.max(least, plan.gear[key][id] || 0) + 1; if (n > top) delete plan.gear[key][id]; else plan.gear[key][id] = n; delete plan.gear.power[id]; },
+      kit: () => { plan.gear = rules.draft(plan, { seed: 1 + Math.floor(Math.random() * 1e6), perks: ui.log.perks }); }, clear: () => { plan.gear = rules.NOTHING(); },
+    };
+    return {
+      get plan() { return plan; }, turn(d) { const at = d.indexOf(':'); turn[d.slice(0, at)](d.slice(at + 1)); save('trial', JSON.stringify(plan)); },
+      html: () => `<div class="deck"><header class="bar-top"><button data-go="home" class="plain slim"><span aria-hidden="true">‹</span> Back</button><h1>Developer</h1><p class="note">Tests do not count for the records</p><i class="ribs"></i></header><div class="tabs">${TABS.map((name, i) => `<button class="tile" data-dev="tab:${i}" aria-pressed="${i === tab}">${name}</button>`).join('')}</div><div class="split"><div class="grid units" data-scroll>${grid()}</div><aside class="glass trial">${sheet()}</aside></div></div>`,
+    };
+  }
+
   exports.$ = $;
   exports.createAim = createAim;
   exports.createArrival = createArrival;
   exports.createCollection = createCollection;
   exports.createCurtain = createCurtain;
+  exports.createDeveloper = createDeveloper;
   exports.createFleet = createFleet;
   exports.createHud = createHud;
   exports.createIcons = createIcons;

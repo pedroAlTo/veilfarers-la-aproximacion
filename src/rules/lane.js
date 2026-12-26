@@ -13,7 +13,7 @@ import { depth, choices, stepPortals, cross } from './routes.js';
 import { weaponStats, nova as usePower, frozen } from './game.js';
 import { release, guide, burst, stepCharged } from './lane-shots.js';
 export const CY = MID * TILE, HALF = LANE.half * TILE;
-const X0 = LANE_X * TILE, KEPT = ['weapons', 'evolved', 'turret', 'options', 'pearls'];
+export const X0 = LANE_X * TILE, KEPT = ['weapons', 'evolved', 'turret', 'options', 'pearls'];
 export const left = g => g.lane.x - g.view.w, right = g => g.lane.x + g.view.w;
 const height = g => Math.min(HALF, g.view.h) - 14;
 export const progress = g => clamp((g.lane.x - X0) / TILE / LANE.stop, 0, 1);
@@ -119,7 +119,7 @@ export function finish(g, f) {
 export function strikeShip(g, share, why) {
   const p = g.player, L = g.lane; if (p.inv > 0 || L.down > 0 || L.done) return false; const W = worth(g); if (L.guard > 0) { if (L.guard-- >= W.hits) L.back = W.mend; p.inv = LANE.pause; emit(g, 'shield', { x: p.x, y: p.y, out: !L.guard }); return true; }
   if (share < 1) share *= W.bears;
-  p.hull -= stats(g).hull * share; if (p.hull > .5) { p.inv = LANE.pause; emit(g, 'hull', { x: p.x, y: p.y, why, amount: stats(g).hull * share }); return true; }
+  p.hull -= stats(g).hull * share; if (g.safe && p.hull <= .5) p.hull = stats(g).hull; if (p.hull > .5) { p.inv = LANE.pause; emit(g, 'hull', { x: p.x, y: p.y, why, amount: stats(g).hull * share }); return true; }
   p.hull = 0; L.lives--; L.fell++; lose(g); L.charge = 0; L.round = 0; L.queue.length = L.rays.length = 0; L.down = LANE.down; p.inv = LANE.down + LANE.safe; p.vx = p.vy = 0; for (const b of g.bullets) b.gone = true;
   emit(g, 'boom', { x: p.x, y: p.y, r: 24, kind: 'player' }); emit(g, 'hull', { x: p.x, y: p.y, why, amount: 0 }); emit(g, 'life', { left: L.lives }); return true;
 }
@@ -144,7 +144,7 @@ function fly(g, ask, dt) {
   const s = stats(g); if (s.regen && !(L.down > 0)) mend(g, Math.min(LANE.aboard.mend, s.regen) * dt); p.trail.unshift([p.x, p.y]); if (p.trail.length > 90) p.trail.length = 90;
 }
 export function stepLane(g, ask, dt) {
-  const L = g.lane, p = g.player; if (g.pending.length) { openShop(g); return g; } sleep(g); L.t += dt; g.head -= dt; g.doom += dt; // The clocks of the run wait.
+  const L = g.lane, p = g.player; if (g.pending.length) { openShop(g); return g; } sleep(g); L.t += dt; g.away += dt; g.doom += dt; // The clocks of the run wait.
   if (L.down > 0) { reborn(g, dt); if (g.lane !== L) return g; }
   if (L.done) { fly(g, ask, dt); stepPortals(g, dt); tidy(g); return g; }
   const mid = g.foes.some(f => f.role === 'gunner' && f.t < LANE.mid.most), stop = X0 + LANE.stop * TILE, goal = L.x >= stop ? 0 : mid ? LANE.scroll * LANE.mid.slow : LANE.scroll; L.scroll += (goal - L.scroll) * Math.min(1, dt * 2.4); if (L.x >= stop) L.scroll = 0; L.x += L.scroll * dt;

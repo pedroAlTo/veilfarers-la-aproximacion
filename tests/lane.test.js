@@ -1,7 +1,7 @@
 // The Slipstream: how it is reached, that it can be crossed, its weapons and its boss, and that the run goes on as if nothing had happened.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newGame, step, stats, boss, home, depth, buy } from '../src/rules/game.js';
+import { newGame, step, clock, stats, boss, home, depth, buy } from '../src/rules/game.js';
 import { STAGE, STAGES, SCRIPT, LANE_ARMS, GUNS, MISSILES, BAG, CAPSULE, ROAM, ARM_TOP, FLIERS, FOES, LANE, HARVESTER, DRIFT, THEMES, MASKS, RIGS, SHAPES, AIMER, PISTON, GROWTH, MODULE, CHARGED, SHIPS, QUEEN } from '../src/data/index.js';
 import { openPortals, cross, choices } from '../src/rules/routes.js';
 import { LANE_X, TILE, MID, MAP_W, MAP_H, boxHits, solidAt } from '../src/rules/world.js';
@@ -43,7 +43,7 @@ test('la nave trae sus mejoras pasivas y su poder, y solo dispara lo que recoge'
   for (const ship of Object.keys(SHIPS)) { const g = set(ship); g.hope = 100; const f = Object.assign(add(g, 'disk', g.lane.x, g.player.y), { hp: 1e6, maxHp: 1e6 }); step(g, { nova: true }); assert.equal(g.hope, 100, 'el botón de disparo no gasta el poder'); step(g, { power: true }); assert.ok(g.hope < 100, ship); run(g, 5, {}, () => { f.x = g.lane.x; assert.ok(Number.isFinite(g.player.x + g.player.y + g.player.hull + f.hp), ship); }); assert.ok(g.lane && g.player.x > g.lane.x - g.view.w && g.player.x < g.lane.x + g.view.w, ship); }
 });
 test('el arsenal duerme y vuelve igual, y los relojes de la partida esperan', () => {
-  const g = enter(); g.weapons = { cannon: 5, arc: 3 }; g.modules = { hull: 3 }; const wait = g.doom - g.time, force = g.time + g.head; run(g, 3); assert.deepEqual(g.weapons, {}); assert.ok(Math.abs(g.doom - g.time - wait) < 1e-6); assert.ok(Math.abs(g.time + g.head - force) < 1e-6); for (let i = 0; i < LANE.lives; i++) { assert.ok(g.lane); g.player.inv = 0; g.lane.guard = 0; g.lane.back = 99; assert.ok(strikeShip(g, 1, '')); for (let n = 0; n < (LANE.down + .1) * 60; n++) step(g, {}); } assert.equal(g.lane, null, 'sin naves, la corriente la suelta'); assert.equal(g.state, 'play'); assert.ok(g.player.hull <= stats(g).hull * LANE.thrown + 1); assert.ok(!g.pending.length, 'sin premio'); assert.deepEqual(g.weapons, { cannon: 5, arc: 3 });
+  const g = enter(); g.weapons = { cannon: 5, arc: 3 }; g.modules = { hull: 3 }; const wait = g.doom - g.time, force = clock(g); run(g, 3); assert.deepEqual(g.weapons, {}); assert.ok(Math.abs(g.doom - g.time - wait) < 1e-6); assert.ok(Math.abs(clock(g) - force) < 1e-6); for (let i = 0; i < LANE.lives; i++) { assert.ok(g.lane); g.player.inv = 0; g.lane.guard = 0; g.lane.back = 99; assert.ok(strikeShip(g, 1, '')); for (let n = 0; n < (LANE.down + .1) * 60; n++) step(g, {}); } assert.equal(g.lane, null, 'sin naves, la corriente la suelta'); assert.equal(g.state, 'play'); assert.ok(g.player.hull <= stats(g).hull * LANE.thrown + 1); assert.ok(!g.pending.length, 'sin premio'); assert.deepEqual(g.weapons, { cannon: 5, arc: 3 });
 });
 test('los objetos: el mismo sube de nivel 1 a 10, y cada arma mejora en lo suyo', () => {
   const calm = arms => { const g = enter({ theme: '04' }); g.lane.next = SCRIPT.length; g.world.machines.length = 0; g.world.presses.length = g.world.jaws.length = 0; g.world.lane.isles.length = 0; for (const i of g.world.hp.keys()) if (i % MAP_W >= LANE_X) g.world.tiles[i] = 0; g.modules = {}; step(g, {}); g.weapons = {}; g.lane.kept.weapons = {}; Object.assign(g.lane, { arms, gun: Object.keys(arms).find(k => k in GUNS) || 'focus' }); return g; };

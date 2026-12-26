@@ -1,4 +1,4 @@
-# Veilfarers Survivors: The Approach (0.28)
+# Veilfarers Survivors: The Approach (0.29)
 
 Juego de naves en 2D con exploración y mejoras al estilo de *Vampire Survivors*. Se juega en local. **Los textos del juego están en inglés**; esta documentación, en español.
 
@@ -39,7 +39,9 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 - **Cofre diamante.** Un 0,5 % de los cofres: cinco opciones y el doble de probabilidad de calidad alta.
 - **Taller (*Workshop*).** Los núcleos que sueltan élites, jefes y misiones se cambian por mejoras permanentes.
 - ***Upgrades*.** Desde el título: todo lo que has llevado alguna vez. Lo que falta sale tapado.
-- **Amenaza.** Los enemigos crecen con el reloj. A los 18 minutos en una región aparece el Reaper, que no muere.
+- **Amenaza.** Los enemigos crecen con el reloj, y desde el minuto 15 cada vez más deprisa: hacia el minuto 54 van por 70. En el Slipstream ese reloj se para.
+- **Modo desarrollador.** Botón *Developer* de la portada: eliges jefe (los 30, y el Devorador), nave, armas, mejoras, nivel, minuto y el reloj del Devorador, y empiezas delante de él. Nada de eso cuenta para los récords ni desbloquea naves.
+- **Segador.** A los 18 minutos en una región aparece el Reaper, que no muere.
 
 ## Carpetas
 

@@ -1,0 +1,29 @@
+// The tests of the author: they start in front of whoever is asked for, with what is asked for, and leave no trace.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { RIVALS, PLAN, trial, draft, threatAt, summon } from '../src/rules/trial.js';
+import { step, boss, stats, newGame, clock } from '../src/rules/game.js';
+import { levelOf } from '../src/rules/fusions.js';
+import { createLog } from '../src/rules/hangar.js';
+import { FOES, FUSIONS, WEAPONS, SHIPS } from '../src/data/index.js';
+const run = (g, n) => { for (let i = 0; i < n; i++) { g.pending = []; step(g, {}); } };
+test('están todos los jefes, y cada uno aparece enseguida', () => {
+  assert.deepEqual(RIVALS.map(r => r.kind).filter(Boolean).sort(), Object.keys(FOES).filter(k => FOES[k].boss).concat('devourer').sort());
+  for (const [i, { kind }] of RIVALS.entries()) { const g = trial({ ...PLAN(), boss: kind, safe: 1, depth: i % 4 }, { seed: i + 3 }); run(g, 120); assert.equal(g.state, 'play', kind); if (kind === 'devourer') assert.ok(g.beast); else if (kind) assert.equal(boss(g)?.kind, kind); else assert.ok(!boss(g) && g.beacons[g.here] === 0); }
+});
+test('lleva lo que se le pide, con las piezas de cada evolución', () => {
+  for (const id of Object.keys(FUSIONS)) { const g = trial({ ...PLAN(), gear: { ...PLAN().gear, fused: { [id]: 3 } } }); assert.equal(levelOf(g, id), 3, id); for (const m of FUSIONS[id].of) assert.ok(levelOf(g, m) > 0, `${id}: ${m}`); assert.ok(Number.isFinite(stats(g).damage)); }
+  for (const id of Object.keys(WEAPONS).filter(w => WEAPONS[w].evolution)) assert.equal(trial({ ...PLAN(), gear: { ...PLAN().gear, evolved: { [id]: 4 } } }).evolved[id], 4, id);
+  for (const ship of ['vanguard', 'claw', 'obelisk'].filter(s => SHIPS[s])) { const plan = { ...PLAN(), ship, depth: 5, level: 60, minute: 40 }; plan.gear = draft(plan); assert.ok(Object.keys(plan.gear.weapons).length > 1); const g = trial(plan); assert.equal(g.level, 60); assert.equal(g.threat, threatAt(plan)); assert.equal(g.player.hull, stats(g).hull); run(g, 60); }
+});
+test('el reloj del Devorador: apagado, normal, a un minuto o completo', () => {
+  const at = hunt => { const g = trial({ ...PLAN(), hunt, safe: 1 }); run(g, 90); return g; }; assert.ok(at(0).slain); assert.ok(!at(1).woken); assert.ok(at(2).woken && !at(2).beast); assert.ok(at(3).beast); const g = at(0); summon(g); run(g, 2); assert.ok(g.beast);
+});
+test('quien no puede morir recibe los golpes y sigue; y nada queda apuntado', () => {
+  const g = trial({ ...PLAN(), boss: 'goliath', depth: 6, minute: 60, safe: 1 }); let hits = 0; for (let i = 0; i < 60 * 40; i++) { g.pending = []; step(g, {}); hits += g.events.some(e => e.type === 'hull'); assert.notEqual(g.state, 'over'); } assert.ok(hits > 3);
+  let kept = 0; const log = createLog(() => '{}', () => { kept++; }); log.trial = true; assert.deepEqual([log.add('wins', 9), log.meet(g), log.deeds(g)], [[], [], []]); assert.equal(kept + log.totals.wins, 0); log.trial = false; log.add('wins', 1); assert.equal(log.totals.wins, 1);
+});
+test('la amenaza no retrocede en el Slipstream, y al final de una partida larga se dispara', () => {
+  const threat = min => threatAt({ minute: min, depth: 8 }); assert.ok(threat(54) >= 68 && threat(54) <= 80); assert.equal(threatAt({ minute: 12, depth: 2 }), 1 + Math.floor((720 * .45 + 144) / 45));
+  const g = newGame({ seed: 3, route: [0, 16] }); g.pending = []; const was = clock(g); for (let i = 0; i < 1200; i++) { g.pending = []; step(g, {}); } assert.ok(g.lane && Math.abs(clock(g) - was) < 1e-6);
+});

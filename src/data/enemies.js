@@ -8,7 +8,10 @@ export const LATE = 1080; // Seconds in a region before the Reaper comes for the
 const LONG = 620, HARD = 14, life = t => 2.1 + t / 72 + (t / 128) ** 2;
 // While the shield holds, this part of a blow still reaches the hull. Armour never takes off more than `armour` of a blow.
 export const LEAK = .25, PLATED = .65;
-export const RISE = { hp: t => t < LONG ? life(t) : life(LONG) * (1 + (t - LONG) / 260), blow: n => 1 + .056 * (n < HARD ? n : HARD + (n - HARD) * .5), speed: .018, haste: .035, champion: .018, most: .22, boss: .14 };
+// Late in a run the clock of the enemies runs faster and faster: from second SURGE.from, `k` for each second beyond, squared. A ship that lasts an hour is no longer ahead of them.
+export const SURGE = { from: 900, k: 2.2e-4 };
+const felt = n => n < HARD ? n : HARD + (n - HARD) * .5; // from level HARD each one counts half
+export const RISE = { hp: t => t < LONG ? life(t) : life(LONG) * (1 + (t - LONG) / 260), blow: n => 1 + .056 * felt(n), swift: n => 1 + .014 * felt(n), speed: .018, haste: .035, champion: .018, most: .22, boss: .14 };
 
 // The waves start slow and far away. With each level of threat, up to the last of PACE.full, the enemies fly faster, come closer, fire more often and are more.
 // Each pair: at the first level, and at that one. `fly`: their speed. `shot`: that of their bullets. `gap`: the distance they keep. `rest`: time between attacks. `crowd`: how many.
