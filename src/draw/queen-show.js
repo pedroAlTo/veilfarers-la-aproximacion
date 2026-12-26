@@ -29,7 +29,7 @@ export function createQueenShow({ A, Nn, E, energy, line, box, lamp, puff, X, Y 
     if (f.lane) { const q = f.lane, y = Y(q.y), W = A.canvas.width, c = Math.floor(time * 13) % 2 ? '#ff4433' : '#ffa64d', far = q.near ? X(q.near) : W, h = 78; for (const s of [-h, h]) q.from > 0 ? dash(far, y + s, 0, y + s, time, c, 2.4) : dash(0, y + s, W, y + s, time, c, 2.4); E.globalAlpha = .06 + q.u * .12; box(E, 0, y - h, far, h * 2, '#ff4433');
       E.globalAlpha = 1; for (let i = 0; i < 4; i++) { const v = (time * 1.6 + i / 4) % 1, x = q.from > 0 ? far - v * far : v * far; E.globalAlpha = Math.sin(v * Math.PI) * (.4 + q.u * .6); for (const s of [-1, 1]) line(E, x + q.from * 26, y + s * 34, x, y, c, 5); } E.globalAlpha = 1;
       if (!q.near) { const x = q.from > 0 ? W : 0; energy.burst('red', x, y, 50 + q.u * 90 + Math.sin(time * 26) * 8, time * 4, .4 + q.u * .6); energy.burst('orange', x, y, 30 + q.u * 50, -time * 6, q.u); } }
-    if (f.dash?.s === 'fly' || f.shoot) { const x = X(f.x), y = Y(f.y), up = f.shoot; for (let i = 0; i < 14; i++) { const w = ((i * .618 + time * 3) % 1 - .5) * (up ? 260 : 150), l = 160 + (i * 97 % 130); E.globalAlpha = .5; up ? line(E, x + w, y + 50, x + w, y + 50 + l, i % 2 ? '#ffb347' : '#fff1c8', 3) : line(E, x - f.dir * 150, y + w, x - f.dir * (150 + l * 2), y + w, i % 2 ? '#ffb347' : '#fff1c8', 3); } E.globalAlpha = 1; lamp(f.x, f.y, 260, [2.2, 1.2, .4]); }
+    if (f.dash?.s === 'fly' || f.shoot) lamp(f.x, f.y, 260, [2.2, 1.2, .4]);
     if (f.lasers) for (const [i, q] of f.lasers.entries()) ray(q, i, time, moving);
     for (const q of f.plates || []) if (q.u > 0) { energy.burst('gold', X(q.x), Y(q.y), 10 + q.u * 12, time * 2, .3 + q.u * .5); lamp(q.x, q.y, 70 + q.u * 50, [2, 1.3, .3]); }
     honey(g, f, time, moving);

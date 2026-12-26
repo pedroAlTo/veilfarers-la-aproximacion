@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.31.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.31.1**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 92 naves (una por cada jefe, y una por cada casa, ancestro y facción), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -162,6 +162,7 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - Abejas entre un 58 y un 71 % más rápidas y directas a la nave; la obrera ya vuela más que la nave sin mejoras.
 - Baja, coge impulso y **sale disparada al techo**. Al chocar tiembla la pantalla y solo entonces caen la miel y 3 escombros (`rubble`), que sí hacen daño. El polvo avisa de dónde caen.
 - **Carga** (`charge`; desde la fase 2, al abrirse cada ventana): sale por la izquierda de la pantalla y la cruza entera cuatro veces: desde la izquierda, la derecha, la izquierda y la derecha. La franja y el borde por el que viene se iluminan 1,25 s antes. Luego vuelve a su sitio. En la última fase caen escombros mientras tanto. Si cambia de fase a mitad de carga, la termina antes de sacar abejas.
+- **Sensación de velocidad (0.31.1, pedido por el autor): transparencias, nunca líneas.** En las pasadas y en la salida al techo deja copias suyas translúcidas que se apagan en 0,3 s (`ghosts`, en `src/draw/lane-show.js`). Se la pinta una vez por carrera y se estampa esa imagen: repintarla pieza a pieza salía caro. El fuego de sus motores sale ahora por detrás también cuando vuela a la derecha.
 - Los rayos de los ojos no se han tocado: el autor dice que están perfectos.
 
 **Error corregido de la 0.30.0:** los misiles del jugador no se dibujaban (solo su estela) porque dos funciones de `view.js` se llamaban `turned`; la importada es ahora `laid`.
