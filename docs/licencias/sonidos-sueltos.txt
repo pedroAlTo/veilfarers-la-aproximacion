@@ -1,5 +1,5 @@
 Sonidos sueltos entregados por el autor (0.36.1). Origen: Pixabay, según indica el autor.
-Licencia: Pixabay Content License, https://pixabay.com/service/license-summary/ (consultada a través de un buscador, sin abrir la página entera).
+Licencia: Pixabay Content License, https://pixabay.com/service/license-summary/ (resumen leído el 26-12-2026; solo la licencia completa es vinculante).
 Permite el uso comercial y modificarlos, sin obligación de citar al autor. No permite venderlos ni repartirlos sueltos:
 la mesa de sonidos (docs/sonidos) lleva los archivos tal cual y no debe ir en la versión que se venda.
 Conviene guardar la página de cada sonido: algún autor añade condiciones propias en su descripción.
