@@ -30,6 +30,7 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 - **Jefes.** Cada uno llama a sus propias oleadas y tiene sus ataques y defensas; dos duermen hasta que te acercas y tres cambian de forma.
 - **Hard.** Opción en la portada: chocar con las paredes quita el 10 % del casco; en Normal, un 0,5 %.
 - **Jefes con mecánica.** Cada uno se protege a su manera, y hay que descubrirlo jugando: solo hay pistas en la imagen y en el sonido, nunca un texto. *The Trench*, por ejemplo, solo se vence desde su estómago, y *The Hive Queen* cruza la pantalla entera a la carga.
+- **Duro pero justo.** El combate con un jefe va a la velocidad de tu nave: con una lenta, sus avisos, cargas y disparos se frenan en la misma medida.
 - **El Devorador (*The Devourer*).** Llega a los 15 minutos y persigue a la nave. Cada región superada lo retrasa 10 minutos, o más con *Cold Trail* en el taller. Matarlo es casi imposible sin la combinación adecuada; quien lo logra abre su nave y una región nueva.
 - **Trece sucesos y once misiones.** Balizas, sabotaje, rescate, transmisión, caza de ases, escolta, repetidores, sondas, carga explosiva, mensajeros y grietas.
 - **49 armas y 92 naves**, cada una con su velocidad, escudo, blindaje, arma inicial, ventaja y poder. Se coleccionan haciendo cosas especiales. Cada jefe de región da la suya al vencerlo por primera vez; otras piden hazañas o misiones, y once están perdidas en el mapa, tras un muro que se rompe: solo se ve su silueta hasta que se tocan. Al conseguir una, la partida se para y la presenta.

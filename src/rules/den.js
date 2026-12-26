@@ -1,13 +1,14 @@
 // Inside a boss. The Trench swallows the ship (belly.js); into the hangar of the Iron Goliath it goes by itself (hold.js).
 // While the ship is inside, `g.den` holds everything and the world outside waits. What is solid there is the line of its walls (`world.inside`), so shots and blasts meet it as they meet any wall.
 //   `s`: 'gulp' (it is dark), 'in', 'spit' (on the way out). `x`, `y`: corner of the picture. `by`: the boss. `foe`: what has to be broken. `life`: what is left of it, from 1 to 0. `won`: it broke.
-import { DEN } from '../data/index.js';
+import { DEN, FAIR } from '../data/index.js';
 import { arena, slide, MID, TILE } from './world.js';
 import { spawn, emit, clamp, stats, crash, stepWeapons } from './game.js';
 import { habits, stepPower } from './powers.js';
 import { stepFusions } from './fusions.js';
 import { ail } from './arsenal.js';
 import { BELLY } from './belly.js';
+import { tempo } from './tempo.js';
 import { HOLD } from './hold.js';
 const { sin, cos, max, min, hypot, abs, sign, exp } = Math, placeOf = b => b.kind === 'hangar' ? HOLD : BELLY, KEPT = ['foes', 'bullets', 'lashes', 'zones', 'rays', 'shards', 'items', 'allies', 'shots', 'lines', 'beams'], [W, H] = DEN.size; // the place, by a function: these files need each other
 // `at`: where the ship is drawn to in the dark.
@@ -27,9 +28,9 @@ export function leave(g) {
 export function eject(g, won, own = false) { const b = g.den, p = g.player; Object.assign(b, { s: 'spit', out: 0, won, own, from: [p.x, p.y] }); b.foe.gone = won; g.foes = []; g.shots = []; g.bullets = []; emit(g, 'retch', { kind: b.kind, x: won ? b.foe.x : p.x, y: won ? b.foe.y : p.y, won, own }); }
 // One step. The world outside does not move.
 export function stepDen(g, input, dt) {
-  const b = g.den, p = g.player, P = placeOf(b); b.t += dt; p.inv = max(0, p.inv - dt); p.mauled = max(0, (p.mauled || 0) - dt); p.sore = max(0, (p.sore || 0) - dt); p.scraped = max(0, (p.scraped || 0) - dt);
+  const b = g.den, p = g.player, P = placeOf(b); const late = dt * (g.tempo = tempo(stats(g).speed, FAIR.map)); b.t += b.s === 'in' ? late : dt; p.inv = max(0, p.inv - dt); p.mauled = max(0, (p.mauled || 0) - dt); p.sore = max(0, (p.sore || 0) - dt); p.scraped = max(0, (p.scraped || 0) - dt);
   if (b.s === 'gulp') { const k = 1 - exp(-9 * dt); if (b.at) { p.x += (b.at.x - p.x) * k; p.y += (b.at.y - p.y) * k; } if (b.t > DEN.dark) enter(g); return; }
-  if (b.s === 'in' && !b.still) b.rise = (b.rise || 0) + dt; b.u = b.s === 'in' ? min(1, (b.rise || 0) / P.hold[b.phase - 1]) : b.u; // `still`: what rises, waits
+  if (b.s === 'in' && !b.still) b.rise = (b.rise || 0) + late; b.u = b.s === 'in' ? min(1, (b.rise || 0) / P.hold[b.phase - 1]) : b.u; // `still`: what rises, waits
   if (b.s === 'spit') { b.out += dt; const v = min(1, b.out / 1.15), x = b.x + P.exit[0], y = b.y + P.exit[1]; p.x = b.from[0] + (x - b.from[0]) * v * v; p.y = b.from[1] + (y - b.from[1]) * Math.sqrt(v) - sin(v * 3.1416) * 14; p.dir = -1; p.inv = 1; P.calm?.(g, b, dt); if (b.out > DEN.out) leave(g); return; }
   // The ship hovers: there is no room to cruise.
   const s = stats(g); let ix = input.x || 0, iy = input.y || 0; const l = hypot(ix, iy); if (l > 1) { ix /= l; iy /= l; } g.steer = [ix, iy]; if (abs(ix) > .3 && sign(ix) !== p.dir) { p.dir = sign(ix); emit(g, 'turn'); }
@@ -37,5 +38,5 @@ export function stepDen(g, input, dt) {
   P.keep(b, p); const o = b.foe; Object.assign(o, P.place(b)); o.t += dt; o.flash -= dt; o.pearl -= dt; o.frozen = o.snag = 0; stepWeapons(g, dt); habits(g, dt); stepPower(g, dt); stepFusions(g, dt); ail(g, dt); if (g.state !== 'play') return;
   // How hard it is hit matters between two bounds: nobody skips this, and nobody is left in here for being weak.
   const raw = b.guard ? 0 : o.seen - o.hp, [least, most] = b.phase > 2 && P.last || P.life; o.hp = o.seen = 1e9; o.gone = false; if (raw > 0) { b.hit = .35; b.store = min(1 / least, b.store + raw / (b.by.maxHp * P.share)); } if (b.guard) b.hit = b.store = 0; if ((b.hit -= dt) > 0) { const n = clamp(b.store, dt / most, dt / least); b.store = max(0, b.store - n); b.life -= n; }
-  if (b.life <= 0) { eject(g, true); return; } P.step(g, b, dt, s, raw > 0); for (const key of ['foes', 'shots', 'lines', 'beams', 'bullets', 'items', 'shards']) if (g[key].some(q => q.gone)) g[key] = g[key].filter(q => !q.gone);
+  if (b.life <= 0) { eject(g, true); return; } P.step(g, b, late, s, raw > 0); for (const key of ['foes', 'shots', 'lines', 'beams', 'bullets', 'items', 'shards']) if (g[key].some(q => q.gone)) g[key] = g[key].filter(q => !q.gone);
 }

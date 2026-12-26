@@ -8,7 +8,7 @@ import { arena, MID, TILE } from '../src/rules/world.js';
 import { swallow } from '../src/rules/belly.js';
 import { weakOf } from '../src/rules/weakness.js';
 const ALL = Object.keys(MODULAR);
-function meet(kind) { const g = newGame({ seed: 4, route: [0, STAGE.belt] }); g.pending = []; g.spawnWait = g.eventWait = g.crateWait = 1e9; g.foes = []; g.weapons = {}; const a = arena(1); g.player.x = (a.x0 + a.x1) / 2 - 240; g.player.y = MID * TILE; g.bossOf[1] = 1; const f = spawn(g, kind, g.player.x + 330, MID * TILE, { region: 1 }); f.dir = -1; return [g, f]; }
+function meet(kind) { const g = newGame({ seed: 4, route: [0, STAGE.belt] }); g.pending = []; g.spawnWait = g.eventWait = g.crateWait = 1e9; g.foes = []; g.modules = { speed: 3 }; /* fast enough for the boss to go at its full pace (rules/tempo.js) */ g.weapons = {}; const a = arena(1); g.player.x = (a.x0 + a.x1) / 2 - 240; g.player.y = MID * TILE; g.bossOf[1] = 1; const f = spawn(g, kind, g.player.x + 330, MID * TILE, { region: 1 }); f.dir = -1; return [g, f]; }
 const run = (g, s, each, ask = {}) => { for (let i = 0; i < s * 60; i++) { g.pending = []; g.state = 'play'; g.player.hull = 90; each?.(i); step(g, ask); } }, safe = g => () => { g.player.inv = 9; };
 // From its second phase on, The Trench asks for its jellyfish, its mouth and its stomach.
 const trench = (g, f) => { if (g.den) { if (g.den.s === 'in') strike(g, g.den.foe, 1e9, 'cannon'); } else if (f.m.s === 'brood') for (const o of f.m.brood) strike(g, o, 1e9, 'cannon'); else if (f.m.s === 'feast' && f.sink.k > .5) { g.player.inv = g.player.mauled = 0; swallow(g, f); } };

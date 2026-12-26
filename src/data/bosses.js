@@ -13,6 +13,8 @@ export const BOSSES = {
   engine: { acts: [['volley', 'squeeze'], ['cross', 'flare'], ['cross', 'flare', 'squeeze']], wave: { who: ['escort', 'saw'], how: 'wall', n: 4, every: 16.9 }, sleeps: true, form: 2, name: 'Celestial Engine: Supernova' },
   heart: { acts: [['walls', 'squeeze'], ['walls', 'squeeze', 'coil'], ['walls', 'squeeze', 'coil']], wave: { who: ['parasite', 'brood'], how: 'ring', n: 6, every: 15.6 } },
 };
+// Hard but fair: the speed of the ship from which the bosses go at their full pace, on the map and in the Slipstream (a middling ship with a couple of engine upgrades), and the least pace they are held back to. See rules/tempo.js.
+export const FAIR = { map: 100, lane: 110, least: .6 };
 export const FIGHT = {
   enter: 1.4, wake: 2.2, morph: 2.8, near: 330, patience: 6, // seconds, and how near the ship wakes the ones that sleep
   rest: [7.3, 6.2, 5.2], most: 12, // seconds between two acts in each phase; called enemies alive at the same time

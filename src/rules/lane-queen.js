@@ -42,7 +42,7 @@ export function createQueen({ bleed }) {
 // In her last phase the ceiling falls to pieces meanwhile.
 const row = p => clamp(p.y, CY - HALF + 66, CY + HALF - 66);
 function charge(g, f, dt, home) {
-  const C = Q.charge, L = g.lane, p = g.player, d = f.dash, out = g.view.w + Q.size[0] * .6; d.t += dt; f.lane = null; const next = (s, o) => Object.assign(d, { s, t: 0, ...o });
+  const C = Q.charge, L = g.lane, p = g.player, d = f.dash, out = g.view.w + Q.size[0] * .6; d.t += dt * (p.mire > 0 && (d.s === 'wind' || d.s === 'warn') ? Q.honey.slow : 1); /* a ship covered in honey gets the time that the honey takes from it */ f.lane = null; const next = (s, o) => Object.assign(d, { s, t: 0, ...o });
   if (f.phase > 2 && d.s !== 'back' && (f.fall = (f.fall ?? .3) - dt) <= 0) { f.fall = Q.rubble.every; rock(g, f, g.rng() < .4 ? p.x + (g.rng() - .5) * 120 : null); }
   if (d.s === 'wind') { const u = Math.min(1, d.t / C.wind); f.dir = -1; f.y += clamp(d.y - f.y, -260 * dt, 260 * dt); f.x = home + 46 * ease(u); f.lane = { y: d.y, from: 1, u, near: f.x - 190 }; if (u >= 1) { emit(g, 'lash'); next('fly'); } }
   else if (d.s === 'warn') { f.x = L.x + d.from * out; f.y = d.y; f.dir = -d.from; f.lane = { y: d.y, from: d.from, u: Math.min(1, d.t / C.warn) }; if (d.t > C.warn) { emit(g, 'lash'); if (f.phase > 2) emit(g, 'slam', { x: L.x + (g.rng() - .5) * g.view.w, y: CY - HALF + 10 }); next('fly'); } }
