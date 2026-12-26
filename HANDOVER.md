@@ -103,7 +103,7 @@ Trazado en `src/rules/layout.js`, casillas en `world.js`, puertas en `src/rules/
 - **Cuatro puertas:** ámbar, con el **pase de acceso** que está en otra parte de la región; verde, quedándose 3 s junto a su **consola**; roja, venciendo a su **guardián**; y azul, la de la sala del jefe, con las dos misiones hechas.
 - **Lo que abre una puerta nunca está detrás de otra.** La primera misión se puede hacer entera con todo cerrado. Lo comprueban 90 mapas en `tests/game.test.js`.
 - El marcador, la flecha y `target()` llevan primero a lo que abre la puerta (`keyTo`). El minimapa pinta las puertas de su color.
-- Al ser más largo, el reloj de fuerza va más lento (`DRAG`) y cada región superada suma un tanto fijo (`STRIDE`); el Reaper llega a los 13 min (`LATE`). Son decisiones mías.
+- Al ser más largo, el reloj de fuerza va más lento (`DRAG`) y cada región superada suma un tanto fijo (`STRIDE`); el Reaper llega a los 18 min (`LATE`; al principio, 13). Son decisiones mías.
 
 **Saltos y zonas cerradas (0.20.1).** *Thousand Cuts* (Ronin) saltaba a presas detrás de una puerta y la nave quedaba encerrada; lo encontró el autor. Ahora solo salta a donde se podría llegar volando (`arrives`, sobre el mapa de `flow`). Además, `step` devuelve la nave a su sitio si algo la mueve de golpe a un lugar sin camino, y la puerta del jefe se abre si la nave ya está dentro (el jefe sigue esperando a las misiones). Prueba en `tests/ships.test.js`. Cualquier poder nuevo que mueva la nave queda cubierto.
 
@@ -268,7 +268,7 @@ Pedida por el autor punto por punto. Entre paréntesis, dónde se ajusta.
   - *Disparo principal:* el arma de salida de la nave, con su nivel y su evolución, dispara a la vez que el cañón de la fase. Las que giran alrededor (perlas, campo) no paran.
   - *Poder de la nave:* se carga con las bajas y tiene **su propio botón** (X o Mayús; X o RT en el mando; el botón pequeño en pantalla), aparte del disparo cargado. Lo que está anclado al suelo no se deja arrastrar.
   - *Pasivas:* daño y crítico, cadencia, velocidad, reparación, casco y blindaje (quitan parte de cada golpe, hasta un 40 %) y escudos (cada dos celdas de más, un golpe más, hasta tres, y vuelve antes: hasta 36 s). El daño va suavizado (`soft`) para que una nave muy mejorada no barra la fase. Cuánto pesa cada cosa es decisión mía.
-- **Disparo (fase lateral):** Intro, Espacio o A dispara; mantenerlo carga el especial, distinto en cada una de las 57 naves (`src/data/lane-shots.js`, reglas en `src/rules/lane-shots.js`).
+- **Disparo (fase lateral):** Intro, Espacio o A dispara; mantenerlo carga el especial, distinto en cada nave (`src/data/lane-shots.js`, reglas en `src/rules/lane-shots.js`).
 - **Reset progress**, en la portada: borra naves, taller, núcleos, misiones y marcas, con confirmación. **Es provisional**: el autor dirá cuándo quitarlo (`wipeask`/`wipe` en `main.js`, `title.js`, `log.wipe`).
 
 ## Dirección de arte (0.21)
@@ -516,6 +516,9 @@ Doce entornos del autor en `art/entornos/NN/` (fondo, bloques de suelo, material
 2. Sus datos y cómo se abre en `src/data/ships.js`.
 3. Tamaño, color y motores en `src/draw/ships.js`.
 4. Su poder en `src/rules/powers.js` y cómo se ve en `src/draw/power-show.js`.
+5. Su velocidad, escudo y blindaje en `src/data/traits.js`, y su disparo cargado en `src/data/lane-shots.js`. `tests/ships.test.js` y `tests/lane.test.js` comprueban que no falte nada; ahí se cambia el total.
+
+Con arte del paquete de alabeo, los pasos 1 y 3 son los de *Naves que alabean*.
 
 ## Dificultad
 
@@ -556,7 +559,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - En la 0.23.0: los 21 grupos de pruebas; en navegador, los rayos, las abejas, la cúpula, la miel cayendo, en el suelo y sobre la nave, varios disparos cargados, el hangar, y el botón de borrar. Las reglas de los 57 disparos cargados se prueban en Node; en imagen solo se vieron seis. Sin comprobar: partida larga a mano, tarjeta gráfica real y sonidos nuevos de oído.
 
 ## Pendiente
-- **Plan del autor antes de Godot (24-12).** Hecho en la 0.20: fase lateral y jefes. Las oleadas están bien como están: no añadir más. **Arte (0.21):** revisión aplicada. Falta que el autor devuelva la dirección de arte configurada.
+- **Plan del autor antes de Godot (24-12).** Hecho en la 0.20: fase lateral y jefes. Las oleadas están bien como están: no añadir más. **Arte (0.21):** revisión aplicada. La dirección de arte está cerrada desde la 0.22.1; ahora el autor rehace las naves con ese estilo.
 - **Evaluar la 0.23.0 con el autor:** si el arranque sin taller es demasiado duro, si la mitad de velocidad se nota bien, si los once jefes por piezas agobian lo justo. Quitar *Reset progress* cuando lo diga.
 - Los textos de desbloqueo de naves que nombran a un jefe cuentan por región, así que valen con cualquiera de los dos.
 - **Historia (brief del autor; de momento no hacer nada):** se cuenta a medida que se avanza, con los sprites de personajes 2D. La nave ha entrado en una distorsión del Velo y no se puede morir: cuando te matan vuelves al principio, como en el día de la marmota, pero conservas recuerdos y experiencias. Se puede rescatar a otros navíos y tripulaciones perdidas, atrapados en el mismo bucle.
