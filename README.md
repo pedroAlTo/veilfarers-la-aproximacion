@@ -1,4 +1,4 @@
-# Veilfarers Survivors: The Approach (0.20)
+# Veilfarers Survivors: The Approach (0.28)
 
 Juego de naves en 2D con exploración y mejoras al estilo de *Vampire Survivors*. Se juega en local. **Los textos del juego están en inglés**; esta documentación, en español.
 
@@ -29,10 +29,11 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 - ***The Slipstream*.** Tras la primera región, y luego cada tres, se abre un tercer portal en el centro: una fase lateral clásica, con objetos que suben de nivel 1 a 10, disparo cargado y jefe propio. Es opcional; la nave entra con su arma principal, su poder y sus mejoras pasivas, y el resto del arsenal vuelve al salir. Hay doce escenarios, con torretas, sierras, pistones, serpientes y compuertas, y un jefe distinto en cada uno. Hay tres naves; el escudo aguanta un golpe y vuelve a los 2 minutos, y cada golpe más quita entre un cuarto y la mitad del casco. Cada nave tiene su disparo cargado; quien la supera elige un arma élite, y sin perder ninguna gana una nave.
 - **Jefes.** Cada uno llama a sus propias oleadas y tiene sus ataques y defensas; dos duermen hasta que te acercas y tres cambian de forma.
 - **Hard.** Opción en la portada: chocar con las paredes quita el 10 % del casco; en Normal, un 0,5 %.
-- **Jefes con mecánica.** Cada uno se protege a su manera; el texto sobre su barra dice qué hacer.
+- **Jefes con mecánica.** Cada uno se protege a su manera, y hay que descubrirlo jugando: solo hay pistas en la imagen y en el sonido, nunca un texto.
 - **El Devorador (*The Devourer*).** Llega a los 15 minutos y persigue a la nave. Cada región superada lo retrasa 10 minutos, o más con *Cold Trail* en el taller. Matarlo es casi imposible sin la combinación adecuada; quien lo logra abre su nave y una región nueva.
 - **Trece sucesos y once misiones.** Balizas, sabotaje, rescate, transmisión, caza de ases, escolta, repetidores, sondas, carga explosiva, mensajeros y grietas.
-- **49 armas y 92 naves**, cada una con su velocidad, escudo, blindaje, arma inicial, ventaja y poder. Unas se abren con lo hecho en todas las partidas; otras están perdidas en el mapa, tras un muro que se rompe. De esas solo se ve la silueta hasta que se tocan.
+- **49 armas y 92 naves**, cada una con su velocidad, escudo, blindaje, arma inicial, ventaja y poder. Se coleccionan haciendo cosas especiales. Cada jefe de región da la suya al vencerlo por primera vez; otras piden hazañas o misiones, y once están perdidas en el mapa, tras un muro que se rompe: solo se ve su silueta hasta que se tocan. Al conseguir una, la partida se para y la presenta.
+- **Casas, ancestros y facciones.** Veinte naves, una por cada uno, con ilustración propia. Giran de verdad al volar: al subir enseñan el lomo y al bajar, el vientre.
 - **Mejoras.** Al subir de nivel o abrir un cofre gira la ruleta y se elige una. Azul da 1 nivel, morado 2, dorado 3 y diamante 5. Se llevan hasta 6 módulos.
 - **Evoluciones.** Dos piezas a nivel 5 (módulos o armas) dan una evolución, que se suma a ellas y llega al nivel 10; desde el 5 sirve para otra. Un arma a nivel 5 evoluciona si llevas su módulo. Hay más armas al superar más de 3, 6 y 10 pantallas sin morir.
 - **Cofre diamante.** Un 0,5 % de los cofres: cinco opciones y el doble de probabilidad de calidad alta.
@@ -50,10 +51,11 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 | `src/draw/` | Dibujo con WebGL2: naves, enemigos, energía, fuego, paredes, luces e iconos |
 | `src/screens/` | Título, taller, colección, mejoras, marcador, avisos, pausa y mando |
 | `src/controls/`, `src/sound/`, `src/styles/` | Mando y teclado, sonido, estilos |
-| `src/art/` | Dibujos ya recortados. Los escriben `scripts/cut.py` y, los de la fase lateral, `scripts/modules.py`, y, los jefes por piezas, `scripts/rigs.py`, y los adornos de los muros, `scripts/walls.py`; la miel y las abejas, `scripts/honey.py` |
+| `src/art/` | Dibujos ya recortados. Los escriben `scripts/cut.py` y, los de la fase lateral, `scripts/modules.py`, y, los jefes por piezas, `scripts/rigs.py`, y los adornos de los muros, `scripts/walls.py`; la miel y las abejas, `scripts/honey.py`; las naves que alabean, `scripts/wings.py`; las que eran jefes, `scripts/flagships.py` |
 | `art/` | Láminas, naves, entornos e iconos originales |
 | `docs/propuestas/` | Ideas por aprobar. Nada de lo que hay ahí está en el juego |
 | `docs/evoluciones/` | Kit para diseñar armas, módulos y evoluciones (abrir `index.html`). No forma parte del juego |
+| `docs/sonidos/` | Mesa de sonidos: qué suena en cada suceso, para escucharlo y cambiarlo (abrir `index.html`). La lista se aplica con `node scripts/sounds.mjs <lista.json>` |
 | `docs/revision-arte/` | Revisión de arte: cada pieza por región, a su tamaño real, para decidir si encaja (abrir `index.html`). No forma parte del juego |
 | `docs/direccion-arte/` | Dirección de arte: el texto (`DIRECCION.md`) y la página para configurarla sobre el propio juego (`index.html`) |
 | `tests/` | Pruebas y piloto automático |
@@ -63,6 +65,8 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 Decisiones, estado y pendientes: [HANDOVER.md](HANDOVER.md).
 
 `npm install`, `npm run dev`, `npm test`, `npm run build`. Para volver a recortar las láminas: `python3 scripts/cut.py` (Pillow y numpy, alrededor de un minuto) y `python3 scripts/kit.py` para el metal de los menús.
+
+Naves del autor con alabeo, nuevas o para reemplazar una antigua: `python3 -I scripts/wings.py <carpeta del paquete> [ids]`. Los pasos están en [HANDOVER.md](HANDOVER.md), en *Naves que alabean*.
 
 `node tests/bot.js 1 8 1 1 vanguard`: el piloto automático juega las semillas 1 a 8. Con el cuarto número a 0 elige las mejoras al azar; el último dato es la nave.
 
