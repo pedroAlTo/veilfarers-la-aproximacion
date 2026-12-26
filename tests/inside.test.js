@@ -14,10 +14,12 @@ const tick = (g, ask = {}) => { g.pending = []; step(g, ask); return g.events; }
 const until = (g, done, each, most = 60 * 60) => { for (let i = 0; i < most; i++) { const ask = each?.() || {}; tick(g, ask); if (done()) return i / 60; } return Infinity; };
 const to = (g, x, y) => { const dx = x - g.player.x, dy = y - g.player.y, l = Math.hypot(dx, dy); return l < 5 ? {} : { x: dx / l, y: dy / l }; };
 const half = g => stats(g).hull * TRAPPED;
+// To one side of the organ, at its height, and looking at it: it comes out in a different place each time.
+const face = g => { const o = g.den.foe, p = g.player, way = p.x < o.x ? 1 : -1, ask = to(g, o.x - way * 130, Math.min(o.y, g.den.y + acidAt(g.den, p.x - g.den.x) - 34)); return p.dir !== way && Math.abs(o.x - p.x) > 60 ? { ...ask, x: way * .4 } : ask; };
 test('el estómago: quien rompe el órgano sale tosido y el jefe lo paga; quien no hace nada pierde medio casco', () => {
   for (const fight of [true, false]) {
     const [g, f] = meet('fosa', STAGE.reef, { cannon: 3 }); until(g, () => false, null, 60); g.player.inv = 0; g.player.hull = stats(g).hull; const hp = f.hp; assert.ok(swallow(g, f)); let seen = null, low = 1e9, first = null, before = 0; until(g, () => g.den?.s === 'in'); assert.equal(g.den.kind, 'belly');
-    const t = until(g, () => { for (const e of g.events) if (e.type === 'spat') seen = e; if (g.den?.s === 'in') { first ??= g.den.level; low = Math.min(low, g.den.level); } return !g.den; }, () => { if (!g.den || g.den.s !== 'in') return {}; if (!fight) { before = g.player.hull = Math.max(g.player.hull, stats(g).hull); return { y: -.6 }; } g.player.inv = 9; const o = g.den.foe; return to(g, o.x - 130, Math.min(o.y, g.den.y + acidAt(g.den, g.player.x - g.den.x) - 34)); });
+    const t = until(g, () => { for (const e of g.events) if (e.type === 'spat') seen = e; if (g.den?.s === 'in') { first ??= g.den.level; low = Math.min(low, g.den.level); } return !g.den; }, () => { if (!g.den || g.den.s !== 'in') return {}; if (!fight) { before = g.player.hull = Math.max(g.player.hull, stats(g).hull); return { y: -.6 }; } g.player.inv = 9; return face(g); });
     assert.ok(t < 46 && seen, String(t)); assert.equal(seen.won, fight); assert.ok(low < first - 20, 'el ácido sube'); assert.equal(g.world.inside, null); if (fight) { assert.ok(f.hp < hp - f.maxHp * STOMACH.share * .9); assert.ok(f.m.choke > 0); } else assert.ok(g.player.hull <= before - half(g) + 1, 'medio casco');
   }
 });
@@ -71,4 +73,9 @@ test('The Ouroboros: el anillo para los disparos, el hueco gira, y si se cierra 
     if (out && !bit && g.events.some(q => q.type === 'snap')) bit = { hull: g.player.hull, max: stats(g).hull }; b = g.lane?.boss; if (!b || b.sunk > 0 || bit) return; const [x, y] = eyeOf(b), p = g.player; g.shots = []; p.inv = Math.max(p.inv, .2); if (b.gate !== 'open') { shut ??= b.hp; p.x = x - 260; p.y = y; return; } spins.push(gapOf(b)); if (g.events.some(e => e.type === 'snap')) return;
     p.x = x + Math.cos(gapOf(b)) * (RING.orb + 24); p.y = y + Math.sin(gapOf(b)) * (RING.orb + 24); if (b.in) inside++; if (b.left < .1) { p.inv = 0; p.hull = stats(g).hull; g.lane.guard = 1; out = g; } } });
   assert.ok(inside > 200, 'está dentro ' + inside); assert.ok(Math.abs(spins.at(-1) - spins[0]) > 1, 'gira'); assert.ok(bit && bit.hull <= bit.max * .5 + 1, JSON.stringify(bit));
+});
+test('el órgano: devuelve lo que se curó con las medusas, sale cada vez de otro sitio del techo, se desinfla y sacude la pantalla', () => {
+  const [g, f] = meet('fosa', STAGE.reef); until(g, () => false, null, 30); f.phase = 2; f.hp = f.maxHp * .6; f.m.fed = .2; g.player.inv = 0; swallow(g, f); until(g, () => g.den?.s === 'in'); const b = g.den, spots = [b.at], keep = () => { g.player.inv = 9; if (b.s === 'in') { b.rise = 0; if (spots.at(-1) !== b.at) spots.push(b.at); strike(g, b.foe, 1e8, 'cannon'); } return {}; };
+  let shakes = 0, last = b.size; until(g, () => b.life < .5, () => { shakes += g.events.filter(e => e.type === 'squirm').length; return keep(); }); assert.ok(shakes > 8); assert.ok(b.size < last - .1, 'se desinfla'); assert.ok(f.hp < f.maxHp * .51, 'la vida del jefe baja con cada golpe');
+  until(g, () => !g.den, keep); assert.ok(Math.abs(f.hp / f.maxHp - .4) < .01, String(f.hp / f.maxHp)); assert.ok(f.m.fed < 1e-6); assert.ok(spots.length >= 3 && spots.every((q, i) => !i || q !== spots[i - 1]));
 });
