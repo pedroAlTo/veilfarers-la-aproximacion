@@ -7,6 +7,8 @@ export * from './regions.js';
 export * from './style.js';
 export * from './lane.js';
 export * from './honey-frames.js';
+export * from './stalk-frames.js';
+export * from './stalks.js';
 export * from './lane-shots.js';
 export * from './lane-arsenal.js';
 export * from './lane-masks.js';

@@ -82,6 +82,7 @@ export const FOES = {
   buzz: { hp: 60, at: 0, r: 30, dmg: 16, speed: 0, xp: 0, fixed: true, lane: true, machine: true },
   piston: { hp: 60, at: 0, r: 28, dmg: 16, speed: 0, xp: 0, fixed: true, lane: true, machine: true },
   serpent: { hp: 60, at: 0, r: 19, dmg: 16, speed: 0, xp: 0, fixed: true, lane: true, machine: true },
+  stalk: { hp: 60, at: 0, r: 16, dmg: 16, speed: 0, xp: 0, fixed: true, lane: true, machine: true },
   // Bosses: all of them large, between 340 and 445 units long (their pictures, in draw/giants.js). `at`: the step of the run their life is meant for; found at another, it changes (routes.js).
   // The bosses in pieces (data/rigs.js). `rig`: their bodies stop every shot. `node`: a place of theirs that can be hit.
   node: { hp: 1, r: 30, dmg: 0, speed: 0, xp: 0, fixed: true, part: true }, pillbox: { hp: 1, r: 17, dmg: 10, speed: 0, xp: 0, fixed: true, part: true }, // a turret of the Mantis

@@ -57,6 +57,7 @@ function lance(g, y, w, dmg) {
   const x0 = g.player.x + 26, x1 = right(g); for (let x = x0; x < x1; x += TILE) for (const q of [-w * .6, w * .6]) if (solidAt(g.world, x, y + q)) chip(g, x, y + q, dmg);
   for (const f of [...g.foes]) { if (f.gone) continue; const d = FOES[f.kind];
     if (f === g.lane.boss) { for (let x = Math.max(x0, f.x - 260); x < Math.min(x1, f.x + 160); x += 8) { const q = { x, y, r: w }; if (touches(g, f, q) && wound(g, f, dmg, q)) { emit(g, 'spark', { x, y }); break; } } continue; }
+    if (f.role === 'stalk') { for (let x = x0; x < x1; x += 10) { const q = { x, y, r: w }; if (touches(g, f, q)) { emit(g, wound(g, f, dmg, q) ? 'spark' : 'block', { x, y }); break; } } continue; }
     if (f.x < x0 - d.r || f.x > x1 || Math.abs(f.y - y) > d.r + 3 + w) continue; emit(g, wound(g, f, dmg, { x: f.x, y, r: w }) ? 'spark' : 'block', { x: f.x - d.r, y }); }
 }
 
@@ -77,14 +78,14 @@ export function guideMissile(g, q, dt) {
     const old = q.y, x = q.x, floor = x => ground(g.world, x, q.side) - q.side * 7; if (!q.on) { q.vx = q.speed * .5; q.vy = q.side * 230; if ((q.y + q.vy * dt - floor(q.x)) * q.side >= 0) q.on = true; }
     if (q.on) { q.vx = q.speed; q.vy = 0; q.y = floor(x + q.vx * dt); } q.a = turnTo(q.a, Math.atan2(q.on ? (q.y - old) / dt : q.vy, q.vx), 9 * dt); return true; }
   if (q.way === 'atomic') { q.vx = q.speed; q.vy = 0; if (q.x - L.x - q.from > MISSILES.atomic.far) { explode(g, q); q.gone = true; return false; } return true; }
-  q.speed = Math.min(q.top, q.speed + 480 * dt); if (!q.target || q.target.gone) { let most = 1e9; q.target = null; for (const f of g.foes) { const d = Math.hypot(f.x - q.x, f.y - q.y); if (!f.gone && f.x > q.x - 40 && f.x < right(g) && d < most) { most = d; q.target = f; } } }
+  q.speed = Math.min(q.top, q.speed + 480 * dt); if (!q.target || q.target.gone) { let most = 1e9; q.target = null; for (const f of g.foes) { const d = Math.hypot(f.x - q.x, f.y - q.y); if (!f.gone && f.links !== 0 && f.x > q.x - 40 && f.x < right(g) && d < most) { most = d; q.target = f; } } }
   const [x, y] = q.target ? q.target === L.boss && LANE_BOSS[q.target.kind].spot?.(q.target) || [q.target.x, q.target.y] : [q.x + 99, q.y]; q.a = turnTo(q.a, Math.atan2(y - q.y, x - q.x), 7 * dt); q.vx = Math.cos(q.a) * q.speed; q.vy = Math.sin(q.a) * q.speed; return true;
 }
 // A blast reaches whatever is near, spots included. The great one also puts out the shots.
 export function explode(g, q) {
   if (q.blown) return; q.blown = true; const big = q.way === 'atomic', R = q.area; emit(g, big ? 'atom' : 'blast', { x: q.x, y: q.y, r: R }); const boss = g.lane.boss;
   for (const f of [...g.foes]) { if (f.gone) continue; if (f === boss) { const [x, y] = LANE_BOSS[f.kind].spot?.(f) || [f.x, f.y]; if (touches(g, f, q) || Math.hypot(x - q.x, y - q.y) < R + 30) wound(g, f, q.dmg * (big ? LANE.aboard.bare : 1), { x, y, r: 6 }); continue; }
-    if (Math.hypot(f.x - q.x, f.y - q.y) < R + FOES[f.kind].r) wound(g, f, q.dmg, { x: f.x, y: f.y, r: 6 }); }
+    if (Math.hypot(f.x - q.x, f.y - q.y) < R + FOES[f.kind].r || f.role === 'stalk' && touches(g, f, { x: q.x, y: q.y, r: R })) wound(g, f, q.dmg, { x: f.x, y: f.y, r: 6 }); }
   for (let x = q.x - R * .8; x <= q.x + R * .8; x += TILE) for (let y = clamp(q.y - R * .8, CY - HALF, CY + HALF); y <= Math.min(CY + HALF, q.y + R * .8); y += TILE) if (solidAt(g.world, x, y)) chip(g, x, y, q.dmg);
   if (big) for (const b of g.bullets) if (Math.hypot(b.x - q.x, b.y - q.y) < R) b.gone = true;
 }

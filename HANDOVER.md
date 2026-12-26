@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.36.3**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.37.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 92 naves (una por cada jefe, y una por cada casa, ancestro y facción), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -204,6 +204,16 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - **Curva (`SURGE`, `src/data/enemies.js`):** petición del autor (nivel 77 con amenaza 25 a los 54 min). Hasta el minuto 15, igual que antes; desde ahí acelera. Con el ritmo de regiones habitual: 22 a los 24 min, 30 a los 30, 50 a los 42 y unos 72 a los 54. Afecta a vida, golpes y todo lo que depende de `clock`; la vida de los jefes sigue con su mismo tope. La velocidad de las balas (`RISE.swift`) cuenta la mitad desde el nivel 14, para que no se dispare.
 - **Rendimiento, dato del autor (RTX 3060, minuto 54, pantalla llena):** 31 imágenes/s; reglas 10,4 ms, dibujo 14,4, tarjeta 11,4, y la imagen ya en el nivel de calidad más bajo. El freno es el procesador (reglas y dibujo), así que bajar la resolución apenas ayuda. Tratado en la 0.30.0; falta que el autor lo mida otra vez.
 - **Sin comprobar:** el equilibrio de la nueva curva en partidas largas de verdad.
+
+## Los tentáculos del panal (0.37.0)
+
+- **Petición del autor** (`conector.psd`): en la fase del panal (*Amber Combs*), en lugar de lo que subía del suelo (los `prop4` y las serpientes), un conector modular de varios tamaños que se opone a la nave e intenta alcanzarla. Cada golpe le quita un segmento; recupera uno cada 2 s, hasta su máximo. «Iré dándote elementos similares para las fases laterales»: el sistema está pensado para repetirse.
+- **Arte:** `art/conector/` (una pieza de cada; el autor avisó de que bola, eslabón y punta son el mismo dibujo girado), `scripts/stalk.py` → `src/art/giants/stalk.webp` y `src/data/stalk-frames.js` con las articulaciones, medidas en su ejemplo montado. Nunca se amplía.
+- **Orden de capas, obligatorio** («es importante el orden de objetos en la capa»), de atrás adelante: reverso de la punta, cúpula, bolas, primer eslabón, base, cada eslabón siguiente sobre el anterior, y la punta encima de todo (`src/draw/stalk-show.js`). Sin eslabones, la punta ocupa el lugar del primero, detrás de la base.
+- **Dónde nacen** (`plant`, `src/rules/lane-map.js`): el autor pidió la base en la parte más baja de la pantalla, o girada según la superficie. Hay de las dos: unos en el borde mismo (arriba los del techo), donde el terreno es más bajo; otros en laderas, girados como ellas (hasta 20°; más queda mal, el autor lo señaló) y solo sobre terreno macizo. Diez a doce por fase, en suelo y techo.
+- **Reglas** (`src/rules/lane-stalks.js`, números en `src/data/stalks.js`): descansa 1,5 s y busca a la nave 3,6; solo si aún no la ha pasado. Su punta va a 58 por segundo y la nave a 89. Ni estirado del todo cierra el paso. Cualquier golpe quita uno, sea cual sea su fuerza, con 0,22 s de espera para que una ráfaga no los quite todos. La punta y la base no se destruyen (**decisión mía**: el autor no lo dijo). El contador de 2 s empieza de nuevo con cada golpe. Tocarlo daña como cualquier máquina de la fase.
+- **Sonidos nuevos:** `severed` y `stalk`, también en la mesa de sonidos.
+- **Comprobado:** `tests/stalks.test.js`; fotos en el navegador de una veintena de tentáculos y de uno perdiendo y recuperando eslabones; el piloto automático llega tan lejos como antes de cambiarla. **Sin comprobar:** cómo se siente al jugar.
 
 ## La mesa de sonidos escribe en el juego (0.36.3)
 
@@ -489,7 +499,7 @@ Datos en `src/data/lane.js` (números, guion, `THEMES`, jefes), siluetas en `lan
 | Solar Forge | 06 | Lenguas de fuego y bordes que arden | The Crucible (llamaradas) |
 | The Overgrowth | 07 | Helechos, serpientes, muros | The Nightbloom (aspira) |
 | Sunken Procession | 08 | Columnas, sierras, compuertas | The Ouroboros (cruzar el hueco del anillo) |
-| Amber Combs | 09 | Panales, serpientes, muros | The Hive Queen (rayos, abejas y miel) |
+| Amber Combs | 09 | Tentáculos (0.37.0), muros | The Hive Queen (rayos, abejas y miel) |
 | Cold Storage | 10 | Láseres, pistones | The Archivist (saca torretas) |
 | Abyssal Trench | 11 | Coral, serpientes | The Lurker (espiral de luz) |
 | Red Wake | 12 | Alas rotas, sierras, pistones | The Last Engine (aspira) |

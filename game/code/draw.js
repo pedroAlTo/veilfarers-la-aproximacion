@@ -7035,6 +7035,44 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
   203,
   418
   ]
+  },
+  "giants/stalk":{
+  "spike":[
+  0,
+  0,
+  382,
+  603
+  ],
+  "base":[
+  0,
+  607,
+  582,
+  298
+  ],
+  "link":[
+  0,
+  909,
+  289,
+  203
+  ],
+  "ball":[
+  293,
+  909,
+  189,
+  190
+  ],
+  "dome":[
+  0,
+  1116,
+  206,
+  133
+  ],
+  "back":[
+  210,
+  1116,
+  159,
+  64
+  ]
   }
   };
 
@@ -7893,6 +7931,27 @@ void main(){
     };
   }
 
+  // The connector of the honeycomb stage, with the author's pieces and in the order of the author's layers, from back to front:
+  // the dark back of the spike, the dome, the balls, the first link, the root, each further link over the one before, and the spike. Rules in rules/lane-stalks.js.
+  function createStalkShow({ A, Nn, E, energy, lamp, puff, X, Y }) {
+    let pics = null, asked = false; const LAYERS = [[A, 'a'], [Nn, 'n'], [E, 'e']]; const fetch = () => { asked = true; bringAll('giants/stalk').then(p => { pics = p; }, e => { asked = false; console.error(e); }); };
+    // One piece, on the point it turns on. `lit`: how much it shines when something hits it.
+    const piece = (id, x, y, a, lit, z = 1) => { const q = data.STALK_PIECES[id]; for (const [c, l] of LAYERS) { c.save(); c.translate(x, y); if (a) c.rotate(a); if (z !== 1) c.scale(z, z); c.drawImage(pics[id][l], -q.at[0], -q.at[1]); if (lit > 0 && l === 'e') { c.globalAlpha = lit; c.globalCompositeOperation = 'lighter'; c.drawImage(pics[id].a, -q.at[0], -q.at[1]); } c.restore(); } };
+    return {
+      // Brought when the stage begins, so that it is ready before the first one comes.
+      ready() { if (!asked) fetch(); return !!pics; },
+      draw(f, time) {
+        if (!pics || !f.bend) return; const all = rules.joints(f), n = f.links, k = f.k, lit = f.flash > 0 ? .6 : 0, at = i => [all[i][0] / k, all[i][1] / k, all[i][2]], grown = i => i === n - 1 ? .35 + .65 * f.fresh : 1, [sx, sy, sa] = at(n);
+        for (const [c] of LAYERS) { c.save(); c.imageSmoothingQuality = 'high'; c.translate(X(f.x0), Y(f.y0)); c.scale(-k, k * f.side); }
+        piece('back', sx, sy, sa, 0); piece('dome', 0, 0, f.tilt || 0, 0); for (let i = 1; i <= n; i++) { const [x, y] = at(i); piece('ball', x, y, all[i - 1][2], lit, i === n ? grown(n - 1) : 1); }
+        if (n) piece('link', ...at(0), lit, grown(0)); else piece('spike', sx, sy, sa, lit); piece('base', 0, 0, f.tilt || 0, 0); for (let i = 1; i < n; i++) piece('link', ...at(i), lit, grown(i)); if (n) piece('spike', sx, sy, sa, lit);
+        for (const [c] of LAYERS) c.restore(); const soft = rules.limbs(f).at(-4); lamp(soft[0], soft[1], 130 * k * 4, f.hunt ? [1.7, 1, .3] : [1.1, .65, .2], f.flash > 0 ? 1.2 : .7); lamp(f.x0, f.y0, 300 * k, [1, .6, .25], .6);
+      },
+      // A link comes off: amber and bits of shell, and a burst of light.
+      severed(e) { const r = e.k * 150; puff({ look: 'fire', x: e.x, y: e.y, r: r * .5, life: .35 }); for (let i = 0; i < 18; i++) { const a = Math.random() * 6.28, v = 50 + Math.random() * 150; puff(i % 3 ? { look: 'spark', x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: .3 + Math.random() * .3, c: i % 2 ? '#ffc04a' : '#ff8a1c' } : { look: 'chip', x: e.x + Math.cos(a) * r * .4, y: e.y + Math.sin(a) * r * .4, vx: Math.cos(a) * v * .7, vy: Math.sin(a) * v * .7 - 20, life: .8, r: 1.5 + Math.random() * 2.2, c: i % 2 ? '#5b3a52' : '#a85a1e' }); } },
+    };
+  }
+
   // What a boss is doing: its warnings, its turning beams, the breath and the shelters, how it wakes and how it changes. Rules in rules/acts.js.
   const DOTS = ['#ff4433', '#ffa64d'];
   function createActsShow({ A, Nn, E, S, energy, ring, line, box, lamp, puff, X, Y, turned }) {
@@ -8215,6 +8274,7 @@ void main(){
       if (e.type === 'crash' && e.soft) { cam.shake = Math.max(cam.shake, 2); for (let i = 0; i < 7; i++) puff({ look: 'spark', x: e.x, y: e.y, vx: (Math.random() - .5) * 170, vy: (Math.random() - .5) * 170, life: .3, c: '#ffcf8a' }); } else if (e.type === 'crash') { cam.shake = Math.max(cam.shake, 6); for (let i = 0; i < 18; i++) puff({ look: 'spark', x: e.x, y: e.y, vx: (Math.random() - .5) * 260, vy: (Math.random() - .5) * 260, life: .5, c: '#ffb347' }); }
       if (e.type === 'inferno') { flash = .6; cam.shake = 16; wave = { x: e.x, y: e.y, t: 0, k: 3 }; } if (e.type === 'activate') { cam.shake = 7; flashLamp(e.x, e.y, 420, [2, 1.4, .8], .9); } if (e.type === 'transform') { flash = .5; cam.shake = 13; wave = { x: e.x, y: e.y, t: 0, k: 2.6 }; for (let i = 0; i < 9; i++) explode(e.x + (Math.random() - .5) * 180, e.y + (Math.random() - .5) * 80, 16, e.kind === 'titan' ? 'veil' : 'fire', i * .05); } if (e.type === 'inked') for (let i = 0; i < 26; i++) puff({ look: 'veil', x: e.x + (Math.random() - .5) * 170, y: e.y + (Math.random() - .5) * 90, vx: (Math.random() - .5) * 90, vy: (Math.random() - .5) * 60, r: 14 + Math.random() * 15, life: 1.1, delay: Math.random() * .3 });
       if (e.type === 'uncover') { cam.shake = Math.max(cam.shake, 5); for (let i = 0; i < 26; i++) puff({ look: 'smoke', x: e.x + (Math.random() - .3) * 70, y: e.y + (Math.random() - .5) * 110, r: 8 + Math.random() * 12, vx: -20 - Math.random() * 40, life: .7 + Math.random() * .7 }); }
+      if (e.type === 'severed') stalks.severed(e);
       if (e.type === 'crumble') { puff({ look: 'fire', x: e.x, y: e.y, r: 8, life: .4 }); for (let i = 0; i < 9; i++) puff({ look: 'chip', x: e.x + (Math.random() - .5) * 12, y: e.y + (Math.random() - .5) * 12, vx: (Math.random() - .5) * 110, vy: (Math.random() - .5) * 110, life: .7, r: 1 + Math.random() * 1.6, c: e.panel ? '#406bd6' : MATERIALS[rules.home(g).stuff].map }); }
       if (e.type === 'atom') { wave = { x: e.x, y: e.y, t: 0, k: 1.5, gold: true }; cam.shake = 11; flashLamp(e.x, e.y, e.r * 4, [1.8, 2.4, 1.2], .8); puff({ look: 'flash', c: 'green', x: e.x, y: e.y, r: e.r * 1.1, life: .34 }); for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283, d = e.r * (.3 + Math.random() * .55); puff({ look: 'fire', x: e.x + Math.cos(a) * d, y: e.y + Math.sin(a) * d * .8, vx: Math.cos(a) * 60, vy: Math.sin(a) * 50, r: 22 + Math.random() * 20, life: .4 + Math.random() * .4 }); } }
       // Two gates that meet: white-hot sparks along the joint, that fall and cool.
@@ -8237,7 +8297,7 @@ void main(){
       for (const c of CRACKS.slice(0, n)) for (const [w, col] of [[5, '#2f8a1c'], [2.2, '#b8ff6a'], [.9, '#ffffff']]) { E.globalAlpha = glow; E.strokeStyle = col; E.lineWidth = w; E.beginPath(); c.forEach(([a, b]) => E.lineTo(x + a * f.dir, y + b)); E.stroke(); } E.globalAlpha = 1; if (f.open > 0) energy.burst('green', x + f.dir * 6, y, 40 + Math.sin(time * 12) * 8, time * 3, .9);
     }
 
-    const pic3 = { a: A, n: Nn, e: E }, tools = { A, Nn, E, S, energy, ring, line, disc, box, block, lamp, sprite, puff, X, Y, on, turned, window: () => ({ X0, Y0, W, H }) }, showPower = createPowerShow(tools), showMissions = createMissionShow(tools), fusions = createFusionShow(tools), showPortals = createPortalShow(tools), showDoors = createDoorShow(tools), showWard = createWardShow(tools), queen = createQueenShow(tools), rigs = createRigShow(tools), mantis = createMantisShow(tools), wreck = createWreckShow({ ...tools, rigs: { piece: (...a) => rigs.piece(...a) } }), belly = createBellyShow(tools), hangar = createHangarShow(tools), arms = createWeaponShow(tools), arsenal = createArsenalShow(tools), evolved = createEvolutionShow(tools, arsenal.tools), showFleet = createFleetShow(tools, arsenal.tools), showPart = createBossShow(tools), lane = createLaneShow(tools), acts = createActsShow(tools);
+    const pic3 = { a: A, n: Nn, e: E }, tools = { A, Nn, E, S, energy, ring, line, disc, box, block, lamp, sprite, puff, X, Y, on, turned, window: () => ({ X0, Y0, W, H }) }, showPower = createPowerShow(tools), showMissions = createMissionShow(tools), fusions = createFusionShow(tools), showPortals = createPortalShow(tools), showDoors = createDoorShow(tools), showWard = createWardShow(tools), queen = createQueenShow(tools), stalks = createStalkShow(tools), rigs = createRigShow(tools), mantis = createMantisShow(tools), wreck = createWreckShow({ ...tools, rigs: { piece: (...a) => rigs.piece(...a) } }), belly = createBellyShow(tools), hangar = createHangarShow(tools), arms = createWeaponShow(tools), arsenal = createArsenalShow(tools), evolved = createEvolutionShow(tools, arsenal.tools), showFleet = createFleetShow(tools, arsenal.tools), showPart = createBossShow(tools), lane = createLaneShow(tools), acts = createActsShow(tools);
     const inSight = o => { const x = X(o.x), y = Y(o.y); return x >= 8 && y >= 8 && x <= W - 8 && y <= H - 8; };
     function pointer(t, c, gem) {
       if (inSight(t)) return; const x = X(t.x), y = Y(t.y), m = 34, a = Math.atan2(y - H / 2, x - W / 2), q = Math.min((W / 2 - m) / Math.abs(Math.cos(a) || .001), (H / 2 - m - 14) / Math.abs(Math.sin(a) || .001)) - 3 * U * (.5 + .5 * Math.sin(time * 4)), ax = W / 2 + Math.cos(a) * q, ay = H / 2 + 6 + Math.sin(a) * q;
@@ -8265,7 +8325,7 @@ void main(){
         const next = g.woken && !g.slain ? 'devourer' : L ? L.theme.boss : g.bossOf[leg] < 2 && [rules.home(g).boss].flat().slice(0, 2); for (const k of [next || []].flat()) data.FOES[k]?.rig ? rigs.warm(k) : S.giants.warm(k); if (next?.includes?.('fosa')) belly.warm(); if (next?.includes?.('goliath')) hangar.warm(); // its boss gets ready while the ship is on its way
         const wide = ((rules.gear(g, 'radar') || 1) - 1) * W / 2; for (let y = Math.floor((Y0 - wide) / 64); y <= (Y0 + H + wide) / 64; y++) for (let x = Math.floor((X0 - wide) / 64); x <= (X0 + W + wide) / 64; x++) if (x >= 0 && y >= 0 && x < WIDE$1) seen[y * WIDE$1 + x] = 1; for (const c of [A, Nn, E]) c.clearRect(0, 0, W, H);
         if (moving) bank += (Math.max(-1, Math.min(1, p.vy / 52)) * (Math.abs(p.vx) > 35 ? 2 / 3 : 1) - bank) * (1 - Math.exp(-11 * dt)); const px = X(p.x), py = Y(p.y), alive = g.state !== 'over' && !(L?.down > 0); if (alive) { if (g.dark) { lamp(p.x, p.y, 210, [.9, .9, 1], g.dark); lamp(p.x + p.dir * 170, p.y, 250, [1.3, 1.25, 1.1], g.dark); } lamp(p.x + p.dir * 10, p.y, 130, [.34, .32, .32]); lamp(p.x - p.dir * 44, p.y, 74, [.3, .85, 1.5], .9 + Math.random() * .25); }
-        let glows = 0; const decor = g.world.decor[leg] || []; const prop = d => { if (!on(d.x, d.y, 90)) return; const s = S.decor[d.kind].frames, f = s[Math.floor(time * (S.decor[d.kind].fps || 7) + d.phase * s.length) % s.length], x = X(d.x) - f.w / 2, y = Y(d.y) - (d.side > 0 ? f.h - 1 : d.side < 0 ? 1 : f.h / 2 + Math.sin(time * .5 + d.phase * 6) * 5); stamp(f, x, y); const l = GLOW[d.kind]; if (l && glows++ < 8) lamp(d.x, Y0 + y + f.h * (d.side > 0 ? .45 : .6), l[3] || 90, l, FIRE[d.kind] ? .8 + Math.sin(time * 13 + d.phase * 9) * .12 + Math.sin(time * 31 + d.phase * 5) * .1 : .85 + Math.sin(time * 3 + d.phase * 9) * .2); if (FIRE[d.kind] && moving && Math.random() < .05) puff({ look: 'spark', x: d.x + (Math.random() - .5) * f.w * .5, y: Y0 + y + f.h * .3, vx: (Math.random() - .5) * 26, vy: -30 - Math.random() * 40, life: .9, c: FIRE[d.kind] }); }; arsenal.start(time, moving); arsenal.rifts(g); for (const d of decor) if (!d.side && !I) prop(d); if (I) I.kind === 'hangar' ? hangar.back(I, W, H, time, moving) : belly.back(I, time, moving); else if (L) { const P = S.stage(L.theme.art); if (P) { lane.under(g, P, time, moving); modules(g, P); lane.over(g, P, time, moving); } lane.fire(g, time, moving); } else { tiles(g); showDoors.under(g, time, moving, ground); overBack(g); } if (g.portals.some(o => o.lane)) S.stage(rules.themeFor(g.world.seed, rules.drifts(g.route)).art);
+        let glows = 0; const decor = g.world.decor[leg] || []; const prop = d => { if (!on(d.x, d.y, 90)) return; const s = S.decor[d.kind].frames, f = s[Math.floor(time * (S.decor[d.kind].fps || 7) + d.phase * s.length) % s.length], x = X(d.x) - f.w / 2, y = Y(d.y) - (d.side > 0 ? f.h - 1 : d.side < 0 ? 1 : f.h / 2 + Math.sin(time * .5 + d.phase * 6) * 5); stamp(f, x, y); const l = GLOW[d.kind]; if (l && glows++ < 8) lamp(d.x, Y0 + y + f.h * (d.side > 0 ? .45 : .6), l[3] || 90, l, FIRE[d.kind] ? .8 + Math.sin(time * 13 + d.phase * 9) * .12 + Math.sin(time * 31 + d.phase * 5) * .1 : .85 + Math.sin(time * 3 + d.phase * 9) * .2); if (FIRE[d.kind] && moving && Math.random() < .05) puff({ look: 'spark', x: d.x + (Math.random() - .5) * f.w * .5, y: Y0 + y + f.h * .3, vx: (Math.random() - .5) * 26, vy: -30 - Math.random() * 40, life: .9, c: FIRE[d.kind] }); }; arsenal.start(time, moving); arsenal.rifts(g); for (const d of decor) if (!d.side && !I) prop(d); if (I) I.kind === 'hangar' ? hangar.back(I, W, H, time, moving) : belly.back(I, time, moving); else if (L) { const P = S.stage(L.theme.art); if (P) { lane.under(g, P, time, moving); modules(g, P); if (L.theme.has.stalks) { stalks.ready(); for (const f of g.foes) if (f.role === 'stalk' && !f.gone && on(f.x0, f.y0, 330)) stalks.draw(f); } lane.over(g, P, time, moving); } lane.fire(g, time, moving); } else { tiles(g); showDoors.under(g, time, moving, ground); overBack(g); } if (g.portals.some(o => o.lane)) S.stage(rules.themeFor(g.world.seed, rules.drifts(g.route)).art);
         if (!I) for (let y = Math.floor(Y0 / rules.TILE); y <= (Y0 + H) / rules.TILE; y++) for (let x = Math.floor(X0 / rules.TILE); x <= (X0 + W) / rules.TILE; x++) { if (x < 0 || y < 0 || x >= rules.MAP_W || y >= rules.MAP_H) continue; const i = y * rules.MAP_W + x; if (g.world.back[i] === 2 && !g.world.tiles[i] && x % 3 === 1 && lights.length < 9) lamp(x * rules.TILE + 8, y * rules.TILE + 8, 56, times(MATERIALS[g.world.mat[i]].light, 1 / 255), .55); }
         if (!I) for (const d of decor) if (d.side) prop(d); if (!I) showPortals(g, time, moving, U); if (!L && !I) showDoors.over(g, time, moving);
 

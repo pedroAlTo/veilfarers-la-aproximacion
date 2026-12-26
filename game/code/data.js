@@ -417,6 +417,7 @@ define(['exports'], (function (exports) { 'use strict';
     buzz: { hp: 60, at: 0, r: 30, dmg: 16, speed: 0, xp: 0, fixed: true, lane: true, machine: true },
     piston: { hp: 60, at: 0, r: 28, dmg: 16, speed: 0, xp: 0, fixed: true, lane: true, machine: true },
     serpent: { hp: 60, at: 0, r: 19, dmg: 16, speed: 0, xp: 0, fixed: true, lane: true, machine: true },
+    stalk: { hp: 60, at: 0, r: 16, dmg: 16, speed: 0, xp: 0, fixed: true, lane: true, machine: true },
     // Bosses: all of them large, between 340 and 445 units long (their pictures, in draw/giants.js). `at`: the step of the run their life is meant for; found at another, it changes (routes.js).
     // The bosses in pieces (data/rigs.js). `rig`: their bodies stop every shot. `node`: a place of theirs that can be hit.
     node: { hp: 1, r: 30, dmg: 0, speed: 0, xp: 0, fixed: true, part: true }, pillbox: { hp: 1, r: 17, dmg: 10, speed: 0, xp: 0, fixed: true, part: true }, // a turret of the Mantis
@@ -498,14 +499,14 @@ define(['exports'], (function (exports) { 'use strict';
     { art: '06', place: 'forge', name: 'Slipstream: Solar Forge', text: 'The star is awake. Fly through its flares, or under them.', boss: 'crucible', tusk: ['prop6'], has: { tongues: 9, heat: 9, jaws: 1, saws: 2, pistons: 1, serpents: 1 }, cast: { scout: 'saw', dart: 'lancet', blade: 'lancet', redeye: 'kiln', disk: 'kiln', ironclad: 'smelter', gunner: 'dread' } },
     { art: '07', place: 'garden', name: 'Slipstream: The Overgrowth', text: 'Nobody has pruned it in a thousand years.', boss: 'nightbloom', tusk: ['prop3'], has: { jaws: 3, serpents: 3, walls: 3, pistons: 0 }, cast: { scout: 'briar', dart: 'beetle', wasp: 'mosquito', blade: 'briar', redeye: 'flytrap', disk: 'flytrap', ironclad: 'orchard', barrier: 'flytrap', gunner: 'behemoth' } },
     { art: '08', place: 'temple', name: 'Slipstream: Sunken Procession', text: 'They built it to keep the sun inside.', boss: 'orrery', tusk: ['prop3'], has: { jaws: 2, saws: 3, presses: 2, pistons: 2 }, cast: { scout: 'horus', dart: 'brood', wasp: 'horus', blade: 'fang', redeye: 'umbra', disk: 'umbra', ironclad: 'ziggurat', barrier: 'fang', gunner: 'dread' } },
-    { art: '09', place: 'hive', name: 'Slipstream: Amber Combs', text: 'They have heard you. All of them.', boss: 'mandible', tusk: ['prop4'], has: { jaws: 3, serpents: 2, walls: 3, pistons: 0, presses: 0 }, cast: { scout: 'lancet', dart: 'beetle', wasp: 'mosquito', blade: 'sickle', redeye: 'beetle', disk: 'carapace', ironclad: 'horn', barrier: 'sickle', flak: 'bioturret', rock: 'spikeball', boulder: 'virus', gunner: 'behemoth' } },
+    { art: '09', place: 'hive', name: 'Slipstream: Amber Combs', text: 'They have heard you. All of them.', boss: 'mandible', tusk: [], has: { stalks: 12, jaws: 0, serpents: 0, walls: 3, pistons: 0, presses: 0 }, cast: { scout: 'lancet', dart: 'beetle', wasp: 'mosquito', blade: 'sickle', redeye: 'beetle', disk: 'carapace', ironclad: 'horn', barrier: 'sickle', flak: 'bioturret', rock: 'spikeball', boulder: 'virus', gunner: 'behemoth' } },
     { art: '10', place: 'datavault', name: 'Slipstream: Cold Storage', text: 'Every light here is somebody it has already read.', boss: 'archivist', tusk: ['prop3'], has: { beams: 4, jaws: 1, saws: 2, pistons: 3, presses: 2 }, cast: { scout: 'checksum', dart: 'vector', wasp: 'vector', blade: 'checksum', redeye: 'vector', ironclad: 'stack', gunner: 'dread' } },
     { art: '11', place: 'reef', name: 'Slipstream: Abyssal Trench', text: 'The coral opens as you pass. It is not for you.', boss: 'shellback', tusk: ['prop6'], has: { jaws: 3, serpents: 3, walls: 2, pistons: 0, presses: 0 }, cast: { scout: 'finned', dart: 'urchin', wasp: 'finned', blade: 'lure', redeye: 'urchin', disk: 'iris', ironclad: 'helix', barrier: 'lure', flak: 'bioturret', rock: 'spikeball', boulder: 'virus', gunner: 'leviathan' } },
     { art: '12', place: 'graveyard', name: 'Slipstream: Red Wake', text: 'The crew left. The engines did not.', boss: 'turbine', tusk: ['prop5'], has: { jaws: 1, saws: 3, pistons: 3, presses: 2, beams: 1 }, cast: { scout: 'mauler', dart: 'hook', blade: 'mauler', redeye: 'sentry', ironclad: 'mutiny' } },
   ];
   // What moves in a stage, unless its place says otherwise. `walls`: blocks that shut the way until they are shot. `isles`: loose ground in the middle.
-  // `presses`: two columns with a saw at each end; they never break, and the way between them moves. `heat`: modules whose edges burn.
-  const MACHINES = { saws: 2, pistons: 2, serpents: 1, presses: 1, isles: 4, walls: 2, jaws: 2, cores: 5, gates: 1, beams: 0, tongues: 0, heat: 0 };
+  // `presses`: two columns with a saw at each end; they never break, and the way between them moves. `heat`: modules whose edges burn. `stalks`: tentacles that look for the ship (stalks.js).
+  const MACHINES = { saws: 2, pistons: 2, serpents: 1, presses: 1, isles: 4, walls: 2, jaws: 2, cores: 5, gates: 1, beams: 0, tongues: 0, heat: 0, stalks: 0 };
   // A module of the author, of floor or of ceiling, is 200 units long. `room`: least height left between the two. Pieces are drawn at `scale` units for each pixel.
   const MODULE = { wide: 200, room: 165, quiet: 128, scale: .5 };
   // The cannons that aim: seconds of each part of their cycle. From `lock` on it does not turn any more: the ship can leave its line.
@@ -519,7 +520,7 @@ define(['exports'], (function (exports) { 'use strict';
   const FLIERS = {
     scout: { hp: 9, way: 'sine', v: 150 }, dart: { hp: 9, way: 'loop', v: 210 }, wasp: { hp: 18, way: 'dive', v: 230 }, blade: { hp: 22, way: 'chase', v: 130 }, redeye: { hp: 48, way: 'sine', v: 90, fire: 1.8 },
     disk: { hp: 90, way: 'hold', v: 150, fire: 1.3 }, ironclad: { hp: 130, way: 'hold', v: 110, fire: 1.6, fan: 3, spot: 9 }, rock: { hp: 26, way: 'drift', v: 95 }, boulder: { hp: 130, way: 'drift', v: 62, splits: 'rock' }, barrier: { hp: 120, way: 'chase', v: 60 },
-    flak: { hp: 62, way: 'ground', fire: 1.9 }, aimer: { hp: 74, way: 'aimer', still: true }, saw: { kind: 'buzz', hp: 70, way: 'saw', still: true }, piston: { hp: 110, way: 'piston', still: true }, serpent: { hp: 170, way: 'serpent', still: true }, disc: { kind: 'buzz', hp: 44, way: 'disc' }, spores: { hp: 110, way: 'hatch', fire: 1.1 }, bee: { kind: 'mosquito', hp: 26, way: 'bee', v: 92 }, gunner: { hp: 2600, way: 'mid', v: 70, fire: 1.5 },
+    flak: { hp: 62, way: 'ground', fire: 1.9 }, aimer: { hp: 74, way: 'aimer', still: true }, saw: { kind: 'buzz', hp: 70, way: 'saw', still: true }, piston: { hp: 110, way: 'piston', still: true }, serpent: { hp: 170, way: 'serpent', still: true }, stalk: { hp: 1, way: 'stalk', still: true }, disc: { kind: 'buzz', hp: 44, way: 'disc' }, spores: { hp: 110, way: 'hatch', fire: 1.1 }, bee: { kind: 'mosquito', hp: 26, way: 'bee', v: 92 }, gunner: { hp: 2600, way: 'mid', v: 70, fire: 1.5 },
   };
   // [tile where it enters, who, height, how many, more]. `red`: leaves a capsule, wherever it is alone. One squadron of four or more out of two leaves one when all of it falls.
   const W = (at, who, y, n = 1, more = {}) => ({ at, who, y, n, ...more });
@@ -598,6 +599,29 @@ define(['exports'], (function (exports) { 'use strict';
     recolectora1: {"w":109,"h":91,"at":[54,59],"r":30},
     recolectora2: {"w":109,"h":65,"at":[54,33],"r":30},
     recolectora3: {"w":109,"h":101,"at":[54,69],"r":30},
+  };
+
+  // Written by scripts/stalk.py from the author's connector: size of each piece, the point it turns on and, in the link, where the next piece begins, in pixels.
+  const STALK_PIECES = {
+    base: {"w":582,"h":298,"at":[319,81]},
+    link: {"w":289,"h":203,"at":[175,175],"to":[172,55]},
+    ball: {"w":189,"h":190,"at":[96,94]},
+    dome: {"w":206,"h":133,"at":[133,104]},
+    spike: {"w":382,"h":603,"at":[161,490]},
+    back: {"w":159,"h":64,"at":[62,-10]},
+  };
+
+  // The connector of the honeycomb stage (rules/lane-stalks.js, draw/stalk-show.js): a root on the ground, links joined by balls and a spike. Its pieces, in stalk-frames.js.
+  // `sizes`: units for each pixel of its picture, never enlarged, and the most and the least links of each size: how many, the room of the place says. `free`: units left open when it stands straight.
+  // `bury`: how much higher than its first joint the ground may be, at the edge of the screen. On a slope: `sole`, where the ground is in the picture of its root; `flat`, how uneven the slope may be, in its pixels; `steep`, how much, in radians;
+  // `hollow`, the part of what is `under` it, at those depths, that may be empty. `grow`: seconds until it gets a link back; `wait`: while a blow cannot take another one.
+  // `v`: speed of its tip, in units a second: less than that of the ship. `rest`, `reach`: seconds of each part of its cycle; `far`: how much further than its own length it notices the ship.
+  // `bend`: how far each joint turns, back and forth, in radians: the first one, the others and the spike. `pose`: how it stands at rest, as the author mounted it.
+  const STALK = {
+    sizes: [[.19, 7, 3], [.25, 6, 2], [.31, 5, 1]], free: 62, bury: 24, sole: 245, flat: 150, steep: .35, hollow: .1, under: [8, 22, 36, 50, 66, 84], grow: 2, wait: .22, out: .4,
+    v: 58, rest: 1.5, reach: 3.6, far: 130, bend: { root: [-0.4, .5], link: [-0.3, .72], spike: [-0.4, .95] }, pose: { root: .08, link: .4, spike: .6 },
+    // What can be touched, in pixels from the joint of each piece: x, y and radius. The spike follows its curve down to the tip.
+    body: { link: [[-20, -45, 72], [-8, -100, 62]], spike: [[-22, -45, 74], [-45, -130, 58], [-72, -225, 44], [-88, -320, 32], [-82, -400, 20], [-70, -460, 9]], root: [[-30, 30, 78], [-30, 105, 120]] },
   };
 
   // The charged shot of each ship in the Slipstream: hold the fire button, let go, and it leaves. None is the same as another.
@@ -1773,6 +1797,8 @@ define(['exports'], (function (exports) { 'use strict';
   "slain": [["boom",0.9,0.6],["boom",0.5,1,0,0,0.55],["over",0.5,0.7,0,0,0.3]],
   "uncover": [["boom",0.6,0.35],["open_002",0.35,0.4,0.15]],
   "crumble": [["scratch_001",0.26,0.5,0,0.15],["drop_003",0.2,0.4]],
+  "severed": [["slime",0.3,0.8,0,0.15],["scratch_001",0.24,0.4,0,0.2]],
+  "stalk": [["scratch_001",0.14,0.26,0,0.4]],
   "door": [["open_002",0.28,0.5],["open_004",0.16,0.6]],
   "shut": [["close_002",0.24,0.6]],
   "locked": [["error_004",0.22,0.8]],
@@ -1932,6 +1958,8 @@ define(['exports'], (function (exports) { 'use strict';
   exports.SHIPS = SHIPS;
   exports.STAGE = STAGE;
   exports.STAGES = STAGES;
+  exports.STALK = STALK;
+  exports.STALK_PIECES = STALK_PIECES;
   exports.STRIDE = STRIDE;
   exports.STYLES = STYLES;
   exports.SURGE = SURGE;

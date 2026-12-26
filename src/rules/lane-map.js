@@ -1,8 +1,8 @@
 // The way of the Slipstream, after the last region of the map: the author's modules of floor and ceiling, all of the same place.
 // What is solid follows the drawing (data/lane-masks.js). No drawing here.
-import { LANE, THEMES, MACHINES, MODULE, MASKS, STAGES, TONGUE, JAWS, GROWTH, SHAPES } from '../data/index.js';
+import { LANE, STALK, STALK_PIECES, THEMES, MACHINES, MODULE, MASKS, STAGES, TONGUE, JAWS, GROWTH, SHAPES } from '../data/index.js';
 import { TILE, MAP_W, MAP_H, MID, LANE_X, SOLID, EMPTY, CRACKED, rng, shuffle, solidAt } from './world.js';
-const read = {}, size = () => ({ X0: LANE_X * TILE, CY: MID * TILE, HALF: LANE.half * TILE }); // world.js and this file need each other: nothing of it is used while loading
+const read = {}, span = () => ({ X0: LANE_X * TILE, CY: MID * TILE, HALF: LANE.half * TILE }); // world.js and this file need each other: nothing of it is used while loading
 const unpack = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
 export const masksOf = art => read[art] ||= { top: MASKS[art].top.map(unpack), bottom: MASKS[art].bottom.map(unpack) };
 // Which place comes each time: all of them before one repeats, in an order that depends on the run.
@@ -12,7 +12,7 @@ export const drifts = kinds => kinds.filter(k => STAGES[k]?.lane).length;
 const HIGH = 42, WIDE = 40, bit = (m, u, v) => m[(v * WIDE + u) >> 3] >> (7 - ((v * WIDE + u) & 7)) & 1;
 const reach = (art, side, n) => read[art + side + n] ||= Array.from({ length: WIDE }, (_, u) => { const m = masksOf(art)[side][n]; let far = 0; for (let v = 0; v < HIGH; v++) if (bit(m, u, v)) far = Math.max(far, side === 'top' ? v + 1 : HIGH - v); return far * 5; });
 export function buildLane(w, region, seed = 1) {
-  const { X0, CY, HALF } = size();
+  const { X0, CY, HALF } = span();
   const theme = w.theme ? THEMES.find(t => t.art === w.theme) : themeFor(seed, drifts(w.kinds.slice(0, region))), art = theme.art, r = rng(seed * 977 + region * 13 + 1), has = { ...MACHINES, ...theme.has }, cols = [], pick = n => Math.floor(r() * n);
   // Floor and ceiling go each on its own, and the room between them is always enough. The first ones and the hall of the boss are low.
   const total = Math.ceil(LANE.length * TILE / MODULE.wide), hall = Math.floor((LANE.stop * TILE - 480) / MODULE.wide), room = (a, b) => { const p = reach(art, 'top', a), q = reach(art, 'bottom', b); return 2 * HALF - Math.max(...p.map((v, i) => v + Math.max(...q.slice(Math.max(0, i - 4), i + 5)))); };
@@ -27,6 +27,7 @@ export function buildLane(w, region, seed = 1) {
   // Blocks of 2 × 2 tiles, from the floor to the ceiling.
   put(has.walls, 120, x => { const thick = Math.round(mix(GROWTH.thick)), bx = Math.floor(x / TILE / 2) * 2; w.growths.push(x); for (let y = MID - LANE.half; y < MID + LANE.half; y += 2) for (let q = 0; q < thick; q++) { const tx = bx + (q + (Math.sin(y * .5 + seed) > .3 ? 1 : 0)) * 2; if ([0, 1, 2, 3].some(k => !solidAt(w, (tx + (k & 1) + .5) * TILE, (y + (k >> 1) + .5) * TILE))) for (let k = 0; k < 4; k++) { const at = (y + (k >> 1)) * MAP_W + tx + (k & 1); w.tiles[at] = CRACKED; w.hp.set(at, GROWTH.hp); } } });
   put(theme.tusk.length ? has.jaws : 0, 190, (x, up, down, n) => { for (let i = 0; i < JAWS.rows; i++) for (const side of [-1, 1]) { const at = x + (i - (JAWS.rows - 1) / 2) * JAWS.gap + side * 14, a = ground(w, at, -1), b = ground(w, at, 1); if (b - a > 200) w.jaws.push(tusk(w, theme, at, side, a, b, { phase: n * .3 + i * .16 + (side > 0 ? 0 : .5) }, i)); } });
+  w.stalks = []; for (let i = 0, step = (to - from) / Math.max(1, has.stalks); i < has.stalks; i++) for (let k = 0, size = [2, 1, 0][i % 3]; k < 24; k++) { const o = plant(w, from + (i + .1 + r() * .8) * step, (i + (k > 11 ? 1 : 0)) % 2 ? -1 : 1, size, (i >> 1) % 2 === 1 && k < 18); if (!o || used.some(([q, d]) => Math.abs(q - o.x) < d + 60)) continue; used.push([o.x, 60]); w.stalks.push(o); w.machines.push({ role: 'stalk', ...o, up: o.y, down: o.y, phase: r() * 5 }); break; }
   put(has.presses, 90, (x, up, down, i) => w.presses.push({ x, y: (up + down) / 2, up, down, phase: i * 1.7 + r() * 3 }));
   put(has.beams, 60, (x, y0, y1, i) => w.traps.push({ x, y0, y1, region, phase: (seed * .37 + i * .29) % 1 }));
   put(has.tongues, 150, (x, up, down, i) => { const side = i % 2 ? -1 : 1; w.tongues.push({ x, side, span: mix(TONGUE.span), high: (down - up) * mix(TONGUE.high), y: (side > 0 ? down : up) + side * 8, dir: r() < .65 ? -1 : 1, phase: r() }); });
@@ -39,7 +40,7 @@ export function buildLane(w, region, seed = 1) {
   w.machines.sort((a, b) => a.x - b.x); w.decor[region] = []; w.version++;
 }
 // The surface of the floor (side 1) or of the ceiling (-1) at a point, whatever floats between them.
-export function ground(w, x, side) { const { CY, HALF } = size(); let y = CY + side * (HALF - 3); while (Math.abs(y - CY) < HALF && solidAt(w, x, y)) { y -= side * 4; if (y * side < CY * side) break; } return y; }
+export function ground(w, x, side) { const { CY, HALF } = span(); let y = CY + side * (HALF - 3); while (Math.abs(y - CY) < HALF && solidAt(w, x, y)) { y -= side * 4; if (y * side < CY * side) break; } return y; }
 // What comes out of the floor or of the ceiling: a drawing of the place, as high as `share` of the way.
 const WIDEST = 165; // so that there is always a way round it. And no piece is drawn larger than it is.
 export const tusk = (w, theme, x, side, up, down, more, n = 0, share = JAWS.high) => { const piece = theme.tusk[n % theme.tusk.length], art = `${theme.art}/${piece}`, S = SHAPES[art], high = Math.min((down - up) * share, WIDEST * S.h / S.w, S.h * MODULE.scale), wide = high * S.w / S.h, lean = n % 2 ? 1 : -1; return { art, piece, side, high, wide, lean, ...rooted(w, art, x, side, wide, high, lean < 0), ...more }; };
@@ -53,8 +54,29 @@ export function rooted(w, art, x, side, wide, high, flip, most = 36) {
 }
 export const shapeOf = art => read['s' + art] ||= unpack(SHAPES[art].bits);
 // What is seen of the floor or of the ceiling from the open: over an arch, its top, and not what is under it.
-export function surface(w, x, side) { const { CY, HALF } = size(); let y = CY; while (Math.abs(y - CY) < HALF - 3 && !solidAt(w, x, y)) y += side * 4; return y; }
+export function surface(w, x, side) { const { CY, HALF } = span(); let y = CY; while (Math.abs(y - CY) < HALF - 3 && !solidAt(w, x, y)) y += side * 4; return y; }
 // Where something stands, near `x`: the flattest top, be it ground, an arch or a loose rock, so that it neither floats nor sinks. Never on a wall of blocks.
 export function seat(w, x, side, back = 130, on = 130) {
-  let best = null; for (let d = 0; d <= Math.max(back, on); d += 10) for (const q of d ? [x + d, x - d] : [x]) { if (q > x + on || q < x - back) continue; const list = [-32, -16, 0, 16, 32].map(k => surface(w, q + k, side) * side), low = Math.max(...list), high = Math.min(...list), rough = low - high + d * .04 + (high < (MID * TILE) * side + 50 ? 999 : 0); if (!best || rough < best.rough) best = { rough, x: q, y: low * side }; } return best;
+  let best = null; for (let d = 0; d <= Math.max(back, on); d += 10) for (const q of d ? [x + d, x - d] : [x]) { if (q > x + on || q < x - back) continue; const list = [-32, -16, 0, 16, 32].map(k => surface(w, q + k, side) * side), low = Math.max(...list), high = Math.min(...list), rough = low - high + d * .04 + (high < (MID * TILE) * side + 50 ? 999 : 0) + (w.stalks?.some(o => o.side === side && Math.abs(o.x - q) < 330 * o.k + 26) ? 40 : 0); if (!best || rough < best.rough) best = { rough, x: q, y: low * side }; } return best;
+}
+// The connector of the honeycomb stage (lane-stalks.js), near `x`. As the author asked, its root goes either on the very edge of the screen, below or above, where the ground is lowest,
+// or, with `lean`, on a slope and turned like it (`tilt`), on thick ground. The largest size that fits, from the one that was asked, with as many links as the room allows. Null when there is no place.
+export function plant(w, x, side, size, lean = false) {
+  const S = STALK, P = STALK_PIECES, STEP = Math.hypot(P.link.to[0] - P.link.at[0], P.link.to[1] - P.link.at[1]), TIP = Math.hypot(...S.body.spike.at(-1).slice(0, 2)), { CY, HALF } = span(), edge = CY * side + HALF, deep = x => surface(w, x, side) * side;
+  for (let q = size; q >= 0; q--) {
+    const [k, most, least] = S.sizes[q], us = Array.from({ length: 21 }, (_, i) => (i - 10) * (lean ? 35 : 20) * k); let best = null;
+    for (let d = 0; d <= 200; d += 10) for (const at of d ? [x + d, x - d] : [x]) {
+      if (w.lane.isles.some(o => Math.abs(o.x - at) < o.wide / 2 + 280 * k)) continue;
+      const line = us.map(u => deep(at + u)); let cost, tilt = 0, from = at, y;
+      if (lean) {
+        const mid = line.reduce((a, b) => a + b) / 21, slope = us.reduce((n, u, i) => n + u * line[i], 0) / us.reduce((n, u) => n + u * u, 0), off = line.map((v, i) => v - mid - slope * us[i]), low = mid + Math.max(...off), rough = Math.max(...off) - Math.min(...off); tilt = Math.atan(-slope); if (rough > S.flat * k || Math.abs(tilt) > S.steep) continue;
+        let bare = 0; for (const u of us) for (const v of S.under) if (!solidAt(w, at + u, (low + slope * u + v) * side)) bare++; if ((bare /= 21 * S.under.length) > S.hollow) continue;
+        const h = (S.sole - P.base.at[1]) * k; cost = rough + bare * 120; from = at - h * Math.sin(tilt); y = low - h * Math.cos(tilt);
+      } else { cost = edge - Math.min(...line); y = edge - (P.base.h - P.base.at[1]) * k; if (Math.min(...line) < y - S.bury) continue; }
+      if (best && cost + d * .1 >= best.cost) continue; let far = -1e9; for (let u = -190; u <= 60; u += 10) far = Math.max(far, surface(w, from + u, -side) * side);
+      const links = Math.min(most, Math.floor(((y - far - S.free) / k - TIP) / STEP)); if (links >= least) best = { cost: cost + d * .1, x: from, y: y * side, links, tilt };
+    }
+    if (best) return { k, most: best.links, x: best.x, y: best.y, side, tilt: best.tilt, lean };
+  }
+  return null;
 }
