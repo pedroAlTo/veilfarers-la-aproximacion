@@ -16,7 +16,7 @@ const passes = (ship, sticky) => {
   return { hits, n, beat };
 };
 test('todas las naves, sin una sola mejora, pueden esquivar las pasadas de la Hive Queen', () => { for (const id of ids) { const r = passes(id); assert.equal(r.n, 5, id); assert.equal(r.hits, 0, `${id}: ${r.hits}`); } });
-test('y también cuando la miel las ha frenado', () => { for (const id of ['bastion', 'admiral', 'vanguard', 'racer']) { const r = passes(id, true); assert.equal(r.n, 5, id); assert.equal(r.hits, 0, `${id}: ${r.hits}`); } });
+test('la miel no da más tiempo: quien se deja cubrir paga su error', () => { const a = passes('vanguard'), b = passes('vanguard', true); assert.equal(b.beat, a.beat, 'el reloj no la tiene en cuenta'); assert.ok(b.hits > 0); });
 test('el reloj del jefe va a la velocidad de la nave, y solo el del jefe', () => {
   assert.equal(tempo(FAIR.map, FAIR.map), 1); assert.equal(tempo(300, 100), 1, 'nunca va más deprisa'); assert.equal(tempo(1, 100), FAIR.least);
   const time = ship => { const g = newGame({ seed: 4, ship }); g.pending = []; const p = g.player; step(g, {}); assert.equal(g.tempo, 1, 'sin jefe no cambia nada'); const f = spawn(g, 'colossus', p.x + 300, p.y, { plain: true }); f.enter = 0; begin(g, f, 'ram'); g.zones.push({ x: p.x + 900, y: p.y, r: 9, warn: 1, t: 0, life: 9, look: 'bolt', dmg: 1 }); const z = g.zones.at(-1); let n = 0; while (!z.hit && n < 400) { p.inv = 1; step(g, {}); n++; } return [n / 60, g.tempo, stats(g).speed]; };
