@@ -1,5 +1,6 @@
 // The ships of the players. To add one: its picture in art/ships, its box in scripts/cut.py, a line here and its data in src/data/ships.js.
 // `w`: width in the world. `back`: how far behind the centre the engines are. `wave`: a body that moves, from the tail (or from the front, with a fifth number). `loose`: made of parts that float. `smoke`: where it comes out.
+// `roll`: the ship really turns on itself: seven pictures, from the belly to the back. Its engines are given as seen from above, and they come together as it levels.
 // `fire`: height, size and, if it is another, distance of each engine.
 export const FLEET = {
   skarrh: { w: 58, back: 27, fire: [[-10.5, 1], [0, .75], [10.5, 1]] }, bastion: { w: 62, tone: 'orange', back: 28, fire: [[-5.7, 1.2], [7.3, 1.2]] }, phantom: { w: 60, tone: 'green', back: 25, fire: [[-2, .9], [1.6, .9]] },
@@ -47,4 +48,25 @@ export const FLEET = {
   titan: { w: 100, art: 'flag_titan', tone: 'violet', back: 48, fire: [], wave: [8, 4, .5, .6] },
   sentinel: { w: 98, art: 'flag_sentinel', tone: 'violet', back: 47, fire: [], wave: [7, 3, .45, .6] },
   heart: { w: 86, art: 'flag_heart', tone: 'cyan', back: 41, fire: [[2, 1.1]] },
+  // Those that roll (art/wings, made by scripts/wings.py). All of them have the same width, that of the whole picture.
+  amaranth: { w: 78, roll: true, tone: 'cyan', back: 29.7, fire: [[-6.3, 1], [6.3, 1]] },
+  joric: { w: 78, roll: true, tone: 'cyan', back: 28.8, fire: [[-5.4, 1], [5.4, 1]] },
+  kurogane: { w: 78, roll: true, tone: 'red', back: 29.7, fire: [[-4.9, 1], [4.9, 1], [0, 1]] },
+  solari: { w: 78, roll: true, tone: 'cyan', back: 19.5, fire: [[-5.8, 1], [5.8, 1]] },
+  valerius: { w: 78, roll: true, tone: 'cyan', back: 24.4, fire: [[-4.4, 1], [4.4, 1]] },
+  volkov: { w: 78, roll: true, tone: 'red', back: 27.3, fire: [[-4.4, 1], [4.4, 1]] },
+  kaelen: { w: 78, roll: true, tone: 'cyan', back: 15.1, fire: [[-4.9, 1], [4.9, 1]] },
+  ailuran: { w: 78, roll: true, tone: 'green', back: 21.4, fire: [[-4.9, 1], [4.9, 1]] },
+  bloomstrider: { w: 78, roll: true, tone: 'green', back: 19.0, fire: [[-4.9, 1], [4.9, 1]] },
+  celestiari: { w: 78, roll: true, tone: 'cyan', back: 20.7, fire: [[-4.9, 1], [4.9, 1]] },
+  ethereal: { w: 78, roll: true, tone: 'violet', back: 24.9, fire: [[-3.9, 1], [3.9, 1]] },
+  human: { w: 78, roll: true, tone: 'cyan', back: 27.3, fire: [[0, 1.5]] },
+  kryllian: { w: 78, roll: true, tone: 'orange', back: 27.8, fire: [[-11.2, 1], [11.2, 1]] },
+  kryx: { w: 78, roll: true, tone: 'orange', back: 20.7, fire: [[-4.4, 1], [4.4, 1]] },
+  riftspinner: { w: 78, roll: true, tone: 'violet', back: 26.8, fire: [[0, 1.5]] },
+  synthetic: { w: 78, roll: true, tone: 'cyan', back: 24.4, fire: [[-3.9, 1], [3.9, 1]] },
+  freefleet: { w: 78, roll: true, tone: 'cyan', back: 18.5, fire: [[-5.4, 1], [5.4, 1], [0, 1]] },
+  explorers: { w: 78, roll: true, tone: 'cyan', back: 24.4, fire: [[-4.9, 1], [4.9, 1]] },
+  solara: { w: 78, roll: true, tone: 'orange', back: 19.0, fire: [[-5.4, 1], [5.4, 1]] },
+  commerce: { w: 78, roll: true, tone: 'cyan', back: 27.3, fire: [[-3.9, 1], [3.9, 1]] },
 };

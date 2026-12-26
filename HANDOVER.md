@@ -4,8 +4,8 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.27.3**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
-- Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 72 naves (una por cada jefe), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
+- **Versión 0.28.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 92 naves (una por cada jefe, y una por cada casa, ancestro y facción), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
 ## Decisiones del autor
@@ -144,6 +144,16 @@ El autor lo pidió para probarlo. Es el mismo `game/` dentro de una ventana de E
 - El progreso va a `%APPDATA%\Veilfarers Survivors`, aparte del que haya en el navegador. No se copia de uno a otro.
 - Sin firma digital: Windows avisa de editor desconocido.
 - **Comprobado** con la versión de Linux del mismo programa: abre, juega, guarda, cambia de pantalla y cierra. **El `.exe` no se ha podido ver funcionando**: en Wine 9 arranca, pero ahí ningún Electron abre ventanas, tampoco el original sin el juego. Falta probarlo en un Windows real, con mando y con tarjeta gráfica.
+
+## Naves que alabean: casas, ancestros y facciones (0.28.0)
+
+- **Encargo del autor:** está rehaciendo todas las naves para unificar el estilo («había algunas cosas que parecían de otro juego»), con animación para subir y bajar y una ilustración de presentación. Esta primera tanda **se añade**: siete casas, nueve ancestros y cuatro facciones. **La siguiente reemplazará naves antiguas** por su versión nueva.
+- **Arte:** paquete `VeilFarers-Flota-Alabeo` (carpetas `vuelo/`, `menu/` y `flota.json`). `python3 -I scripts/wings.py <carpeta> [ids]` reduce las siete posturas de 320×192 a la resolución del juego (todas con el mismo ancho, 78 unidades, y el mismo pivote), les saca el relieve y la luz, y escribe `src/art/wings/<id>.webp`, `interface/ship-<id>.webp` (hangar, muelle y desbloqueo) y `interface/small-<id>.webp` (casillas). No dibuja nada. Los originales no se guardan en el repositorio.
+- **Para reemplazar una nave antigua:** añadir a `IDS` de `scripts/wings.py` su nombre en el paquete y su id en el juego; ejecutar; en `src/draw/ships.js`, dejar su línea con `w: 78, roll: true` y sus motores vistos desde arriba. Conserva poder, progreso y condición. Después se puede borrar su dibujo antiguo.
+- **Vuelo** (`src/draw/view.js`): subir enseña el lomo y bajar, el vientre. En diagonal llega a 60°, y a 90° solo en vertical pura. En el visor del autor los 90° son con Mayús; aquí no hay tecla, es una decisión nuestra. Los motores se juntan al nivelarse. Todas las naves preparan ahora sus imágenes al elegirlas, no al arrancar.
+- **Datos:** `src/data/houses.js`; poderes y ventajas en `src/rules/houses.js`; disparos del Slipstream en `lane-shots.js`. Los nombres son los del autor en inglés, salvo tres: Rastro es *Blood Trail*, Urdimbre es *Long Thread* y Nácar es *Pearl Crown* (ya existía *Nacre*). **Poderes, números y condiciones son propuesta: el autor los ajustará.**
+- **Hazañas** (`src/rules/deeds.js`): contadores nuevos que abren naves. Se suman entre partidas: élites, cofres, armas evolucionadas, fusiones, créditos, jefes vencidos sin perder el escudo, derribos sufridos y regiones pisadas. Solo cuenta la mejor partida: enemigos seguidos sin daño en el casco, nivel y minutos. Los jefes de la fase lateral no cuentan para «sin perder el escudo».
+- **Comprobado:** los 27 grupos de pruebas; en navegador, las veinte subiendo, bajando y niveladas, sus poderes, el hangar, el muelle y la pantalla de desbloqueo. **Sin comprobar:** el equilibrio de los poderes en partidas de verdad.
 
 ## Cortinilla doble y equipos lentos (0.27.3)
 
@@ -550,7 +560,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - **Evaluar la 0.23.0 con el autor:** si el arranque sin taller es demasiado duro, si la mitad de velocidad se nota bien, si los once jefes por piezas agobian lo justo. Quitar *Reset progress* cuando lo diga.
 - Los textos de desbloqueo de naves que nombran a un jefe cuentan por región, así que valen con cualquiera de los dos.
 - **Historia (brief del autor; de momento no hacer nada):** se cuenta a medida que se avanza, con los sprites de personajes 2D. La nave ha entrado en una distorsión del Velo y no se puede morir: cuando te matan vuelves al principio, como en el día de la marmota, pero conservas recuerdos y experiencias. Se puede rescatar a otros navíos y tripulaciones perdidas, atrapados en el mismo bucle.
-- **Más naves del autor (en preparación, no añadir todavía):** una por facción y una por ancestro de Veilfarers. Ya enseñó la primera, un caza granate, oro y marfil. Las irá pasando. La idea, en sus palabras: «ir coleccionando y desbloqueando naves haciendo cosas especiales».
+- **Arte de las naves:** el autor irá mandando las antiguas rehechas para reemplazarlas (ver *Naves que alabean*). Quedan 72. Su idea: «ir coleccionando y desbloqueando naves haciendo cosas especiales».
 - **Sonidos:** el autor los irá asignando con `docs/sonidos` y devolverá la lista; se aplica con `node scripts/sounds.mjs <lista.json>`.
 - **Naves con condición propia:** el autor dirá qué hay que hacer para descubrir algunas.
 - **Mando: resuelto.** El autor confirma que su 8BitDo funciona. Con el mando en modo DInput, Chrome no veía ninguno (0.12.1); las salidas eran el modo X y *Choose gamepad*. No dijo cuál usó.

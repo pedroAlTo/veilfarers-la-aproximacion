@@ -6,10 +6,12 @@ export const frame = file => (loose ? 'art/interface/' : '/src/art/interface/') 
 // The painted backdrop of a region, for a screen outside the action.
 export const backdrop = n => loose ? loose['backdrops/' + n] : `/src/art/backdrops/${n}.webp`;
 export const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+// The seven pictures of each ship that rolls, from its belly to its back. They are cut when the ship is chosen: there are many.
+export const rolls = {};
 // Every drawing as three canvases: `a` colour, `n` direction of the surface, `e` glow.
 export async function loadPieces() {
   const raw = {}, files = Object.keys(where).filter(f => !f.startsWith('giants/')), sheets = await Promise.all(files.map(load));
-  files.forEach((file, i) => Object.assign(raw, split(sheets[i], where[file]))); return raw;
+  files.forEach((file, i) => { if (file.startsWith('wings/')) rolls[file.slice(6)] = () => Object.values(split(sheets[i], where[file])); else Object.assign(raw, split(sheets[i], where[file])); }); return raw;
 }
 function split(sheet, list) {
     const raw = {}, H = sheet.height / 3;

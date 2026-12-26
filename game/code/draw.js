@@ -2,7 +2,7 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
 
   // Everything made of light, painted once at the start: comets (shots), bursts, the rift beam and engine fire.
   const canvas$1 = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }, rnd$2 = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const TONES$1 = { cyan: ['#1b4fd8', '#39c8ff', '#d8fbff'], violet: ['#5a1fb8', '#c65cff', '#ffe6ff'], orange: ['#b8360c', '#ff9a2e', '#fff2c4'], gold: ['#a8620f', '#ffcf4a', '#fffbe0'], rose: ['#8a1470', '#ff5fd0', '#fff0fb'], green: ['#0c7a3a', '#4dff9a', '#eafff0'] };
+  const TONES$1 = { cyan: ['#1b4fd8', '#39c8ff', '#d8fbff'], violet: ['#5a1fb8', '#c65cff', '#ffe6ff'], orange: ['#b8360c', '#ff9a2e', '#fff2c4'], gold: ['#a8620f', '#ffcf4a', '#fffbe0'], rose: ['#8a1470', '#ff5fd0', '#fff0fb'], green: ['#0c7a3a', '#4dff9a', '#eafff0'], red: ['#8a1010', '#ff4030', '#ffe9dc'] };
   const SCALE = 3; // pixels for each world unit
   function comet(tone, seed) {
     const [dark, mid, hot] = TONES$1[tone], [c, k] = canvas$1(132, 42), r = rnd$2(seed), x = 112, y = 21; k.globalCompositeOperation = 'lighter'; k.lineCap = 'round';
@@ -3550,6 +3550,886 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
   215,
   123
   ]
+  },
+  "wings/amaranth":{
+  "r0":[
+  0,
+  0,
+  195,
+  117
+  ],
+  "r1":[
+  0,
+  121,
+  195,
+  117
+  ],
+  "r2":[
+  0,
+  242,
+  195,
+  117
+  ],
+  "r3":[
+  0,
+  363,
+  195,
+  117
+  ],
+  "r4":[
+  0,
+  484,
+  195,
+  117
+  ],
+  "r5":[
+  0,
+  605,
+  195,
+  117
+  ],
+  "r6":[
+  0,
+  726,
+  195,
+  117
+  ]
+  },
+  "wings/joric":{
+  "r0":[
+  0,
+  0,
+  195,
+  117
+  ],
+  "r1":[
+  0,
+  121,
+  195,
+  117
+  ],
+  "r2":[
+  0,
+  242,
+  195,
+  117
+  ],
+  "r3":[
+  0,
+  363,
+  195,
+  117
+  ],
+  "r4":[
+  0,
+  484,
+  195,
+  117
+  ],
+  "r5":[
+  0,
+  605,
+  195,
+  117
+  ],
+  "r6":[
+  0,
+  726,
+  195,
+  117
+  ]
+  },
+  "wings/kurogane":{
+  "r0":[
+  0,
+  0,
+  195,
+  117
+  ],
+  "r1":[
+  0,
+  121,
+  195,
+  117
+  ],
+  "r2":[
+  0,
+  242,
+  195,
+  117
+  ],
+  "r3":[
+  0,
+  363,
+  195,
+  117
+  ],
+  "r4":[
+  0,
+  484,
+  195,
+  117
+  ],
+  "r5":[
+  0,
+  605,
+  195,
+  117
+  ],
+  "r6":[
+  0,
+  726,
+  195,
+  117
+  ]
+  },
+  "wings/solari":{
+  "r0":[
+  0,
+  0,
+  195,
+  117
+  ],
+  "r1":[
+  0,
+  121,
+  195,
+  117
+  ],
+  "r2":[
+  0,
+  242,
+  195,
+  117
+  ],
+  "r3":[
+  0,
+  363,
+  195,
+  117
+  ],
+  "r4":[
+  0,
+  484,
+  195,
+  117
+  ],
+  "r5":[
+  0,
+  605,
+  195,
+  117
+  ],
+  "r6":[
+  0,
+  726,
+  195,
+  117
+  ]
+  },
+  "wings/valerius":{
+  "r0":[
+  0,
+  0,
+  195,
+  117
+  ],
+  "r1":[
+  0,
+  121,
+  195,
+  117
+  ],
+  "r2":[
+  0,
+  242,
+  195,
+  117
+  ],
+  "r3":[
+  0,
+  363,
+  195,
+  117
+  ],
+  "r4":[
+  0,
+  484,
+  195,
+  117
+  ],
+  "r5":[
+  0,
+  605,
+  195,
+  117
+  ],
+  "r6":[
+  0,
+  726,
+  195,
+  117
+  ]
+  },
+  "wings/volkov":{
+  "r0":[
+  0,
+  0,
+  195,
+  117
+  ],
+  "r1":[
+  0,
+  121,
+  195,
+  117
+  ],
+  "r2":[
+  0,
+  242,
+  195,
+  117
+  ],
+  "r3":[
+  0,
+  363,
+  195,
+  117
+  ],
+  "r4":[
+  0,
+  484,
+  195,
+  117
+  ],
+  "r5":[
+  0,
+  605,
+  195,
+  117
+  ],
+  "r6":[
+  0,
+  726,
+  195,
+  117
+  ]
+  },
+  "wings/kaelen":{
+  "r0":[
+  0,
+  0,
+  195,
+  117
+  ],
+  "r1":[
+  0,
+  121,
+  195,
+  117
+  ],
+  "r2":[
+  0,
+  242,
+  195,
+  117
+  ],
+  "r3":[
+  0,
+  363,
+  195,
+  117
+  ],
+  "r4":[
+  0,
+  484,
+  195,
+  117
+  ],
+  "r5":[
+  0,
+  605,
+  195,
+  117
+  ],
+  "r6":[
+  0,
+  726,
+  195,
+  117
+  ]
+  },
+  "wings/ailuran":{
+  "r0":[
+  0,
+  0,
+  195,
+  117
+  ],
+  "r1":[
+  0,
+  121,
+  195,
+  117
+  ],
+  "r2":[
+  0,
+  242,
+  195,
+  117
+  ],
+  "r3":[
+  0,
+  363,
+  195,
+  117
+  ],
+  "r4":[
+  0,
+  484,
+  195,
+  117
+  ],
+  "r5":[
+  0,
+  605,
+  195,
+  117
+  ],
+  "r6":[
+  0,
+  726,
+  195,
+  117
+  ]
+  },
+  "wings/bloomstrider":{
+  "r0":[
+  0,
+  0,
+  195,
+  117
+  ],
+  "r1":[
+  0,
+  121,
+  195,
+  117
+  ],
+  "r2":[
+  0,
+  242,
+  195,
+  117
+  ],
+  "r3":[
+  0,
+  363,
+  195,
+  117
+  ],
+  "r4":[
+  0,
+  484,
+  195,
+  117
+  ],
+  "r5":[
+  0,
+  605,
+  195,
+  117
+  ],
+  "r6":[
+  0,
+  726,
+  195,
+  117
+  ]
+  },
+  "wings/celestiari":{
+  "r0":[
+  0,
+  0,
+  195,
+  117
+  ],
+  "r1":[
+  0,
+  121,
+  195,
+  117
+  ],
+  "r2":[
+  0,
+  242,
+  195,
+  117
+  ],
+  "r3":[
+  0,
+  363,
+  195,
+  117
+  ],
+  "r4":[
+  0,
+  484,
+  195,
+  117
+  ],
+  "r5":[
+  0,
+  605,
+  195,
+  117
+  ],
+  "r6":[
+  0,
+  726,
+  195,
+  117
+  ]
+  },
+  "wings/ethereal":{
+  "r0":[
+  0,
+  0,
+  195,
+  117
+  ],
+  "r1":[
+  0,
+  121,
+  195,
+  117
+  ],
+  "r2":[
+  0,
+  242,
+  195,
+  117
+  ],
+  "r3":[
+  0,
+  363,
+  195,
+  117
+  ],
+  "r4":[
+  0,
+  484,
+  195,
+  117
+  ],
+  "r5":[
+  0,
+  605,
+  195,
+  117
+  ],
+  "r6":[
+  0,
+  726,
+  195,
+  117
+  ]
+  },
+  "wings/human":{
+  "r0":[
+  0,
+  0,
+  195,
+  117
+  ],
+  "r1":[
+  0,
+  121,
+  195,
+  117
+  ],
+  "r2":[
+  0,
+  242,
+  195,
+  117
+  ],
+  "r3":[
+  0,
+  363,
+  195,
+  117
+  ],
+  "r4":[
+  0,
+  484,
+  195,
+  117
+  ],
+  "r5":[
+  0,
+  605,
+  195,
+  117
+  ],
+  "r6":[
+  0,
+  726,
+  195,
+  117
+  ]
+  },
+  "wings/kryllian":{
+  "r0":[
+  0,
+  0,
+  195,
+  117
+  ],
+  "r1":[
+  0,
+  121,
+  195,
+  117
+  ],
+  "r2":[
+  0,
+  242,
+  195,
+  117
+  ],
+  "r3":[
+  0,
+  363,
+  195,
+  117
+  ],
+  "r4":[
+  0,
+  484,
+  195,
+  117
+  ],
+  "r5":[
+  0,
+  605,
+  195,
+  117
+  ],
+  "r6":[
+  0,
+  726,
+  195,
+  117
+  ]
+  },
+  "wings/kryx":{
+  "r0":[
+  0,
+  0,
+  195,
+  117
+  ],
+  "r1":[
+  0,
+  121,
+  195,
+  117
+  ],
+  "r2":[
+  0,
+  242,
+  195,
+  117
+  ],
+  "r3":[
+  0,
+  363,
+  195,
+  117
+  ],
+  "r4":[
+  0,
+  484,
+  195,
+  117
+  ],
+  "r5":[
+  0,
+  605,
+  195,
+  117
+  ],
+  "r6":[
+  0,
+  726,
+  195,
+  117
+  ]
+  },
+  "wings/riftspinner":{
+  "r0":[
+  0,
+  0,
+  195,
+  117
+  ],
+  "r1":[
+  0,
+  121,
+  195,
+  117
+  ],
+  "r2":[
+  0,
+  242,
+  195,
+  117
+  ],
+  "r3":[
+  0,
+  363,
+  195,
+  117
+  ],
+  "r4":[
+  0,
+  484,
+  195,
+  117
+  ],
+  "r5":[
+  0,
+  605,
+  195,
+  117
+  ],
+  "r6":[
+  0,
+  726,
+  195,
+  117
+  ]
+  },
+  "wings/synthetic":{
+  "r0":[
+  0,
+  0,
+  195,
+  117
+  ],
+  "r1":[
+  0,
+  121,
+  195,
+  117
+  ],
+  "r2":[
+  0,
+  242,
+  195,
+  117
+  ],
+  "r3":[
+  0,
+  363,
+  195,
+  117
+  ],
+  "r4":[
+  0,
+  484,
+  195,
+  117
+  ],
+  "r5":[
+  0,
+  605,
+  195,
+  117
+  ],
+  "r6":[
+  0,
+  726,
+  195,
+  117
+  ]
+  },
+  "wings/freefleet":{
+  "r0":[
+  0,
+  0,
+  195,
+  117
+  ],
+  "r1":[
+  0,
+  121,
+  195,
+  117
+  ],
+  "r2":[
+  0,
+  242,
+  195,
+  117
+  ],
+  "r3":[
+  0,
+  363,
+  195,
+  117
+  ],
+  "r4":[
+  0,
+  484,
+  195,
+  117
+  ],
+  "r5":[
+  0,
+  605,
+  195,
+  117
+  ],
+  "r6":[
+  0,
+  726,
+  195,
+  117
+  ]
+  },
+  "wings/explorers":{
+  "r0":[
+  0,
+  0,
+  195,
+  117
+  ],
+  "r1":[
+  0,
+  121,
+  195,
+  117
+  ],
+  "r2":[
+  0,
+  242,
+  195,
+  117
+  ],
+  "r3":[
+  0,
+  363,
+  195,
+  117
+  ],
+  "r4":[
+  0,
+  484,
+  195,
+  117
+  ],
+  "r5":[
+  0,
+  605,
+  195,
+  117
+  ],
+  "r6":[
+  0,
+  726,
+  195,
+  117
+  ]
+  },
+  "wings/solara":{
+  "r0":[
+  0,
+  0,
+  195,
+  117
+  ],
+  "r1":[
+  0,
+  121,
+  195,
+  117
+  ],
+  "r2":[
+  0,
+  242,
+  195,
+  117
+  ],
+  "r3":[
+  0,
+  363,
+  195,
+  117
+  ],
+  "r4":[
+  0,
+  484,
+  195,
+  117
+  ],
+  "r5":[
+  0,
+  605,
+  195,
+  117
+  ],
+  "r6":[
+  0,
+  726,
+  195,
+  117
+  ]
+  },
+  "wings/commerce":{
+  "r0":[
+  0,
+  0,
+  195,
+  117
+  ],
+  "r1":[
+  0,
+  121,
+  195,
+  117
+  ],
+  "r2":[
+  0,
+  242,
+  195,
+  117
+  ],
+  "r3":[
+  0,
+  363,
+  195,
+  117
+  ],
+  "r4":[
+  0,
+  484,
+  195,
+  117
+  ],
+  "r5":[
+  0,
+  605,
+  195,
+  117
+  ],
+  "r6":[
+  0,
+  726,
+  195,
+  117
+  ]
   }
   };
 
@@ -3560,10 +4440,12 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
   // The painted backdrop of a region, for a screen outside the action.
   const backdrop = n => loose$1 ? loose$1['backdrops/' + n] : `/src/art/backdrops/${n}.webp`;
   const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+  // The seven pictures of each ship that rolls, from its belly to its back. They are cut when the ship is chosen: there are many.
+  const rolls = {};
   // Every drawing as three canvases: `a` colour, `n` direction of the surface, `e` glow.
   async function loadPieces() {
     const raw = {}, files = Object.keys(where$1).filter(f => !f.startsWith('giants/')), sheets = await Promise.all(files.map(load));
-    files.forEach((file, i) => Object.assign(raw, split(sheets[i], where$1[file]))); return raw;
+    files.forEach((file, i) => { if (file.startsWith('wings/')) rolls[file.slice(6)] = () => Object.values(split(sheets[i], where$1[file])); else Object.assign(raw, split(sheets[i], where$1[file])); }); return raw;
   }
   function split(sheet, list) {
       const raw = {}, H = sheet.height / 3;
@@ -4453,8 +5335,12 @@ void main(){
       torpedo(q, x, y, a) { energy.fire('orange', x, y, 1, 0, 0); energy.comet('orange', x - Math.cos(a) * 15, y - Math.sin(a) * 15, Math.cos(a), Math.sin(a), .9); nose(61, 40, x, y, a); glow(q.x, q.y, 90, [1.7, .8, .3]); if (moving && Math.random() < .7) puff({ look: 'smoke', x: q.x - Math.cos(a) * 20, y: q.y - Math.sin(a) * 20, r: 4, life: .7 }); }, javelin(q, x, y, a) { const c = Math.cos(a), s = Math.sin(a); if (q.dived) energy.comet('orange', x - c * 6, y - s * 6, c, s, .7); shape(x, y, a, [14, 0, 5, -2.6, -11, -1.8, -15, -4.4, -13, 0, -15, 4.4, -11, 1.8, 5, 2.6], '#aeb9c8', INK, '#38404e'); shape(x, y, a, [15, 0, 5, -2, 5, 2], '#ff5a3c', INK, '#ff5a3c'); },
       lance(q, x, y, a) { nose(108, 42, x, y, a); energy.comet('gold', x, y, Math.cos(a), Math.sin(a), .5); }, gulp(q, x, y, a) { const r = q.r; energy.comet('green', x, y, Math.cos(a), Math.sin(a), r / 7); energy.burst('green', x, y, r * 2.2, time * 5); disc(A, x, y, r, '#143a08'); disc(E, x, y, r * .8, '#8dff3a'); disc(E, x, y, r * .4, '#f4ffd8'); glow(q.x, q.y, 110, [.8, 1.8, .3]); },
       pearl(q, x, y, a) { energy.comet('cyan', x, y, Math.cos(a), Math.sin(a), .8); const s = S.pearl, f = s.right[Math.floor(time * 20) % s.right.length]; for (const [k, z] of [[A, 'a'], [Nn, 'n'], [E, 'e']]) k.drawImage(f[z], x - 10, y - 10, 20, 20); glow(q.x, q.y, 60, [.4, 1, 1.5]); }, back(q, x, y, a) { energy.comet('cyan', x, y, Math.cos(a), Math.sin(a), .6); }, echo(q, x, y, a) { energy.comet('violet', x, y, Math.cos(a), Math.sin(a), .65); }, rune(q, x, y, a) { energy.comet('rose', x, y, Math.cos(a), Math.sin(a), .5); shape(x, y, a, SHARD, '#ff9a8a', INK, '#ff3c4a', .8); },
+      sun(q, x, y, a) { energy.comet('gold', x, y, Math.cos(a), Math.sin(a), .8); energy.burst('gold', x, y, 15, time * 6, .9); glow(q.x, q.y, 70, [1.8, 1.1, .4]); },
+      beast(q, x, y, a) { const c = Math.cos(a), s = Math.sin(a), r = q.r; for (const k of [-0.55, 0, .55]) energy.comet('orange', x - s * r * k, y + c * r * k, c, s, k ? .8 : 1.3); energy.burst('orange', x, y, r * 1.5, time * 5, .8); glow(q.x, q.y, 110, [1.8, .8, .3]); },
     };
     const ZONE = {
+      page(q, x, y, r, k) { const a = Math.atan2(q.y - q.at.y, q.x - q.at.x) + Math.PI / 2; energy.comet('gold', x, y, Math.cos(a), Math.sin(a), .7 * k); shape(x, y, a, [-r * .5, -r * .34, r * .5, -r * .34, r * .5, r * .34, -r * .5, r * .34], '#ffeeca', '#6a3a12', '#5a4420', .75 * k); for (const n of [-0.16, 0, .16]) line(E, x - Math.cos(a) * r * .32 - Math.sin(a) * r * n, y - Math.sin(a) * r * .32 + Math.cos(a) * r * n, x + Math.cos(a) * r * .32 - Math.sin(a) * r * n, y + Math.sin(a) * r * .32 + Math.cos(a) * r * n, '#7a2030', 1); glow(q.x, q.y, r * 2.6, [1.7, 1.1, .4], k); },
+      cog(q, x, y, r, k) { energy.burst(q.tone, x, y, r * 1.15, time * 9, .75 * k); bit(69, 38, x, y, time * 22, r / 16 * k); for (const n of [0, .5]) ring(x, y, r + 2, q.tone === 'red' ? '#ff5a40' : '#ffb347', 2.2, (time * 3 + n) % 1, (time * 3 + n) % 1 + .3); glow(q.x, q.y, 100, [1.9, .6, .3]); },
       fire(q, x, y, r, k) { energy.burst('orange', x, y, r * 1.25 * (.9 + Math.sin(time * 11 + q.x) * .1), q.x, .6 * k); for (let i = 0; i < 3; i++) { const u = part(time * 1.4 + i / 3 + q.x), a = i * 2.1 + q.x; energy.burst('gold', x + Math.cos(a) * r * .45, y + Math.sin(a) * r * .45 - u * 14, (1 - u) * 9 + 2, a, (1 - u) * k); } glow(q.x, q.y, r * 2.6, [1.6, .7, .2], k); },
       acid(q, x, y, r, k) { for (const [c, m, z, v] of [[A, '#0d2a06', 1, .85], [E, '#1d5a08', 1, .55], [E, '#8dff2a', 1, 0], [E, '#2f8a10', .7, .3]]) { c.globalAlpha = (v || .9) * k; c.fillStyle = m; c.beginPath(); for (let i = 0; i <= 18; i++) { const a = i / 18 * TAU$2, d = r * z * (1 + Math.sin(a * 3 + time * 2 + q.x) * .09 + Math.sin(a * 5 - time * 1.4) * .06); c.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d * .8); } if (v) { c.fillStyle = m; c.fill(); } else { c.strokeStyle = m; c.lineWidth = 1.7; c.stroke(); } c.globalAlpha = 1; } for (let i = 0; i < 5; i++) { const u = part(time * .8 + i * .37 + q.x), a = i * 2.4; ring(x + Math.cos(a) * r * .55, y + Math.sin(a) * r * .4, 1 + u * 4, '#e4ff9a', 1.1, 0, 1, 1, (1 - u) * k); } disc(E, x - r * .3, y - r * .25, r * .09, '#f4ffd8'); glow(q.x, q.y, r * 2.4, [.6, 1.3, .2], k); },
       gravity(q, x, y, r, k) { swirl(x, y, 92 * k, '#c65cff', '#ffd6ff', 16, 3); bit(198, 44, x, y, time * 3, .6 + k * .4); ring(x, y, 30 + (q.t * 90) % 60, '#c65cff', 1.6, 0, 1, 1, .5); glow(q.x, q.y, 170, [1.2, .4, 1.7]); },
@@ -4656,7 +5542,7 @@ void main(){
         const jolt = () => cam.shake && moving ? (Math.random() - .5) * cam.shake * 1.3 : 0; X0 = snap((L || I ? cam.x - W / 2 : Math.max(leg * rules.REGION_W * rules.TILE, Math.min((leg + 1) * rules.REGION_W * rules.TILE - W, cam.x - W / 2))) + jolt()); Y0 = snap(Math.max(0, Math.min(rules.WORLD_H - H, cam.y - H / 2)) + jolt()); const kind = L ? data.STAGE[L.theme.place] : g.route[leg], place = PLACES[kind], st = rules.stats(g); if (gl && !gl.hasLayer(kind)) gl.layer(kind, S.behind[kind]);
         const next = g.woken && !g.slain ? 'devourer' : L ? L.theme.boss : g.bossOf[leg] < 2 && [rules.home(g).boss].flat().slice(0, 2); for (const k of [next || []].flat()) data.FOES[k]?.rig ? rigs.warm(k) : S.giants.warm(k); if (next?.includes?.('fosa')) belly.warm(); if (next?.includes?.('goliath')) hangar.warm(); // its boss gets ready while the ship is on its way
         const wide = ((rules.gear(g, 'radar') || 1) - 1) * W / 2; for (let y = Math.floor((Y0 - wide) / 64); y <= (Y0 + H + wide) / 64; y++) for (let x = Math.floor((X0 - wide) / 64); x <= (X0 + W + wide) / 64; x++) if (x >= 0 && y >= 0 && x < WIDE) seen[y * WIDE + x] = 1; for (const c of [A, Nn, E]) c.clearRect(0, 0, W, H);
-        if (moving) bank += (Math.max(-1, Math.min(1, p.vy / 52)) - bank) * (1 - Math.exp(-11 * dt)); const px = X(p.x), py = Y(p.y), alive = g.state !== 'over' && !(L?.down > 0); if (alive) { if (g.dark) { lamp(p.x, p.y, 210, [.9, .9, 1], g.dark); lamp(p.x + p.dir * 170, p.y, 250, [1.3, 1.25, 1.1], g.dark); } lamp(p.x + p.dir * 10, p.y, 130, [.34, .32, .32]); lamp(p.x - p.dir * 44, p.y, 74, [.3, .85, 1.5], .9 + Math.random() * .25); }
+        if (moving) bank += (Math.max(-1, Math.min(1, p.vy / 52)) * (S.ships[view.ship].roll && Math.abs(p.vx) > 35 ? 2 / 3 : 1) - bank) * (1 - Math.exp(-11 * dt)); const px = X(p.x), py = Y(p.y), alive = g.state !== 'over' && !(L?.down > 0); if (alive) { if (g.dark) { lamp(p.x, p.y, 210, [.9, .9, 1], g.dark); lamp(p.x + p.dir * 170, p.y, 250, [1.3, 1.25, 1.1], g.dark); } lamp(p.x + p.dir * 10, p.y, 130, [.34, .32, .32]); lamp(p.x - p.dir * 44, p.y, 74, [.3, .85, 1.5], .9 + Math.random() * .25); }
         let glows = 0; const decor = g.world.decor[leg] || []; const prop = d => { if (!on(d.x, d.y, 90)) return; const s = S.decor[d.kind].frames, f = s[Math.floor(time * (S.decor[d.kind].fps || 7) + d.phase * s.length) % s.length], x = X(d.x) - f.w / 2, y = Y(d.y) - (d.side > 0 ? f.h - 1 : d.side < 0 ? 1 : f.h / 2 + Math.sin(time * .5 + d.phase * 6) * 5); stamp(f, x, y); const l = GLOW[d.kind]; if (l && glows++ < 8) lamp(d.x, Y0 + y + f.h * (d.side > 0 ? .45 : .6), l[3] || 90, l, FIRE[d.kind] ? .8 + Math.sin(time * 13 + d.phase * 9) * .12 + Math.sin(time * 31 + d.phase * 5) * .1 : .85 + Math.sin(time * 3 + d.phase * 9) * .2); if (FIRE[d.kind] && moving && Math.random() < .05) puff({ look: 'spark', x: d.x + (Math.random() - .5) * f.w * .5, y: Y0 + y + f.h * .3, vx: (Math.random() - .5) * 26, vy: -30 - Math.random() * 40, life: .9, c: FIRE[d.kind] }); }; arsenal.start(time, moving); arsenal.rifts(g); for (const d of decor) if (!d.side && !I) prop(d); if (I) I.kind === 'hangar' ? hangar.back(I, W, H, time, moving) : belly.back(I, time, moving); else if (L) { const P = S.stage(L.theme.art); if (P) { lane.under(g, P, time, moving); modules(g, P); lane.over(g, P, time, moving); } lane.fire(g, time, moving); } else { tiles(g); overBack(g); } if (g.portals.some(o => o.lane)) S.stage(rules.themeFor(g.world.seed, rules.drifts(g.route)).art);
         if (!I) for (let y = Math.floor(Y0 / rules.TILE); y <= (Y0 + H) / rules.TILE; y++) for (let x = Math.floor(X0 / rules.TILE); x <= (X0 + W) / rules.TILE; x++) { if (x < 0 || y < 0 || x >= rules.MAP_W || y >= rules.MAP_H) continue; const i = y * rules.MAP_W + x; if (g.world.back[i] === 2 && !g.world.tiles[i] && x % 3 === 1 && lights.length < 9) lamp(x * rules.TILE + 8, y * rules.TILE + 8, 56, times(MATERIALS[g.world.mat[i]].light, 1 / 255), .55); }
         if (!I) for (const d of decor) if (d.side) prop(d); if (!I) showPortals(g, time, moving, U); if (!L && !I) showDoors(g, time, moving);
@@ -4705,7 +5591,7 @@ void main(){
         for (const o of g.weapons.option && !L ? g.options : []) { sprite(S.bits[view.ship] || S.option, time * 14, X(o.x), Y(o.y), p.dir); }
         if (alive) arsenal.over(g);
         if (alive) {
-          const blink = p.inv > .15 && p.inv < 1.2 && !g.special && Math.floor(time * 20) % 2, frame = S.ships[view.ship].living ? time * 8 : Math.round(3 - bank * 3), ship = S.ships[view.ship], look = p.hull < st.hull * .3 && ship.broken || ship.whole, ghost = g.special?.id === 'phantom'; if (ghost) { A.globalAlpha = Nn.globalAlpha = .25; ring(px, py, 34 + Math.sin(time * 9) * 3, '#4dff9a', 1.5, 0, 1, .6, .7); } if (!blink) { const push = Math.abs(p.vx) > 35 ? 24 : 13; if (ship.smoke && moving) for (const [dx, dy] of ship.smoke) if (Math.random() < .16) puff({ look: 'smoke', x: p.x + p.dir * dx, y: p.y + dy, r: 3 + Math.random() * 3, life: .8, vx: -p.dir * 60, vy: dy < -10 ? -36 : 0 }); for (const [dy, m, far = ship.back] of ship.exhaust) energy.fire(g.over > 0 ? 'orange' : ship.tone || 'cyan', px - p.dir * far, py + dy, p.dir, (push * 1.7 + Math.random() * 9) * m, 7); sprite(look, frame, px, py, p.dir, hurtGlow > .85 ? .8 : 0); if (!ghost) { const list = p.dir < 0 ? look.left : look.right; rim.draw(E, list[(Math.floor(frame) % list.length + list.length) % list.length], snap(px - look.w / 2) + look.w / 2, snap(py - look.h / 2) + look.h / 2); } arms.turret(g, time); } A.globalAlpha = Nn.globalAlpha = 1;
+          const blink = p.inv > .15 && p.inv < 1.2 && !g.special && Math.floor(time * 20) % 2, frame = S.ships[view.ship].living ? time * 8 : Math.round(3 - bank * 3), ship = S.ships[view.ship], look = p.hull < st.hull * .3 && ship.broken || ship.whole, ghost = g.special?.id === 'phantom'; if (ghost) { A.globalAlpha = Nn.globalAlpha = .25; ring(px, py, 34 + Math.sin(time * 9) * 3, '#4dff9a', 1.5, 0, 1, .6, .7); } if (!blink) { const push = Math.abs(p.vx) > 35 ? 24 : 13; if (ship.smoke && moving) for (const [dx, dy] of ship.smoke) if (Math.random() < .16) puff({ look: 'smoke', x: p.x + p.dir * dx, y: p.y + dy, r: 3 + Math.random() * 3, life: .8, vx: -p.dir * 60, vy: dy < -10 ? -36 : 0 }); for (const [dy, m, far = ship.back] of ship.exhaust) energy.fire(g.over > 0 ? 'orange' : ship.tone || 'cyan', px - p.dir * far, py + (ship.roll ? dy * Math.sin(Math.abs(3 - frame) * .5236) : dy), p.dir, (push * 1.7 + Math.random() * 9) * m, 7); sprite(look, frame, px, py, p.dir, hurtGlow > .85 ? .8 : 0); if (!ghost) { const list = p.dir < 0 ? look.left : look.right; rim.draw(E, list[(Math.floor(frame) % list.length + list.length) % list.length], snap(px - look.w / 2) + look.w / 2, snap(py - look.h / 2) + look.h / 2); } arms.turret(g, time); } A.globalAlpha = Nn.globalAlpha = 1;
           // The shield is a blue bubble: one ring for each cell, and the last one only as far as it is full.
           const whole = Math.floor(p.charges + .02), part = p.charges - whole, thick = p.charges / (st.charges || 1); if (L) ; else if (p.charges > .02) { const t = E.createRadialGradient(px, py, 12, px, py, 35); t.addColorStop(0, '#5fdcff00'); t.addColorStop(.75, '#5fdcff10'); t.addColorStop(1, thick > .5 ? '#5fdcff66' : '#5fdcff2e'); E.save(); E.translate(px, py); E.scale(1, .66); E.translate(-px, -py); E.fillStyle = t; E.beginPath(); E.arc(px, py, 35, 0, 6.2832); E.fill(); E.restore(); for (let i = 0; i < whole; i++) ring(px, py, 35 + i * 4, i % 2 ? '#7da7ff' : '#5fdcff', 1.5, 0, 1, .66); const a = time * .35 % 1; ring(px, py, 35, '#ffffff', 2, a, a + .1, .66); lamp(p.x, p.y, 74, [.2, .7, 1]); } if (!L && part > .02) ring(px, py, 35 + whole * 4, '#5f8bff', 1.5, 0, part, .66); if (broken > 0) ring(px, py, 35 + (.45 - broken) * 80, '#bff4ff', 3, 0, 1, .66, broken / .45); if (g.over > 0) lamp(p.x, p.y, 120, [1.2, .9, .2]);
         }
@@ -5308,6 +6194,7 @@ void main(){
 
   // The ships of the players. To add one: its picture in art/ships, its box in scripts/cut.py, a line here and its data in src/data/ships.js.
   // `w`: width in the world. `back`: how far behind the centre the engines are. `wave`: a body that moves, from the tail (or from the front, with a fifth number). `loose`: made of parts that float. `smoke`: where it comes out.
+  // `roll`: the ship really turns on itself: seven pictures, from the belly to the back. Its engines are given as seen from above, and they come together as it levels.
   // `fire`: height, size and, if it is another, distance of each engine.
   const FLEET = {
     skarrh: { w: 58, back: 27, fire: [[-10.5, 1], [0, .75], [10.5, 1]] }, bastion: { w: 62, tone: 'orange', back: 28, fire: [[-5.7, 1.2], [7.3, 1.2]] }, phantom: { w: 60, tone: 'green', back: 25, fire: [[-2, .9], [1.6, .9]] },
@@ -5355,6 +6242,27 @@ void main(){
     titan: { w: 100, art: 'flag_titan', tone: 'violet', back: 48, fire: [], wave: [8, 4, .5, .6] },
     sentinel: { w: 98, art: 'flag_sentinel', tone: 'violet', back: 47, fire: [], wave: [7, 3, .45, .6] },
     heart: { w: 86, art: 'flag_heart', tone: 'cyan', back: 41, fire: [[2, 1.1]] },
+    // Those that roll (art/wings, made by scripts/wings.py). All of them have the same width, that of the whole picture.
+    amaranth: { w: 78, roll: true, tone: 'cyan', back: 29.7, fire: [[-6.3, 1], [6.3, 1]] },
+    joric: { w: 78, roll: true, tone: 'cyan', back: 28.8, fire: [[-5.4, 1], [5.4, 1]] },
+    kurogane: { w: 78, roll: true, tone: 'red', back: 29.7, fire: [[-4.9, 1], [4.9, 1], [0, 1]] },
+    solari: { w: 78, roll: true, tone: 'cyan', back: 19.5, fire: [[-5.8, 1], [5.8, 1]] },
+    valerius: { w: 78, roll: true, tone: 'cyan', back: 24.4, fire: [[-4.4, 1], [4.4, 1]] },
+    volkov: { w: 78, roll: true, tone: 'red', back: 27.3, fire: [[-4.4, 1], [4.4, 1]] },
+    kaelen: { w: 78, roll: true, tone: 'cyan', back: 15.1, fire: [[-4.9, 1], [4.9, 1]] },
+    ailuran: { w: 78, roll: true, tone: 'green', back: 21.4, fire: [[-4.9, 1], [4.9, 1]] },
+    bloomstrider: { w: 78, roll: true, tone: 'green', back: 19.0, fire: [[-4.9, 1], [4.9, 1]] },
+    celestiari: { w: 78, roll: true, tone: 'cyan', back: 20.7, fire: [[-4.9, 1], [4.9, 1]] },
+    ethereal: { w: 78, roll: true, tone: 'violet', back: 24.9, fire: [[-3.9, 1], [3.9, 1]] },
+    human: { w: 78, roll: true, tone: 'cyan', back: 27.3, fire: [[0, 1.5]] },
+    kryllian: { w: 78, roll: true, tone: 'orange', back: 27.8, fire: [[-11.2, 1], [11.2, 1]] },
+    kryx: { w: 78, roll: true, tone: 'orange', back: 20.7, fire: [[-4.4, 1], [4.4, 1]] },
+    riftspinner: { w: 78, roll: true, tone: 'violet', back: 26.8, fire: [[0, 1.5]] },
+    synthetic: { w: 78, roll: true, tone: 'cyan', back: 24.4, fire: [[-3.9, 1], [3.9, 1]] },
+    freefleet: { w: 78, roll: true, tone: 'cyan', back: 18.5, fire: [[-5.4, 1], [5.4, 1], [0, 1]] },
+    explorers: { w: 78, roll: true, tone: 'cyan', back: 24.4, fire: [[-4.9, 1], [4.9, 1]] },
+    solara: { w: 78, roll: true, tone: 'orange', back: 19.0, fire: [[-5.4, 1], [5.4, 1]] },
+    commerce: { w: 78, roll: true, tone: 'cyan', back: 27.3, fire: [[-3.9, 1], [3.9, 1]] },
   };
 
   // The drawings of the game. They come from the art sheets of the project (folder art), cut by scripts/cut.py
@@ -5374,7 +6282,7 @@ void main(){
     // Seven steps of banking, from diving to climbing. Turning round is a plain mirror, in one frame.
     const fit = (list, W = Math.max(...list.map(r => r.a.width)), H = Math.max(...list.map(r => r.a.height))) => list.map(r => remake(r, W, H, (k, i, w, h) => k.drawImage(i, W - w, (H - h) / 2))), lean = r => { const w = r.a.width, tall = remake(r, w, r.a.height + w * .1, (k, i, W, H) => k.drawImage(i, 0, w * .05)); return [.12, .08, .04, 0, -0.04, -0.08, -0.12].map(a => tilt(tall, a)); };
     S.ships = { vanguard: { whole: pack(fit([raw.ventral3, raw.ventral2, raw.ventral1, raw.dorsal0, raw.dorsal1, raw.dorsal2, raw.dorsal3]), 58), broken: pack(lean(raw.broken), 65), exhaust: [[-4, 1], [3.6, 1]], back: 28 } };
-    for (const [id, f] of Object.entries(FLEET)) { const r = raw[f.art || id]; S.ships[id] = { whole: pack(f.loose ? loose(r) : f.wave?.[4] ? wave(r, ...f.wave.slice(0, 4)) : f.wave ? wave(mirror(r), ...f.wave).map(mirror) : lean(r), f.w), exhaust: f.fire, back: f.back, tone: f.tone, smoke: f.smoke, living: !!f.wave || !!f.loose }; }
+    for (const [id, f] of Object.entries(FLEET)) { const r = raw[f.art || id]; let made = null; S.ships[id] = { get whole() { return made ||= pack(f.roll ? rolls[id]() : f.loose ? loose(r) : f.wave?.[4] ? wave(r, ...f.wave.slice(0, 4)) : f.wave ? wave(mirror(r), ...f.wave).map(mirror) : lean(r), f.w); }, roll: f.roll, exhaust: f.fire, back: f.back, tone: f.tone, smoke: f.smoke, living: !!f.wave || !!f.loose }; }
     S.ace = pack(lean(raw.raven), 66);
     S.bits = {}; S.orbs = {}; for (const id of ['vanguard', 'bastion', 'phantom', 'solaris', 'weaver', 'prism']) { S.bits[id] = pack([raw['bit_' + id]], { solaris: 24, phantom: 22 }[id] || 19); S.orbs[id] = pack(id === 'vanguard' || id === 'solaris' ? range(8, u => spin(raw['orb_' + id], u * 6.2832)) : [raw['orb_' + id]], 22); }
     const dull = (r, z) => { const e = canvas(r.e.width, r.e.height), k = e.getContext('2d'); k.drawImage(r.a, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = '#000'; k.fillRect(0, 0, e.width, e.height); k.globalCompositeOperation = 'source-atop'; k.globalAlpha = z; k.drawImage(r.e, 0, 0); return { ...r, e }; }; for (const id of ['spinner', 'droneA', 'crystalling', 'shards', 'jelly', 'crystalgun', 'golem', 'crystalmine', 'pillarlaser', 'pillarcrystal', 'icicles', 'spikes', 'bluecube', 'crystals', 'gemrock', 'amethyst', 'chestdiamond']) raw[id] = dull(raw[id], .55);
@@ -5415,7 +6323,7 @@ void main(){
     for (const id of PROPS) { const w = raw[id].a.width / 2.2 * .96; later(id, () => moving(id, w)); later(id + 's', () => moving(id, w * .56)); later(id + 'h', () => moving(id, w * .8, true)); }
     // The freighter is built with the same metal as the stations: # hull, o window, P cargo panel, - inner wall.
     const HULL = ['.......####.............', '....###oooo###PPPPPPPP##', '#######-oo-###--------##', '..#####oooooo#PPPPPPPP##', '.....#######........###.'], cell = (x, y) => HULL[y]?.[x] || '.', freighter = paint({ code: (x, y) => ({ '#': 1, P: 3 })[cell(x, y)] || 0, back: (x, y) => ({ o: 2, '-': 1 })[cell(x, y)] || 0, mat: () => 0 }, 0, 0, 24, 5); S.prosperity = { w: freighter.w, h: freighter.h, right: [freighter], left: [freighter], hit: [freighter], hitLeft: [freighter] };
-    S.poster = Object.fromEntries([['vanguard', 'dorsal0'], ...Object.entries(FLEET).map(([id, f]) => [id, f.art || id])].map(([id, art]) => { const r = raw[art], c = canvas(r.a.width, r.a.height), k = c.getContext('2d'); k.drawImage(r.a, 0, 0); k.globalCompositeOperation = 'lighter'; k.globalAlpha = .7; k.drawImage(r.e, 0, 0); return [id, c.toDataURL()]; }));
+    S.poster = Object.fromEntries([['vanguard', 'dorsal0'], ...Object.entries(FLEET).filter(([, f]) => !f.roll).map(([id, f]) => [id, f.art || id])].map(([id, art]) => { const r = raw[art], c = canvas(r.a.width, r.a.height), k = c.getContext('2d'); k.drawImage(r.a, 0, 0); k.globalCompositeOperation = 'lighter'; k.globalAlpha = .7; k.drawImage(r.e, 0, 0); return [id, c.toDataURL()]; })); for (const id in FLEET) if (FLEET[id].roll) S.poster[id] = frame(`small-${id}.webp`);
     S.portrait = id => `ship-${id === 'vanguard' ? 'dorsal0' : FLEET[id].art || id}.webp`; // the large one, for the workshop
     // What a region gives its colours to: the drawing is asked for as always, and it comes already dyed (data/style.js).
     let worn = null, made = new Map(), dye = null; S.wear = style => { if (style === worn && !style.fresh) return; style.fresh = false; worn = style; made = new Map(); dye = style.dye ? dyer(style) : null; };
