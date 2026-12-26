@@ -1,0 +1,27 @@
+// The weapon of each ship: the one it leaves with at the highest level. It goes up to the tenth level when the others stop at the
+// fifth, and from the fifth it does something more, which depends on the weapon and on the colour of the ship. The rules are in rules/own.js.
+import { SHIPS } from './ships.js';
+import { MAX_LEVEL } from './weapons.js';
+export const OWN_TOP = 10;
+const known = {};
+export const ownOf = ship => known[ship] ||= (() => { const { start, evolved } = SHIPS[ship]; return evolved in start ? evolved : Object.keys(start).reduce((a, b) => start[b] > start[a] ? b : a); })();
+export const topOf = (ship, id) => ownOf(ship) === id ? OWN_TOP : MAX_LEVEL;
+// `more`: extra damage for each level above the fifth. `force`: how much stronger the effect is with each one. `wait`: seconds between two, at the fifth and at the tenth.
+export const OWN_RISE = { more: .22, force: .6, wait: [1.9, 1.1] };
+// `dmg`: of each hit, at the fifth level.
+export const OWN = {
+  cannon: { name: 'Broadside', text: 'heavy rounds in a fan', dmg: 34 },
+  laser: { name: 'Lances', text: 'extra beams to the sides', dmg: 30 },
+  missile: { name: 'Swarm', text: 'a second swarm that seeks and explodes', dmg: 24 },
+  field: { name: 'Wave', text: 'a wave that opens from the ship', dmg: 32 },
+  arc: { name: 'Storm', text: 'a second lightning that jumps further', dmg: 30 },
+  option: { name: 'Salvo', text: 'the wingmen fire rounds that seek', dmg: 22 },
+  pearl: { name: 'Volley', text: 'each pearl throws a light that seeks', dmg: 20 },
+  mines: { name: 'Minefield', text: 'bombs thrown at the thickest crowds', dmg: 40 },
+};
+export const ELEMENTS = {
+  cyan: { name: 'Frost', text: 'Slows what it hits.' }, violet: { name: 'Veil', text: 'Silences the guns of what it hits.' }, orange: { name: 'Ember', text: 'Sets what it hits on fire.' },
+  gold: { name: 'Solar', text: 'Hits elites and bosses harder.' }, rose: { name: 'Rift', text: 'Stuns what it hits.' }, green: { name: 'Venom', text: 'Poisons what it hits.' },
+};
+export const ownName = ship => `${ELEMENTS[SHIPS[ship].tone].name} ${OWN[ownOf(ship)].name}`;
+export const ownText = ship => `${OWN[ownOf(ship)].text}. ${ELEMENTS[SHIPS[ship].tone].text}`;

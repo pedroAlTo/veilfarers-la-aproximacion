@@ -5,7 +5,7 @@ import { LANE_BOSS } from './lane-bosses.js';
 import { bee, spill } from './lane-queen.js';
 import { STARTS, lv, nextCapsule, inside, roam, swaps, take, lose, volley, paceOfGun, steady, launch, guideMissile, explode } from './lane-arsenal.js';
 import { did } from './deeds.js';
-import { ground, shapeOf } from './lane-map.js';
+import { ground, shapeOf, seat as stand } from './lane-map.js';
 import { MACHINE, place, pressed, burning, stepThings } from './lane-machines.js';
 import { TILE, MID, MAP_W, LANE_X, CRACKED, slide, solidAt, boxHits, clearTile } from './world.js';
 import { emit, clamp, stats, earn, trapState, openShop, turnTo, stepAboard, HOPE_MAX, SPEED, mend } from './game.js';
@@ -83,7 +83,7 @@ export function add(g, role, x, y, more = {}) { const s = FLIERS[role], kind = g
 function enter(g, w) {
   const id = ++g.lane.ids, x = X0 + (w.at + .5) * TILE, s = FLIERS[w.who]; // A whole squadron leaves a capsule.
   g.lane.groups[id] = { n: w.n, down: 0, gives: w.n > 3 };
-  for (let i = 0; i < w.n; i++) { const more = { squad: id, red: w.red && i === w.n - 1, i }; if (s.way === 'aimer') { place(g, w.who, x, w.y, more); continue; } if (s.way === 'ground' || s.way === 'hatch') { const seat = FOES[g.lane.theme.cast[w.who] || w.who].seat || 10; more.side = w.y; add(g, w.who, x, ground(g.world, x, w.y) - w.y * seat, more); } else { const y = CY + w.y * (HALF - 60) + (s.way === 'drift' ? i * 90 * (w.y > 0 ? -1 : 1) : 0); add(g, w.who, right(g) + 30 + i * (s.way === 'hold' ? 60 : 34), y, more); } }
+  for (let i = 0; i < w.n; i++) { const more = { squad: id, red: w.red && i === w.n - 1, i }; if (s.way === 'aimer') { place(g, w.who, x, w.y, more, [40, 220]); continue; } if (s.way === 'ground' || s.way === 'hatch') { const seat = FOES[g.lane.theme.cast[w.who] || w.who].seat || 10; const at = stand(g.world, x + i * 70, w.y, 40, 220); more.side = w.y; add(g, w.who, at.x, at.y - w.y * seat, more); } else { const y = CY + w.y * (HALF - 60) + (s.way === 'drift' ? i * 90 * (w.y > 0 ? -1 : 1) : 0); add(g, w.who, right(g) + 30 + i * (s.way === 'hold' ? 60 : 34), y, more); } }
 }
 export const fire = (g, x, y, a, v = 150, r = 4) => { v *= LANE.pace.shot; if (g.bullets.length < 60) g.bullets.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r, look: 'ember', t: 0, from: g.shooter, big: g.shooter === g.lane.boss?.kind || (FOES[g.shooter]?.r || 0) > 15 }); };
 export const to = (g, f) => Math.atan2(g.player.y - f.y, g.player.x - f.x); const seen = (g, f) => f.x < right(g) - 10 && f.x > left(g) + 10;

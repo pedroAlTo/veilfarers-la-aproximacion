@@ -45,5 +45,5 @@ test('las evoluciones llegan al nivel 10, mejoran siempre, y desde el 5 ya sirve
 });
 test('un arma evolucionada empieza en 1 y sube hasta 10 con más daño', () => {
   const g = quiet(); g.weapons.cannon = 5; g.modules.haste = 1; const take = f => { g.offers = makeOffers(g, 40); const i = g.offers.findIndex(f); assert.ok(i >= 0); g.taken = false; g.pending = ['level']; g.state = 'shop'; g.events = []; buy(g, i); return g.events; }; assert.ok(take(o => o.kind === 'evolution').some(e => e.type === 'evolve')); assert.equal(g.evolved.cannon, 1); assert.equal(levelOf(g, 'evo_cannon'), 1);
-  let n = 0; while (g.evolved.cannon < TOP_RANK && n++ < 20) take(o => o.id === 'cannon'); assert.equal(g.evolved.cannon, TOP_RANK); assert.equal(g.weapons.cannon, 5); assert.ok(g.power.cannon >= 9);
+  let n = 0; while (g.evolved.cannon < TOP_RANK && n++ < 20) take(o => o.id === 'cannon'); assert.equal(g.evolved.cannon, TOP_RANK); assert.equal(g.weapons.cannon, 10, 'la de la nave crece con ella'); assert.ok(g.power.cannon >= 9);
 });

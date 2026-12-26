@@ -41,7 +41,7 @@ const H = HARVESTER, harvester = {
 const M = GUARDIAN, mouth = f => [f.x + f.own.core[0], f.y + f.own.core[1]], hidden = f => f.sunk > .5;
 // It floats at its height, and leaves through the right edge.
 const seat = (g, f, dt) => { const y = CY + (f.high ?? 0) + Math.sin(f.t * 1.1) * 9; f.y = f.sunk > .5 ? y : f.y + (y - f.y) * Math.min(1, dt * 2); };
-const grow = (g, x, side, more, share, n) => { const o = tusk(g.lane.theme, x, side, ground(g.world, x, -1), ground(g.world, x, 1), more, n, share); g.world.jaws.push(o); return o; };
+const grow = (g, x, side, more, share, n) => { const o = tusk(g.world, g.lane.theme, x, side, ground(g.world, x, -1), ground(g.world, x, 1), more, n, share); g.world.jaws.push(o); return o; };
 // What comes out under the ship and round it, by turns from the floor and from the ceiling.
 const strike = (g, f) => { for (let i = -1; i < 2; i++) grow(g, g.player.x + 24 + i * 165, i ? -f.side : f.side, { from: g.lane.t + Math.abs(i) * .35 }, .56, i + 1); emit(g, 'warn'); };
 // One more in front of it for each phase, that goes up and down across its mouth.

@@ -1,13 +1,13 @@
 // A ship has just joined the hangar: the run stops and shows it, with what it does. Any button goes on.
 import { SHIPS, CHARGED } from '../data/index.js';
 import { scope } from './common.js';
-import { meters, traits, guns } from './fleet.js';
+import { meters, traits, guns, signature } from './fleet.js';
 const LEAST = .6; // nobody closes it with the button that was already firing
 export function createUnlock(ui) {
   const wait = []; let run = null;
   function next() {
     const id = run.list.shift(); if (!id) { const { done } = run; run = null; done(); return; } const s = SHIPS[id]; run.t = 0;
-    run.root.innerHTML = `<div class="joined" role="status"><p class="kicker">New ship unlocked</p><div class="glass dossier wide"><div class="model">${scope('')}<img src="${ui.picture(ui.view.S.portrait(id))}" alt=""></div><div class="told"><small>${s.role}</small><h2>${s.name}</h2><p class="why">${s.unlock.text.split('. ')[0]}</p><div class="facts">${meters(s)}${traits(s)}${guns(ui, s)}<p>${s.passive}</p><p><b>${s.power.name}</b> · ${s.power.text}</p><p>Slipstream: <b>${CHARGED[id].name}</b> · ${CHARGED[id].text}</p></div></div></div><p class="any">Press any button to go on</p></div>`;
+    run.root.innerHTML = `<div class="joined" role="status"><p class="kicker">New ship unlocked</p><div class="glass dossier wide"><div class="model">${scope('')}<img src="${ui.picture(ui.view.S.portrait(id))}" alt=""></div><div class="told"><small>${s.role}</small><h2>${s.name}</h2><p class="why">${s.unlock.text.split('. ')[0]}</p><div class="facts">${meters(s)}${traits(s)}${guns(ui, s)}${signature(id)}<p>${s.passive}</p><p><b>${s.power.name}</b> · ${s.power.text}</p><p>Slipstream: <b>${CHARGED[id].name}</b> · ${CHARGED[id].text}</p></div></div></div><p class="any">Press any button to go on</p></div>`;
     ui.audio.play({ type: 'unveil', ship: id });
   }
   return {

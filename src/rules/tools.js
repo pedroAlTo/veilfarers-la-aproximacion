@@ -2,6 +2,7 @@
 // `k` says what a thing is: a shot, a zone that hurts whoever is inside, a wave that opens, a beam that is only light by now...
 import { FOES, GEAR } from '../data/index.js';
 import { emit, strike, near, seen, closest, hitTile, stats, blast, turnTo } from './game.js';
+import { among, shifted } from './crowd.js';
 import { several, rank, amp } from './fusions.js';
 import { solidAt, boxHits, MAP_W, TILE } from './world.js';
 export const gear = (g, id) => GEAR[id].at[g.modules[id] || 0];
@@ -11,7 +12,7 @@ export const quickly = g => 1 + gear(g, 'coil');
 export const small = f => { const i = FOES[f.kind]; return !i.fixed && !i.boss && !i.elite && !i.lone; };
 // Those that can be hurt and are not over. New ones that come while it runs wait for the next turn.
 export function each(g, f) { for (let i = 0, n = g.foes.length; i < n; i++) if (!g.foes[i].gone) f(g.foes[i]); }
-export const inside = (g, x, y, r, f) => { let n = 0; each(g, o => { if (near(o, x, y, r)) { n++; f(o); } }); return n; };
+export const inside = (g, x, y, r, f) => { let n = 0; among(g, x, y, r, o => { if (!o.gone && near(o, x, y, r)) { n++; f(o); } }); return n; };
 export const clear = (g, x, y, r) => { let n = 0; for (const b of g.bullets) if (!b.gone && (b.x - x) ** 2 + (b.y - y) ** 2 < r * r) { b.gone = true; n++; } return n; };
 export const put = (g, k, o) => { const q = { k, t: 0, life: 1, ...o }; if (g.fx.length < 340) g.fx.push(q); return q; };
 
@@ -24,7 +25,7 @@ export const freeze = (f, secs, brittle) => { const i = FOES[f.kind]; if (i.boss
 export const stun = (f, secs) => { const i = FOES[f.kind]; if (i.boss || i.lone) chill(f, secs); else f.snag = Math.max(f.snag || 0, i.elite ? secs * .4 : secs); };
 export const silence = (f, secs, bosses) => { const i = FOES[f.kind]; if (!i.lone && (!i.boss || bosses)) f.hush = Math.max(f.hush || 0, i.boss ? secs / 2 : secs); };
 // Moves an enemy unless a wall is in the way. Returns false when there is one.
-export function shove(g, f, dx, dy) { if (!small(f)) return true; if (boxHits(g.world, f.x + dx, f.y + dy, 5, 5)) return false; f.x += dx; f.y += dy; return true; }
+export function shove(g, f, dx, dy) { if (!small(f)) return true; if (boxHits(g.world, f.x + dx, f.y + dy, 5, 5)) return false; f.x += dx; f.y += dy; shifted(g, f); return true; }
 export function drag(g, f, x, y, v) { const dx = x - f.x, dy = y - f.y, d = Math.hypot(dx, dy) || 1, k = Math.min(d, v); return shove(g, f, dx / d * k, dy / d * k); }
 export const away = (g, f, x, y, v) => { const dx = f.x - x, dy = f.y - y, d = Math.hypot(dx, dy) || 1; shove(g, f, dx / d * v, dy / d * v); };
 
@@ -68,7 +69,7 @@ function fly(g, q, dt) {
     if (q.bounce-- > 0) { const side = solidAt(g.world, q.x, y), up = solidAt(g.world, x, q.y); if (side || !up) q.vx *= -1; if (up || !side) q.vy *= -1; q.x = x; q.y = y; corner(q, x, y); q.hit.clear(); q.turned?.(q, up && !side); emit(g, 'spark', { x, y, wall: true }); } else { hitTile(g, q.x, q.y, q.dmg); emit(g, 'spark', { x, y, wall: true }); q.x = x; q.y = y; finish(g, q); return; }
   }
   if (q.arm > 0) { q.arm -= dt; return; }
-  for (let i = 0, n = g.foes.length; i < n; i++) { const f = g.foes[i]; if (f.gone || q.hit.has(f) || q.skip?.has(f) || !near(f, q.x, q.y, q.r)) continue; q.hit.add(f); if (q.blast) { finish(g, q); q.then?.(f, q); return; } strike(g, f, q.dmg, q.id, q.quiet); emit(g, 'spark', { x: q.x, y: q.y }); q.then?.(f, q); if (q.gone) return; if (q.pierce-- <= 0) { finish(g, q); return; } }
+  among(g, q.x, q.y, q.r, f => { if (f.gone || !near(f, q.x, q.y, q.r) || q.hit.has(f) || q.skip?.has(f)) return false; q.hit.add(f); if (q.blast) { finish(g, q); q.then?.(f, q); return true; } strike(g, f, q.dmg, q.id, q.quiet); emit(g, 'spark', { x: q.x, y: q.y }); q.then?.(f, q); if (q.gone) return true; if (q.pierce-- <= 0) { finish(g, q); return true; } return false; });
 }
 const corner = (q, x, y) => { (q.path ||= []).push([x, y]); if (q.path.length > 5) q.path.shift(); };
 
@@ -78,11 +79,11 @@ const KIND = {
   // Hurts whoever is inside every `gap` seconds. `pull`: drags them in. `eats`: bullets. `vx`, `vy`: it moves. `with`: it goes with something.
   zone(g, z, dt) {
     if (z.with) { z.x = z.with.x + (z.dx || 0); z.y = z.with.y + (z.dy || 0); } else if (z.vx || z.vy) { const x = z.x + z.vx * dt, y = z.y + z.vy * dt; if (solidAt(g.world, x, y)) z.vx = z.vy = 0; else { z.x = x; z.y = y; } }
-    z.mind?.(z, dt); if (z.wait > 0) { z.wait -= dt; return; } if (z.eats) clear(g, z.x, z.y, z.r); if (z.pull) each(g, f => { if (Math.abs(f.x - z.x) < z.from && Math.abs(f.y - z.y) < z.from && Math.hypot(f.x - z.x, f.y - z.y) > 6) { drag(g, f, z.x, z.y, z.pull * dt); if (small(f)) f.slow = Math.max(f.slow, .2); } });
+    z.mind?.(z, dt); if (z.wait > 0) { z.wait -= dt; return; } if (z.eats) clear(g, z.x, z.y, z.r); if (z.pull) among(g, z.x, z.y, z.from, f => { if (!f.gone && Math.abs(f.x - z.x) < z.from && Math.abs(f.y - z.y) < z.from && Math.hypot(f.x - z.x, f.y - z.y) > 6) { drag(g, f, z.x, z.y, z.pull * dt); if (small(f)) f.slow = Math.max(f.slow, .2); } });
     if ((z.beat = (z.beat ?? .05) - dt) <= 0) { z.beat = z.gap || .3; several(g, inside(g, z.x, z.y, z.r, f => { if (z.dmg) strike(g, f, z.dmg, z.id, true); z.then?.(f, z); })); }
   },
   // Opens from its centre and touches each one once. `half`: only to one side. `clears`: bullets.
-  wave(g, z) { const u = Math.min(1, z.t / z.life), r = z.r = z.reach * (1 - (1 - u) ** 1.7); if (z.with) { z.x = z.with.x; z.y = z.with.y; } z.done ||= new Set(); if (z.clears) clear(g, z.x, z.y, r); let n = 0; each(g, f => { if (z.done.has(f) || !near(f, z.x, z.y, r)) return; z.done.add(f); n++; if (z.dmg) strike(g, f, z.dmg, z.id, z.quiet); z.then?.(f, z); }); several(g, n); },
+  wave(g, z) { const u = Math.min(1, z.t / z.life), r = z.r = z.reach * (1 - (1 - u) ** 1.7); if (z.with) { z.x = z.with.x; z.y = z.with.y; } z.done ||= new Set(); if (z.clears) clear(g, z.x, z.y, r); let n = 0; among(g, z.x, z.y, r, f => { if (f.gone || z.done.has(f) || !near(f, z.x, z.y, r)) return; z.done.add(f); n++; if (z.dmg) strike(g, f, z.dmg, z.id, z.quiet); z.then?.(f, z); }); several(g, n); },
 };
 export const kinds = KIND;
 export function stepFx(g, dt) {

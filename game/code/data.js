@@ -1574,6 +1574,32 @@ define(['exports'], (function (exports) { 'use strict';
   // The last minute before the Devourer, by the seconds left: the music dies away, silence, a clock, and its theme.
   const DREAD = { fade: 60, silence: 50, clock: 30, theme: 10 };
 
+  // The weapon of each ship: the one it leaves with at the highest level. It goes up to the tenth level when the others stop at the
+  // fifth, and from the fifth it does something more, which depends on the weapon and on the colour of the ship. The rules are in rules/own.js.
+  const OWN_TOP = 10;
+  const known = {};
+  const ownOf = ship => known[ship] ||= (() => { const { start, evolved } = SHIPS[ship]; return evolved in start ? evolved : Object.keys(start).reduce((a, b) => start[b] > start[a] ? b : a); })();
+  const topOf = (ship, id) => ownOf(ship) === id ? OWN_TOP : MAX_LEVEL;
+  // `more`: extra damage for each level above the fifth. `force`: how much stronger the effect is with each one. `wait`: seconds between two, at the fifth and at the tenth.
+  const OWN_RISE = { more: .22, force: .6, wait: [1.9, 1.1] };
+  // `dmg`: of each hit, at the fifth level.
+  const OWN = {
+    cannon: { name: 'Broadside', text: 'heavy rounds in a fan', dmg: 34 },
+    laser: { name: 'Lances', text: 'extra beams to the sides', dmg: 30 },
+    missile: { name: 'Swarm', text: 'a second swarm that seeks and explodes', dmg: 24 },
+    field: { name: 'Wave', text: 'a wave that opens from the ship', dmg: 32 },
+    arc: { name: 'Storm', text: 'a second lightning that jumps further', dmg: 30 },
+    option: { name: 'Salvo', text: 'the wingmen fire rounds that seek', dmg: 22 },
+    pearl: { name: 'Volley', text: 'each pearl throws a light that seeks', dmg: 20 },
+    mines: { name: 'Minefield', text: 'bombs thrown at the thickest crowds', dmg: 40 },
+  };
+  const ELEMENTS = {
+    cyan: { name: 'Frost', text: 'Slows what it hits.' }, violet: { name: 'Veil', text: 'Silences the guns of what it hits.' }, orange: { name: 'Ember', text: 'Sets what it hits on fire.' },
+    gold: { name: 'Solar', text: 'Hits elites and bosses harder.' }, rose: { name: 'Rift', text: 'Stuns what it hits.' }, green: { name: 'Venom', text: 'Poisons what it hits.' },
+  };
+  const ownName = ship => `${ELEMENTS[SHIPS[ship].tone].name} ${OWN[ownOf(ship)].name}`;
+  const ownText = ship => `${OWN[ownOf(ship)].text}. ${ELEMENTS[SHIPS[ship].tone].text}`;
+
   // Passages between two walls, 20 × 12: '#' is solid. A ship fits through all of them. They come from the set of stages in art/entornos.
   const PASSAGES = [
     ['    ############    ', '   #####     #####  ', '                 ## ', '                 #  ', '         ##         ', '       #####        ', '      #### #        ', '      ###  # ##     ', '      ########      ', ' ## #############   ', '  #  ######## ####  ', '    ############    '],
@@ -1834,6 +1860,9 @@ define(['exports'], (function (exports) { 'use strict';
   exports.MODULE_SLOTS = MODULE_SLOTS;
   exports.OPENS = OPENS;
   exports.OPTIONS = OPTIONS;
+  exports.OWN = OWN;
+  exports.OWN_RISE = OWN_RISE;
+  exports.OWN_TOP = OWN_TOP;
   exports.PAINTED = PAINTED;
   exports.PASSAGES = PASSAGES;
   exports.PERKS = PERKS;
@@ -1878,8 +1907,12 @@ define(['exports'], (function (exports) { 'use strict';
   exports.bossAt = bossAt;
   exports.crowdAt = crowdAt;
   exports.gradeAt = gradeAt;
+  exports.ownName = ownName;
+  exports.ownOf = ownOf;
+  exports.ownText = ownText;
   exports.paceOf = paceOf;
   exports.perkCost = perkCost;
   exports.tierOf = tierOf;
+  exports.topOf = topOf;
 
 }));

@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.29.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.30.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 92 naves (una por cada jefe, y una por cada casa, ancestro y facción), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -145,6 +145,28 @@ El autor lo pidió para probarlo. Es el mismo `game/` dentro de una ventana de E
 - Sin firma digital: Windows avisa de editor desconocido.
 - **Comprobado** con la versión de Linux del mismo programa: abre, juega, guarda, cambia de pantalla y cierra. **El `.exe` no se ha podido ver funcionando**: en Wine 9 arranca, pero ahí ningún Electron abre ventanas, tampoco el original sin el juego. Falta probarlo en un Windows real, con mando y con tarjeta gráfica.
 
+## Rendimiento, disparos, fase lateral y arma propia (0.30.0)
+
+**Rendimiento**
+- `src/rules/crowd.js`: los enemigos se reparten en casillas de 64 y cada disparo, explosión o zona pregunta solo a las suyas (`among`), en el mismo orden que antes. Las reglas con la pantalla llena pasan de 8,8 a 1,4 ms por paso en la prueba, con el mismo resultado exacto. Si algo mueve a un enemigo a mitad de `stepWeapons`, hay que llamar a `shifted`.
+- `src/draw/stamps.js`: lo que se repite (disparos enemigos, formas, números de daño) se pinta una vez y se estampa; las chispas y láseres de un color van en un solo trazo.
+- `src/screens/speed.js`: si bajar la imagen no hace ir más rápido, vuelve a la calidad de antes y no lo intenta en 45 s. Mientras tanto hay menos chispas (`view.lean`).
+- **Sin medir en el equipo del autor:** las cifras son de esta máquina, sin tarjeta gráfica.
+
+**Decisiones del autor**
+- **Disparos enemigos:** núcleo blanco, cuerpo rojo, anillo claro y una luz roja suave que se afina por detrás. **Nunca la estela amarilla deshilachada.** Los que esperan o frenan no dejan luz. `createPlasma` en `stamps.js`.
+- **Slipstream:** nada que salga del terreno enseña su corte, y todo se posa encima. `rooted` (en `lane-map.js`) mide el borde inferior de cada pieza y la hunde lo justo; `seat` busca el sitio más llano para cañones y enemigos de suelo; `surface` es lo que se ve desde el hueco. Las rocas sueltas ya no flotan: descansan en el suelo.
+- **Créditos:** los lingotes (icono 30 de la lámina), también al recogerlos. Las monedas no encajaban.
+- **Arma propia:** el arma de salida de cada nave llega al nivel 10 (las demás, al 5). Desde el 5 hace algo más, y a niveles altos es mucho más potente.
+
+**Arma propia:** números y textos en `src/data/own.js`, reglas en `src/rules/own.js`.
+- Es la de mayor nivel en `start` (o la que ya sale evolucionada, si está en `start`). El efecto depende del arma (8) y del color de la nave (6: frena, silencia, quema, golpea más a élites y jefes, aturde, envenena).
+- De 6 a 10, +22 % de daño por nivel. El efecto crece un 60 % por nivel, con más proyectiles y menos espera (de 1,9 a 1,1 s).
+- Por encima del 5 puede evolucionar igual, y evolucionada sigue subiendo con su evolución y conserva el efecto.
+- El efecto no actúa en el Slipstream, como las evoluciones; el daño extra sí.
+- Las naves que salen con el arma evolucionada tienen el efecto desde el principio.
+- Se explica en el hangar, al desbloquear la nave y en la carta de mejora. Primeros números: el autor los afinará.
+
 ## Modo desarrollador y amenaza (0.29.0)
 - **Dónde:** botón *Developer* de la portada (junto a *Reset progress*; los dos se quitarán antes de vender). Pantalla en `src/screens/developer.js`, reglas en `src/rules/trial.js`, pruebas en `tests/trial.test.js`.
 - **Qué permite:** elegir jefe (`RIVALS`: los 18 de región, los 12 del Slipstream, el Devorador, o ninguno), cualquier nave aunque esté bloqueada, y nivel de cada arma, módulo, arma evolucionada, evolución y amplificador (cada pulsación sube uno; tras el último, vuelve a cero). Una evolución trae sus piezas. *Random kit* sube la nave nivel a nivel con las ofertas del propio juego. Condiciones: regiones ya pasadas, minuto, nivel, taller (nada, el tuyo, entero), arma y misiles en el Slipstream, y si la nave puede morir (`g.safe`: recibe los golpes, pero al llegar a cero se rellena).
@@ -152,7 +174,7 @@ El autor lo pidió para probarlo. Es el mismo `game/` dentro de una ventana de E
 - **No deja rastro:** `log.trial` hace que `add`, `deeds` y `meet` no apunten nada. La configuración se guarda en `vf-aprox-trial`.
 - **Fallo corregido:** en el Slipstream el reloj de los enemigos iba hacia atrás (`g.head -= dt` restaba más de lo que `DRAG` sumaba): cada fase lateral quitaba amenaza. Ahora `g.away` cuenta esos segundos y `clock` los descuenta: se para.
 - **Curva (`SURGE`, `src/data/enemies.js`):** petición del autor (nivel 77 con amenaza 25 a los 54 min). Hasta el minuto 15, igual que antes; desde ahí acelera. Con el ritmo de regiones habitual: 22 a los 24 min, 30 a los 30, 50 a los 42 y unos 72 a los 54. Afecta a vida, golpes y todo lo que depende de `clock`; la vida de los jefes sigue con su mismo tope. La velocidad de las balas (`RISE.swift`) cuenta la mitad desde el nivel 14, para que no se dispare.
-- **Rendimiento, dato del autor (RTX 3060, minuto 54, pantalla llena):** 31 imágenes/s; reglas 10,4 ms, dibujo 14,4, tarjeta 11,4, y la imagen ya en el nivel de calidad más bajo. El freno es el procesador (reglas y dibujo), así que bajar la resolución apenas ayuda. Pendiente.
+- **Rendimiento, dato del autor (RTX 3060, minuto 54, pantalla llena):** 31 imágenes/s; reglas 10,4 ms, dibujo 14,4, tarjeta 11,4, y la imagen ya en el nivel de calidad más bajo. El freno es el procesador (reglas y dibujo), así que bajar la resolución apenas ayuda. Tratado en la 0.30.0; falta que el autor lo mida otra vez.
 - **Sin comprobar:** el equilibrio de la nueva curva en partidas largas de verdad.
 
 ## Naves que alabean: casas, ancestros y facciones (0.28.0)

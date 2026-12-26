@@ -1,6 +1,7 @@
 // The weapons of tiers 2 to 4: what each one does when it fires. Their numbers are in data/arsenal.js; the pieces they are made of, in tools.js.
 import { FOES } from '../data/index.js';
 import { emit, strike, near, seen, closest, blast, hitTile, turnTo } from './game.js';
+import { shifted } from './crowd.js';
 import { several, rank, amp } from './fusions.js';
 import { put, shot, ray, leap, thick, fan, throwAt, finish, ahead, toward, each, inside, clear, small, ignite, poison, chill, freeze, stun, silence, shove, drag, away, lasting, cast, across, kinds, stepFx } from './tools.js';
 import { solidAt, TILE } from './world.js';
@@ -53,7 +54,7 @@ kinds.tear = (g, q, dt) => { if ((q.beat = (q.beat ?? .15) - dt) > 0) return; q.
 kinds.still = (g, q, dt) => { const p = g.player; each(g, f => { if ((q.whole ? seen(g, f, 0) : Math.abs(f.x - q.x) < q.w) && !FOES[f.kind].lone && f.kind !== 'devourer') { f.debt ??= 0; if (!q.held.has(f)) q.held.add(f); stun(f, .1); } }); for (const b of g.bullets) if (q.whole || Math.abs(b.x - q.x) < q.w) { b.x -= b.vx * dt; b.y -= b.vy * dt; } };
 // The hook: it takes its catch with it.
 kinds.hook = (g, q, dt) => {
-  const p = g.player, f = q.f; if (f.gone) { q.gone = true; return; } q.x = f.x; q.y = f.y; const a = q.swing ? q.t * 4.4 + q.i / q.of * TAU : ahead(g) + Math.sin(q.t * 3.4) * 1.3, R = q.swing ? 92 : 80, tx = p.x + Math.cos(a) * R, ty = p.y + Math.sin(a) * R * .9; const i = FOES[f.kind]; if (!i.boss && !i.fixed && !i.lone) { const dx = tx - f.x, dy = ty - f.y, d = Math.hypot(dx, dy) || 1, k = Math.min(d, (i.elite ? 230 : 400) * dt); f.x += dx / d * k; f.y += dy / d * k; f.snag = .1; }
+  const p = g.player, f = q.f; if (f.gone) { q.gone = true; return; } q.x = f.x; q.y = f.y; const a = q.swing ? q.t * 4.4 + q.i / q.of * TAU : ahead(g) + Math.sin(q.t * 3.4) * 1.3, R = q.swing ? 92 : 80, tx = p.x + Math.cos(a) * R, ty = p.y + Math.sin(a) * R * .9; const i = FOES[f.kind]; if (!i.boss && !i.fixed && !i.lone) { const dx = tx - f.x, dy = ty - f.y, d = Math.hypot(dx, dy) || 1, k = Math.min(d, (i.elite ? 230 : 400) * dt); f.x += dx / d * k; f.y += dy / d * k; f.snag = .1; shifted(g, f); }
   if ((q.beat = (q.beat ?? 0) - dt) <= 0) { q.beat = .22; strike(g, f, q.dmg * .35, 'harpoon', true); several(g, inside(g, f.x, f.y, i.r + 10, o => { if (o !== f) { strike(g, o, q.dmg, 'harpoon'); away(g, o, f.x, f.y, 14); } })); }
 };
 // The net: those inside share what hurts one of them.

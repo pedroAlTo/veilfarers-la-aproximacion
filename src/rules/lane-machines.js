@@ -8,7 +8,7 @@ import { add, right, left, strikeShip } from './lane.js';
 const X0 = LANE_X * TILE, A = AIMER, near = (x, y, p, r) => Math.abs(x - p.x) < r + 13 && Math.abs(y - p.y) < r + 5;
 export const rigOf = g => RIGS[g.lane.theme.art];
 // Puts a cannon on the floor (side 1) or on the ceiling, near `x`.
-export function place(g, role, x, side, more = {}) { const s = seat(g.world, x, side), [, h, , py] = rigOf(g).base; return add(g, role, s.x, s.y - side * (h - py - 7) * A.scale, { side, a: side > 0 ? Math.PI * 1.12 : Math.PI * .88, look: 0, phase: 0, ...more }); }
+export function place(g, role, x, side, more = {}, reach = []) { const s = seat(g.world, x, side, ...reach), [, h, , py] = rigOf(g).base; return add(g, role, s.x, s.y - side * (h - py - 7) * A.scale, { side, a: side > 0 ? Math.PI * 1.12 : Math.PI * .88, look: 0, phase: 0, ...more }); }
 export const muzzle = (g, f) => { const [, , px, py, mx, my] = rigOf(g).barrel, d = Math.hypot(mx - px, my - py) * A.scale; return [f.x + Math.cos(f.a) * d, f.y + Math.sin(f.a) * d]; };
 const span = (f, k) => { const u = (f.t + f.phase) % k.period; return u < k.warn ? [u / k.warn, 0] : [null, (u - k.warn) / (k.period - k.warn)]; };
 export const MACHINE = {

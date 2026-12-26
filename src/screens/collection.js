@@ -1,5 +1,5 @@
 // Everything that has been carried at least once, over all the runs. What has never been carried stays hidden.
-import { WEAPONS, MODULES, FUSIONS, PERKS, AMPS, AMP_TOP, MAX_LEVEL, TOP_RANK, OPENS, tierOf } from '../data/index.js';
+import { WEAPONS, MODULES, FUSIONS, PERKS, AMPS, AMP_TOP, MAX_LEVEL, OWN_TOP, TOP_RANK, OPENS, tierOf } from '../data/index.js';
 import { CAT, bar, ticks, scope } from './common.js';
 export function createCollection(ui) {
   const { log, icon } = ui; let tab = 0, item = 0;
@@ -8,7 +8,7 @@ export function createCollection(ui) {
     const t = log.totals, shut = (o, how) => (o.tier || 1) > tierOf(t.reach) ? `Reach region ${OPENS[o.tier]} without dying to open this one for good.` : how; return [
       ['Evolutions', 'Evolution', Object.entries(FUSIONS).map(([id, f]) => ({ id, name: f.name, text: f.text, of: f.of, n: t['fusion_' + id], max: TOP_RANK, how: 'Two upgrades at level 5 become something new. Find this one in a run.' }))],
       ['Evolved weapons', 'Evolved weapon', Object.entries(WEAPONS).filter(([, w]) => w.evolution).map(([id, w]) => ({ id, name: w.evolution.name, text: w.evolution.text, of: [id, w.needs], n: t['evolution_' + id], max: TOP_RANK, set: 'evo-', how: 'A weapon at level 5 and the module it needs. Find this one in a run.' }))],
-      ['Weapons', 'Weapon', Object.entries(WEAPONS).map(([id, w]) => ({ id, name: w.name, text: w.text, n: t['weapon_' + id], max: MAX_LEVEL, how: shut(w, 'Carry this weapon in a run to see it here.') }))],
+      ['Weapons', 'Weapon', Object.entries(WEAPONS).map(([id, w]) => ({ id, name: w.name, text: w.text, n: t['weapon_' + id], max: t['weapon_' + id] > MAX_LEVEL ? OWN_TOP : MAX_LEVEL, how: shut(w, 'Carry this weapon in a run to see it here.') }))],
       ['Modules', 'Module', Object.entries(MODULES).map(([id, m]) => ({ id, name: m.name, text: m.text, n: t['module_' + id], max: MAX_LEVEL, how: shut(m, 'Carry this module in a run to see it here.') }))],
       ['Amplifiers', 'Amplifier', Object.entries(AMPS).map(([id, a]) => ({ id, name: a.name, text: a.text + ' Each level doubles the one before.', n: t[id], max: AMP_TOP, how: 'Carry this amplifier in a run to see it here.' }))],
       ['Workshop', 'Permanent upgrade', Object.entries(PERKS).map(([id, p]) => ({ id, name: p.name, text: p.say, n: log.level(id), max: p.max, set: 'perk-', own: true, how: 'Buy this upgrade in the workshop.' }))]];
