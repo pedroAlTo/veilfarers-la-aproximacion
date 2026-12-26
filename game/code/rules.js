@@ -473,35 +473,46 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   const spot = (f, [x, y]) => ({ x: f.x - (x - Q.pic[0] / 2) * Q.k, y: f.y + (y - Q.pic[1] / 2) * Q.k });
   const inside$3 = (f, x, y, more = 0) => ((x - f.x) / (Q.size[0] * .42 + more)) ** 2 + ((y - f.y - 6) / (Q.size[1] * .36 + more)) ** 2 < 1;
   const bees = g => g.foes.filter(o => o.role === 'bee' && !o.gone).length;
-  const swarm = (g, f) => { Object.assign(f, { s: 'hive', t0: 0, left: Q.bees + f.phase * 2, next: .8, hit: true, eye: null, lasers: null, lunge: 0, busy: 0, warded: true }); emit(g, 'trial', { kind: f.kind }); };
+  const swarm = (g, f) => { Object.assign(f, { s: 'hive', t0: 0, left: Q.bees + f.phase * 2, next: .8, hit: true, eye: null, lasers: null, due: false, warded: true }); emit(g, 'trial', { kind: f.kind }); };
   function createQueen({ bleed }) {
     return {
-      make: f => Object.assign(f, { own: { size: Q.size }, s: 'open', t0: 0, eye: null, rain: [], bits: [], drips: [], turn: 0, lunge: 0, busy: 0, wait: 1.6, warded: true, facing: Math.PI, tip: Q.size[0] / 2 }),
+      make: f => Object.assign(f, { own: { size: Q.size }, s: 'open', t0: 0, eye: null, rain: [], bits: [], drips: [], rocks: [], turn: 0, dash: null, lane: null, wait: 1.6, warded: true, facing: Math.PI, tip: Q.size[0] / 2 }),
       // Shielded, shots break on the dome; what flies past it, towards a bee, goes on.
       meets(g, f, q) { if (f.warded) { const o = domeOf(f), x = q.x - o.x, y = q.y - o.y, d = Math.hypot(x, y); if (Math.abs(Math.atan2(Math.sin(Math.atan2(y, x) - o.a), Math.cos(Math.atan2(y, x) - o.a))) < data.DOME.half && d < o.r + q.r * .5 && d > o.r - 30) return true; } return inside$3(f, q.x, q.y, q.r * .5); },
-      wound(g, f, dmg, q) { if (f.warded) { if (q.x != null) f.struck = { x: q.x, y: q.y }; return false; } const was = f.phase; bleed(g, f, dmg, q, [.66, .33]); if (f.phase !== was && !f.gone) swarm(g, f); return true; },
+      wound(g, f, dmg, q) { if (f.warded) { if (q.x != null) f.struck = { x: q.x, y: q.y }; return false; } const was = f.phase; bleed(g, f, dmg, q, [.66, .33]); if (f.phase !== was && !f.gone) { if (f.dash) f.due = true; else swarm(g, f); } return true; },
       think(g, f, dt) {
-        const L = g.lane, p = g.player, home = L.x + g.view.w * Q.hold; f.dir = -1; f.t0 += dt; f.wait -= dt; f.seat = f.seat ?? f.x; f.seat = f.seat > home ? Math.max(home, f.seat - 150 * dt) : home; f.x = f.seat - f.lunge; const here = f.seat <= home, roof = ground(g.world, f.x, -1);
+        const L = g.lane, p = g.player, home = L.x + g.view.w * Q.hold; if (f.dash) { honey(g, f, dt); charge(g, f, dt, home); return; } f.dir = -1; f.t0 += dt; f.wait -= dt; f.seat = f.seat ?? f.x; f.seat = f.seat > home ? Math.max(home, f.seat - 150 * dt) : home; f.x = f.seat; const here = f.seat <= home, roof = ground(g.world, f.x, -1);
         f.core = !f.warded; honey(g, f, dt); if (!here) return; if (!f.begun) { f.begun = true; swarm(g, f); return; } // She arrives covered: first, her bees.
         if (f.s === 'hive') {
-          // Down, and up with all her strength. The hall shakes, and the honey of the ceiling comes loose.
-          const u = f.t0 % Q.beat / Q.beat, top = Math.max(CY - HALF, roof) + Q.size[1] * .44, low = top + 72, y = u < .62 ? mix$1(top, low, ease$1(u / .62)) : u < .76 ? mix$1(low, top, (u - .62) / .14) : top; f.y += clamp(y - f.y, -560 * dt, 560 * dt);
-          if (u < .5) f.hit = false; else if (u > .77 && !f.hit) { f.hit = true; emit(g, 'slam', { x: f.x, y: f.y - Q.size[1] * .42 }); shed(g, f); }
+          // She sinks, gathers strength and shoots up like a missile. When she hits the ceiling the hall shakes, and only then its honey and some rubble come down.
+          const u = f.t0 % Q.beat / Q.beat, top = Math.max(CY - HALF, roof) + Q.size[1] * .42, low = Math.max(top + 150, CY + 20), y = u < .5 ? mix$1(top, low, ease$1(clamp((u - .1) / .4, 0, 1))) : u < .66 ? low + 16 * ease$1((u - .5) / .16) + 2.5 * Math.sin(f.t * 70) : u < .71 ? mix$1(low + 16, top, ((u - .66) / .05) ** 1.6) : top; f.y += clamp(y - f.y, -2600 * dt, 420 * dt); f.shoot = u > .66 && u < .73;
+          if (u < .5) f.hit = f.sprung = false; else if (u > .66 && !f.sprung) { f.sprung = true; if (!f.hit) emit(g, 'lash'); } if (u > .71 && !f.hit && f.y - top < 6) { f.hit = true; emit(g, 'slam', { x: f.x, y: f.y - Q.size[1] * .42 }); shed(g, f); for (let i = 0; i < Q.rubble.n; i++) rock(g, f, i ? null : g.player.x); }
           if (f.left > 0 && (f.next -= dt) <= 0) { const o = spot(f, Q.combs[f.left % Q.combs.length]); f.next = .2; f.left--; hatch(g, BREEDS[f.left % 4], o, { vx: -60 - g.rng() * 120, vy: (g.rng() - .5) * 260 }); emit(g, 'burst', { x: o.x, y: o.y, r: 12, look: 'orange' }); }
           f.plates = Q.combs.map((c, i) => ({ ...spot(f, c), u: f.left > 0 ? .5 + .5 * Math.sin(f.t * 9 + i) : 0 })); turnDome(g, f, dt);
-          if (f.left <= 0 && !bees(g)) { Object.assign(f, { s: 'open', t0: 0, warded: false, wait: 1.2, plates: null }); emit(g, 'exposed', { kind: f.kind, x: f.x, y: f.y }); } return;
+          if (f.left <= 0 && !bees(g)) { Object.assign(f, { s: 'open', t0: 0, warded: false, wait: 1.2, plates: null, shoot: false }); if (f.phase > 1) f.turn = 3; emit(g, 'exposed', { kind: f.kind, x: f.x, y: f.y }); } return;
         }
-        if (!f.busy) f.y += clamp(clamp(p.y, CY - HALF + 100, CY + HALF - 100) + Math.sin(f.t * 1.1) * 16 - f.y, -(f.eye == null ? 62 : 14) * dt, (f.eye == null ? 62 : 14) * dt);
+        f.y += clamp(clamp(p.y, CY - HALF + 100, CY + HALF - 100) + Math.sin(f.t * 1.1) * 16 - f.y, -(f.eye == null ? 62 : 14) * dt, (f.eye == null ? 62 : 14) * dt);
         if (f.eye != null) { rays(g, f, dt); return; }
-        // She throws herself along the hall, and goes back. A line shows it first.
-        if (f.busy) { f.busy += dt; const u = f.busy / Q.bite; f.band = u < .42 ? u / .42 : 0; f.lunge = u < .42 ? -u * 60 : u < .62 ? -25 + (u - .42) / .2 * 275 : Math.max(0, 250 * (1 - (u - .62) / .38)); if (u > .42 && !f.spat) { f.spat = true; emit(g, 'lash'); } if (u >= 1) { f.busy = f.lunge = f.band = 0; f.wait = .9; } return; }
         if (f.t0 > Q.open) { swarm(g, f); return; } if (f.wait > 0) return; const n = f.turn++ % 4;
-        if (n === 0 || n === 2) { f.eye = 0; f.lit = false; emit(g, 'warn'); } else if (n === 3 && f.phase > 1) { f.busy = .01; f.spat = false; emit(g, 'warn'); }
+        if (n === 0 || n === 2) { f.eye = 0; f.lit = false; emit(g, 'warn'); } else if (n === 3 && f.phase > 1) { f.dash = { s: 'wind', n: -1, t: 0, dir: -1, y: row$1(p) }; emit(g, 'warn'); }
         else { const o = spot(f, Q.gun), a = Math.atan2(p.y - o.y, p.x - o.x); for (let i = -2; i < 3; i++) fire(g, o.x, o.y, a + i * .2, 165, 4); f.wait = 1.3; }
       },
       bumps: (f, p) => inside$3(f, p.x, p.y, 6),
     };
   }
+  // Her charge. She leaves the screen by the left, and then crosses the whole of it at full speed: from the left, from the right, from the left and from the right again. The row she is going to take lights up first.
+  // In her last phase the ceiling falls to pieces meanwhile.
+  const row$1 = p => clamp(p.y, CY - HALF + 66, CY + HALF - 66);
+  function charge(g, f, dt, home) {
+    const C = Q.charge, L = g.lane, p = g.player, d = f.dash, out = g.view.w + Q.size[0] * .6; d.t += dt; f.lane = null; const next = (s, o) => Object.assign(d, { s, t: 0, ...o });
+    if (f.phase > 2 && d.s !== 'back' && (f.fall = (f.fall ?? .3) - dt) <= 0) { f.fall = Q.rubble.every; rock(g, f, g.rng() < .4 ? p.x + (g.rng() - .5) * 120 : null); }
+    if (d.s === 'wind') { const u = Math.min(1, d.t / C.wind); f.dir = -1; f.y += clamp(d.y - f.y, -260 * dt, 260 * dt); f.x = home + 46 * ease$1(u); f.lane = { y: d.y, from: 1, u, near: f.x - 190 }; if (u >= 1) { emit(g, 'lash'); next('fly'); } }
+    else if (d.s === 'warn') { f.x = L.x + d.from * out; f.y = d.y; f.dir = -d.from; f.lane = { y: d.y, from: d.from, u: Math.min(1, d.t / C.warn) }; if (d.t > C.warn) { emit(g, 'lash'); if (f.phase > 2) emit(g, 'slam', { x: L.x + (g.rng() - .5) * g.view.w, y: CY - HALF + 10 }); next('fly'); } }
+    else if (d.s === 'fly') { f.x += f.dir * C.v * dt; f.y = d.y; if ((f.x - L.x) * f.dir > out) { const n = d.n + 1; if (n < C.from.length) { next('warn', { n, from: C.from[n], y: row$1(p) }); emit(g, 'warn'); } else { f.x = L.x + out; f.y = CY; next('back'); } } }
+    else { const u = Math.min(1, d.t / C.back); f.dir = -1; f.x = mix$1(L.x + out, home, 1 - (1 - u) ** 2); if (u >= 1) { f.seat = home; f.dash = f.lane = null; f.wait = .9; if (f.due) swarm(g, f); } }
+  }
+  // A piece of the ceiling. Its dust falls first.
+  function rock(g, f, x) { const R = Q.rubble, L = g.lane; x = clamp(x ?? L.x + (g.rng() * 1.7 - .95) * g.view.w, L.x - g.view.w + 30, L.x + g.view.w - 30); f.rocks.push({ id: g.rng() < .6 ? 'panal' : 'arco', x, y: ground(g.world, x, -1), r: mix$1(R.r[0], R.r[1], g.rng()), v: 0, a: g.rng() * 6.28, va: (g.rng() - .5) * 7, wait: R.wait * (.8 + g.rng() * .7) }); }
   // Two rays, one from each eye. They look for the ship, stop looking, and burn. From her second phase on they open like scissors.
   function rays(g, f, dt) {
     const p = g.player, R = Q.laser, eyes = Q.eyes.map(e => spot(f, e)); f.eye += dt; if (f.eye < R.lock) { const want = Math.atan2(p.y - eyes[0].y, Math.min(-60, p.x - eyes[0].x)), d = Math.atan2(Math.sin(want - (f.a ?? want)), Math.cos(want - (f.a ?? want))); f.a = f.eye < .1 || f.a == null ? want : f.a + clamp(d, -1.6 * dt, 1.6 * dt); }
@@ -514,25 +525,29 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   function shed(g, f) {
     const H = Q.honey, L = g.lane, p = g.player, from = L.x - g.view.w * .9, to = f.x - Q.size[0] * .42, lanes = H.lanes.map(u => from + (to - from) * u), turn = f.blow = (f.blow || 0) + 1, here = clamp(p.x, from, to); let near = 0; lanes.forEach((x, i) => { if (Math.abs(x - here) < Math.abs(lanes[near] - here)) near = i; }); lanes[near] = here;
     lanes.forEach((x, i) => { const k = (i + turn) % 6; f.rain.push({ id: KINDS[k], x, y: ground(g.world, x, -1), r: H.r[k], v: 30, t: 0, wait: H.wait[i], delay: H.wait[i] }); });
-    for (let i = 0; i < 24; i++) { const u = n => hash(turn * 97 + i * 7 + n) - .5, x = i < 8 ? f.x + u(1) * 230 : lanes[i % 6] + u(1) * 70; f.bits.push({ id: BITS[i % 4], x, y: ground(g.world, x, -1), vx: u(2) * 170, vy: u(3) * 80, a: u(4) * 6.28, va: u(5) * 12, size: i % 3 ? 8 + (u(6) + .5) * 15 : 26 + (u(6) + .5) * 18, t: -(u(7) + .5) * .22 }); }
+    for (let i = 0; i < 24; i++) { const u = n => hash(turn * 97 + i * 7 + n) - .5, x = i < 8 ? f.x + u(1) * 230 : lanes[i % 6] + u(1) * 70; f.bits.push({ id: BITS[i % 4], x, y: ground(g.world, x, -1), vx: u(2) * 170, vy: u(3) * 80, a: u(4) * 6.28, va: u(5) * 12, size: 7 + (u(6) + .5) * 13, t: -(u(7) + .5) * .22 }); }
   }
   function honey(g, f, dt) {
     const H = Q.honey, p = g.player, go = g.lane.scroll * dt; for (const list of [f.rain, f.bits, f.drips]) for (const o of list) o.x += go;
     for (const o of f.bits) { if ((o.t += dt) < 0) continue; o.vy += H.g * 1.2 * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.a += o.va * dt; if (o.t > 2.6 || o.y > ground(g.world, o.x, 1) + o.size * .4) o.gone = true; }
+    for (const o of f.rocks) {
+      o.x += go; if ((o.wait -= dt) > 0) continue; o.v += Q.rubble.g * dt; o.y += o.v * dt; o.a += o.va * dt; const hit = Math.hypot(o.x - p.x, o.y - p.y) < o.r + 7 && !(g.lane.down > 0);
+      if (hit) strikeShip(g, data.LANE.hit.normal, 'rock'); if (hit || o.y + o.r * .6 > ground(g.world, o.x, 1)) { o.gone = true; emit(g, 'crumble', { x: o.x, y: o.y }); }
+    }
     for (const o of f.drips) { o.t += dt; if (o.vx != null) { o.vy += H.g * dt; o.x += o.vx * dt; o.y += o.vy * dt; } if (o.t > o.life) o.gone = true; }
     for (const o of f.rain) {
       if ((o.wait -= dt) > 0) { o.y = ground(g.world, o.x, -1); continue; } if (!o.t) o.y += o.r * 1.9; o.t += dt; o.v += H.g * dt; o.y += o.v * dt; const low = ground(g.world, o.x, 1), hit = Math.hypot(o.x - p.x, o.y - p.y) < o.r + 9 && !(g.lane.down > 0); if (!hit && o.y + o.r < low) continue;
       o.gone = true; if (hit) { p.mire = H.secs; p.mired = H.secs; } f.drips.push({ id: hit ? 'impacto' : 'suelo', x: hit ? p.x : o.x, y: hit ? p.y : low, t: 0, life: hit ? .39 : .57, k: o.r / 71 }); for (let j = 0; j < 4; j++) f.drips.push({ id: 'perlas', x: o.x, y: o.y, t: 0, life: .39, k: .12 + j * .012, vx: (j - 1.5) * 90, vy: -120 + Math.sin(j * 4) * 66 }); emit(g, 'splash', { x: o.x, y: o.y, hit });
     }
-    for (const k of ['rain', 'bits', 'drips']) if (f[k].some(o => o.gone)) f[k] = f[k].filter(o => !o.gone);
+    for (const k of ['rain', 'bits', 'drips', 'rocks']) if (f[k].some(o => o.gone)) f[k] = f[k].filter(o => !o.gone);
   }
   const BREEDS = Object.keys(Q.breeds), hatch = (g, breed, o, more) => { const f = add(g, 'bee', o.x, o.y, { breed, ...more }); f.hp = f.maxHp *= Q.breeds[breed].hp; };
   // The forager lets go of the honey it was carrying.
   function spill(g, f) { const b = g.lane.boss; if (f.breed === 'recolectora' && b?.rain) b.rain.push({ id: 'hilo', x: f.x, y: f.y, r: 12, v: -40, t: .01, wait: 0, delay: 1 }); }
-  // A bee: it goes round the ship and closes in. It never leaves.
+  // A bee: it goes after the ship, and never leaves.
   function bee(g, f, dt, s) {
     s = Q.breeds[f.breed] || s; const p = g.player; if (s.dash) { f.rush = (f.rush ?? s.every) - dt; if (f.rush < 0) { if (f.rush + dt >= 0) { const a = Math.atan2(p.y - f.y, p.x - f.x); f.vx = Math.cos(a) * s.dash; f.vy = Math.sin(a) * s.dash; } if (f.rush < -0.7) f.rush = s.every; } else if (f.rush < .55) { f.vx *= .86; f.vy *= .86; f.dir = p.x > f.x ? 1 : -1; } if (f.rush < .55) return move(g, f, dt); }
-    const k = Math.atan2(p.y + 40 * Math.sin(f.t * 2 + f.seed) - f.y, p.x + 40 * Math.cos(f.t * 1.7 + f.seed) - f.x), v = f.t < .5 ? 0 : s.v, q = Math.min(1, dt * (s.turn || 2.4)); if (v) { f.vx += (Math.cos(k) * v - f.vx) * q; f.vy += (Math.sin(k) * v - f.vy) * q; } f.dir = f.vx > 0 ? 1 : -1; move(g, f, dt);
+    const k = Math.atan2(p.y + 14 * Math.sin(f.t * 2 + f.seed) - f.y, p.x + 14 * Math.cos(f.t * 1.7 + f.seed) - f.x), v = f.t < .5 ? 0 : s.v, q = Math.min(1, dt * (s.turn || 2.4)); if (v) { f.vx += (Math.cos(k) * v - f.vx) * q; f.vy += (Math.sin(k) * v - f.vy) * q; } f.dir = f.vx > 0 ? 1 : -1; move(g, f, dt);
   }
   function move(g, f, dt) {
     f.x = clamp(f.x + f.vx * dt, g.lane.x - g.view.w * .95, g.lane.x + g.view.w * .95); f.y = clamp(f.y + f.vy * dt, ground(g.world, f.x, -1) + 12, ground(g.world, f.x, 1) - 12);
@@ -1855,7 +1870,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   }
   // Out again. `won`: what was inside is broken, and the boss pays for it.
   function leave(g) {
-    const b = g.den, f = b.by, p = g.player, a = arena(f.region), P = placeOf(b); for (const k of KEPT) g[k] = b.kept[k]; g.bullets = []; g.lashes = []; g.world.inside = null; g.den = null; g.decoy = null; g.options = []; p.trail.length = 0;
+    const b = g.den, f = b.by, p = g.player, a = arena(f.region), P = placeOf(b); for (const k of KEPT) g[k] = b.kept[k]; g.bullets = []; g.lashes = []; g.world.inside = null; b.foe.shy = false; g.den = null; g.decoy = null; g.options = []; p.trail.length = 0;
     Object.assign(p, { x: clamp(f.x + f.dir * P.out[0], a.x0 + 60, a.x1 - 60), y: clamp(f.y + P.out[1], a.y0 + 60, a.y1 - 60), dir: -f.dir, turn: 0, vx: f.dir * 120, vy: 0, kx: f.dir * 520, ky: P.out[1] > 60 ? 160 : -60, inv: 1.6 }); g.flowWait = 0;
     f.hp = max$2(f.maxHp * 1e-5, f.hp - f.maxHp * P.share * (1 - max$2(0, b.life))); f.flash = .3; P.after(g, b, f); if (b.won) emit(g, 'exposed', { kind: f.kind, x: f.x, y: f.y }); emit(g, 'spat', { kind: b.kind, x: p.x, y: p.y, won: !!b.won, own: !!b.own });
   }
@@ -1865,18 +1880,18 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   function stepDen(g, input, dt) {
     const b = g.den, p = g.player, P = placeOf(b); b.t += dt; p.inv = max$2(0, p.inv - dt); p.mauled = max$2(0, (p.mauled || 0) - dt); p.sore = max$2(0, (p.sore || 0) - dt); p.scraped = max$2(0, (p.scraped || 0) - dt);
     if (b.s === 'gulp') { const k = 1 - exp(-9 * dt); if (b.at) { p.x += (b.at.x - p.x) * k; p.y += (b.at.y - p.y) * k; } if (b.t > data.DEN.dark) enter(g); return; }
-    b.u = b.s === 'in' ? min$2(1, b.t / P.hold[b.phase - 1]) : b.u;
+    if (b.s === 'in' && !b.still) b.rise = (b.rise || 0) + dt; b.u = b.s === 'in' ? min$2(1, (b.rise || 0) / P.hold[b.phase - 1]) : b.u; // `still`: what rises, waits
     if (b.s === 'spit') { b.out += dt; const v = min$2(1, b.out / 1.15), x = b.x + P.exit[0], y = b.y + P.exit[1]; p.x = b.from[0] + (x - b.from[0]) * v * v; p.y = b.from[1] + (y - b.from[1]) * Math.sqrt(v) - sin$2(v * 3.1416) * 14; p.dir = -1; p.inv = 1; P.calm?.(g, b, dt); if (b.out > data.DEN.out) leave(g); return; }
     // The ship hovers: there is no room to cruise.
     const s = stats(g); let ix = input.x || 0, iy = input.y || 0; const l = hypot$2(ix, iy); if (l > 1) { ix /= l; iy /= l; } g.steer = [ix, iy]; if (abs$2(ix) > .3 && sign$1(ix) !== p.dir) { p.dir = sign$1(ix); emit(g, 'turn'); }
     const k = 1 - exp(-13 * dt), fade = exp(-7 * dt); p.vx += (ix * s.speed - p.vx) * k; p.vy += (iy * s.speed - p.vy) * k; p.kx *= fade; p.ky *= fade; const mx = p.vx + p.kx, my = p.vy + p.ky; p.hitWall = slide(g.world, p, mx * dt, my * dt, 15, 7); if (p.hitWall && (abs$2(p.vx) > 12 || abs$2(p.vy) > 12)) crash(g, p.hitWall, mx, my);
     P.keep(b, p); const o = b.foe; Object.assign(o, P.place(b)); o.t += dt; o.flash -= dt; o.pearl -= dt; o.frozen = o.snag = 0; stepWeapons(g, dt); habits(g, dt); stepPower(g, dt); stepFusions(g, dt); ail(g, dt); if (g.state !== 'play') return;
     // How hard it is hit matters between two bounds: nobody skips this, and nobody is left in here for being weak.
-    const raw = o.seen - o.hp, [least, most] = P.life; o.hp = o.seen = 1e9; o.gone = false; if (raw > 0) { b.hit = .35; b.store = min$2(1 / least, b.store + raw / (b.by.maxHp * P.share)); } if ((b.hit -= dt) > 0) { const n = clamp(b.store, dt / most, dt / least); b.store = max$2(0, b.store - n); b.life -= n; }
+    const raw = b.guard ? 0 : o.seen - o.hp, [least, most] = b.phase > 2 && P.last || P.life; o.hp = o.seen = 1e9; o.gone = false; if (raw > 0) { b.hit = .35; b.store = min$2(1 / least, b.store + raw / (b.by.maxHp * P.share)); } if (b.guard) b.hit = b.store = 0; if ((b.hit -= dt) > 0) { const n = clamp(b.store, dt / most, dt / least); b.store = max$2(0, b.store - n); b.life -= n; }
     if (b.life <= 0) { eject(g, true); return; } P.step(g, b, dt, s, raw > 0); for (const key of ['foes', 'shots', 'lines', 'beams', 'bullets', 'items', 'shards']) if (g[key].some(q => q.gone)) g[key] = g[key].filter(q => !q.gone);
   }
 
-  // The stomach of The Trench (what is common to every inside, in den.js). Acid rises and drips from the ceiling, and an organ hangs from it. Break the organ and it spits the ship out, coughing, with its light in the open.
+  // The stomach of The Trench (what is common to every inside, in den.js). Acid rises and drips from the ceiling, and an organ hangs from it. The organ fires too, hides when it is hurt and lets go curtains of acid rays. Break it and the boss spits the ship out, knocked out, with its light in the open.
   const K = data.BELLY.k, { sin: sin$1, cos: cos$1, max: max$1, min: min$1, hypot: hypot$1, abs: abs$1 } = Math;
   const line = (list, x) => { for (let i = 1; i < list.length; i++) if (x <= list[i][0]) { const [a, b] = list[i - 1], [u, v] = list[i]; return b + (v - b) * clamp((x - a) / (u - a || 1), 0, 1); } return list.at(-1)[1]; };
   // Heights of the ceiling and of the floor, in units from the corner of the picture.
@@ -1885,17 +1900,35 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   const acidAt = (b, x) => b.level + 2.2 * sin$1(x * .043 + b.t * 2) + 1.3 * sin$1(x * .085 - b.t * 3);
   // The mouth has shut on the ship: first the dark, then the inside.
   function swallow(g, f) { if (g.den || !maul(g, data.BELLY.gulp, f.kind)) return false; emit(g, 'swallow', { x: g.player.x, y: g.player.y }); if (g.state === 'play') goIn(g, f, 'belly', f.sink); return true; }
+  // How far a point of the stomach is from the middle of the nearest gap of a curtain, along its normal.
+  const offGap = (r, x, y) => { const v = (x * r.nx + y * r.ny - r.c) / data.BELLY.ray.gap; return (v - Math.round(v)) * data.BELLY.ray.gap; };
+  // Parallel rays that cross the whole stomach. One of the gaps is always within reach of the ship.
+  function curtain(g, b) {
+    const p = g.player, a = data.BELLY.ray.angles[b.turn++ % data.BELLY.ray.angles.length] * Math.PI / 180, x = clamp(p.x - b.x + (g.rng() - .5) * 130, LEFT + 60, RIGHT - 60), top = roofAt(x) + 30, low = min$1(floorAt(x), acidAt(b, x)) - 30, y = top > low ? (top + low) / 2 : clamp(p.y - b.y + (g.rng() - .5) * 110, top, low), nx = cos$1(a), ny = sin$1(a);
+    b.rays = { a: a + Math.PI / 2, nx, ny, c: x * nx + y * ny, t: 0, u: 0, on: false }; emit(g, 'warn');
+  }
+  function organ(g, b, dt) {
+    const p = g.player, R = data.BELLY.ray, n = b.phase - 1, last = n > 1, o = b.foe;
+    if (!last && !b.hide && b.life <= data.BELLY.cuts[b.cut]) { b.cut++; b.hide = { left: data.BELLY.rounds[n] }; b.rest = .1; emit(g, 'drip', { x: o.x, y: o.y, hit: true }); }
+    b.up = clamp(b.up + (b.hide ? 1.5 : -1.3) * dt, 0, 1); b.still = !!b.hide; b.guard = b.up > .2 || !!b.hide; o.shy = b.guard; const r = b.rays;
+    if (r) { r.t += dt; r.u = min$1(1, r.t / R.warn); if (r.t > R.warn && !r.on) { r.on = true; emit(g, 'ray'); } if (r.on && abs$1(offGap(r, p.x - b.x, p.y - b.y)) > R.gap / 2 - R.half - 5) hurt(g, 22 + grade(g) * 4, 'acid'); if (r.t > R.warn + R.burn) { b.rays = null; b.rest = R.rest[n]; if (b.hide && --b.hide.left <= 0) b.hide = null; } }
+    else if ((last || b.hide && b.up >= 1) && (b.rest -= dt) <= 0) curtain(g, b);
+    if (g.state !== 'play') return;
+    if (!b.guard && (b.gun -= dt) <= 0) { const G = data.BELLY.gun, a = Math.atan2(p.y - o.y, p.x - o.x); b.gun = G.every[n]; b.kick = max$1(b.kick, .5); g.shooter = b.by.kind; for (let i = 0; i < G.n; i++) bullet(g, o.x, o.y, a + (i - (G.n - 1) / 2) * G.fan, G.v, 5); }
+    for (const q of g.bullets) { q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; if (q.t > 7 || BELLY.wall(b, q.x - b.x, q.y - b.y) || q.y > b.y + acidAt(b, q.x - b.x) + 4) q.gone = true; else if (abs$1(q.x - p.x) < q.r + 9 && abs$1(q.y - p.y) < q.r + 4 && hurt(g, q.dmg, 'bullet:' + q.from)) q.gone = true; }
+  }
   const BELLY = {
-    hold: data.BELLY.hold, life: data.BELLY.life, share: data.BELLY.share, exit: data.BELLY.exit.map(v => v * K), out: [150, 26], wall: (b, x, y) => x < LEFT || x > RIGHT || y < roofAt(x) || y > floorAt(x),
-    start(g, b) { Object.assign(b, { kick: 0, sear: 0, wait: 1.2, n: 0, drops: [], ripples: [], glands: data.BELLY.glands.map(([x, w]) => ({ x: x * K, y: roofAt(x * K), w: w * K, charge: 0 })), level: data.BELLY.level[0] * K }); Object.assign(b.foe, BELLY.place(b)); return [330 * K, 560 * K]; },
+    hold: data.BELLY.hold, life: data.BELLY.life, last: data.BELLY.last, share: data.BELLY.share, exit: data.BELLY.exit.map(v => v * K), out: [150, 26], wall: (b, x, y) => x < LEFT || x > RIGHT || y < roofAt(x) || y > floorAt(x),
+    start(g, b) { Object.assign(b, { up: 0, cut: 0, turn: 0, hide: null, rays: null, rest: 2.4, gun: 2, kick: 0, sear: 0, wait: 1.2, n: 0, drops: [], ripples: [], glands: data.BELLY.glands.map(([x, w]) => ({ x: x * K, y: roofAt(x * K), w: w * K, charge: 0 })), level: data.BELLY.level[0] * K }); Object.assign(b.foe, BELLY.place(b)); return [330 * K, 560 * K]; },
     keep(b, p) { p.x = clamp(p.x, b.x + LEFT + 17, b.x + RIGHT - 17); const x = p.x - b.x, top = max$1(roofAt(x - 14), roofAt(x + 14)) + 8, low = min$1(floorAt(x - 14), floorAt(x + 14)) - 8; p.y = clamp(p.y, b.y + top, b.y + max$1(top, low)); },
-    place(b) { const O = data.BELLY.organ; b.a = .33 * sin$1(b.t * 1.63) + .048 * sin$1(b.t * 3.2) + b.kick * .14; b.len = (O.len + O.sway * sin$1(b.t * 1.29 + .15) - b.kick * 19) * K; return { x: b.x + data.BELLY.anchor[0] * K + b.len * sin$1(b.a), y: b.y + data.BELLY.anchor[1] * K + b.len * cos$1(b.a) }; },
-    after(g, b, f) { f.drag = null; f.m.full = data.BELLY.again; f.m.spent = false; if (b.won) f.m.choke = data.BELLY.choke; },
-    calm(g, b, dt) { for (const q of b.ripples) q.t += dt; b.drops = []; },
+    place(b) { const O = data.BELLY.organ; b.a = .33 * sin$1(b.t * 1.63) + .048 * sin$1(b.t * 3.2) + b.kick * .14; b.len = (O.len + O.sway * sin$1(b.t * 1.29 + .15) - b.kick * 19) * K * (1 - b.up) - 95 * b.up; return { x: b.x + data.BELLY.anchor[0] * K + b.len * sin$1(b.a), y: b.y + data.BELLY.anchor[1] * K + b.len * cos$1(b.a) }; },
+    after(g, b, f) { f.drag = null; f.m.full = data.BELLY.again; f.m.spent = false; f.m.s = ''; if (b.won) f.m.choke = data.BELLY.choke; },
+    calm(g, b, dt) { b.rays = null; for (const q of b.ripples) q.t += dt; b.drops = []; },
     step(g, b, dt, s, struck) {
       const p = g.player, D = data.BELLY.drop, u = b.u, x = p.x - b.x; for (const q of b.ripples) q.t += dt; b.ripples = b.ripples.filter(q => q.t < 2.2); b.level = (data.BELLY.level[0] + (data.BELLY.level[1] - data.BELLY.level[0]) * u) * K; b.kick = max$1(0, b.kick - dt * 3); if (struck) b.kick = max$1(b.kick, .6);
-      // Its glands swell before they let go. One of each three is over the ship.
-      if ((b.wait -= dt) <= 0) { b.wait = D.every[0] + (D.every[1] - D.every[0]) * u; const free = b.glands.filter(q => !q.charge && q.y + 34 < b.level), one = b.n++ % 3 === 2 ? free.reduce((v, q) => !v || abs$1(q.x - x) < abs$1(v.x - x) ? q : v, null) : free[Math.floor(g.rng() * free.length)]; if (one) one.charge = .001; }
+      organ(g, b, dt); if (g.state !== 'play') return;
+      // Its glands swell before they let go, while the organ hangs. One of each three is over the ship.
+      if (!b.guard && (b.wait -= dt) <= 0) { b.wait = D.every[0] + (D.every[1] - D.every[0]) * u; const free = b.glands.filter(q => !q.charge && q.y + 34 < b.level), one = b.n++ % 3 === 2 ? free.reduce((v, q) => !v || abs$1(q.x - x) < abs$1(v.x - x) ? q : v, null) : free[Math.floor(g.rng() * free.length)]; if (one) one.charge = .001; }
       for (const q of b.glands) if (q.charge && (q.charge += dt / D.swell) >= 1) { q.charge = 0; b.drops.push({ x: q.x, y: q.y + 32, r: 8.5 + (b.n % 4) * 1.2, v: D.v }); }
       for (const q of b.drops) {
         q.v += D.g * dt; q.y += q.v * dt; const low = min$1(floorAt(q.x), acidAt(b, q.x)); if (q.y + q.r > low) { q.gone = true; b.ripples.push({ x: q.x, y: low, t: 0, wet: low < floorAt(q.x) - 2 }); emit(g, 'drip', { x: b.x + q.x, y: b.y + low }); }
@@ -1911,7 +1944,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   // The bosses in pieces. Their bodies stop every shot: each one can only be hurt where, and when, its own rule says.
   //   Bastion IX: its reactor, from between its two gates while they are open. Quebranta: a rock that splits; its last pieces join again. Systole: the crystal of its brow, by surviving its bite and, inside a shelter, its ray.
   //   Vespera: the real one of three. Boreal: only the ice of the ceiling hurts it. Caldera: its burning vertebra, from the tail to the head. Dionaea: three flowers asleep at once.
-  //   Meridian: the seals of both arms, and then the core. The Red Admiral: it makes arms; clear one whole and hit the place it grew from. The Wasp Queen: whoever feeds her. The Trench: its lure, against the current.
+  //   Meridian: the seals of both arms, and then the core. The Red Admiral: it makes arms; clear one whole and hit the place it grew from. The Wasp Queen: whoever feeds her. The Trench: its lure, against the current; later, only from its stomach.
   // Poses and joints come from the author's kit. They are written looking to the left, in units from the middle of the body, and mirrored when it looks to the right.
   const { sin, cos, PI, atan2, hypot, min, max, abs, sign, floor } = Math, TAU = PI * 2, ease = v => { v = clamp(v, 0, 1); return v * v * (3 - 2 * v); }, polar = (p, l, a) => ({ x: p.x + l * cos(a), y: p.y + l * sin(a) });
   const isRig = f => !!data.FOES[f.kind].rig;
@@ -2105,13 +2138,24 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
         if (b.node(o.id, o, 27, d.bee, { world: true, look: 'amber' })) { o.gone = true; f.hp -= f.maxHp * d.share; f.flash = .15; } else if (hypot(f.x - o.x, f.y - o.y) < 56) { o.gone = true; b.drop(o.id); heal$1(f, d.share); emit(g, 'fed', { x: f.x, y: f.y }); b.burst({ x: 0, y: 0 }, 10, 110, 'ember', 3); } }
       m.bees = m.bees.filter(o => !o.gone); if (m.dash == null && b.every('fire', 1.5)) b.fire(tip, 2 + f.phase, .3, 136);
     },
-    // A fish of the deep. Its lure opens and everything is dragged into its mouth, shots too.
+    // A fish of the deep. In its first phase its lure opens and everything is dragged into its mouth, shots too.
+    // From the second on it lets jellyfish out. The dead ones stay afloat, and when none is left alive it opens its mouth and swallows them to mend. That is the moment to go in: nothing hurts it from outside. Only when its stomach has thrown the ship out is it knocked out, with its light in the open; when it wakes up, all of it again.
     fosa(g, f, m, b) {
-      const { P, d } = b, s = P.skull.k; m.t = (m.t ?? 0) + b.dt * b.fury; const u = m.t % d.cycle, cough = (m.choke = max(0, (m.choke || 0) - b.dt)) > 0, full = (m.full = max(0, (m.full || 0) - b.dt)) > 0, z = cough ? min(1, m.choke * 3) * (.86 + .14 * sin(f.t * 17)) : ease((u - .92) / .7) * (1 - ease((u - 3.96) / .68)); if (cough) m.t = 0; else if (u < .5) m.spent = false; stalk(g, f, b, 0, 215);
-      b.put('tail', { x: 118, y: 0 }, 0, .1 * sin(f.t * 2)); const { tip, a } = b.maw({ x: 48, y: 0 }, s, z), o = b.spot('skull', { x: 48, y: 0 }, s, a, P.skull.bulb), eye = b.spot('skull', { x: 48, y: 0 }, s, a, P.skull.eye); for (const q of [-1, 1]) b.put(q > 0 ? 'shellR' : 'shellL', { x: o.x + q * (24 * sin(z * 1.14) - .4), y: o.y - 24 * (1 - cos(z * 1.14)) }, 0, -q * z * 1.14); b.body({ x: 20, y: 0 }, 72); b.body({ x: 110, y: 0 }, 56);
-      const mouth = { x: -62, y: 26 }, w = b.out(mouth), p = g.player, k = cough || full ? 0 : clamp((z - .5) / .4, 0, 1), dx = w.x - p.x, dy = w.y - p.y, D = hypot(dx, dy) || 1; f.sink = { ...w, k }; f.lure = { ...b.out(o), z }; f.eye = b.out(eye);
+      const { P, d } = b, s = P.skull.k, late = f.phase > 1, was = m.choke || 0, out = (m.choke = max(0, was - b.dt)) > 0, full = (m.full = max(0, (m.full || 0) - b.dt)) > 0, p = g.player, a0 = arena(f.region); m.t = out ? 0 : (m.t ?? 0) + b.dt * b.fury; const u = m.t % d.cycle; m.gasp = max(0, (m.gasp || 0) - b.dt);
+      if (!out && !late && u < .5) m.spent = false; if (out) { f.y = clamp(f.y + (14 + 26 * sin(f.t * 1.4)) * b.dt, a0.y0 + 120, a0.y1 - 120); f.x += 5 * sin(f.t * 23) * b.dt * 6; } else stalk(g, f, b, 0, 215);
+      const feast = late && !out && m.s === 'feast', want = out ? .5 + .05 * sin(f.t * 3) : feast ? 1 : m.gasp > 0 ? .5 : 0; m.z = (m.z || 0) + clamp(want - (m.z || 0), -2.4 * b.dt, 2.4 * b.dt); const z = late || out ? m.z : m.z = ease((u - .92) / .7) * (1 - ease((u - 3.96) / .68)) * (full ? 0 : 1); m.lid = clamp((m.lid || 0) + (out ? 3 : -3) * b.dt, 0, 1); const lid = late || out ? m.lid : z, tilt = (m.sag = (m.sag || 0) + ((out ? .2 : 0) - (m.sag || 0)) * min(1, b.dt * 4)); f.out = out;
+      b.put('tail', { x: 118, y: 0 }, 0, .1 * sin(f.t * 2) * (out ? .4 : 1) - tilt); const { tip, a } = b.maw({ x: 48, y: 0 }, s, z, -tilt), o = b.spot('skull', { x: 48, y: 0 }, s, a, P.skull.bulb), eye = b.spot('skull', { x: 48, y: 0 }, s, a, P.skull.eye); for (const q of [-1, 1]) b.put(q > 0 ? 'shellR' : 'shellL', { x: o.x + q * (24 * sin(lid * 1.14) - .4), y: o.y - 24 * (1 - cos(lid * 1.14)) }, 0, -q * lid * 1.14); b.body({ x: 20, y: 0 }, 72); b.body({ x: 110, y: 0 }, 56);
+      const mouth = { x: -62, y: 26 }, w = b.out(mouth), k = out || !late && full || late && !feast ? 0 : clamp((z - .5) / .4, 0, 1), dx = w.x - p.x, dy = w.y - p.y, D = hypot(dx, dy) || 1; f.sink = { ...w, k }; f.lure = { ...b.out(o), z: lid }; f.eye = b.out(eye);
+      // Its jellyfish. The ones that get lost far away come out again.
+      f.dead ??= []; for (const q of f.dead) { q.t += b.dt; q.vx *= 1 - b.dt; q.vy *= 1 - b.dt; q.x = clamp(q.x + q.vx * b.dt, a0.x0 + 30, a0.x1 - 30); q.y = clamp(q.y + (q.vy + 5 * sin(q.t * 1.3 + q.seed)) * b.dt, a0.y0 + 30, a0.y1 - 30); }
+      if (late && !out) {
+        f.call = 7; if (m.s !== 'brood' && m.s !== 'feast') { m.s = 'brood'; m.left = d.brood.n[f.phase - 1]; m.next = d.brood.first; m.brood = []; }
+        for (const o of m.brood) if (o.gone) { if (abs(o.x - p.x) > g.view.w * 1.7 || abs(o.y - p.y) > g.view.h * 1.7) m.left++; else f.dead.push({ x: o.x, y: o.y, vx: (o.x - p.x) * .15, vy: (o.y - p.y) * .15, t: 0, seed: o.id, dir: o.dir }); } m.brood = m.brood.filter(o => !o.gone);
+        if (m.s === 'brood') { if (m.left > 0 && (m.next -= b.dt) <= 0) { m.left--; m.next = d.brood.every; m.gasp = .35; m.brood.push(spawn(g, 'krill', w.x + f.dir * 10, w.y + (g.rng() - .5) * 30, { plain: true, called: f.id, wait: 1.6 })); emit(g, 'burst', { x: w.x, y: w.y, r: 14, look: 'violet' }); } if (!m.left && !m.brood.length) { m.s = 'feast'; m.at = 0; } }
+        else { m.at += b.dt; for (const q of f.dead) if (z > .6) { const e = hypot(w.x - q.x, w.y - q.y) || 1, v = 90 + m.at * 150; q.vx += ((w.x - q.x) / e * v - q.vx) * min(1, b.dt * 3); q.vy += ((w.y - q.y) / e * v - q.vy) * min(1, b.dt * 3); if (e < 34 || m.at > d.feast + 2) { q.gone = true; heal$1(f, d.heal); emit(g, 'fed', { x: w.x, y: w.y }); } } f.dead = f.dead.filter(q => !q.gone); if (m.at > d.feast && !f.dead.length) m.s = ''; }
+      }
       if (k > 0) { const v = d.pull * k * (1 + .3 * Math.exp(-D / 150)), spin = .2; f.drag = [(dx - dy * spin) / D * v, (dy + dx * spin) / D * v]; for (const q of g.bullets) { const e = hypot(w.x - q.x, w.y - q.y) || 1; q.vx += (w.x - q.x) / e * 60 * k * b.dt; q.vy += (w.y - q.y) / e * 60 * k * b.dt; } if (D < 52) swallow(g, f); } else f.drag = null;
-      if (k > .3 && !m.told) { m.told = true; emit(g, 'gravity'); } if (u < .5) m.told = false; const open = z > .6 && !m.spent; if (open) { if (b.node('lure', o, 26, d.share, { feeds: true, look: 'amber' })) m.spent = true; } else b.drop('lure'); if (z < .3 && b.every('fire', 1)) b.fire(tip, 3 + f.phase, .28, 118, 'veil', 5);
+      if (k > .3 && !m.told) { m.told = true; emit(g, 'gravity'); } if (k <= 0) m.told = false; const open = lid > .6 && !m.spent && (out || !late); if (open) { if (b.node('lure', o, 26, d.share, { feeds: true, look: 'amber' })) { m.spent = true; m.choke = min(m.choke, .9); } } else b.drop('lure'); if (z < .3 && !out && b.every('fire', 1)) b.fire(tip, 3 + f.phase, .28, 118, 'veil', 5);
     },
     // A shipyard at war: it makes arms and lengthens them, link by link, until they reach the ship. Each one is cut from its claw backwards; once it is gone, the place it grew from lies open.
     almirante(g, f, m, b) {

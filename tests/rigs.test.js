@@ -5,10 +5,13 @@ import { newGame, step, spawn, strike, stats, maul } from '../src/rules/game.js'
 import { FOES, STAGE, STAGES, MODULAR } from '../src/data/index.js';
 import { RIG } from '../src/data/rig-frames.js';
 import { arena, MID, TILE } from '../src/rules/world.js';
+import { swallow } from '../src/rules/belly.js';
 import { weakOf } from '../src/rules/weakness.js';
 const ALL = Object.keys(MODULAR);
 function meet(kind) { const g = newGame({ seed: 4, route: [0, STAGE.belt] }); g.pending = []; g.spawnWait = g.eventWait = g.crateWait = 1e9; g.foes = []; g.weapons = {}; const a = arena(1); g.player.x = (a.x0 + a.x1) / 2 - 240; g.player.y = MID * TILE; g.bossOf[1] = 1; const f = spawn(g, kind, g.player.x + 330, MID * TILE, { region: 1 }); f.dir = -1; return [g, f]; }
 const run = (g, s, each, ask = {}) => { for (let i = 0; i < s * 60; i++) { g.pending = []; g.state = 'play'; g.player.hull = 90; each?.(i); step(g, ask); } }, safe = g => () => { g.player.inv = 9; };
+// From its second phase on, The Trench asks for its jellyfish, its mouth and its stomach.
+const trench = (g, f) => { if (g.den) { if (g.den.s === 'in') strike(g, g.den.foe, 1e9, 'cannon'); } else if (f.m.s === 'brood') for (const o of f.m.brood) strike(g, o, 1e9, 'cannon'); else if (f.m.s === 'feast' && f.sink.k > .5) { g.player.inv = g.player.mauled = 0; swallow(g, f); } };
 const open = f => Object.values(f.nodes || {}).filter(n => !n.gone && !n.shy);
 test('los once tienen sus piezas, su región y su dibujo sin ampliar', () => {
   assert.deepEqual(ALL.sort(), Object.keys(RIG).sort()); assert.deepEqual(ALL.sort(), Object.keys(FOES).filter(k => FOES[k].rig).sort());
@@ -17,7 +20,7 @@ test('los once tienen sus piezas, su región y su dibujo sin ampliar', () => {
 test('el cuerpo no recibe nada, y ningún golpe se salta la mecánica: todos caen, por sus tres fases', () => {
   for (const kind of ALL) {
     const [g, f] = meet(kind); run(g, .2, safe(g)); const was = f.hp; strike(g, f, 1e9, 'cannon'); assert.equal(f.hp, was, kind); const seen = new Set(); let t = 0, breaks = 0;
-    while (!f.gone && t++ < 60 * 150) { run(g, 1 / 60, safe(g)); seen.add(f.phase || 1); if (t % 20 === 0) for (const n of open(f)) { strike(g, n, 1e9, 'cannon'); breaks++; } } assert.ok(f.gone, kind + ' no cae'); assert.deepEqual([...seen], [1, 2, 3], kind); assert.ok(breaks >= 5, `${kind}: ${breaks} roturas`); assert.ok(kind === 'quebranta' || t > 60 * 4, `${kind} cae en ${t / 60} s`); assert.ok(!g.foes.some(o => o.kind === 'node' && !o.gone), kind); assert.ok(g.portals.length >= 2);
+    while (!f.gone && t++ < 60 * 150) { run(g, 1 / 60, safe(g)); seen.add(f.phase || 1); if (t % 20 === 0) { for (const n of open(f)) { strike(g, n, 1e9, 'cannon'); breaks++; } if (kind === 'fosa') trench(g, f); } } assert.ok(f.gone, kind + ' no cae'); assert.deepEqual([...seen], [1, 2, 3], kind); assert.ok(breaks >= 5, `${kind}: ${breaks} roturas`); assert.ok(kind === 'quebranta' || t > 60 * 4, `${kind} cae en ${t / 60} s`); assert.ok(!g.foes.some(o => o.kind === 'node' && !o.gone), kind); assert.ok(g.portals.length >= 2);
   }
 });
 test('quien se queda quieto delante recibe el castigo de cada uno, y los escudos no lo paran', () => {

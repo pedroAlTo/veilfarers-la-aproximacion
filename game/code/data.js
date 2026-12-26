@@ -547,9 +547,13 @@ define(['exports'], (function (exports) { 'use strict';
   const QUEEN = {
     hold: .27, size: [420, 202],
     honey: { slow: .3, secs: 2.5, g: 640, lanes: [.21, .02, .42, .64, .82, .97], wait: [.55, 1.08, .72, 1.3, .9, .38], r: [26, 19, 29, 23, 12, 31] }, pic: [1050, 504], k: .4, eyes: [[895, 305], [846, 272]], gun: [1015, 350], combs: [[600, 288], [695, 338], [485, 398], [580, 420], [430, 430], [510, 455], [225, 298], [365, 300]],
-    open: 7, bite: 2.4, bees: 10,
+    open: 7, bees: 10,
+    // Her charge: seconds that the first one takes to leave, that each pass is announced, and that she takes to come back; how fast she flies, and from which side each pass comes (-1, left).
+    charge: { wind: .9, warn: 1.25, back: 1.1, v: 2300, from: [-1, 1, -1, 1] },
+    // Rubble: what each blow to the ceiling brings down, seconds that its dust announces it, seconds between two while she charges in her last phase, and its size.
+    rubble: { n: 3, wait: .7, every: .5, r: [19, 29], g: 620 },
     // Her bees, in the order in which they come out. `v`: speed, `hp`: times the common life, `k`: units for each pixel, `turn`: how fast it changes its way. The guard stops, aims and dashes; the forager leaves a drop of honey when it dies.
-    breeds: { obrera: { v: 92, hp: 1, k: .4, turn: 2.4 }, exploradora: { v: 130, hp: .5, k: .36, turn: 3.4 }, recolectora: { v: 70, hp: 1.1, k: .4, turn: 2 }, guardiana: { v: 74, hp: 2, k: .42, turn: 2, dash: 330, every: 3.4 } },
+    breeds: { obrera: { v: 150, hp: 1, k: .4, turn: 3.4 }, exploradora: { v: 205, hp: .5, k: .36, turn: 4.4 }, recolectora: { v: 120, hp: 1.1, k: .4, turn: 2.8 }, guardiana: { v: 125, hp: 2, k: .42, turn: 2.8, dash: 480, every: 2.6 } },
     beat: 3.2, laser: { lock: 1.15, load: 1.6, burn: .75, rest: 1.1, half: 7, len: 900, wide: .3 },
   };
   // What a wall takes of the whole hull, in any region, and how hard it throws the ship back. In normal the shield has nothing to do with it.
@@ -1233,6 +1237,7 @@ define(['exports'], (function (exports) { 'use strict';
   // The bosses in pieces, one for each region: the author's kit. How they move and what has to be done to each is in rules/rigs.js; their pieces, in rig-frames.js.
   //   `maul`: part of the hull that its punishment takes. It goes through the shields. `far`: how far it stays from the ship. `v`: speed. `loose`: how far over or under it the ship can go before it follows. `level`: its height in the arena, when it does not follow.
   //   `share`: part of its life that each opening, piece or round can take, so that its rule has to be played again and again, however hard the ship hits.
+  //   The Trench: its `brood`, how many jellyfish in each phase and the seconds between two; `feast`, seconds that its mouth stays open to swallow the dead ones, and what each one mends (`heal`).
   //   `wave`: who answers when it calls, as in bosses.js.
   const MODULAR = {
     bastion: { loose: 110, name: 'Bastion IX', maul: .3, far: 330, v: 60, share: .17, cycle: 7.6, open: [1.5, 5.6], more: 2, dip: 1.1, grace: 1.9, brace: .9, outside: .05, lift: [.3, 13], slam: .1, bounce: [.24, 2], travel: 66, wave: { who: ['scout', 'wasp'], how: 'pincer', n: 2, every: 17 } },
@@ -1244,7 +1249,7 @@ define(['exports'], (function (exports) { 'use strict';
     dionea: { loose: 160, name: 'Dionaea', maul: .35, far: 360, v: 45, share: .26, head: .05, sleep: 8, open: 5, wave: { who: ['beetle', 'mosquito'], how: 'ring', n: 3, every: 18 } },
     meridiano: { loose: 130, name: 'Meridian', maul: .45, far: 350, v: 45, share: .34, seal: .05, open: 5.5, cycle: 5.6, wave: { who: ['brood', 'disk'], how: 'wall', n: 3, every: 18 } },
     vespa: { loose: 120, name: 'The Wasp Queen', maul: .4, far: 330, v: 90, share: 1 / 14, bee: .022, every: 1.25, wave: null },
-    fosa: { loose: 90, name: 'The Trench', maul: .5, far: 350, v: 60, share: .17, cycle: 5.4, pull: 76, wave: { who: ['finned', 'krill'], how: 'ring', n: 4, every: 18 } },
+    fosa: { loose: 90, name: 'The Trench', maul: .5, far: 350, v: 60, share: .17, cycle: 5.4, pull: 76, brood: { n: [0, 6, 8], every: .75, first: 1.4 }, feast: 4.6, heal: .012, wave: { who: ['finned', 'krill'], how: 'ring', n: 4, every: 18 } },
     almirante: { loose: 140, name: 'The Red Admiral', maul: .35, far: 345, v: 45, share: .15, link: .02, open: 6, yard: { arms: [2, 3, 4], next: 4, link: 2.3, most: 6, size: 84, v: 92, rest: 4 }, wave: { who: ['blade', 'wasp'], how: 'stream', n: 4, every: 17 } },
   };
 
@@ -1252,10 +1257,13 @@ define(['exports'], (function (exports) { 'use strict';
   const DEN = { size: [960, 941 * 960 / 1672], dark: .75, out: 1.5 };
   // The inside of The Trench. Its line, the glands of its ceiling, where the organ hangs from and the way out are the author's (art/fosa/fosa.json), in pixels of the picture.
   //   `k`: units for each pixel: at the usual distance the picture is never enlarged. `hold`: seconds that the acid takes from the first to the second `level`; less in each phase.
-  //   `life`: seconds of hits that the organ holds: at least the first, however hard the ship hits, and at most the second. `share`: part of the life of the boss that goes with it.
+  //   `life`: seconds of hits that the organ holds: at least the first, however hard the ship hits, and at most the second (`last`, in the last phase). `share`: part of the life of the boss that goes with it.
   //   `gulp`: what being swallowed takes of the hull. `burn`: what each touch of the acid takes, every `sear` seconds. `choke`: seconds that the boss coughs, with its light in the open.
   const BELLY = {
-    size: [1672, 941], k: 960 / 1672, hold: [27, 25, 23], level: [800, 300], life: [7, 13], share: .16, gulp: .1, burn: .09, sear: .5, choke: 5, again: 9,
+    size: [1672, 941], k: 960 / 1672, hold: [27, 25, 23], level: [800, 300], life: [7, 13], last: [11, 17], share: .16, gulp: .1, burn: .09, sear: .5, choke: 6, again: 9,
+    // The organ, besides: it fires at the ship (`gun`: seconds between shots in each phase, how many, how open and how fast). In the first two phases, each time its life goes down to one of `cuts` it hides in the ceiling, the acid stops and it answers with `rounds` curtains of rays; in the last one it does not hide, and they come one after another.
+    // `ray`: seconds that a curtain is announced and that it burns, the rest between two, how far apart its rays are and half of their width. `angles`: upright, level and both ways across, by turns.
+    gun: { every: [1.7, 1.4, 2.2], n: 3, fan: .24, v: 105 }, cuts: [.66, .33], rounds: [3, 4], ray: { warn: 1.15, burn: .6, rest: [.35, .35, 1], gap: 84, half: 13, angles: [0, 90, 45, 90, 0, 135] },
     roof: [[78, 560], [118, 486], [128, 412], [158, 384], [224, 341], [275, 326], [350, 332], [438, 364], [490, 367], [550, 346], [592, 316], [643, 270], [685, 242], [715, 215], [778, 188], [828, 182], [900, 207], [943, 205], [995, 182], [1068, 126], [1116, 98], [1200, 84], [1290, 51], [1350, 45], [1410, 58], [1470, 85], [1522, 130], [1555, 187], [1579, 254], [1582, 312]],
     floor: [[78, 585], [91, 642], [126, 693], [200, 745], [300, 801], [406, 852], [501, 875], [622, 881], [679, 874], [805, 829], [884, 794], [968, 747], [1061, 695], [1130, 646], [1220, 605], [1282, 577], [1380, 540], [1454, 506], [1513, 470], [1562, 418], [1579, 364], [1582, 312]],
     // The glands: how far from the left, and how wide each one is.
