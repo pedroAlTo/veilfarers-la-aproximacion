@@ -1,5 +1,5 @@
 // For the author: choose a boss, the ship, what it carries and how things stand, and go straight there. The rules are in rules/trial.js.
-import { SHIPS, WEAPONS, MODULES, FUSIONS, AMPS, PRIZES, GUNS, MISSILES, LANE_ARMS, ARM_TOP, AMP_TOP, MAX_LEVEL, TOP_RANK } from '../data/index.js';
+import { SHIPS, WEAPONS, MODULES, FUSIONS, AMPS, PRIZES, GUNS, MISSILES, LANE_ARMS, ARM_TOP, AMP_TOP, MAX_LEVEL, TOP_RANK, topOf } from '../data/index.js';
 import { PLAN, NOTHING, RIVALS, HUNTS, WORKS, draft, threatAt } from '../rules/trial.js';
 import { read, save, time, ticks } from './common.js';
 const FACE = Object.fromEntries(Object.entries(PRIZES).map(([ship, kind]) => [kind, ship])), wrap = (n, top) => (n + top + 1) % (top + 1), next = (list, now, d) => list[(list.indexOf(now) + d + list.length) % list.length], clamp = (n, a, b) => Math.min(b, Math.max(a, n));
@@ -9,7 +9,7 @@ export function createDeveloper(ui) {
   let tab = 0, plan = PLAN(); try { const old = JSON.parse(read('trial') || '{}'); plan = { ...plan, ...old, gear: { ...NOTHING(), ...old.gear } }; } catch { /* a broken plan starts again */ }
   if (!SHIPS[plan.ship]) plan.ship = 'vanguard';
   const boss = () => RIVALS.find(r => r.kind === plan.boss) || RIVALS[0], poster = id => id ? `<img class="icon" src="${ui.view.S.poster[id]}" alt="">` : '<i class="icon"></i>', tile = (act, on, face, name, more, end = '') => `<button data-dev="${act}" class="tile unit" aria-pressed="${on}">${face}<span><b>${name}</b>${more}</span><em>${end}</em></button>`;
-  const shelf = ([key, , list, top, name, set]) => list.map(id => { const least = key === 'weapons' && SHIPS[plan.ship].start[id] || 0, n = Math.max(least, plan.gear[key][id] || 0); return tile(`gear:${key}.${id}`, n > 0, ui.icon(id, set), name(id), top > 5 ? '' : ticks(n, top), n ? `${n}/${top}` : ''); }).join('');
+  const most = (key, id, top) => key === 'weapons' ? topOf(plan.ship, id) : top, shelf = ([key, , list, all, name, set]) => list.map(id => { const top = most(key, id, all), least = key === 'weapons' && SHIPS[plan.ship].start[id] || 0, n = Math.max(least, plan.gear[key][id] || 0); return tile(`gear:${key}.${id}`, n > 0, ui.icon(id, set), name(id), top > 5 ? '' : ticks(n, top), n ? `${n}/${top}` : ''); }).join('');
   const grid = () => tab === 0 ? RIVALS.map(r => tile(`boss:${r.kind}`, r === boss(), poster(r.kind === 'devourer' ? 'devourer' : FACE[r.kind]), r.name, `<small>${r.place}</small>`)).join('') : tab === 1 ? Object.keys(SHIPS).map(id => tile(`ship:${id}`, id === plan.ship, poster(id), SHIPS[id].name, `<small>${SHIPS[id].role}</small>`)).join('') : shelf(SHELVES[tab - 2]);
   const knob = (key, name, value) => `<li><span>${name}</span><button data-dev="${key}:-1" class="plain slim" aria-label="${name}: less">−</button><b>${value}</b><button data-dev="${key}:1" class="plain slim" aria-label="${name}: more">+</button></li>`;
   const sheet = () => {
@@ -20,7 +20,7 @@ export function createDeveloper(ui) {
     tab: v => { tab = +v; }, boss: v => { plan.boss = v; }, ship: v => { plan.ship = v; }, depth: v => { plan.depth = clamp(plan.depth + +v, 0, 12); }, minute: v => { plan.minute = clamp(plan.minute + v * 3, 0, 120); }, level: v => { const was = plan.level, step = was + +v < 10 || was === 10 && v < 0 ? 1 : 5; plan.level = clamp(was + v * step, 1, 150); },
     work: v => { plan.work = wrap(plan.work + +v, 2); }, hunt: v => { plan.hunt = wrap(plan.hunt + +v, 3); }, safe: () => { plan.safe = +!plan.safe; }, gun: v => { plan.gun = next(Object.keys(GUNS), plan.gun, +v); }, missile: v => { plan.missile = next(['', ...Object.keys(MISSILES)], plan.missile, +v); }, guns: v => { plan.guns = clamp(plan.guns + +v, 1, ARM_TOP); }, missiles: v => { plan.missiles = clamp(plan.missiles + +v, 1, ARM_TOP); },
     // One more level with each press, and after the last one, nothing.
-    gear: v => { const [key, id] = v.split('.'), top = SHELVES.find(s => s[0] === key)[3], least = key === 'weapons' && SHIPS[plan.ship].start[id] || 0, n = Math.max(least, plan.gear[key][id] || 0) + 1; if (n > top) delete plan.gear[key][id]; else plan.gear[key][id] = n; delete plan.gear.power[id]; },
+    gear: v => { const [key, id] = v.split('.'), top = most(key, id, SHELVES.find(s => s[0] === key)[3]), least = key === 'weapons' && SHIPS[plan.ship].start[id] || 0, n = Math.max(least, plan.gear[key][id] || 0) + 1; if (n > top) delete plan.gear[key][id]; else plan.gear[key][id] = n; delete plan.gear.power[id]; },
     kit: () => { plan.gear = draft(plan, { seed: 1 + Math.floor(Math.random() * 1e6), perks: ui.log.perks }); }, clear: () => { plan.gear = NOTHING(); },
   };
   return {

@@ -1,5 +1,5 @@
 // The evolutions of two upgrades. Their numbers are in data/modules.js; the drawing, in draw/fusion-show.js.
-import { FUSIONS, WEAPONS, FOES, MAX_LEVEL, TOP_RANK, FAR, ampGain } from '../data/index.js';
+import { FUSIONS, WEAPONS, FOES, MAX_LEVEL, TOP_RANK, topOf, FAR, ampGain } from '../data/index.js';
 import { emit, strike, closest, near, stats, blast, mend } from './game.js';
 // What an evolution gives now, or null. `levelOf`: of anything on board. `ready`: its two parts have reached the fifth level and it can be offered. `mates`: what each part makes, and with whom.
 export const levelOf = (g, id) => id.startsWith('evo_') ? (g.evolved[id.slice(4)] === true ? MAX_LEVEL : g.evolved[id.slice(4)] || 0) : g.weapons[id] || g.modules[id] || g.fused[id] || 0;
@@ -15,7 +15,7 @@ export const spend = (g, into) => { for (const m of partsOf(into)) g.spent[m] ??
 export const ready = (g, id) => !g.fused[id] && FUSIONS[id].of.every(m => levelOf(g, m) >= MAX_LEVEL && free(g, m, id));
 // The parts share the level of what they became: what it goes up, they go up too, as far as each one can.
 export function raise(g, into, n) {
-  for (const m of partsOf(into)) { const evo = m.startsWith('evo_'), id = evo ? m.slice(4) : m, [list, top] = evo ? [g.evolved, TOP_RANK] : g.fused[m] ? [g.fused, TOP_RANK] : [g.weapons[m] ? g.weapons : g.modules, MAX_LEVEL], was = levelOf(g, m), now = Math.min(top, was + n); if (!was) continue; if (now > was) list[id] = now; if (evo || g.fused[m]) raise(g, m, n); }
+  for (const m of partsOf(into)) { const evo = m.startsWith('evo_'), id = evo ? m.slice(4) : m, [list, top] = evo ? [g.evolved, TOP_RANK] : g.fused[m] ? [g.fused, TOP_RANK] : [g.weapons[m] ? g.weapons : g.modules, topOf(g.ship, m)], was = levelOf(g, m), now = Math.min(top, was + n); if (!was) continue; if (now > was) list[id] = now; if (evo || g.fused[m]) raise(g, m, n); }
 }
 // What takes one of the places: neither what has evolved nor what is inside an evolution.
 export const armed = g => Object.keys(g.weapons).filter(id => !g.evolved[id] && !g.spent[id]), fitted = g => Object.keys(g.modules).filter(id => !g.spent[id]);

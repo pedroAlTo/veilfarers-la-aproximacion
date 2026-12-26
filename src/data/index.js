@@ -30,3 +30,4 @@ export * from './evolutions.js';
 export * from './music.js';
 export * from './flagships.js';
 export * from './houses.js';
+export * from './own.js';

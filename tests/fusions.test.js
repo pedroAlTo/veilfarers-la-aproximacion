@@ -18,8 +18,8 @@ test('cada evolución sale de dos piezas que existen, y todas las piezas sirven 
 });
 test('una evolución solo se ofrece con sus dos piezas al máximo, los conserva y sube de rango', () => {
   for (const [id, f] of Object.entries(FUSIONS)) {
-    const g = quiet({ known: { reach: 20 } }), mine = o => o.kind === 'fusion' && o.id === id, has = () => { for (let i = 0; i < 60; i++) if (makeOffers(g, 40).some(mine)) return true; return false; }, [a, b] = f.of; board(g, a); board(g, b, 4); assert.ok(!has() && !ready(g, id), id); board(g, b); assert.ok(has(), id); const kept = JSON.stringify([g.weapons, g.modules]);
-    for (let i = 0; i < 400 && g.fused[id] !== TOP_RANK; i++) { g.pending = ['level']; openShop(g); g.offers = makeOffers(g, 40); const k = g.offers.findIndex(mine); if (!g.fused[id] && k >= 0) assert.deepEqual([g.offers[k].from, g.offers[k].to], [0, 1]); if (k >= 0) buy(g, k); g.taken = false; g.state = 'play'; } assert.equal(g.fused[id], TOP_RANK, id); assert.equal(JSON.stringify([g.weapons, g.modules]), kept); assert.ok(!has(), id);
+    const g = quiet({ known: { reach: 20 } }), mine = o => o.kind === 'fusion' && o.id === id, has = () => { for (let i = 0; i < 60; i++) if (makeOffers(g, 40).some(mine)) return true; return false; }, [a, b] = f.of; board(g, a); board(g, b, 4); assert.ok(!has() && !ready(g, id), id); board(g, b); assert.ok(has(), id); const now = () => JSON.stringify([Object.entries(g.weapons).map(([k, n]) => [k, k === 'cannon' ? Math.min(5, n) : n]), g.modules]), kept = now(); // The weapon of the ship goes on growing.
+    for (let i = 0; i < 400 && g.fused[id] !== TOP_RANK; i++) { g.pending = ['level']; openShop(g); g.offers = makeOffers(g, 40); const k = g.offers.findIndex(mine); if (!g.fused[id] && k >= 0) assert.deepEqual([g.offers[k].from, g.offers[k].to], [0, 1]); if (k >= 0) buy(g, k); g.taken = false; g.state = 'play'; } assert.equal(g.fused[id], TOP_RANK, id); assert.equal(now(), kept); assert.ok(!has(), id);
   }
 });
 test('Mega Magnet: cada cristal recogido suelta un pulso, mayor con el rango', () => {
@@ -64,7 +64,7 @@ test('todas las evoluciones se pueden montar de verdad, también las que llevan 
 });
 test('al subir una evolución suben sus dos piezas lo mismo, hasta su tope', () => {
   const up = (g, id, to) => { const from = levelOf(g, FUSIONS[id] ? id : 'evo_' + id); g.pending = ['level']; openShop(g); g.offers = [{ kind: FUSIONS[id] ? 'fusion' : 'weapon', id, tier: 1, from, to, power: 0 }]; g.taken = false; buy(g, 0); };
-  const g = quiet(), m = WEAPONS.cannon.needs; g.weapons = { cannon: 5 }; g.modules = { [m]: 1 }; g.evolved.cannon = 1; spend(g, 'evo_cannon'); up(g, 'cannon', 3); assert.equal(g.modules[m], 3); up(g, 'cannon', 9); assert.equal(g.modules[m], 5); assert.equal(g.weapons.cannon, 5);
+  const g = quiet(), m = WEAPONS.cannon.needs; g.weapons = { cannon: 5 }; g.modules = { [m]: 1 }; g.evolved.cannon = 1; spend(g, 'evo_cannon'); up(g, 'cannon', 3); assert.equal(g.modules[m], 3); up(g, 'cannon', 9); assert.equal(g.modules[m], 5); assert.equal(g.weapons.cannon, 10, 'la de la nave llega a 10');
   // Of an evolution of evolutions, down to the last piece.
   const [id, f] = Object.entries(FUSIONS).find(([, q]) => FUSIONS[q.of[0]] && !FUSIONS[q.of[0]].of.some(x => FUSIONS[x] || x.startsWith('evo_'))), h = quiet(), [a, b] = f.of; board(h, a); board(h, b); spend(h, a); h.fused[id] = 1; spend(h, id); up(h, id, 4); assert.equal(h.fused[a], 8); up(h, id, 10); assert.equal(h.fused[a], 10); assert.ok(armed(h).length + fitted(h).length <= 2);
 });

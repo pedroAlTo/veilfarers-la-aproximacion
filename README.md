@@ -1,4 +1,4 @@
-# Veilfarers Survivors: The Approach (0.29)
+# Veilfarers Survivors: The Approach (0.30)
 
 Juego de naves en 2D con exploración y mejoras al estilo de *Vampire Survivors*. Se juega en local. **Los textos del juego están en inglés**; esta documentación, en español.
 
@@ -35,6 +35,7 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 - **49 armas y 92 naves**, cada una con su velocidad, escudo, blindaje, arma inicial, ventaja y poder. Se coleccionan haciendo cosas especiales. Cada jefe de región da la suya al vencerlo por primera vez; otras piden hazañas o misiones, y once están perdidas en el mapa, tras un muro que se rompe: solo se ve su silueta hasta que se tocan. Al conseguir una, la partida se para y la presenta.
 - **Casas, ancestros y facciones.** Veinte naves, una por cada uno, con ilustración propia. Giran de verdad al volar: al subir enseñan el lomo y al bajar, el vientre.
 - **Mejoras.** Al subir de nivel o abrir un cofre gira la ruleta y se elige una. Azul da 1 nivel, morado 2, dorado 3 y diamante 5. Se llevan hasta 6 módulos.
+- **Arma propia.** El arma con la que sale cada nave llega al nivel 10. Desde el 5 suma un efecto que depende del arma y del color de la nave, cada vez más fuerte.
 - **Evoluciones.** Dos piezas a nivel 5 (módulos o armas) dan una evolución, que se suma a ellas y llega al nivel 10; desde el 5 sirve para otra. Un arma a nivel 5 evoluciona si llevas su módulo. Hay más armas al superar más de 3, 6 y 10 pantallas sin morir.
 - **Cofre diamante.** Un 0,5 % de los cofres: cinco opciones y el doble de probabilidad de calidad alta.
 - **Taller (*Workshop*).** Los núcleos que sueltan élites, jefes y misiones se cambian por mejoras permanentes.

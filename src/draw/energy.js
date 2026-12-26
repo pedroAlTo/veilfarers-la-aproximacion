@@ -1,4 +1,5 @@
 // Everything made of light, painted once at the start: comets (shots), bursts, the rift beam and engine fire.
+import { turned } from './stamps.js';
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }, rnd = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 export const TONES = { cyan: ['#1b4fd8', '#39c8ff', '#d8fbff'], violet: ['#5a1fb8', '#c65cff', '#ffe6ff'], orange: ['#b8360c', '#ff9a2e', '#fff2c4'], gold: ['#a8620f', '#ffcf4a', '#fffbe0'], rose: ['#8a1470', '#ff5fd0', '#fff0fb'], green: ['#0c7a3a', '#4dff9a', '#eafff0'], red: ['#8a1010', '#ff4030', '#ffe9dc'] };
 const SCALE = 3; // pixels for each world unit
@@ -24,7 +25,7 @@ function fire(tone, seed) {
 }
 export function createEnergy(E) {
   const make = f => Object.fromEntries(Object.keys(TONES).map(t => [t, [1, 2, 3].map(i => f(t, i * 977 + 13))])), comets = make(comet), bursts = make(burst), fires = make(fire), beams = { rift: [beam(['#5a24d0', '#3fb4ff'], 3), beam(['#5a24d0', '#3fb4ff'], 8)], gold: [beam(['#a8420c', '#ffb23c'], 4), beam(['#a8420c', '#ffb23c'], 9)], rose: [beam(['#5a16a0', '#ff5fd8'], 5), beam(['#5a16a0', '#ff5fd8'], 6)], red: [beam(['#8a0c1c', '#ff4a3c'], 7), beam(['#8a0c1c', '#ff4a3c'], 10)], acid: [beam(['#2f7a0c', '#c6ff3c'], 11), beam(['#2f7a0c', '#c6ff3c'], 12)], green: [beam(['#0c7a4a', '#4dffa8'], 13), beam(['#0c7a4a', '#4dffa8'], 14)] }, any = l => l[Math.random() * l.length | 0];
-  const at = (x, y, c, s, f) => { E.save(); E.transform(c, s, -s, c, x, y); f(); E.restore(); };
+  const at = (x, y, c, s, f) => turned(E, x, y, c, s, f);
   return {
     comet(tone, x, y, c, s, z = 1) { const l = 132 / SCALE * z, h = 42 / SCALE * z; at(x, y, c, s, () => E.drawImage(any(comets[tone]), -l * .85, -h / 2, l, h)); },
     burst(tone, x, y, r, a = 0, alpha = 1) { E.globalAlpha = alpha; at(x, y, Math.cos(a), Math.sin(a), () => E.drawImage(any(bursts[tone]), -r, -r, r * 2, r * 2)); E.globalAlpha = 1; },
