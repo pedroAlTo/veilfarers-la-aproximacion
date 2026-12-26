@@ -1,6 +1,7 @@
 // The sound: the music (music.js) and the effects (samples.js), all of them recorded.
 import { createMusic } from './music.js';
-import { createSampler } from './samples.js';
+import { createSampler, config, reread } from './samples.js';
+import { retune } from '../data/music.js';
 const PRESS = new Set(['click', 'hover', 'back', 'toggle', 'nope']);
 export function createAudio() {
   // `desk` is the sound of the menus: it goes on when the game stops.
@@ -14,6 +15,7 @@ export function createAudio() {
     ctx = new Context(); master = ctx.createGain(); const comp = ctx.createDynamicsCompressor(); master.connect(comp).connect(ctx.destination);
     sampler = createSampler(ctx, master); tap = new Context(); desk = tap.createGain(); desk.connect(tap.destination); click = createSampler(tap, desk, PRESS); mix();
   }
+  retune(config().music); globalThis.addEventListener?.('focus', () => reread().then(fresh => { if (!fresh) return; retune(config().music); sampler?.read(); click?.read(); }));
   const last = {}, GAP = { fell: .1, ember: .15, called: .5, rattle: .075, shot: .06, hull: .1, crash: .12, drip: .08, xp: .045, boom: .04, block: .06, blast: .06, item: .05, crumble: .05, arc: .1, burst: .07, cores: .12, slash: .1, pulsing: .12, reflect: .1, courier: 1 };
   return {
     start, play(e) { if (PRESS.has(e.type)) { if (click && tap.state === 'running') click(e); return; } if (!ctx || ctx.state !== 'running' ) return; const now = ctx.currentTime; if (now - (last[e.type] ?? -1) < (GAP[e.type] || 0)) return; last[e.type] = now; sampler(e); },

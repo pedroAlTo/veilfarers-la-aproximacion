@@ -28,7 +28,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   }
 
   // The effects: recorded sounds, and which ones each event uses. The list is data/sounds.json, made to be changed: docs/sonidos is a page to hear them
-  // all, choose others and take the list back. Each event is a list of layers that sound together:
+  // all and choose others. Each event is a list of layers that sound together:
   // [file or takes, volume, pitch, seconds that sound (0: all), how much the pitch changes each time, seconds it waits]
   // Some events sound different depending on what has happened: `event:kind` in the list.
   const KIND = { spin: e => e.rare && 'rare', burst: e => e.look === 'bolt' && 'bolt', item: e => e.kind === 'credit' && 'credit', drip: e => e.hit && 'hit', levelup: e => e.tier === 3 && 'diamond', land: e => String(e.tier || 0), unveil: e => !e.ship && 'wreck', inside: e => e.kind === 'hangar' && 'hangar' };
@@ -39,24 +39,34 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   // A continuous fire: its sound goes on to the end, and the next one starts right there while it keeps firing.
   const HELD = new Set(['rattle']), SOON = .2;
   const names = list => [...new Set(Object.values(list).flatMap(layers => layers.flatMap(l => l[0])))].sort(); names(data.LIST);
-  // What the author is trying in docs/sonidos, when that page and this one can share it. A sound that the game does not carry comes from the page's own library.
-  const tried = () => { try { return JSON.parse(localStorage.getItem('vf-sonidos') || 'null') || {}; } catch { return {}; } };
-  const shelf = () => globalThis.LIBRARY ? Promise.resolve() : shelf.on ||= new Promise((done, fail) => { const s = document.createElement('script'); s.src = 'sonidos/biblioteca.js'; s.onload = done; s.onerror = fail; document.head.append(s); });
-  const bytes = async name => { if (!globalThis.SOUNDS) return (await fetch(`/art/sonidos/${name}.ogg`)).arrayBuffer(); if (!SOUNDS[name]) await shelf(); const s = atob(globalThis.SOUNDS[name] || globalThis.LIBRARY[name]), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b.buffer; };
+  // What the author chooses with the page of the sounds (docs/sonidos, `sonidos/` next to the game): that page writes sonidos/config.js, with the changes and with the sounds that the game does not carry, and the game reads it.
+  //   { saved, list: { event: layers }, base: { event: the layers that it replaces }, music: { place: theme }, files: { name: base64 } }
+  const config = () => globalThis.MY_SOUNDS || {};
+  // A change holds only while the game keeps the sound that it was meant to replace.
+  const stillHolds = (all = {}, base = {}, list = data.LIST) => Object.fromEntries(Object.entries(all).filter(([k]) => JSON.stringify(base[k] || []) === JSON.stringify(list[k] || [])));
+  // Reads the file again, for whoever comes back from that page.
+  const reread = () => new Promise(done => { if (!globalThis.SOUNDS) { done(false); return; } const s = document.createElement('script'), was = config().saved, end = () => { s.remove(); done(config().saved !== was); }; s.src = 'sonidos/config.js?' + Date.now(); s.onload = s.onerror = end; document.head.append(s); });
+  const inside = name => config().files?.[name] || globalThis.SOUNDS?.[name], bytes = async name => { const own = inside(name); if (!own) { if (globalThis.SOUNDS) throw new Error(name); return (await fetch(`/art/sonidos/${name}.ogg`)).arrayBuffer(); } const s = atob(own), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b.buffer; };
   // `only`: the events it is for, or none for all of them.
   function createSampler(ctx, out, only) {
-    const list = { ...data.LIST, ...tried() }, all = {}, last = new Map(), busy = {}, ringing = new Set(); let voices = 0; for (const name of names(only ? Object.fromEntries(Object.entries(list).filter(([k]) => only.has(k))) : list)) bytes(name).then(b => ctx.decodeAudioData(b)).then(b => { all[name] = b; }, () => { /* that layer stays silent */ });
+    let list; const all = {}, from = {}, last = new Map(), busy = {}, ringing = new Set(); let voices = 0;
+    function read() {
+      const q = config(); list = { ...data.LIST, ...stillHolds(q.list, q.base) };
+      for (const name of names(only ? Object.fromEntries(Object.entries(list).filter(([k]) => only.has(k))) : list)) { const own = inside(name) || name; if (from[name] === own) continue; from[name] = own; bytes(name).then(b => ctx.decodeAudioData(b)).then(b => { all[name] = b; }, () => { /* that layer stays silent */ }); }
+    }
+    read();
     // Never the same take twice in a row.
     const choose = takes => { if (!Array.isArray(takes)) return takes; const left = takes.length > 1 ? takes.filter(n => n !== last.get(takes[0])) : takes, n = left[Math.floor(Math.random() * left.length)]; last.set(takes[0], n); return n; };
-    return e => {
+    const play = e => {
       // The draw has ended: its sound goes away.
       if (e.type === 'spun') { const t = ctx.currentTime; for (const g of ringing) { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .16); } ringing.clear(); return; }
-      const parts = list[keyOf(e)]; if (!parts || voices > 64) return; const [loud, high, long] = SHAPE[e.type]?.(e) || [1, 1, 1], held = HELD.has(e.type), now = ctx.currentTime, from = held ? Math.max(now, busy[e.type] || 0) : now; if (from > now + SOON) return;
+      const parts = list[keyOf(e)]; if (!parts || voices > 64) return; const [loud, high, long] = SHAPE[e.type]?.(e) || [1, 1, 1], held = HELD.has(e.type), now = ctx.currentTime, at = held ? Math.max(now, busy[e.type] || 0) : now; if (at > now + SOON) return;
       for (const [file, volume, pitch = 1, secs = 0, loose = 0, late = 0] of parts) {
-        const buffer = all[choose(file)]; if (!buffer) continue; const s = ctx.createBufferSource(), g = ctx.createGain(), t = from + late, rate = pitch * high * (1 + (Math.random() * 2 - 1) * loose), stop = secs * long; s.buffer = buffer; s.playbackRate.value = rate; g.gain.setValueAtTime(volume * loud, t);
+        const buffer = all[choose(file)]; if (!buffer) continue; const s = ctx.createBufferSource(), g = ctx.createGain(), t = at + late, rate = pitch * high * (1 + (Math.random() * 2 - 1) * loose), stop = secs * long; s.buffer = buffer; s.playbackRate.value = rate; g.gain.setValueAtTime(volume * loud, t);
         if (stop) { g.gain.setValueAtTime(volume * loud, t + stop * .4); g.gain.linearRampToValueAtTime(.0001, t + stop); } s.connect(g).connect(out); s.start(t); if (stop) s.stop(t + stop + .02); if (held) busy[e.type] = Math.max(busy[e.type] || 0, t + (stop || buffer.duration / rate)); voices++; if (e.type === 'spin') ringing.add(g); s.onended = () => { voices--; ringing.delete(g); g.disconnect(); };
       }
     };
+    play.read = read; return play;
   }
 
   // The sound: the music (music.js) and the effects (samples.js), all of them recorded.
@@ -73,6 +83,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
       ctx = new Context(); master = ctx.createGain(); const comp = ctx.createDynamicsCompressor(); master.connect(comp).connect(ctx.destination);
       sampler = createSampler(ctx, master); tap = new Context(); desk = tap.createGain(); desk.connect(tap.destination); click = createSampler(tap, desk, PRESS); mix();
     }
+    data.retune(config().music); globalThis.addEventListener?.('focus', () => reread().then(fresh => { if (!fresh) return; data.retune(config().music); sampler?.read(); click?.read(); }));
     const last = {}, GAP = { fell: .1, ember: .15, called: .5, rattle: .075, shot: .06, hull: .1, crash: .12, drip: .08, xp: .045, boom: .04, block: .06, blast: .06, item: .05, crumble: .05, arc: .1, burst: .07, cores: .12, slash: .1, pulsing: .12, reflect: .1, courier: 1 };
     return {
       start, play(e) { if (PRESS.has(e.type)) { if (click && tap.state === 'running') click(e); return; } if (!ctx || ctx.state !== 'running' ) return; const now = ctx.currentTime; if (now - (last[e.type] ?? -1) < (GAP[e.type] || 0)) return; last[e.type] = now; sampler(e); },

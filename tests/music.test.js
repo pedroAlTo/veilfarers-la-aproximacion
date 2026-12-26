@@ -7,7 +7,7 @@ import { newGame, step, spawn } from '../src/rules/game.js';
 import { score, dread } from '../src/rules/score.js';
 import { STAGES, THEMES, FOES, DEVOURER, STAGE, MENU, HUNT, CLOCK, PLACES, CURRENTS, DUELS } from '../src/data/index.js';
 registerHooks({ load: (url, ctx, next) => url.endsWith('.json') ? { format: 'module', source: 'export default ' + readFileSync(new URL(url), 'utf8'), shortCircuit: true } : next(url, ctx) });
-const { createMusic } = await import('../src/sound/music.js'), { FILES, LIST, keyOf } = await import('../src/sound/samples.js'), LOOPS = JSON.parse(readFileSync('src/data/loops.json', 'utf8'));
+const { createMusic } = await import('../src/sound/music.js'), { FILES, LIST, keyOf, stillHolds } = await import('../src/sound/samples.js'), LOOPS = JSON.parse(readFileSync('src/data/loops.json', 'utf8'));
 const quiet = o => { const g = newGame({ seed: 5, ...o }); g.pending = []; g.spawnWait = g.crateWait = g.eventWait = 1e9; return g; };
 
 test('cada región, cada fase lateral y cada jefe tienen su tema, y todos los archivos existen', () => {
@@ -39,4 +39,10 @@ test('cada sonido de la lista está bien escrito, y los que eligió el autor est
 test('la mesa de sonidos conoce todo lo que suena, y va al día con el juego', () => {
   const box = {}; new Function('window', readFileSync('docs/sonidos/sucesos.js', 'utf8'))(box); new Function('window', readFileSync('docs/sonidos/datos.js', 'utf8'))(box); const known = box.SUCESOS.flatMap(([, l]) => l.map(e => e[0])); assert.equal(new Set(known).size, known.length);
   for (const k in LIST) assert.ok(known.includes(k), k); assert.deepEqual(box.SONIDOS.list, LIST); assert.equal(box.SONIDOS.music.MENU, MENU); assert.equal(box.SONIDOS.music['duels/bastion'], DUELS.bastion);
+});
+test('lo elegido en la mesa vale hasta que el juego cambia ese sonido', () => {
+  const mine = { rattle: [['mio_x', .1]], xp: [['glass_001', .1]] }; assert.deepEqual(stillHolds(mine, { rattle: LIST.rattle, xp: LIST.xp }), mine); assert.deepEqual(stillHolds(mine, { rattle: [['scroll_001', .1]], xp: LIST.xp }), { xp: mine.xp }); assert.deepEqual(stillHolds({ tick: mine.xp }, { tick: [] }), { tick: mine.xp }); assert.deepEqual(stillHolds(), {});
+});
+test('la mesa puede cambiar los temas, y sin cambios vuelven los de siempre', async () => {
+  const M = await import('../src/data/music.js'), was = [M.MENU, M.DUELS.kryx]; M.retune({ MENU: 'brawler', 'duels/kryx': 'clock' }); assert.deepEqual([M.MENU, M.DUELS.kryx], ['brawler', 'clock']); M.retune(); assert.deepEqual([M.MENU, M.DUELS.kryx], was);
 });

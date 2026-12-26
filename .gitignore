@@ -2,3 +2,5 @@ node_modules/
 __pycache__/
 # El juego terminado está en game/ y sí se guarda.
 dist/
+docs/sonidos/config.js
+game/sonidos/config.js

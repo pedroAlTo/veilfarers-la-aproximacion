@@ -1589,7 +1589,7 @@ define(['exports'], (function (exports) { 'use strict';
 
   // Which theme sounds in each place. The files are in src/sound/music; loops.json (scripts/sound.py) says where each one starts again.
   // Sci-Fi Action is for the places and Epic Adventure for the bosses, as the author asked.
-  const MENU = 'alien-abduction', HUNT = 'unimatrix-zero', CLOCK = 'clock';
+  exports.MENU = 'alien-abduction'; exports.HUNT = 'unimatrix-zero'; exports.CLOCK = 'clock';
   const PLACES = {
     threshold: 'robot-invasion', belt: 'flight-risk', eater: 'cybernetic-organism', storm: 'critical-conditions', graveyard: 'assault-and-battery', hollow: 'alien-ice', forge: 'android-army', maw: 'cybernetic-organism',
     garden: 'flight-risk', hive: 'red-alert', reef: 'alien-ice', temple: 'gridwalker', datavault: 'gridwalker', vault: 'gridwalker', hour: 'alien-ice', cradle: 'cybernetic-organism',
@@ -1606,6 +1606,9 @@ define(['exports'], (function (exports) { 'use strict';
   };
   // The last minute before the Devourer, by the seconds left: the music dies away, silence, a clock, and its theme.
   const DREAD = { fade: 60, silence: 50, clock: 30, theme: 10 };
+  // Other themes for some of those places, by `MENU`, `places/belt`…; without them, the ones above.
+  const GROUPS = { places: PLACES, currents: CURRENTS, duels: DUELS }, WAS = { MENU: exports.MENU, HUNT: exports.HUNT, CLOCK: exports.CLOCK }; for (const g in GROUPS) for (const k in GROUPS[g]) WAS[`${g}/${k}`] = GROUPS[g][k];
+  function retune(more = {}) { const now = { ...WAS, ...more }; exports.MENU = now.MENU; exports.HUNT = now.HUNT; exports.CLOCK = now.CLOCK; for (const g in GROUPS) for (const k in GROUPS[g]) GROUPS[g][k] = now[`${g}/${k}`]; }
 
   // The weapon of each ship: the one it leaves with at the highest level. It goes up to the tenth level when the others stop at the
   // fifth, and from the fifth it does something more, which depends on the weapon and on the colour of the ship. The rules are in rules/own.js.
@@ -1696,7 +1699,7 @@ define(['exports'], (function (exports) { 'use strict';
 
   const LIST = {
   "shot": [["scratch_001",0.13,0.26,0.1,0.33]],
-  "rattle": [["arma_ametralladora",0.2]],
+  "rattle": [["arma_ametralladora",0.35]],
   "battery": [["arma_ametralladora",0.4,0.8,0.42,0.04]],
   "laser": [[["laser2","laser3"],0.3,1.1,0,0.06]],
   "missile": [["thruster",0.22,1.5,0.5,0.12]],
@@ -1847,7 +1850,6 @@ define(['exports'], (function (exports) { 'use strict';
   exports.CAPSULE = CAPSULE;
   exports.CELL = CELL;
   exports.CHARGED = CHARGED;
-  exports.CLOCK = CLOCK;
   exports.CORES = CORES;
   exports.CURRENTS = CURRENTS;
   exports.DEN = DEN;
@@ -1877,7 +1879,6 @@ define(['exports'], (function (exports) { 'use strict';
   exports.HELP = HELP;
   exports.HIDDEN = HIDDEN;
   exports.HONEY = HONEY;
-  exports.HUNT = HUNT;
   exports.ITEMS = ITEMS;
   exports.JAWS = JAWS;
   exports.LANE = LANE;
@@ -1894,7 +1895,6 @@ define(['exports'], (function (exports) { 'use strict';
   exports.MANTIS = MANTIS;
   exports.MASKS = MASKS;
   exports.MAX_LEVEL = MAX_LEVEL;
-  exports.MENU = MENU;
   exports.MISSILES = MISSILES;
   exports.MISSIONS = MISSIONS;
   exports.MODULAR = MODULAR;
@@ -1958,6 +1958,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.ownText = ownText;
   exports.paceOf = paceOf;
   exports.perkCost = perkCost;
+  exports.retune = retune;
   exports.tierOf = tierOf;
   exports.topOf = topOf;
 

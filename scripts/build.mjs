@@ -39,10 +39,13 @@ await mkdir(resolve(OUT, 'art/interface'), { recursive: true }); for (const f of
 { let text = 'window.SOUNDS = {};\n'; const list = JSON.parse(await readFile(at('src/data/sounds.json'), 'utf8')); for (const f of [...new Set(Object.values(list).flatMap(l => l.flatMap(q => q[0])))].sort()) text += `SOUNDS['${f}'] = '${(await readFile(at('art/sonidos', f + '.ogg'))).toString('base64')}';\n`; await put('art/sounds.js', text); art.push('art/sounds.js'); }
 await mkdir(resolve(OUT, 'music'), { recursive: true }); for (const f of await readdir(at('src/sound/music'))) await copyFile(at('src/sound/music', f), resolve(OUT, 'music', f));
 
+// ── The page of the sounds, and what the author has chosen in it. It goes away once the sounds are decided: these lines, the folder and `MY_SOUNDS` in src/sound ──
+await mkdir(resolve(OUT, 'sonidos'), { recursive: true }); for (const f of await readdir(at('docs/sonidos'))) if (f !== 'config.js') await copyFile(at('docs/sonidos', f), resolve(OUT, 'sonidos', f));
+
 // ── Page ──
 const swap = (text, from, to) => { if (!text.includes(from)) throw new Error('index.html has no ' + from); return text.replace(from, () => to); }, script = f => `<script defer src="${f}"></script>`;
 let page = await readFile(at('index.html'), 'utf8'); page = swap(page, '<link rel="stylesheet" href="/src/styles/index.css">\n', ''); page = swap(page, '</head>', sheets.map(f => `<link rel="stylesheet" href="styles/${f}">`).join('\n') + '\n</head>'); page = swap(page, '/src/art/interface/logo.png', 'art/interface/logo.png');
-page = swap(page, '<script type="module" src="/src/main.js"></script>', ['code/loader.js', ...art, ...order.map(c => `code/${c.fileName}`)].map(script).join('\n')); await put('index.html', page);
+page = swap(page, '<script type="module" src="/src/main.js"></script>', ['sonidos/config.js', 'code/loader.js', ...art, ...order.map(c => `code/${c.fileName}`)].map(script).join('\n')); await put('index.html', page);
 await put('README.txt', `VeilFarers: The Approach. Version ${version}
 
 To play, open index.html with Chrome, Edge or Firefox. No internet or installation needed.
@@ -53,6 +56,7 @@ code/        rules, data, drawing, screens, gamepad and sound
 styles/      colors, sizes and font
 art/         ships, enemies, scenery, backdrops and interface, and the effects
 music/       the themes
+sonidos/     the page to change the sounds: open index.html there and save; the game reads config.js
 `);
 let total = 0; for (const f of await readdir(OUT, { recursive: true, withFileTypes: true })) if (f.isFile()) total += (await readFile(resolve(f.parentPath, f.name))).length;
 console.log(`game/ ${version}: ${order.map(c => c.fileName).join(', ')}; ${sheets.length} styles, ${art.length} pieces of art, ${(total / 1e6).toFixed(1)} MB`);

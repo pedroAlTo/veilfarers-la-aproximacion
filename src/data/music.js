@@ -1,6 +1,6 @@
 // Which theme sounds in each place. The files are in src/sound/music; loops.json (scripts/sound.py) says where each one starts again.
 // Sci-Fi Action is for the places and Epic Adventure for the bosses, as the author asked.
-export const MENU = 'alien-abduction', HUNT = 'unimatrix-zero', CLOCK = 'clock';
+export let MENU = 'alien-abduction', HUNT = 'unimatrix-zero', CLOCK = 'clock';
 export const PLACES = {
   threshold: 'robot-invasion', belt: 'flight-risk', eater: 'cybernetic-organism', storm: 'critical-conditions', graveyard: 'assault-and-battery', hollow: 'alien-ice', forge: 'android-army', maw: 'cybernetic-organism',
   garden: 'flight-risk', hive: 'red-alert', reef: 'alien-ice', temple: 'gridwalker', datavault: 'gridwalker', vault: 'gridwalker', hour: 'alien-ice', cradle: 'cybernetic-organism',
@@ -17,3 +17,6 @@ export const DUELS = {
 };
 // The last minute before the Devourer, by the seconds left: the music dies away, silence, a clock, and its theme.
 export const DREAD = { fade: 60, silence: 50, clock: 30, theme: 10 };
+// Other themes for some of those places, by `MENU`, `places/belt`…; without them, the ones above.
+const GROUPS = { places: PLACES, currents: CURRENTS, duels: DUELS }, WAS = { MENU, HUNT, CLOCK }; for (const g in GROUPS) for (const k in GROUPS[g]) WAS[`${g}/${k}`] = GROUPS[g][k];
+export function retune(more = {}) { const now = { ...WAS, ...more }; MENU = now.MENU; HUNT = now.HUNT; CLOCK = now.CLOCK; for (const g in GROUPS) for (const k in GROUPS[g]) GROUPS[g][k] = now[`${g}/${k}`]; }

@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.36.2**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.36.3**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 92 naves (una por cada jefe, y una por cada casa, ancestro y facción), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -205,6 +205,15 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - **Rendimiento, dato del autor (RTX 3060, minuto 54, pantalla llena):** 31 imágenes/s; reglas 10,4 ms, dibujo 14,4, tarjeta 11,4, y la imagen ya en el nivel de calidad más bajo. El freno es el procesador (reglas y dibujo), así que bajar la resolución apenas ayuda. Tratado en la 0.30.0; falta que el autor lo mida otra vez.
 - **Sin comprobar:** el equilibrio de la nueva curva en partidas largas de verdad.
 
+## La mesa de sonidos escribe en el juego (0.36.3)
+
+- **Petición del autor:** un HTML para añadir y modificar sonidos cuya configuración lea el juego desde su carpeta; «luego ya quitaremos esa sección cuando tenga los sonidos decididos».
+- **Cómo va:** el juego lleva la mesa en `sonidos/index.html` (`npm run build` la copia desde `docs/sonidos`). «Guardar en el juego» pide una vez la carpeta y escribe `sonidos/config.js` (`MY_SOUNDS`: lista, temas y, dentro, los sonidos propios y los que el juego no lleva); después guarda sola a cada cambio. Con Firefox u otro navegador que no deje escribir, lo descarga para moverlo a mano.
+- **El juego** lo lee al abrirse y cada vez que vuelve a su ventana (`config`, `reread`, `src/sound/samples.js`; temas con `retune`, `src/data/music.js`), sin reiniciar la partida. Ya no mira lo guardado en el navegador.
+- **Cada cambio apunta a qué sustituía** (`base`): si el juego cambia después ese sonido, manda el juego (`stillHolds`). La mesa comprueba que la carpeta elegida es la de su misma copia.
+- **`config.js` no va en el repositorio ni en el zip:** es del autor. Para dejarlo fijo: `node scripts/sounds.mjs config.js` (mete también sus sonidos en `art/sonidos`).
+- **Para quitarla:** el bloque de `scripts/build.mjs`, `sonidos/config.js` en la página, y `config`, `reread` y `stillHolds` en `src/sound`.
+
 ## Los jefes siguen el nivel de la nave (0.36.2)
 
 - **Petición del autor:** «el boss muere muy rápido si tienes mucho nivel, escala el daño y los hp con el nivel del jugador». Y después: «hagamos las dos variantes, reloj y nivel (una media entre ambos); si la diferencia es muy elevada se coge el punto medio entre la media y el mayor». Hasta ahora solo contaban la región y el reloj. Todo en `RIVAL` (`src/data/enemies.js`).
@@ -218,6 +227,7 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - **Entregados por el autor**, convertidos a `art/sonidos` sin el silencio de los extremos: cinco explosiones (`exp_*`), tres golpes (`golpe_*`), tres armas (`arma_*`) y dos premios (`premio_*`). En la mesa (`docs/sonidos`) tienen grupo propio: *Explosiones*, *Golpes*, *Armas* y *Premios*. Las explosiones no están asignadas a nada: las reparte el autor desde la mesa.
 - **Turret Fire** (`rattle`) usa la ráfaga de ametralladora entera. Mientras el arma dispara, una ráfaga empieza justo donde acaba la anterior (`HELD`, `src/sound/samples.js`), sin cortes ni montones de copias encima. Vale para cualquier sonido que se ponga ahí.
 - **Ruleta:** `spin` (subida de nivel, cofre corriente y volver a tirar) usa el tragaperras 1 y `spin:rare` (cofre de reliquia y cofre diamante) el 3. Se repite mientras gira y se apaga al abrirse o al saltarla (`spun`). Sustituyen al chasquido de cada icono (`tick`) y a la fanfarria del cofre diamante (`rich`), que siguen en la mesa, sin sonido. Los avisos de cada marco y el jingle final siguen.
+- **Turret Fire no cambiaba (0.36.3):** el autor no oía la ametralladora nueva porque su navegador conservaba la elección antigua de la mesa, que tenía preferencia. Resuelto con lo de arriba. La ráfaga suena además más alta (0,35).
 - **Torretas de la Mantis** (`battery`, suceso nuevo; antes eran mudas): tres tiros de la misma ráfaga, algo más graves.
 - **Licencia:** son de Pixabay. Permite usarlos en un juego de pago sin citar al autor, pero no repartirlos sueltos: **la versión que se venda no debe llevar la mesa de sonidos** (`sonidos/`). Falta mirar la página de cada sonido por si su autor pone condiciones propias (`docs/licencias/sonidos-sueltos.txt`).
 
@@ -292,7 +302,7 @@ El autor: «va terriblemente mal, la cortinilla vuelve a cargar 2 veces».
 - En la región 2 y la 15 ya no queda ninguna nave perdida: en su sitio hay núcleos.
 - **Todos los efectos son grabaciones entregadas por el autor.** `src/data/sounds.json` dice qué suena en cada suceso, por capas: archivo o tomas, volumen, tono, corte, variación y espera. Encargos literales: HIT10 subida de nivel, HIT15 fin de partida, STEEL00 monedas. El resto es una propuesta hecha midiendo los archivos, sin oírlos. `art/sonidos/` guarda los 164; al juego solo van los usados.
 - **Asignados por el autor (0.27.1), no cambiarlos:** `shot`, `rattle`, `charged`, `crash`, `blast` y `block`. El cañón suena sin espera (la quitó en la 0.27.2). La ametralladora usa un sonido largo que se solapa consigo mismo, y por eso el límite de voces a la vez subió de 40 a 64 (`sound/samples.js`).
-- **Mesa de sonidos** (`docs/sonidos/index.html`, con doble clic): cada suceso con sus sonidos, selector, deslizadores, repetidor y pestaña de música; guarda sola y copia la lista. Enseña también los sucesos que hoy no suenan. Tras cambiar la lista, ejecutar `node scripts/sounds.mjs`. En el zip va en `sonidos/`, y el juego de esa carpeta usa lo que se esté probando (`vf-sonidos`) al recargar. Quitarlo antes de vender el juego.
+- **Mesa de sonidos** (`docs/sonidos/index.html`, con doble clic): cada suceso con sus sonidos, selector, deslizadores, repetidor y pestaña de música; guarda sola y copia la lista. Enseña también los sucesos que hoy no suenan. Tras cambiar la lista, ejecutar `node scripts/sounds.mjs`. En el zip va en `sonidos/`, y el juego de esa carpeta usa lo que se esté probando (`vf-sonidos`) al recargar. Quitarlo antes de vender el juego. **Desde la 0.36.3 guarda en un archivo que el juego lee:** ver «La mesa de sonidos escribe en el juego».
 - **Pruebas:** `tests/ships.test.js`, `tests/music.test.js`.
 
 ## Luces por zonas (0.26.1)
