@@ -5,7 +5,7 @@ import { might, sharp, slips, stung } from './fleet.js';
 import { aimed, seasoned, pace, sting, fallen, broken } from './flagships.js';
 import * as house from './houses.js';
 import { did, scar, clean } from './deeds.js';
-import { LEAK, PLATED, DRAG, STRIDE, WALL, BLOW, CELL, TRAPPED, paceOf, BOSSES, FIGHT, WEAPONS, MODULES, FUSIONS, FOES, STAGES, ITEMS, TIERS, POWER, LOGS, SHIPS, CORES, RICH, DEVOURER, UNVEIL, MAX_LEVEL, TOP_RANK, AMPS, AMP_TOP, AMP_REPAIR, WEAPON_SLOTS, MODULE_SLOTS, THREAT, RISE, LATE, LENGTH, REGION_TIME, tierOf } from '../data/index.js';
+import { LEAK, PLATED, DRAG, STRIDE, SURGE, WALL, BLOW, CELL, TRAPPED, paceOf, BOSSES, FIGHT, WEAPONS, MODULES, FUSIONS, FOES, STAGES, ITEMS, TIERS, POWER, LOGS, SHIPS, CORES, RICH, DEVOURER, UNVEIL, MAX_LEVEL, TOP_RANK, AMPS, AMP_TOP, AMP_REPAIR, WEAPON_SLOTS, MODULE_SLOTS, THREAT, RISE, LATE, LENGTH, REGION_TIME, tierOf } from '../data/index.js';
 import { guarded, HABITS } from './bestiary.js';
 import { createWorld, arena, solidAt, slide, sight, rayLength, clearTile, flow, arrives, downhill, boxHits, within, LEGS, TILE, MAP_W, MAP_H, REGION_W, WORLD_H, PANEL, MID } from './world.js';
 import { MAIN, home, depth, grade, crowdOf, bossLife, depthsOf, openPortals, stepPortals, arrive, nextPortal } from './routes.js';
@@ -40,7 +40,7 @@ export const solid = (g, x, y) => solidAt(g.world, x, y);
 // `route`: the regions taken so far, one for each leg. `stage`: how many legs are already behind. `known`: what was done in other games.
 export function newGame({ seed = 7, stage = 0, ship = 'vanguard', missions, perks = {}, found = [], route, known = {}, theme, hard = false } = {}) {
   const way = route ? [...route] : Array.from({ length: stage + 1 }, (_, i) => MAIN[i] ?? 1 + i % 3); stage = way.length - 1; const depths = depthsOf(way), step = depths[stage], world = createWorld(seed, way, stage, theme), none = () => Array(LEGS).fill(0), g = {
-    seed, world, ship, hard, healed: 0, perks, found, known, route: way, depths, portals: [], rng: mulberry(seed), time: 0, head: step * REGION_TIME, threat: 1, sweep: 0, stage, here: stage, stay: 0, state: 'play', ids: 0, events: [], view: { w: 480, h: 270 },
+    seed, world, ship, hard, healed: 0, perks, found, known, route: way, depths, portals: [], rng: mulberry(seed), time: 0, away: 0, head: step * REGION_TIME, threat: 1, sweep: 0, stage, here: stage, stay: 0, state: 'play', ids: 0, events: [], view: { w: 480, h: 270 },
     player: { x: (stage * REGION_W + 9) * TILE, y: MID * TILE, vx: CRUISE, vy: 0, dir: 1, turn: 0, hull: SHIPS[ship].hull, inv: 1, charges: 0, calm: 0, kx: 0, ky: 0, trail: [] },
     weapons: { ...SHIPS[ship].start }, evolved: {}, power: {}, modules: {}, fused: {}, amps: {}, spent: {}, gulp: 0, gulpWait: 0, darks: [], lastDark: -9, surge: 0, salvo: 0, salvoWait: 1, turret: null, run: 0, stuck: 0, timers: {}, orbit: 0, over: 0,
     lane: null, foes: [], shots: [], bullets: [], shards: [], items: [], lines: [], beams: [], lashes: [], rays: [], cover: null, pearls: [], options: [], zones: [], allies: [],
@@ -125,7 +125,7 @@ export function reroll(g) { if (g.state !== 'shop' || g.taken || g.offers.every(
 export function leaveShop(g) { if (!g.taken) return; g.offers = null; g.state = 'play'; g.pending.shift(); g.player.inv = Math.max(g.player.inv, .8); }
 
 // ── Damage ─────────────────────────────────────────────────────────────────────────────────
-export const clock = g => g.time * DRAG + depth(g) * STRIDE + g.head; // A region tried again keeps the strength its enemies had.
+export const clock = g => { const t = g.time - g.away; return t * DRAG + SURGE.k * Math.max(0, t - SURGE.from) ** 2 + depth(g) * STRIDE + g.head; }; // `away`: seconds in the Slipstream, which do not count. // A region tried again keeps the strength its enemies had.
 export function spawn(g, kind, x, y, extra = {}) {
   // Fixed ones are born with the map, so they grow by step. A boss is stronger the later the ship reaches it.
   const f = FOES[kind], late = depth(g), champ = !f.boss && !f.elite && !f.fixed && f.dmg > 0 && f.xp > 0 && !f.lone && !extra.plain && g.rng() < Math.min(RISE.most, RISE.champion * (g.threat - 2)), hp = (f.boss ? bossLife(kind, late) * (1 + RISE.boss * late) * (1 + clamp((clock(g) - REGION_TIME * (late + 1)) / 400, -.15, 1.2)) : f.lone ? f.hp : f.hp * (f.fixed ? f.blast ? 1 : RISE.hp(late * REGION_TIME) : RISE.hp(clock(g)))) * (champ ? 3 : 1);
@@ -170,7 +170,7 @@ export function maul(g, share, why = '') {
 // Caught inside something that shuts: half of the hull, whatever it had to protect it.
 export function caught(g, why) { const p = g.player; p.inv = p.mauled = 0; p.charges = 0; return maul(g, TRAPPED / BLOW, why); }
 function lose(g, amount, why) {
-  const p = g.player; p.calm = 0; p.hull -= reflect(g, Math.max(2, amount * (1 - PLATED), amount - stats(g).armour)); p.inv = p.sore = stats(g).safe; g.steam = 0; stung(g); scar(g); house.touched(g); if (g.ship === 'nautilus') { for (const f of g.foes) if (near(f, p.x, p.y, 210)) f.slow = Math.max(f.slow, 2.5); for (const b of g.bullets) if ((b.x - p.x) ** 2 + (b.y - p.y) ** 2 < 32400) b.gone = true; emit(g, 'ink', { x: p.x, y: p.y }); } emit(g, 'hull', { x: p.x, y: p.y, why, amount }); wounded(g, amount); if (p.hull <= 0) deadly(g); if (p.hull <= 0) house.stubborn(g); if (p.hull <= 0 && g.perks.revive && !g.revived) { g.revived = true; p.hull = stats(g).hull / 2; p.inv = 3; g.bullets.length = 0; blast(g, p.x, p.y, 150, 200 * RISE.hp(clock(g)) / stats(g).damage); emit(g, 'revive', { x: p.x, y: p.y }); } if (p.hull <= 0) { p.hull = 0; g.state = 'over'; did(g, 'falls'); emit(g, 'boom', { x: p.x, y: p.y, r: 24, kind: 'player' }); emit(g, 'over'); }
+  const p = g.player; p.calm = 0; p.hull -= reflect(g, Math.max(2, amount * (1 - PLATED), amount - stats(g).armour)); p.inv = p.sore = stats(g).safe; g.steam = 0; stung(g); scar(g); house.touched(g); if (g.ship === 'nautilus') { for (const f of g.foes) if (near(f, p.x, p.y, 210)) f.slow = Math.max(f.slow, 2.5); for (const b of g.bullets) if ((b.x - p.x) ** 2 + (b.y - p.y) ** 2 < 32400) b.gone = true; emit(g, 'ink', { x: p.x, y: p.y }); } emit(g, 'hull', { x: p.x, y: p.y, why, amount }); wounded(g, amount); if (p.hull <= 0 && g.safe) p.hull = stats(g).hull; if (p.hull <= 0) deadly(g); if (p.hull <= 0) house.stubborn(g); if (p.hull <= 0 && g.perks.revive && !g.revived) { g.revived = true; p.hull = stats(g).hull / 2; p.inv = 3; g.bullets.length = 0; blast(g, p.x, p.y, 150, 200 * RISE.hp(clock(g)) / stats(g).damage); emit(g, 'revive', { x: p.x, y: p.y }); } if (p.hull <= 0) { p.hull = 0; g.state = 'over'; did(g, 'falls'); emit(g, 'boom', { x: p.x, y: p.y, r: 24, kind: 'player' }); emit(g, 'over'); }
 }
 // Touching a wall throws the ship back and scratches it: next to nothing in normal, a tenth of its hull in hard. Not to the one that drills them, nor while it breaks into a shelter.
 export function crash(g, hit, dx, dy) {
@@ -242,7 +242,7 @@ export function walk(g, f, dx, dy) { if (FOES[f.kind].boss) { f.x += dx; f.y += 
 // Straight to the ship when it can see it; round the walls when it cannot.
 export function heading(g, f) { if ((f.look = (f.look || 0) - 1) <= 0) { f.look = 14; f.clear = sight(g.world, f.x, f.y, g.mark.x, g.mark.y); } if (!f.clear && g.flow) { const d = downhill(g.flow, f.x, f.y); if (d) return Math.atan2(d[1], d[0]); } return aim(g, f); }
 export function chase(g, f, speed, dt, wobble = 0) { const a = heading(g, f) + Math.sin(f.t * 5 + f.seed) * wobble; if (Math.abs(Math.cos(a)) > .2) f.dir = Math.sign(Math.cos(a)); return walk(g, f, Math.cos(a) * speed * dt, Math.sin(a) * speed * dt); }
-const volley = (g, f, gun, x, y, r = gun.r || 3) => { for (let i = 0; i < gun.n; i++) bullet(g, x, y, aim(g, f) + (i - (gun.n - 1) / 2) * gun.fan, gun.v * 1.12 * (1 + .014 * g.threat), r, gun.look); };
+const volley = (g, f, gun, x, y, r = gun.r || 3) => { for (let i = 0; i < gun.n; i++) bullet(g, x, y, aim(g, f) + (i - (gun.n - 1) / 2) * gun.fan, gun.v * 1.12 * RISE.swift(g.threat), r, gun.look); };
 const THINK = {
   brood(g, f, dt, v) { chase(g, f, v, dt, .35); },
   dart(g, f, dt, v) { const hit = walk(g, f, f.dir * v * (f.rush ? 1.7 : 1) * dt, Math.cos(f.t * 2.6 + (f.phase || 0)) * (f.wave ?? 40) * dt); if (f.rush) { if (Math.sign(f.x - g.mark.x) === f.dir && Math.abs(f.x - g.mark.x) > g.view.w + 80) f.gone = true; if (hit & 1) f.y += (f.phase % 2 ? 1 : -1) * 60 * dt; } else if (hit & 1 || (Math.abs(f.x - g.mark.x) > g.view.w + 60 && Math.sign(f.x - g.mark.x) === f.dir)) f.dir *= -1; },
@@ -331,7 +331,7 @@ export function quota(g) {
 function pickFoe(g, s, fight) { const all = Object.entries(s.mix).filter(([, [, from]]) => g.threat >= from), mix = fight ? all.slice(0, 1) : all; let n = g.rng() * mix.reduce((q, m) => q + m[1][0], 0); for (const [id, [w]] of mix) if ((n -= w) <= 0) return id; return mix[0][0]; }
 function direct(g, dt) {
   const fight = boss(g), p = g.player, here = g.here, s = home(g), a = arena(here), inside = p.x > a.x0 + 60 && p.x < a.x1; g.stay += dt; g.note -= dt;
-  if (inside && !g.bossOf[here]) { if (g.beacons[here] >= BEACONS) { g.bossOf[here] = 1; for (const f of g.foes) if (f.kind === 'keeper') f.gone = true; const f = spawn(g, FOES[s.boss[0]]?.rig && g.rng() < .7 ? s.boss[0] : one(g, s.boss), p.dir > 0 ? a.x1 - 60 : a.x0 + 60, clamp(p.y, a.y0 + 60, a.y1 - 60), { region: here, wait: 2.2 }); f.dir = Math.sign(p.x - f.x) || 1; clearField(g, f); if (BOSSES[f.kind]?.sleeps) { f.sleeps = true; f.x = (a.x0 + a.x1) / 2; f.y = MID * TILE; } else f.enter = FIGHT.enter; emit(g, 'boss', { kind: f.kind }); } else if (g.note <= 0) { g.note = 9; emit(g, 'locked', { left: BEACONS - g.beacons[here], mission: g.missions[here] }); } }
+  if (inside && !g.bossOf[here]) { if (g.beacons[here] >= BEACONS) { g.bossOf[here] = 1; for (const f of g.foes) if (f.kind === 'keeper') f.gone = true; const f = spawn(g, g.want || (FOES[s.boss[0]]?.rig && g.rng() < .7 ? s.boss[0] : one(g, s.boss)), p.dir > 0 ? a.x1 - 60 : a.x0 + 60, clamp(p.y, a.y0 + 60, a.y1 - 60), { region: here, wait: 2.2 }); f.dir = Math.sign(p.x - f.x) || 1; clearField(g, f); if (BOSSES[f.kind]?.sleeps) { f.sleeps = true; f.x = (a.x0 + a.x1) / 2; f.y = MID * TILE; } else f.enter = FIGHT.enter; emit(g, 'boss', { kind: f.kind }); } else if (g.note <= 0) { g.note = 9; emit(g, 'locked', { left: BEACONS - g.beacons[here], mission: g.missions[here] }); } }
   stepPortals(g, dt); if (g.state !== 'play' || g.here !== here) return; stepDoors(g, dt); stepHunt(g, dt); if (s.room) { reaper(g, 80); return; }
   if ((g.spawnWait -= dt) <= 0 && fight) g.spawnWait = .45; // During the fight only the waves of the boss come.
   if (g.spawnWait <= 0) {
