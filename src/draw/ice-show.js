@@ -7,13 +7,15 @@ export function createIceShow({ A, Nn, E, lamp, puff, X, Y }) {
   const piece = (id, x, y, k, flip = 1, a = 0, lit = 0, alpha = 1) => { const q = ICE[id]; for (const [c, l] of LAYERS) { c.save(); c.globalAlpha = alpha; c.imageSmoothingQuality = 'high'; c.translate(x, y); if (a) c.rotate(a); c.scale(k * flip, k); c.drawImage(pics[id][l], -q.at[0], -q.at[1]); if (lit && l === 'e') { c.globalAlpha = lit; c.globalCompositeOperation = 'lighter'; c.drawImage(pics[id].a, -q.at[0], -q.at[1]); } c.restore(); } };
   const dust = (x, y, n, wide) => { for (let i = 0; i < n; i++) puff({ look: i % 3 ? 'spark' : 'chip', x: x + (Math.random() - .5) * wide, y: y + Math.random() * 10, vx: (Math.random() - .5) * 40, vy: 30 + Math.random() * 90, r: 1 + Math.random() * 1.6, life: .5 + Math.random() * .3, c: i % 2 ? '#d8f4ff' : '#8fd0ff' }); };
   const crystals = (e, n) => { for (let i = 0; i < n; i++) { const u = i / n, side = Math.random() - .5, big = i % 5 === 0; bits.push({ id: big ? CHUNKS[Math.floor(Math.random() * CHUNKS.length)] : SHARDS[i % SHARDS.length], x: e.x + side * 100 * e.k * (1.2 - u), y: e.y + u * e.long, vx: side * 260, vy: -50 - Math.random() * 170, a: Math.random() * 6.28, w: (Math.random() - .5) * 14, k: Math.min(.6, e.k * (1 + Math.random() * (big ? .3 : 1.3))), t: 0, life: .55 + Math.random() * .5 }); } if (bits.length > 90) bits = bits.slice(-90); };
+  // What comes off the rock before it falls: splinters and grains, small. They touch nothing.
+  const rubble = f => { const x = f.x0 + (Math.random() - .5) * 190 * f.k; bits.push({ id: SHARDS[Math.floor(Math.random() * SHARDS.length)], x, y: f.out - 4, vx: (Math.random() - .5) * 22, vy: 10 + Math.random() * 30, a: Math.random() * 6.28, w: (Math.random() - .5) * 9, k: .16 + Math.random() * .26, t: 0, life: .7 + Math.random() * .35 }); if (Math.random() < .6) dust(x, f.out, 1, 60 * f.k); };
   return {
     ready() { if (!asked) { asked = true; bringAll('giants/icicle').then(p => { pics = p; }, e => { asked = false; console.error(e); }); } return !!pics; },
     draw(f, time, moving) {
       if (!pics || !f.s) return; const x = X(f.x0), y = Y(f.y0), shake = f.s === 'shake' ? Math.sin(time * 62) * (.5 + f.wind * 1.6) : 0, lit = f.flash > 0 ? .4 : 0;
       if (f.s === 'apart') for (const b of f.bits) { if (!b.gone) piece(b.id, X(b.x), Y(b.y), f.k, f.flip, b.a, lit); }
       else if (f.s !== 'bare') { const n = cracksOf(f); piece(n ? `crack${f.shape}_${n}` : 'body' + f.shape, x + shake, y + f.drop, f.k, f.flip, 0, lit); lamp(f.x, f.y, 90 + f.k * 160, [.5, .85, 1.15], .55); }
-      if (moving && (f.s === 'shake' || f.s === 'fall') && Math.random() < .5) dust(f.x0, Math.max(f.out, f.y0 + f.drop) + 4, 1, 150 * f.k);
+      if (moving && f.s === 'shake' && Math.random() < .3) rubble(f); if (moving && f.s === 'fall' && Math.random() < .5) dust(f.x0, Math.max(f.out, f.y0 + f.drop) + 4, 1, 150 * f.k);
     },
     // What is left of the broken ones: it flies, turns and fades.
     bits(time, moving) { const dt = moving ? Math.min(.05, Math.max(0, time - was)) : 0; was = time; if (!pics) return; for (const q of bits) { q.t += dt; q.vy += 520 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.a += q.w * dt; piece(q.id, X(q.x), Y(q.y), q.k, 1, q.a, 0, Math.min(1, (q.life - q.t) * 3.5)); } bits = bits.filter(q => q.t < q.life - .02); },

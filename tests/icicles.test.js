@@ -7,7 +7,7 @@ import { surface } from '../src/rules/lane-map.js';
 import { touchesIce, bodyOf, bitsOf, cracksOf, hitIce } from '../src/rules/lane-ice.js';
 const enter = seed => { const g = newGame({ seed, theme: '05', route: [0, STAGE.slipstream] }); g.pending = []; g.state = 'play'; return g; };
 // Up to an icicle, with nothing else about.
-const upTo = (seed, pick = m => m.role === 'icicle' && !m.stay) => { const g = enter(seed), m = g.world.machines.find(pick), L = g.lane; g.world.machines = [m]; g.world.jaws = []; g.lane.next = 999; L.x = m.x - 300; g.player.x = m.x - 420; g.player.y = m.y + 200; g.player.inv = 99; step(g, {}); step(g, {}); g.foes = g.foes.filter(f => f.role === 'icicle'); return { g, m, f: g.foes[0] }; };
+const upTo = (seed, pick = m => m.role === 'icicle' && m.fate === 'fall') => { const g = enter(seed), m = g.world.machines.find(pick), L = g.lane; g.world.machines = [m]; g.world.jaws = []; g.lane.next = 999; L.x = m.x - 300; g.player.x = m.x - 420; g.player.y = m.y + 200; g.player.inv = 99; step(g, {}); step(g, {}); g.foes = g.foes.filter(f => f.role === 'icicle'); return { g, m, f: g.foes[0] }; };
 test('cuelgan solo en el hielo, muchos, a alturas bien distintas, del techo y con sitio debajo para pasar', () => {
   for (const t of THEMES) assert.equal(!!t.has.icicles, t.art === '05');
   for (let seed = 1; seed < 9; seed++) { const w = enter(seed).world, list = w.icicles, long = list.map(o => ICE['body' + o.shape].long * o.k); assert.ok(list.length >= 11, `${seed}: ${list.length}`); assert.ok(Math.max(...long) > Math.min(...long) * 1.8); assert.ok(list.filter(o => o.shut).length >= 2, `${seed}: shut`); assert.equal(new Set(list.map(o => o.shape)).size, 3);
@@ -17,6 +17,10 @@ test('al acercarse la nave avisa, se suelta, cae cada vez más deprisa y se hace
   const { g, f } = upTo(3); assert.equal(f.s, 'hang'); const seen = [], said = []; let last = 0;
   for (let i = 0; i < 60 * 9 && f.s !== 'bare'; i++) { g.player.x = f.x0 - 70; g.player.inv = 99; step(g, {}); said.push(...g.events.map(e => e.type)); g.events.length = 0; if (seen.at(-1) !== f.s) seen.push(f.s); if (f.s === 'fall') { assert.ok(f.drop >= last); last = f.drop; } }
   assert.deepEqual(seen, ['shake', 'fall', 'apart', 'bare']); assert.ok(last > 40); for (const e of ['icecrack', 'loose', 'shatter']) assert.ok(said.includes(e), e);
+});
+test('otros solo tiemblan y sueltan escombros, y ahí se quedan; y no se sabe cuál es cuál', () => {
+  const { g, f } = upTo(2, m => m.fate === 'scare'), hull = g.player.hull; let shook = 0; for (let i = 0; i < 240; i++) { g.player.x = f.x0 - 60; g.player.y = f.y0 + bodyOf(f).long * f.k + 40; g.player.inv = 0; step(g, {}); if (f.s === 'shake') shook++; } assert.ok(shook > 50 && shook < 70, `${shook}`); assert.equal(f.s, 'hang'); assert.equal(g.player.hull, hull, 'the rubble does no harm');
+  const rows = [1, 2, 3, 4].map(s => enter(s).world.machines.filter(m => m.fate).map(m => m.fate).join()); assert.equal(new Set(rows).size, 4); for (const q of rows) for (const k of ['fall', 'scare', 'stay']) assert.ok(q.includes(k));
 });
 test('uno de cada cuatro no se suelta nunca', () => { const { g, f } = upTo(2, m => m.role === 'icicle' && m.stay); for (let i = 0; i < 200; i++) { g.player.x = f.x0 - 40; g.player.inv = 99; step(g, {}); } assert.equal(f.s, 'hang'); });
 test('toca lo que se ve, y roto deja de tocar', () => { const { f } = upTo(4), B = bodyOf(f), y = f.y0 + B.long * f.k * .5, [a, b] = B.rows[12]; assert.ok(touchesIce(f, f.x0 + (a + b) / 2 * f.k * f.flip, y)); assert.ok(!touchesIce(f, f.x0 + 90, y)); assert.ok(!touchesIce(f, f.x0, f.y0 + B.long * f.k + 20)); f.s = 'bare'; assert.ok(!touchesIce(f, f.x0, y)); });
