@@ -1,7 +1,7 @@
 // The doors of a region and what opens each one: an access pass that has to be found, a console, the guard in front of
 // it, or, for the gate of the arena, the missions. Where they are is in rules/layout.js.
 import { DOOR } from '../data/index.js';
-import { TILE, MID, REGION_W, arena, unlock, lock } from './world.js';
+import { TILE, MID, HALL, REGION_W, arena, unlock, lock } from './world.js';
 import { COLS, CELL_W, CELL_H } from './layout.js';
 import { emit, boss } from './game.js';
 const away = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -15,16 +15,16 @@ export function keyTo(g, o) {
 function open(g, d) { unlock(g.world, d); emit(g, 'door', { x: d.x, y: d.y, kind: d.kind }); }
 // The room of a boss shuts behind the ship and opens again when the boss falls. Not that of Bastion IX: it is a gate itself.
 function sealed(g, d, dt) {
-  const inside = g.player.x > arena(d.region).x0 + 50, foe = inside && g.bossOf[g.here] === 1 && boss(g);
+  const p = g.player, a = arena(d.lair ?? d.region), foe = p.x > a.x0 + 50 && p.y > a.y0 && p.y < a.y1 && (d.lair || g.bossOf[g.here] === 1) && boss(g);
   if (!d.seal && foe && foe.kind !== 'bastion' && d.open) { lock(g.world, d); d.seal = true; d.shut = 0; emit(g, 'seal', { x: d.x, y: d.y }); }
   if (!d.seal) return false; d.shut = Math.min(1, d.shut + dt / DOOR.slam); if (d.shut === 1 && !d.met) { d.met = true; emit(g, 'clank', { x: d.x, y: d.y }); }
   if (!foe) { d.seal = d.met = false; d.gone = 1; unlock(g.world, d); emit(g, 'unseal', { x: d.x, y: d.y }); } return d.seal;
 }
 export function stepDoors(g, dt) {
   for (const d of g.world.doors) {
-    if (d.region !== g.here) continue; if (d.gone > 0) d.gone = Math.max(0, d.gone - dt / DOOR.slide); if (d.kind === 'arena' && sealed(g, d, dt)) continue; if (d.open) { d.u = Math.min(1, d.u + dt / DOOR.slide); continue; } const near = away(d, g.player) < DOOR.near;
+    if (d.region !== g.here) continue; if (d.gone > 0) d.gone = Math.max(0, d.gone - dt / DOOR.slide); if ((d.kind === 'arena' || d.lair) && sealed(g, d, dt) || d.lair) continue; if (d.open) { d.u = Math.min(1, d.u + dt / DOOR.slide); continue; } const near = away(d, g.player) < DOOR.near;
     // If the ship is ever inside with the gate shut, it opens: nobody is locked in.
-    if (d.kind === 'arena' ? g.beacons[g.here] >= 3 || g.bossOf[g.here] || g.player.x > arena(d.region).x0 + 60 : d.kind === 'guard' ? !g.foes.some(f => f.door === d.id && !f.gone) : d.kind === 'pass' && near && g.pass === g.here) open(g, d);
+    if (d.kind === 'arena' ? g.beacons[g.here] >= 3 || g.bossOf[g.here] || g.player.x > arena(d.region).x0 + 60 && Math.abs(g.player.y - d.y) < (HALL + 1) * TILE : d.kind === 'guard' ? !g.foes.some(f => f.door === d.id && !f.gone) : d.kind === 'pass' && near && g.pass === g.here) open(g, d);
     else if (near && !(d.told > g.time)) { d.told = g.time + DOOR.tell; emit(g, d.kind === 'arena' ? 'locked' : 'shut', { x: d.x, y: d.y, kind: d.kind, left: 3 - g.beacons[g.here], mission: g.missions[g.here] }); }
   }
 }

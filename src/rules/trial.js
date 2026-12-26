@@ -1,8 +1,9 @@
 // The trials of the author: a run that starts where and how it is asked to, in front of a boss or with the Devourer already here.
 // Nothing of it counts for the records (rules/hangar.js, `trial`). Its screen is screens/developer.js.
 import { STAGES, THEMES, FOES, SHIPS, WEAPONS, FUSIONS, PERKS, STAGE, SCRIPT, LANE, DEVOURER, THREAT, MAX_LEVEL, tierOf } from '../data/index.js';
-import { newGame, stats, clock, openShop, buy, BEACONS, HOPE_MAX } from './game.js';
-import { arena, TILE, MID } from './world.js';
+import { settle, newGame, stats, clock, openShop, buy, BEACONS, HOPE_MAX } from './game.js';
+import { arena, TILE, MID, MAP_W, buildRegion, wipe } from './world.js';
+import { arrive } from './routes.js';
 import { X0, CY, worth } from './lane.js';
 import { levelOf, spend, raise } from './fusions.js';
 
@@ -11,6 +12,9 @@ export const RIVALS = [];
 STAGES.forEach((s, stage) => { if (!s.lane) for (const kind of [s.boss || []].flat()) if (!RIVALS.some(r => r.kind === kind)) RIVALS.push({ kind, stage, name: FOES[kind].boss, place: s.name }); });
 for (const t of THEMES) RIVALS.push({ kind: t.boss, stage: STAGE.slipstream, theme: t.art, name: FOES[t.boss].boss, place: 'Slipstream' });
 RIVALS.push({ kind: 'devourer', stage: STAGE.belt, name: 'The Devourer', place: 'It comes at once' }, { kind: '', stage: STAGE.belt, name: 'No boss', place: 'The start of a region' });
+
+// A secret room of each kind, in front of the wall that hides it.
+for (const [holds, name] of [['chest', 'Secret rooms: chests'], ['ship', 'Secret rooms: a ship'], ['portal', 'Secret rooms: a portal'], ['boss', 'Secret rooms: a boss']]) RIVALS.push({ kind: 'secret-' + holds, holds, stage: STAGE.belt, name, place: 'In front of the wall' });
 
 export const HUNTS = ['Off', 'Normal', '1 minute left', 'Full: it comes'], WORKS = ['Nothing', 'Yours', 'Everything'], NOTHING = () => ({ weapons: {}, modules: {}, evolved: {}, fused: {}, amps: {}, power: {} });
 export const PLAN = () => ({ boss: 'bastion', ship: 'vanguard', depth: 0, minute: 0, level: 1, work: 1, hunt: 0, safe: 0, gun: 'focus', guns: 1, missile: '', missiles: 1, gear: NOTHING() });
@@ -32,8 +36,14 @@ export function trial(plan, { seed = 7, perks = {}, found = [], hard = false } =
   g.time = plan.minute * 60; g.head = 0; g.pending = []; g.level = plan.level; g.tier = Math.max(g.tier, tierOf(plan.depth + 1)); g.events.length = 0; g.safe = !!plan.safe; g.hope = HOPE_MAX; equip(g, plan.gear); g.threat = threatOf(g);
   const s = stats(g); p.hull = s.hull; p.charges = s.charges; const hunt = r.kind === 'devourer' ? 3 : plan.hunt; g.slain = !hunt; if (hunt) g.doom = [0, Math.max(g.time + DEVOURER.warn + 1, DEVOURER.at + DEVOURER.extra * plan.depth), g.time + DEVOURER.warn, g.time][hunt]; if (hunt === 3) g.woken = true;
   if (lane) { const L = g.lane; g.world.growths.length = 0; Object.assign(L, { x: X0 + LANE.stop * TILE, next: SCRIPT.length, scroll: 0, guard: worth(g).hits, gun: plan.gun, arms: { [plan.gun]: plan.guns, ...(plan.missile ? { [plan.missile]: plan.missiles } : {}) } }); p.x = L.x - g.view.w * .55; p.y = CY; }
+  else if (r.holds) { buried(g, r.holds); }
   else if (r.kind && r.kind !== 'devourer') { const a = arena(g.here); g.want = r.kind; g.round[g.here] = 1; g.beacons[g.here] = BEACONS; p.x = a.x0 + 72; p.y = MID * TILE; }
   return g;
+}
+// Builds the region again until it has that room, and leaves the ship before its wall.
+function buried(g, holds) {
+  const w = g.world, leg = g.here; for (let i = 0; i < 40; i++) { wipe(w, leg); w.seed = g.seed + i * 101; w.want = holds; buildRegion(w, leg, g.route[leg]); if (w.secrets.some(s => s.region === leg)) break; } w.want = null; g.foes.length = g.items.length = 0; settle(g, leg); arrive(g, leg);
+  const s = w.secrets.find(s => s.region === leg), i = s.rooms[0].plug[9]; Object.assign(g.player, { x: (i % MAP_W - 6) * TILE, y: (Math.floor(i / MAP_W) + .5) * TILE }); for (const f of g.foes) if (Math.hypot(f.x - g.player.x, f.y - g.player.y) < 260) f.gone = true;
 }
 export const threatOf = g => 1 + Math.floor(clock(g) / THREAT);
 // The threat that a plan gives, to show it before starting.

@@ -1399,7 +1399,7 @@ define(['exports'], (function (exports) { 'use strict';
     icebreaker: { name: 'Icebreaker', role: 'Glacier cutter', tone: 'cyan', hull: 106, speed: 1, damage: 1.02, start: { pearl: 1, laser: 1 }, bars: [4, 4, 5], passive: '+35% damage to slowed or frozen enemies', power: { name: 'Shatter', text: 'Four waves of ice that freeze, and a hail of splinters.', life: 4 }, ...lost('icebreaker', 5, 'Frozen in the Crystal Hollow') },
     corsair: { name: 'Corsair', role: 'Privateer', tone: 'orange', hull: 110, speed: 1.02, damage: 1.04, start: { cannon: 2, missile: 1 }, bars: [4, 4, 5], passive: 'Elites and bosses drop twice the cores', power: { name: 'Fire at Will', text: 'Four seconds of cannon volleys from both sides.', life: 4 }, ...lost('corsair', 4, 'Boarded in the Ship Graveyard') },
     biodome: { name: 'Biodome', role: 'Garden ship', tone: 'green', hull: 122, speed: .92, damage: 1, start: { field: 2 }, bars: [3, 5, 3], passive: 'Each repair also charges a quarter of its power', power: { name: 'Pollen Season', text: 'Six seconds: clouds of pollen poison the crowds, and the ship heals.', life: 6 }, ...lost('biodome', 11, 'Rooted in the Orbital Garden') },
-    dynamo: { name: 'VF-17 Dynamo', role: 'Coil ship', tone: 'cyan', hull: 98, speed: 1, damage: 1.02, start: { arc: 2 }, bars: [4, 3, 5], passive: 'Every 3 seconds its coil strikes the three nearest enemies', power: { name: 'Thunderhead', text: 'Four seconds of lightning on everyone in sight.', life: 4 }, ...total('secrets', 40, 'Find 40 secrets') },
+    dynamo: { name: 'VF-17 Dynamo', role: 'Coil ship', tone: 'cyan', hull: 98, speed: 1, damage: 1.02, start: { arc: 2 }, bars: [4, 3, 5], passive: 'Every 3 seconds its coil strikes the three nearest enemies', power: { name: 'Thunderhead', text: 'Four seconds of lightning on everyone in sight.', life: 4 }, ...total('ship_dynamo', 1, 'Hidden in a room that is on no map') },
     obsidian: { name: 'Obsidian', role: 'Volcanic fighter', tone: 'orange', hull: 116, speed: .96, damage: 1.06, start: { missile: 1, laser: 1 }, bars: [4, 5, 5], passive: 'Erupts when it is hit and burns everyone nearby', power: { name: 'Eruption', text: 'Five seconds: craters open under the crowds and hot stone rains.', life: 5 }, ...lost('obsidian', 6, 'Cooling in the Precursor Forge') },
     ribbon: { name: 'Mobius', role: 'Endless loop', tone: 'violet', hull: 86, speed: 1.14, damage: 1.04, start: { arc: 1, pearl: 1 }, bars: [6, 2, 5], passive: 'One hit in eight passes through it', power: { name: 'Infinity', text: 'Five seconds: two suns trace an endless loop around the ship.', life: 5 }, ...total('rooms', 3, 'Enter 3 secret rooms') },
     comet: { name: 'VF-18 Comet', role: 'Interceptor', tone: 'cyan', hull: 92, speed: 1.16, damage: 1, start: { cannon: 1, laser: 1 }, bars: [6, 3, 4], passive: '+4% damage for each region left behind', power: { name: 'Meteor Shower', text: 'Four seconds of falling stars.', life: 4 }, ...total('reach', 7, 'Reach region 7 without dying') },
@@ -1449,7 +1449,7 @@ define(['exports'], (function (exports) { 'use strict';
   // Their pictures and their identity are the author's. Powers, numbers and conditions are a first idea: the author will tune them.
   const HOUSES = {
     // ── Houses ──
-    amaranth: { name: 'Palimpsest', role: 'House Amaranth', tone: 'cyan', hull: 98, damage: 1, start: { pearl: 1, option: 1 }, bars: [4, 3, 4], passive: '+1.5% damage for each different upgrade on board, up to +25%', power: { name: 'Open Archive', text: 'Five seconds: pages of light turn around it, cut whoever comes close and swallow bullets.', life: 5 }, unlock: { stat: 'secrets', need: 20, text: 'Find 20 secrets' } },
+    amaranth: { name: 'Palimpsest', role: 'House Amaranth', tone: 'cyan', hull: 98, damage: 1, start: { pearl: 1, option: 1 }, bars: [4, 3, 4], passive: '+1.5% damage for each different upgrade on board, up to +25%', power: { name: 'Open Archive', text: 'Five seconds: pages of light turn around it, cut whoever comes close and swallow bullets.', life: 5 }, unlock: { stat: 'ship_amaranth', need: 1, text: 'Hidden in a room that is on no map' } },
     joric: { name: 'Watchtower', role: 'House Joric', tone: 'cyan', hull: 126, damage: 1, start: { laser: 1, mines: 1 }, bars: [3, 5, 4], passive: 'Each hit on its shield is answered with a bolt', power: { name: 'Lockdown', text: 'Five seconds: its tower aims at four enemies at once and holds them in place.', life: 5 }, unlock: { stat: 'done_defend', need: 4, text: 'Complete 4 Defense missions' } },
     kurogane: { name: 'Red Edge', role: 'House Kurogane', tone: 'rose', hull: 92, damage: 1.02, start: { cannon: 1, arc: 1 }, bars: [5, 2, 5], passive: 'Each module on board makes it fire 2.5% faster', power: { name: 'Red Gears', text: 'Four and a half seconds: three toothed wheels open in a spiral and saw through everything.', life: 4.5 }, unlock: { stat: 'done_sabotage', need: 3, text: 'Complete 3 Sabotage missions' } },
     solari: { name: 'Diadem', role: 'House Solari', tone: 'cyan', hull: 100, damage: 1.02, start: { laser: 1, option: 1 }, bars: [4, 3, 5], passive: '+20% damage while its shield is whole', power: { name: 'Coronation', text: 'Four seconds: a crown of ten golden rays turns around it.', life: 4 }, unlock: { stat: 'wins', need: 2, text: 'Reach the Prosperity twice' } },
@@ -1481,7 +1481,7 @@ define(['exports'], (function (exports) { 'use strict';
     vanguard: { name: 'VF-01 Vanguard', role: 'Balanced', tone: 'cyan', hull: 100, speed: 1, damage: 1, start: { cannon: 1 }, bars: [4, 3, 3], passive: '+10% experience', power: { name: 'Nova', text: 'Clears the screen of bullets and damages everyone.', life: 0 } },
     skarrh: { name: 'Crimson Skarrh', role: 'Assault', tone: 'gold', hull: 92, speed: 1.08, damage: 1.08, start: { cannon: 1, option: 2 }, bars: [4, 2, 4], passive: '+8% critical chance', power: { name: 'Broadside', text: 'Three seconds of fire in every direction.', life: 3.2 } },
     bastion: { name: 'VF-02 Bastion', role: 'Heavy armor', tone: 'gold', hull: 120, speed: .84, damage: .94, start: { cannon: 2 }, bars: [2, 6, 3], passive: 'Its bullet screen takes half the strength from every shot', power: { name: 'Aegis', text: 'Invulnerable for four seconds. Reflects bullets and rams.', life: 4 }, unlock: { stat: 'boss0', need: 1, text: 'Defeat the boss of Threshold Station' } },
-    phantom: { name: 'VF-03 Phantom', role: 'Speed and stealth', tone: 'green', hull: 80, speed: 1.22, damage: 1.12, start: { laser: 3 }, bars: [6, 1, 4], passive: 'Twice as long safe after a hit', power: { name: 'Phantom Jump', text: 'Vanishes for five seconds and deals double damage.', life: 5 }, unlock: { stat: 'secrets', need: 8, text: 'Find 8 secrets' } },
+    phantom: { name: 'VF-03 Phantom', role: 'Speed and stealth', tone: 'green', hull: 80, speed: 1.22, damage: 1.12, start: { laser: 3 }, bars: [6, 1, 4], passive: 'Twice as long safe after a hit', power: { name: 'Phantom Jump', text: 'Vanishes for five seconds and deals double damage.', life: 5 }, unlock: { stat: 'ship_phantom', need: 1, text: 'Hidden in a room that is on no map' } },
     solaris: { name: 'VF-04 Solaris', role: 'Thermal attack', tone: 'gold', hull: 84, speed: 1, damage: 1.18, start: { missile: 3 }, bars: [4, 2, 6], passive: '+20% area', power: { name: 'Flare', text: 'A ring of fire burns everything and melts bullets.', life: 5 }, unlock: { stat: 'boss1', need: 1, text: 'Defeat the boss of the Asteroid Belt' } },
     weaver: { name: 'VF-05 Void Weaver', role: 'Void biology', tone: 'violet', hull: 100, speed: 1, damage: 1.05, start: { field: 3, cannon: 1 }, bars: [4, 3, 4], passive: 'Repairs 1 hull every 12 kills', power: { name: 'Abyss', text: 'A black hole pulls everyone in and bursts.', life: 3.2 }, unlock: { stat: 'kills', need: 4000, text: 'Destroy 4000 enemies' } },
     prism: { name: 'VF-06 Star Prism', role: 'Crystal technology', tone: 'cyan', hull: 90, speed: 1.05, damage: 1, start: { arc: 3 }, bars: [5, 3, 4], passive: 'Rare upgrades twice as often', power: { name: 'Stasis', text: 'Stops time for four and a half seconds. You keep going.', life: 4.5 }, unlock: { stat: 'wins', need: 1, text: 'Reach the Prosperity' } },
@@ -1561,6 +1561,15 @@ define(['exports'], (function (exports) { 'use strict';
     'Log of the Prosperity, day 1. A machine asked for our orders. We gave it the ones it gave us yesterday.',
     'Log of the Prosperity, day 1. Something follows us. It is always fifteen minutes behind.',
   ];
+
+  // The secret rooms: what no map shows until a wall that breaks has been broken. Nothing of what the region asks for is ever in them.
+  // `sides`: chances that there is one over the arena, and one under it. `holds`: how often each thing is at the end. `rooms`: chances of a second room and of a third.
+  // `boss`: only from this leg on. `prize`: what waits at the end of one, two and three rooms.
+  const SECRET = { sides: [.6, .45], holds: { chest: .5, ship: .17, portal: .15, boss: .18 }, rooms: [.65, .5], boss: 1, prize: [['relic'], ['relic', 'chest'], ['jewel', 'chest']], spoils: 'jewel', cores: 3 };
+  // Who may be waiting in one: the bosses of other regions whose body needs no hall of its own.
+  const LURKERS = ['goliath', 'colossus', 'kraken', 'titan', 'quartz', 'sentinel', 'engine'];
+  // The ships that are only there, and what opened them before: whoever had them keeps them.
+  const HIDDEN = { phantom: 8, amaranth: 20, dynamo: 40 };
 
   // The amplifiers: they take no place on board, and each level doubles the one before: 1 %, 2 %, 4 %... up to 512 %.
   const AMP_TOP = 10, ampGain = n => n > 0 ? 2 ** (n - 1) / 100 : 0;
@@ -1756,6 +1765,7 @@ define(['exports'], (function (exports) { 'use strict';
   "fell": [["boom",0.45,1,0.9]],
   "ember": [["thruster",0.16,0.8,0.45,0.1]],
   "slain": [["boom",0.9,0.6],["boom",0.5,1,0,0,0.55],["over",0.5,0.7,0,0,0.3]],
+  "uncover": [["boom",0.6,0.35],["open_002",0.35,0.4,0.15]],
   "crumble": [["scratch_001",0.26,0.5,0,0.15],["drop_003",0.2,0.4]],
   "door": [["open_002",0.28,0.5],["open_004",0.16,0.6]],
   "shut": [["close_002",0.24,0.6]],
@@ -1861,6 +1871,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.HANGAR = HANGAR;
   exports.HARVESTER = HARVESTER;
   exports.HELP = HELP;
+  exports.HIDDEN = HIDDEN;
   exports.HONEY = HONEY;
   exports.HUNT = HUNT;
   exports.ITEMS = ITEMS;
@@ -1874,6 +1885,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.LOGS = LOGS;
   exports.LOOPS = LOOPS;
   exports.LOSS = LOSS;
+  exports.LURKERS = LURKERS;
   exports.MACHINES = MACHINES;
   exports.MANTIS = MANTIS;
   exports.MASKS = MASKS;
@@ -1908,6 +1920,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.RISE = RISE;
   exports.ROAM = ROAM;
   exports.SCRIPT = SCRIPT;
+  exports.SECRET = SECRET;
   exports.SECRETS = SECRETS;
   exports.SERPENT = SERPENT;
   exports.SHAPES = SHAPES;

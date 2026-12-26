@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.35.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.36.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 92 naves (una por cada jefe, y una por cada casa, ancestro y facción), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -204,6 +204,22 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - **Curva (`SURGE`, `src/data/enemies.js`):** petición del autor (nivel 77 con amenaza 25 a los 54 min). Hasta el minuto 15, igual que antes; desde ahí acelera. Con el ritmo de regiones habitual: 22 a los 24 min, 30 a los 30, 50 a los 42 y unos 72 a los 54. Afecta a vida, golpes y todo lo que depende de `clock`; la vida de los jefes sigue con su mismo tope. La velocidad de las balas (`RISE.swift`) cuenta la mitad desde el nivel 14, para que no se dispare.
 - **Rendimiento, dato del autor (RTX 3060, minuto 54, pantalla llena):** 31 imágenes/s; reglas 10,4 ms, dibujo 14,4, tarjeta 11,4, y la imagen ya en el nivel de calidad más bajo. El freno es el procesador (reglas y dibujo), así que bajar la resolución apenas ayuda. Tratado en la 0.30.0; falta que el autor lo mida otra vez.
 - **Sin comprobar:** el equilibrio de la nueva curva en partidas largas de verdad.
+
+## Salas secretas detrás de muros (0.36.0)
+
+Petición del autor: paredes que se rompen y descubren una o varias salas; dentro, jefe secreto, acceso a una fase especial, cofres especiales o naves que solo se consiguen así. **Nunca contienen nada que haga falta para pasar la fase, y no salen en el mapa hasta que se descubren.**
+
+- **Dónde están:** en la roca de encima y de debajo de la sala del jefe. Se planean con el mapa (`hide`, `rules/burrows.js`, con dados propios: el resto del mapa no cambia) y **siguen siendo roca maciza hasta que se rompe el muro** (`uncover`, `rules/secrets.js`). Por eso no las delatan ni el mapa, ni la cámara, ni la flecha del tesoro, ni el radar. La única pista es el muro agrietado.
+- **Cuántas:** unas cuatro de cada cinco regiones tienen al menos una (`SECRET.sides`, `data/secrets.js`). De una a tres salas seguidas, cada una con su propio muro.
+- **Qué hay al final** (`SECRET.holds`): cofres 50 %, nave 17 %, portal 15 %, jefe 18 % (no en la primera región).
+  - **Cofres:** reliquia con una sala, reliquia y cofre con dos, cofre diamante y cofre con tres.
+  - **Naves (`HIDDEN`):** Phantom, Palimpsest y Dynamo. Antes se abrían contando secretos (8, 20 y 40); ahora solo están ahí. Quien ya las tenía las conserva (`rules/hangar.js`). Si no queda ninguna por encontrar, hay cofres.
+  - **Portal:** a una de las tres salas especiales que no se haya visitado. Funciona en el acto, así que quien entra se salta el jefe de esa región, igual que con el portal del Devorador.
+  - **Jefe:** uno de otra región (`LURKERS`, los siete sin despiece), sin cambiar nada de su pelea. Se cierran las compuertas, no llegan oleadas, y al caer deja un cofre diamante. No cuenta como el jefe de la región ni abre portales.
+- **Sala de un jefe secreto:** `arena(región + 0,25)` encima y `+ 0,75` debajo. El `region` de ese jefe lleva la fracción; donde haga falta la región entera, `Math.floor`.
+- **Para probarlas:** en *Developer*, al final de la lista de jefes, *Secret rooms: chests / a ship / a portal / a boss* deja la nave delante del muro.
+- **Corregido de paso:** estar encima o debajo de la sala del jefe ya no cuenta como estar dentro (`direct`, `sealed`, `stepDoors` miran también la altura).
+- **Probado:** `tests/secrets.test.js` (120 regiones, muros y salas de 30 mapas, las tres naves, 12 portales, los siete jefes arriba y abajo) y fotos de cada contenido con el mapa antes y después.
 
 ## Precursor Mantis, puertas de sala, letreros y niveles de arma (0.35.0)
 

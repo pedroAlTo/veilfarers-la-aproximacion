@@ -2,11 +2,11 @@
 // Each act is a small plan with a warning, a blow and a rest. What each boss uses is in data/bosses.js.
 import { turnDome } from './ward.js';
 import { BOSSES, MODULAR, FIGHT, FOES, HANGAR } from '../data/index.js';
-import { arena, TILE, MAP_W, MID, SOLID, CRACKED, EMPTY, boxHits, clearTile, within } from './world.js';
+import { arena, TILE, MAP_W, SOLID, CRACKED, EMPTY, boxHits, clearTile, within } from './world.js';
 import { spawn, emit, aim, bullet, clamp, phase, stats, maul, grade, shard } from './game.js';
 import { partsOf } from './weakness.js';
 import { board, mouthOf } from './hold.js';
-const who = g => g.mark || g.player, mid = f => { const a = arena(f.region); return [(a.x0 + a.x1) / 2, MID * TILE]; };
+const who = g => g.mark || g.player, mid = f => { const a = arena(f.region); return [(a.x0 + a.x1) / 2, (a.y0 + a.y1) / 2]; };
 // Towards a point, with weight: it speeds up, drifts and brakes. Returns how far it is.
 export function go(f, x, y, v, dt, grip = 2.6) { const dx = x - f.x, dy = y - f.y, d = Math.hypot(dx, dy) || 1, k = v * Math.min(1, d / 80), q = Math.min(1, dt * grip); f.mx = (f.mx || 0) + (dx / d * k - (f.mx || 0)) * q; f.my = (f.my || 0) + (dy / d * k - (f.my || 0)) * q; f.x += f.mx * dt; f.y += f.my * dt; return d; }
 const inside = (f, m = 205) => { const a = arena(f.region); f.x = clamp(f.x, a.x0 + m, a.x1 - m); f.y = clamp(f.y, a.y0 + 105, a.y1 - 105); }, face = (g, f) => { f.dir = Math.sign(who(g).x - f.x) || f.dir; };
@@ -96,7 +96,7 @@ const ACTS = {
   // The breath. Debris falls and makes shelters: break in through the loose side, away from it, and stay in the hollow until it ends.
   breath(g, f, dt, a) {
     const B = FIGHT.breath, b = arena(f.region), p = g.player; g.pull = 0; if (!a.on) { a.on = true; a.side = p.x > (b.x0 + b.x1) / 2 ? -1 : 1; a.x = a.side < 0 ? b.x0 + 225 : b.x1 - 225; a.spots = []; emit(g, 'breath', { x: f.x, y: f.y }); }
-    f.dir = -a.side; if (a.t < B.fall + B.load) { go(f, a.x, MID * TILE, 330, dt, 4); inside(f); }
+    f.dir = -a.side; if (a.t < B.fall + B.load) { go(f, a.x, (b.y0 + b.y1) / 2, 330, dt, 4); inside(f); }
     if (a.t > .35 && !a.fell) { a.fell = true; for (let i = 0; i < 90 && a.spots.length < B.spots; i++) { const k = 1 + i / 30, x = clamp(p.x + (g.rng() - .5) * 420 * k, b.x0 + 110, b.x1 - 110), y = clamp(p.y + (a.spots.length ? 1 : -1) * (50 + g.rng() * 100 * k), b.y0 + 70, b.y1 - 70), tx = Math.round(x / TILE) - WIDE / 2, ty = Math.round(y / TILE) - 2; if (Math.abs(x - a.x) < 330 || a.spots.some(s => Math.abs(s[0] - tx) < 13 && Math.abs(s[1] - ty) < 9) || !room(g, tx, ty)) continue; a.spots.push([tx, ty]); for (const q of [-42, 0, 42]) zone(g, (tx + 4) * TILE + q, (ty + 2.5) * TILE, 34, B.fall - .4, 'rock', 14); } if (!a.spots.length) return true; }
     if (a.t > B.fall && !g.cover && !a.burnt) g.cover = { t: 0, list: a.spots.map(([x, y]) => shelter(g, f, x, y, -a.side)) }; if (g.cover) { g.cover.t += dt; openGates(g, dt); }
     if (a.t < B.fall + B.load) { f.maw = clamp((a.t - .3) / (B.fall + B.load - .3), 0, 1); g.bullets.length = Math.min(g.bullets.length, 24); return false; }

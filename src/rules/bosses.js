@@ -1,6 +1,6 @@
 // The bosses of the other ways. Those of the first way are in game.js, next to the rest of the enemies.
 import { FOES } from '../data/index.js';
-import { arena, MID, TILE } from './world.js';
+import { arena, TILE } from './world.js';
 import { spawn, emit, aim, bullet, phase, keep, clamp, grade } from './game.js';
 const lane = (g, f, y, warn, h = 10, look = 'veil', from = 170, dir = f.dir) => g.lashes.push({ y, h, t: 0, warn, life: warn + .5, x: f.x + dir * from, dir, look }), zone = (g, x, y, r, warn, look, dmg) => g.zones.push({ x, y, r, warn, t: 0, life: warn + .4, look, dmg });
 const ring = (g, x, y, n, v, look, gap = 0, turn = 0, extra) => { const hole = Math.floor(g.rng() * n); for (let i = 0; i < n; i++) { if (gap && (i - hole + n) % n < gap) continue; const b = bullet(g, x, y, turn + i / n * 6.2832, v, 4, look); if (b && extra) Object.assign(b, extra); } };
@@ -31,7 +31,7 @@ export const ENGINES = {
   },
   // It does not move: every beat of the heart is a ring. Then the walls answer, and at the end it lashes to both sides.
   heart(g, f, dt) {
-    const step = phase(g, f), a = arena(f.region), m = g.mark; f.x += ((a.x0 + a.x1) / 2 - f.x) * Math.min(1, dt * 3); f.y += (MID * TILE - f.y) * Math.min(1, dt * 3); f.core = step > 1; g.pull = step > 1 && f.t % 10 < 3 ? 48 : 0; if (Math.abs(m.x - f.x) > 60) f.dir = Math.sign(m.x - f.x); f.wait -= dt; if (f.wait > 0 || Math.abs(m.x - f.x) > 620) return;
+    const step = phase(g, f), a = arena(f.region), m = g.mark; f.x += ((a.x0 + a.x1) / 2 - f.x) * Math.min(1, dt * 3); f.y += ((a.y0 + a.y1) / 2 - f.y) * Math.min(1, dt * 3); f.core = step > 1; g.pull = step > 1 && f.t % 10 < 3 ? 48 : 0; if (Math.abs(m.x - f.x) > 60) f.dir = Math.sign(m.x - f.x); f.wait -= dt; if (f.wait > 0 || Math.abs(m.x - f.x) > 620) return;
     const n = f.beat = (f.beat || 0) + 1; f.thump = f.t; if (n % 3 === 1) ring(g, f.x, f.y, 26 + step * 3, 96, 'veil', 5, f.t);
     if (n % 6 === 3) { for (let i = 0; i < 4 + step; i++) spawn(g, i % 2 ? 'spore' : 'parasite', f.x + (i % 2 ? 95 : -95), f.y + (i - 2) * 30, { a: aim(g, f) + (i - 2) * .5, dir: Math.sign(m.x - f.x) || 1, wave: 30, plain: true }); f.wait = 1; return; }
     if (step > 1 && n % 6 === 5) { for (let i = 0; i < 7; i++) zone(g, m.x + (m.vx || 0) * i * .22, m.y + (g.rng() - .5) * 150, 34, .9 + i * .12, 'acid', 20); f.wait = 1.4; return; }

@@ -74,6 +74,38 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
     let best = null; for (let d = 0; d <= Math.max(back, on); d += 10) for (const q of d ? [x + d, x - d] : [x]) { if (q > x + on || q < x - back) continue; const list = [-32, -16, 0, 16, 32].map(k => surface(w, q + k, side) * side), low = Math.max(...list), high = Math.min(...list), rough = low - high + d * .04 + (high < (MID * TILE) * side + 50 ? 999 : 0); if (!best || rough < best.rough) best = { rough, x: q, y: low * side }; } return best;
   }
 
+  // Plans the secret rooms of a region in the solid ground over and under its arena, and puts the wall that breaks. Nothing is dug until it is broken (rules/secrets.js).
+  const LEFT$1 = 171; const RIGHT$1 = 234, THICK = 3, clamp$1 = (v, a, b) => Math.max(a, Math.min(b, v)), roll = r => { let n = r(); for (const [id, p] of Object.entries(data.SECRET.holds)) if ((n -= p) <= 0) return id; return 'chest'; };
+  // `w.secrets`: { region, side, holds, rooms: [{ x, y, w, h, plug, tiles, open }], lair }. Tiles as indices of the map.
+  function hide(w, region, home, r) {
+    const X0 = region * REGION_W, at = (x, y) => y * MAP_W + X0 + x, free = (x, y) => w.tiles[at(x, y)] === EMPTY, rock = (x, y) => w.tiles[at(x, y)] === SOLID, built = home.built, phase = r() * 6, wave = u => built ? 0 : Math.sin(u * .33 + phase) * .9 + Math.sin(u * .81 + phase * 2) * .6;
+    [-1, 1].forEach((side, n) => {
+      const luck = r(), [top, low] = side < 0 ? [3, 46] : [113, 156]; let holds = roll(r); if (holds === 'boss' && region < data.SECRET.boss) holds = 'chest'; if (w.want ? w.want !== holds && !(holds = w.want) : luck > data.SECRET.sides[n]) return;
+      const lair = holds === 'boss', edge = lair ? 11 : 9, rows = Array.from({ length: low - top + 1 - edge * 2 }, (_, i) => top + edge + i); for (let i = rows.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [rows[i], rows[j]] = [rows[j], rows[i]]; }
+      // The way in: a wall of the last column of cells with nothing but rock behind it. Returns where that wall starts in each row, or null.
+      const wall = c => { const from = []; for (let k = -3; k <= 3; k++) { let x = LEFT$1; while (x > 140 && rock(x, c + k)) x--; if (!free(x, c + k) || x < 146 || x > 165) return null; from.push(x + 1); } if (Math.max(...from) - Math.min(...from) > 5) return null; for (let k = -edge; k <= edge; k++) for (let x = Math.max(...from) + 2; x <= LEFT$1 + 2; x++) if (Math.abs(k) < 6 || x > 165) if (!rock(x, c + k)) return null; return from; };
+      let c, from = null; for (c of rows) if ((from = wall(c))) break; if (!from) return;
+      const rooms = [], blob = (cx, cy, W, H, power) => { const set = new Set(); for (let y = Math.max(top, Math.floor(cy - H / 2)); y <= Math.min(low, cy + H / 2); y++) for (let x = Math.max(LEFT$1, Math.floor(cx - W / 2)); x <= Math.min(RIGHT$1, cx + W / 2); x++) { const u = Math.abs(x - cx) / (W / 2), v = Math.abs(y - cy) / (H / 2); if (built ? u <= 1 && v <= 1 && u * W + v * H < (W + H) - 6 : u ** power + (Math.abs(y - cy) + 1 + wave(x)) ** power / (H / 2) ** power < 1 && u + wave(y) / W * 2 < .97) set.add(at(x, y)); } return set; };
+      const room = (cx, cy, W, H, plug, way, power = 4) => { const tiles = blob(cx, cy, W, H, power); for (const i of way) tiles.add(i); rooms.push({ x: cx, y: cy, w: W, h: H, plug, tiles, open: false }); return rooms.at(-1); };
+      const plug = [], way = []; from.forEach((s, k) => { for (let x = s; x <= LEFT$1 + 8; x++) (x < s + THICK ? plug : way).push(at(x, c + k - 3)); });
+      if (lair) {
+        for (let x = 166; x <= LEFT$1 + 7; x++) { const h = Math.min(8, 4 + (x - 166)); for (let y = c - h; y < c + h; y++) if (!plug.includes(at(x, y))) way.push(at(x, y)); }
+        const gate = []; for (let x = LEFT$1; x < LEFT$1 + 2; x++) for (let y = c - 8; y < c + 8; y++) gate.push(at(x, y)); const q = room((LEFT$1 + 3 + RIGHT$1) / 2, (top + low) / 2, RIGHT$1 - LEFT$1 - 2, low - top + 1, plug, way, 7); for (const i of [...q.tiles]) { const x = i % MAP_W - X0; if (x < LEFT$1 + 3 && !way.includes(i)) q.tiles.delete(i); }
+        w.secrets.push({ region, side, holds, rooms, gate: { id: `lair${region}${side}`, kind: 'lair', cell: -1, region, lair: region + (side < 0 ? .25 : .75), x: (X0 + LEFT$1 + 1) * TILE, y: c * TILE, long: 16 * TILE, flat: true, way: [1, 0], tiles: gate, open: true, u: 1 } }); }
+      else {
+        const a = room(LEFT$1 + 12 + r() * 2, c, 23 + r() * 3, 16 + r() * 2, plug, way);
+        if (r() < data.SECRET.rooms[0]) {
+          // To the side, and from there over or under the first one. The first tiles of the way out of a room are the wall that breaks.
+          const past = (q, list) => { const a = [], b = []; for (const line of list) { let n = 0; for (const i of line) if (!q.tiles.has(i)) (n++ < 2 ? a : b).push(i); } return [a, b]; }, line = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+          const by = clamp$1(Math.round(c + (r() - .5) * 8), top + 9, low - 9), bx = 218, y = Math.round((c + by) / 2), b = room(bx, by, 24, 16 + r() * 2, ...past(a, line(6, k => line(bx - Math.round(a.x), i => at(Math.round(a.x) + i, y + k - 3)))));
+          const cy = by - top > low - by ? by - 24 : by + 24; if (r() < data.SECRET.rooms[1] && cy >= top + 8 && cy <= low - 8) { const cx = 208, x = 213, d = Math.sign(cy - by); room(cx, cy, 30, 15, ...past(b, line(6, k => line(24, i => at(x + k - 3, by + i * d))))); }
+        }
+        w.secrets.push({ region, side, holds, rooms });
+      }
+      for (const i of rooms[0].plug) { w.tiles[i] = CRACKED; w.back[i] = 1; w.hp.set(i, 45); }
+    });
+  }
+
   // The way through a region: halls and small chambers joined by corridors and shafts, in a grid of COLS × ROWS cells.
   // A tree joins them all, so there is a single way to each dead end, and a few more links make loops. Some dead ends are
   // shut by a door. What opens it is never behind another door, so nobody can be left without a way. No drawing here.
@@ -112,8 +144,9 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   const EMPTY = 0, SOLID = 1, CRACKED = 2, PANEL = 3, GATE = 4;
   const WORLD_H = MAP_H * TILE;
   // Inside a region, away from its walls.
-  const within = (leg, x, y, m = 40) => x > leg * REGION_W * TILE + m && x < (leg * REGION_W + END) * TILE - m && y > m && y < WORLD_H - m;
-  const arena = r => ({ x0: (r * REGION_W + ARENA) * TILE, x1: (r * REGION_W + END) * TILE, y0: (MID - HALL) * TILE, y1: (MID + HALL) * TILE });
+  const within = (at, x, y, m = 40, leg = Math.floor(at)) => x > leg * REGION_W * TILE + m && x < (leg * REGION_W + END) * TILE - m && y > m && y < WORLD_H - m;
+  // The hall of a boss. A secret one has a number of its own: that of its region and a quarter, over the arena, or three quarters, under it (rules/secrets.js).
+  const arena = r => r % 1 ? { x0: (Math.floor(r) * REGION_W + 173) * TILE, x1: (Math.floor(r) * REGION_W + 235) * TILE, y0: (r % 1 < .5 ? 3 : 113) * TILE, y1: (r % 1 < .5 ? 47 : 157) * TILE } : ({ x0: (r * REGION_W + ARENA) * TILE, x1: (r * REGION_W + END) * TILE, y0: (MID - HALL) * TILE, y1: (MID + HALL) * TILE });
 
   // '#' wall, 'C' wall that breaks, 'P' panel that breaks, '.' inside, 'W' window, 'T' turret, '$' secret (a chest, a relic, a diary or a ship adrift), 'B' beacon, '*' credits.
   const STATION = [
@@ -152,6 +185,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   // The four large pieces of each place (art/entornos), by material: as they are, small, and hanging from the ceiling.
   const ART = ['01', '02', '12', '04', '03', '05', '06', '07', '08', '09', '10', '11'];
   ART.forEach((n, m) => { for (let i = 1; i < 5; i++) { FLOOR[m].push([`p${n}_${i}`, 5, 5], [`p${n}_${i}`, 5, 5], [`p${n}_${i}s`, 3, 3]); if (m !== 8) CEILING[m].push([`p${n}_${i}h`, 4, 5]); } });
+  const sizeOf = kind => { for (const list of [...Object.values(FLOOR), ...Object.values(CEILING)]) for (const q of list) if (q[0] === kind) return q; return null; };
   // Large pieces that float behind everything, with the room they need. Each region says which ones it has (`large`).
   const LARGE = { dishrock: [8, 7], drillrock: [9, 8], gemmine: [8, 7], ruinisle: [8, 8] };
   // Also places what does matter there: turrets on floors and ceilings, mines, and things that explode.
@@ -195,7 +229,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   }
   // An empty map: everything is solid until a region is built.
   function createWorld(seed = 7, kinds = [0], from = 0, theme = null) {
-    const w = { seed, theme, lane: null, tongues: [], jaws: [], growths: [], kinds: [], tiles: new Uint8Array(MAP_W * MAP_H).fill(SOLID), back: new Uint8Array(MAP_W * MAP_H), mat: new Uint8Array(MAP_W * MAP_H), hp: new Map(), marks: [], decor: [], traps: [], doors: [], version: 0, changed: [] };
+    const w = { seed, theme, lane: null, tongues: [], jaws: [], growths: [], kinds: [], tiles: new Uint8Array(MAP_W * MAP_H).fill(SOLID), back: new Uint8Array(MAP_W * MAP_H), mat: new Uint8Array(MAP_W * MAP_H), hp: new Map(), marks: [], decor: [], traps: [], doors: [], secrets: [], want: null, version: 0, changed: [] };
     kinds.forEach((kind, leg) => { w.kinds[leg] = kind; if (leg >= from) buildRegion(w, leg, kind); }); return w;
   }
   function buildRegion(w, region, kind) {
@@ -223,7 +257,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
       const big = d.kind === 'guard', from = big ? [d.x / TILE - x0 - d.way[0] * 13, d.y / TILE - d.way[1] * 10] : mids[plan.doors.find(q => q.cell === d.cell).from], free = (x, y) => { for (let a = big ? -4 : -2; a < (big ? 5 : 3); a++) for (let b = -2; b < 3; b++) if (tiles[(y + b) * MAP_W + x0 + x + a]) return false; return true; }; let best = null;
       for (let i = 0; i < 300; i++) { const a = i * 2.4, q = (big ? 0 : 3) + i * .055, x = Math.round(from[0] + Math.cos(a) * q), y = Math.round(from[1] + Math.sin(a) * q * .8); if (free(x, y) && Math.hypot(x + x0 - d.x / TILE, y - d.y / TILE) > 7) { best = [x, y]; if (big || r() < .12) break; } } put(d.kind, ...(best || mids[plan.doors.find(q => q.cell === d.cell).from]), { door: d.id });
     }
-    dress(w, region, rng(w.seed * 104729 + 11 + region * 7)); w.version++;
+    dress(w, region, rng(w.seed * 104729 + 11 + region * 7)); hide(w, region, home, rng(w.seed * 60013 + 29 + region * 17)); w.version++;
   }
   // A secret room: a closed chamber with a prize in the middle and the portals at its end.
   const ROOM = { x0: 8, x1: 92, y0: MID - 14, y1: MID + 14 };
@@ -233,7 +267,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
     home.room.forEach(([kind, dx, dy, who]) => w.marks.push({ kind, who, x: (cx + dx + .5) * TILE, y: (cy + dy) * TILE, region, prize: true }));
   }
   // Fills a region that is left behind: nobody comes back to it.
-  function wipe(w, region) { const x0 = region * REGION_W; for (let y = 0; y < MAP_H; y++) w.tiles.fill(SOLID, y * MAP_W + x0, y * MAP_W + x0 + REGION_W); for (const key of w.hp.keys()) if (Math.floor(key % MAP_W / REGION_W) === region) w.hp.delete(key); w.decor[region] = []; w.marks = w.marks.filter(m => m.region !== region); w.traps = w.traps.filter(t => t.region !== region); w.doors = w.doors.filter(d => d.region !== region); w.changed.length = 0; w.version++; }
+  function wipe(w, region) { const x0 = region * REGION_W; for (let y = 0; y < MAP_H; y++) w.tiles.fill(SOLID, y * MAP_W + x0, y * MAP_W + x0 + REGION_W); for (const key of w.hp.keys()) if (Math.floor(key % MAP_W / REGION_W) === region) w.hp.delete(key); w.decor[region] = []; w.marks = w.marks.filter(m => m.region !== region); w.traps = w.traps.filter(t => t.region !== region); w.doors = w.doors.filter(d => d.region !== region); w.secrets = w.secrets.filter(s => s.region !== region); w.changed.length = 0; w.version++; }
   const tile = (w, tx, ty) => tx < 0 || ty < 0 || tx >= MAP_W || ty >= MAP_H ? SOLID : w.tiles[ty * MAP_W + tx];
   // In the side-scrolling stage what is solid has the shape of the drawing: small cells of CELL units instead of tiles (rules/lane-map.js).
   const LANE_AT = LANE_X * TILE, rough = (w, x, y) => {
@@ -279,16 +313,16 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   function open(g, d) { unlock(g.world, d); emit(g, 'door', { x: d.x, y: d.y, kind: d.kind }); }
   // The room of a boss shuts behind the ship and opens again when the boss falls. Not that of Bastion IX: it is a gate itself.
   function sealed(g, d, dt) {
-    const inside = g.player.x > arena(d.region).x0 + 50, foe = inside && g.bossOf[g.here] === 1 && boss(g);
+    const p = g.player, a = arena(d.lair ?? d.region), foe = p.x > a.x0 + 50 && p.y > a.y0 && p.y < a.y1 && (d.lair || g.bossOf[g.here] === 1) && boss(g);
     if (!d.seal && foe && foe.kind !== 'bastion' && d.open) { lock(g.world, d); d.seal = true; d.shut = 0; emit(g, 'seal', { x: d.x, y: d.y }); }
     if (!d.seal) return false; d.shut = Math.min(1, d.shut + dt / data.DOOR.slam); if (d.shut === 1 && !d.met) { d.met = true; emit(g, 'clank', { x: d.x, y: d.y }); }
     if (!foe) { d.seal = d.met = false; d.gone = 1; unlock(g.world, d); emit(g, 'unseal', { x: d.x, y: d.y }); } return d.seal;
   }
   function stepDoors(g, dt) {
     for (const d of g.world.doors) {
-      if (d.region !== g.here) continue; if (d.gone > 0) d.gone = Math.max(0, d.gone - dt / data.DOOR.slide); if (d.kind === 'arena' && sealed(g, d, dt)) continue; if (d.open) { d.u = Math.min(1, d.u + dt / data.DOOR.slide); continue; } const near = away$2(d, g.player) < data.DOOR.near;
+      if (d.region !== g.here) continue; if (d.gone > 0) d.gone = Math.max(0, d.gone - dt / data.DOOR.slide); if ((d.kind === 'arena' || d.lair) && sealed(g, d, dt) || d.lair) continue; if (d.open) { d.u = Math.min(1, d.u + dt / data.DOOR.slide); continue; } const near = away$2(d, g.player) < data.DOOR.near;
       // If the ship is ever inside with the gate shut, it opens: nobody is locked in.
-      if (d.kind === 'arena' ? g.beacons[g.here] >= 3 || g.bossOf[g.here] || g.player.x > arena(d.region).x0 + 60 : d.kind === 'guard' ? !g.foes.some(f => f.door === d.id && !f.gone) : d.kind === 'pass' && near && g.pass === g.here) open(g, d);
+      if (d.kind === 'arena' ? g.beacons[g.here] >= 3 || g.bossOf[g.here] || g.player.x > arena(d.region).x0 + 60 && Math.abs(g.player.y - d.y) < (HALL + 1) * TILE : d.kind === 'guard' ? !g.foes.some(f => f.door === d.id && !f.gone) : d.kind === 'pass' && near && g.pass === g.here) open(g, d);
       else if (near && !(d.told > g.time)) { d.told = g.time + data.DOOR.tell; emit(g, d.kind === 'arena' ? 'locked' : 'shut', { x: d.x, y: d.y, kind: d.kind, left: 3 - g.beacons[g.here], mission: g.missions[g.here] }); }
     }
   }
@@ -432,7 +466,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
     g.wreck = { f, t: 0, n: 0, next: .15, parts, lane: !!g.lane, region: g.here };
   }
   function stepWreck(g, dt) {
-    const w = g.wreck; if (!w) return; if (w.region !== g.here || w.lane !== !!g.lane) { g.wreck = null; return; } w.t += dt; const floorY = x => w.lane ? ground(g.world, x, 1) : arena(w.region).y1;
+    const w = g.wreck; if (!w) return; if (Math.floor(w.region) !== g.here || w.lane !== !!g.lane) { g.wreck = null; return; } w.t += dt; const floorY = x => w.lane ? ground(g.world, x, 1) : arena(w.region).y1;
     for (const q of w.parts) {
       if ((q.wait -= dt) > 0) { q.jolt = (luck(floor$1(w.t * 30) + q.x) - .5) * 3; continue; } q.jolt = 0; if (q.down) continue; q.v ??= max$5(data.WRECK.v, (floorY(q.x) - q.y) / 5); q.vy = min$6(q.v, q.vy + data.WRECK.g * dt); /* what starts very high falls faster: all of it has to arrive */ q.x += q.vx * dt; q.y += q.vy * dt; q.a += q.va * dt; if (q.whole && abs$5(q.a) > data.WRECK.lean) q.va = 0;
       if (q.y + q.low >= floorY(q.x)) { q.y = min$6(q.y, max$5(floorY(q.x) - q.low, q.y - q.vy * dt)); q.down = true; emit(g, 'boom', { x: q.x, y: q.y + q.low * .6, r: 20, kind: 'wreck' }); }
@@ -1045,7 +1079,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   }
   // What a leg starts with: its first mission, or in a secret room the portals at its end.
   function arrive(g, leg) { if (home(g, leg).lane) { enterLane(g); return; } if (home(g, leg).room) { g.bossOf[leg] = 2; g.beacons[leg] = STEPS; openPortals(g, leg); } else setMission(g, leg); }
-  const nextPortal = g => g.portals.filter(o => !o.lane).reduce((a, b) => !a || Math.hypot(b.x - g.player.x, b.y - g.player.y) < Math.hypot(a.x - g.player.x, a.y - g.player.y) ? b : a, null);
+  const nextPortal = g => g.portals.filter(o => !o.lane && !o.hid).reduce((a, b) => !a || Math.hypot(b.x - g.player.x, b.y - g.player.y) < Math.hypot(a.x - g.player.x, a.y - g.player.y) ? b : a, null);
 
   // Who is near a point, without asking every enemy one by one. The map is cut into squares and each enemy is noted in those
   // that it touches, once for each step, while the weapons work. Late in a run there are hundreds of shots and hundreds of enemies.
@@ -1500,21 +1534,21 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
     if ((r = on('ghosts')) && p.trail.length > 30 && every$1(g, 'ghosts', .4)) { const w = 24 * r.share; for (let i = 0; i < r.count; i++) { const [x, y] = p.trail[Math.min(p.trail.length - 1, 22 + i * 20)]; shot(g, { id: 'option', look: 'echo', x, y, ...throwAt(toward(g, x, y, 340), 400), r: 4, dmg: w * 1.6, pierce: 1, quiet: true }); } }
     if ((r = on('maelstrom'))) { k.swell = Math.max(0, (k.swell || 0) - dt * .06); const R = weaponField(g) * A * 2.2; for (const q of g.shards) if ((q.x - p.x) ** 2 + (q.y - p.y) ** 2 < R * R) q.pulled = true; inside$1(g, p.x, p.y, R, f => drag(g, f, p.x, p.y, r.pull * .5 * dt)); }
     if ((r = on('kaleidoscope')) && !F.endlesslight && every$1(g, 'kaleidoscope', .12)) { const all = g.fx.filter(q => q.id === 'bouncer' && q.k === 'shot' && !q.born); for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { const a = all[i], b = all[j]; if ((a.x - b.x) ** 2 + (a.y - b.y) ** 2 > 200 || a.met === b || a.t < .15) continue; a.met = b; b.met = a; const o = bolt(g, (a.x + b.x) / 2, (a.y + b.y) / 2, Math.atan2(a.vy + b.vy, a.vx + b.vx) + 1.57, { dmg: a.dmg * .6, bounce: 2, pierce: 3 }); if (o) { o.born = true; o.life = 1.6; } } }
-    if ((r = on('abyss'))) { if (every$1(g, 'abyss', r.cd)) k.dark = g.time + r.life * amp(g, 'duration'); if (g.time < (k.dark || 0)) { each(g, f => silence(f, .2, true)); if (every$1(g, 'abyssbolt', .3)) for (let i = 0; i < 3; i++) { const f = pick(g); if (f) leap(g, f.x + 20, f.y - 90, 4, 150, r.dmg, 'arc'); } } }
+    if ((r = on('abyss'))) { if (every$1(g, 'abyss', r.cd)) k.dark = g.time + r.life * amp(g, 'duration'); if (g.time < (k.dark || 0)) { each(g, f => silence(f, .2, true)); if (every$1(g, 'abyssbolt', .3)) for (let i = 0; i < 3; i++) { const f = pick$1(g); if (f) leap(g, f.x + 20, f.y - 90, 4, 150, r.dmg, 'arc'); } } }
     if ((r = on('carnival'))) carnival(g, r, dt, A);
     if ((r = on('glacier'))) { if (every$1(g, 'glacier', r.cd) && !k.wall) k.wall = { until: g.time + r.life * amp(g, 'duration') }; if (k.wall && g.time > k.wall.until) k.wall = null; if (k.wall) { const R = k.wall.r = 58; k.wall.turn = g.time * .7; for (const b of g.bullets) { const d = Math.hypot(b.x - p.x, b.y - p.y); if (d < R + 9 && d > R - 14) b.gone = true; } each(g, f => { const d = Math.hypot(f.x - p.x, f.y - p.y), q = data.FOES[f.kind].r; if (d < R + q + 6 && d > R - q - 10) { away(g, f, p.x, p.y, 200 * dt); chill(f, .5); if (r.dmg && !(f.iced > g.time)) { f.iced = g.time + .4; strike(g, f, r.dmg, 'glacier', true); } } }); } }
     if ((r = on('ghostengine'))) { if (fast(g) && every$1(g, 'ghostengine', r.cd)) k.ghost = g.time + r.life * amp(g, 'duration'); if (g.time < (k.ghost || 0)) { p.inv = Math.max(p.inv, .12); inside$1(g, p.x, p.y, 16, f => { if (!(f.ghosted > g.time)) { f.ghosted = g.time + .4; strike(g, f, r.dmg, 'ghost'); } }); } }
-    if ((r = on('eclipse'))) { if (every$1(g, 'eclipse', r.cd)) { k.shade = g.time + r.life * amp(g, 'duration'); emit(g, 'warn'); } if (g.time < (k.shade || 0) && every$1(g, 'eclipsefall', .11)) { const f = g.rng() < .6 && pick(g), x = f ? f.x : p.x + (g.rng() - .5) * g.view.w * 1.8, y = f ? f.y : p.y + (g.rng() - .5) * g.view.h * 1.8; if (g.rng() < .5) bomb(g, x, y, r.dmg, 40); else fallen$2(g, x, y, r.dmg, 26); } }
+    if ((r = on('eclipse'))) { if (every$1(g, 'eclipse', r.cd)) { k.shade = g.time + r.life * amp(g, 'duration'); emit(g, 'warn'); } if (g.time < (k.shade || 0) && every$1(g, 'eclipsefall', .11)) { const f = g.rng() < .6 && pick$1(g), x = f ? f.x : p.x + (g.rng() - .5) * g.view.w * 1.8, y = f ? f.y : p.y + (g.rng() - .5) * g.view.h * 1.8; if (g.rng() < .5) bomb(g, x, y, r.dmg, 40); else fallen$2(g, x, y, r.dmg, 26); } }
     if ((r = on('protocol')) && g.time < (k.devour || 0) && every$1(g, 'maw', .2)) { const x = p.x + p.dir * 40; clear(g, x, p.y, 44); several(g, inside$1(g, x, p.y, 44, f => strike(g, f, r.dmg * .6, 'protocol', true))); }
     if ((r = on('endlesslight')) && k.sun > .05) { const R = (12 + 26 * k.sun) * (r.walls ? 1.4 : 1); k.sunAt = { x: p.x + p.dir * 74, y: p.y, r: R }; if (every$1(g, 'sun', .2)) several(g, inside$1(g, k.sunAt.x, p.y, R, f => strike(g, f, 30 + 50 * k.sun, 'bouncer', true))); } else k.sunAt = null;
     if ((r = on('crunch')) && every$1(g, 'crunch', r.cd)) { const x = p.x + p.dir * 90, y = p.y; const { dmg } = r; put$1(g, 'crunch', { x, y, life: 1.9, end() { emit(g, 'collapse', { x, y }); let n = 0; each(g, f => { if (seen(g, f, 0)) { n++; strike(g, f, dmg, 'crunch'); } }); several(g, n); emit(g, 'blast', { x, y, r: 130 }); g.bullets.length = 0; } }); emit(g, 'gravity'); }
     if ((r = on('extinction')) && every$1(g, 'extinction', r.cd)) { const by = new Map(); each(g, f => { if (small(f) && data.FOES[f.kind].xp && seen(g, f, -20)) by.set(f.kind, (by.get(f.kind) || 0) + 1); }); const [kind] = [...by].sort((a, b) => b[1] - a[1])[0] || [], f = g.foes.find(f => f.kind === kind && !f.gone && seen(g, f, -20)); if (f) { f.omen = true; emit(g, 'warn'); } else k.wait.extinction = g.time + 1; }
-    if ((r = on('stormgod')) && every$1(g, 'stormgod', r.cd * s.cooldown)) { storm(g, r.dmg, 'arc', 26); if (r.again) for (let i = 0; i < 4; i++) { const f = pick(g); if (f) leap(g, f.x, f.y, 3, 120, r.dmg * .6, 'arc', new Set([f])); } }
+    if ((r = on('stormgod')) && every$1(g, 'stormgod', r.cd * s.cooldown)) { storm(g, r.dmg, 'arc', 26); if (r.again) for (let i = 0; i < 4; i++) { const f = pick$1(g); if (f) leap(g, f.x, f.y, 3, 120, r.dmg * .6, 'arc', new Set([f])); } }
     if ((r = on('livingleviathan'))) tails(g, r, dt);
     if ((r = on('dawn'))) { if (every$1(g, 'dawn', r.cd)) { k.dawn = g.time + r.life * amp(g, 'duration'); emit(g, 'flare', { x: p.x, y: p.y }); } if (g.time < (k.dawn || 0) && every$1(g, 'dawnburn', .5)) { let n = 0; each(g, f => { if (seen(g, f, 0)) { n++; strike(g, f, r.dmg, 'dawn', true); } }); several(g, n); } }
     if ((r = on('frozenhorizon'))) { const R = r.reach * A; for (const b of g.bullets) if ((b.x - p.x) ** 2 + (b.y - p.y) ** 2 < R * R) { b.x -= b.vx * dt * .92; b.y -= b.vy * dt * .92; } each(g, f => { if (near(f, p.x, p.y, R - 8)) { f.held = 2; if (small(f)) f.snag = Math.max(f.snag || 0, .1); else chill(f, .2); } else if (f.held > 0 && --f.held <= 0 && r.burst) strike(g, f, r.burst, 'horizon'); }); }
   }
-  const weaponField = g => g.kit.field || 58, pick = g => { for (let i = 0; i < 8; i++) { const f = g.foes[Math.floor(g.rng() * g.foes.length)]; if (f && !f.gone && f.kind !== 'keeper' && seen(g, f, -30)) return f; } return null; };
+  const weaponField = g => g.kit.field || 58, pick$1 = g => { for (let i = 0; i < 8; i++) { const f = g.foes[Math.floor(g.rng() * g.foes.length)]; if (f && !f.gone && f.kind !== 'keeper' && seen(g, f, -30)) return f; } return null; };
   const fallen$2 = (g, x, y, dmg, r) => put$1(g, 'fall', { x, y, life: .32, end() { blast(g, x, y, r, dmg, 'javelin'); if (count(g, q => q.look === 'fire' && q.k === 'zone') < 18) flames(g, x, y, r * .8, 9, 1.6, 'javelin'); } });
   function bite$1(g, f, n) { const l = rank(g, 'leviathanheart'); strike(g, f, f.hp * 4 + 9, 'bite', true); if (!f.gone) return; heal$2(g, n); if (l) g.kit.grown = Math.min(l.most, g.kit.grown + l.gain); emit(g, 'bite', { x: f.x, y: f.y }); }
   // A drone goes straight through whatever is ahead of its prey, and comes back.
@@ -1801,7 +1835,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
     },
     // It does not move: every beat of the heart is a ring. Then the walls answer, and at the end it lashes to both sides.
     heart(g, f, dt) {
-      const step = phase(g, f), a = arena(f.region), m = g.mark; f.x += ((a.x0 + a.x1) / 2 - f.x) * Math.min(1, dt * 3); f.y += (MID * TILE - f.y) * Math.min(1, dt * 3); f.core = step > 1; g.pull = step > 1 && f.t % 10 < 3 ? 48 : 0; if (Math.abs(m.x - f.x) > 60) f.dir = Math.sign(m.x - f.x); f.wait -= dt; if (f.wait > 0 || Math.abs(m.x - f.x) > 620) return;
+      const step = phase(g, f), a = arena(f.region), m = g.mark; f.x += ((a.x0 + a.x1) / 2 - f.x) * Math.min(1, dt * 3); f.y += ((a.y0 + a.y1) / 2 - f.y) * Math.min(1, dt * 3); f.core = step > 1; g.pull = step > 1 && f.t % 10 < 3 ? 48 : 0; if (Math.abs(m.x - f.x) > 60) f.dir = Math.sign(m.x - f.x); f.wait -= dt; if (f.wait > 0 || Math.abs(m.x - f.x) > 620) return;
       const n = f.beat = (f.beat || 0) + 1; f.thump = f.t; if (n % 3 === 1) ring$1(g, f.x, f.y, 26 + step * 3, 96, 'veil', 5, f.t);
       if (n % 6 === 3) { for (let i = 0; i < 4 + step; i++) spawn(g, i % 2 ? 'spore' : 'parasite', f.x + (i % 2 ? 95 : -95), f.y + (i - 2) * 30, { a: aim(g, f) + (i - 2) * .5, dir: Math.sign(m.x - f.x) || 1, wave: 30, plain: true }); f.wait = 1; return; }
       if (step > 1 && n % 6 === 5) { for (let i = 0; i < 7; i++) zone$1(g, m.x + (m.vx || 0) * i * .22, m.y + (g.rng() - .5) * 150, 34, .9 + i * .12, 'acid', 20); f.wait = 1.4; return; }
@@ -2387,7 +2421,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
 
   // How the bosses behave: how they come in, wake, change their body, call their own waves and choose what to do next.
   // Each act is a small plan with a warning, a blow and a rest. What each boss uses is in data/bosses.js.
-  const who = g => g.mark || g.player, mid = f => { const a = arena(f.region); return [(a.x0 + a.x1) / 2, MID * TILE]; };
+  const who = g => g.mark || g.player, mid = f => { const a = arena(f.region); return [(a.x0 + a.x1) / 2, (a.y0 + a.y1) / 2]; };
   // Towards a point, with weight: it speeds up, drifts and brakes. Returns how far it is.
   function go(f, x, y, v, dt, grip = 2.6) { const dx = x - f.x, dy = y - f.y, d = Math.hypot(dx, dy) || 1, k = v * Math.min(1, d / 80), q = Math.min(1, dt * grip); f.mx = (f.mx || 0) + (dx / d * k - (f.mx || 0)) * q; f.my = (f.my || 0) + (dy / d * k - (f.my || 0)) * q; f.x += f.mx * dt; f.y += f.my * dt; return d; }
   const inside = (f, m = 205) => { const a = arena(f.region); f.x = clamp(f.x, a.x0 + m, a.x1 - m); f.y = clamp(f.y, a.y0 + 105, a.y1 - 105); }, face = (g, f) => { f.dir = Math.sign(who(g).x - f.x) || f.dir; };
@@ -2477,7 +2511,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
     // The breath. Debris falls and makes shelters: break in through the loose side, away from it, and stay in the hollow until it ends.
     breath(g, f, dt, a) {
       const B = data.FIGHT.breath, b = arena(f.region), p = g.player; g.pull = 0; if (!a.on) { a.on = true; a.side = p.x > (b.x0 + b.x1) / 2 ? -1 : 1; a.x = a.side < 0 ? b.x0 + 225 : b.x1 - 225; a.spots = []; emit(g, 'breath', { x: f.x, y: f.y }); }
-      f.dir = -a.side; if (a.t < B.fall + B.load) { go(f, a.x, MID * TILE, 330, dt, 4); inside(f); }
+      f.dir = -a.side; if (a.t < B.fall + B.load) { go(f, a.x, (b.y0 + b.y1) / 2, 330, dt, 4); inside(f); }
       if (a.t > .35 && !a.fell) { a.fell = true; for (let i = 0; i < 90 && a.spots.length < B.spots; i++) { const k = 1 + i / 30, x = clamp(p.x + (g.rng() - .5) * 420 * k, b.x0 + 110, b.x1 - 110), y = clamp(p.y + (a.spots.length ? 1 : -1) * (50 + g.rng() * 100 * k), b.y0 + 70, b.y1 - 70), tx = Math.round(x / TILE) - WIDE / 2, ty = Math.round(y / TILE) - 2; if (Math.abs(x - a.x) < 330 || a.spots.some(s => Math.abs(s[0] - tx) < 13 && Math.abs(s[1] - ty) < 9) || !room(g, tx, ty)) continue; a.spots.push([tx, ty]); for (const q of [-42, 0, 42]) zone(g, (tx + 4) * TILE + q, (ty + 2.5) * TILE, 34, B.fall - .4, 'rock', 14); } if (!a.spots.length) return true; }
       if (a.t > B.fall && !g.cover && !a.burnt) g.cover = { t: 0, list: a.spots.map(([x, y]) => shelter(g, f, x, y, -a.side)) }; if (g.cover) { g.cover.t += dt; openGates(g, dt); }
       if (a.t < B.fall + B.load) { f.maw = clamp((a.t - .3) / (B.fall + B.load - .3), 0, 1); g.bullets.length = Math.min(g.bullets.length, 24); return false; }
@@ -2509,6 +2543,38 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   function stepRays(g, dt) { const p = g.player; for (const r of g.rays) { r.t += dt; if (r.by.gone) { r.gone = true; continue; } r.x = r.by.x; r.y = r.by.y; if (r.t > r.warn * .6) r.a += r.va * dt; if (r.t > r.warn) { if (!r.hot) { r.hot = true; emit(g, 'ray'); } const c = Math.cos(r.a), s = Math.sin(r.a), dx = p.x - r.x, dy = p.y - r.y, u = dx * c + dy * s; if (u > 20 && u < r.len && Math.abs(dy * c - dx * s) < r.h + 5) maul(g, data.FIGHT.maul.ray, r.by.kind); } if (r.t > r.life) r.gone = true; } if (g.rays.some(r => r.gone)) g.rays = g.rays.filter(r => !r.gone); }
   // What the bar says during an act, and how much reaches a boss because of what it is doing (null: as always).
   const actSoak = f => f.sleeps || f.enter > 0 || f.morph > 0 || f.ward > 0 || f.hid > 0 ? 0 : f.weary > 0 ? data.FIGHT.weary : null;
+
+  // The secret rooms of a region, dug in the solid ground over and under its arena. They are planned with the map and stay whole rock until the
+  // wall that leads to them is broken: that way nothing gives them away, neither the map, nor the view through the walls, nor an arrow.
+  // Each room opens the way to the next one the same way. What is in them is in data/secrets.js.
+  // Digs a room for real, with the wall to the next one and what it holds.
+  function uncover(g, s, n) {
+    const w = g.world, q = s.rooms[n], next = s.rooms[n + 1], X0 = s.region * REGION_W, r = rng(w.seed * 911 + s.region * 37 + s.side * 5 + n), last = !next; q.open = true;
+    for (const i of q.tiles) if (w.tiles[i] === SOLID) { w.tiles[i] = EMPTY; w.back[i] = s.gate ? 0 : 1; w.changed.push(i); } if (next) for (const i of next.plug) if (w.tiles[i] === SOLID) { w.tiles[i] = CRACKED; w.back[i] = 1; w.hp.set(i, 45); w.changed.push(i); } w.version++;
+    const mid = { x: (X0 + q.x + .5) * TILE, y: (q.y + .5) * TILE }, put = (kind, dx, dy, more) => g.items.push({ kind, x: mid.x + dx * TILE, y: mid.y + dy * TILE, region: s.region, t: 0, still: true, value: 5, ...more }), hoard = m => { for (let i = 0; i < 12; i++) put('credit', Math.cos(i * .5236) * m, Math.sin(i * .5236) * m * .62); };
+    furnish(w, s, q, r); emit(g, 'uncover', { x: (q.plug[0] % MAP_W + .5) * TILE, y: q.plug.reduce((t, i) => t + Math.floor(i / MAP_W) + .5, 0) / q.plug.length * TILE });
+    if (s.gate) { w.doors.push(s.gate); s.who = pick(data.LURKERS.filter(k => !data.STAGES[g.route[s.region]].boss.includes(k)), r); return; }
+    if (!last) { hoard(5); put('core', 0, 0, { value: data.SECRET.cores }); return; }
+    g.secretTotal++; const ship = Object.keys(data.HIDDEN).filter(id => !g.found.includes(id)), rooms = data.STAGES.map((t, i) => i).filter(i => data.STAGES[i].room && !g.route.includes(i));
+    if (s.holds === 'ship' && ship.length) put('hulk', 0, 0, { ship: pick(ship, r), secret: true }); else if (s.holds === 'portal' && rooms.length && g.route.length < LEGS - 3) g.portals.push({ to: pick(rooms, r), secret: true, hid: true, ...mid, leg: s.region, t: 0 });
+    else { const list = data.SECRET.prize[s.rooms.length - 1]; list.forEach((kind, i) => put(kind, (i - (list.length - 1) / 2) * 4, 0, i ? {} : { secret: true })); hoard(6); }
+  }
+  const pick = (list, r) => list[Math.floor(r() * list.length)];
+  // Scenery of the region on the floors and the ceilings of the room, only of what the region already has.
+  function furnish(w, s, q, r) {
+    const kinds = [...new Set((w.decor[s.region] || []).filter(d => d.side).map(d => `${d.side} ${d.kind}`))]; if (!kinds.length) return; const taken = [], X0 = s.region * REGION_W, tile = (x, y) => w.tiles[y * MAP_W + X0 + x], many = s.gate ? 16 : 6;
+    for (let i = 0, n = 0; i < 160 && n < many; i++) {
+      const [sign, kind] = pick(kinds, r).split(' '), side = +sign, [, W, H] = sizeOf(kind) || [0, 9, 9], x = Math.round(q.x + (r() - .5) * (q.w - W - 4)), from = Math.round(q.y); if (tile(x, from) || Math.abs(x + W / 2 - LEFT$1) < 7) continue; let y = from; while (!tile(x, y)) y += side; if (taken.some(t => t.side === side && Math.abs(t.x - x) < (t.W + W) / 2 + 1)) continue;
+      let fits = Math.abs(y - from) > H + 1 || s.gate; for (let k = 0; k < W && fits; k++) { fits = tile(x + k, y) === SOLID; for (let j = 1; j <= H && fits; j++) fits = !tile(x + k, y - side * j) || j === 1 && W > 4; } if (!fits) continue;
+      n++; taken.push({ side, x, W }); w.decor[s.region].push({ kind, x: (X0 + x + W / 2) * TILE, y: (side > 0 ? y : y + 1) * TILE, side, region: s.region, phase: r() });
+    }
+  }
+  function stepSecrets(g) {
+    const w = g.world, p = g.player; for (const s of w.secrets) {
+      if (s.region !== g.here) continue; if (s.seen !== w.version) { s.seen = w.version; s.rooms.forEach((q, n) => { if (!q.open && (!n || s.rooms[n - 1].open) && q.plug.some(i => w.tiles[i] === EMPTY)) uncover(g, s, n); }); }
+      if (s.who && !s.met && !boss(g)) { const a = arena(s.gate.lair); if (p.x > a.x0 + 60 && p.x < a.x1 && p.y > a.y0 && p.y < a.y1) { s.met = true; awake(g, s.who, a, s.gate.lair); } }
+    }
+  }
 
   // What the weapon of the ship does from its fifth level on, more and more often and stronger. Its numbers are in data/own.js.
   // It goes on when the weapon has evolved: what is inside an evolution keeps its level and goes up with it.
@@ -2657,11 +2723,11 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   // A boss in pieces falls when its rule says so.
   const fell = (g, f) => destroy(g, f, 'rig');
   function destroy(g, f, id) {
-    const info = data.FOES[f.kind]; f.gone = true; g.kills++; g.streak = (g.streak || 0) + 1; if (g.ship === 'bubble' && info.xp && g.rng() < 1 / 12) for (let i = 0; i < 4; i++) shard(g, f.x + (g.rng() - .5) * 30, f.y + (g.rng() - .5) * 30, info.xp); if (f.kind === 'devourer') slay(g, f); g.hope = Math.min(HOPE_MAX, g.hope + (info.elite || info.boss ? 22 : .62) * stats(g).hope); if (g.ship === 'weaver' && ++g.meal % 12 === 0) mend(g, 1); if (g.ship === 'singularity' && !info.blast && g.rng() < .1) { g.implode = (g.implode || 0) + 1; if (g.implode < 4) blast(g, f.x, f.y, 46, 26 * (1 + g.level * .085)); g.implode--; } if (g.ship === 'ark' && info.xp && g.rng() < .008) drop(g, f.x, f.y - 6, 'repair'); if (f.goal) advance(g, f.region, f.x, f.y); reap(g, f); fallen$1(g, f); fallen(g, f); if (info.elite) did(g, 'elites'); if (info.boss) { clean(g, f); emit(g, 'beaten', { kind: f.kind }); } if (info.boss || info.elite) drop(g, f.x + 18, f.y, 'core', (info.boss ? data.CORES.boss : data.CORES.elite) * (g.ship === 'corsair' ? 2 : 1)); else if (f.champ && g.rng() < data.CORES.champ) drop(g, f.x, f.y - 8, 'core', 1); if (f.convoy && g.event?.id === 'convoy') { for (let i = 0; i < 3; i++) drop(g, f.x + (i - 1) * 14, f.y, 'credit'); if (--g.event.left <= 0) drop(g, f.x, f.y - 16, 'chest'); } if (f.kind === 'generator') for (let i = 0; i < 4; i++) drop(g, f.x + (g.rng() - .5) * 40, f.y + (g.rng() - .5) * 26, 'credit'); if (info.boss || f.kind === 'devourer') { fall(g, f); emit(g, 'boom', { x: f.x, y: f.y, r: 28, kind: 'plate' }); } else emit(g, 'boom', { x: f.x, y: f.y, r: info.r, kind: f.kind }); felled(g, f, id);
+    const info = data.FOES[f.kind]; f.gone = true; g.kills++; g.streak = (g.streak || 0) + 1; if (g.ship === 'bubble' && info.xp && g.rng() < 1 / 12) for (let i = 0; i < 4; i++) shard(g, f.x + (g.rng() - .5) * 30, f.y + (g.rng() - .5) * 30, info.xp); if (f.kind === 'devourer') slay(g, f); g.hope = Math.min(HOPE_MAX, g.hope + (info.elite || info.boss ? 22 : .62) * stats(g).hope); if (g.ship === 'weaver' && ++g.meal % 12 === 0) mend(g, 1); if (g.ship === 'singularity' && !info.blast && g.rng() < .1) { g.implode = (g.implode || 0) + 1; if (g.implode < 4) blast(g, f.x, f.y, 46, 26 * (1 + g.level * .085)); g.implode--; } if (g.ship === 'ark' && info.xp && g.rng() < .008) drop(g, f.x, f.y - 6, 'repair'); if (f.goal) advance(g, f.region, f.x, f.y); reap(g, f); fallen$1(g, f); fallen(g, f); if (info.elite) did(g, 'elites'); if (info.boss) { clean(g, f); emit(g, 'beaten', { kind: f.kind, hidden: f.region % 1 > 0 }); } if (info.boss || info.elite) drop(g, f.x + 18, f.y, 'core', (info.boss ? data.CORES.boss : data.CORES.elite) * (g.ship === 'corsair' ? 2 : 1)); else if (f.champ && g.rng() < data.CORES.champ) drop(g, f.x, f.y - 8, 'core', 1); if (f.convoy && g.event?.id === 'convoy') { for (let i = 0; i < 3; i++) drop(g, f.x + (i - 1) * 14, f.y, 'credit'); if (--g.event.left <= 0) drop(g, f.x, f.y - 16, 'chest'); } if (f.kind === 'generator') for (let i = 0; i < 4; i++) drop(g, f.x + (g.rng() - .5) * 40, f.y + (g.rng() - .5) * 26, 'credit'); if (info.boss || f.kind === 'devourer') { fall(g, f); emit(g, 'boom', { x: f.x, y: f.y, r: 28, kind: 'plate' }); } else emit(g, 'boom', { x: f.x, y: f.y, r: info.r, kind: f.kind }); felled(g, f, id);
     if (info.xp >= 20) for (let i = 0; i < 10; i++) shard(g, f.x + (g.rng() - .5) * 50, f.y + (g.rng() - .5) * 40, info.xp / 10); else if (info.xp) shard(g, f.x, f.y, info.xp * (f.champ ? 5 : 1)); if (info.splits) for (let i = -1; i < 2; i++) spawn(g, info.splits, f.x, f.y + i * 12, { dir: f.dir, wave: 40 + i * 30, plain: true }); if (info.blast) blast(g, f.x, f.y, info.blast, 55 * data.RISE.hp(clock(g)) / stats(g).damage);
     if (f.kind === 'crate') drop(g, f.x, f.y, pickItem(g)); else if (info.elite || info.boss) drop(g, f.x, f.y, 'chest'); else if (f.champ || g.rng() < (info.xp ? .08 : 0)) drop(g, f.x, f.y, 'credit');
     if (info.boss) { endAct(g, f); for (let i = 0; i < 8; i++) shard(g, f.x + (g.rng() - .5) * 60, f.y + (g.rng() - .5) * 60, needFor(g.level) * 1.2 / 8); // what its fight has not let gather
-      g.bullets.length = g.lashes.length = 0; g.pull = 0; g.bossOf[f.region] = 2; for (const o of g.foes) if (!o.gone && !data.FOES[o.kind].fixed && seen(g, o) && o.kind !== 'devourer') { o.gone = true; emit(g, 'boom', { x: o.x, y: o.y, r: 6, kind: o.kind }); } for (const q of g.shards) q.pulled = true; openPortals(g, f.region); mend(g, 40); g.zones.length = 0; emit(g, 'gate', { region: f.region, kind: g.route[f.region] }); }
+      g.bullets.length = g.lashes.length = 0; g.pull = 0; const hidden = f.region % 1 > 0; if (hidden) { g.secrets++; g.secretTotal++; drop(g, f.x - 18, f.y, data.SECRET.spoils); } else g.bossOf[f.region] = 2; for (const o of g.foes) if (!o.gone && !data.FOES[o.kind].fixed && seen(g, o) && o.kind !== 'devourer') { o.gone = true; emit(g, 'boom', { x: o.x, y: o.y, r: 6, kind: o.kind }); } for (const q of g.shards) q.pulled = true; mend(g, 40); g.zones.length = 0; if (!hidden) { openPortals(g, f.region); emit(g, 'gate', { region: f.region, kind: g.route[f.region] }); } }
   }
   function pickItem(g) { const list = Object.entries(data.ITEMS); let n = g.rng() * list.reduce((s, [, i]) => s + i.weight, 0); for (const [id, i] of list) if ((n -= i.weight) <= 0) return id; return 'repair'; }
   const drop = (g, x, y, kind, value = 1) => g.items.push({ x, y, kind, value, t: 0 });
@@ -2837,10 +2903,15 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
     return base * (1 + over * .35) * (beat > 38 && g.stay > 30 ? .45 : .78 + beat / 38 * .5) * g.heat * fit * data.paceOf('crowd', g.threat);
   }
   function pickFoe(g, s, fight) { const all = Object.entries(s.mix).filter(([, [, from]]) => g.threat >= from), mix = fight ? all.slice(0, 1) : all; let n = g.rng() * mix.reduce((q, m) => q + m[1][0], 0); for (const [id, [w]] of mix) if ((n -= w) <= 0) return id; return mix[0][0]; }
+  // A boss enters its hall, from the end the ship looks at. `region`: that of the hall, which may be a secret one.
+  function awake(g, kind, a, region) {
+    const p = g.player; for (const f of g.foes) if (f.kind === 'keeper') f.gone = true; const f = spawn(g, kind, p.dir > 0 ? a.x1 - 60 : a.x0 + 60, clamp(p.y, a.y0 + 60, a.y1 - 60), { region, wait: 2.2 }); f.dir = Math.sign(p.x - f.x) || 1; clearField(g, f);
+    if (data.BOSSES[f.kind]?.sleeps) { f.sleeps = true; f.x = (a.x0 + a.x1) / 2; f.y = (a.y0 + a.y1) / 2; } else f.enter = data.FIGHT.enter; emit(g, 'boss', { kind: f.kind });
+  }
   function direct(g, dt) {
-    const fight = boss(g), p = g.player, here = g.here, s = home(g), a = arena(here), inside = p.x > a.x0 + 60 && p.x < a.x1; g.stay += dt; g.note -= dt;
-    if (inside && !g.bossOf[here]) { if (g.beacons[here] >= BEACONS) { g.bossOf[here] = 1; for (const f of g.foes) if (f.kind === 'keeper') f.gone = true; const f = spawn(g, g.want || (data.FOES[s.boss[0]]?.rig && g.rng() < .7 ? s.boss[0] : one(g, s.boss)), p.dir > 0 ? a.x1 - 60 : a.x0 + 60, clamp(p.y, a.y0 + 60, a.y1 - 60), { region: here, wait: 2.2 }); f.dir = Math.sign(p.x - f.x) || 1; clearField(g, f); if (data.BOSSES[f.kind]?.sleeps) { f.sleeps = true; f.x = (a.x0 + a.x1) / 2; f.y = MID * TILE; } else f.enter = data.FIGHT.enter; emit(g, 'boss', { kind: f.kind }); } else if (g.note <= 0) { g.note = 9; emit(g, 'locked', { left: BEACONS - g.beacons[here], mission: g.missions[here] }); } }
-    stepPortals(g, dt); if (g.state !== 'play' || g.here !== here) return; stepDoors(g, dt); stepHunt(g, dt); if (s.room) { reaper(g, 80); return; }
+    const fight = boss(g), p = g.player, here = g.here, s = home(g), a = arena(here), inside = p.x > a.x0 + 60 && p.x < a.x1 && p.y > a.y0 && p.y < a.y1; g.stay += dt; g.note -= dt;
+    if (inside && !g.bossOf[here]) { if (g.beacons[here] >= BEACONS) { g.bossOf[here] = 1; awake(g, g.want || (data.FOES[s.boss[0]]?.rig && g.rng() < .7 ? s.boss[0] : one(g, s.boss)), a, here); } else if (g.note <= 0) { g.note = 9; emit(g, 'locked', { left: BEACONS - g.beacons[here], mission: g.missions[here] }); } }
+    stepPortals(g, dt); if (g.state !== 'play' || g.here !== here) return; stepDoors(g, dt); stepSecrets(g); stepHunt(g, dt); if (s.room) { reaper(g, 80); return; }
     if ((g.spawnWait -= dt) <= 0 && fight) g.spawnWait = .45; // During the fight only the waves of the boss come.
     if (g.spawnWait <= 0) {
       g.spawnWait = .45; const alive = g.foes.reduce((n, f) => n + (!data.FOES[f.kind].fixed && !f.asleep), 0), want = quota(g) * (g.beast ? .4 : 1) * (g.bossOf[here] === 2 ? .7 : 1); let n = alive < want ? Math.min(13, Math.ceil((want - alive) * .2)) : g.rng() < .3 && alive < want * 1.35 ? 1 : 0;
@@ -2919,10 +2990,10 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
 
   // What is remembered between games: totals of all of them, which ships they open, the cores and what was bought with them.
   function createLog(read, write) {
-    const log = { kills: 0, secrets: 0, wins: 0, runs: 0, devourer: 0, rooms: 0, drifts: 0, deepest: 0, reach: 0, missions: 0, kinds: 0, bosses: 0, diamonds: 0, code: 0, cores: 0, healed: 0 }; for (const id of [...TOTALS, ...Object.keys(BESTS)]) log[id] = 0; for (const id in data.PRIZES) log['beat_' + data.PRIZES[id]] = 0; data.STAGES.forEach((s, i) => { log['boss' + i] = 0; }); for (const id of Object.keys(data.MISSIONS)) log['done_' + id] = 0; for (const [id, s] of Object.entries(data.SHIPS)) if (s.found != null) log['ship_' + id] = 0; for (const id of Object.keys(data.PERKS)) log['perk_' + id] = 0;
+    const log = { kills: 0, secrets: 0, wins: 0, runs: 0, devourer: 0, rooms: 0, drifts: 0, deepest: 0, reach: 0, missions: 0, kinds: 0, bosses: 0, diamonds: 0, code: 0, cores: 0, healed: 0 }; for (const id of [...TOTALS, ...Object.keys(BESTS)]) log[id] = 0; for (const id in data.PRIZES) log['beat_' + data.PRIZES[id]] = 0; data.STAGES.forEach((s, i) => { log['boss' + i] = 0; }); for (const id of Object.keys(data.MISSIONS)) log['done_' + id] = 0; for (const [id, s] of Object.entries(data.SHIPS)) if (s.found != null) log['ship_' + id] = 0; for (const id of Object.keys(data.HIDDEN)) log['ship_' + id] = 0; for (const id of Object.keys(data.PERKS)) log['perk_' + id] = 0;
     // The best level reached with each upgrade of the runs: what was never carried stays hidden in the collection.
     for (const id of Object.keys(data.WEAPONS)) log['weapon_' + id] = log['evolution_' + id] = 0; for (const id of Object.keys(data.MODULES)) log['module_' + id] = 0; for (const id of Object.keys(data.FUSIONS)) log['fusion_' + id] = 0; for (const id of Object.keys(data.AMPS)) log[id] = 0;
-    try { const old = JSON.parse(read() || '{}'); for (const [k, v] of Object.entries(old)) if (k in log) log[k] = Math.max(0, Number(v) || 0); if (!('healed' in old)) for (const [id, [stat, n]] of Object.entries(data.BEFORE)) if (old[stat] >= n) log[data.SHIPS[id].unlock.stat] = data.SHIPS[id].unlock.need; } catch { /* a broken record starts again */ }
+    try { const old = JSON.parse(read() || '{}'); for (const [k, v] of Object.entries(old)) if (k in log) log[k] = Math.max(0, Number(v) || 0); if (!('healed' in old)) for (const [id, [stat, n]] of Object.entries(data.BEFORE)) if (old[stat] >= n) log[data.SHIPS[id].unlock.stat] = data.SHIPS[id].unlock.need; for (const [id, n] of Object.entries(data.HIDDEN)) if (!('ship_' + id in old) && old.secrets >= n) log['ship_' + id] = 1; } catch { /* a broken record starts again */ }
     if (!log.reach) log.reach = log.deepest; // records from before the arsenal had tiers
     for (const [id, p] of Object.entries(data.PERKS)) log['perk_' + id] = Math.min(p.max, Math.floor(log['perk_' + id])); log.cores = Math.floor(log.cores);
     const open = id => { const u = data.SHIPS[id].unlock; return !u || log[u.stat] >= u.need; }, keep = () => write(JSON.stringify(log)), level = id => log['perk_' + id], cost = id => level(id) < data.PERKS[id].max ? data.perkCost(id, level(id)) : 0;
@@ -2936,7 +3007,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
       deeds(g) { if (trial) return []; const d = g.deeds || {}, more = []; for (const k of TOTALS) if (d[k]) { more.push([k, d[k]]); d[k] = 0; } for (const [k, f] of Object.entries(BESTS)) if (f(g) > log[k]) more.push([k, f(g) - log[k]]); if (!more.length) return []; const before = Object.keys(data.SHIPS).filter(open); for (const [k, n] of more) log[k] += n; keep(); return Object.keys(data.SHIPS).filter(id => open(id) && !before.includes(id)); },
       // Notes what the ship of a run carries, and returns what had never been carried before.
       meet(g) { if (trial) return []; const first = []; let changed = false; const note = (kind, id, n) => { const k = `${kind}_${id}`; if (n > log[k]) { if (!log[k]) first.push([kind, id]); log[k] = n; changed = true; } }; for (const [id, n] of Object.entries(g.weapons)) note('weapon', id, n); for (const id of Object.keys(g.evolved)) note('evolution', id, levelOf(g, 'evo_' + id)); for (const [id, n] of Object.entries(g.modules)) note('module', id, n); for (const [id, n] of Object.entries(g.fused)) note('fusion', id, n); for (const [id, n] of Object.entries(g.amps)) note('amp', id.slice(4), n); if (changed) keep(); return first; },
-      level, cost, get perks() { return Object.fromEntries(Object.keys(data.PERKS).map(id => [id, level(id)])); }, get found() { return Object.keys(data.SHIPS).filter(id => data.SHIPS[id].found != null && open(id)); },
+      level, cost, get perks() { return Object.fromEntries(Object.keys(data.PERKS).map(id => [id, level(id)])); }, get found() { return Object.keys(data.SHIPS).filter(id => (data.SHIPS[id].found != null || data.HIDDEN[id]) && open(id)); },
       buy(id) { const c = cost(id); if (!c || log.cores < c) return false; log.cores -= c; log['perk_' + id]++; keep(); return true; },
       // Everything spent so far, and a way to have it back.
       get spent() { let n = 0; for (const id of Object.keys(data.PERKS)) for (let i = 0; i < level(id); i++) n += data.perkCost(id, i); return n; },
@@ -2965,6 +3036,9 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   for (const t of data.THEMES) RIVALS.push({ kind: t.boss, stage: data.STAGE.slipstream, theme: t.art, name: data.FOES[t.boss].boss, place: 'Slipstream' });
   RIVALS.push({ kind: 'devourer', stage: data.STAGE.belt, name: 'The Devourer', place: 'It comes at once' }, { kind: '', stage: data.STAGE.belt, name: 'No boss', place: 'The start of a region' });
 
+  // A secret room of each kind, in front of the wall that hides it.
+  for (const [holds, name] of [['chest', 'Secret rooms: chests'], ['ship', 'Secret rooms: a ship'], ['portal', 'Secret rooms: a portal'], ['boss', 'Secret rooms: a boss']]) RIVALS.push({ kind: 'secret-' + holds, holds, stage: data.STAGE.belt, name, place: 'In front of the wall' });
+
   const HUNTS = ['Off', 'Normal', '1 minute left', 'Full: it comes'], WORKS = ['Nothing', 'Yours', 'Everything'], NOTHING = () => ({ weapons: {}, modules: {}, evolved: {}, fused: {}, amps: {}, power: {} });
   const PLAN = () => ({ boss: 'bastion', ship: 'vanguard', depth: 0, minute: 0, level: 1, work: 1, hunt: 0, safe: 0, gun: 'focus', guns: 1, missile: '', missiles: 1, gear: NOTHING() });
 
@@ -2985,8 +3059,14 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
     g.time = plan.minute * 60; g.head = 0; g.pending = []; g.level = plan.level; g.tier = Math.max(g.tier, data.tierOf(plan.depth + 1)); g.events.length = 0; g.safe = !!plan.safe; g.hope = HOPE_MAX; equip(g, plan.gear); g.threat = threatOf(g);
     const s = stats(g); p.hull = s.hull; p.charges = s.charges; const hunt = r.kind === 'devourer' ? 3 : plan.hunt; g.slain = !hunt; if (hunt) g.doom = [0, Math.max(g.time + data.DEVOURER.warn + 1, data.DEVOURER.at + data.DEVOURER.extra * plan.depth), g.time + data.DEVOURER.warn, g.time][hunt]; if (hunt === 3) g.woken = true;
     if (lane) { const L = g.lane; g.world.growths.length = 0; Object.assign(L, { x: X0 + data.LANE.stop * TILE, next: data.SCRIPT.length, scroll: 0, guard: worth(g).hits, gun: plan.gun, arms: { [plan.gun]: plan.guns, ...(plan.missile ? { [plan.missile]: plan.missiles } : {}) } }); p.x = L.x - g.view.w * .55; p.y = CY; }
+    else if (r.holds) { buried(g, r.holds); }
     else if (r.kind && r.kind !== 'devourer') { const a = arena(g.here); g.want = r.kind; g.round[g.here] = 1; g.beacons[g.here] = BEACONS; p.x = a.x0 + 72; p.y = MID * TILE; }
     return g;
+  }
+  // Builds the region again until it has that room, and leaves the ship before its wall.
+  function buried(g, holds) {
+    const w = g.world, leg = g.here; for (let i = 0; i < 40; i++) { wipe(w, leg); w.seed = g.seed + i * 101; w.want = holds; buildRegion(w, leg, g.route[leg]); if (w.secrets.some(s => s.region === leg)) break; } w.want = null; g.foes.length = g.items.length = 0; settle(g, leg); arrive(g, leg);
+    const s = w.secrets.find(s => s.region === leg), i = s.rooms[0].plug[9]; Object.assign(g.player, { x: (i % MAP_W - 6) * TILE, y: (Math.floor(i / MAP_W) + .5) * TILE }); for (const f of g.foes) if (Math.hypot(f.x - g.player.x, f.y - g.player.y) < 260) f.gone = true;
   }
   const threatOf = g => 1 + Math.floor(clock(g) / data.THREAT);
   // The threat that a plan gives, to show it before starting.

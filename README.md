@@ -1,4 +1,4 @@
-# Veilfarers Survivors: The Approach (0.35)
+# Veilfarers Survivors: The Approach (0.36)
 
 Juego de naves en 2D con exploración y mejoras al estilo de *Vampire Survivors*. Se juega en local. **Los textos del juego están en inglés**; esta documentación, en español.
 
@@ -25,6 +25,7 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 - **La nave nunca se para.** Al pulsar hacia atrás da la vuelta.
 - **Once regiones y tres salas secretas.** Dos misiones en cada región; después, el jefe y los portales.
 - **Mapas en vertical, con puertas.** Pasillos, pozos y cruces. La puerta ámbar pide el pase de acceso, la verde su consola, la roja vencer a su guardián, y la azul, la del jefe, las dos misiones.
+- **Salas ocultas.** Algunas paredes se rompen y descubren salas que no están en el mapa: cofres especiales, tres naves que solo están ahí, un portal o un jefe secreto. Nunca hacen falta para seguir.
 - **Siempre dos caminos.** Tras cada jefe se elige entre dos caminos, y no se vuelve atrás. Desde la cuarta región uno de los dos acaba la partida y el otro sigue. Ciertas combinaciones de regiones abren un portal a una sala secreta.
 - ***The Slipstream*.** Tras la primera región, y luego cada tres, se abre un tercer portal en el centro: una fase lateral clásica, con objetos que suben de nivel 1 a 10, disparo cargado y jefe propio. Es opcional; la nave entra con su arma principal, su poder y sus mejoras pasivas, y el resto del arsenal vuelve al salir. Hay doce escenarios, con torretas, sierras, pistones, serpientes y compuertas, y un jefe distinto en cada uno. Hay tres naves; el escudo aguanta un golpe y vuelve a los 2 minutos, y cada golpe más quita entre un cuarto y la mitad del casco. Cada nave tiene su disparo cargado; quien la supera elige un arma élite, y sin perder ninguna gana una nave.
 - **Jefes.** Cada uno llama a sus propias oleadas y tiene sus ataques y defensas; dos duermen hasta que te acercas y tres cambian de forma.

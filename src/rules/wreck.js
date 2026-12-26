@@ -21,7 +21,7 @@ export function fall(g, f) {
   g.wreck = { f, t: 0, n: 0, next: .15, parts, lane: !!g.lane, region: g.here };
 }
 export function stepWreck(g, dt) {
-  const w = g.wreck; if (!w) return; if (w.region !== g.here || w.lane !== !!g.lane) { g.wreck = null; return; } w.t += dt; const floorY = x => w.lane ? ground(g.world, x, 1) : arena(w.region).y1;
+  const w = g.wreck; if (!w) return; if (Math.floor(w.region) !== g.here || w.lane !== !!g.lane) { g.wreck = null; return; } w.t += dt; const floorY = x => w.lane ? ground(g.world, x, 1) : arena(w.region).y1;
   for (const q of w.parts) {
     if ((q.wait -= dt) > 0) { q.jolt = (luck(floor(w.t * 30) + q.x) - .5) * 3; continue; } q.jolt = 0; if (q.down) continue; q.v ??= max(W.v, (floorY(q.x) - q.y) / 5); q.vy = min(q.v, q.vy + W.g * dt); /* what starts very high falls faster: all of it has to arrive */ q.x += q.vx * dt; q.y += q.vy * dt; q.a += q.va * dt; if (q.whole && abs(q.a) > W.lean) q.va = 0;
     if (q.y + q.low >= floorY(q.x)) { q.y = min(q.y, max(floorY(q.x) - q.low, q.y - q.vy * dt)); q.down = true; emit(g, 'boom', { x: q.x, y: q.y + q.low * .6, r: 20, kind: 'wreck' }); }

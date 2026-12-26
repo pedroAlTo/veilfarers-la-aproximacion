@@ -56,7 +56,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     return { html: () => `<div class="deck">${bar('Hangar', `${FLEET.filter(log.open).length} / ${FLEET.length} ships available`, 'home', log.totals.cores)}<div class="split"><div class="grid bays" data-scroll role="group" aria-label="Ship">${FLEET.map(tile).join('')}</div><aside class="glass dossier">${sheet(ui.shown)}</aside></div></div>` };
   }
 
-  const version = "0.35.0";
+  const version = "0.36.0";
 
   // The first screen, over the hangar, and how to play.
   function createTitle(ui) {
@@ -231,7 +231,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     const ON = {
       stage: e => { const s = data.STAGES[e.kind], all = ui.log.totals; count('regions', 1); if (s.lane) { count('drifts', 1); return; } if (s.room) { count('rooms', 1); return; } const life = e.depth + 1 - ui.g.from; if (life > all.reach) count('reach', life - all.reach); if (e.depth + 1 > all.deepest) count('deepest', e.depth + 1 - all.deepest); },
       slain: () => count('devourer', 1), missiondone: e => { if (!ui.log.totals['done_' + e.id]) count('kinds', 1); count('done_' + e.id, 1); count('missions', 1); }, cores: e => count('cores', e.n), win: () => count('wins', 1),
-      gate: e => { count('boss' + e.kind, 1); count('bosses', 1); }, beaten: e => { if ('beat_' + e.kind in ui.log.totals) count('beat_' + e.kind, 1); },
+      gate: e => { count('boss' + e.kind, 1); count('bosses', 1); }, beaten: e => { if (e.hidden) { count('bosses', 1); count('secrets', 1); } if ('beat_' + e.kind in ui.log.totals) count('beat_' + e.kind, 1); },
       found: e => { if (!e.ship || ui.log.trial) return; ui.log.add('ship_' + e.ship, 1); ui.won.push(e.ship); ui.unlock.add(e.ship, data.UNVEIL.at + data.UNVEIL.leave + .4); }, unveil: e => speak(say(e.ship ? data.FOUND_WORDS : data.WRECK_WORDS), 5),
       item: e => { if (e.secret) count('secrets', 1); if (e.text) speak(e.text); },
     };

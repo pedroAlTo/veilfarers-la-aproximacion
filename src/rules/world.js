@@ -3,6 +3,7 @@
 // shafts (rules/layout.js) with the arena of its boss at the end, behind a gate. No drawing here.
 import { STAGES } from '../data/regions.js';
 import { buildLane } from './lane-map.js';
+import { hide } from './burrows.js';
 import { PASSAGES } from '../data/passages.js';
 import { layout, COLS, CELL_W, CELL_H } from './layout.js';
 // A region is REGION_W × MAP_H tiles. Its arena goes from ARENA to END, HALL tiles over and under the middle.
@@ -13,8 +14,9 @@ export const EMPTY = 0, SOLID = 1, CRACKED = 2, PANEL = 3, GATE = 4;
 export const WORLD_W = MAP_W * TILE, WORLD_H = MAP_H * TILE;
 export const legAt = x => Math.max(0, Math.min(LEGS - 1, Math.floor(x / TILE / REGION_W)));
 // Inside a region, away from its walls.
-export const within = (leg, x, y, m = 40) => x > leg * REGION_W * TILE + m && x < (leg * REGION_W + END) * TILE - m && y > m && y < WORLD_H - m;
-export const arena = r => ({ x0: (r * REGION_W + ARENA) * TILE, x1: (r * REGION_W + END) * TILE, y0: (MID - HALL) * TILE, y1: (MID + HALL) * TILE });
+export const within = (at, x, y, m = 40, leg = Math.floor(at)) => x > leg * REGION_W * TILE + m && x < (leg * REGION_W + END) * TILE - m && y > m && y < WORLD_H - m;
+// The hall of a boss. A secret one has a number of its own: that of its region and a quarter, over the arena, or three quarters, under it (rules/secrets.js).
+export const arena = r => r % 1 ? { x0: (Math.floor(r) * REGION_W + 173) * TILE, x1: (Math.floor(r) * REGION_W + 235) * TILE, y0: (r % 1 < .5 ? 3 : 113) * TILE, y1: (r % 1 < .5 ? 47 : 157) * TILE } : ({ x0: (r * REGION_W + ARENA) * TILE, x1: (r * REGION_W + END) * TILE, y0: (MID - HALL) * TILE, y1: (MID + HALL) * TILE });
 
 // '#' wall, 'C' wall that breaks, 'P' panel that breaks, '.' inside, 'W' window, 'T' turret, '$' secret (a chest, a relic, a diary or a ship adrift), 'B' beacon, '*' credits.
 const STATION = [
@@ -53,6 +55,7 @@ const CEILING = { 0: [['column', 3, 5], ['column2', 3, 5]], 1: [], 2: [], 3: [['
 // The four large pieces of each place (art/entornos), by material: as they are, small, and hanging from the ceiling.
 const ART = ['01', '02', '12', '04', '03', '05', '06', '07', '08', '09', '10', '11'];
 ART.forEach((n, m) => { for (let i = 1; i < 5; i++) { FLOOR[m].push([`p${n}_${i}`, 5, 5], [`p${n}_${i}`, 5, 5], [`p${n}_${i}s`, 3, 3]); if (m !== 8) CEILING[m].push([`p${n}_${i}h`, 4, 5]); } });
+export const sizeOf = kind => { for (const list of [...Object.values(FLOOR), ...Object.values(CEILING)]) for (const q of list) if (q[0] === kind) return q; return null; };
 // Large pieces that float behind everything, with the room they need. Each region says which ones it has (`large`).
 const LARGE = { dishrock: [8, 7], drillrock: [9, 8], gemmine: [8, 7], ruinisle: [8, 8] };
 // Also places what does matter there: turrets on floors and ceilings, mines, and things that explode.
@@ -96,7 +99,7 @@ function dig(w, region, home, r, plan, set) {
 }
 // An empty map: everything is solid until a region is built.
 export function createWorld(seed = 7, kinds = [0], from = 0, theme = null) {
-  const w = { seed, theme, lane: null, tongues: [], jaws: [], growths: [], kinds: [], tiles: new Uint8Array(MAP_W * MAP_H).fill(SOLID), back: new Uint8Array(MAP_W * MAP_H), mat: new Uint8Array(MAP_W * MAP_H), hp: new Map(), marks: [], decor: [], traps: [], doors: [], version: 0, changed: [] };
+  const w = { seed, theme, lane: null, tongues: [], jaws: [], growths: [], kinds: [], tiles: new Uint8Array(MAP_W * MAP_H).fill(SOLID), back: new Uint8Array(MAP_W * MAP_H), mat: new Uint8Array(MAP_W * MAP_H), hp: new Map(), marks: [], decor: [], traps: [], doors: [], secrets: [], want: null, version: 0, changed: [] };
   kinds.forEach((kind, leg) => { w.kinds[leg] = kind; if (leg >= from) buildRegion(w, leg, kind); }); return w;
 }
 export function buildRegion(w, region, kind) {
@@ -124,7 +127,7 @@ export function buildRegion(w, region, kind) {
     const big = d.kind === 'guard', from = big ? [d.x / TILE - x0 - d.way[0] * 13, d.y / TILE - d.way[1] * 10] : mids[plan.doors.find(q => q.cell === d.cell).from], free = (x, y) => { for (let a = big ? -4 : -2; a < (big ? 5 : 3); a++) for (let b = -2; b < 3; b++) if (tiles[(y + b) * MAP_W + x0 + x + a]) return false; return true; }; let best = null;
     for (let i = 0; i < 300; i++) { const a = i * 2.4, q = (big ? 0 : 3) + i * .055, x = Math.round(from[0] + Math.cos(a) * q), y = Math.round(from[1] + Math.sin(a) * q * .8); if (free(x, y) && Math.hypot(x + x0 - d.x / TILE, y - d.y / TILE) > 7) { best = [x, y]; if (big || r() < .12) break; } } put(d.kind, ...(best || mids[plan.doors.find(q => q.cell === d.cell).from]), { door: d.id });
   }
-  dress(w, region, rng(w.seed * 104729 + 11 + region * 7)); w.version++;
+  dress(w, region, rng(w.seed * 104729 + 11 + region * 7)); hide(w, region, home, rng(w.seed * 60013 + 29 + region * 17)); w.version++;
 }
 // A secret room: a closed chamber with a prize in the middle and the portals at its end.
 export const ROOM = { x0: 8, x1: 92, y0: MID - 14, y1: MID + 14 };
@@ -134,7 +137,7 @@ function chamber(w, region, home, r, set, stamp) {
   home.room.forEach(([kind, dx, dy, who]) => w.marks.push({ kind, who, x: (cx + dx + .5) * TILE, y: (cy + dy) * TILE, region, prize: true }));
 }
 // Fills a region that is left behind: nobody comes back to it.
-export function wipe(w, region) { const x0 = region * REGION_W; for (let y = 0; y < MAP_H; y++) w.tiles.fill(SOLID, y * MAP_W + x0, y * MAP_W + x0 + REGION_W); for (const key of w.hp.keys()) if (Math.floor(key % MAP_W / REGION_W) === region) w.hp.delete(key); w.decor[region] = []; w.marks = w.marks.filter(m => m.region !== region); w.traps = w.traps.filter(t => t.region !== region); w.doors = w.doors.filter(d => d.region !== region); w.changed.length = 0; w.version++; }
+export function wipe(w, region) { const x0 = region * REGION_W; for (let y = 0; y < MAP_H; y++) w.tiles.fill(SOLID, y * MAP_W + x0, y * MAP_W + x0 + REGION_W); for (const key of w.hp.keys()) if (Math.floor(key % MAP_W / REGION_W) === region) w.hp.delete(key); w.decor[region] = []; w.marks = w.marks.filter(m => m.region !== region); w.traps = w.traps.filter(t => t.region !== region); w.doors = w.doors.filter(d => d.region !== region); w.secrets = w.secrets.filter(s => s.region !== region); w.changed.length = 0; w.version++; }
 export const tile = (w, tx, ty) => tx < 0 || ty < 0 || tx >= MAP_W || ty >= MAP_H ? SOLID : w.tiles[ty * MAP_W + tx];
 // In the side-scrolling stage what is solid has the shape of the drawing: small cells of CELL units instead of tiles (rules/lane-map.js).
 const LANE_AT = LANE_X * TILE, rough = (w, x, y) => {

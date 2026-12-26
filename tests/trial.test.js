@@ -8,8 +8,8 @@ import { createLog } from '../src/rules/hangar.js';
 import { FOES, FUSIONS, WEAPONS, SHIPS } from '../src/data/index.js';
 const run = (g, n) => { for (let i = 0; i < n; i++) { g.pending = []; step(g, {}); } };
 test('están todos los jefes, y cada uno aparece enseguida', () => {
-  assert.deepEqual(RIVALS.map(r => r.kind).filter(Boolean).sort(), Object.keys(FOES).filter(k => FOES[k].boss).concat('devourer').sort());
-  for (const [i, { kind }] of RIVALS.entries()) { const g = trial({ ...PLAN(), boss: kind, safe: 1, depth: i % 4 }, { seed: i + 3 }); run(g, 120); assert.equal(g.state, 'play', kind); if (kind === 'devourer') assert.ok(g.beast); else if (kind) assert.equal(boss(g)?.kind, kind); else assert.ok(!boss(g) && g.beacons[g.here] === 0); }
+  assert.deepEqual(RIVALS.filter(r => r.kind && !r.holds).map(r => r.kind).sort(), Object.keys(FOES).filter(k => FOES[k].boss).concat('devourer').sort());
+  for (const [i, { kind, holds }] of RIVALS.entries()) { const g = trial({ ...PLAN(), boss: kind, safe: 1, depth: i % 4 }, { seed: i + 3 }); run(g, 120); assert.equal(g.state, 'play', kind); if (kind === 'devourer') assert.ok(g.beast); else if (holds) assert.ok(g.world.secrets.some(s => s.holds === holds) && !boss(g), kind); else if (kind) assert.equal(boss(g)?.kind, kind); else assert.ok(!boss(g) && g.beacons[g.here] === 0); }
 });
 test('lleva lo que se le pide, con las piezas de cada evolución', () => {
   for (const id of Object.keys(FUSIONS)) { const g = trial({ ...PLAN(), gear: { ...PLAN().gear, fused: { [id]: 3 } } }); assert.equal(levelOf(g, id), 3, id); for (const m of FUSIONS[id].of) assert.ok(levelOf(g, m) > 0, `${id}: ${m}`); assert.ok(Number.isFinite(stats(g).damage)); }
