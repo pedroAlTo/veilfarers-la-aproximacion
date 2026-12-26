@@ -1,4 +1,8 @@
-Sonidos sueltos entregados por el autor (0.36.1). Por el nombre de los archivos parecen descargados de Pixabay; origen y licencia, sin comprobar.
+Sonidos sueltos entregados por el autor (0.36.1). Origen: Pixabay, según indica el autor.
+Licencia: Pixabay Content License, https://pixabay.com/service/license-summary/ (consultada a través de un buscador, sin abrir la página entera).
+Permite el uso comercial y modificarlos, sin obligación de citar al autor. No permite venderlos ni repartirlos sueltos:
+la mesa de sonidos (docs/sonidos) lleva los archivos tal cual y no debe ir en la versión que se venda.
+Conviene guardar la página de cada sonido: algún autor añade condiciones propias en su descripción.
 
 exp_submarina         dragon-studio-large-underwater-explosion-454253
 exp_grande            freesound_community-large-explosion-1-43636

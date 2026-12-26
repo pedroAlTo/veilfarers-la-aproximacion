@@ -211,7 +211,7 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - **Turret Fire** (`rattle`) usa la ráfaga de ametralladora entera. Mientras el arma dispara, una ráfaga empieza justo donde acaba la anterior (`HELD`, `src/sound/samples.js`), sin cortes ni montones de copias encima. Vale para cualquier sonido que se ponga ahí.
 - **Ruleta:** `spin` (subida de nivel, cofre corriente y volver a tirar) usa el tragaperras 1 y `spin:rare` (cofre de reliquia y cofre diamante) el 3. Se repite mientras gira y se apaga al abrirse o al saltarla (`spun`). Sustituyen al chasquido de cada icono (`tick`) y a la fanfarria del cofre diamante (`rich`), que siguen en la mesa, sin sonido. Los avisos de cada marco y el jingle final siguen.
 - **Torretas de la Mantis** (`battery`, suceso nuevo; antes eran mudas): tres tiros de la misma ráfaga, algo más graves.
-- **Licencia sin comprobar:** por los nombres de archivo parecen de Pixabay. Falta confirmarlo antes de vender el juego (`docs/licencias/sonidos-sueltos.txt`).
+- **Licencia:** son de Pixabay. Permite usarlos en un juego de pago sin citar al autor, pero no repartirlos sueltos: **la versión que se venda no debe llevar la mesa de sonidos** (`sonidos/`). Falta mirar la página de cada sonido por si su autor pone condiciones propias (`docs/licencias/sonidos-sueltos.txt`).
 
 ## Salas secretas detrás de muros (0.36.0)
 
