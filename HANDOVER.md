@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.31.3**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.32.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 92 naves (una por cada jefe, y una por cada casa, ancestro y facción), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -156,6 +156,7 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 3. Muertas todas, abre la boca (`feast`, 4,6 s), absorbe los cadáveres y se cura un 1,2 % por cada uno. **Es la oportunidad de entrar, no una obligación** (aclarado por el autor): quien no entra no le hace daño y el ciclo vuelve a empezar.
 4. Dentro (`src/rules/belly.js`, `organ` y `curtain`): con el órgano fuera caen gotas, sube el ácido y el órgano dispara abanicos de 3. Al bajar su vida a 2/3 y a 1/3 **se esconde en el techo**: el ácido se para, no se le puede herir y suelta 3 o 4 cortinas de rayos de ácido paralelos (verticales, horizontales y las dos diagonales, por turnos). Primero se marcan; siempre hay un hueco al alcance de la nave. Imitan el evento *Barrage*.
 5. Última fase: no se esconde. Las cortinas salen seguidas mientras el ácido sube, y el órgano aguanta más (`last`, de 11 a 17 s de impactos).
+   - **El órgano (0.32.0, pedido por el autor):** cada vez que sale cuelga de otro sitio del techo (`BELLY.anchors`; los de techo bajo, que el ácido tapa antes, solo si queda tiempo y nunca en la última fase), **se desinfla** hasta el 60 % de su tamaño según el daño (`organ.least`; solo a la vista: el tamaño para acertarle no cambia, porque encogerlo lo hacía imposible de romper a tiempo) y cada golpe hace temblar la pantalla (suceso `squirm`). **Lo que se curó con las medusas (`m.fed`) se lo quitan esos golpes**: la vida del jefe baja en directo mientras se golpea (`toll`, en `den.js`), y al romperlo pierde todo lo curado o su 16 % de siempre, lo que sea mayor. Vale también para el hangar del Goliath: lo que pierde se descuenta golpe a golpe.
 6. Roto el órgano, sale noqueada 6 s (`choke`) con el señuelo a la vista: el único momento de herirla por fuera. Al despertar, otra vez desde las medusas. Si el ácido se llena, medio casco y fuera, sin noqueo.
 
 **The Hive Queen** (`src/rules/lane-queen.js`, números en `QUEEN`):
