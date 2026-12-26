@@ -2,6 +2,7 @@
 // Everything in the air moves with the screen; what stands on the ground stays in the world. Its numbers and its script are in data/lane.js.
 import { LANE, FAIR, SHIPS, FLIERS, SCRIPT, FOES, CORES, TONGUE, JAWS, WALL, QUEEN } from '../data/index.js';
 import { tempo } from './tempo.js';
+import { fall } from './wreck.js';
 import { LANE_BOSS } from './lane-bosses.js';
 import { bee, spill } from './lane-queen.js';
 import { STARTS, lv, nextCapsule, inside, roam, swaps, take, lose, volley, paceOfGun, steady, launch, guideMissile, explode } from './lane-arsenal.js';
@@ -111,7 +112,7 @@ function bringBoss(g) { const L = g.lane, kind = L.theme.boss, hp = FOES[kind].h
 // Without losing a ship: one of the lost ships of the hangar, whichever is still missing. With none left, cores.
 function spoils(g) { const all = Object.keys(SHIPS).filter(id => SHIPS[id].found != null && !g.found.includes(id)), id = all[Math.floor(g.rng() * all.length)], p = g.player; if (!id) { earn(g, CORES.boss, p.x, p.y); return; } g.found = [...g.found, id]; emit(g, 'found', { ship: id, x: p.x, y: p.y }); emit(g, 'unveil', { ship: id, x: p.x, y: p.y }); }
 export function finish(g, f) {
-  const L = g.lane; f.gone = true; g.kills++; for (const o of g.foes) if (!o.gone && o !== f) { o.gone = true; emit(g, 'boom', { x: o.x, y: o.y, r: 8, kind: o.kind }); } g.bullets.length = g.lashes.length = 0; emit(g, 'boom', { x: f.x, y: f.y, r: 44, kind: f.kind }); wake(g); L.done = true; g.player.mire = 0; g.shots.length = 0;
+  const L = g.lane; f.gone = true; g.kills++; for (const o of g.foes) if (!o.gone && o !== f) { o.gone = true; emit(g, 'boom', { x: o.x, y: o.y, r: 8, kind: o.kind }); } g.bullets.length = g.lashes.length = 0; fall(g, f); emit(g, 'boom', { x: f.x, y: f.y, r: 28, kind: 'plate' }); wake(g); L.done = true; g.player.mire = 0; g.shots.length = 0;
   g.bossOf[g.here] = 2; emit(g, 'beaten', { kind: f.kind }); mend(g, 1e6); earn(g, CORES.boss * 1.5, f.x, f.y); g.credits += 60; g.pending.push('elite', 'relic'); if (!L.fell) spoils(g); const all = choices(g); all.forEach((o, i) => g.portals.push({ ...o, x: L.x + g.view.w * .5, y: CY + (all.length > 1 ? i ? 118 : -118 : 0), leg: g.here, t: 0 })); emit(g, 'gate', { region: g.here, kind: g.route[g.here] });
 }
 

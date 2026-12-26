@@ -1232,6 +1232,8 @@ define(['exports'], (function (exports) { 'use strict';
     // The breath: debris falls and makes shelters; the ship breaks in, and whoever is outside when it comes loses this part of the hull.
     breath: { fall: 1.5, load: 5.6, burn: 1.5, share: .55, tired: 4.2, spots: 2 },
   };
+  // How a boss dies (rules/wreck.js). `life`: seconds that its body lasts, blowing up; `every`: seconds between two explosions, at first and at the end. `loose`: until its last piece comes loose; `g`, `v`: how it falls, and its greatest speed; `turn`: radians a second; `apart`: how fast the pieces part; `lean`: how far one that falls whole leans over.
+  const WRECK = { life: 20, every: [.45, .16], loose: 3.6, g: 22, v: 46, turn: [.12, .4], apart: .1, lean: .3 };
   // The dome that shuts a boss in (rules/ward.js). `size`: width and height of its hull. `near`: how much of its length is behind the dome. `gap`: units to spare.
   // `half`: from the middle of the dome to its end, in radians. `turn`: radians a second.
   const DOME = { near: 1, gap: 24, half: 1.13, turn: 2.6, size: { kryx: [380, 196], goliath: [400, 200], colossus: [385, 197], kraken: [430, 262], titan: [440, 175], quartz: [400, 267], sentinel: [440, 173], engine: [430, 266], heart: [360, 291], mandible: [420, 202] } };
@@ -1242,7 +1244,7 @@ define(['exports'], (function (exports) { 'use strict';
   //   The Trench: its `brood`, how many jellyfish in each phase and the seconds between two; `feast`, seconds that its mouth stays open to swallow the dead ones, and what each one mends (`heal`).
   //   `wave`: who answers when it calls, as in bosses.js.
   const MODULAR = {
-    bastion: { loose: 110, name: 'Bastion IX', maul: .3, far: 330, v: 60, share: .17, cycle: 7.6, open: [1.5, 5.6], more: 2, dip: 1.1, grace: 1.9, brace: .9, outside: .05, lift: [.3, 13], slam: .1, bounce: [.24, 2], travel: 66, wave: { who: ['scout', 'wasp'], how: 'pincer', n: 2, every: 17 } },
+    bastion: { loose: 110, name: 'Bastion IX', maul: .3, far: 330, v: 60, share: .17, cycle: 7.6, open: [1.5, 5.6], more: 2, dip: 1.1, grace: 1.9, brace: .9, outside: .05, lift: [.3, 13], slam: .1, bounce: [.24, 2], travel: 66, laser: { warn: 1.4, on: 6, turn: 30, long: 1100 }, wave: { who: ['scout', 'wasp'], how: 'pincer', n: 2, every: 17 } },
     quebranta: { name: 'Quebranta', maul: .3, far: 0, v: 0, share: [.34, .17, .08], speed: [62, 118, 178], mend: 12, wave: { who: ['dart', 'disk'], how: 'stream', n: 3, every: 18 } },
     sistole: { loose: 30, name: 'Systole', maul: .45, far: 330, home: 255, reach: 480, v: 95, share: .2, prowl: 3.4, ray: { fall: 1.5, load: 4.6, burn: 2.8, share: .55, half: 66, spots: 2 }, wave: { who: ['parasite', 'swarmer'], how: 'ring', n: 5, every: 16 } },
     vespera: { loose: 190, name: 'Vespera', maul: .3, far: 300, v: 80, share: .13, round: 3.8, wave: { who: ['brood', 'hunter'], how: 'ring', n: 4, every: 17 } },
@@ -1262,7 +1264,7 @@ define(['exports'], (function (exports) { 'use strict';
   //   `life`: seconds of hits that the organ holds: at least the first, however hard the ship hits, and at most the second (`last`, in the last phase). `share`: part of the life of the boss that goes with it.
   //   `gulp`: what being swallowed takes of the hull. `burn`: what each touch of the acid takes, every `sear` seconds. `choke`: seconds that the boss coughs, with its light in the open.
   const BELLY = {
-    size: [1672, 941], k: 960 / 1672, hold: [27, 25, 23], level: [800, 300], life: [7, 13], last: [11, 17], share: .16, gulp: .1, burn: .09, sear: .5, choke: 6, again: 9,
+    size: [1672, 941], k: 960 / 1672, hold: [27, 27, 23], level: [800, 300], life: [7, 13], last: [11, 17], share: .16, gulp: .1, burn: .09, sear: .5, choke: 6, again: 9,
     // The organ, besides: it fires at the ship (`gun`: seconds between shots in each phase, how many, how open and how fast). In the first two phases, each time its life goes down to one of `cuts` it hides in the ceiling, the acid stops and it answers with `rounds` curtains of rays; in the last one it does not hide, and they come one after another.
     // `ray`: seconds that a curtain is announced and that it burns, the rest between two, how far apart its rays are and half of their width. `angles`: upright, level and both ways across, by turns.
     gun: { every: [1.7, 1.4, 2.2], n: 3, fan: .24, v: 105 }, cuts: [.66, .33], rounds: [3, 4], ray: { warn: 1.15, burn: .6, rest: [.35, .35, 1], gap: 84, half: 13, angles: [0, 90, 45, 90, 0, 135] },
@@ -1271,7 +1273,7 @@ define(['exports'], (function (exports) { 'use strict';
     // The glands: how far from the left, and how wide each one is.
     glands: [[314, 112], [507, 133], [672, 98], [887, 118], [1082, 109], [1408, 96], [1510, 87]], exit: [104, 486],
     // The organ hangs from one of these places of the ceiling, another one each time that it comes out. Hurt, it deflates down to `least` of its size, but it is as easy to hit as before.
-    anchors: [[770, 193], [985, 188], [1163, 96], [1300, 54], [1415, 62]], organ: { len: 296, sway: 61, least: .6 }, jerk: .11,
+    anchors: [[770, 193], [915, 208], [1055, 140], [1163, 96], [1300, 54]], organ: { len: 296, sway: 61, least: .6 }, jerk: .11,
     drop: { every: [.78, .5], swell: .85, v: 30, g: 400, dmg: 15 },
   };
   // The hangar of the Iron Goliath: modules of the author's shipyard (art/stages/01), his doors (Bastion IX) and his orange reactor (art/stages/02), put together by scripts/hangar.py.
@@ -1915,6 +1917,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.WEAK = WEAK;
   exports.WEAPONS = WEAPONS;
   exports.WEAPON_SLOTS = WEAPON_SLOTS;
+  exports.WRECK = WRECK;
   exports.WRECK_WORDS = WRECK_WORDS;
   exports.ampGain = ampGain;
   exports.bossAt = bossAt;

@@ -5,7 +5,7 @@ export const DEN = { size: [960, 941 * 960 / 1672], dark: .75, out: 1.5 };
 //   `life`: seconds of hits that the organ holds: at least the first, however hard the ship hits, and at most the second (`last`, in the last phase). `share`: part of the life of the boss that goes with it.
 //   `gulp`: what being swallowed takes of the hull. `burn`: what each touch of the acid takes, every `sear` seconds. `choke`: seconds that the boss coughs, with its light in the open.
 export const BELLY = {
-  size: [1672, 941], k: 960 / 1672, hold: [27, 25, 23], level: [800, 300], life: [7, 13], last: [11, 17], share: .16, gulp: .1, burn: .09, sear: .5, choke: 6, again: 9,
+  size: [1672, 941], k: 960 / 1672, hold: [27, 27, 23], level: [800, 300], life: [7, 13], last: [11, 17], share: .16, gulp: .1, burn: .09, sear: .5, choke: 6, again: 9,
   // The organ, besides: it fires at the ship (`gun`: seconds between shots in each phase, how many, how open and how fast). In the first two phases, each time its life goes down to one of `cuts` it hides in the ceiling, the acid stops and it answers with `rounds` curtains of rays; in the last one it does not hide, and they come one after another.
   // `ray`: seconds that a curtain is announced and that it burns, the rest between two, how far apart its rays are and half of their width. `angles`: upright, level and both ways across, by turns.
   gun: { every: [1.7, 1.4, 2.2], n: 3, fan: .24, v: 105 }, cuts: [.66, .33], rounds: [3, 4], ray: { warn: 1.15, burn: .6, rest: [.35, .35, 1], gap: 84, half: 13, angles: [0, 90, 45, 90, 0, 135] },
@@ -14,7 +14,7 @@ export const BELLY = {
   // The glands: how far from the left, and how wide each one is.
   glands: [[314, 112], [507, 133], [672, 98], [887, 118], [1082, 109], [1408, 96], [1510, 87]], exit: [104, 486],
   // The organ hangs from one of these places of the ceiling, another one each time that it comes out. Hurt, it deflates down to `least` of its size, but it is as easy to hit as before.
-  anchors: [[770, 193], [985, 188], [1163, 96], [1300, 54], [1415, 62]], organ: { len: 296, sway: 61, r: 48, least: .6 }, jerk: .11,
+  anchors: [[770, 193], [915, 208], [1055, 140], [1163, 96], [1300, 54]], organ: { len: 296, sway: 61, r: 48, least: .6 }, jerk: .11,
   drop: { every: [.78, .5], swell: .85, v: 30, g: 400, dmg: 15 },
 };
 // The hangar of the Iron Goliath: modules of the author's shipyard (art/stages/01), his doors (Bastion IX) and his orange reactor (art/stages/02), put together by scripts/hangar.py.
