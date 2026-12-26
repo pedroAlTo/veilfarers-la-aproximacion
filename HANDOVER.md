@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.33.1**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.34.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 92 naves (una por cada jefe, y una por cada casa, ancestro y facción), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -205,11 +205,22 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - **Rendimiento, dato del autor (RTX 3060, minuto 54, pantalla llena):** 31 imágenes/s; reglas 10,4 ms, dibujo 14,4, tarjeta 11,4, y la imagen ya en el nivel de calidad más bajo. El freno es el procesador (reglas y dibujo), así que bajar la resolución apenas ayuda. Tratado en la 0.30.0; falta que el autor lo mida otra vez.
 - **Sin comprobar:** el equilibrio de la nueva curva en partidas largas de verdad.
 
+## La flota entera, rehecha (0.34.0)
+
+- **Las 72 naves antiguas llevan ya el arte nuevo del autor** (paquete `VeilFarers-Flota-72`): siete posturas de vuelo e ilustración. Las 92 vuelan igual, y solo hay una forma de dibujarlas. Poder, progreso, condiciones y choques no cambian.
+- **Es provisional:** el autor avisa de que **algunas animaciones están mal y mandará otra vez esas naves**. Para cambiarlas: `python3 -I scripts/wings.py <carpeta> <ids>` y repasar sus motores en `src/draw/ships.js`. Para muchas a la vez, partir la lista y juntar después `pieces.json`, que se escribe entero.
+- **No se usó el instalador del paquete:** es para la 0.27.3 y tocaría archivos que han cambiado mucho.
+- **Motores:** colocados uno a uno sobre la postura de 90° (`fire`, `back`). Las criaturas sin toberas no llevan llama (*weaver*, *boreal*, *dionaea*, *wasp*, *trench*, *titan*, *sentinel*).
+- **Se pierde lo que era del dibujo viejo:** el dibujo averiado de la Vanguard, el ondular de los animales y las piezas sueltas de Legion y Breaker. Las siete posturas lo sustituyen.
+- **Tamaño:** todas usan el mismo lienzo (78 unidades), así que las que eran jefes son más pequeñas que antes (la Admiral medía 104).
+- **También con el arte nuevo:** el as enemigo y los escoltas (Raven y Vanguard), y las siluetas de naves por descubrir, que se ven desde arriba para que se reconozcan. El título conserva el dibujo de frente de la Vanguard.
+- **Carga:** las hojas de `wings/` se traen al empezar pero no se abren hasta que se dibujan. Los recortes antiguos (`src/art/ships`) y `scripts/flagships.py` se han quitado; los originales siguen en `art/`, porque los jefes salen de ellos. Lo que gira alrededor de algunas naves está en `sheets/orbits`.
+
 ## Naves que alabean: casas, ancestros y facciones (0.28.0)
 
 - **Encargo del autor:** está rehaciendo todas las naves para unificar el estilo («había algunas cosas que parecían de otro juego»), con animación para subir y bajar y una ilustración de presentación. Esta primera tanda **se añade**: siete casas, nueve ancestros y cuatro facciones. **La siguiente reemplazará naves antiguas** por su versión nueva.
 - **Arte:** paquete `VeilFarers-Flota-Alabeo` (carpetas `vuelo/`, `menu/` y `flota.json`). `python3 -I scripts/wings.py <carpeta> [ids]` reduce las siete posturas de 320×192 a la resolución del juego (todas con el mismo ancho, 78 unidades, y el mismo pivote), les saca el relieve y la luz, y escribe `src/art/wings/<id>.webp`, `interface/ship-<id>.webp` (hangar, muelle y desbloqueo) y `interface/small-<id>.webp` (casillas). No dibuja nada. Los originales no se guardan en el repositorio.
-- **Para reemplazar una nave antigua:** añadir a `IDS` de `scripts/wings.py` su nombre en el paquete y su id en el juego; ejecutar; en `src/draw/ships.js`, dejar su línea con `w: 78, roll: true` y sus motores vistos desde arriba. Conserva poder, progreso y condición. Después se puede borrar su dibujo antiguo.
+- **Para reemplazar una nave antigua:** añadir a `IDS` de `scripts/wings.py` su nombre en el paquete y su id en el juego; ejecutar; en `src/draw/ships.js`, poner en su línea sus motores vistos desde arriba. Conserva poder, progreso y condición.
 - **Vuelo** (`src/draw/view.js`): subir enseña el lomo y bajar, el vientre. En diagonal llega a 60°, y a 90° solo en vertical pura. En el visor del autor los 90° son con Mayús; aquí no hay tecla, es una decisión nuestra. Los motores se juntan al nivelarse. Todas las naves preparan ahora sus imágenes al elegirlas, no al arrancar.
 - **Datos:** `src/data/houses.js`; poderes y ventajas en `src/rules/houses.js`; disparos del Slipstream en `lane-shots.js`. Los nombres son los del autor en inglés, salvo tres: Rastro es *Blood Trail*, Urdimbre es *Long Thread* y Nácar es *Pearl Crown* (ya existía *Nacre*). **Poderes, números y condiciones son propuesta: el autor los ajustará.**
 - **Hazañas** (`src/rules/deeds.js`): contadores nuevos que abren naves. Se suman entre partidas: élites, cofres, armas evolucionadas, fusiones, créditos, jefes vencidos sin perder el escudo, derribos sufridos y regiones pisadas. Solo cuenta la mejor partida: enemigos seguidos sin daño en el casco, nivel y minutos. Los jefes de la fase lateral no cuentan para «sin perder el escudo».
@@ -228,7 +239,7 @@ El autor: «va terriblemente mal, la cortinilla vuelve a cargar 2 veces».
 ## Jefes como naves y mesa de sonidos (0.27.0)
 
 - **Cada jefe es una nave que se gana al vencerlo; ninguna va a la deriva** (pedido del autor). Lista en `PRIZES` (`src/data/flagships.js`): 17 ya existían con el mismo dibujo que su jefe y ahora son su premio (cambia cómo se abren *cryos*, *mantis*, *prismatic*, *loco* y *orrery*, entre otras); 15 son nuevas. La del Devorador ya se abría así.
-- **Las 15 nuevas** son el arte del propio jefe, reducido: `node scripts/shapes.mjs <json>` saca las piezas en reposo y `scripts/flagships.py <json> [naves]` las compone. Sus piezas se llaman `flag_<id>`. Nombres, números, ventajas y poderes son una propuesta: reglas en `src/rules/flagships.js`, rasgos en `traits.js`, disparo del Slipstream en `lane-shots.js`.
+- **Las 15 nuevas** eran el arte del propio jefe, reducido; desde la 0.34.0 tienen el suyo. Nombres, números, ventajas y poderes son una propuesta: reglas en `src/rules/flagships.js`, rasgos en `traits.js`, disparo del Slipstream en `lane-shots.js`.
 - **Suceso `beaten { kind }`** al caer cualquier jefe, también en la fase lateral; cuenta `beat_<kind>`. Un registro anterior conserva las naves que tenía (`BEFORE`).
 - **Nave hospital (*Mercy*):** se abre al reparar 10 000 de casco entre todas las partidas (contador `healed`). Todo lo que repara pasa por `mend` (`rules/game.js`), que solo cuenta lo reparado de verdad. No cuentan el casco que se gana al ampliarlo ni volver con otra vida. **Usar siempre `mend` para curar.**
 - **Pantalla de nave desbloqueada** (`src/screens/unlock.js`): para la partida, enseña la nave y sus características, y sigue con cualquier tecla, clic o botón del mando (con 0,6 s de guarda). Sale también con las naves perdidas, cuando ya se han ido volando. Espera 1,7 s tras un jefe para que se vea caer. Si hay varias, una detrás de otra.
@@ -572,13 +583,11 @@ Doce entornos del autor en `art/entornos/NN/` (fondo, bloques de suelo, material
 
 ## Añadir una nave
 
-1. El dibujo en `art/ships/` y su nombre en `scripts/cut.py`; ejecutar el recorte.
+1. Sus siete posturas y su ilustración, con `scripts/wings.py` (ver *Naves que alabean*).
 2. Sus datos y cómo se abre en `src/data/ships.js`.
-3. Tamaño, color y motores en `src/draw/ships.js`.
+3. Color y motores en `src/draw/ships.js`.
 4. Su poder en `src/rules/powers.js` y cómo se ve en `src/draw/power-show.js`.
 5. Su velocidad, escudo y blindaje en `src/data/traits.js`, y su disparo cargado en `src/data/lane-shots.js`. `tests/ships.test.js` y `tests/lane.test.js` comprueban que no falte nada; ahí se cambia el total.
-
-Con arte del paquete de alabeo, los pasos 1 y 3 son los de *Naves que alabean*.
 
 ## Dificultad
 
@@ -623,7 +632,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - **Evaluar la 0.23.0 con el autor:** si el arranque sin taller es demasiado duro, si la mitad de velocidad se nota bien, si los once jefes por piezas agobian lo justo. Quitar *Reset progress* cuando lo diga.
 - Los textos de desbloqueo de naves que nombran a un jefe cuentan por región, así que valen con cualquiera de los dos.
 - **Historia (brief del autor; de momento no hacer nada):** se cuenta a medida que se avanza, con los sprites de personajes 2D. La nave ha entrado en una distorsión del Velo y no se puede morir: cuando te matan vuelves al principio, como en el día de la marmota, pero conservas recuerdos y experiencias. Se puede rescatar a otros navíos y tripulaciones perdidas, atrapados en el mismo bucle.
-- **Arte de las naves:** el autor irá mandando las antiguas rehechas para reemplazarlas (ver *Naves que alabean*). Quedan 72. Su idea: «ir coleccionando y desbloqueando naves haciendo cosas especiales».
+- **Arte de las naves:** las 72 antiguas ya están reemplazadas (0.34.0), pero el autor volverá a mandar las que tienen mal la animación. Su idea: «ir coleccionando y desbloqueando naves haciendo cosas especiales».
 - **Sonidos:** el autor los irá asignando con `docs/sonidos` y devolverá la lista; se aplica con `node scripts/sounds.mjs <lista.json>`.
 - **Naves con condición propia:** el autor dirá qué hay que hacer para descubrir algunas.
 - **Mando: resuelto.** El autor confirma que su 8BitDo funciona. Con el mando en modo DInput, Chrome no veía ninguno (0.12.1); las salidas eran el modo X y *Choose gamepad*. No dijo cuál usó.

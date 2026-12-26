@@ -5,13 +5,13 @@ import { createSprites } from './sprites.js';
 import { paint, setTextures } from './tiles.js';
 import { loadWalls } from './walls.js';
 import { canvas, frame, load, loadPieces, rolls, stages } from './pictures.js';
-import { animate, loose, PROPS } from './scenery.js';
+import { animate, PROPS } from './scenery.js';
 import { alive, JOINTS } from './rig.js';
 import { createGiants } from './giants.js';
 import { equipment } from './icons.js';
 import { createBadges } from './badges.js';
 import { createBits } from './bits.js';
-import { FLEET } from './ships.js';
+import { FLEET, WIDE } from './ships.js';
 import { backdrops } from './places.js';
 import { dyer } from './dye.js';
 import { BESTIARY, STYLES, STAGE } from '../data/index.js';
@@ -27,11 +27,10 @@ export async function createArt() {
   // Tails and tentacles: each column moves up and down, more the further it is from the head (on the left).
   const wave = (r, n, amp, from = .3, turns = 1.1) => Array.from({ length: n }, (_, f) => remake(r, r.a.width, r.a.height + amp * 2, (k, i, w, h) => { for (let x = 0; x < w; x += 2) { const u = Math.max(0, (x / w - from) / (1 - from)); k.drawImage(i, x, 0, 2, h, x, amp + Math.round(Math.sin(f / n * 6.2832 - u * turns * 6.2832) * amp * u ** 1.3), 2, h); } }));
   const range = (n, f) => Array.from({ length: n }, (_, i) => f(i / n, i)), pack = (frames, width, facesLeft, big) => { let right = frames.map(f => size(f, width)); const left = facesLeft ? right : right.map(mirror); if (facesLeft) right = right.map(mirror); return { w: right[0].w, h: right[0].h, right, left, hit: big ? null : right.map(white), hitLeft: big ? null : left.map(white) }; };
-  // Seven steps of banking, from diving to climbing. Turning round is a plain mirror, in one frame.
-  const fit = (list, W = Math.max(...list.map(r => r.a.width)), H = Math.max(...list.map(r => r.a.height))) => list.map(r => remake(r, W, H, (k, i, w, h) => k.drawImage(i, W - w, (H - h) / 2))), lean = r => { const w = r.a.width, tall = remake(r, w, r.a.height + w * .1, (k, i, W, H) => k.drawImage(i, 0, w * .05)); return [.12, .08, .04, 0, -.04, -.08, -.12].map(a => tilt(tall, a)); };
-  S.ships = { vanguard: { whole: pack(fit([raw.ventral3, raw.ventral2, raw.ventral1, raw.dorsal0, raw.dorsal1, raw.dorsal2, raw.dorsal3]), 58), broken: pack(lean(raw.broken), 65), exhaust: [[-4, 1], [3.6, 1]], back: 28 } };
-  for (const [id, f] of Object.entries(FLEET)) { const r = raw[f.art || id]; let made = null; S.ships[id] = { get whole() { return made ||= pack(f.roll ? rolls[id]() : f.loose ? loose(r) : f.wave?.[4] ? wave(r, ...f.wave.slice(0, 4)) : f.wave ? wave(mirror(r), ...f.wave).map(mirror) : lean(r), f.w); }, roll: f.roll, exhaust: f.fire, back: f.back, tone: f.tone, smoke: f.smoke, living: !!f.wave || !!f.loose }; }
-  S.ace = pack(lean(raw.raven), 66);
+  // Each ship is seven pictures, from its belly to its back, cut the first time it is seen. Turning round is a plain mirror, in one frame.
+  S.ships = {}; for (const [id, f] of Object.entries(FLEET)) { let made = null; S.ships[id] = { get whole() { return made ||= pack(rolls[id](), WIDE); }, exhaust: f.fire, back: f.back, tone: f.tone, smoke: f.smoke }; }
+  // The same drawings for others that fly: the wingmen and the ace. Seen from above.
+  const other = (name, id, w) => { let made = null; Object.defineProperty(S, name, { get: () => made ||= pack([rolls[id]()[5]], w), configurable: true }); }; other('wing', 'vanguard', 60); other('ace', 'raven', 80);
   S.bits = {}; S.orbs = {}; for (const id of ['vanguard', 'bastion', 'phantom', 'solaris', 'weaver', 'prism']) { S.bits[id] = pack([raw['bit_' + id]], { solaris: 24, phantom: 22 }[id] || 19); S.orbs[id] = pack(id === 'vanguard' || id === 'solaris' ? range(8, u => spin(raw['orb_' + id], u * 6.2832)) : [raw['orb_' + id]], 22); }
   const dull = (r, z) => { const e = canvas(r.e.width, r.e.height), k = e.getContext('2d'); k.drawImage(r.a, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = '#000'; k.fillRect(0, 0, e.width, e.height); k.globalCompositeOperation = 'source-atop'; k.globalAlpha = z; k.drawImage(r.e, 0, 0); return { ...r, e }; }; for (const id of ['spinner', 'droneA', 'crystalling', 'shards', 'jelly', 'crystalgun', 'golem', 'crystalmine', 'pillarlaser', 'pillarcrystal', 'icicles', 'spikes', 'bluecube', 'crystals', 'gemrock', 'amethyst', 'chestdiamond']) raw[id] = dull(raw[id], .55);
   // What is alive moves its wings, its claws and its jaws (rig.js). Its frames are made the first time it is seen.
@@ -58,8 +57,8 @@ export async function createArt() {
   S.beacon = pack([raw.pylon], 42); S.pass = pack([raw.chip], 25); S.console = pack([raw.tube], 54); S.relay = pack([raw.antenna], 78); S.generator = pack(animate(raw.reactor, 'reactor').frames, 56); S.cargo = pack([raw.freighter], 74); S.hauler = pack([raw.freighter], 110); S.shuttle = pack([raw.medic], 86); S.capsule = pack([raw.lifepod], 21); S.courier = pack([raw.racer], 52); S.mast = pack([raw.emitter], 60); S.probe = pack(turning(raw.drinker, 12), 46); S.bomb = pack(turning(raw.charge, 12), 31); S.wreck = pack([raw.derelict], 108);
   // What is not known yet: only the outline of a ship, with a line of light around it. Each one is made the first time it is asked for.
   const shades = {}; S.shade = id => shades[id] ||= shade((id ? S.ships[id].whole : S.wreck).right);
-  function shade(list) { const f = list[Math.min(3, list.length - 1)], p = 5, w = f.a.width, h = f.a.height, W = w + p * 2, H = h + p * 2, flat = c => { const o = canvas(w, h), k = o.getContext('2d'); k.drawImage(f.a, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = c; k.fillRect(0, 0, w, h); return o; }, on = paint => { const o = canvas(W, H); paint(o.getContext('2d')); return o; }, dark = flat('#05080f'), rim = flat('#9fe8ff'), out = { w: f.w * W / w, h: f.h * H / h, a: on(k => k.drawImage(dark, p, p)), n: on(k => k.drawImage(f.n, p, p)), e: on(k => { for (let i = 0; i < 16; i++) k.drawImage(rim, p + Math.cos(i * .3927) * 3, p + Math.sin(i * .3927) * 3); k.drawImage(flat('#000000'), p, p); }) }; return { w: out.w, h: out.h, right: [out], left: [out] }; }
-  S.core = pack(range(8, u => spin(raw.glowcell, u * 6.2832)), 17); S.keeper = pack([raw.reaper], 158, true, true); S.wing = pack([raw.dorsal0], 44);
+  function shade(list) { const f = list[Math.min(5, list.length - 1)], p = 5, w = f.a.width, h = f.a.height, W = w + p * 2, H = h + p * 2, flat = c => { const o = canvas(w, h), k = o.getContext('2d'); k.drawImage(f.a, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = c; k.fillRect(0, 0, w, h); return o; }, on = paint => { const o = canvas(W, H); paint(o.getContext('2d')); return o; }, dark = flat('#05080f'), rim = flat('#9fe8ff'), out = { w: f.w * W / w, h: f.h * H / h, a: on(k => k.drawImage(dark, p, p)), n: on(k => k.drawImage(f.n, p, p)), e: on(k => { for (let i = 0; i < 16; i++) k.drawImage(rim, p + Math.cos(i * .3927) * 3, p + Math.sin(i * .3927) * 3); k.drawImage(flat('#000000'), p, p); }) }; return { w: out.w, h: out.h, right: [out], left: [out] }; }
+  S.core = pack(range(8, u => spin(raw.glowcell, u * 6.2832)), 17); S.keeper = pack([raw.reaper], 158, true, true);
   S.giants = createGiants(raw);
   // Loose pieces of the author's, as they are, for what moves in the side-scrolling stages.
   S.piece = id => raw[id]; S.stage = art => stages(art);
@@ -71,8 +70,7 @@ export async function createArt() {
   for (const id of PROPS) { const w = raw[id].a.width / 2.2 * .96; later(id, () => moving(id, w)); later(id + 's', () => moving(id, w * .56)); later(id + 'h', () => moving(id, w * .8, true)); }
   // The freighter is built with the same metal as the stations: # hull, o window, P cargo panel, - inner wall.
   const HULL = ['.......####.............', '....###oooo###PPPPPPPP##', '#######-oo-###--------##', '..#####oooooo#PPPPPPPP##', '.....#######........###.'], cell = (x, y) => HULL[y]?.[x] || '.', freighter = paint({ code: (x, y) => ({ '#': 1, P: 3 })[cell(x, y)] || 0, back: (x, y) => ({ o: 2, '-': 1 })[cell(x, y)] || 0, mat: () => 0 }, 0, 0, 24, 5); S.prosperity = { w: freighter.w, h: freighter.h, right: [freighter], left: [freighter], hit: [freighter], hitLeft: [freighter] };
-  S.poster = Object.fromEntries([['vanguard', 'dorsal0'], ...Object.entries(FLEET).filter(([, f]) => !f.roll).map(([id, f]) => [id, f.art || id])].map(([id, art]) => { const r = raw[art], c = canvas(r.a.width, r.a.height), k = c.getContext('2d'); k.drawImage(r.a, 0, 0); k.globalCompositeOperation = 'lighter'; k.globalAlpha = .7; k.drawImage(r.e, 0, 0); return [id, c.toDataURL()]; })); for (const id in FLEET) if (FLEET[id].roll) S.poster[id] = frame(`small-${id}.webp`);
-  S.portrait = id => `ship-${id === 'vanguard' ? 'dorsal0' : FLEET[id].art || id}.webp`; // the large one, for the workshop
+  S.poster = Object.fromEntries(Object.keys(FLEET).map(id => [id, frame(`small-${id}.webp`)])); S.portrait = id => `ship-${id}.webp`; // the small picture, and the large one
   // What a region gives its colours to: the drawing is asked for as always, and it comes already dyed (data/style.js).
   let worn = null, made = new Map(), dye = null; S.wear = style => { if (style === worn && !style.fresh) return; style.fresh = false; worn = style; made = new Map(); dye = style.dye ? dyer(style) : null; };
   const dress = (at, id, key, turn) => { const was = Object.getOwnPropertyDescriptor(at, id), plain = was.get || (() => was.value); Object.defineProperty(at, id, { enumerable: true, configurable: true, get() { const p = plain(); if (!dye || !worn[key].includes(id)) return p; const k = key + id; if (!made.has(k)) made.set(k, turn(p)); return made.get(k); } }); };

@@ -14,7 +14,7 @@ const memory = () => { let saved = null; return createLog(() => saved, v => { sa
 
 test('las 92 naves tienen dibujo, datos completos y una forma de conseguirse', () => {
   const ids = Object.keys(SHIPS), log = memory(); assert.equal(ids.length, 92);
-  for (const id of ids) { const s = SHIPS[id]; assert.ok(id === 'vanguard' || FLEET[id], id + ' sin dibujo'); assert.ok(s.name && s.role && s.passive && s.power.name && s.power.text && s.bars.length === 4 && s.bars.every(n => n >= 1 && n <= 6) && s.hull > 0, id); for (const w of Object.keys(s.start)) assert.ok(WEAPONS[w], id); if (s.unlock) assert.ok(s.unlock.stat in log.totals && s.unlock.text, id); if (s.found != null) assert.equal(s.unlock.stat, 'ship_' + id); }
+  for (const id of ids) { const s = SHIPS[id]; assert.ok(FLEET[id], id + ' sin dibujo'); assert.ok(s.name && s.role && s.passive && s.power.name && s.power.text && s.bars.length === 4 && s.bars.every(n => n >= 1 && n <= 6) && s.hull > 0, id); for (const w of Object.keys(s.start)) assert.ok(WEAPONS[w], id); if (s.unlock) assert.ok(s.unlock.stat in log.totals && s.unlock.text, id); if (s.found != null) assert.equal(s.unlock.stat, 'ship_' + id); }
   assert.equal(new Set(ids.map(id => SHIPS[id].name)).size, 92); assert.equal(new Set(ids.map(id => SHIPS[id].power.name)).size, 92); assert.equal(new Set(ids.map(id => SHIPS[id].passive)).size, 92);
   STAGES.forEach((s, r) => { if (s.room || s.lane) assert.ok(ids.every(id => SHIPS[id].found !== r), s.name); }); const secret = ids.filter(id => SHIPS[id].secret); assert.deepEqual(secret, ['devourer', 'bubble']); assert.equal(SHIPS.devourer.unlock.stat, 'devourer');
 });
@@ -83,9 +83,9 @@ test('la nave hospital se abre al reparar 10 000 de casco, y solo cuenta lo repa
 test('un registro de antes conserva las naves que tenía', () => {
   const log = createLog(() => JSON.stringify({ ship_claw: 1, done_harvest: 2, done_courier: 1, ship_mercy: 1 }), () => {}); assert.ok(log.open('claw') && log.open('cryos') && log.open('mercy')); assert.ok(!log.open('mantis') && !log.open('nautilus'));
 });
-test('las veinte naves de casas, ancestros y facciones traen sus siete posturas y su ilustración, y ninguna está perdida por el mapa', () => {
+test('todas las naves traen sus siete posturas y su ilustración, y las de casas, ancestros y facciones no están perdidas por el mapa', () => {
   const where = JSON.parse(readFileSync(new URL('../src/art/pieces.json', import.meta.url), 'utf8')), art = f => existsSync(new URL('../src/art/' + f, import.meta.url)); assert.equal(Object.keys(HOUSES).length, 20);
-  for (const id of Object.keys(HOUSES)) { assert.ok(FLEET[id].roll, id); const list = Object.entries(where['wings/' + id]); assert.deepEqual(list.map(e => e[0]).sort(), ['r0', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6'], id); assert.equal(new Set(list.map(e => e[1].slice(2).join())).size, 1, id + ': todas del mismo tamaño, con el mismo centro'); assert.deepEqual(list.map(e => e[0]), ['r0', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6'], id); for (const f of [`wings/${id}.webp`, `interface/ship-${id}.webp`, `interface/small-${id}.webp`]) assert.ok(art(f), f); assert.ok(SHIPS[id].found == null && SHIPS[id].unlock, id); }
+  for (const id of Object.keys(SHIPS)) { const list = Object.entries(where['wings/' + id]); assert.deepEqual(list.map(e => e[0]).sort(), ['r0', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6'], id); assert.equal(new Set(list.map(e => e[1].slice(2).join())).size, 1, id + ': todas del mismo tamaño, con el mismo centro'); assert.deepEqual(list.map(e => e[0]), ['r0', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6'], id); for (const f of [`wings/${id}.webp`, `interface/ship-${id}.webp`, `interface/small-${id}.webp`]) assert.ok(art(f), f); if (HOUSES[id]) assert.ok(SHIPS[id].found == null && SHIPS[id].unlock, id); }
 });
 test('las hazañas se cuentan en la partida, se suman en el hangar y abren su nave', () => {
   const total = Object.values(HOUSES).map(s => s.unlock).filter(u => TOTALS.includes(u.stat)), best = Object.entries(HOUSES).filter(([, s]) => s.unlock.stat in BESTS); assert.deepEqual(total.map(u => u.stat).sort(), [...TOTALS].filter(k => k !== 'regions').concat('regions').sort());

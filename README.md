@@ -1,4 +1,4 @@
-# Veilfarers Survivors: The Approach (0.33)
+# Veilfarers Survivors: The Approach (0.34)
 
 Juego de naves en 2D con exploración y mejoras al estilo de *Vampire Survivors*. Se juega en local. **Los textos del juego están en inglés**; esta documentación, en español.
 
@@ -56,7 +56,7 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 | `src/draw/` | Dibujo con WebGL2: naves, enemigos, energía, fuego, paredes, luces e iconos |
 | `src/screens/` | Título, taller, colección, mejoras, marcador, avisos, pausa y mando |
 | `src/controls/`, `src/sound/`, `src/styles/` | Mando y teclado, sonido, estilos |
-| `src/art/` | Dibujos ya recortados. Los escriben `scripts/cut.py` y, los de la fase lateral, `scripts/modules.py`, y, los jefes por piezas, `scripts/rigs.py`, y los adornos de los muros, `scripts/walls.py`; la miel y las abejas, `scripts/honey.py`; las naves que alabean, `scripts/wings.py`; las que eran jefes, `scripts/flagships.py` |
+| `src/art/` | Dibujos ya recortados. Los escriben `scripts/cut.py` y, los de la fase lateral, `scripts/modules.py`, y, los jefes por piezas, `scripts/rigs.py`, y los adornos de los muros, `scripts/walls.py`; la miel y las abejas, `scripts/honey.py`; las naves que alabean, `scripts/wings.py` |
 | `art/` | Láminas, naves, entornos e iconos originales |
 | `docs/propuestas/` | Ideas por aprobar. Nada de lo que hay ahí está en el juego |
 | `docs/evoluciones/` | Kit para diseñar armas, módulos y evoluciones (abrir `index.html`). No forma parte del juego |
@@ -71,7 +71,7 @@ Decisiones, estado y pendientes: [HANDOVER.md](HANDOVER.md).
 
 `npm install`, `npm run dev`, `npm test`, `npm run build`. Para volver a recortar las láminas: `python3 scripts/cut.py` (Pillow y numpy, alrededor de un minuto) y `python3 scripts/kit.py` para el metal de los menús.
 
-Naves del autor con alabeo, nuevas o para reemplazar una antigua: `python3 -I scripts/wings.py <carpeta del paquete> [ids]`. Los pasos están en [HANDOVER.md](HANDOVER.md), en *Naves que alabean*.
+Naves del autor con alabeo, nuevas o para cambiar el dibujo de una: `python3 -I scripts/wings.py <carpeta del paquete> [ids]`. Los pasos están en [HANDOVER.md](HANDOVER.md), en *Naves que alabean*.
 
 `node tests/bot.js 1 8 1 1 vanguard`: el piloto automático juega las semillas 1 a 8. Con el cuarto número a 0 elige las mejoras al azar; el último dato es la nave.
 

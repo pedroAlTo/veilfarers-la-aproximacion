@@ -2,6 +2,8 @@
 // because a page opened with a double click cannot read the pixels of a loose picture.
 import where from '../art/pieces.json';
 const loose = globalThis.ART; export const load = async name => { const i = new Image(); i.src = loose ? loose[name] : `/src/art/${name}.webp`; await i.decode(); return i; };
+// One that may not be needed: it comes, but it is not opened until it is drawn. There are ninety-two ships.
+const closed = name => new Promise((done, fail) => { const i = new Image(); i.onload = () => done(i); i.onerror = fail; i.src = loose ? loose[name] : `/src/art/${name}.webp`; });
 export const frame = file => (loose ? 'art/interface/' : '/src/art/interface/') + file;
 // The painted backdrop of a region, for a screen outside the action.
 export const backdrop = n => loose ? loose['backdrops/' + n] : `/src/art/backdrops/${n}.webp`;
@@ -10,7 +12,7 @@ export const canvas = (w, h) => { const c = document.createElement('canvas'); c.
 export const rolls = {};
 // Every drawing as three canvases: `a` colour, `n` direction of the surface, `e` glow.
 export async function loadPieces() {
-  const raw = {}, files = Object.keys(where).filter(f => !f.startsWith('giants/')), sheets = await Promise.all(files.map(load));
+  const raw = {}, files = Object.keys(where).filter(f => !f.startsWith('giants/')), sheets = await Promise.all(files.map(f => f.startsWith('wings/') ? closed(f) : load(f)));
   files.forEach((file, i) => { if (file.startsWith('wings/')) rolls[file.slice(6)] = () => Object.values(split(sheets[i], where[file])); else Object.assign(raw, split(sheets[i], where[file])); }); return raw;
 }
 function split(sheet, list) {
