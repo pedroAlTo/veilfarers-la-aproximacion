@@ -1,6 +1,6 @@
 // The way of the Slipstream, after the last region of the map: the author's modules of floor and ceiling, all of the same place.
 // What is solid follows the drawing (data/lane-masks.js). No drawing here.
-import { LANE, STALK, STALK_PIECES, THEMES, MACHINES, MODULE, MASKS, STAGES, TONGUE, JAWS, GROWTH, SHAPES } from '../data/index.js';
+import { LANE, STALK, STALK_PIECES, ICE, ICICLE, THEMES, MACHINES, MODULE, MASKS, STAGES, TONGUE, JAWS, GROWTH, SHAPES } from '../data/index.js';
 import { TILE, MAP_W, MAP_H, MID, LANE_X, SOLID, EMPTY, CRACKED, rng, shuffle, solidAt } from './world.js';
 const read = {}, span = () => ({ X0: LANE_X * TILE, CY: MID * TILE, HALF: LANE.half * TILE }); // world.js and this file need each other: nothing of it is used while loading
 const unpack = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
@@ -28,6 +28,8 @@ export function buildLane(w, region, seed = 1) {
   put(has.walls, 120, x => { const thick = Math.round(mix(GROWTH.thick)), bx = Math.floor(x / TILE / 2) * 2; w.growths.push(x); for (let y = MID - LANE.half; y < MID + LANE.half; y += 2) for (let q = 0; q < thick; q++) { const tx = bx + (q + (Math.sin(y * .5 + seed) > .3 ? 1 : 0)) * 2; if ([0, 1, 2, 3].some(k => !solidAt(w, (tx + (k & 1) + .5) * TILE, (y + (k >> 1) + .5) * TILE))) for (let k = 0; k < 4; k++) { const at = (y + (k >> 1)) * MAP_W + tx + (k & 1); w.tiles[at] = CRACKED; w.hp.set(at, GROWTH.hp); } } });
   put(theme.tusk.length ? has.jaws : 0, 190, (x, up, down, n) => { for (let i = 0; i < JAWS.rows; i++) for (const side of [-1, 1]) { const at = x + (i - (JAWS.rows - 1) / 2) * JAWS.gap + side * 14, a = ground(w, at, -1), b = ground(w, at, 1); if (b - a > 200) w.jaws.push(tusk(w, theme, at, side, a, b, { phase: n * .3 + i * .16 + (side > 0 ? 0 : .5) }, i)); } });
   w.stalks = []; for (let i = 0, step = (to - from) / Math.max(1, has.stalks); i < has.stalks; i++) for (let k = 0, size = [2, 1, 0][i % 3]; k < 24; k++) { const o = plant(w, from + (i + .1 + r() * .8) * step, (i + (k > 11 ? 1 : 0)) % 2 ? -1 : 1, size, (i >> 1) % 2 === 1 && k < 18); if (!o || used.some(([q, d]) => Math.abs(q - o.x) < d + 60)) continue; used.push([o.x, 60]); w.stalks.push(o); w.machines.push({ role: 'stalk', ...o, up: o.y, down: o.y, phase: r() * 5 }); break; }
+  w.icicles = []; const shutters = has.icicles ? ICICLE.walls : 0; for (let i = 0; i < shutters; i++) for (let k = 0; k < 12; k++) { const o = hangIce(w, from + (i + .3 + r() * .4) * (to - from) / shutters, 1, (i + k + seed) % 3, true); if (!o || used.some(([q, d]) => Math.abs(q - o.x) < d + 70)) continue; used.push([o.x, 120]); w.icicles.push({ ...o, shut: true }); w.machines.push({ role: 'icicle', ...o, up: o.y, down: o.y, flip: 1, near: 0, stay: true, shut: true }); break; }
+  for (let i = 0, step = (to - from) / Math.max(1, has.icicles); i < has.icicles; i++) for (let k = 0; k < 24; k++) { const o = hangIce(w, from + (i + .1 + r() * .8) * step, ICICLE.share[(i + (k >> 3)) % ICICLE.share.length], (i + seed) % 3); if (!o || used.some(([q, d]) => Math.abs(q - o.x) < d + 45)) continue; used.push([o.x, 45]); w.icicles.push(o); w.machines.push({ role: 'icicle', ...o, up: o.y, down: o.y, flip: r() < .5 ? -1 : 1, near: mix(ICICLE.near), stay: i % ICICLE.stay === ICICLE.stay - 1 }); break; }
   put(has.presses, 90, (x, up, down, i) => w.presses.push({ x, y: (up + down) / 2, up, down, phase: i * 1.7 + r() * 3 }));
   put(has.beams, 60, (x, y0, y1, i) => w.traps.push({ x, y0, y1, region, phase: (seed * .37 + i * .29) % 1 }));
   put(has.tongues, 150, (x, up, down, i) => { const side = i % 2 ? -1 : 1; w.tongues.push({ x, side, span: mix(TONGUE.span), high: (down - up) * mix(TONGUE.high), y: (side > 0 ? down : up) + side * 8, dir: r() < .65 ? -1 : 1, phase: r() }); });
@@ -37,7 +39,7 @@ export function buildLane(w, region, seed = 1) {
   put(has.gates, 70, (x, up, down) => w.gates.push({ x, y: (up + down) / 2 }), 200); put(has.cores, 34, (x, up, down) => w.cores.push({ x, y: up + (down - up) * (.3 + r() * .4) }), 150);
   // The edges that burn: only where the ground is not steep.
   if (has.heat) { const flat = []; for (let i = 4; i < hall - 2; i++) for (const side of [-1, 1]) { const line = Array.from({ length: 21 }, (_, k) => ground(w, X0 + i * MODULE.wide + k * 10 - (k === 20 ? 1 : 0), side)); if (Math.max(...line) - Math.min(...line) < 75) flat.push([i, side]); } while (flat.length && w.heat.length < has.heat) w.heat.push(...flat.splice(pick(flat.length), 1)); }
-  w.machines.sort((a, b) => a.x - b.x); w.decor[region] = []; w.version++;
+  w.posts = w.machines.filter(m => m.role === 'saw' || m.role === 'piston').map(m => m.x); w.machines.sort((a, b) => a.x - b.x); w.decor[region] = []; w.version++;
 }
 // The surface of the floor (side 1) or of the ceiling (-1) at a point, whatever floats between them.
 export function ground(w, x, side) { const { CY, HALF } = span(); let y = CY + side * (HALF - 3); while (Math.abs(y - CY) < HALF && solidAt(w, x, y)) { y -= side * 4; if (y * side < CY * side) break; } return y; }
@@ -55,9 +57,22 @@ export function rooted(w, art, x, side, wide, high, flip, most = 36) {
 export const shapeOf = art => read['s' + art] ||= unpack(SHAPES[art].bits);
 // What is seen of the floor or of the ceiling from the open: over an arch, its top, and not what is under it.
 export function surface(w, x, side) { const { CY, HALF } = span(); let y = CY; while (Math.abs(y - CY) < HALF - 3 && !solidAt(w, x, y)) y += side * 4; return y; }
-// Where something stands, near `x`: the flattest top, be it ground, an arch or a loose rock, so that it neither floats nor sinks. Never on a wall of blocks.
-export function seat(w, x, side, back = 130, on = 130) {
-  let best = null; for (let d = 0; d <= Math.max(back, on); d += 10) for (const q of d ? [x + d, x - d] : [x]) { if (q > x + on || q < x - back) continue; const list = [-32, -16, 0, 16, 32].map(k => surface(w, q + k, side) * side), low = Math.max(...list), high = Math.min(...list), rough = low - high + d * .04 + (high < (MID * TILE) * side + 50 ? 999 : 0) + (w.stalks?.some(o => o.side === side && Math.abs(o.x - q) < 330 * o.k + 26) ? 40 : 0); if (!best || rough < best.rough) best = { rough, x: q, y: low * side }; } return best;
+// Where something stands, near `x`: the flattest top, be it ground, an arch or a loose rock, with thick ground under the whole of its base (`half`: half its width), so that it neither floats, sinks nor hangs over an edge.
+// `y`: its middle. `tilt`: how the ground is turned there, up to STEEP, for its base to follow it. Never on a wall of blocks.
+export const STEEP = .35; const UNDER = [6, 18, 30];
+export function seat(w, x, side, back = 220, on = 220, half = 32) {
+  const us = Array.from({ length: 13 }, (_, i) => (i - 6) / 6 * half * 1.15); let best = null; for (let d = 0; d <= Math.max(back, on); d += 10) for (const q of d ? [x + d, x - d] : [x]) {
+    if (q > x + on || q < x - back) continue; const line = us.map(u => surface(w, q + u, side) * side), mid = line.reduce((a, b) => a + b) / 13, fit = us.reduce((n, u, i) => n + u * line[i], 0) / us.reduce((n, u) => n + u * u, 0), slope = clampTo(fit, Math.tan(STEEP)), off = line.map((v, i) => v - mid - slope * us[i]), low = mid + Math.max(...off), high = Math.min(...line);
+    let bare = 0; for (const u of us) for (const v of UNDER) if (!solidAt(w, q + u, (low + slope * u + v) * side)) bare++;
+    const deep = Math.max(...off) - Math.min(...off), rough = deep + Math.max(0, deep - 20) * 2 + bare / 39 * 260 + Math.abs(slope) * 30 + d * .04 + (high < (MID * TILE) * side + 50 ? 999 : 0) + (w.stalks?.some(o => o.side === side && Math.abs(o.x - q) < 330 * o.k + half) || side < 0 && w.icicles?.some(o => Math.abs(o.x - q) < 120 * o.k + half) || w.posts?.some(o => Math.abs(o - q) < half + 24) ? 60 : 0); if (!best || rough < best.rough) best = { rough, x: q, y: low * side, tilt: Math.atan(slope) }; } return best;
+}
+const clampTo = (v, m) => Math.max(-m, Math.min(m, v));
+// An icicle (lane-ice.js) near `x`: its cap on the rock, and its tip as far down as `share` of the room says. Null when there is no place.
+// With `shut`, it comes down to the ground, where it is narrow, and closes the way.
+export function hangIce(w, x, share, shape, shut) {
+  let best = null; const long = ICE['body' + shape].long, reach = shut ? 1500 : 200, free = shut ? ICICLE.shut : ICICLE.free, most = shut ? ICICLE.wide : ICICLE.k[1]; for (let d = 0; d <= reach; d += 10) for (const q of d ? [x + d, x - d] : [x]) {
+    if (w.lane.isles.some(o => Math.abs(o.x - q) < o.wide / 2 + 20)) continue; const top = u => surface(w, q + u, -1), floor = Math.min(...(shut ? [-6, 0, 6] : [-24, -12, 0, 12, 24]).map(u => surface(w, q + u, 1))), room = floor - top(0), tall = shut ? room - free : Math.min(room - free, Math.max(ICICLE.k[0] * long, Math.min(most * long, room * share))); let high = tall, k = high / long; if (k < ICICLE.k[0] || k > most) continue;
+    const line = Array.from({ length: 15 }, (_, i) => top((i - 7) / 7 * 122 * k)), y = Math.min(...line), rough = Math.max(...line) - y; if (rough > ICICLE.flat + (shut ? 14 : 0)) continue; if (shut) { high = floor - y - 2 - free; k = high / long; if (k > most) continue; } else if (y + high > floor - free + 8) continue; const cost = rough + d * (shut ? .02 : .06); if (!best || cost < best.cost) best = { cost, x: q, y: y + 2, k, shape }; } return best;
 }
 // The connector of the honeycomb stage (lane-stalks.js), near `x`. As the author asked, its root goes either on the very edge of the screen, below or above, where the ground is lowest,
 // or, with `lean`, on a slope and turned like it (`tilt`), on thick ground. The largest size that fits, from the one that was asked, with as many links as the room allows. Null when there is no place.

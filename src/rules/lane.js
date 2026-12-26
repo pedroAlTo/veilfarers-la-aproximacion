@@ -8,6 +8,7 @@ import { bee, spill } from './lane-queen.js';
 import { STARTS, lv, nextCapsule, inside, roam, swaps, take, lose, volley, paceOfGun, steady, launch, guideMissile, explode } from './lane-arsenal.js';
 import { did } from './deeds.js';
 import { ground, shapeOf, seat as stand } from './lane-map.js';
+import { touchesIce, hitIce } from './lane-ice.js';
 import { grazes, sever } from './lane-stalks.js';
 import { MACHINE, place, pressed, burning, stepThings } from './lane-machines.js';
 import { TILE, MID, MAP_W, LANE_X, CRACKED, slide, solidAt, boxHits, clearTile } from './world.js';
@@ -64,7 +65,7 @@ export function chip(g, x, y, dmg) {
 // ── Its enemies ────────────────────────────────────────────────────────────────────────────
 const tough = f => FOES[f.kind].r + 3;
 export function touches(g, f, q) {
-  if (f === g.lane.boss) return LANE_BOSS[f.kind].meets(g, f, q); if (f.role === 'stalk') return !!f.bend && grazes(f, q.x, q.y, q.r, q.r); const d = FOES[f.kind], R = tough(f) + q.r; return d.parts ? Math.abs(f.y - q.y) < R && d.parts.some(p => Math.abs(f.x + p * f.dir - q.x) < R) : (f.x - q.x) ** 2 + (f.y - q.y) ** 2 < R * R;
+  if (f === g.lane.boss) return LANE_BOSS[f.kind].meets(g, f, q); if (f.role === 'stalk') return !!f.bend && grazes(f, q.x, q.y, q.r, q.r); if (f.role === 'icicle') return !!f.s && touchesIce(f, q.x, q.y, q.r, q.r); const d = FOES[f.kind], R = tough(f) + q.r; return d.parts ? Math.abs(f.y - q.y) < R && d.parts.some(p => Math.abs(f.x + p * f.dir - q.x) < R) : (f.x - q.x) ** 2 + (f.y - q.y) ** 2 < R * R;
 }
 // A blow of the ship power. What nobody aims, such as a burst or a spark, looks for the open spot of a boss, and does less.
 export function struck(g, f, amount, id) {
@@ -73,7 +74,7 @@ export function struck(g, f, amount, id) {
 }
 // False when the blow does nothing.
 export function wound(g, f, dmg, q) {
-  if (f.gone) return false; if (f === g.lane.boss) return f.t > 1 && LANE_BOSS[f.kind].wound(g, f, dmg, q); if (f.role === 'stalk') return sever(g, f, q); if (f.x > right(g) + 6) return false; const spot = FLIERS[f.role].spot; if (spot && q !== f && q.r != null && Math.abs(q.y - f.y) > spot + q.r) return false; f.hp -= dmg; f.flash = .08; if (f.hp <= 0) fell(g, f); return true;
+  if (f.gone) return false; if (f === g.lane.boss) return f.t > 1 && LANE_BOSS[f.kind].wound(g, f, dmg, q); if (f.role === 'stalk') return sever(g, f, q); if (f.role === 'icicle') return hitIce(g, f, dmg, q); if (f.x > right(g) + 6) return false; const spot = FLIERS[f.role].spot; if (spot && q !== f && q.r != null && Math.abs(q.y - f.y) > spot + q.r) return false; f.hp -= dmg; f.flash = .08; if (f.hp <= 0) fell(g, f); return true;
 }
 function fell(g, f) {
   f.gone = true; g.kills++; g.lane.downed++; g.hope = Math.min(HOPE_MAX, g.hope + (f.role === 'gunner' ? 22 : LANE.aboard.hope) * stats(g).hope); emit(g, 'boom', { x: f.x, y: f.y, r: f.role === 'gunner' ? 30 : FOES[f.kind].r, kind: f.kind }); const s = f.squad && g.lane.groups[f.squad]; if (s) { s.down++; if (s.down === Math.ceil(s.n * LANE.gives) && s.gives || f.red) leave(g, f, 'capsule'); else if (g.rng() < .16) leave(g, f, 'credit'); }
@@ -86,7 +87,7 @@ export function add(g, role, x, y, more = {}) { const s = FLIERS[role], kind = g
 function enter(g, w) {
   const id = ++g.lane.ids, x = X0 + (w.at + .5) * TILE, s = FLIERS[w.who]; // A whole squadron leaves a capsule.
   g.lane.groups[id] = { n: w.n, down: 0, gives: w.n > 3 };
-  for (let i = 0; i < w.n; i++) { const more = { squad: id, red: w.red && i === w.n - 1, i }; if (s.way === 'aimer') { place(g, w.who, x, w.y, more, [40, 220]); continue; } if (s.way === 'ground' || s.way === 'hatch') { const seat = FOES[g.lane.theme.cast[w.who] || w.who].seat || 10; const at = stand(g.world, x + i * 70, w.y, 40, 220); more.side = w.y; add(g, w.who, at.x, at.y - w.y * seat, more); } else { const y = CY + w.y * (HALF - 60) + (s.way === 'drift' ? i * 90 * (w.y > 0 ? -1 : 1) : 0); add(g, w.who, right(g) + 30 + i * (s.way === 'hold' ? 60 : 34), y, more); } }
+  for (let i = 0; i < w.n; i++) { const more = { squad: id, red: w.red && i === w.n - 1, i }; if (s.way === 'aimer') { place(g, w.who, x, w.y, more, [40, 220]); continue; } if (s.way === 'ground' || s.way === 'hatch') { const seat = FOES[g.lane.theme.cast[w.who] || w.who].seat || 10; const at = stand(g.world, x + i * 70, w.y, 40, 340, seat * 1.6); more.side = w.y; more.tilt = at.tilt; add(g, w.who, at.x + Math.sin(at.tilt) * seat, at.y - w.y * Math.cos(at.tilt) * seat, more); } else { const y = CY + w.y * (HALF - 60) + (s.way === 'drift' ? i * 90 * (w.y > 0 ? -1 : 1) : 0); add(g, w.who, right(g) + 30 + i * (s.way === 'hold' ? 60 : 34), y, more); } }
 }
 export const fire = (g, x, y, a, v = 150, r = 4) => { v *= LANE.pace.shot; if (g.bullets.length < 60) g.bullets.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r, look: 'ember', t: 0, from: g.shooter, big: g.shooter === g.lane.boss?.kind || (FOES[g.shooter]?.r || 0) > 15 }); };
 export const to = (g, f) => Math.atan2(g.player.y - f.y, g.player.x - f.x); const seen = (g, f) => f.x < right(g) - 10 && f.x > left(g) + 10;

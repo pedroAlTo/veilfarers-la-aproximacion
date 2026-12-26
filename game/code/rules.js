@@ -43,6 +43,8 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
     put(has.walls, 120, x => { const thick = Math.round(mix(data.GROWTH.thick)), bx = Math.floor(x / TILE / 2) * 2; w.growths.push(x); for (let y = MID - data.LANE.half; y < MID + data.LANE.half; y += 2) for (let q = 0; q < thick; q++) { const tx = bx + (q + (Math.sin(y * .5 + seed) > .3 ? 1 : 0)) * 2; if ([0, 1, 2, 3].some(k => !solidAt(w, (tx + (k & 1) + .5) * TILE, (y + (k >> 1) + .5) * TILE))) for (let k = 0; k < 4; k++) { const at = (y + (k >> 1)) * MAP_W + tx + (k & 1); w.tiles[at] = CRACKED; w.hp.set(at, data.GROWTH.hp); } } });
     put(theme.tusk.length ? has.jaws : 0, 190, (x, up, down, n) => { for (let i = 0; i < data.JAWS.rows; i++) for (const side of [-1, 1]) { const at = x + (i - (data.JAWS.rows - 1) / 2) * data.JAWS.gap + side * 14, a = ground(w, at, -1), b = ground(w, at, 1); if (b - a > 200) w.jaws.push(tusk(w, theme, at, side, a, b, { phase: n * .3 + i * .16 + (side > 0 ? 0 : .5) }, i)); } });
     w.stalks = []; for (let i = 0, step = (to - from) / Math.max(1, has.stalks); i < has.stalks; i++) for (let k = 0, size = [2, 1, 0][i % 3]; k < 24; k++) { const o = plant(w, from + (i + .1 + r() * .8) * step, (i + (k > 11 ? 1 : 0)) % 2 ? -1 : 1, size, (i >> 1) % 2 === 1 && k < 18); if (!o || used.some(([q, d]) => Math.abs(q - o.x) < d + 60)) continue; used.push([o.x, 60]); w.stalks.push(o); w.machines.push({ role: 'stalk', ...o, up: o.y, down: o.y, phase: r() * 5 }); break; }
+    w.icicles = []; const shutters = has.icicles ? data.ICICLE.walls : 0; for (let i = 0; i < shutters; i++) for (let k = 0; k < 12; k++) { const o = hangIce(w, from + (i + .3 + r() * .4) * (to - from) / shutters, 1, (i + k + seed) % 3, true); if (!o || used.some(([q, d]) => Math.abs(q - o.x) < d + 70)) continue; used.push([o.x, 120]); w.icicles.push({ ...o, shut: true }); w.machines.push({ role: 'icicle', ...o, up: o.y, down: o.y, flip: 1, near: 0, stay: true, shut: true }); break; }
+    for (let i = 0, step = (to - from) / Math.max(1, has.icicles); i < has.icicles; i++) for (let k = 0; k < 24; k++) { const o = hangIce(w, from + (i + .1 + r() * .8) * step, data.ICICLE.share[(i + (k >> 3)) % data.ICICLE.share.length], (i + seed) % 3); if (!o || used.some(([q, d]) => Math.abs(q - o.x) < d + 45)) continue; used.push([o.x, 45]); w.icicles.push(o); w.machines.push({ role: 'icicle', ...o, up: o.y, down: o.y, flip: r() < .5 ? -1 : 1, near: mix(data.ICICLE.near), stay: i % data.ICICLE.stay === data.ICICLE.stay - 1 }); break; }
     put(has.presses, 90, (x, up, down, i) => w.presses.push({ x, y: (up + down) / 2, up, down, phase: i * 1.7 + r() * 3 }));
     put(has.beams, 60, (x, y0, y1, i) => w.traps.push({ x, y0, y1, region, phase: (seed * .37 + i * .29) % 1 }));
     put(has.tongues, 150, (x, up, down, i) => { const side = i % 2 ? -1 : 1; w.tongues.push({ x, side, span: mix(data.TONGUE.span), high: (down - up) * mix(data.TONGUE.high), y: (side > 0 ? down : up) + side * 8, dir: r() < .65 ? -1 : 1, phase: r() }); });
@@ -52,7 +54,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
     put(has.gates, 70, (x, up, down) => w.gates.push({ x, y: (up + down) / 2 }), 200); put(has.cores, 34, (x, up, down) => w.cores.push({ x, y: up + (down - up) * (.3 + r() * .4) }), 150);
     // The edges that burn: only where the ground is not steep.
     if (has.heat) { const flat = []; for (let i = 4; i < hall - 2; i++) for (const side of [-1, 1]) { const line = Array.from({ length: 21 }, (_, k) => ground(w, X0 + i * data.MODULE.wide + k * 10 - (k === 20 ? 1 : 0), side)); if (Math.max(...line) - Math.min(...line) < 75) flat.push([i, side]); } while (flat.length && w.heat.length < has.heat) w.heat.push(...flat.splice(pick(flat.length), 1)); }
-    w.machines.sort((a, b) => a.x - b.x); w.decor[region] = []; w.version++;
+    w.posts = w.machines.filter(m => m.role === 'saw' || m.role === 'piston').map(m => m.x); w.machines.sort((a, b) => a.x - b.x); w.decor[region] = []; w.version++;
   }
   // The surface of the floor (side 1) or of the ceiling (-1) at a point, whatever floats between them.
   function ground(w, x, side) { const { CY, HALF } = span$2(); let y = CY + side * (HALF - 3); while (Math.abs(y - CY) < HALF && solidAt(w, x, y)) { y -= side * 4; if (y * side < CY * side) break; } return y; }
@@ -70,9 +72,22 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   const shapeOf = art => read['s' + art] ||= unpack(data.SHAPES[art].bits);
   // What is seen of the floor or of the ceiling from the open: over an arch, its top, and not what is under it.
   function surface(w, x, side) { const { CY, HALF } = span$2(); let y = CY; while (Math.abs(y - CY) < HALF - 3 && !solidAt(w, x, y)) y += side * 4; return y; }
-  // Where something stands, near `x`: the flattest top, be it ground, an arch or a loose rock, so that it neither floats nor sinks. Never on a wall of blocks.
-  function seat$1(w, x, side, back = 130, on = 130) {
-    let best = null; for (let d = 0; d <= Math.max(back, on); d += 10) for (const q of d ? [x + d, x - d] : [x]) { if (q > x + on || q < x - back) continue; const list = [-32, -16, 0, 16, 32].map(k => surface(w, q + k, side) * side), low = Math.max(...list), high = Math.min(...list), rough = low - high + d * .04 + (high < (MID * TILE) * side + 50 ? 999 : 0) + (w.stalks?.some(o => o.side === side && Math.abs(o.x - q) < 330 * o.k + 26) ? 40 : 0); if (!best || rough < best.rough) best = { rough, x: q, y: low * side }; } return best;
+  // Where something stands, near `x`: the flattest top, be it ground, an arch or a loose rock, with thick ground under the whole of its base (`half`: half its width), so that it neither floats, sinks nor hangs over an edge.
+  // `y`: its middle. `tilt`: how the ground is turned there, up to STEEP, for its base to follow it. Never on a wall of blocks.
+  const STEEP = .35; const UNDER = [6, 18, 30];
+  function seat$1(w, x, side, back = 220, on = 220, half = 32) {
+    const us = Array.from({ length: 13 }, (_, i) => (i - 6) / 6 * half * 1.15); let best = null; for (let d = 0; d <= Math.max(back, on); d += 10) for (const q of d ? [x + d, x - d] : [x]) {
+      if (q > x + on || q < x - back) continue; const line = us.map(u => surface(w, q + u, side) * side), mid = line.reduce((a, b) => a + b) / 13, fit = us.reduce((n, u, i) => n + u * line[i], 0) / us.reduce((n, u) => n + u * u, 0), slope = clampTo(fit, Math.tan(STEEP)), off = line.map((v, i) => v - mid - slope * us[i]), low = mid + Math.max(...off), high = Math.min(...line);
+      let bare = 0; for (const u of us) for (const v of UNDER) if (!solidAt(w, q + u, (low + slope * u + v) * side)) bare++;
+      const deep = Math.max(...off) - Math.min(...off), rough = deep + Math.max(0, deep - 20) * 2 + bare / 39 * 260 + Math.abs(slope) * 30 + d * .04 + (high < (MID * TILE) * side + 50 ? 999 : 0) + (w.stalks?.some(o => o.side === side && Math.abs(o.x - q) < 330 * o.k + half) || side < 0 && w.icicles?.some(o => Math.abs(o.x - q) < 120 * o.k + half) || w.posts?.some(o => Math.abs(o - q) < half + 24) ? 60 : 0); if (!best || rough < best.rough) best = { rough, x: q, y: low * side, tilt: Math.atan(slope) }; } return best;
+  }
+  const clampTo = (v, m) => Math.max(-m, Math.min(m, v));
+  // An icicle (lane-ice.js) near `x`: its cap on the rock, and its tip as far down as `share` of the room says. Null when there is no place.
+  // With `shut`, it comes down to the ground, where it is narrow, and closes the way.
+  function hangIce(w, x, share, shape, shut) {
+    let best = null; const long = data.ICE['body' + shape].long, reach = shut ? 1500 : 200, free = shut ? data.ICICLE.shut : data.ICICLE.free, most = shut ? data.ICICLE.wide : data.ICICLE.k[1]; for (let d = 0; d <= reach; d += 10) for (const q of d ? [x + d, x - d] : [x]) {
+      if (w.lane.isles.some(o => Math.abs(o.x - q) < o.wide / 2 + 20)) continue; const top = u => surface(w, q + u, -1), floor = Math.min(...(shut ? [-6, 0, 6] : [-24, -12, 0, 12, 24]).map(u => surface(w, q + u, 1))), room = floor - top(0), tall = shut ? room - free : Math.min(room - free, Math.max(data.ICICLE.k[0] * long, Math.min(most * long, room * share))); let high = tall, k = high / long; if (k < data.ICICLE.k[0] || k > most) continue;
+      const line = Array.from({ length: 15 }, (_, i) => top((i - 7) / 7 * 122 * k)), y = Math.min(...line), rough = Math.max(...line) - y; if (rough > data.ICICLE.flat + (shut ? 14 : 0)) continue; if (shut) { high = floor - y - 2 - free; k = high / long; if (k > most) continue; } else if (y + high > floor - free + 8) continue; const cost = rough + d * (shut ? .02 : .06); if (!best || cost < best.cost) best = { cost, x: q, y: y + 2, k, shape }; } return best;
   }
   // The connector of the honeycomb stage (lane-stalks.js), near `x`. As the author asked, its root goes either on the very edge of the screen, below or above, where the ground is lowest,
   // or, with `lean`, on a slope and turned like it (`tilt`), on thick ground. The largest size that fits, from the one that was asked, with as many links as the room allows. Null when there is no place.
@@ -295,7 +310,8 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   const LANE_AT = LANE_X * TILE, rough = (w, x, y) => {
     const L = w.lane, u = Math.floor((x - LANE_AT) / CELL), v = Math.floor((y - L.top) / CELL), n = Math.floor(u / 40); if (v < 0 || v >= L.high || n >= L.wide) return true;
     if (w.tiles[Math.floor(y / TILE) * MAP_W + Math.floor(x / TILE)] === CRACKED) return true; for (const o of L.isles) if (Math.abs(x - o.x) < o.wide / 2 && Math.abs(y - o.y) < o.high / 2) { const a = Math.floor(((o.flip ? o.x - x : x - o.x) / o.wide + .5) * 48), b = Math.floor(((y - o.y) / o.high + .5) * 48); if (o.bits[b * 6 + (a >> 3)] >> (7 - (a & 7)) & 1) return true; }
-    const m = v < 42 ? L.tops[L.cols[n].top] : v >= L.high - 42 ? L.bottoms[L.cols[n].bottom] : null; if (!m) return false; const i = (v < 42 ? v : v - L.high + 42) * 40 + u % 40; return m[i >> 3] >> (7 - (i & 7)) & 1;
+    // `low`, whole: the height of the way is no exact number of cells.
+    const low = Math.floor((y - L.top) / CELL - L.high + 42), m = v < 42 ? L.tops[L.cols[n].top] : low >= 0 ? L.bottoms[L.cols[n].bottom] : null; if (!m) return false; const i = (v < 42 ? v : Math.min(41, low)) * 40 + u % 40; return m[i >> 3] >> (7 - (i & 7)) & 1;
   };
   const CELL = 5;
   // `inside`: the line of the place where the ship is, when it is not the map (rules/belly.js).
@@ -499,6 +515,40 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
     const x = w.parts.reduce((s, q) => s + q.x, 0) / w.parts.length, y = w.parts.reduce((s, q) => s + q.y, 0) / w.parts.length; emit(g, 'boom', { x, y, r: 46, kind: 'wreck' }); emit(g, 'perish', { x, y, kind: w.f.kind, at: w.parts.map(q => [q.x, q.y, q.wide, q.low]) }); g.wreck = null;
   }
 
+  // The icicles of the ice stage. They hang from the ceiling at different heights; when the ship comes near they tremble, come loose and fall. Some shut the way.
+  // Shots crack them in three steps, and then they come apart: each piece falls on its own, turning, and breaks against the ground. Their cap stays on the rock.
+  const bodyOf = f => data.ICE['body' + f.shape];
+  const cracksOf = f => Math.max(data.ICICLE.cracks.filter(v => f.hp / f.max <= v).length, f.s === 'shake' ? 1 : f.s === 'fall' ? 2 : 0);
+  const bitsOf = shape => Object.keys(data.ICE).filter(k => k.startsWith(`bit${shape}_`));
+  // The piece that something of this size touches.
+  const bitAt = (f, x, y, w = 0, h = 0) => f.bits.find(b => !b.gone && ((x - b.x) / (data.ICE[b.id].w * f.k * .42 + w)) ** 2 + ((y - b.y) / (data.ICE[b.id].h * f.k * .45 + h)) ** 2 < 1);
+  // Whether it touches something of this size: strip by strip, as its drawing.
+  function touchesIce(f, x, y, w = 0, h = 0) {
+    if (f.s === 'bare') return false; if (f.s === 'apart') return !!bitAt(f, x, y, w, h); const B = bodyOf(f), n = B.rows.length, one = B.long * f.k / n, v = y - f.y0 - f.drop;
+    for (let i = Math.max(0, Math.floor((v - h) / one)); i <= Math.min(n - 1, Math.floor((v + h) / one)); i++) { const [a, b] = B.rows[i], u = (x - f.x0) * f.flip; if (u + w > a * f.k && u - w < b * f.k) return true; } return false;
+  }
+  function moveIce(g, f, dt) {
+    f.s ||= 'hang'; f.drop ||= 0; f.max ||= f.hp; const long = bodyOf(f).long * f.k, p = g.player;
+    if (f.s === 'hang' && !f.stay && f.x0 < right(g) - 10 && f.x0 - p.x < f.near && f.x0 > p.x - 30) { f.s = 'shake'; f.wind = 0; emit(g, 'icecrack', { x: f.x0, y: f.y0, k: f.k }); }
+    else if (f.s === 'shake' && (f.wind += dt) >= data.ICICLE.warn) { f.s = 'fall'; f.v = 0; emit(g, 'loose', { x: f.x0, y: f.y0, k: f.k }); }
+    else if (f.s === 'fall') { f.v = Math.min(data.ICICLE.top, f.v + data.ICICLE.g * dt); f.drop += f.v * dt; if (solidAt(g.world, f.x0 + (bodyOf(f).rows.at(-1)[0] + 6) * f.k * f.flip, f.y0 + f.drop + long - 5)) comeApart(g, f, f.v * .35); }
+    else if (f.s === 'apart') {
+      for (const b of f.bits) { if (b.gone || (b.wait -= dt) > 0) continue; b.v = Math.min(data.ICICLE.top, b.v + data.ICICLE.g * dt); b.y += b.v * dt; b.x += b.vx * dt; b.a += b.w * dt; if (solidAt(g.world, b.x, b.y + data.ICE[b.id].h * f.k * .4)) crumble(g, f, b); }
+      if (f.bits.every(b => b.gone)) f.s = 'bare';
+    }
+    f.x = f.x0; f.y = f.y0 + f.drop + long * .45; if (f.x0 < left(g) - 120) f.gone = true;
+  }
+  // The pieces, where they were in the whole one.
+  function comeApart(g, f, v = 0) {
+    const ids = bitsOf(f.shape), spin = () => (g.rng() - .5) * 2.4; f.bits = ids.map((id, i) => ({ id, x: f.x0 + data.ICE[id].off[0] * f.k * f.flip, y: f.y0 + f.drop + data.ICE[id].off[1] * f.k, v, vx: (i % 2 ? 1 : -1) * (6 + g.rng() * 16), a: 0, w: spin(), wait: (ids.length - 1 - i) * data.ICICLE.lag }));
+    f.s = 'apart'; f.hp = 1; emit(g, 'shatter', { x: f.x0, y: f.y0 + f.drop, k: f.k, long: bodyOf(f).long * f.k, all: true });
+  }
+  function crumble(g, f, b) { b.gone = true; emit(g, 'shatter', { x: b.x, y: b.y - data.ICE[b.id].h * f.k * .4, k: f.k, long: data.ICE[b.id].h * f.k * .8 }); }
+  function hitIce(g, f, dmg, q) {
+    if (!f.s || f.s === 'bare') return false; f.flash = .08; if (f.s === 'apart') { const b = bitAt(f, q.x, q.y, q.r + 2, q.r + 2); if (b) crumble(g, f, b); return !!b; }
+    const was = cracksOf(f); f.hp -= dmg; if (f.hp <= 0) comeApart(g, f, f.v || 0); else if (cracksOf(f) > was) emit(g, 'icecrack', { x: f.x0, y: q?.y ?? f.y, k: f.k, hit: true }); return true;
+  }
+
   // The connector of the honeycomb stage: a tentacle rooted on the floor or on the ceiling that looks for the ship. Each blow takes one of its links, and they grow back one by one.
   // `tilt`: how its root is turned, like its ground. All of it is worked out in its own frame: `x` towards where the ship comes from, `y` away from its ground, both in units from its first joint. Numbers in data/stalks.js.
   const LINK = [data.STALK_PIECES.link.to[0] - data.STALK_PIECES.link.at[0], data.STALK_PIECES.link.to[1] - data.STALK_PIECES.link.at[1]], STEP$1 = Math.hypot(...LINK), TIP = Math.hypot(...data.STALK.body.spike.at(-1).slice(0, 2));
@@ -537,7 +587,9 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   const X0$1 = LANE_X * TILE, A = data.AIMER, near$1 = (x, y, p, r) => Math.abs(x - p.x) < r + 13 && Math.abs(y - p.y) < r + 5;
   const rigOf = g => data.RIGS[g.lane.theme.art];
   // Puts a cannon on the floor (side 1) or on the ceiling, near `x`.
-  function place$1(g, role, x, side, more = {}, reach = []) { const s = seat$1(g.world, x, side, ...reach), [, h, , py] = rigOf(g).base; return add(g, role, s.x, s.y - side * (h - py - 7) * A.scale, { side, a: side > 0 ? Math.PI * 1.12 : Math.PI * .88, look: 0, phase: 0, ...more }); }
+  function place$1(g, role, x, side, more = {}, reach = []) {
+    const [w, h, px, py] = rigOf(g).base, s = seat$1(g.world, x, side, reach[0], reach[1], Math.max(px, w - px) * A.scale), up = (h - py - 7) * A.scale;
+    return add(g, role, s.x + Math.sin(s.tilt) * up, s.y - side * Math.cos(s.tilt) * up, { side, tilt: s.tilt, a: side > 0 ? Math.PI * 1.12 : Math.PI * .88, look: 0, phase: 0, ...more }); }
   const muzzle = (g, f) => { const [, , px, py, mx, my] = rigOf(g).barrel, d = Math.hypot(mx - px, my - py) * A.scale; return [f.x + Math.cos(f.a) * d, f.y + Math.sin(f.a) * d]; };
   const span$1 = (f, k) => { const u = (f.t + f.phase) % k.period; return u < k.warn ? [u / k.warn, 0] : [null, (u - k.warn) / (k.period - k.warn)]; };
   const MACHINE = {
@@ -569,6 +621,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
       bumps: (f, p) => f.out > .05 && f.body.some(([x, y], i) => near$1(x, y, p, i === f.body.length - 1 ? 21 : 12)),
     },
     // The connector of the honeycomb stage (lane-stalks.js).
+    icicle: { think: moveIce, bumps: (f, p) => touchesIce(f, p.x, p.y, 13, 5) },
     stalk: { think: moveStalk, bumps: (f, p) => grazes(f, p.x, p.y, 13, 5) },
   };
   const pressAt = (g, o) => o.y + Math.sin(g.lane.t * 1.25 + o.phase) * data.PRESS.swing;
@@ -577,7 +630,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   const flame = (x, t) => 15 + 6 * Math.sin(x * .088 + t * 4) + 4 * Math.cos(x * .226 - t * 8) + 4 * Math.sin(x * .458 + t * 11);
   const burning = (g, x, y) => g.world.heat.some(([i, side]) => i === Math.floor((x - X0$1) / data.MODULE.wide) && (ground(g.world, x, side) - y) * side < flame(x, g.lane.t) + 5);
   function stepThings(g) {
-    const L = g.lane, p = g.player, w = g.world; while (w.machines.length && w.machines[0].x < right(g) + (w.machines[0].role === 'stalk' ? 260 : 60)) { const m = w.machines.shift(); add(g, m.role, m.x, (m.up + m.down) / 2, { ...m, x0: m.x, ...(m.role === 'stalk' ? { y0: m.y } : {}) }); } for (const o of w.cores) if (!o.out && o.x < right(g) + 40) { o.out = true; g.items.push({ x: o.x, y: o.y, kind: 'core', value: 1, t: 0, lane: true, still: true }); }
+    const L = g.lane, p = g.player, w = g.world; while (w.machines.length && w.machines[0].x < right(g) + (w.machines[0].role === 'stalk' ? 260 : 90)) { const m = w.machines.shift(); add(g, m.role, m.x, (m.up + m.down) / 2, { ...m, x0: m.x, ...(data.FLIERS[m.role].shaped ? { y0: m.y } : {}) }); } for (const o of w.cores) if (!o.out && o.x < right(g) + 40) { o.out = true; g.items.push({ x: o.x, y: o.y, kind: 'core', value: 1, t: 0, lane: true, still: true }); }
     if (pressed(g, p.x, p.y, 15, 7)) strikeShip(g, data.LANE.hit.normal, 'press'); if (w.heat.length && burning(g, p.x, p.y)) strikeShip(g, data.LANE.hit.minor, 'heat');
     for (const o of w.gates) if (!o.used && Math.hypot(o.x - p.x, o.y - p.y) < 40) { o.used = true; L.ward = 3.5; p.inv = Math.max(p.inv, 3.5); L.charge = 1; g.credits += 10; emit(g, 'jump', { x: o.x, y: o.y }); }
   }
@@ -853,7 +906,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
     const x0 = g.player.x + 26, x1 = right(g); for (let x = x0; x < x1; x += TILE) for (const q of [-w * .6, w * .6]) if (solidAt(g.world, x, y + q)) chip(g, x, y + q, dmg);
     for (const f of [...g.foes]) { if (f.gone) continue; const d = data.FOES[f.kind];
       if (f === g.lane.boss) { for (let x = Math.max(x0, f.x - 260); x < Math.min(x1, f.x + 160); x += 8) { const q = { x, y, r: w }; if (touches(g, f, q) && wound(g, f, dmg, q)) { emit(g, 'spark', { x, y }); break; } } continue; }
-      if (f.role === 'stalk') { for (let x = x0; x < x1; x += 10) { const q = { x, y, r: w }; if (touches(g, f, q)) { emit(g, wound(g, f, dmg, q) ? 'spark' : 'block', { x, y }); break; } } continue; }
+      if (data.FLIERS[f.role]?.shaped) { for (let x = x0; x < x1; x += 10) { const q = { x, y, r: w }; if (touches(g, f, q)) { emit(g, wound(g, f, dmg, q) ? 'spark' : 'block', { x, y }); break; } } continue; }
       if (f.x < x0 - d.r || f.x > x1 || Math.abs(f.y - y) > d.r + 3 + w) continue; emit(g, wound(g, f, dmg, { x: f.x, y, r: w }) ? 'spark' : 'block', { x: f.x - d.r, y }); }
   }
 
@@ -881,7 +934,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   function explode$1(g, q) {
     if (q.blown) return; q.blown = true; const big = q.way === 'atomic', R = q.area; emit(g, big ? 'atom' : 'blast', { x: q.x, y: q.y, r: R }); const boss = g.lane.boss;
     for (const f of [...g.foes]) { if (f.gone) continue; if (f === boss) { const [x, y] = LANE_BOSS[f.kind].spot?.(f) || [f.x, f.y]; if (touches(g, f, q) || Math.hypot(x - q.x, y - q.y) < R + 30) wound(g, f, q.dmg * (big ? data.LANE.aboard.bare : 1), { x, y, r: 6 }); continue; }
-      if (Math.hypot(f.x - q.x, f.y - q.y) < R + data.FOES[f.kind].r || f.role === 'stalk' && touches(g, f, { x: q.x, y: q.y, r: R })) wound(g, f, q.dmg, { x: f.x, y: f.y, r: 6 }); }
+      if (Math.hypot(f.x - q.x, f.y - q.y) < R + data.FOES[f.kind].r || data.FLIERS[f.role]?.shaped && touches(g, f, { x: q.x, y: q.y, r: R })) wound(g, f, q.dmg, { x: f.x, y: f.y, r: 6 }); }
     for (let x = q.x - R * .8; x <= q.x + R * .8; x += TILE) for (let y = clamp(q.y - R * .8, CY - HALF$1, CY + HALF$1); y <= Math.min(CY + HALF$1, q.y + R * .8); y += TILE) if (solidAt(g.world, x, y)) chip(g, x, y, q.dmg);
     if (big) for (const b of g.bullets) if (Math.hypot(b.x - q.x, b.y - q.y) < R) b.gone = true;
   }
@@ -919,7 +972,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
     const k = q.k; q.t += dt; if (k.grow) q.r += k.grow * dt; if (k.back) q.vx -= k.back * dt; if (k.rush) q.vx = Math.min(1100, q.vx + k.rush * dt); if (k.slow) { const f = Math.exp(-k.slow * dt); q.vx *= f; q.vy *= f; }
     if (k.sway) q.vy = Math.cos(q.t * 6.5) * k.sway * q.side; if (k.meet) q.y += (q.y0 - q.y) * Math.min(1, dt * 3.2); if (k.again && (q.beat = (q.beat ?? k.again) - dt) <= 0) { q.beat = k.again; q.hit?.clear(); }
     if (k.home) { const f = prey(g, q); if (f) { const v = Math.hypot(q.vx, q.vy), a = turnTo(Math.atan2(q.vy, q.vx), Math.atan2(f.y - q.y, f.x - q.x), k.home * dt); q.vx = Math.cos(a) * v; q.vy = Math.sin(a) * v; } }
-    if (k.drag) for (const f of g.foes) { if (f.gone || f === g.lane.boss || f.way === 'mid' || f.still || ['ground', 'hatch', 'aimer', 'piston', 'saw', 'serpent', 'stalk'].includes(f.way)) continue; const dx = q.x - f.x, dy = q.y - f.y, d = Math.hypot(dx, dy) || 1; if (d < 200) { f.x += dx / d * k.drag * dt; f.y += dy / d * k.drag * dt; if (f.y0 != null) f.y0 += dy / d * k.drag * dt; } }
+    if (k.drag) for (const f of g.foes) { if (f.gone || f === g.lane.boss || f.way === 'mid' || f.still || ['ground', 'hatch', 'aimer', 'piston', 'saw', 'serpent', 'stalk', 'icicle'].includes(f.way)) continue; const dx = q.x - f.x, dy = q.y - f.y, d = Math.hypot(dx, dy) || 1; if (d < 200) { f.x += dx / d * k.drag * dt; f.y += dy / d * k.drag * dt; if (f.y0 != null) f.y0 += dy / d * k.drag * dt; } }
     return q.t < q.life;
   }
   const prey = (g, q) => { if (q.prey && !q.prey.gone && !q.hit?.has(q.prey.id)) return q.prey; let best = null, d = 1e9; for (const f of g.foes) { const e = Math.hypot(f.x - q.x, f.y - q.y); if (!f.gone && f.links !== 0 && !q.hit?.has(f.id) && f.x < g.lane.x + g.view.w && e < d) { d = e; best = f; } } return q.prey = best; };
@@ -984,7 +1037,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   // ── Its enemies ────────────────────────────────────────────────────────────────────────────
   const tough = f => data.FOES[f.kind].r + 3;
   function touches(g, f, q) {
-    if (f === g.lane.boss) return LANE_BOSS[f.kind].meets(g, f, q); if (f.role === 'stalk') return !!f.bend && grazes(f, q.x, q.y, q.r, q.r); const d = data.FOES[f.kind], R = tough(f) + q.r; return d.parts ? Math.abs(f.y - q.y) < R && d.parts.some(p => Math.abs(f.x + p * f.dir - q.x) < R) : (f.x - q.x) ** 2 + (f.y - q.y) ** 2 < R * R;
+    if (f === g.lane.boss) return LANE_BOSS[f.kind].meets(g, f, q); if (f.role === 'stalk') return !!f.bend && grazes(f, q.x, q.y, q.r, q.r); if (f.role === 'icicle') return !!f.s && touchesIce(f, q.x, q.y, q.r, q.r); const d = data.FOES[f.kind], R = tough(f) + q.r; return d.parts ? Math.abs(f.y - q.y) < R && d.parts.some(p => Math.abs(f.x + p * f.dir - q.x) < R) : (f.x - q.x) ** 2 + (f.y - q.y) ** 2 < R * R;
   }
   // A blow of the ship power. What nobody aims, such as a burst or a spark, looks for the open spot of a boss, and does less.
   function struck(g, f, amount, id) {
@@ -993,7 +1046,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   }
   // False when the blow does nothing.
   function wound(g, f, dmg, q) {
-    if (f.gone) return false; if (f === g.lane.boss) return f.t > 1 && LANE_BOSS[f.kind].wound(g, f, dmg, q); if (f.role === 'stalk') return sever(g, f, q); if (f.x > right(g) + 6) return false; const spot = data.FLIERS[f.role].spot; if (spot && q !== f && q.r != null && Math.abs(q.y - f.y) > spot + q.r) return false; f.hp -= dmg; f.flash = .08; if (f.hp <= 0) fell$1(g, f); return true;
+    if (f.gone) return false; if (f === g.lane.boss) return f.t > 1 && LANE_BOSS[f.kind].wound(g, f, dmg, q); if (f.role === 'stalk') return sever(g, f, q); if (f.role === 'icicle') return hitIce(g, f, dmg, q); if (f.x > right(g) + 6) return false; const spot = data.FLIERS[f.role].spot; if (spot && q !== f && q.r != null && Math.abs(q.y - f.y) > spot + q.r) return false; f.hp -= dmg; f.flash = .08; if (f.hp <= 0) fell$1(g, f); return true;
   }
   function fell$1(g, f) {
     f.gone = true; g.kills++; g.lane.downed++; g.hope = Math.min(HOPE_MAX, g.hope + (f.role === 'gunner' ? 22 : data.LANE.aboard.hope) * stats(g).hope); emit(g, 'boom', { x: f.x, y: f.y, r: f.role === 'gunner' ? 30 : data.FOES[f.kind].r, kind: f.kind }); const s = f.squad && g.lane.groups[f.squad]; if (s) { s.down++; if (s.down === Math.ceil(s.n * data.LANE.gives) && s.gives || f.red) leave$1(g, f, 'capsule'); else if (g.rng() < .16) leave$1(g, f, 'credit'); }
@@ -1006,7 +1059,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   function enter$1(g, w) {
     const id = ++g.lane.ids, x = X0 + (w.at + .5) * TILE, s = data.FLIERS[w.who]; // A whole squadron leaves a capsule.
     g.lane.groups[id] = { n: w.n, down: 0, gives: w.n > 3 };
-    for (let i = 0; i < w.n; i++) { const more = { squad: id, red: w.red && i === w.n - 1, i }; if (s.way === 'aimer') { place$1(g, w.who, x, w.y, more, [40, 220]); continue; } if (s.way === 'ground' || s.way === 'hatch') { const seat = data.FOES[g.lane.theme.cast[w.who] || w.who].seat || 10; const at = seat$1(g.world, x + i * 70, w.y, 40, 220); more.side = w.y; add(g, w.who, at.x, at.y - w.y * seat, more); } else { const y = CY + w.y * (HALF$1 - 60) + (s.way === 'drift' ? i * 90 * (w.y > 0 ? -1 : 1) : 0); add(g, w.who, right(g) + 30 + i * (s.way === 'hold' ? 60 : 34), y, more); } }
+    for (let i = 0; i < w.n; i++) { const more = { squad: id, red: w.red && i === w.n - 1, i }; if (s.way === 'aimer') { place$1(g, w.who, x, w.y, more, [40, 220]); continue; } if (s.way === 'ground' || s.way === 'hatch') { const seat = data.FOES[g.lane.theme.cast[w.who] || w.who].seat || 10; const at = seat$1(g.world, x + i * 70, w.y, 40, 340, seat * 1.6); more.side = w.y; more.tilt = at.tilt; add(g, w.who, at.x + Math.sin(at.tilt) * seat, at.y - w.y * Math.cos(at.tilt) * seat, more); } else { const y = CY + w.y * (HALF$1 - 60) + (s.way === 'drift' ? i * 90 * (w.y > 0 ? -1 : 1) : 0); add(g, w.who, right(g) + 30 + i * (s.way === 'hold' ? 60 : 34), y, more); } }
   }
   const fire = (g, x, y, a, v = 150, r = 4) => { v *= data.LANE.pace.shot; if (g.bullets.length < 60) g.bullets.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r, look: 'ember', t: 0, from: g.shooter, big: g.shooter === g.lane.boss?.kind || (data.FOES[g.shooter]?.r || 0) > 15 }); };
   const to$1 = (g, f) => Math.atan2(g.player.y - f.y, g.player.x - f.x); const seen$1 = (g, f) => f.x < right(g) - 10 && f.x > left(g) + 10;
@@ -3179,6 +3232,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   exports.buy = buy;
   exports.cell = cell;
   exports.chargedOf = chargedOf;
+  exports.cracksOf = cracksOf;
   exports.createLog = createLog;
   exports.domeOf = domeOf;
   exports.draft = draft;

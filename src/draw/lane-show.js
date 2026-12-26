@@ -28,7 +28,7 @@ export function createLaneShow({ A, Nn, E, S, energy, ring, line, box, block, la
     const { base: [bw, bh, bx, by], barrel: [cw, ch, cx, cy, mx, my] } = rigOf(g), z = AIMER.scale, pics = [[A, 'a'], [Nn, 'n'], [E, 'e']], heat = f.warn || (f.hot ? 1 : 0);
     for (const [k, n] of pics) { k.save(); k.translate(X(f.x), Y(f.y)); k.scale(z, z); k.save(); k.rotate(f.a - Math.atan2(my - cy, mx - cx)); k.drawImage(P.barrel[n], -cx, -cy, cw, ch); k.restore();
       if (P.iris) { const u = (f.t + f.seed) % 3.35, shut = u < .1 ? u / .1 : u < .145 ? 1 : u < .3 ? 1 - (u - .145) / .155 : 0, look = f.look || 0; k.save(); k.beginPath(); k.arc(0, 0, 37, 0, 6.2832); k.clip(); k.drawImage(P.lid[n], -41, -40, 82, 80); if (shut < .98) { k.beginPath(); k.ellipse(0, 0, 39, 39 * (1 - shut), 0, 0, 6.2832); k.clip(); k.drawImage(P.iris[n], -41, -41, 82, 82); const pw = 19 - 5 * look, ph = 51 - 5 * look; k.drawImage(P.pupil[n], 15 * Math.cos(f.a) * look - pw / 2, 11 * Math.sin(f.a) * look - ph / 2, pw, ph); } k.restore(); }
-      if (f.side < 0) k.scale(1, -1); k.drawImage(P.base[n], -bx, -by, bw, bh); k.restore(); }
+      if (f.side < 0) k.scale(1, -1); k.rotate(f.tilt || 0); k.drawImage(P.base[n], -bx, -by, bw, bh); k.restore(); }
     lamp(f.x, f.y, 90, [1.1, 1, .9]); if (heat) { const [x, y] = muzzle(g, f); energy.burst('rose', X(x), Y(y), 7 + heat * 15 + Math.random() * 3, time * 7, .6 + heat * .4); lamp(x, y, 50 + heat * 80, [1.8, .5, 1.1]); } if (f.flash > 0) energy.burst('gold', X(f.x), Y(f.y), 26, time * 3, .6); if (f.hp < f.maxHp) { block(X(f.x) - 19, Y(f.y) - f.side * 30, 38, 4, INK); block(X(f.x) - 18, Y(f.y) - f.side * 30 + 1, 36 * Math.max(0, f.hp / f.maxHp), 2, '#ffad65'); }
   }
   function beam(f, time, moving) {

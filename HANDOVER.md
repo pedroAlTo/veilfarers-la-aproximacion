@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.37.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.38.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 92 naves (una por cada jefe, y una por cada casa, ancestro y facción), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -204,6 +204,17 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - **Curva (`SURGE`, `src/data/enemies.js`):** petición del autor (nivel 77 con amenaza 25 a los 54 min). Hasta el minuto 15, igual que antes; desde ahí acelera. Con el ritmo de regiones habitual: 22 a los 24 min, 30 a los 30, 50 a los 42 y unos 72 a los 54. Afecta a vida, golpes y todo lo que depende de `clock`; la vida de los jefes sigue con su mismo tope. La velocidad de las balas (`RISE.swift`) cuenta la mitad desde el nivel 14, para que no se dispare.
 - **Rendimiento, dato del autor (RTX 3060, minuto 54, pantalla llena):** 31 imágenes/s; reglas 10,4 ms, dibujo 14,4, tarjeta 11,4, y la imagen ya en el nivel de calidad más bajo. El freno es el procesador (reglas y dibujo), así que bajar la resolución apenas ayuda. Tratado en la 0.30.0; falta que el autor lo mida otra vez.
 - **Sin comprobar:** el equilibrio de la nueva curva en partidas largas de verdad.
+
+## Carámbanos, apoyo de los cañones y tentáculos de carne y lava (0.38.0)
+
+- **Peticiones del autor:** (1) sus carámbanos en la fase de hielo, «aparecerá a distintas alturas»; (2) sus cuatro láminas de destrucción: «el último se puede separar los pedazos y hacer que caigan de forma independiente. esto permitiría abrirse paso por zonas bloqueadas»; (3) los cañones mal apoyados, «en general para todas las fases»; (4) «el tentáculo con secciones puede usarse recoloreado para la fase de carne y la de lava».
+- **Fallo de raíz, desde el principio de la fase lateral:** la altura del pasillo no es múltiplo de 5 y ese decimal corría la máscara sólida del suelo **40 unidades a la izquierda** del dibujo (el techo iba bien). Por eso colgaban cañones y torretas, y la nave podía chocar con suelo invisible. Corregido en `rough` (`src/rules/world.js`); lo vigila «lo sólido está donde se ve» en `tests/lane.test.js`.
+- **Apoyo** (`seat`, `src/rules/lane-map.js`): además, busca roca maciza bajo toda la base, la gira con la pendiente (hasta 20°) y evita sierras y pistones. Lo usan cañones, torretas y nidos de los doce escenarios. En 1920 sitios medidos, sobre un borde: 621 antes, unos 50 ahora; en el aire: 267 antes, 0 ahora.
+- **Arte del hielo:** `art/carambano/` (originales), `scripts/icicle.py` (necesita scipy) → `src/art/giants/icicle.webp` y `src/data/icicle-frames.js`: entero, tres formas sueltas, tres estados de grietas de cada una, los pedazos del último estado por separado (3, 5 y 4), el anclaje de nieve y los cristales sueltos. Azulado hacia el tono de la fase. Nunca se amplía.
+- **Reglas** (`src/rules/lane-ice.js`, números en `src/data/icicles.js`): 14 por fase, a alturas distintas; al acercarse la nave tiemblan 0,8 s, se sueltan y caen; uno de cada cuatro no se suelta. Además, de 2 a 5 **cierran el paso** en los sitios estrechos: hay que romperlos. A tiros se agrietan en tres pasos y luego cada pedazo cae por su cuenta, girando, y se deshace en el suelo; los pedazos también golpean y se pueden romper. El anclaje se queda en el techo. Sustituyen al hielo que subía del suelo. Que se suelten solos al pasar fue decisión nuestra, a partir de los dibujos «detached».
+- **Tentáculos de carne y lava:** `scripts/stalk.py` escribe `stalk-flesh.webp` y `stalk-lava.webp` con las mismas piezas; `STALK.skins`. En *The Gullet* hay 9 y en *Solar Forge* 7; sustituyen allí a los colmillos y serpientes que salían del terreno. En la forja, las lenguas de fuego pasan de 9 a 7.
+- **Sonidos nuevos:** `icecrack`, `loose`, `shatter`.
+- **Comprobado:** `tests/icicles.test.js`, todas las demás pruebas, y fotos en el navegador (secuencia de rotura, cañones de seis escenarios, tentáculos de los dos nuevos). El piloto automático termina las tres fases cambiadas en tiempos y golpes parecidos a los de antes. **Sin comprobar:** cómo se siente al jugar y los sonidos de oído.
 
 ## Los tentáculos del panal (0.37.0)
 
@@ -493,10 +504,10 @@ Datos en `src/data/lane.js` (números, guion, `THEMES`, jefes), siluetas en `lan
 |---|---|---|---|
 | Drowned Docks | 01 | Láseres, sierras, pistones | The Harvester (compuertas y embestida) |
 | The Undermine | 02 | Minas, sierras, muros de roca | The Old Shaft (escupe rocas) |
-| The Gullet | 03 | Colmillos, serpientes; su torreta tiene un ojo que mira y parpadea | The Gorger (aspira) |
+| The Gullet | 03 | Tentáculos de carne (0.38.0); su torreta tiene un ojo que mira y parpadea | The Gorger (aspira) |
 | The Hollow Choir | 04 | Cristales, serpientes | The Oracle (espiral de luz) |
-| Glacier Throat | 05 | Hielo que sube y baja | The Glacier Lance (saca torretas) |
-| Solar Forge | 06 | Lenguas de fuego y bordes que arden | The Crucible (llamaradas) |
+| Glacier Throat | 05 | Carámbanos que cuelgan, caen y cierran el paso (0.38.0) | The Glacier Lance (saca torretas) |
+| Solar Forge | 06 | Tentáculos de lava (0.38.0), lenguas de fuego y bordes que arden | The Crucible (llamaradas) |
 | The Overgrowth | 07 | Helechos, serpientes, muros | The Nightbloom (aspira) |
 | Sunken Procession | 08 | Columnas, sierras, compuertas | The Ouroboros (cruzar el hueco del anillo) |
 | Amber Combs | 09 | Tentáculos (0.37.0), muros | The Hive Queen (rayos, abejas y miel) |

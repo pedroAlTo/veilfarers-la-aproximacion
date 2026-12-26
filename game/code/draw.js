@@ -7073,6 +7073,318 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
   159,
   64
   ]
+  },
+  "giants/icicle":{
+  "whole":[
+  0,
+  0,
+  249,
+  701
+  ],
+  "body0":[
+  253,
+  0,
+  167,
+  668
+  ],
+  "crack0_2":[
+  424,
+  0,
+  177,
+  667
+  ],
+  "crack0_1":[
+  605,
+  0,
+  169,
+  666
+  ],
+  "crack0_3":[
+  778,
+  0,
+  169,
+  666
+  ],
+  "crack2_1":[
+  0,
+  705,
+  173,
+  642
+  ],
+  "crack2_2":[
+  177,
+  705,
+  185,
+  642
+  ],
+  "crack2_3":[
+  366,
+  705,
+  173,
+  642
+  ],
+  "body2":[
+  543,
+  705,
+  171,
+  640
+  ],
+  "crack1_2":[
+  718,
+  705,
+  163,
+  634
+  ],
+  "crack1_1":[
+  885,
+  705,
+  152,
+  633
+  ],
+  "crack1_3":[
+  0,
+  1351,
+  152,
+  633
+  ],
+  "body1":[
+  156,
+  1351,
+  151,
+  632
+  ],
+  "bit2_0":[
+  311,
+  1351,
+  185,
+  304
+  ],
+  "bit0_0":[
+  500,
+  1351,
+  177,
+  291
+  ],
+  "bit0_1":[
+  681,
+  1351,
+  91,
+  208
+  ],
+  "bit2_1":[
+  776,
+  1351,
+  110,
+  204
+  ],
+  "bit1_0":[
+  890,
+  1351,
+  163,
+  190
+  ],
+  "bit0_2":[
+  1057,
+  1351,
+  42,
+  167
+  ],
+  "bit2_2":[
+  0,
+  1988,
+  35,
+  142
+  ],
+  "bit1_4":[
+  39,
+  1988,
+  50,
+  129
+  ],
+  "cap":[
+  93,
+  1988,
+  249,
+  125
+  ],
+  "bit1_2":[
+  346,
+  1988,
+  109,
+  124
+  ],
+  "bit1_3":[
+  459,
+  1988,
+  87,
+  112
+  ],
+  "bit2_3":[
+  550,
+  1988,
+  36,
+  112
+  ],
+  "bit1_1":[
+  590,
+  1988,
+  132,
+  107
+  ],
+  "chunk0":[
+  726,
+  1988,
+  54,
+  53
+  ],
+  "chunk1":[
+  784,
+  1988,
+  50,
+  50
+  ],
+  "chunk3":[
+  838,
+  1988,
+  37,
+  46
+  ],
+  "chunk2":[
+  879,
+  1988,
+  54,
+  37
+  ],
+  "shard4":[
+  937,
+  1988,
+  30,
+  23
+  ],
+  "shard5":[
+  971,
+  1988,
+  25,
+  23
+  ],
+  "shard0":[
+  1000,
+  1988,
+  23,
+  22
+  ],
+  "shard7":[
+  1027,
+  1988,
+  16,
+  22
+  ],
+  "shard2":[
+  1047,
+  1988,
+  16,
+  20
+  ],
+  "shard6":[
+  1067,
+  1988,
+  24,
+  20
+  ],
+  "shard1":[
+  0,
+  2134,
+  24,
+  19
+  ],
+  "shard3":[
+  28,
+  2134,
+  14,
+  14
+  ],
+  "shard8":[
+  46,
+  2134,
+  14,
+  14
+  ]
+  },
+  "giants/stalk-flesh":{
+  "spike":[
+  0,
+  0,
+  382,
+  603
+  ],
+  "base":[
+  0,
+  607,
+  582,
+  298
+  ],
+  "link":[
+  0,
+  909,
+  289,
+  203
+  ],
+  "ball":[
+  293,
+  909,
+  189,
+  190
+  ],
+  "dome":[
+  0,
+  1116,
+  206,
+  133
+  ],
+  "back":[
+  210,
+  1116,
+  159,
+  64
+  ]
+  },
+  "giants/stalk-lava":{
+  "spike":[
+  0,
+  0,
+  382,
+  603
+  ],
+  "base":[
+  0,
+  607,
+  582,
+  298
+  ],
+  "link":[
+  0,
+  909,
+  289,
+  203
+  ],
+  "ball":[
+  293,
+  909,
+  189,
+  190
+  ],
+  "dome":[
+  0,
+  1116,
+  206,
+  133
+  ],
+  "back":[
+  210,
+  1116,
+  159,
+  64
+  ]
   }
   };
 
@@ -7838,7 +8150,7 @@ void main(){
       const { base: [bw, bh, bx, by], barrel: [cw, ch, cx, cy, mx, my] } = rules.rigOf(g), z = data.AIMER.scale, pics = [[A, 'a'], [Nn, 'n'], [E, 'e']], heat = f.warn || (f.hot ? 1 : 0);
       for (const [k, n] of pics) { k.save(); k.translate(X(f.x), Y(f.y)); k.scale(z, z); k.save(); k.rotate(f.a - Math.atan2(my - cy, mx - cx)); k.drawImage(P.barrel[n], -cx, -cy, cw, ch); k.restore();
         if (P.iris) { const u = (f.t + f.seed) % 3.35, shut = u < .1 ? u / .1 : u < .145 ? 1 : u < .3 ? 1 - (u - .145) / .155 : 0, look = f.look || 0; k.save(); k.beginPath(); k.arc(0, 0, 37, 0, 6.2832); k.clip(); k.drawImage(P.lid[n], -41, -40, 82, 80); if (shut < .98) { k.beginPath(); k.ellipse(0, 0, 39, 39 * (1 - shut), 0, 0, 6.2832); k.clip(); k.drawImage(P.iris[n], -41, -41, 82, 82); const pw = 19 - 5 * look, ph = 51 - 5 * look; k.drawImage(P.pupil[n], 15 * Math.cos(f.a) * look - pw / 2, 11 * Math.sin(f.a) * look - ph / 2, pw, ph); } k.restore(); }
-        if (f.side < 0) k.scale(1, -1); k.drawImage(P.base[n], -bx, -by, bw, bh); k.restore(); }
+        if (f.side < 0) k.scale(1, -1); k.rotate(f.tilt || 0); k.drawImage(P.base[n], -bx, -by, bw, bh); k.restore(); }
       lamp(f.x, f.y, 90, [1.1, 1, .9]); if (heat) { const [x, y] = rules.muzzle(g, f); energy.burst('rose', X(x), Y(y), 7 + heat * 15 + Math.random() * 3, time * 7, .6 + heat * .4); lamp(x, y, 50 + heat * 80, [1.8, .5, 1.1]); } if (f.flash > 0) energy.burst('gold', X(f.x), Y(f.y), 26, time * 3, .6); if (f.hp < f.maxHp) { block(X(f.x) - 19, Y(f.y) - f.side * 30, 38, 4, INK); block(X(f.x) - 18, Y(f.y) - f.side * 30 + 1, 36 * Math.max(0, f.hp / f.maxHp), 2, '#ffad65'); }
     }
     function beam(f, time, moving) {
@@ -7931,24 +8243,48 @@ void main(){
     };
   }
 
-  // The connector of the honeycomb stage, with the author's pieces and in the order of the author's layers, from back to front:
+  // The connector of the honeycomb stage (and, in other colours, of the flesh and the lava ones), with the author's pieces and in the order of the author's layers, from back to front:
   // the dark back of the spike, the dome, the balls, the first link, the root, each further link over the one before, and the spike. Rules in rules/lane-stalks.js.
+  const SKINS = { amber: { file: 'giants/stalk', lamp: [1.7, 1, .3], c: ['#ff8a1c', '#ffc04a', '#a85a1e', '#5b3a52'] }, flesh: { file: 'giants/stalk-flesh', lamp: [1.5, .5, .4], c: ['#c81e2e', '#ff7a6a', '#8a1420', '#e8c89a'] }, lava: { file: 'giants/stalk-lava', lamp: [2, .8, .2], c: ['#ff5a0a', '#ffd060', '#3a2a28', '#6a4a40'] } };
   function createStalkShow({ A, Nn, E, energy, lamp, puff, X, Y }) {
-    let pics = null, asked = false; const LAYERS = [[A, 'a'], [Nn, 'n'], [E, 'e']]; const fetch = () => { asked = true; bringAll('giants/stalk').then(p => { pics = p; }, e => { asked = false; console.error(e); }); };
+    let pics = null, asked = '', skin = SKINS.amber; const LAYERS = [[A, 'a'], [Nn, 'n'], [E, 'e']]; const fetch = file => { asked = file; pics = null; bringAll(file).then(p => { if (asked === file) pics = p; }, e => { asked = ''; console.error(e); }); };
     // One piece, on the point it turns on. `lit`: how much it shines when something hits it.
     const piece = (id, x, y, a, lit, z = 1) => { const q = data.STALK_PIECES[id]; for (const [c, l] of LAYERS) { c.save(); c.translate(x, y); if (a) c.rotate(a); if (z !== 1) c.scale(z, z); c.drawImage(pics[id][l], -q.at[0], -q.at[1]); if (lit > 0 && l === 'e') { c.globalAlpha = lit; c.globalCompositeOperation = 'lighter'; c.drawImage(pics[id].a, -q.at[0], -q.at[1]); } c.restore(); } };
     return {
       // Brought when the stage begins, so that it is ready before the first one comes.
-      ready() { if (!asked) fetch(); return !!pics; },
+      ready(art) { skin = SKINS[data.STALK.skins[art]] || SKINS.amber; if (asked !== skin.file) fetch(skin.file); return !!pics; },
       draw(f, time) {
         if (!pics || !f.bend) return; const all = rules.joints(f), n = f.links, k = f.k, lit = f.flash > 0 ? .6 : 0, at = i => [all[i][0] / k, all[i][1] / k, all[i][2]], grown = i => i === n - 1 ? .35 + .65 * f.fresh : 1, [sx, sy, sa] = at(n);
         for (const [c] of LAYERS) { c.save(); c.imageSmoothingQuality = 'high'; c.translate(X(f.x0), Y(f.y0)); c.scale(-k, k * f.side); }
         piece('back', sx, sy, sa, 0); piece('dome', 0, 0, f.tilt || 0, 0); for (let i = 1; i <= n; i++) { const [x, y] = at(i); piece('ball', x, y, all[i - 1][2], lit, i === n ? grown(n - 1) : 1); }
         if (n) piece('link', ...at(0), lit, grown(0)); else piece('spike', sx, sy, sa, lit); piece('base', 0, 0, f.tilt || 0, 0); for (let i = 1; i < n; i++) piece('link', ...at(i), lit, grown(i)); if (n) piece('spike', sx, sy, sa, lit);
-        for (const [c] of LAYERS) c.restore(); const soft = rules.limbs(f).at(-4); lamp(soft[0], soft[1], 130 * k * 4, f.hunt ? [1.7, 1, .3] : [1.1, .65, .2], f.flash > 0 ? 1.2 : .7); lamp(f.x0, f.y0, 300 * k, [1, .6, .25], .6);
+        for (const [c] of LAYERS) c.restore(); const soft = rules.limbs(f).at(-4); lamp(soft[0], soft[1], 130 * k * 4, f.hunt ? skin.lamp : skin.lamp.map(v => v * .65), f.flash > 0 ? 1.2 : .7); lamp(f.x0, f.y0, 300 * k, skin.lamp.map(v => v * .6), .6);
       },
       // A link comes off: amber and bits of shell, and a burst of light.
-      severed(e) { const r = e.k * 150; puff({ look: 'fire', x: e.x, y: e.y, r: r * .5, life: .35 }); for (let i = 0; i < 18; i++) { const a = Math.random() * 6.28, v = 50 + Math.random() * 150; puff(i % 3 ? { look: 'spark', x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: .3 + Math.random() * .3, c: i % 2 ? '#ffc04a' : '#ff8a1c' } : { look: 'chip', x: e.x + Math.cos(a) * r * .4, y: e.y + Math.sin(a) * r * .4, vx: Math.cos(a) * v * .7, vy: Math.sin(a) * v * .7 - 20, life: .8, r: 1.5 + Math.random() * 2.2, c: i % 2 ? '#5b3a52' : '#a85a1e' }); } },
+      severed(e) { const r = e.k * 150; puff({ look: 'fire', x: e.x, y: e.y, r: r * .5, life: .35 }); for (let i = 0; i < 18; i++) { const a = Math.random() * 6.28, v = 50 + Math.random() * 150; puff(i % 3 ? { look: 'spark', x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: .3 + Math.random() * .3, c: skin.c[i % 2] } : { look: 'chip', x: e.x + Math.cos(a) * r * .4, y: e.y + Math.sin(a) * r * .4, vx: Math.cos(a) * v * .7, vy: Math.sin(a) * v * .7 - 20, life: .8, r: 1.5 + Math.random() * 2.2, c: skin.c[2 + i % 2] }); } },
+    };
+  }
+
+  // The icicles of the ice stage, with the author's pieces: whole, in its three states of breaking, in pieces that fall, and the loose crystals of his pictures. The cap stays on the rock. Rules in rules/lane-ice.js.
+  function createIceShow({ A, Nn, E, lamp, puff, X, Y }) {
+    let pics = null, asked = false, bits = [], was = 0; const LAYERS = [[A, 'a'], [Nn, 'n'], [E, 'e']], SHARDS = Object.keys(data.ICE).filter(k => k.startsWith('shard')), CHUNKS = Object.keys(data.ICE).filter(k => k.startsWith('chunk'));
+    const piece = (id, x, y, k, flip = 1, a = 0, lit = 0, alpha = 1) => { const q = data.ICE[id]; for (const [c, l] of LAYERS) { c.save(); c.globalAlpha = alpha; c.imageSmoothingQuality = 'high'; c.translate(x, y); if (a) c.rotate(a); c.scale(k * flip, k); c.drawImage(pics[id][l], -q.at[0], -q.at[1]); if (lit && l === 'e') { c.globalAlpha = lit; c.globalCompositeOperation = 'lighter'; c.drawImage(pics[id].a, -q.at[0], -q.at[1]); } c.restore(); } };
+    const dust = (x, y, n, wide) => { for (let i = 0; i < n; i++) puff({ look: i % 3 ? 'spark' : 'chip', x: x + (Math.random() - .5) * wide, y: y + Math.random() * 10, vx: (Math.random() - .5) * 40, vy: 30 + Math.random() * 90, r: 1 + Math.random() * 1.6, life: .5 + Math.random() * .3, c: i % 2 ? '#d8f4ff' : '#8fd0ff' }); };
+    const crystals = (e, n) => { for (let i = 0; i < n; i++) { const u = i / n, side = Math.random() - .5, big = i % 5 === 0; bits.push({ id: big ? CHUNKS[Math.floor(Math.random() * CHUNKS.length)] : SHARDS[i % SHARDS.length], x: e.x + side * 100 * e.k * (1.2 - u), y: e.y + u * e.long, vx: side * 260, vy: -50 - Math.random() * 170, a: Math.random() * 6.28, w: (Math.random() - .5) * 14, k: Math.min(.6, e.k * (1 + Math.random() * (big ? .3 : 1.3))), t: 0, life: .55 + Math.random() * .5 }); } if (bits.length > 90) bits = bits.slice(-90); };
+    return {
+      ready() { if (!asked) { asked = true; bringAll('giants/icicle').then(p => { pics = p; }, e => { asked = false; console.error(e); }); } return !!pics; },
+      draw(f, time, moving) {
+        if (!pics || !f.s) return; const x = X(f.x0), y = Y(f.y0), shake = f.s === 'shake' ? Math.sin(time * 62) * (.5 + f.wind * 1.6) : 0, lit = f.flash > 0 ? .4 : 0;
+        if (f.s === 'apart') for (const b of f.bits) { if (!b.gone) piece(b.id, X(b.x), Y(b.y), f.k, f.flip, b.a, lit); }
+        else if (f.s !== 'bare') { const n = rules.cracksOf(f); piece(n ? `crack${f.shape}_${n}` : 'body' + f.shape, x + shake, y + f.drop, f.k, f.flip, 0, lit); lamp(f.x, f.y, 90 + f.k * 160, [.5, .85, 1.15], .55); }
+        if (f.s === 'hang' && !f.shape && !rules.cracksOf(f)) piece('whole', x, y, f.k, f.flip, 0, lit); else piece('cap', x, y, f.k, f.flip); if (moving && (f.s === 'shake' || f.s === 'fall') && Math.random() < .5) dust(f.x0, f.y0 + f.drop + 12, 1, 150 * f.k);
+      },
+      // What is left of the broken ones: it flies, turns and fades.
+      bits(time, moving) { const dt = moving ? Math.min(.05, Math.max(0, time - was)) : 0; was = time; if (!pics) return; for (const q of bits) { q.t += dt; q.vy += 520 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.a += q.w * dt; piece(q.id, X(q.x), Y(q.y), q.k, 1, q.a, 0, Math.min(1, (q.life - q.t) * 3.5)); } bits = bits.filter(q => q.t < q.life - .02); },
+      event(e) {
+        if (e.type === 'icecrack') { dust(e.x, e.y + (e.hit ? 0 : 14), 8, 150 * e.k); if (e.hit) crystals({ ...e, y: e.y - 12, long: 24 }, 6); } if (e.type === 'loose') dust(e.x, e.y + 14, 16, 190 * e.k); if (e.type !== 'shatter') return;
+        crystals(e, e.all ? 16 : 7); for (let i = 0; i < (e.all ? 5 : 2); i++) dust(e.x, e.y + e.long * i / 5, 5, 120 * e.k);
+      },
     };
   }
 
@@ -8274,7 +8610,7 @@ void main(){
       if (e.type === 'crash' && e.soft) { cam.shake = Math.max(cam.shake, 2); for (let i = 0; i < 7; i++) puff({ look: 'spark', x: e.x, y: e.y, vx: (Math.random() - .5) * 170, vy: (Math.random() - .5) * 170, life: .3, c: '#ffcf8a' }); } else if (e.type === 'crash') { cam.shake = Math.max(cam.shake, 6); for (let i = 0; i < 18; i++) puff({ look: 'spark', x: e.x, y: e.y, vx: (Math.random() - .5) * 260, vy: (Math.random() - .5) * 260, life: .5, c: '#ffb347' }); }
       if (e.type === 'inferno') { flash = .6; cam.shake = 16; wave = { x: e.x, y: e.y, t: 0, k: 3 }; } if (e.type === 'activate') { cam.shake = 7; flashLamp(e.x, e.y, 420, [2, 1.4, .8], .9); } if (e.type === 'transform') { flash = .5; cam.shake = 13; wave = { x: e.x, y: e.y, t: 0, k: 2.6 }; for (let i = 0; i < 9; i++) explode(e.x + (Math.random() - .5) * 180, e.y + (Math.random() - .5) * 80, 16, e.kind === 'titan' ? 'veil' : 'fire', i * .05); } if (e.type === 'inked') for (let i = 0; i < 26; i++) puff({ look: 'veil', x: e.x + (Math.random() - .5) * 170, y: e.y + (Math.random() - .5) * 90, vx: (Math.random() - .5) * 90, vy: (Math.random() - .5) * 60, r: 14 + Math.random() * 15, life: 1.1, delay: Math.random() * .3 });
       if (e.type === 'uncover') { cam.shake = Math.max(cam.shake, 5); for (let i = 0; i < 26; i++) puff({ look: 'smoke', x: e.x + (Math.random() - .3) * 70, y: e.y + (Math.random() - .5) * 110, r: 8 + Math.random() * 12, vx: -20 - Math.random() * 40, life: .7 + Math.random() * .7 }); }
-      if (e.type === 'severed') stalks.severed(e);
+      if (e.type === 'severed') stalks.severed(e); if (e.type === 'icecrack' || e.type === 'loose' || e.type === 'shatter') ice.event(e);
       if (e.type === 'crumble') { puff({ look: 'fire', x: e.x, y: e.y, r: 8, life: .4 }); for (let i = 0; i < 9; i++) puff({ look: 'chip', x: e.x + (Math.random() - .5) * 12, y: e.y + (Math.random() - .5) * 12, vx: (Math.random() - .5) * 110, vy: (Math.random() - .5) * 110, life: .7, r: 1 + Math.random() * 1.6, c: e.panel ? '#406bd6' : MATERIALS[rules.home(g).stuff].map }); }
       if (e.type === 'atom') { wave = { x: e.x, y: e.y, t: 0, k: 1.5, gold: true }; cam.shake = 11; flashLamp(e.x, e.y, e.r * 4, [1.8, 2.4, 1.2], .8); puff({ look: 'flash', c: 'green', x: e.x, y: e.y, r: e.r * 1.1, life: .34 }); for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283, d = e.r * (.3 + Math.random() * .55); puff({ look: 'fire', x: e.x + Math.cos(a) * d, y: e.y + Math.sin(a) * d * .8, vx: Math.cos(a) * 60, vy: Math.sin(a) * 50, r: 22 + Math.random() * 20, life: .4 + Math.random() * .4 }); } }
       // Two gates that meet: white-hot sparks along the joint, that fall and cool.
@@ -8297,7 +8633,7 @@ void main(){
       for (const c of CRACKS.slice(0, n)) for (const [w, col] of [[5, '#2f8a1c'], [2.2, '#b8ff6a'], [.9, '#ffffff']]) { E.globalAlpha = glow; E.strokeStyle = col; E.lineWidth = w; E.beginPath(); c.forEach(([a, b]) => E.lineTo(x + a * f.dir, y + b)); E.stroke(); } E.globalAlpha = 1; if (f.open > 0) energy.burst('green', x + f.dir * 6, y, 40 + Math.sin(time * 12) * 8, time * 3, .9);
     }
 
-    const pic3 = { a: A, n: Nn, e: E }, tools = { A, Nn, E, S, energy, ring, line, disc, box, block, lamp, sprite, puff, X, Y, on, turned, window: () => ({ X0, Y0, W, H }) }, showPower = createPowerShow(tools), showMissions = createMissionShow(tools), fusions = createFusionShow(tools), showPortals = createPortalShow(tools), showDoors = createDoorShow(tools), showWard = createWardShow(tools), queen = createQueenShow(tools), stalks = createStalkShow(tools), rigs = createRigShow(tools), mantis = createMantisShow(tools), wreck = createWreckShow({ ...tools, rigs: { piece: (...a) => rigs.piece(...a) } }), belly = createBellyShow(tools), hangar = createHangarShow(tools), arms = createWeaponShow(tools), arsenal = createArsenalShow(tools), evolved = createEvolutionShow(tools, arsenal.tools), showFleet = createFleetShow(tools, arsenal.tools), showPart = createBossShow(tools), lane = createLaneShow(tools), acts = createActsShow(tools);
+    const pic3 = { a: A, n: Nn, e: E }, tools = { A, Nn, E, S, energy, ring, line, disc, box, block, lamp, sprite, puff, X, Y, on, turned, window: () => ({ X0, Y0, W, H }) }, showPower = createPowerShow(tools), showMissions = createMissionShow(tools), fusions = createFusionShow(tools), showPortals = createPortalShow(tools), showDoors = createDoorShow(tools), showWard = createWardShow(tools), queen = createQueenShow(tools), stalks = createStalkShow(tools), ice = createIceShow(tools), rigs = createRigShow(tools), mantis = createMantisShow(tools), wreck = createWreckShow({ ...tools, rigs: { piece: (...a) => rigs.piece(...a) } }), belly = createBellyShow(tools), hangar = createHangarShow(tools), arms = createWeaponShow(tools), arsenal = createArsenalShow(tools), evolved = createEvolutionShow(tools, arsenal.tools), showFleet = createFleetShow(tools, arsenal.tools), showPart = createBossShow(tools), lane = createLaneShow(tools), acts = createActsShow(tools);
     const inSight = o => { const x = X(o.x), y = Y(o.y); return x >= 8 && y >= 8 && x <= W - 8 && y <= H - 8; };
     function pointer(t, c, gem) {
       if (inSight(t)) return; const x = X(t.x), y = Y(t.y), m = 34, a = Math.atan2(y - H / 2, x - W / 2), q = Math.min((W / 2 - m) / Math.abs(Math.cos(a) || .001), (H / 2 - m - 14) / Math.abs(Math.sin(a) || .001)) - 3 * U * (.5 + .5 * Math.sin(time * 4)), ax = W / 2 + Math.cos(a) * q, ay = H / 2 + 6 + Math.sin(a) * q;
@@ -8325,7 +8661,7 @@ void main(){
         const next = g.woken && !g.slain ? 'devourer' : L ? L.theme.boss : g.bossOf[leg] < 2 && [rules.home(g).boss].flat().slice(0, 2); for (const k of [next || []].flat()) data.FOES[k]?.rig ? rigs.warm(k) : S.giants.warm(k); if (next?.includes?.('fosa')) belly.warm(); if (next?.includes?.('goliath')) hangar.warm(); // its boss gets ready while the ship is on its way
         const wide = ((rules.gear(g, 'radar') || 1) - 1) * W / 2; for (let y = Math.floor((Y0 - wide) / 64); y <= (Y0 + H + wide) / 64; y++) for (let x = Math.floor((X0 - wide) / 64); x <= (X0 + W + wide) / 64; x++) if (x >= 0 && y >= 0 && x < WIDE$1) seen[y * WIDE$1 + x] = 1; for (const c of [A, Nn, E]) c.clearRect(0, 0, W, H);
         if (moving) bank += (Math.max(-1, Math.min(1, p.vy / 52)) * (Math.abs(p.vx) > 35 ? 2 / 3 : 1) - bank) * (1 - Math.exp(-11 * dt)); const px = X(p.x), py = Y(p.y), alive = g.state !== 'over' && !(L?.down > 0); if (alive) { if (g.dark) { lamp(p.x, p.y, 210, [.9, .9, 1], g.dark); lamp(p.x + p.dir * 170, p.y, 250, [1.3, 1.25, 1.1], g.dark); } lamp(p.x + p.dir * 10, p.y, 130, [.34, .32, .32]); lamp(p.x - p.dir * 44, p.y, 74, [.3, .85, 1.5], .9 + Math.random() * .25); }
-        let glows = 0; const decor = g.world.decor[leg] || []; const prop = d => { if (!on(d.x, d.y, 90)) return; const s = S.decor[d.kind].frames, f = s[Math.floor(time * (S.decor[d.kind].fps || 7) + d.phase * s.length) % s.length], x = X(d.x) - f.w / 2, y = Y(d.y) - (d.side > 0 ? f.h - 1 : d.side < 0 ? 1 : f.h / 2 + Math.sin(time * .5 + d.phase * 6) * 5); stamp(f, x, y); const l = GLOW[d.kind]; if (l && glows++ < 8) lamp(d.x, Y0 + y + f.h * (d.side > 0 ? .45 : .6), l[3] || 90, l, FIRE[d.kind] ? .8 + Math.sin(time * 13 + d.phase * 9) * .12 + Math.sin(time * 31 + d.phase * 5) * .1 : .85 + Math.sin(time * 3 + d.phase * 9) * .2); if (FIRE[d.kind] && moving && Math.random() < .05) puff({ look: 'spark', x: d.x + (Math.random() - .5) * f.w * .5, y: Y0 + y + f.h * .3, vx: (Math.random() - .5) * 26, vy: -30 - Math.random() * 40, life: .9, c: FIRE[d.kind] }); }; arsenal.start(time, moving); arsenal.rifts(g); for (const d of decor) if (!d.side && !I) prop(d); if (I) I.kind === 'hangar' ? hangar.back(I, W, H, time, moving) : belly.back(I, time, moving); else if (L) { const P = S.stage(L.theme.art); if (P) { lane.under(g, P, time, moving); modules(g, P); if (L.theme.has.stalks) { stalks.ready(); for (const f of g.foes) if (f.role === 'stalk' && !f.gone && on(f.x0, f.y0, 330)) stalks.draw(f); } lane.over(g, P, time, moving); } lane.fire(g, time, moving); } else { tiles(g); showDoors.under(g, time, moving, ground); overBack(g); } if (g.portals.some(o => o.lane)) S.stage(rules.themeFor(g.world.seed, rules.drifts(g.route)).art);
+        let glows = 0; const decor = g.world.decor[leg] || []; const prop = d => { if (!on(d.x, d.y, 90)) return; const s = S.decor[d.kind].frames, f = s[Math.floor(time * (S.decor[d.kind].fps || 7) + d.phase * s.length) % s.length], x = X(d.x) - f.w / 2, y = Y(d.y) - (d.side > 0 ? f.h - 1 : d.side < 0 ? 1 : f.h / 2 + Math.sin(time * .5 + d.phase * 6) * 5); stamp(f, x, y); const l = GLOW[d.kind]; if (l && glows++ < 8) lamp(d.x, Y0 + y + f.h * (d.side > 0 ? .45 : .6), l[3] || 90, l, FIRE[d.kind] ? .8 + Math.sin(time * 13 + d.phase * 9) * .12 + Math.sin(time * 31 + d.phase * 5) * .1 : .85 + Math.sin(time * 3 + d.phase * 9) * .2); if (FIRE[d.kind] && moving && Math.random() < .05) puff({ look: 'spark', x: d.x + (Math.random() - .5) * f.w * .5, y: Y0 + y + f.h * .3, vx: (Math.random() - .5) * 26, vy: -30 - Math.random() * 40, life: .9, c: FIRE[d.kind] }); }; arsenal.start(time, moving); arsenal.rifts(g); for (const d of decor) if (!d.side && !I) prop(d); if (I) I.kind === 'hangar' ? hangar.back(I, W, H, time, moving) : belly.back(I, time, moving); else if (L) { const P = S.stage(L.theme.art); if (P) { lane.under(g, P, time, moving); modules(g, P); if (L.theme.has.stalks) { stalks.ready(L.theme.art); for (const f of g.foes) if (f.role === 'stalk' && !f.gone && on(f.x0, f.y0, 330)) stalks.draw(f); } if (L.theme.has.icicles) { ice.ready(); for (const f of g.foes) if (f.role === 'icicle' && !f.gone && on(f.x0, f.y0, 330)) ice.draw(f, time, moving); ice.bits(time, moving); } lane.over(g, P, time, moving); } lane.fire(g, time, moving); } else { tiles(g); showDoors.under(g, time, moving, ground); overBack(g); } if (g.portals.some(o => o.lane)) S.stage(rules.themeFor(g.world.seed, rules.drifts(g.route)).art);
         if (!I) for (let y = Math.floor(Y0 / rules.TILE); y <= (Y0 + H) / rules.TILE; y++) for (let x = Math.floor(X0 / rules.TILE); x <= (X0 + W) / rules.TILE; x++) { if (x < 0 || y < 0 || x >= rules.MAP_W || y >= rules.MAP_H) continue; const i = y * rules.MAP_W + x; if (g.world.back[i] === 2 && !g.world.tiles[i] && x % 3 === 1 && lights.length < 9) lamp(x * rules.TILE + 8, y * rules.TILE + 8, 56, times(MATERIALS[g.world.mat[i]].light, 1 / 255), .55); }
         if (!I) for (const d of decor) if (d.side) prop(d); if (!I) showPortals(g, time, moving, U); if (!L && !I) showDoors.over(g, time, moving);
 
@@ -8353,7 +8689,7 @@ void main(){
           // What is about to shoot gathers light at its nose; what gives birth, in its belly.
           if (f.wind > 0 && info.size) { const u = 1 - f.wind / f.full, hue = { gold: 'gold', green: 'green', veil: 'violet' }[info.look] || 'orange', at = info.mind === 'mother' || info.mind === 'burst' || info.mind === 'mines' ? 0 : info.size[0] * .44; energy.burst(hue, x + f.dir * at, y, 5 + u * (at ? 9 : 17), time * 6, .5 + u * .4); lamp(f.x + f.dir * at, f.y, 40 + u * 40, info.veil ? [1.1, .4, 1.4] : [1.6, .8, .3]); }
           if (f.champ) { for (let i = 0; i < 3; i++) { const a = time * .4 + i / 3; ring(x, y, s.w * .58 + 4, '#ff5a3c', 1.6, a % 1, a % 1 + .2, .8, .9); } lamp(f.x, f.y, 70, [1.5, .4, .2]); } else if (!tall && !info.fixed) lamp(f.x, f.y - 16, 34, [.5, .5, .55]);
-          if (f.kind === 'kryx') { mantis.body(f, x, y); if (f.flash > .03) { E.globalCompositeOperation = 'lighter'; mantis.body(f, x, y, { only: 'e', alpha: .12 }); E.globalCompositeOperation = 'source-over'; } } else if (giant) { S.giants.draw(pic3, giant, f.t, x + (f.gape > 0 && f.gape < data.WEAK.snap ? (Math.random() - .5) * 3 : 0), y, f.dir, { aim: [g.player.x - f.x, g.player.y - f.y], pose: f.ribs || 0 }); if (f.flash > .03) { E.globalCompositeOperation = 'lighter'; S.giants.draw({ e: E }, giant, f.t, x, y, f.dir, { only: 'e', alpha: .12, pose: f.ribs || 0 }); E.globalCompositeOperation = 'source-over'; } } else sprite(s, f.t * rate + f.seed, x + (f.mark > 0 ? Math.random() * 2 - 1 : 0), y + (info.mind === 'gunship' || info.mind === 'layer' ? Math.sin(f.t * 2.4 + f.seed) * 2 : 0), f.dir, f.flash > 0 ? .55 : 0, f.champ ? 1.25 : 1); if (tall && !giant && f.flash > .03) { E.globalAlpha = .07; const fr = (f.dir < 0 ? s.left : s.right)[0]; E.globalCompositeOperation = 'lighter'; E.drawImage(fr.a, x - s.w / 2, y - s.h / 2, s.w, s.h); E.globalCompositeOperation = 'source-over'; E.globalAlpha = 1; }
+          if (f.kind === 'kryx') { mantis.body(f, x, y); if (f.flash > .03) { E.globalCompositeOperation = 'lighter'; mantis.body(f, x, y, { only: 'e', alpha: .12 }); E.globalCompositeOperation = 'source-over'; } } else if (giant) { S.giants.draw(pic3, giant, f.t, x + (f.gape > 0 && f.gape < data.WEAK.snap ? (Math.random() - .5) * 3 : 0), y, f.dir, { aim: [g.player.x - f.x, g.player.y - f.y], pose: f.ribs || 0 }); if (f.flash > .03) { E.globalCompositeOperation = 'lighter'; S.giants.draw({ e: E }, giant, f.t, x, y, f.dir, { only: 'e', alpha: .12, pose: f.ribs || 0 }); E.globalCompositeOperation = 'source-over'; } } else if (L && f.tilt) { for (const c of [A, Nn, E]) { c.save(); c.translate(x, y); c.rotate(f.tilt * f.side); } sprite(s, f.t * rate + f.seed, 0, 0, f.dir, f.flash > 0 ? .55 : 0); for (const c of [A, Nn, E]) c.restore(); } else sprite(s, f.t * rate + f.seed, x + (f.mark > 0 ? Math.random() * 2 - 1 : 0), y + (info.mind === 'gunship' || info.mind === 'layer' ? Math.sin(f.t * 2.4 + f.seed) * 2 : 0), f.dir, f.flash > 0 ? .55 : 0, f.champ ? 1.25 : 1); if (tall && !giant && f.flash > .03) { E.globalAlpha = .07; const fr = (f.dir < 0 ? s.left : s.right)[0]; E.globalCompositeOperation = 'lighter'; E.drawImage(fr.a, x - s.w / 2, y - s.h / 2, s.w, s.h); E.globalCompositeOperation = 'source-over'; E.globalAlpha = 1; }
           // Its only weak point: a light that goes round its hull. In the side-scrolling stage it is in its middle.
           if (info.spot && !L || L && data.FLIERS[f.role]?.spot) { const a = rules.spotAngle(f), u = L ? x + f.dir * s.w * .16 : x + Math.cos(a) * s.w * .4, w = L ? y : y + Math.sin(a) * s.h * .4, q = f.flash > 0 ? 15 : 7; energy.burst('gold', u, w, q * 1.9, time * 4, f.flash > 0 ? 1 : .75); lamp(X0 + u, Y0 + w, f.flash > 0 ? 100 : 46, [1.8, 1.2, .4]); }
           if (f.guard) { for (let i = 0; i < 4; i++) { E.globalAlpha = .8 - i * .18; E.strokeStyle = i ? '#ff7a2c' : '#ffd9a0'; E.lineWidth = i ? 3 + i * 2 : 2; E.beginPath(); E.ellipse(x + f.dir * (130 - i * 3), y, 90, 128, 0, f.dir > 0 ? -1.25 : 1.9, f.dir > 0 ? 1.25 : 4.4); E.stroke(); } E.globalAlpha = 1; lamp(f.x + f.dir * 215, f.y, 170, [1.6, .8, .3]); }
