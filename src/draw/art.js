@@ -4,7 +4,7 @@ import { mirror, white } from './pixel.js';
 import { createSprites } from './sprites.js';
 import { paint, setTextures } from './tiles.js';
 import { loadWalls } from './walls.js';
-import { canvas, load, loadPieces, stages } from './pictures.js';
+import { canvas, frame, load, loadPieces, rolls, stages } from './pictures.js';
 import { animate, loose, PROPS } from './scenery.js';
 import { alive, JOINTS } from './rig.js';
 import { createGiants } from './giants.js';
@@ -30,7 +30,7 @@ export async function createArt() {
   // Seven steps of banking, from diving to climbing. Turning round is a plain mirror, in one frame.
   const fit = (list, W = Math.max(...list.map(r => r.a.width)), H = Math.max(...list.map(r => r.a.height))) => list.map(r => remake(r, W, H, (k, i, w, h) => k.drawImage(i, W - w, (H - h) / 2))), lean = r => { const w = r.a.width, tall = remake(r, w, r.a.height + w * .1, (k, i, W, H) => k.drawImage(i, 0, w * .05)); return [.12, .08, .04, 0, -.04, -.08, -.12].map(a => tilt(tall, a)); };
   S.ships = { vanguard: { whole: pack(fit([raw.ventral3, raw.ventral2, raw.ventral1, raw.dorsal0, raw.dorsal1, raw.dorsal2, raw.dorsal3]), 58), broken: pack(lean(raw.broken), 65), exhaust: [[-4, 1], [3.6, 1]], back: 28 } };
-  for (const [id, f] of Object.entries(FLEET)) { const r = raw[f.art || id]; S.ships[id] = { whole: pack(f.loose ? loose(r) : f.wave?.[4] ? wave(r, ...f.wave.slice(0, 4)) : f.wave ? wave(mirror(r), ...f.wave).map(mirror) : lean(r), f.w), exhaust: f.fire, back: f.back, tone: f.tone, smoke: f.smoke, living: !!f.wave || !!f.loose }; }
+  for (const [id, f] of Object.entries(FLEET)) { const r = raw[f.art || id]; let made = null; S.ships[id] = { get whole() { return made ||= pack(f.roll ? rolls[id]() : f.loose ? loose(r) : f.wave?.[4] ? wave(r, ...f.wave.slice(0, 4)) : f.wave ? wave(mirror(r), ...f.wave).map(mirror) : lean(r), f.w); }, roll: f.roll, exhaust: f.fire, back: f.back, tone: f.tone, smoke: f.smoke, living: !!f.wave || !!f.loose }; }
   S.ace = pack(lean(raw.raven), 66);
   S.bits = {}; S.orbs = {}; for (const id of ['vanguard', 'bastion', 'phantom', 'solaris', 'weaver', 'prism']) { S.bits[id] = pack([raw['bit_' + id]], { solaris: 24, phantom: 22 }[id] || 19); S.orbs[id] = pack(id === 'vanguard' || id === 'solaris' ? range(8, u => spin(raw['orb_' + id], u * 6.2832)) : [raw['orb_' + id]], 22); }
   const dull = (r, z) => { const e = canvas(r.e.width, r.e.height), k = e.getContext('2d'); k.drawImage(r.a, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = '#000'; k.fillRect(0, 0, e.width, e.height); k.globalCompositeOperation = 'source-atop'; k.globalAlpha = z; k.drawImage(r.e, 0, 0); return { ...r, e }; }; for (const id of ['spinner', 'droneA', 'crystalling', 'shards', 'jelly', 'crystalgun', 'golem', 'crystalmine', 'pillarlaser', 'pillarcrystal', 'icicles', 'spikes', 'bluecube', 'crystals', 'gemrock', 'amethyst', 'chestdiamond']) raw[id] = dull(raw[id], .55);
@@ -71,7 +71,7 @@ export async function createArt() {
   for (const id of PROPS) { const w = raw[id].a.width / 2.2 * .96; later(id, () => moving(id, w)); later(id + 's', () => moving(id, w * .56)); later(id + 'h', () => moving(id, w * .8, true)); }
   // The freighter is built with the same metal as the stations: # hull, o window, P cargo panel, - inner wall.
   const HULL = ['.......####.............', '....###oooo###PPPPPPPP##', '#######-oo-###--------##', '..#####oooooo#PPPPPPPP##', '.....#######........###.'], cell = (x, y) => HULL[y]?.[x] || '.', freighter = paint({ code: (x, y) => ({ '#': 1, P: 3 })[cell(x, y)] || 0, back: (x, y) => ({ o: 2, '-': 1 })[cell(x, y)] || 0, mat: () => 0 }, 0, 0, 24, 5); S.prosperity = { w: freighter.w, h: freighter.h, right: [freighter], left: [freighter], hit: [freighter], hitLeft: [freighter] };
-  S.poster = Object.fromEntries([['vanguard', 'dorsal0'], ...Object.entries(FLEET).map(([id, f]) => [id, f.art || id])].map(([id, art]) => { const r = raw[art], c = canvas(r.a.width, r.a.height), k = c.getContext('2d'); k.drawImage(r.a, 0, 0); k.globalCompositeOperation = 'lighter'; k.globalAlpha = .7; k.drawImage(r.e, 0, 0); return [id, c.toDataURL()]; }));
+  S.poster = Object.fromEntries([['vanguard', 'dorsal0'], ...Object.entries(FLEET).filter(([, f]) => !f.roll).map(([id, f]) => [id, f.art || id])].map(([id, art]) => { const r = raw[art], c = canvas(r.a.width, r.a.height), k = c.getContext('2d'); k.drawImage(r.a, 0, 0); k.globalCompositeOperation = 'lighter'; k.globalAlpha = .7; k.drawImage(r.e, 0, 0); return [id, c.toDataURL()]; })); for (const id in FLEET) if (FLEET[id].roll) S.poster[id] = frame(`small-${id}.webp`);
   S.portrait = id => `ship-${id === 'vanguard' ? 'dorsal0' : FLEET[id].art || id}.webp`; // the large one, for the workshop
   // What a region gives its colours to: the drawing is asked for as always, and it comes already dyed (data/style.js).
   let worn = null, made = new Map(), dye = null; S.wear = style => { if (style === worn && !style.fresh) return; style.fresh = false; worn = style; made = new Map(); dye = style.dye ? dyer(style) : null; };

@@ -2,18 +2,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, step, spawn, hurt, mend, fell, stats, openShop, makeOffers, unveiling } from '../src/rules/game.js';
-import { FOES, PRIZES, SHIPS, PERKS, MISSIONS, RICH, WEAPONS, STAGES, UNVEIL, CORES, FOUND_WORDS, WRECK_WORDS } from '../src/data/index.js';
+import { FOES, PRIZES, HOUSES, SHIPS, PERKS, MISSIONS, RICH, WEAPONS, STAGES, UNVEIL, CORES, FOUND_WORDS, WRECK_WORDS } from '../src/data/index.js';
 import { arena, boxHits, MID, TILE } from '../src/rules/world.js';
 import { createLog } from '../src/rules/hangar.js';
+import { TOTALS, BESTS, clean } from '../src/rules/deeds.js';
+import { readFileSync, existsSync } from 'node:fs';
 import { FLEET } from '../src/draw/ships.js';
 const quiet = o => { const g = newGame(o); g.pending = []; g.spawnWait = g.crateWait = g.eventWait = 1e9; return g; };
 const run = (g, s, ask = {}) => { for (let i = 0; i < s * 60; i++) { g.pending = []; g.state = 'play'; step(g, ask); } };
 const memory = () => { let saved = null; return createLog(() => saved, v => { saved = v; }); };
 
-test('las 72 naves tienen dibujo, datos completos y una forma de conseguirse', () => {
-  const ids = Object.keys(SHIPS), log = memory(); assert.equal(ids.length, 72);
+test('las 92 naves tienen dibujo, datos completos y una forma de conseguirse', () => {
+  const ids = Object.keys(SHIPS), log = memory(); assert.equal(ids.length, 92);
   for (const id of ids) { const s = SHIPS[id]; assert.ok(id === 'vanguard' || FLEET[id], id + ' sin dibujo'); assert.ok(s.name && s.role && s.passive && s.power.name && s.power.text && s.bars.length === 4 && s.bars.every(n => n >= 1 && n <= 6) && s.hull > 0, id); for (const w of Object.keys(s.start)) assert.ok(WEAPONS[w], id); if (s.unlock) assert.ok(s.unlock.stat in log.totals && s.unlock.text, id); if (s.found != null) assert.equal(s.unlock.stat, 'ship_' + id); }
-  assert.equal(new Set(ids.map(id => SHIPS[id].name)).size, 72); assert.equal(new Set(ids.map(id => SHIPS[id].power.name)).size, 72); assert.equal(new Set(ids.map(id => SHIPS[id].passive)).size, 72);
+  assert.equal(new Set(ids.map(id => SHIPS[id].name)).size, 92); assert.equal(new Set(ids.map(id => SHIPS[id].power.name)).size, 92); assert.equal(new Set(ids.map(id => SHIPS[id].passive)).size, 92);
   STAGES.forEach((s, r) => { if (s.room || s.lane) assert.ok(ids.every(id => SHIPS[id].found !== r), s.name); }); const secret = ids.filter(id => SHIPS[id].secret); assert.deepEqual(secret, ['devourer', 'bubble']); assert.equal(SHIPS.devourer.unlock.stat, 'devourer');
 });
 test('cada poder hace daño o protege, se gasta y termina', () => {
@@ -49,7 +51,7 @@ test('el taller cobra, mejora de verdad y devuelve todo', () => {
   const g = quiet({ perks: { revive: 1 } }); g.player.inv = 0; g.player.shield = 0; hurt(g, 999, 'test'); assert.notEqual(g.state, 'over'); assert.ok(g.player.hull > 0); g.player.inv = 0; g.player.shield = 0; hurt(g, 999, 'test'); assert.equal(g.state, 'over');
 });
 test('hacer misiones abre las naves que las piden', () => {
-  const log = memory(), byMission = Object.keys(SHIPS).filter(id => SHIPS[id].unlock?.stat.startsWith('done_')); assert.equal(byMission.length, 7); for (const id of byMission) { const u = SHIPS[id].unlock; assert.ok(MISSIONS[u.stat.slice(5)], id); assert.ok(log.add(u.stat, u.need).includes(id), id); }
+  const log = memory(), byMission = Object.keys(SHIPS).filter(id => SHIPS[id].unlock?.stat.startsWith('done_')); assert.equal(byMission.length, 13); for (const id of byMission) { const u = SHIPS[id].unlock; assert.ok(MISSIONS[u.stat.slice(5)], id); assert.ok(log.add(u.stat, u.need).includes(id), id); }
 });
 test('la nave de las burbujas se abre con el código, y las ventajas de las veinte últimas', () => {
   const log = memory(); assert.ok(!log.open('bubble')); assert.deepEqual(log.add('code', 1), ['bubble']);
@@ -80,4 +82,24 @@ test('la nave hospital se abre al reparar 10 000 de casco, y solo cuenta lo repa
 });
 test('un registro de antes conserva las naves que tenía', () => {
   const log = createLog(() => JSON.stringify({ ship_claw: 1, done_harvest: 2, done_courier: 1, ship_mercy: 1 }), () => {}); assert.ok(log.open('claw') && log.open('cryos') && log.open('mercy')); assert.ok(!log.open('mantis') && !log.open('nautilus'));
+});
+test('las veinte naves de casas, ancestros y facciones traen sus siete posturas y su ilustración, y ninguna está perdida por el mapa', () => {
+  const where = JSON.parse(readFileSync(new URL('../src/art/pieces.json', import.meta.url), 'utf8')), art = f => existsSync(new URL('../src/art/' + f, import.meta.url)); assert.equal(Object.keys(HOUSES).length, 20);
+  for (const id of Object.keys(HOUSES)) { assert.ok(FLEET[id].roll, id); const list = Object.entries(where['wings/' + id]); assert.deepEqual(list.map(e => e[0]).sort(), ['r0', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6'], id); assert.equal(new Set(list.map(e => e[1].slice(2).join())).size, 1, id + ': todas del mismo tamaño, con el mismo centro'); assert.deepEqual(list.map(e => e[0]), ['r0', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6'], id); for (const f of [`wings/${id}.webp`, `interface/ship-${id}.webp`, `interface/small-${id}.webp`]) assert.ok(art(f), f); assert.ok(SHIPS[id].found == null && SHIPS[id].unlock, id); }
+});
+test('las hazañas se cuentan en la partida, se suman en el hangar y abren su nave', () => {
+  const total = Object.values(HOUSES).map(s => s.unlock).filter(u => TOTALS.includes(u.stat)), best = Object.entries(HOUSES).filter(([, s]) => s.unlock.stat in BESTS); assert.deepEqual(total.map(u => u.stat).sort(), [...TOTALS].filter(k => k !== 'regions').concat('regions').sort());
+  for (const [id, s] of Object.entries(HOUSES)) if (TOTALS.includes(s.unlock.stat)) { const log = memory(), { stat, need } = s.unlock; assert.deepEqual(log.deeds({ level: 1, time: 0, deeds: { [stat]: need - 1 } }), []); const g = { level: 1, time: 0, deeds: { [stat]: 1 } }; assert.deepEqual(log.deeds(g), [id]); log.deeds(g); assert.equal(log.totals[stat], need, 'no se cuenta dos veces'); }
+  assert.equal(best.length, 3); const log = memory(); assert.deepEqual(log.deeds({ level: 49, time: 1799, streak: 299 }), []); assert.deepEqual(log.deeds({ level: 50, time: 1801, streak: 300 }).sort(), ['ailuran', 'solara', 'synthetic']); log.deeds({ level: 3, time: 60, streak: 0 }); assert.equal(log.totals.level, 50, 'solo cuenta la mejor partida');
+  const g = quiet({ seed: 4, route: [0] }), beat = () => { const f = spawn(g, 'kryx', g.player.x + 120, g.player.y, { region: 0 }); return f; }; g.time = 5; let f = beat(); g.time = 9; clean(g, f); assert.equal(g.deeds.clean, 1); f = beat(); g.time = 12; g.player.inv = 0; g.player.charges = .1; hurt(g, 60, 'test'); g.time = 14; clean(g, f); assert.equal(g.deeds.clean, 1);
+  const e = quiet({ seed: 4 }), elite = Object.keys(FOES).find(k => FOES[k].elite && !FOES[k].lone); fell(e, spawn(e, elite, e.player.x + 90, e.player.y)); assert.equal(e.deeds.elites, 1); e.player.inv = 0; e.player.charges = 0; e.player.hull = 1; hurt(e, 999, 'test'); assert.equal(e.state, 'over'); assert.equal(e.deeds.falls, 1);
+});
+test('las ventajas de las casas, los ancestros y las facciones', () => {
+  const dmg = g => stats(g).damage, more = (ship, change, k = 1.05) => { const g = quiet({ ship }), a = dmg(g); change(g); assert.ok(dmg(g) > a * k, ship); };
+  more('valerius', g => { g.credits = 200; }, 1.24); more('synthetic', g => { g.kills = 3000; }, 1.24); more('explorers', g => { g.secrets = 7; }, 1.27); more('amaranth', g => { for (const m of ['damage0', 'a', 'b', 'c', 'd']) g.fused[m] = 0; }, 1.05); more('solari', g => { run(g, .1); g.player.charges = stats(g).charges; run(g, .1); }, 1.19); more('freefleet', g => { g.wind = 1; }, 1.19); more('kryx', g => { for (let i = 0; i < 10; i++) fell(g, spawn(g, 'scout', g.player.x + 200, g.player.y, { plain: true })); }, 1.24);
+  const smith = quiet({ ship: 'kurogane' }), slow = stats(smith).cooldown; smith.modules.magnet = smith.modules.learn = 1; assert.ok(stats(smith).cooldown < slow * .97); const cat = quiet({ ship: 'ailuran' }), dull = stats(cat).crit; run(cat, 3.2); assert.ok(stats(cat).crit > dull + .19);
+  const man = quiet({ ship: 'human' }), die = g => { g.player.inv = 0; g.player.charges = 0; hurt(g, 9999, 'test'); }; die(man); assert.equal(man.player.hull, 1); assert.equal(man.state, 'play'); die(man); assert.equal(man.state, 'over', 'una vez en cada región');
+  const mist = quiet({ ship: 'ethereal' }); mist.player.inv = 0; const h = mist.player.hull, c = mist.player.charges; assert.equal(hurt(mist, 30, 'test'), false); assert.ok(mist.player.hull === h && mist.player.charges === c); mist.player.inv = 0; assert.ok(hurt(mist, 30, 'test'));
+  const star = quiet({ ship: 'celestiari' }); star.player.inv = 0; star.player.charges = .1; hurt(star, 60, 'test'); run(star, 1.5); { const h = star.player.hull; assert.ok(!hurt(star, 60, 'test') && star.player.hull === h); run(star, .8); assert.ok(hurt(star, 60, 'test')); } const sun = quiet({ ship: 'solara' }); run(sun, 5); assert.ok(sun.hope > 3); const vault = quiet({ ship: 'commerce' }); vault.player.hull = 50; vault.items.push({ kind: 'chest', x: vault.player.x, y: vault.player.y, value: 1, t: 0 }); step(vault, {}); assert.ok(vault.player.hull >= 74 && vault.deeds.chests === 1);
+  const near = (ship, n) => { const g = quiet({ ship, seed: 2 }), f = spawn(g, 'scout', g.player.x + 60, g.player.y, { plain: true }); f.hp = f.maxHp = 1e6; g.weapons = {}; return [g, f]; }; { const [g, f] = near('joric'); g.player.inv = 0; hurt(g, 3, 'test'); assert.ok(f.hp < 1e6); } { const [g, f] = near('volkov'); f.hp = 4e5; const a = f.hp; g.special = null; assert.ok(a < f.maxHp / 2); }
 });

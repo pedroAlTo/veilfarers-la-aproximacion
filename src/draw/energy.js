@@ -1,6 +1,6 @@
 // Everything made of light, painted once at the start: comets (shots), bursts, the rift beam and engine fire.
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }, rnd = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-export const TONES = { cyan: ['#1b4fd8', '#39c8ff', '#d8fbff'], violet: ['#5a1fb8', '#c65cff', '#ffe6ff'], orange: ['#b8360c', '#ff9a2e', '#fff2c4'], gold: ['#a8620f', '#ffcf4a', '#fffbe0'], rose: ['#8a1470', '#ff5fd0', '#fff0fb'], green: ['#0c7a3a', '#4dff9a', '#eafff0'] };
+export const TONES = { cyan: ['#1b4fd8', '#39c8ff', '#d8fbff'], violet: ['#5a1fb8', '#c65cff', '#ffe6ff'], orange: ['#b8360c', '#ff9a2e', '#fff2c4'], gold: ['#a8620f', '#ffcf4a', '#fffbe0'], rose: ['#8a1470', '#ff5fd0', '#fff0fb'], green: ['#0c7a3a', '#4dff9a', '#eafff0'], red: ['#8a1010', '#ff4030', '#ffe9dc'] };
 const SCALE = 3; // pixels for each world unit
 function comet(tone, seed) {
   const [dark, mid, hot] = TONES[tone], [c, k] = canvas(132, 42), r = rnd(seed), x = 112, y = 21; k.globalCompositeOperation = 'lighter'; k.lineCap = 'round';

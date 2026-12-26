@@ -1,6 +1,7 @@
 import { FLEET2 } from './fleet.js';
 import { TRAITS } from './traits.js';
 import { FLAGSHIPS, PRIZES, prize } from './flagships.js';
+import { HOUSES } from './houses.js';
 // The ships. `start`: weapons it brings. `bars`: speed, armour and fire on the title screen, from 1 to 6.
 // `power` takes the place of the Nova: it is charged with Hope. `unlock`: what has to be reached, over all the games.
 // A ship with `secret` shows only that hint until it opens. A ship with `found` waits adrift in that region, behind a wall that breaks, one in each game. The others open with totals or missions (`done_` and the mission).
@@ -45,6 +46,7 @@ export const SHIPS = {
   diamond: { name: 'Diamond', role: 'Mythic', tone: 'rose', hull: 92, speed: 1.08, damage: 1.06, start: { laser: 1, arc: 1 }, bars: [5, 3, 6], passive: 'The diamond chest shows up ten times as often', power: { name: 'Spectrum', text: 'Four seconds: seven beams of color that pierce everything.', life: 4 }, unlock: { stat: 'diamonds', need: 5, text: 'Install 5 diamond upgrades' } },
   ...FLEET2,
   ...FLAGSHIPS,
+  ...HOUSES,
 };
 for (const id in PRIZES) Object.assign(SHIPS[id], prize(id));
 // Its speed, its shield and its armour are in traits.js. The bars of the hangar, from 1 to 6, come from them: speed, hull, shield and attack.

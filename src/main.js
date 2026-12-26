@@ -124,11 +124,11 @@ async function start() {
   addEventListener('wheel', e => { if (screen !== 'play' || performance.now() < wheel) return; wheel = performance.now() + 160; zoomBy(Math.sign(e.deltaY)); }, { passive: true });
 
   function play(dt, q) {
-    const g = ui.g; if ((meet -= dt) <= 0) { meet = 1; log.meet(g); } speed.frame(dt);
+    const g = ui.g; if ((meet -= dt) <= 0) { meet = 1; log.meet(g); notices.deeds(g); } speed.frame(dt);
     // On fast screens some frames have no step: the order waits.
     acc += unveiling(g) ? dt * UNVEIL.slow : dt; const ask = acc >= STEP ? input.read(q) : null, all = news; news = []; const t0 = performance.now(); let n = 0; while (acc >= STEP && n++ < 5) { step(g, ask); ask.nova = ask.power = false; all.push(...g.events); acc -= STEP; if (g.state !== 'play') { acc = 0; break; } } if (acc > .1) acc = 0;
     const born = all.filter(isBirth); if (born.length) discover(born); for (const e of all) { if (isBirth(e)) continue; if (ui.usingPad && RUMBLE[e.type]) pad.rumble(...RUMBLE[e.type]); notices.react(e); if (e.type === 'stage') coming = e.kind; } g.events = all; const t1 = performance.now(); view.draw(g, dt); const t2 = performance.now(); g.events = []; hud.frame(dt); notices.frame(dt); speed.note('rules', t1 - t0); speed.note('draw', t2 - t1); speed.note('glass', performance.now() - t2);
-    const over = g.state === 'over' || g.state === 'win'; if (g.kills - tally >= 25 || over && g.kills > tally) { notices.count('kills', g.kills - tally); tally = g.kills; } if (g.healed - mended >= 25 || over && g.healed > mended) { notices.count('healed', g.healed - mended); mended = g.healed; }
+    const over = g.state === 'over' || g.state === 'win'; if (over && !ending) notices.deeds(g); if (g.kills - tally >= 25 || over && g.kills > tally) { notices.count('kills', g.kills - tally); tally = g.kills; } if (g.healed - mended >= 25 || over && g.healed > mended) { notices.count('healed', g.healed - mended); mended = g.healed; }
     if (g.state === 'shop' && screen === 'play') { guard = performance.now() + 250; show('shop', g.shop); } else if (born.length && screen === 'play' && !over) { evolve(born, 'play'); } if (over && !ending) ending = g.state === 'over' ? 1.5 : .3; if (ending > 0 && (ending -= dt) <= 0) { ending = 0; curtain.run(() => show(g.state)); }
     // A new ship stops everything, once what it comes from has been seen.
     if (screen === 'play' && g.state === 'play' && !curtain.busy && !unveiling(g)) { const list = unlock.due(dt); if (list) { show('unlock'); unlock.start(menu, list, () => { audio.resume(); input.reset(); show('play'); }); return; } } arrive();

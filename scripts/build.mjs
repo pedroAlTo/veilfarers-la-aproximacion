@@ -27,7 +27,7 @@ for (const name of sheets) {
 }
 
 // ── Art ──
-const art = []; for (const folder of ['backdrops', 'sheets', 'ships']) for (const f of (await readdir(at('src/art', folder))).sort()) { const name = `${folder}/${f.replace('.webp', '')}`; art.push(`art/${name}.js`); await put(`art/${name}.js`, `(window.ART ??= {})['${name}'] = 'data:image/webp;base64,${(await readFile(at('src/art', folder, f))).toString('base64')}';\n`); }
+const art = []; for (const folder of ['backdrops', 'sheets', 'ships', 'wings']) for (const f of (await readdir(at('src/art', folder))).sort()) { const name = `${folder}/${f.replace('.webp', '')}`; art.push(`art/${name}.js`); await put(`art/${name}.js`, `(window.ART ??= {})['${name}'] = 'data:image/webp;base64,${(await readFile(at('src/art', folder, f))).toString('base64')}';\n`); }
 for (const n of ['icons', 'badges']) { art.push(`art/${n}.js`); await put(`art/${n}.js`, `(window.ART ??= {}).${n} = 'data:image/webp;base64,${(await readFile(at(`src/art/${n}.webp`))).toString('base64')}';\n`); }
 // The final bosses: a file for each one, that the game asks for on the way.
 for (const f of await readdir(at('src/art/giants'))) { const name = 'giants/' + f.replace('.webp', ''); await put(`art/${name}.js`, `(window.ART ??= {})['${name}'] = 'data:image/webp;base64,${(await readFile(at('src/art/giants', f))).toString('base64')}';\n`); }

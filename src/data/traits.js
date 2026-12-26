@@ -13,6 +13,10 @@ export const TRAITS = {
   // Those that were bosses.
   ninth: t(.68, 2.6, 4, { screen: .4 }), breaker: t(.74, 1.4, 5), systole: t(1, 1.2, 2), vespera: t(1.28, 1.2, 0, { screen: .2 }), boreal: t(1.08, 1.6, 1), caldera: t(.94, 1.4, 3), dionaea: t(.98, 1.8, 1, { mend: 1.2 }), meridian: t(1, 2, 1), wasp: t(1.3, 1, 1), trench: t(.92, 1.6, 3),
   admiral: t(.64, 2.6, 3, { screen: .5 }), goliath: t(.66, 3, 3, { screen: .3 }), titan: t(.9, 1.6, 3), sentinel: t(1.04, 2.2, 0, { mend: 1.4 }), heart: t(.86, 2, 2, { mend: 1.3 }),
+  // Those of the houses, the peoples and the factions.
+  amaranth: t(1.08, 1.8), joric: t(.86, 2.4, 2, { screen: .3 }), kurogane: t(1.18, 1, 1), solari: t(1.06, 2, 0, { mend: 1.3 }), valerius: t(1.04, 2.2, 0, { mend: 1.2 }), volkov: t(1.02, 1.2, 3), kaelen: t(1.04, 2, 1, { screen: .3 }),
+  ailuran: t(1.3, 1, 0, { screen: .2 }), bloomstrider: t(1, 1.6, 1, { mend: 1.2 }), celestiari: t(1.2, 1.4, 0, { mend: 1.4 }), ethereal: t(1.22, 1.2), human: t(1.1, 1.4, 1), kryllian: t(.76, 1.6, 5), kryx: t(1.16, 1.2, 1), riftspinner: t(1.06, 1.6, 0, { screen: .2 }), synthetic: t(1.04, 1.6, 1),
+  freefleet: t(1.34, 1.2), explorers: t(1.08, 1.8, 1), solara: t(.9, 2, 2, { mend: 1.3 }), commerce: t(.74, 2.4, 3, { screen: .3 }),
   // Those that come with a weapon already evolved.
   lancer: t(.96, 1, 0, { evolved: 'laser' }), orrery: t(1.02, 1.2, 0, { evolved: 'pearl' }), diamond: t(1.08, 1, 0, { evolved: 'arc' }), singularity: t(1.06, 1, 0, { evolved: 'field' }), rocket: t(1.08, 1.2, 1, { evolved: 'missile' }), dynamo: t(1, 1.2, 0, { evolved: 'pylon' }), comet: t(1.24, .8, 0, { evolved: 'cannon' }),
 };

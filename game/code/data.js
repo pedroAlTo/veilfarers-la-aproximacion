@@ -668,6 +668,26 @@ define(['exports'], (function (exports) { 'use strict';
     titan: s('Rift Breath', 'Three rifts that tear on their way', c(3, .24, { fan: .45, v: 250, r: 24, look: 'orb', tone: 'violet', drag: 90, again: .3, life: 2 })),
     sentinel: s('Lost Second', 'A wave now, and the same one later', c(2, .5, { beat: .7, v: 620, r: 28, look: 'crescent' }), { mend: 8 }),
     heart: s('Palpitation', 'Two beats that hit everything near', c(10, .16, { ring: true, v: 420, r: 13, look: 'orb', tone: 'rose' }), c(3, .28, { beat: .25, v: 480, r: 24, look: 'crescent', tone: 'rose' }), { heal: .05 }),
+    amaranth: s('Loose Leaves', 'Pages that spin away and come back', c(5, .2, { fan: .9, v: 430, r: 13, look: 'blade', tone: 'rose', back: 400, again: .7 })),
+    joric: s('Two Lances', 'Two lances that go through everything', c(2, .55, { rows: 44, v: 940, r: 15, tone: 'gold' })),
+    kurogane: s('Red Cog', 'A toothed wheel that saws as it goes', c(1, .3, { v: 200, r: 30, look: 'blade', tone: 'rose', again: .16 })),
+    solari: s('Sunburst', 'A crown of light, and one ray from its middle', c(10, .16, { ring: true, v: 500, tone: 'gold' }), { beam: .5, w: 14, dmg: .7, tone: 'gold' }),
+    valerius: s('Fair Price', 'Seven pearls that each find a buyer', c(7, .2, { fan: 1.4, v: 360, home: 7, r: 9, look: 'orb' })),
+    volkov: s('Fangs', 'Two jaws that close on what is ahead', c(2, .6, { rows: 60, v: 700, r: 24, look: 'crescent', tone: 'rose' })),
+    kaelen: s('Right of Way', 'A calm wave: no shot gets past it', c(1, .7, { v: 420, r: 38, look: 'crescent' }), { clear: true, mend: 5 }),
+    ailuran: s('Night Claws', 'Four quick scratches in the dark', c(4, .3, { rows: 15, beat: .05, v: 1050, r: 11, look: 'blade', tone: 'green' })),
+    bloomstrider: s('Petal Fall', 'Petals that drift from above, and a little repair', c(9, .24, { from: 'roof', beat: .07, v: 520, r: 14, look: 'blade', tone: 'green' }), { heal: .05 }),
+    celestiari: s('Wingbeat', 'Two fans of feathers', c(6, .18, { fan: 1.1, v: 620, r: 9, tone: 'gold' }), c(6, .14, { fan: 1.9, beat: .04, v: 420, r: 9 })),
+    ethereal: s('Phase Bolt', 'A bolt, and its echo a moment later', c(3, .5, { beat: .3, v: 860, r: 15, tone: 'violet' }), { safe: .8 }),
+    human: s('Old Reliable', 'Everything in the racks, straight ahead', c(6, .14, { rows: 14, v: 700, r: 8, tone: 'gold' }), c(4, .2, { fan: 1, beat: .06, v: 380, home: 5, r: 9, tone: 'orange' })),
+    kryllian: s('Pincer Move', 'One claw from the roof and one from the floor', c(3, .32, { from: 'roof', beat: .1, v: 620, r: 20, look: 'crescent', tone: 'orange' }), c(3, .32, { from: 'floor', beat: .1, v: 620, r: 20, look: 'crescent', tone: 'orange' })),
+    kryx: s('Three Marks', 'Three claws that do not lose the scent', c(3, .42, { fan: .5, v: 480, home: 6, r: 16, look: 'crescent', tone: 'orange' })),
+    riftspinner: s('Loose Thread', 'A long thread of light that sways', { beam: 1, w: 8, dmg: 1.2, sweep: .3, tone: 'violet' }, c(4, .14, { fan: .8, v: 300, drag: 60, tone: 'violet' })),
+    synthetic: s('Parallel Lines', 'Two rays that never meet', { beam: .8, w: 7, dmg: .7, rows: 30, n: 2, tone: 'cyan' }, c(1, .4, { v: 760, r: 18, look: 'orb' })),
+    freefleet: s('Shooting Star', 'One star and the sparks of its tail', c(1, .8, { v: 1000, r: 20, tone: 'gold' }), c(7, .1, { beat: .04, v: 760, r: 8, scatter: true, tone: 'gold' })),
+    explorers: s('Compass Rose', 'Four points that go out and find the way back', c(8, .24, { ring: true, v: 460, r: 13, look: 'orb', tone: 'gold', back: 300, again: .8 })),
+    solara: s('Daybreak', 'A low sun that rises over everything', c(1, .8, { v: 300, r: 22, grow: 40, look: 'orb', tone: 'gold', again: .5, life: 1.6 })),
+    commerce: s('Special Delivery', 'Three crates of something that explodes', c(3, .3, { fan: .6, v: 360, slow: .5, r: 17, look: 'orb', tone: 'gold', life: .9, pop: c(7, .12, { ring: true, v: 300, tone: 'orange' }) })),
     bubble: s('Bubble Stream', 'Bubbles that float, bounce and burst', c(8, .16, { fan: 1.6, v: 230, slow: .5, r: 15, look: 'orb', bounce: true, life: 2, pop: c(3, .08, { ring: true, r: 6 }) })),
   };
 
@@ -1337,6 +1357,10 @@ define(['exports'], (function (exports) { 'use strict';
     // Those that were bosses.
     ninth: t(.68, 2.6, 4, { screen: .4 }), breaker: t(.74, 1.4, 5), systole: t(1, 1.2, 2), vespera: t(1.28, 1.2, 0, { screen: .2 }), boreal: t(1.08, 1.6, 1), caldera: t(.94, 1.4, 3), dionaea: t(.98, 1.8, 1, { mend: 1.2 }), meridian: t(1, 2, 1), wasp: t(1.3, 1, 1), trench: t(.92, 1.6, 3),
     admiral: t(.64, 2.6, 3, { screen: .5 }), goliath: t(.66, 3, 3, { screen: .3 }), titan: t(.9, 1.6, 3), sentinel: t(1.04, 2.2, 0, { mend: 1.4 }), heart: t(.86, 2, 2, { mend: 1.3 }),
+    // Those of the houses, the peoples and the factions.
+    amaranth: t(1.08, 1.8), joric: t(.86, 2.4, 2, { screen: .3 }), kurogane: t(1.18, 1, 1), solari: t(1.06, 2, 0, { mend: 1.3 }), valerius: t(1.04, 2.2, 0, { mend: 1.2 }), volkov: t(1.02, 1.2, 3), kaelen: t(1.04, 2, 1, { screen: .3 }),
+    ailuran: t(1.3, 1, 0, { screen: .2 }), bloomstrider: t(1, 1.6, 1, { mend: 1.2 }), celestiari: t(1.2, 1.4, 0, { mend: 1.4 }), ethereal: t(1.22, 1.2), human: t(1.1, 1.4, 1), kryllian: t(.76, 1.6, 5), kryx: t(1.16, 1.2, 1), riftspinner: t(1.06, 1.6, 0, { screen: .2 }), synthetic: t(1.04, 1.6, 1),
+    freefleet: t(1.34, 1.2), explorers: t(1.08, 1.8, 1), solara: t(.9, 2, 2, { mend: 1.3 }), commerce: t(.74, 2.4, 3, { screen: .3 }),
     // Those that come with a weapon already evolved.
     lancer: t(.96, 1, 0, { evolved: 'laser' }), orrery: t(1.02, 1.2, 0, { evolved: 'pearl' }), diamond: t(1.08, 1, 0, { evolved: 'arc' }), singularity: t(1.06, 1, 0, { evolved: 'field' }), rocket: t(1.08, 1.2, 1, { evolved: 'missile' }), dynamo: t(1, 1.2, 0, { evolved: 'pylon' }), comet: t(1.24, .8, 0, { evolved: 'cannon' }),
   };
@@ -1396,6 +1420,35 @@ define(['exports'], (function (exports) { 'use strict';
     heart: { name: 'Heart of the Devourer', role: 'It still beats', tone: 'rose', hull: 130, damage: 1, start: { field: 1, missile: 1 }, bars: [3, 5, 5], passive: 'Beats faster among many enemies: up to +25% fire rate', power: { name: 'Cardiac Storm', text: 'Five seconds of heartbeats that hurt everyone, erase bullets and repair 3 hull each.', life: 5 } },
   };
 
+  // The ships of the houses, the peoples and the factions of the Veil: one for each. Their pictures roll (art/wings, scripts/wings.py).
+  // The same fields as in ships.js; what they do is in rules/houses.js, and what opens them is counted in rules/deeds.js.
+  // Their pictures and their identity are the author's. Powers, numbers and conditions are a first idea: the author will tune them.
+  const HOUSES = {
+    // ── Houses ──
+    amaranth: { name: 'Palimpsest', role: 'House Amaranth', tone: 'cyan', hull: 98, damage: 1, start: { pearl: 1, option: 1 }, bars: [4, 3, 4], passive: '+1.5% damage for each different upgrade on board, up to +25%', power: { name: 'Open Archive', text: 'Five seconds: pages of light turn around it, cut whoever comes close and swallow bullets.', life: 5 }, unlock: { stat: 'secrets', need: 20, text: 'Find 20 secrets' } },
+    joric: { name: 'Watchtower', role: 'House Joric', tone: 'cyan', hull: 126, damage: 1, start: { laser: 1, mines: 1 }, bars: [3, 5, 4], passive: 'Each hit on its shield is answered with a bolt', power: { name: 'Lockdown', text: 'Five seconds: its tower aims at four enemies at once and holds them in place.', life: 5 }, unlock: { stat: 'done_defend', need: 4, text: 'Complete 4 Defense missions' } },
+    kurogane: { name: 'Red Edge', role: 'House Kurogane', tone: 'rose', hull: 92, damage: 1.02, start: { cannon: 1, arc: 1 }, bars: [5, 2, 5], passive: 'Each module on board makes it fire 2.5% faster', power: { name: 'Red Gears', text: 'Four and a half seconds: three toothed wheels open in a spiral and saw through everything.', life: 4.5 }, unlock: { stat: 'done_sabotage', need: 3, text: 'Complete 3 Sabotage missions' } },
+    solari: { name: 'Diadem', role: 'House Solari', tone: 'cyan', hull: 100, damage: 1.02, start: { laser: 1, option: 1 }, bars: [4, 3, 5], passive: '+20% damage while its shield is whole', power: { name: 'Coronation', text: 'Four seconds: a crown of ten golden rays turns around it.', life: 4 }, unlock: { stat: 'wins', need: 2, text: 'Reach the Prosperity twice' } },
+    valerius: { name: 'Pearl Crown', role: 'House Valerius', tone: 'cyan', hull: 94, damage: .98, start: { pearl: 2 }, bars: [4, 3, 5], passive: '+1% damage for every 8 credits gathered in the run, up to +25%', power: { name: 'Pearl Market', text: 'Five seconds of pearls that look for a buyer, and never miss one.', life: 5 }, unlock: { stat: 'credits', need: 1000, text: 'Gather 1,000 credits in total' } },
+    volkov: { name: 'Wolf Fang', role: 'House Volkov', tone: 'rose', hull: 118, damage: 1.06, start: { cannon: 2 }, bars: [4, 4, 6], passive: '+25% damage to enemies below half their life', power: { name: 'Red Jaws', text: 'Four seconds: jaws of red light snap shut on the thickest crowds.', life: 4 }, unlock: { stat: 'elites', need: 60, text: 'Destroy 60 elites' } },
+    kaelen: { name: 'Concordia', role: 'House Kaelen', tone: 'cyan', hull: 106, damage: .96, start: { option: 1, field: 1 }, bars: [4, 4, 3], passive: 'One hit in twelve leaves the enemy unable to fire', power: { name: 'Ceasefire', text: 'Five seconds: nobody around it can fire, and bullets are erased.', life: 5 }, unlock: { stat: 'done_rescue', need: 4, text: 'Complete 4 Rescue missions' } },
+    // ── Peoples ──
+    ailuran: { name: 'Penumbra', role: 'Ailuran', tone: 'green', hull: 82, damage: 1.03, start: { missile: 1, arc: 1 }, bars: [6, 2, 5], passive: '+20% critical chance after three seconds without being hit', power: { name: 'Nine Lives', text: 'Three seconds untouchable, while its claws open whoever is near.', life: 3 }, unlock: { stat: 'spree', need: 300, text: 'Destroy 300 enemies without a hit reaching the hull' } },
+    bloomstrider: { name: 'Corolla', role: 'Bloomstrider', tone: 'green', hull: 104, damage: .98, start: { field: 1, pearl: 1 }, bars: [4, 3, 4], passive: 'One enemy in ten leaves a flower that hurts the others', power: { name: 'Full Bloom', text: 'Five seconds of petals that open all around, and each ring repairs 2 hull.', life: 5 }, unlock: { stat: 'done_harvest', need: 3, text: 'Complete 3 Harvest missions' } },
+    celestiari: { name: 'Aureole', role: 'Celestiari', tone: 'cyan', hull: 90, damage: 1.02, start: { laser: 1, pearl: 1 }, bars: [5, 2, 5], passive: 'When its shield breaks, nothing can touch it for 2 seconds', power: { name: 'Hymn of Dawn', text: 'Four and a half seconds: two wings of light beat, and throw feathers to both sides.', life: 4.5 }, unlock: { stat: 'clean', need: 3, text: 'Defeat 3 bosses without your shield breaking' } },
+    ethereal: { name: 'Refraction', role: 'Ethereal', tone: 'violet', hull: 80, damage: 1.04, start: { arc: 1, laser: 1 }, bars: [5, 1, 5], passive: 'Every 7 seconds it is not quite there: the next hit goes through it', power: { name: 'Paths Not Taken', text: 'Five seconds: its echoes fire from where it could have been.', life: 5 }, unlock: { stat: 'done_rifts', need: 3, text: 'Complete 3 Rifts missions' } },
+    human: { name: 'Halcyon', role: 'Human', tone: 'cyan', hull: 108, damage: 1.02, start: { cannon: 1, missile: 1 }, bars: [4, 4, 5], passive: 'Too stubborn to die: once in each region, a killing blow leaves it with 1 hull', power: { name: 'Everything We Have', text: 'Four seconds: both cannons and both racks, without stopping.', life: 4 }, unlock: { stat: 'falls', need: 10, text: 'Be shot down 10 times' } },
+    kryllian: { name: 'Vise', role: 'Kryllian', tone: 'orange', hull: 138, damage: 1.02, start: { field: 1, mines: 1 }, bars: [2, 6, 4], passive: 'Each hit on the same enemy opens its armor: +2% damage, up to +30%', power: { name: 'Crushing Grip', text: 'Four and a half seconds: two claws of light close ahead, again and again.', life: 4.5 }, unlock: { stat: 'evolved', need: 10, text: 'Evolve 10 weapons in total' } },
+    kryx: { name: 'Blood Trail', role: 'Kryx', tone: 'orange', hull: 102, damage: 1.03, start: { missile: 1, field: 1 }, bars: [5, 3, 6], passive: 'Each kill excites it for 4 seconds: up to +25% damage', power: { name: 'Pack Hunt', text: 'Five seconds: three beasts of light go from prey to prey.', life: 5 }, unlock: { stat: 'done_hunt', need: 4, text: 'Complete 4 Hunt missions' } },
+    riftspinner: { name: 'Long Thread', role: 'Rift Spinner', tone: 'violet', hull: 94, damage: 1, start: { arc: 2 }, bars: [4, 2, 5], passive: 'One hit in fifteen ties the enemy to another two, and lightning runs along the thread', power: { name: 'Great Web', text: 'Five seconds: threads run from crowd to crowd. They cut and hold.', life: 5 }, unlock: { stat: 'fused', need: 5, text: 'Fuse 5 pairs in total' } },
+    synthetic: { name: 'Vector', role: 'Synthetic', tone: 'cyan', hull: 96, damage: 1, start: { laser: 2 }, bars: [4, 3, 6], passive: 'It learns: +1% damage for every 120 enemies destroyed, up to +25%', power: { name: 'Convergence', text: 'Three and a half seconds: its two rails join in one ray that burns all that is ahead.', life: 3.5 }, unlock: { stat: 'level', need: 50, text: 'Reach level 50 in one run' } },
+    // ── Factions ──
+    freefleet: { name: 'Starwake', role: 'Free Fleet', tone: 'cyan', hull: 96, damage: 1.02, start: { cannon: 1, option: 1 }, bars: [6, 3, 5], passive: 'The faster it flies, the harder it hits: up to +20%', power: { name: 'Golden Wake', text: 'Four and a half seconds: whatever crosses its trail burns.', life: 4.5 }, unlock: { stat: 'drifts', need: 5, text: 'Enter the Slipstream 5 times' } },
+    explorers: { name: 'Meridiana', role: "Explorers' Guild", tone: 'cyan', hull: 104, damage: 1, start: { option: 1, missile: 1 }, bars: [4, 3, 4], passive: '+4% damage for each secret found in the run, up to +28%', power: { name: 'Four Winds', text: 'Four seconds: whirlwinds leave towards the four points of the compass.', life: 4 }, unlock: { stat: 'regions', need: 40, text: 'Enter 40 regions in total' } },
+    solara: { name: 'First Light', role: 'Solara Compact', tone: 'orange', hull: 120, damage: 1, start: { field: 1, laser: 1 }, bars: [3, 5, 4], passive: 'Its power charges by itself, little by little', power: { name: 'Solar Harvest', text: 'Four and a half seconds: it gathers the bullets around it and gives them back as light.', life: 4.5 }, unlock: { stat: 'minutes', need: 30, text: 'Last 30 minutes in one run' } },
+    commerce: { name: 'True Balance', role: 'Stellar Commerce Guild', tone: 'cyan', hull: 142, damage: .98, start: { mines: 1, missile: 1 }, bars: [2, 6, 4], passive: 'Each chest it opens also repairs 25 hull', power: { name: 'Express Delivery', text: 'Four seconds: it drops its cargo on both sides, and the cargo explodes.', life: 4 }, unlock: { stat: 'chests', need: 40, text: 'Open 40 chests in total' } },
+  };
+
   // The ships. `start`: weapons it brings. `bars`: speed, armour and fire on the title screen, from 1 to 6.
   // `power` takes the place of the Nova: it is charged with Hope. `unlock`: what has to be reached, over all the games.
   // A ship with `secret` shows only that hint until it opens. A ship with `found` waits adrift in that region, behind a wall that breaks, one in each game. The others open with totals or missions (`done_` and the mission).
@@ -1440,6 +1493,7 @@ define(['exports'], (function (exports) { 'use strict';
     diamond: { name: 'Diamond', role: 'Mythic', tone: 'rose', hull: 92, speed: 1.08, damage: 1.06, start: { laser: 1, arc: 1 }, bars: [5, 3, 6], passive: 'The diamond chest shows up ten times as often', power: { name: 'Spectrum', text: 'Four seconds: seven beams of color that pierce everything.', life: 4 }, unlock: { stat: 'diamonds', need: 5, text: 'Install 5 diamond upgrades' } },
     ...FLEET2,
     ...FLAGSHIPS,
+    ...HOUSES,
   };
   for (const id in PRIZES) Object.assign(SHIPS[id], prize(id));
   // Its speed, its shield and its armour are in traits.js. The bars of the hangar, from 1 to 6, come from them: speed, hull, shield and attack.
