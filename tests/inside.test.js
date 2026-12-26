@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { newGame, step, spawn, strike, stats } from '../src/rules/game.js';
 import { STAGE, WEAK, TRAPPED, BELLY as STOMACH, HANGAR, RING, LANE } from '../src/data/index.js';
 import { arena, MID, TILE } from '../src/rules/world.js';
-import { swallow, acidAt } from '../src/rules/belly.js';
+import { swallow, acidAt, offGap, roofAt, floorAt } from '../src/rules/belly.js';
 import { board, mouthOf } from '../src/rules/hold.js';
 import { soak, weakOf } from '../src/rules/weakness.js';
 import { eyeOf, gapOf } from '../src/rules/lane-ring.js';
@@ -18,11 +18,27 @@ test('el estómago: quien rompe el órgano sale tosido y el jefe lo paga; quien 
   for (const fight of [true, false]) {
     const [g, f] = meet('fosa', STAGE.reef, { cannon: 3 }); until(g, () => false, null, 60); g.player.inv = 0; g.player.hull = stats(g).hull; const hp = f.hp; assert.ok(swallow(g, f)); let seen = null, low = 1e9, first = null, before = 0; until(g, () => g.den?.s === 'in'); assert.equal(g.den.kind, 'belly');
     const t = until(g, () => { for (const e of g.events) if (e.type === 'spat') seen = e; if (g.den?.s === 'in') { first ??= g.den.level; low = Math.min(low, g.den.level); } return !g.den; }, () => { if (!g.den || g.den.s !== 'in') return {}; if (!fight) { before = g.player.hull = Math.max(g.player.hull, stats(g).hull); return { y: -.6 }; } g.player.inv = 9; const o = g.den.foe; return to(g, o.x - 130, Math.min(o.y, g.den.y + acidAt(g.den, g.player.x - g.den.x) - 34)); });
-    assert.ok(t < 32 && seen, String(t)); assert.equal(seen.won, fight); assert.ok(low < first - 20, 'el ácido sube'); assert.equal(g.world.inside, null); if (fight) { assert.ok(f.hp < hp - f.maxHp * STOMACH.share * .9); assert.ok(f.m.choke > 0); } else assert.ok(g.player.hull <= before - half(g) + 1, 'medio casco');
+    assert.ok(t < 46 && seen, String(t)); assert.equal(seen.won, fight); assert.ok(low < first - 20, 'el ácido sube'); assert.equal(g.world.inside, null); if (fight) { assert.ok(f.hp < hp - f.maxHp * STOMACH.share * .9); assert.ok(f.m.choke > 0); } else assert.ok(g.player.hull <= before - half(g) + 1, 'medio casco');
   }
 });
 test('el órgano cuelga del techo, y nadie lo rompe antes de tiempo ni por muy fuerte que pegue', () => {
   const [g, f] = meet('fosa', STAGE.reef); until(g, () => false, null, 30); g.player.inv = 0; swallow(g, f); until(g, () => g.den?.s === 'in'); const t = until(g, () => g.den?.s !== 'in', () => { g.player.inv = 9; if (g.den.s === 'in') strike(g, g.den.foe, 1e8, 'cannon'); return {}; }); assert.ok(t >= STOMACH.life[0] - .2, String(t)); assert.ok(g.den.won);
+});
+test('The Trench, desde su segunda fase: medusas, festín y estómago; desde fuera nada la hiere, y entrar es cosa de cada uno', () => {
+  const late = () => { const [g, f] = meet('fosa', STAGE.reef); f.hp = f.maxHp * .6; return [g, f]; }, safe = g => { g.player.inv = 9; }, fire = f => Object.values(f.nodes || {}).forEach(n => { n.hp -= f.maxHp; });
+  const [g, f] = late(); let most = 0; until(g, () => f.m?.s === 'brood' && f.m.left === 0, () => { safe(g); if (f.nodes) fire(f); most = Math.max(most, g.foes.filter(o => o.kind === 'krill').length); return {}; }); assert.equal(f.hp, f.maxHp * .6, 'no se la hiere desde fuera'); assert.equal(f.m.brood.length, 6); for (const o of f.m.brood) strike(g, o, 1e9, 'cannon'); tick(g); assert.equal(f.dead.length, 6, 'se quedan flotando'); assert.equal(f.m.s, 'feast');
+  g.player.x = f.x + f.dir * 420; until(g, () => f.m.s === 'brood', () => { safe(g); return { x: f.dir }; }); assert.ok(!g.den, 'se puede no entrar'); assert.equal(f.dead.length, 0); assert.ok(f.hp > f.maxHp * .66, 'se cura con ellas');
+  const [h, q] = late(); until(h, () => h.den, () => { safe(h); if (q.m?.s === 'brood') for (const o of q.m.brood) strike(h, o, 1e9, 'cannon'); if (q.m?.s !== 'feast') return {}; h.player.inv = 0; h.player.hull = stats(h).hull; return to(h, q.sink.x, q.sink.y); }); assert.equal(h.den.kind, 'belly'); until(h, () => !h.den, () => { safe(h); if (h.den.s === 'in') strike(h, h.den.foe, 1e8, 'cannon'); return {}; }); assert.ok(q.m.choke > 3, 'noqueado'); const x = q.hp; until(h, () => q.nodes.lure, () => safe(h), 90); strike(h, q.nodes.lure, 1e9, 'cannon'); tick(h); assert.ok(q.hp < x, 'ahora sí'); until(h, () => q.m.s === 'brood', () => safe(h), 600); assert.equal(q.m.s, 'brood', 'despierta y vuelve a empezar');
+});
+test('el órgano dispara, se esconde y suelta cortinas de rayos en todas las direcciones; en la última fase, sin esconderse', () => {
+  for (const phase of [2, 3]) {
+    const [g, f] = meet('fosa', STAGE.reef); until(g, () => false, null, 30); f.phase = phase; f.hp = f.maxHp * (phase > 2 ? .3 : .6); g.player.inv = 0; assert.ok(swallow(g, f)); until(g, () => g.den?.s === 'in'); const b = g.den, angles = new Set(); let shots = 0, hid = 0, rise = 0, was = null, both = 0, burnt = 0, seen = null;
+    until(g, () => b.s !== 'in', () => { shots = Math.max(shots, g.bullets.length); if (b.rays !== seen && (seen = b.rays)) { angles.add(Math.round(seen.a * 57.3) % 180); const X = g.player.x - b.x, Y = g.player.y - b.y; assert.ok(Math.abs(offGap(seen, X, Y)) <= STOMACH.ray.gap / 2 + .01); } if (b.hide) { hid++; if (was != null) rise = Math.max(rise, was - b.level); was = b.level; } else was = null; if (b.rays && !b.guard) both++; if (b.rays?.on) burnt++; g.player.inv = 9; if (!b.guard) strike(g, b.foe, 1e8, 'cannon'); return {}; });
+    assert.ok(b.won && shots >= 3 && burnt > 30); assert.ok(angles.size >= 3, [...angles].join()); if (phase === 2) { assert.ok(hid > 300); assert.ok(rise < .01, 'escondido, el ácido no sube'); } else { assert.equal(hid, 0); assert.ok(both > 100, 'rayos con el órgano fuera'); }
+  }
+  // A ship that goes to the gap comes out unhurt; and there is always room for one.
+  const [g, f] = meet('fosa', STAGE.reef); until(g, () => false, null, 30); f.phase = 2; g.player.inv = 0; swallow(g, f); until(g, () => g.den?.s === 'in'); const b = g.den; let hits = 0; b.life = .6; until(g, () => b.cut === 1 && !b.hide, () => { b.drops = []; g.bullets = []; g.player.inv = 0; g.player.hull = stats(g).hull; g.player.charges = 0; for (const e of g.events) if (e.type === 'hull') hits++; const r = b.rays, X = g.player.x - b.x, Y = g.player.y - b.y; if (!r) return {}; const o = offGap(r, X, Y); return Math.abs(o) < 3 ? {} : { x: -r.nx * Math.sign(o), y: -r.ny * Math.sign(o) }; }); assert.ok(hits <= 1, `${hits} golpes`);
+  assert.ok(roofAt(400) < floorAt(400));
 });
 test('el hangar del Goliath: se entra solo, los cazas dejan un hueco, y se sale por la boca, con el reactor roto o quemado', () => {
   const [far, h] = meet('goliath'); assert.ok(mouthOf(h).x < h.x); let into = false; until(far, () => far.den, () => { far.player.inv = 9; if (h.bay > 0) into ||= weakOf(far, h).into; return h.bay > 0 ? to(far, weakOf(far, h).x, weakOf(far, h).y) : to(far, h.x + h.dir * 250, h.y); }); assert.ok(into && far.den.kind === 'hangar');

@@ -85,9 +85,13 @@ export const RING = { size: [420, 313], core: [30.6, 0], tone: 'violet', hold: .
 export const QUEEN = {
   hold: .27, size: [420, 202],
   honey: { slow: .3, secs: 2.5, g: 640, lanes: [.21, .02, .42, .64, .82, .97], wait: [.55, 1.08, .72, 1.3, .9, .38], r: [26, 19, 29, 23, 12, 31] }, pic: [1050, 504], k: .4, eyes: [[895, 305], [846, 272]], gun: [1015, 350], combs: [[600, 288], [695, 338], [485, 398], [580, 420], [430, 430], [510, 455], [225, 298], [365, 300]],
-  open: 7, bite: 2.4, bees: 10,
+  open: 7, bees: 10,
+  // Her charge: seconds that the first one takes to leave, that each pass is announced, and that she takes to come back; how fast she flies, and from which side each pass comes (-1, left).
+  charge: { wind: .9, warn: 1.25, back: 1.1, v: 2300, from: [-1, 1, -1, 1] },
+  // Rubble: what each blow to the ceiling brings down, seconds that its dust announces it, seconds between two while she charges in her last phase, and its size.
+  rubble: { n: 3, wait: .7, every: .5, r: [19, 29], g: 620 },
   // Her bees, in the order in which they come out. `v`: speed, `hp`: times the common life, `k`: units for each pixel, `turn`: how fast it changes its way. The guard stops, aims and dashes; the forager leaves a drop of honey when it dies.
-  breeds: { obrera: { v: 92, hp: 1, k: .4, turn: 2.4 }, exploradora: { v: 130, hp: .5, k: .36, turn: 3.4 }, recolectora: { v: 70, hp: 1.1, k: .4, turn: 2 }, guardiana: { v: 74, hp: 2, k: .42, turn: 2, dash: 330, every: 3.4 } },
+  breeds: { obrera: { v: 150, hp: 1, k: .4, turn: 3.4 }, exploradora: { v: 205, hp: .5, k: .36, turn: 4.4 }, recolectora: { v: 120, hp: 1.1, k: .4, turn: 2.8 }, guardiana: { v: 125, hp: 2, k: .42, turn: 2.8, dash: 480, every: 2.6 } },
   beat: 3.2, laser: { lock: 1.15, load: 1.6, burn: .75, rest: 1.1, half: 7, len: 900, wide: .3 },
 };
 // What a wall takes of the whole hull, in any region, and how hard it throws the ship back. In normal the shield has nothing to do with it.

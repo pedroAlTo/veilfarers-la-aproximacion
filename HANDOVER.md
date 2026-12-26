@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.30.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.31.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 92 naves (una por cada jefe, y una por cada casa, ancestro y facción), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -116,6 +116,7 @@ Trazado en `src/rules/layout.js`, casillas en `world.js`, puertas en `src/rules/
 El autor aprobó la 1, la 13, la 16 y la 28 de `docs/propuestas/mecanicas-de-jefes.md`, y diseñó él mismo la de The Trench. **Las demás siguen sin aprobar: no hacer ninguna sin su sí.** Regla común: solo se hace daño de verdad desde donde el jefe puede castigar, y el castigo (`caught`, `TRAPPED`) quita medio casco atravesando escudos.
 
 - **The Trench, el estómago** (`rules/belly.js`, `draw/belly-show.js`). Si te traga, la partida pasa dentro. Un órgano cuelga del techo; el ácido sube y caen gotas de las glándulas. Romperlo hace que te escupa tosiendo y con la luz a la vista. Si se llena, medio casco. Ácido **transparente y en corte transversal**, como su ilustración. El soporte del órgano va **detrás de las paredes** y el tubo **por encima de la abertura** del órgano; las dos cosas las pidió él.
+  **Desde la 0.31.0** (petición del autor, detalle en «The Trench y The Hive Queen (0.31.0)») el ciclo cambia a partir de la segunda fase, y por fuera solo se la hiere noqueada.
 - **Iron Goliath, el hangar** (`rules/hold.js`, `draw/hangar-show.js`, arte con `scripts/hangar.py` a partir de módulos suyos). Al abrirlo se entra volando en la boca. Dentro, reactor al fondo y filas de cazas de cara con un hueco. En los últimos 3 s se cierran las puertas: o se sale por la izquierda o se rompe el reactor; si no, medio casco.
 - **Lo común de los interiores** está en `rules/den.js` (`g.den`): lo de fuera espera, y lo que hay que romper tiene un mínimo y un máximo de segundos, así que ni se salta ni se hace eterno. No confundir con `rules/hangar.js`, que es el registro del taller.
 - **Bastion IX.** El reactor recibe daño de verdad solo con la nave entre las compuertas; desde fuera, el 5 % (`outside`, desde la 0.25.3). Late cada vez más deprisa. Desde la fase 2, una de cada dos veces amaga. Al romper la parte del reactor de esa ronda quedan 1,9 s para salir. **Desde la 0.25.3 se queda clavado, él y el hueco, desde 0,9 s antes de abrirse hasta que se cierran** (pedido del autor: «es prácticamente imposible meterte dentro si el enemigo se mueve»). Medido: Vanguard y Bulwark, la más lenta, entran en 8 de 9 aperturas, en unos 2 s.
@@ -144,6 +145,28 @@ El autor lo pidió para probarlo. Es el mismo `game/` dentro de una ventana de E
 - El progreso va a `%APPDATA%\Veilfarers Survivors`, aparte del que haya en el navegador. No se copia de uno a otro.
 - Sin firma digital: Windows avisa de editor desconocido.
 - **Comprobado** con la versión de Linux del mismo programa: abre, juega, guarda, cambia de pantalla y cierra. **El `.exe` no se ha podido ver funcionando**: en Wine 9 arranca, pero ahí ningún Electron abre ventanas, tampoco el original sin el juego. Falta probarlo en un Windows real, con mando y con tarjeta gráfica.
+
+## The Trench y The Hive Queen (0.31.0)
+
+Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir otras. Sin textos en pantalla: se descubren.
+
+**The Trench** (`fosa` en `src/rules/rigs.js`, números en `MODULAR.fosa` y `BELLY`):
+1. Fase 1: como antes (abre la boca y arrastra; el señuelo se puede golpear; si te acercas te traga).
+2. Desde la fase 2 suelta medusas (`brood.n`: 6 y 8; el sprite `krill` que ya existía). Las muertas **se quedan flotando** (`f.dead`, boca arriba y apagadas). Las que se pierden lejos vuelven a salir.
+3. Muertas todas, abre la boca (`feast`, 4,6 s), absorbe los cadáveres y se cura un 1,2 % por cada uno. **Es la oportunidad de entrar, no una obligación** (aclarado por el autor): quien no entra no le hace daño y el ciclo vuelve a empezar.
+4. Dentro (`src/rules/belly.js`, `organ` y `curtain`): con el órgano fuera caen gotas, sube el ácido y el órgano dispara abanicos de 3. Al bajar su vida a 2/3 y a 1/3 **se esconde en el techo**: el ácido se para, no se le puede herir y suelta 3 o 4 cortinas de rayos de ácido paralelos (verticales, horizontales y las dos diagonales, por turnos). Primero se marcan; siempre hay un hueco al alcance de la nave. Imitan el evento *Barrage*.
+5. Última fase: no se esconde. Las cortinas salen seguidas mientras el ácido sube, y el órgano aguanta más (`last`, de 11 a 17 s de impactos).
+6. Roto el órgano, sale noqueada 6 s (`choke`) con el señuelo a la vista: el único momento de herirla por fuera. Al despertar, otra vez desde las medusas. Si el ácido se llena, medio casco y fuera, sin noqueo.
+
+**The Hive Queen** (`src/rules/lane-queen.js`, números en `QUEEN`):
+- Abejas entre un 58 y un 71 % más rápidas y directas a la nave; la obrera ya vuela más que la nave sin mejoras.
+- Baja, coge impulso y **sale disparada al techo**. Al chocar tiembla la pantalla y solo entonces caen la miel y 3 escombros (`rubble`), que sí hacen daño. El polvo avisa de dónde caen.
+- **Carga** (`charge`; desde la fase 2, al abrirse cada ventana): sale por la izquierda de la pantalla y la cruza entera cuatro veces: desde la izquierda, la derecha, la izquierda y la derecha. La franja y el borde por el que viene se iluminan 1,25 s antes. Luego vuelve a su sitio. En la última fase caen escombros mientras tanto. Si cambia de fase a mitad de carga, la termina antes de sacar abejas.
+- Los rayos de los ojos no se han tocado: el autor dice que están perfectos.
+
+**Error corregido de la 0.30.0:** los misiles del jugador no se dibujaban (solo su estela) porque dos funciones de `view.js` se llamaban `turned`; la importada es ahora `laid`.
+
+**Comprobado:** ciclo completo de The Trench hasta matarla en simulación, pruebas nuevas en `inside` y `lane`, y capturas del juego construido. **Pendiente:** que el autor ajuste números jugando (curación, velocidad de las pasadas, separación de los rayos).
 
 ## Rendimiento, disparos, fase lateral y arma propia (0.30.0)
 
@@ -363,7 +386,7 @@ Salen en su región 7 de cada 10 veces; el resto, los de antes. *Data Vault* y *
 | Caldera | Forge | La vértebra encendida, de la cola a la cabeza | Llamarada |
 | Dionaea | Garden | Tres flores dormidas a la vez | Dentellada |
 | The Wasp Queen (`vespa`) | Hive | Las obreras que la alimentan | Aguijón |
-| The Trench (`fosa`) | Reef | Su señuelo, volando contra la corriente | Se traga la nave: hay que salir de su estómago |
+| The Trench (`fosa`) | Reef | Fase 1: su señuelo, contra la corriente. Fases 2 y 3: matar sus medusas, entrar cuando abre la boca, romper el órgano y golpear el señuelo mientras está noqueada | Se traga la nave: hay que salir de su estómago |
 | Meridian | Temple | Los sellos de los dos brazos y luego el núcleo | Agarra y aplasta |
 
 - **Systole, como lo pidió el autor:** cuelga de cadenas que cruzan suelo y techo y se salen de la pantalla, y de otras más pequeñas y en sombra que se hunden en la pared. Alterna el mordisco con el rayo: la luz corre por los nudos hasta la boca, caen escombros que forman un refugio con entrada que hay que romper (los del aliento, `shelter` y `debris` en `acts.js`), y el rayo barre 180° del suelo al techo. Dentro del refugio no alcanza; fuera quita el 55 %. En la última fase vuelve. El rayo **nace en la garganta, en una capa por debajo de la cabeza** (las piezas de la cabeza se recortan de la capa de luz), y es enorme: 132 unidades de ancho para el daño. Nadie puede ponerse detrás.
@@ -405,7 +428,7 @@ Datos en `src/data/lane.js` (números, guion, `THEMES`, jefes), siluetas en `lan
   - *Compuerta:* dos columnas con una sierra en cada punta y un hueco que sube y baja. No se rompe y siempre deja paso.
   - *Muro de bloques* de 2 × 2 casillas con los 47 bordes del autor: se abre a tiros. *Islas* flotantes: chocan.
   - *Núcleo:* repara un 12 % y llena el cañón de onda. *Portal:* 3,5 s de protección, cañón lleno y 10 créditos.
-- **The Hive Queen (0.23.0; `src/rules/lane-queen.js`, números en `QUEEN`, dibujo en `src/draw/queen-show.js`):** carga sus ojos y dispara dos rayos por la línea que ha marcado. Cada cierto tiempo salen abejas de sus panales: mientras viva una, la cúpula la hace invulnerable, y golpea el techo para que caiga miel. Muertas todas, 11 s para herirla. Al cambiar de fase suelta otra oleada.
+- **The Hive Queen (0.23.0; `src/rules/lane-queen.js`, números en `QUEEN`, dibujo en `src/draw/queen-show.js`):** carga sus ojos y dispara dos rayos por la línea que ha marcado. Cada cierto tiempo salen abejas de sus panales: mientras viva una, la cúpula la hace invulnerable, y golpea el techo para que caiga miel. Muertas todas, 11 s para herirla. Al cambiar de fase suelta otra oleada. **La 0.31.0 cambia las abejas, el golpe al techo y la carga** (sección propia más arriba).
   - *Abejas:* las cuatro del paquete *Abejas* del autor (`art/abejas/`, cuatro poses a 50 ms), 9 en la primera fase y una más en cada una. «Con abejas me refería a los insectos (hay varios tipos)». El carácter de cada una es mío (`QUEEN.breeds`): la obrera es la normal, la exploradora rápida y frágil, la guardiana dura, apunta y embiste, y la recolectora lenta y suelta una gota de miel al morir. The Wasp Queen sigue con sus obreras.
   - *Miel:* arte y reglas del paquete *Lluvia de miel* del autor (`art/miel/`, `scripts/honey.py`): seis gotas y 24 trozos por golpe, una siempre sobre la nave. **No quita vida:** deja la nave al 30 % de velocidad 2,5 s; otra gota reinicia el tiempo, no lo multiplica.
 - **Los otros diez jefes (0.19.0; `GUARDIAN`)** son naves grandes que llenan la pantalla: solo se les hiere en su punto de luz, y solo abierto. Se van por el borde derecho y vuelven a otra altura. Desde la segunda fase ponen piezas delante. Sustituyen a los que salían del suelo y del techo, que estaban ampliados.
