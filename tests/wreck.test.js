@@ -1,4 +1,4 @@
-// How a boss dies: its body falls, blows up for twenty seconds, and one great explosion takes it away.
+// How a boss dies: its body falls, blows up for ten seconds, and one great explosion takes it away.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, step, spawn, fell, stats } from '../src/rules/game.js';

@@ -412,6 +412,8 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   const { sin: sin$5, cos: cos$3, min: min$5, max: max$4, abs: abs$4, floor: floor$1 } = Math;
   // Chance of its own: a corpse does not change the luck of the run.
   const luck = n => { const v = sin$5(n * 127.1 + 11.7) * 43758.5453; return v - floor$1(v); };
+  // One of the pieces: the larger, the more often, so that the fire is where most of the body is.
+  const most = (all, u) => { let left = u * all.reduce((s, q) => s + q.wide * q.low, 0); return all.find(q => (left -= q.wide * q.low) <= 0) || all[0]; };
   function fall(g, f) {
     const parts = [], P = data.RIG[f.kind]?.pieces; if (P) for (const s of f.shapes || []) {
       const q = P[s.key]; if (!q || !(s.alpha > .1)) continue; const flip = s.free ? s.face > 0 : f.dir > 0, a = flip && !s.free ? -s.a : s.a, u = (q.w / 2 - q.at[0]) * s.k * (flip ? -1 : 1), v = (q.h / 2 - q.at[1]) * s.k, n = parts.length, x = (s.free ? s.x : f.x - f.dir * s.x) + u * cos$3(a) - v * sin$5(a), y = (s.free ? s.y : f.y + s.y) + u * sin$5(a) + v * cos$3(a); if (y > arena(f.region).y1) continue; // under the floor already
@@ -423,11 +425,11 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   function stepWreck(g, dt) {
     const w = g.wreck; if (!w) return; if (w.region !== g.here || w.lane !== !!g.lane) { g.wreck = null; return; } w.t += dt; const floorY = x => w.lane ? ground(g.world, x, 1) : arena(w.region).y1;
     for (const q of w.parts) {
-      if ((q.wait -= dt) > 0) { q.jolt = (luck(floor$1(w.t * 30) + q.x) - .5) * 3; continue; } q.jolt = 0; if (q.down) continue; q.v ??= max$4(data.WRECK.v, (floorY(q.x) - q.y) / 11); q.vy = min$5(q.v, q.vy + data.WRECK.g * dt); /* what starts very high falls faster: all of it has to arrive */ q.x += q.vx * dt; q.y += q.vy * dt; q.a += q.va * dt; if (q.whole && abs$4(q.a) > data.WRECK.lean) q.va = 0;
+      if ((q.wait -= dt) > 0) { q.jolt = (luck(floor$1(w.t * 30) + q.x) - .5) * 3; continue; } q.jolt = 0; if (q.down) continue; q.v ??= max$4(data.WRECK.v, (floorY(q.x) - q.y) / 5); q.vy = min$5(q.v, q.vy + data.WRECK.g * dt); /* what starts very high falls faster: all of it has to arrive */ q.x += q.vx * dt; q.y += q.vy * dt; q.a += q.va * dt; if (q.whole && abs$4(q.a) > data.WRECK.lean) q.va = 0;
       if (q.y + q.low >= floorY(q.x)) { q.y = min$5(q.y, max$4(floorY(q.x) - q.low, q.y - q.vy * dt)); q.down = true; emit(g, 'boom', { x: q.x, y: q.y + q.low * .6, r: 20, kind: 'wreck' }); }
     }
-    // More and more often, all over what is left of it.
-    if ((w.next -= dt) <= 0) { const n = ++w.n, q = w.parts[floor$1(luck(n) * w.parts.length)], u = min$5(1, w.t / data.WRECK.life); w.next = (data.WRECK.every[0] + (data.WRECK.every[1] - data.WRECK.every[0]) * u) * (.6 + .8 * luck(n + 7)); emit(g, 'boom', { x: q.x + (luck(n + 3) - .5) * q.wide * .8, y: q.y + (luck(n + 5) - .5) * q.low * 1.8, r: n % 5 ? 20 + 14 * luck(n + 9) : 42, kind: 'wreck' }); }
+    // More and more often, and larger and larger, all over what is left of it.
+    if ((w.next -= dt) <= 0) { const n = ++w.n, q = most(w.parts, luck(n)), u = min$5(1, w.t / data.WRECK.life); w.next = (data.WRECK.every[0] + (data.WRECK.every[1] - data.WRECK.every[0]) * u ** .5) * (.8 + .4 * luck(n + 7)); emit(g, 'boom', { x: q.x + (luck(n + 3) - .5) * q.wide * .8, y: q.y + (luck(n + 5) - .5) * q.low * 1.8, r: (data.WRECK.size[0] + (data.WRECK.size[1] - data.WRECK.size[0]) * u * u) * (.8 + .4 * luck(n + 9)), kind: 'wreck' }); }
     if (w.t < data.WRECK.life) return;
     const x = w.parts.reduce((s, q) => s + q.x, 0) / w.parts.length, y = w.parts.reduce((s, q) => s + q.y, 0) / w.parts.length; emit(g, 'boom', { x, y, r: 46, kind: 'wreck' }); emit(g, 'perish', { x, y, kind: w.f.kind, at: w.parts.map(q => [q.x, q.y, q.wide, q.low]) }); g.wreck = null;
   }

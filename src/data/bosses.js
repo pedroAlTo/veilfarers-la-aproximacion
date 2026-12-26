@@ -24,8 +24,8 @@ export const FIGHT = {
   // The breath: debris falls and makes shelters; the ship breaks in, and whoever is outside when it comes loses this part of the hull.
   breath: { fall: 1.5, load: 5.6, burn: 1.5, share: .55, tired: 4.2, spots: 2 },
 };
-// How a boss dies (rules/wreck.js). `life`: seconds that its body lasts, blowing up; `every`: seconds between two explosions, at first and at the end. `loose`: until its last piece comes loose; `g`, `v`: how it falls, and its greatest speed; `turn`: radians a second; `apart`: how fast the pieces part; `lean`: how far one that falls whole leans over.
-export const WRECK = { life: 20, every: [.45, .16], loose: 3.6, g: 22, v: 46, turn: [.12, .4], apart: .1, lean: .3 };
+// How a boss dies (rules/wreck.js). `life`: seconds that its body lasts, blowing up; `every`: seconds between two explosions, at first and at the end; `size`: how large they are, the same way. `loose`: until its last piece comes loose; `g`, `v`: how it falls, and its greatest speed; `turn`: radians a second; `apart`: how fast the pieces part; `lean`: how far one that falls whole leans over.
+export const WRECK = { life: 10, every: [.75, .09], size: [11, 38], loose: 1.8, g: 60, v: 80, turn: [.2, .6], apart: .1, lean: .3 };
 // The dome that shuts a boss in (rules/ward.js). `size`: width and height of its hull. `near`: how much of its length is behind the dome. `gap`: units to spare.
 // `half`: from the middle of the dome to its end, in radians. `turn`: radians a second.
 export const DOME = { near: 1, gap: 24, half: 1.13, turn: 2.6, size: { kryx: [380, 196], goliath: [400, 200], colossus: [385, 197], kraken: [430, 262], titan: [440, 175], quartz: [400, 267], sentinel: [440, 173], engine: [430, 266], heart: [360, 291], mandible: [420, 202] } };
