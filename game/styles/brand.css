@@ -1,7 +1,7 @@
 /* The colours of veilfarers.com over the author's metal kit: midnight, old gold, ivory and pale blue. It goes last.
    The offers (upgrades.css) keep their own colours, and so do life, shield, Fear and danger: they mean something. */
 :root{--night:#06101a;--old-gold:#e1bd6d;--pale-gold:#f4ddb0;--ivory:#f5f2e9;--pale-blue:#a8d9f0}
-#menu.kit,#hud,#banner,#log,#toast{--gold:var(--old-gold);--cyan:var(--pale-blue);--dark:var(--night);--text:var(--ivory);--soft:#c8cbd0}
+#menu.kit,#hud,#log,#toast{--gold:var(--old-gold);--cyan:var(--pale-blue);--dark:var(--night);--text:var(--ivory);--soft:#c8cbd0}
 #menu.kit{color:var(--ivory)}#menu.kit:not(.title,.pause,.over,.win){background-image:linear-gradient(color-mix(in srgb,var(--night) 82%,#0000),color-mix(in srgb,var(--night) 91%,#0000)),url(../art/interface/workshop.webp)}
 .kit h1,.kit h2{color:var(--pale-gold)}.lobby p,.readout strong{color:var(--ivory)}
 .dock:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,color-mix(in srgb,var(--night) 94%,#0000),color-mix(in srgb,var(--night) 50%,#0000) 38%,#0000 70%)}

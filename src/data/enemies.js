@@ -24,7 +24,7 @@ export const BLOW = 1.5, CELL = 26, TRAPPED = .5;
 // The weak spots of the bosses. `share`: life of each piece. `open`: seconds exposed before it calls its pieces again. `stun`: seconds without firing once they fall.
 // Titan: seconds with its ribs shut and gaping. Goliath: what gets through by the front and by the back. Colossus: seconds between scrap, and what each one mends.
 // Sentinel: seconds between hourglasses, until the sand falls, dazed when it breaks, and what it wins over what it had. Heart: what each artery mends in a second.
-export const WEAK = { share: { pylon: .04, plate: .035, scrap: .02, tentacle: .04, mirror: .06, hourglass: .045, sphere: .025, artery: .03 }, open: 9, stun: 1.6, shut: 6, gape: 6.5, snap: 1.2, chest: [2, 7, 54, 34], inside: 2, outside: .12, front: .25, back: 1.5, rear: .8, bare: .45, scrap: 10, gain: .035, glass: 11, fall: 8, daze: 4.5, rewind: .03, mend: .0025 };
+export const WEAK = { share: { pillbox: .04, pylon: .04, plate: .035, scrap: .02, tentacle: .04, mirror: .06, hourglass: .045, sphere: .025, artery: .03 }, open: 9, stun: 1.6, shut: 6, gape: 6.5, snap: 1.2, chest: [2, 7, 54, 34], inside: 2, outside: .12, front: .25, back: 1.5, rear: .8, bare: .45, scrap: 10, gain: .035, glass: 11, fall: 8, daze: 4.5, rewind: .03, mend: .0025 };
 export const FOES = {
   ...BESTIARY,
   // Machines: the station and the belt.
@@ -81,7 +81,7 @@ export const FOES = {
   serpent: { hp: 60, at: 0, r: 19, dmg: 16, speed: 0, xp: 0, fixed: true, lane: true, machine: true },
   // Bosses: all of them large, between 340 and 445 units long (their pictures, in draw/giants.js). `at`: the step of the run their life is meant for; found at another, it changes (routes.js).
   // The bosses in pieces (data/rigs.js). `rig`: their bodies stop every shot. `node`: a place of theirs that can be hit.
-  node: { hp: 1, r: 30, dmg: 0, speed: 0, xp: 0, fixed: true, part: true },
+  node: { hp: 1, r: 30, dmg: 0, speed: 0, xp: 0, fixed: true, part: true }, pillbox: { hp: 1, r: 17, dmg: 10, speed: 0, xp: 0, fixed: true, part: true }, // a turret of the Mantis
   organ: { hp: 1, r: 48, dmg: 0, speed: 0, xp: 0, fixed: true, lone: true },
   bastion: { hp: 1200, at: 0, r: 90, dmg: 13, speed: 60, xp: 80, boss: 'Bastion IX', rig: true }, quebranta: { hp: 13000, at: 1, r: 80, dmg: 20, speed: 60, xp: 120, boss: 'Quebranta', rig: true }, sistole: { hp: 12000, at: 1, r: 80, dmg: 20, speed: 90, xp: 120, boss: 'Systole', rig: true, veil: true },
   vespera: { hp: 12500, at: 1, r: 80, dmg: 18, speed: 80, xp: 120, boss: 'Vespera', rig: true, veil: true }, boreal: { hp: 11000, at: 1, r: 80, dmg: 20, speed: 70, xp: 120, boss: 'Boreal', rig: true }, caldera: { hp: 13000, at: 1, r: 80, dmg: 20, speed: 110, xp: 120, boss: 'Caldera', rig: true },

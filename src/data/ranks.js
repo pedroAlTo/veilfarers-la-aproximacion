@@ -3,7 +3,7 @@ export const TOP_RANK = 10;
 const WIDE = new Set(['reach', 'area', 'blast', 'len', 'wide', 'dist', 'size', 'pull']), MORE = new Set(['shots', 'chain', 'frags', 'rays', 'jumps', 'count']), SHARE = new Set(['absorb', 'part', 'share', 'odds', 'weak']), FIXED = new Set(['splits', 'copies', 'guns', 'tails', 'kinds', 'eats', 'ice', 'cold', 'walls', 'boss', 'again', 'twice', 'guard', 'stacks', 'spread', 'born', 'end', 'elite', 'shred']);
 const trim = n => Math.abs(n) >= 20 ? Math.round(n) : +n.toPrecision(3);
 function next(key, was, v, k) {
-  if (typeof v !== 'number' || !v || FIXED.has(key)) return v; if (key === 'dmg' || key === 'slam' || key === 'heal') return trim(v * (1 + .14 * k)); if (WIDE.has(key)) return trim(v * (1 + .04 * k)); if (MORE.has(key)) return v + Math.round(v * .1 * k);
+  if (typeof v !== 'number' || !v || FIXED.has(key)) return v; if (key === 'dmg' || key === 'slam') return trim(v * 1.2 ** k); if (key === 'heal') return trim(v * (1 + .14 * k)); if (WIDE.has(key)) return trim(v * (1 + .04 * k)); if (MORE.has(key)) return v + Math.round(v * .1 * k);
   if (key === 'life') return trim(v * (1 + .1 * k)); if (SHARE.has(key)) return Math.min(1, trim(v * (1 + .06 * k))); if (key === 'cd' || v < was) return v >= 12 ? Math.round(v * (1 - .06 * k)) : trim(v * (1 - .06 * k)); return Number.isInteger(v) && v > 1 ? Math.round(v * (1 + .1 * k)) : v === 1 && was === 0 ? v : trim(v * (1 + .1 * k));
 }
 function words(a, b) {

@@ -6,8 +6,8 @@ export const OWN_TOP = 10;
 const known = {};
 export const ownOf = ship => known[ship] ||= (() => { const { start, evolved } = SHIPS[ship]; return evolved in start ? evolved : Object.keys(start).reduce((a, b) => start[b] > start[a] ? b : a); })();
 export const topOf = (ship, id) => ownOf(ship) === id ? OWN_TOP : MAX_LEVEL;
-// `more`: extra damage for each level above the fifth. `force`: how much stronger the effect is with each one. `wait`: seconds between two, at the fifth and at the tenth.
-export const OWN_RISE = { more: .22, force: .6, wait: [1.9, 1.1] };
+// `more`: extra damage for each level above the fifth. `force`: how strong the effect is from the fifth to the tenth: about half as much again with each one. `wait`: seconds between two, at the fifth and at the tenth.
+export const OWN_RISE = { more: .22, force: [.6, .95, 1.45, 2.1, 3, 4.2], wait: [1.9, 1.1] };
 // `dmg`: of each hit, at the fifth level.
 export const OWN = {
   cannon: { name: 'Broadside', text: 'heavy rounds in a fan', dmg: 34 },
@@ -17,7 +17,7 @@ export const OWN = {
   arc: { name: 'Storm', text: 'a second lightning that jumps further', dmg: 30 },
   option: { name: 'Salvo', text: 'the wingmen fire rounds that seek', dmg: 22 },
   pearl: { name: 'Volley', text: 'each pearl throws a light that seeks', dmg: 20 },
-  mines: { name: 'Minefield', text: 'bombs thrown at the thickest crowds', dmg: 40 },
+  mines: { name: 'Minefield', text: 'bombs thrown at the thickest crowds', dmg: 25 },
 };
 export const ELEMENTS = {
   cyan: { name: 'Frost', text: 'Slows what it hits.' }, violet: { name: 'Veil', text: 'Silences the guns of what it hits.' }, orange: { name: 'Ember', text: 'Sets what it hits on fire.' },

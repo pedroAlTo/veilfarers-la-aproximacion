@@ -1,5 +1,5 @@
 // What has to be done to hurt each boss. Every one asks for something different, and none of them is only a long bar of life:
-//   Rift Titan: at each phase, pylons shut it in a shield. Goliath: its front is armour; the way to its reactor is its hangar.
+//   Precursor Mantis: four turrets hold its shield up, one on each wall; and it is bare when it runs into a wall. Goliath: its front is armour; the way to its reactor is its hangar.
 //   Scrap Colossus: it covers itself with plates, and mends with the scrap that reaches it. Kraken: cut its tentacles.
 //   Abyssal Titan: its ribs open and close, and its core is only reached from inside its chest. Quartz: its reflections have to be broken. Sentinel: it goes back in time unless the hourglass falls.
 //   Celestial Engine: its spheres feed it. Heart: the arteries mend it.
@@ -9,6 +9,7 @@ import { FOES, WEAK, FIGHT } from '../data/index.js';
 import { arena } from './world.js';
 import { isRig, rigAim } from './rigs.js';
 import { mouthOf } from './hold.js';
+import { turretsOf, stepTurret } from './mantis.js';
 import { spawn, emit, aim, bullet, clamp, caught } from './game.js';
 export const isPart = f => !!FOES[f.kind].part;
 export const partsOf = (g, f) => g.foes.filter(o => o.of === f.id && !o.gone);
@@ -21,7 +22,7 @@ const spots = [[.16, .18], [.84, .82], [.84, .18], [.16, .82], [.5, .1]];
 const place = (g, f, kind, n) => { const a = arena(f.region); for (let i = 0; i < n; i++) { const [u, v] = spots[i]; put(g, f, kind, { x: a.x0 + 40 + (a.x1 - a.x0 - 80) * u, y: a.y0 + 40 + (a.y1 - a.y0 - 80) * v }); } };
 // What a boss calls when a phase starts. The first one is only to know its shots, except for those whose rule is always there.
 const CALL = {
-  kryx: (g, f, n) => n > 1 && place(g, f, 'pylon', n), colossus: (g, f, n) => n > 1 && wheel(g, f, 'plate', 3 + n, 215),
+  kryx: (g, f) => turretsOf(g, f).forEach(o => put(g, f, 'pillbox', o)), colossus: (g, f, n) => n > 1 && wheel(g, f, 'plate', 3 + n, 215),
   kraken(g, f, n) { if (n < 2) return; const m = g.mark || g.player, a = arena(f.region); for (let i = 0; i < n + 1; i++) { const q = i / (n + 1) * 6.2832 + .8; put(g, f, 'tentacle', { x: clamp(m.x + Math.cos(q) * 230, a.x0 + 30, a.x1 - 30), y: clamp(m.y + Math.sin(q) * 150, a.y0 + 40, a.y1 - 40), wait: 1.4 + i * .5 }); } },
   titan(g, f) { f.shell = WEAK.shut; }, quartz(g, f, n) { if (n > 1) { wheel(g, f, 'mirror', n, 0); emit(g, 'jump', { x: f.x, y: f.y }); } }, sentinel(g, f, n) { f.plant = n > 1 ? .5 : 7; },
   engine: (g, f, n) => n < 2 && wheel(g, f, 'sphere', 2 + n, 235), heart: (g, f, n) => place(g, f, 'artery', 1 + n),
@@ -39,7 +40,7 @@ function ribs(g, f, dt) {
 }
 // After each step of a boss.
 export function tend(g, f, dt) {
-  const now = f.phase || 1; if (!CALL[f.kind]) return; if (f.tried !== now) { f.tried = now; f.open = 0; for (const o of partsOf(g, f)) o.gone = true; CALL[f.kind](g, f, now); f.trial = g.foes.some(o => o.of === f.id && !o.gone); if (f.trial) emit(g, 'trial', { kind: f.kind }); }
+  const now = f.phase || 1; if (!CALL[f.kind]) return; if (f.kind === 'kryx' && f.tried) f.tried = now; /* its turrets do not come back */ if (f.tried !== now) { f.tried = now; f.open = 0; for (const o of partsOf(g, f)) o.gone = true; CALL[f.kind](g, f, now); f.trial = g.foes.some(o => o.of === f.id && !o.gone); if (f.trial) emit(g, 'trial', { kind: f.kind }); }
   const left = partsOf(g, f).length; f.stun = Math.max(0, (f.stun || 0) - dt); if (f.stun > 0) f.wait = Math.max(f.wait, .3);
   if (f.trial && !left && f.kind !== 'sentinel' && f.kind !== 'titan') { f.trial = false; f.open = WEAK.open; f.stun = WEAK.stun; emit(g, 'exposed', { kind: f.kind, x: f.x, y: f.y }); }
   if (f.kind === 'titan' && !(f.morph > 0)) { ribs(g, f, dt); return; }
@@ -65,7 +66,7 @@ export function weakOf(g, f) { if (isRig(f)) return rigAim(g, f); if (f.kind ===
 const owner = (g, f) => g.foes.find(o => o.id === f.of && !o.gone), circle = (f, o, dt, v) => { f.turn += v * dt; f.x = o.x + Math.cos(f.turn) * f.orbit; f.y = o.y + Math.sin(f.turn) * f.orbit * .72; };
 const part = think => (g, f, dt, v) => { const o = owner(g, f); if (!o) { f.gone = true; return; } think(g, f, dt, v, o); };
 export const PARTS = {
-  node: part(() => {}),
+  node: part(() => {}), pillbox: part(stepTurret),
   pylon: part((g, f) => { if (f.wait < 0) return; f.wait -= 1 / 60; if (f.wait <= 0) { f.wait = 3; for (const q of [0]) bullet(g, f.x, f.y - 14, aim(g, f) + q, 100, 4, 'veil'); } }),
   plate: part((g, f, dt, v, o) => circle(f, o, dt, 1.1)),
   sphere: part((g, f, dt, v, o) => { circle(f, o, dt, o.phase > 2 ? -.9 : .7); if ((f.wait -= dt) <= 0) { f.wait = 2.8; bullet(g, f.x, f.y, aim(g, f), 104, 4); } }),

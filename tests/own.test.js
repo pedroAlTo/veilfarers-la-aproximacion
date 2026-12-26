@@ -16,3 +16,8 @@ test('antes del 5 no hace nada más; desde el 5, sí, y al 10 es mucho más fuer
   const one = {}; for (const id of Object.keys(SHIPS)) one[ownOf(id)] ||= id; assert.equal(Object.keys(one).length, Object.keys(OWN).length);
   for (const [w, ship] of Object.entries(one)) { const a = dealt(ship, 4), b = dealt(ship, 5), c = dealt(ship, 10); assert.equal(a.g.timers.own, undefined, w); assert.ok(b.g.timers.own != null && b.hp > a.hp * 1.1, `${w} ${a.hp} ${b.hp}`); assert.ok(c.hp > b.hp * 2.2, `${w} ${b.hp} ${c.hp}`); assert.ok(c.n < 130, w + c.n); } });
 test('cada color deja su huella', () => { const ship = tone => Object.keys(SHIPS).find(id => SHIPS[id].tone === tone && !SHIPS[id].evolved), mark = { cyan: 'slow', violet: 'hush', orange: 'burn', green: 'venom', rose: 'snag' }; for (const [tone, key] of Object.entries(mark)) { const { g } = dealt(ship(tone), 10, 4); assert.ok(g.foes.some(f => f[key] > 0), tone); } });
+test('del nivel 1 al 10 hay un mundo, y cada nivel se nota sin que ninguno lo haga todo', () => {
+  const one = {}; for (const id of Object.keys(SHIPS)) one[ownOf(id)] ||= id;
+  for (const [w, ship] of Object.entries(one)) { const all = [4, 5, 6, 7, 8, 9, 10].map(n => dealt(ship, n, 8).hp); all.slice(1).forEach((v, i) => { assert.ok(v > all[i] * 1.12, `${w} ${i + 5}: ${all}`); }); assert.ok(all.at(-1) > all[0] * 6, `${w} ${all}`); }
+});
+test('un arma evolucionada pega unas cinco veces más al 10 que al 1', () => { const g = quiet({ ship: 'vanguard' }), d = n => { g.weapons.missile = 5; g.evolved.missile = n; return weaponStats(g, 'missile').dmg * (1 + .12 * (n - 1)); }; assert.ok(d(10) > d(1) * 4.5 && d(10) < d(1) * 5.5); for (let i = 2; i <= 10; i++) assert.ok(d(i) > d(i - 1) * 1.15); });

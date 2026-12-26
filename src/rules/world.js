@@ -69,7 +69,8 @@ function dress(w, region, r) {
   // Beams that go on and off: from a floor to the ceiling right above it, a few in each region.
   if (!home.room) for (let i = 0, n = 0; i < 700 && n < 9; i++) { const x = X0 + 34 + Math.floor(r() * 126); let y = 3 + Math.floor(r() * (MAP_H - 6)); if (at(x, y)) continue; let a = y, b = y; while (!at(x, a - 1)) a--; while (!at(x, b + 1)) b++; const h = b - a + 1; if (h < 5 || h > 17 || at(x, a - 1) !== SOLID || at(x, b + 1) !== SOLID || [...w.traps, ...traps].some(t => Math.abs(t.x / TILE - x) < 9 && t.y0 < (b + 9) * TILE && t.y1 > (a - 9) * TILE) || w.doors.some(d => d.region === region && Math.hypot(d.x / TILE - x, d.y / TILE - y) < 14)) continue; n++; traps.push({ x: (x + .5) * TILE, y0: a * TILE, y1: (b + 1) * TILE, region, phase: r() }); }
   if (home.heart) decor.push({ kind: 'heart', x: (X0 + (ARENA + END) / 2) * TILE, y: MID * TILE, side: 0, region, phase: 0 });
-  w.marks.push(...marks); w.traps.push(...traps); w.decor[region] = decor;
+  w.marks.push(...marks); w.traps.push(...traps); const gate = w.doors.find(d => d.region === region && d.kind === 'arena');
+  w.decor[region] = gate ? decor.filter(d => !d.side || Math.abs(d.x - gate.x) > 90 || Math.abs(d.y - gate.y) > gate.long / 2 + 12) : decor; // nothing stands where the gates of the arena shut
 }
 // Digs the halls, the corridors and the shafts of a region, and shuts its doors. Returns the middle of each cell, in tiles.
 // In steel everything has straight edges and cut corners; rock, flesh and crystal are rough.
@@ -150,6 +151,7 @@ export function slide(w, o, dx, dy, hw, hh) { let hit = 0; if (dx) { if (!boxHit
 export function sight(w, x0, y0, x1, y1) { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 7); for (let i = 1; i < n; i++) if (solidAt(w, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n)) return false; return true; }
 export function rayLength(w, x, y, dir, max) { for (let d = 0; d < max; d += 4) if (solidAt(w, x + dir * d, y)) return d; return max; }
 // Opens a door: its tiles are gone at once, and the drawing slides after them.
+export function lock(w, d) { d.open = false; for (const i of d.tiles) { w.tiles[i] = GATE; w.changed.push(i); } w.version++; }
 export function unlock(w, d) { if (d.open) return; d.open = true; for (const i of d.tiles) { w.tiles[i] = EMPTY; w.changed.push(i); } w.version++; }
 export function clearTile(w, i) { w.tiles[i] = EMPTY; w.hp.delete(i); w.version++; w.changed.push(i); }
 // Steps to reach a tile from every tile near it: enemies use it to go round walls.

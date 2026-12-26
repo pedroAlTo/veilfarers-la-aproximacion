@@ -10,6 +10,8 @@ export const TIERS = [
 // The rarest reward: any level or chest can turn into a diamond chest. More offers, and the high rarities `boost` times as likely.
 export const RICH = { chance: .005, offers: 5, boost: 2 };
 export const POWER = .12; // Extra damage for each level gained above the maximum.
+// An evolved weapon, from its first level to its tenth: each one multiplies its damage by this, on top of POWER. With both, the tenth hits about five times as hard as the first.
+export const EVO_RISE = 1.1;
 
 // `levels[i]` holds the values of level i+1 and `say[i]` what the shop shows for it.
 // A weapon at level 5 becomes its `evolution` if the ship carries the module `needs`.

@@ -1,11 +1,11 @@
 // What the weapon of the ship does from its fifth level on, more and more often and stronger. Its numbers are in data/own.js.
 // It goes on when the weapon has evolved: what is inside an evolution keeps its level and goes up with it.
-import { OWN, OWN_RISE, FOES, MAX_LEVEL, OWN_TOP, SHIPS, ownOf } from '../data/index.js';
+import { EVO_RISE, OWN, OWN_RISE, FOES, MAX_LEVEL, OWN_TOP, SHIPS, ownOf } from '../data/index.js';
 import { emit, closest, stats, strike } from './game.js';
 import { put, shot, ray, leap, thick, fan, throwAt, ahead, toward, ignite, poison, chill, stun, silence } from './tools.js';
 export const ownLevel = g => g.weapons[ownOf(g.ship)] || 0;
-// The levels that only the weapon of the ship has, also once it has evolved.
-export const lift = (g, id, w) => { const n = id === ownOf(g.ship) ? g.weapons[id] - MAX_LEVEL : 0; return n > 0 ? { ...w, dmg: w.dmg * (1 + OWN_RISE.more * n) } : w; };
+// The levels that only the weapon of the ship has, also once it has evolved; and those of any other weapon that has evolved.
+export const lift = (g, id, w) => { const n = id === ownOf(g.ship) ? g.weapons[id] - MAX_LEVEL : 0; if (n > 0) return { ...w, dmg: w.dmg * (1 + OWN_RISE.more * n) }; const e = id !== ownOf(g.ship) && Number(g.evolved[id]); return e > 1 ? { ...w, dmg: w.dmg * EVO_RISE ** (e - 1) } : w; };
 
 const TOUCH = {
   cyan: (g, f, k) => chill(f, 1 + k * .2), violet: (g, f, k) => silence(f, 1 + k * .3, true), orange: (g, f, k, force) => ignite(g, f, 2.5, 8 * force), green: (g, f, k, force) => poison(g, f, 1 + (k >> 1), 4, 2.5 * force), rose: (g, f, k) => stun(f, .35 + k * .08),
@@ -25,6 +25,6 @@ const DO = {
 export function stepOwn(g, dt) {
   const id = ownOf(g.ship), k = Math.min(OWN_TOP, ownLevel(g)) - MAX_LEVEL + 1; if (k < 1) return; g.timers.own = (g.timers.own ?? 1) - dt; if (g.timers.own > 0) return;
   if (!closest(g, g.player.x, g.player.y, 420)) { g.timers.own = .2; return; }
-  const [slow, fast] = OWN_RISE.wait, force = 1 + OWN_RISE.force * (k - 1), dmg = OWN[id].dmg * force, tone = SHIPS[g.ship].tone; g.timers.own = (slow + (fast - slow) * (k - 1) / (OWN_TOP - MAX_LEVEL)) * stats(g).cooldown;
+  const [slow, fast] = OWN_RISE.wait, force = OWN_RISE.force[k - 1], dmg = OWN[id].dmg * force, tone = SHIPS[g.ship].tone; g.timers.own = (slow + (fast - slow) * (k - 1) / (OWN_TOP - MAX_LEVEL)) * stats(g).cooldown;
   DO[id](g, k, { id, tone, dmg, look: 'own', own: true, then: f => TOUCH[tone](g, f, k, force, dmg, id) });
 }

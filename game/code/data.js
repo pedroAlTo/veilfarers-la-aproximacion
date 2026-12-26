@@ -99,6 +99,8 @@ define(['exports'], (function (exports) { 'use strict';
   // The rarest reward: any level or chest can turn into a diamond chest. More offers, and the high rarities `boost` times as likely.
   const RICH = { chance: .005, offers: 5, boost: 2 };
   const POWER = .12; // Extra damage for each level gained above the maximum.
+  // An evolved weapon, from its first level to its tenth: each one multiplies its damage by this, on top of POWER. With both, the tenth hits about five times as hard as the first.
+  const EVO_RISE = 1.1;
 
   // `levels[i]` holds the values of level i+1 and `say[i]` what the shop shows for it.
   // A weapon at level 5 becomes its `evolution` if the ship carries the module `needs`.
@@ -168,7 +170,7 @@ define(['exports'], (function (exports) { 'use strict';
   const WIDE = new Set(['reach', 'area', 'blast', 'len', 'wide', 'dist', 'size', 'pull']), MORE = new Set(['shots', 'chain', 'frags', 'rays', 'jumps', 'count']), SHARE = new Set(['absorb', 'part', 'share', 'odds', 'weak']), FIXED = new Set(['splits', 'copies', 'guns', 'tails', 'kinds', 'eats', 'ice', 'cold', 'walls', 'boss', 'again', 'twice', 'guard', 'stacks', 'spread', 'born', 'end', 'elite', 'shred']);
   const trim = n => Math.abs(n) >= 20 ? Math.round(n) : +n.toPrecision(3);
   function next(key, was, v, k) {
-    if (typeof v !== 'number' || !v || FIXED.has(key)) return v; if (key === 'dmg' || key === 'slam' || key === 'heal') return trim(v * (1 + .14 * k)); if (WIDE.has(key)) return trim(v * (1 + .04 * k)); if (MORE.has(key)) return v + Math.round(v * .1 * k);
+    if (typeof v !== 'number' || !v || FIXED.has(key)) return v; if (key === 'dmg' || key === 'slam') return trim(v * 1.2 ** k); if (key === 'heal') return trim(v * (1 + .14 * k)); if (WIDE.has(key)) return trim(v * (1 + .04 * k)); if (MORE.has(key)) return v + Math.round(v * .1 * k);
     if (key === 'life') return trim(v * (1 + .1 * k)); if (SHARE.has(key)) return Math.min(1, trim(v * (1 + .06 * k))); if (key === 'cd' || v < was) return v >= 12 ? Math.round(v * (1 - .06 * k)) : trim(v * (1 - .06 * k)); return Number.isInteger(v) && v > 1 ? Math.round(v * (1 + .1 * k)) : v === 1 && was === 0 ? v : trim(v * (1 + .1 * k));
   }
   function words(a, b) {
@@ -357,7 +359,7 @@ define(['exports'], (function (exports) { 'use strict';
   // The weak spots of the bosses. `share`: life of each piece. `open`: seconds exposed before it calls its pieces again. `stun`: seconds without firing once they fall.
   // Titan: seconds with its ribs shut and gaping. Goliath: what gets through by the front and by the back. Colossus: seconds between scrap, and what each one mends.
   // Sentinel: seconds between hourglasses, until the sand falls, dazed when it breaks, and what it wins over what it had. Heart: what each artery mends in a second.
-  const WEAK = { share: { pylon: .04, plate: .035, scrap: .02, tentacle: .04, mirror: .06, hourglass: .045, sphere: .025, artery: .03 }, open: 9, stun: 1.6, shut: 6, gape: 6.5, snap: 1.2, chest: [2, 7, 54, 34], inside: 2, outside: .12, front: .25, back: 1.5, rear: .8, bare: .45, scrap: 10, gain: .035, glass: 11, fall: 8, daze: 4.5, rewind: .03, mend: .0025 };
+  const WEAK = { share: { pillbox: .04, pylon: .04, plate: .035, scrap: .02, tentacle: .04, mirror: .06, hourglass: .045, sphere: .025, artery: .03 }, open: 9, stun: 1.6, shut: 6, gape: 6.5, snap: 1.2, chest: [2, 7, 54, 34], inside: 2, outside: .12, front: .25, back: 1.5, rear: .8, bare: .45, scrap: 10, gain: .035, glass: 11, fall: 8, daze: 4.5, rewind: .03, mend: .0025 };
   const FOES = {
     ...BESTIARY,
     // Machines: the station and the belt.
@@ -414,7 +416,7 @@ define(['exports'], (function (exports) { 'use strict';
     serpent: { hp: 60, at: 0, r: 19, dmg: 16, speed: 0, xp: 0, fixed: true, lane: true, machine: true },
     // Bosses: all of them large, between 340 and 445 units long (their pictures, in draw/giants.js). `at`: the step of the run their life is meant for; found at another, it changes (routes.js).
     // The bosses in pieces (data/rigs.js). `rig`: their bodies stop every shot. `node`: a place of theirs that can be hit.
-    node: { hp: 1, r: 30, dmg: 0, speed: 0, xp: 0, fixed: true, part: true },
+    node: { hp: 1, r: 30, dmg: 0, speed: 0, xp: 0, fixed: true, part: true }, pillbox: { hp: 1, r: 17, dmg: 10, speed: 0, xp: 0, fixed: true, part: true }, // a turret of the Mantis
     organ: { hp: 1, r: 48, dmg: 0, speed: 0, xp: 0, fixed: true, lone: true },
     bastion: { hp: 1200, at: 0, r: 90, dmg: 13, speed: 60, xp: 80, boss: 'Bastion IX', rig: true }, quebranta: { hp: 13000, at: 1, r: 80, dmg: 20, speed: 60, xp: 120, boss: 'Quebranta', rig: true }, sistole: { hp: 12000, at: 1, r: 80, dmg: 20, speed: 90, xp: 120, boss: 'Systole', rig: true, veil: true },
     vespera: { hp: 12500, at: 1, r: 80, dmg: 18, speed: 80, xp: 120, boss: 'Vespera', rig: true, veil: true }, boreal: { hp: 11000, at: 1, r: 80, dmg: 20, speed: 70, xp: 120, boss: 'Boreal', rig: true }, caldera: { hp: 13000, at: 1, r: 80, dmg: 20, speed: 110, xp: 120, boss: 'Caldera', rig: true },
@@ -1211,7 +1213,6 @@ define(['exports'], (function (exports) { 'use strict';
   //   `wave`: who answers when it calls, how they come, how many and every how many seconds. While it lives nobody else comes.
   //   `sleeps`: it waits, switched off, until the ship comes near. `form`: phase in which it changes its body for its second form.
   const BOSSES = {
-    kryx: { acts: [['charge', 'coil'], ['charge', 'coil'], ['charge', 'tail', 'coil']], wave: { who: ['wasp', 'scout'], how: 'pincer', n: 3, every: 15.6 } },
     goliath: { last: 'carpet', acts: [['carpet', 'hangar'], ['overload', 'hangar', 'ram'], ['overload', 'ram', 'carpet', 'hangar']], wave: { who: ['escort'], how: 'stream', n: 4, every: 16.9 }, form: 2, name: 'Goliath Unchained' },
     colossus: { acts: [['ram', 'magnet'], ['ram', 'magnet'], ['ram', 'magnet', 'coil']], wave: { who: ['disk', 'barrier'], how: 'wall', n: 3, every: 18.2 } },
     kraken: { acts: [['wheel', 'dive'], ['wheel', 'dive'], ['wheel', 'dive', 'squeeze']], wave: { who: ['finned', 'swarmer'], how: 'ring', n: 6, every: 15.6 } },
@@ -1237,6 +1238,12 @@ define(['exports'], (function (exports) { 'use strict';
   // The dome that shuts a boss in (rules/ward.js). `size`: width and height of its hull. `near`: how much of its length is behind the dome. `gap`: units to spare.
   // `half`: from the middle of the dome to its end, in radians. `turn`: radians a second.
   const DOME = { near: 1, gap: 24, half: 1.13, turn: 2.6, size: { kryx: [380, 196], goliath: [400, 200], colossus: [385, 197], kraken: [430, 262], titan: [440, 175], quartz: [400, 267], sentinel: [440, 173], engine: [430, 266], heart: [360, 291], mandible: [420, 202] } };
+  // The Precursor Mantis (rules/mantis.js), designed by the author. Seconds, units and radians a second.
+  //   `back`: it leaves the walls. `track`: it stays still and turns to the ship (`turn`). `charge`: its claws open. `close`: its two beams go from half a turn apart to parallel (it still follows, at `follow`). `sweep`: with them parallel it turns, `drift` units a second where the ship is, never more than `most`. `fade`: they go out.
+  //   `aim`: it picks its line, and for the last `lock` it no longer corrects it. `dash`: units a second. `stun`: against the wall, bare.
+  //   `gap`: between the two beams, one ship and a half. `half`: half the width of a beam. `reach`: from its middle to the points of its claws. `rocks`: debris that falls when it hits a wall.
+  //   `gun`: what each of its four turrets fires, and how often. `seat`: from the wall to the middle of a turret.
+  const MANTIS = { back: 1.8, track: 1.5, turn: 1.7, charge: .9, close: 3, follow: .9, sweep: 5, drift: 40, most: .26, fade: .35, aim: 1.6, lock: .9, dash: 600, stun: 4.5, gap: 117, half: 7, reach: 186, rocks: 8, gun: { n: 3, fan: .24, v: 104, wait: 2.8 }, seat: 13 };
 
   // The bosses in pieces, one for each region: the author's kit. How they move and what has to be done to each is in rules/rigs.js; their pieces, in rig-frames.js.
   //   `maul`: part of the hull that its punishment takes. It goes through the shields. `far`: how far it stays from the ship. `v`: speed. `loose`: how far over or under it the ship can go before it follows. `level`: its height in the arena, when it does not follow.
@@ -1356,8 +1363,8 @@ define(['exports'], (function (exports) { 'use strict';
     guard: { name: 'Guarded Door', shut: 'It opens when its keeper falls.', open: 'Its keeper has fallen.', tone: 'rose', c: '#ff6a5a' },
     arena: { name: 'Gate of the Arena', shut: '', open: 'The boss is behind it.', tone: 'cyan', c: '#5fdcff' },
   };
-  // Units: how near the ship opens a door or is told about it, picks up the pass, and works a console. Seconds: the console, the door sliding, and between two warnings.
-  const DOOR = { near: 120, touch: 30, reach: 96, time: 3, slide: .7, tell: 14 };
+  // Units: how near the ship opens a door or is told about it, picks up the pass, and works a console. Seconds: the console, the door sliding, the gates that shut the room of a boss, and between two warnings.
+  const DOOR = { near: 120, touch: 30, reach: 96, time: 3, slide: .7, slam: .55, tell: 14 };
 
   // What makes each ship different in the metal, before its weapons: how fast it is, how much shield it carries, and what it takes.
   //   `speed`: times the common speed. `shield`: cells of CELL points each. `armour`: what every hit loses. `screen`: part of each bullet that its shield turns away.
@@ -1594,8 +1601,8 @@ define(['exports'], (function (exports) { 'use strict';
   const known = {};
   const ownOf = ship => known[ship] ||= (() => { const { start, evolved } = SHIPS[ship]; return evolved in start ? evolved : Object.keys(start).reduce((a, b) => start[b] > start[a] ? b : a); })();
   const topOf = (ship, id) => ownOf(ship) === id ? OWN_TOP : MAX_LEVEL;
-  // `more`: extra damage for each level above the fifth. `force`: how much stronger the effect is with each one. `wait`: seconds between two, at the fifth and at the tenth.
-  const OWN_RISE = { more: .22, force: .6, wait: [1.9, 1.1] };
+  // `more`: extra damage for each level above the fifth. `force`: how strong the effect is from the fifth to the tenth: about half as much again with each one. `wait`: seconds between two, at the fifth and at the tenth.
+  const OWN_RISE = { more: .22, force: [.6, .95, 1.45, 2.1, 3, 4.2], wait: [1.9, 1.1] };
   // `dmg`: of each hit, at the fifth level.
   const OWN = {
     cannon: { name: 'Broadside', text: 'heavy rounds in a fan', dmg: 34 },
@@ -1605,7 +1612,7 @@ define(['exports'], (function (exports) { 'use strict';
     arc: { name: 'Storm', text: 'a second lightning that jumps further', dmg: 30 },
     option: { name: 'Salvo', text: 'the wingmen fire rounds that seek', dmg: 22 },
     pearl: { name: 'Volley', text: 'each pearl throws a light that seeks', dmg: 20 },
-    mines: { name: 'Minefield', text: 'bombs thrown at the thickest crowds', dmg: 40 },
+    mines: { name: 'Minefield', text: 'bombs thrown at the thickest crowds', dmg: 25 },
   };
   const ELEMENTS = {
     cyan: { name: 'Frost', text: 'Slows what it hits.' }, violet: { name: 'Veil', text: 'Silences the guns of what it hits.' }, orange: { name: 'Ember', text: 'Sets what it hits on fire.' },
@@ -1709,6 +1716,10 @@ define(['exports'], (function (exports) { 'use strict';
   "activate": [["thruster",0.45,0.45,2.4],["maximize_006",0.3,0.5,0,0,0.3],["maximize_006",0.35,0.65,0,0,1.1]],
   "transform": [["boom",0.7,0.8]],
   "morph": [["maximize_006",0.35,0.3],["slime",0.35,0.45,0,0,0.2]],
+  "seal": [["thruster",0.4,0.5,0.6]],
+  "unseal": [["open_002",0.4,0.4],["thruster",0.25,0.4,0.8]],
+  "impact": [["boom",1,0.7],["clank",0.7,0.6],["laser4",0.4,0.35,0,0.08,0.05]],
+  "beams": [["laser4",0.4,0.4,0,0.05],["maximize_006",0.3,0.5]],
   "clank": [["clank",1,0.92],["boom",0.3,1.4,0.5]],
   "slam": [["boom",0.6,0.9,0.9],["error_006",0.35,0.45]],
   "lash": [["laser4",0.35,0.5,0,0.08],["boom",0.25,1.6,0.6]],
@@ -1812,7 +1823,6 @@ define(['exports'], (function (exports) { 'use strict';
   exports.AMP_TOP = AMP_TOP;
   exports.ARM_TOP = ARM_TOP;
   exports.ARRIVAL = ARRIVAL;
-  exports.ARSENAL = ARSENAL;
   exports.BAG = BAG;
   exports.BEFORE = BEFORE;
   exports.BELLY = BELLY;
@@ -1836,6 +1846,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.DRIFT = DRIFT;
   exports.DUELS = DUELS;
   exports.EVENTS = EVENTS;
+  exports.EVO_RISE = EVO_RISE;
   exports.FAIR = FAIR;
   exports.FAR = FAR;
   exports.FIGHT = FIGHT;
@@ -1864,6 +1875,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.LOOPS = LOOPS;
   exports.LOSS = LOSS;
   exports.MACHINES = MACHINES;
+  exports.MANTIS = MANTIS;
   exports.MASKS = MASKS;
   exports.MAX_LEVEL = MAX_LEVEL;
   exports.MENU = MENU;

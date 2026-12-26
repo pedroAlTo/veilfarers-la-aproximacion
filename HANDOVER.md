@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.34.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.35.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 92 naves (una por cada jefe, y una por cada casa, ancestro y facción), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -204,6 +204,20 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - **Curva (`SURGE`, `src/data/enemies.js`):** petición del autor (nivel 77 con amenaza 25 a los 54 min). Hasta el minuto 15, igual que antes; desde ahí acelera. Con el ritmo de regiones habitual: 22 a los 24 min, 30 a los 30, 50 a los 42 y unos 72 a los 54. Afecta a vida, golpes y todo lo que depende de `clock`; la vida de los jefes sigue con su mismo tope. La velocidad de las balas (`RISE.swift`) cuenta la mitad desde el nivel 14, para que no se dispare.
 - **Rendimiento, dato del autor (RTX 3060, minuto 54, pantalla llena):** 31 imágenes/s; reglas 10,4 ms, dibujo 14,4, tarjeta 11,4, y la imagen ya en el nivel de calidad más bajo. El freno es el procesador (reglas y dibujo), así que bajar la resolución apenas ayuda. Tratado en la 0.30.0; falta que el autor lo mida otra vez.
 - **Sin comprobar:** el equilibrio de la nueva curva en partidas largas de verdad.
+
+## Precursor Mantis, puertas de sala, letreros y niveles de arma (0.35.0)
+
+Todo pedido por el autor. **Los jefes los diseña él: no añadir ni cambiar mecánicas por cuenta propia.**
+
+- **Mantis** (`rules/mantis.js`, `draw/mantis-show.js`, números en `MANTIS`, `data/bosses.js`). Ya no llama oleadas ni usa `acts.js`, `BOSSES` ni pilones. Bucle: quieta y girando hacia la nave → abre las pinzas y salen dos haces a 180° → los cierra hasta quedar paralelos, a 117 unidades (1,5 naves) → gira entera con ellos (`drift`: 40 unidades por segundo donde está la nave) → los apaga, apunta 1,6 s (los últimos 0,9 ya no corrige) → embiste hasta una pared.
+  - **Choque:** tiembla toda la pantalla, el plasma recorre la pared entera, caen escombros, cae la torreta de esa pared y queda expuesta 4,5 s.
+  - **Escudo:** siempre arriba salvo en ese aturdimiento o cuando no quedan torretas. Las torretas **no vuelven** (el autor no lo pidió; preguntado).
+  - **Torretas:** una por pared, abanico de 3, y un hilo de 1 px con energía que viaja hasta ella.
+  - **Pinzas:** siguen siendo las piezas de `limbs.js`; `arm` y `claw` (`puppet.js`) las mueven según `f.m.open` y `f.m.reach`, y `beamsOf` calcula el haz con la misma cuenta. `f.head` es a dónde mira, `f.tilt` el giro del dibujo y `f.hull` su cuerpo girado. Solo se da la vuelta (`dir`) sin haces.
+- **Puertas de la sala de los jefes** (`sealed` en `rules/doors.js`, `gates` en `draw/door-show.js`). Se cierran al entrar la nave y se abren al caer el jefe; con todos menos Bastion IX. En el Slipstream no hay sala, así que no hay puertas. Son las compuertas de Bastion (`scripts/gate.py` → `giants/gate.webp`). Van **por debajo del suelo** (la capa de suelo se repinta encima, `ground` en `view.js`) y **no sobresalen del muro** (`face` mide dónde acaba en cada región). Si la nave acabase fuera, se abren.
+- **Sin letreros.** El autor los quitó todos: «no son necesarios y quitan parte de la magia». `notices.js` ya solo suma totales y hace sonar. Quedan la línea de misión del HUD, los contadores y la voz del piloto (diarios y naves perdidas, en `#log`). **No volver a poner avisos sobre la partida.**
+- **Niveles de arma más escalonados.** Un arma evolucionada pega ×4,9 más al 10 que al 1 (antes ×2,1): `EVO_RISE`, `data/weapons.js`. Las fusiones suben su daño un 20 % compuesto por nivel del 6 al 10 (`ranks.js`). El efecto propio de cada nave sube por escalones (`OWN_RISE.force`, `data/own.js`): el nivel 5 da un salto menor y los siguientes se notan más; las minas, bajadas de 40 a 25.
+- **Probado:** `tests/mantis.test.js` (haces, hueco entre ellos con tres naves, choque contra las cuatro paredes, torretas, puertas con todos los jefes) y `own.test.js`; fotos de cada estado y de la puerta en seis regiones.
 
 ## La flota entera, rehecha (0.34.0)
 
@@ -458,7 +472,7 @@ Reglas en `src/rules/weakness.js`, números en `WEAK` (`src/data/enemies.js`), d
 
 | Jefe | Mecánica |
 |---|---|
-| Precursor Mantis (`kryx`) | Pilones que lo cubren en las fases 2 y 3 |
+| Precursor Mantis (`kryx`) | Rediseñada por el autor en la 0.35.0 (ver su sección): haces, embestida y cuatro torretas |
 | Goliath | Blindado por delante (×0,25), por detrás ×0,8; de verdad, desde dentro de su hangar |
 | Colossus | Placas en órbita; la chatarra que le llega lo cura |
 | Kraken | Tentáculos que hay que cortar |

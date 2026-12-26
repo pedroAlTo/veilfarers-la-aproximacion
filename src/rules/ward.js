@@ -5,7 +5,7 @@ import { turnTo } from './game.js';
 const toShip = (g, f) => Math.atan2(g.player.y - f.y, g.player.x - f.x);
 // { x, y, r, a }: middle and radius of the sphere, and where the dome looks. Just large enough to cover the boss from that side.
 export function domeOf(f) {
-  const [w, h] = DOME.size[f.kind], a = f.facing ?? 0, c = Math.cos(a), s = Math.sin(a), far = Math.hypot(w / 2 * c, h / 2 * s) * DOME.near + DOME.gap, tall = Math.hypot(w / 2 * s, h / 2 * c), r = (tall + DOME.gap) / Math.sin(DOME.half);
+  const [w, h] = DOME.size[f.kind], a = f.facing ?? 0, c = Math.cos(a), s = Math.sin(a), u = Math.cos(a - (f.head || 0)), v = Math.sin(a - (f.head || 0)), far = Math.hypot(w / 2 * u, h / 2 * v) * DOME.near + DOME.gap, tall = Math.hypot(w / 2 * v, h / 2 * u), r = (tall + DOME.gap) / Math.sin(DOME.half);
   return { x: f.x + c * (far - r), y: f.y + s * (far - r), r, a };
 }
 export function turnDome(g, f, dt) { f.facing = f.facing == null ? toShip(g, f) : turnTo(f.facing, toShip(g, f), DOME.turn * dt); }

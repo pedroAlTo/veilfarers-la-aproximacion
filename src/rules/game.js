@@ -14,6 +14,7 @@ import { pickMissions, setMission, advance, missionItem, dropCapsule, stepLoad, 
 import { stepEvents, stepAllies, RIVAL } from './events.js';
 import { ENGINES } from './bosses.js';
 import { among, gatherCrowd, partCrowd } from './crowd.js';
+import { stepMantis } from './mantis.js';
 import { go, stepBoss, stepRays, clearField, endAct } from './acts.js';
 import { stepLane, struck, touches, chip } from './lane.js';
 import { stepRig, isRig, heads, walled } from './rigs.js';
@@ -194,7 +195,7 @@ const shielded = (f, dir) => (FOES[f.kind].guard || f.guard) && dir === -f.dir;
 const FIRE = {
   ...ARMS,
   cannon(g, w) { const p = g.player, d = p.dir; for (let i = 0; i < w.shots; i++) { const k = i - (w.shots - 1) / 2, a = w.fan ? k * w.fan / (w.shots - 1) : 0; g.shots.push({ id: 'cannon', kind: 'pulse', x: p.x + d * 16, y: p.y + k * 5, vx: Math.cos(a) * 400 * d, vy: Math.sin(a) * 400, r: 3, dmg: w.dmg, pierce: (w.pierce || 0) + (g.ship === 'railgun'), gold: !!w.fan }); } emit(g, 'shot'); },
-  laser(g, w, s) { const p = g.player, width = w.width * s.area; for (const back of w.rear ? [1, -1] : [1]) { const dir = p.dir * back, len = rayLength(g.world, p.x + dir * 14, p.y, dir, Math.min(560, g.view.w + 60)); hitTile(g, p.x + dir * (16 + len), p.y, w.dmg); g.beams.push({ back, len, width, t: 0, life: w.steady ? .15 : .22, steady: w.steady }); let n = 0; for (const f of g.foes) { const e = (f.x - p.x) * dir, r = FOES[f.kind].r; if (!f.gone && e > -r && e < len + 14 + (FOES[f.kind].parts ? 60 : r) && Math.abs(f.y - p.y) < r + width / 2) { n++; strike(g, f, w.dmg * (shielded(f, dir) ? .4 : 1), 'laser', w.steady); } } several(g, n); } if (!w.steady) emit(g, 'laser'); },
+  laser(g, w, s) { const p = g.player, width = w.width * s.area; for (const back of w.rear ? [1, -1] : [1]) { const dir = p.dir * back, len = rayLength(g.world, p.x + dir * 14, p.y, dir, Math.min(560, g.view.w + 60)); hitTile(g, p.x + dir * (16 + len), p.y, w.dmg); g.beams.push({ back, len, width, t: 0, life: w.steady ? .15 : .22, steady: w.steady }); let n = 0; for (const f of g.foes) { if (f.head != null) { if (f.hull?.some(h => (h.x - p.x) * dir > -h.r && (h.x - p.x) * dir < len + 14 + h.r && Math.abs(h.y - p.y) < h.r + width / 2)) { n++; strike(g, f, w.dmg, 'laser', w.steady); } continue; } const e = (f.x - p.x) * dir, r = FOES[f.kind].r; if (!f.gone && e > -r && e < len + 14 + (FOES[f.kind].parts ? 60 : r) && Math.abs(f.y - p.y) < r + width / 2) { n++; strike(g, f, w.dmg * (shielded(f, dir) ? .4 : 1), 'laser', w.steady); } } several(g, n); } if (!w.steady) emit(g, 'laser'); },
   // The turret has gone to the side of the hull that looks where the ship is heading.
   turret(g, w) { for (const t of w.second ? [g.turret, g.turret.twin] : [g.turret]) if (t) this.round(g, w, t); emit(g, 'rattle'); },
   round(g, w, t) { const c = Math.cos(t.a), s = Math.sin(t.a); t.kick = 1; t.side = -(t.side || 1); if (solidAt(g.world, t.x, t.y)) return; for (let i = 0; i < w.barrels; i++) { const k = w.barrels > 1 ? (i - .5) * 5 : 0, a = t.a + (g.rng() - .5) * .09; g.shots.push({ id: 'turret', kind: 'round', x: t.x + c * 9 - s * k, y: t.y + s * 9 + c * k, vx: Math.cos(a) * 540, vy: Math.sin(a) * 540, r: 2.5, dmg: w.dmg, pierce: +(g.ship === 'railgun') }); } },
@@ -279,12 +280,7 @@ const THINK = {
   keeper(g, f, dt, v) { const rush = 1 + f.t / 38, a = f.a = turnTo(f.a ?? aim(g, f), aim(g, f), 1.6 * rush * dt), k = v * Math.min(6, rush); f.dir = Math.cos(a) < 0 ? -1 : 1; f.x += Math.cos(a) * k * dt; f.y += Math.sin(a) * k * dt; },
   rock(g, f, dt, v) { f.vx ??= Math.cos(f.seed) * v; f.vy ??= Math.sin(f.seed) * v; const hit = walk(g, f, f.vx * dt, f.vy * dt); if (hit & 1) f.vx *= -1; if (hit & 2) f.vy *= -1; },
   elite(g, f, dt, v) { const info = FOES[f.kind], { gun } = info, d = Math.hypot(g.mark.x - f.x, g.mark.y - f.y); if (d > 150 || !f.clear || info.parts == null) chase(g, f, v, dt); else { heading(g, f); f.dir = Math.sign(g.mark.x - f.x) || 1; walk(g, f, d < 110 ? -f.dir * v * dt : 0, Math.sign(g.mark.y - f.y) * v * .6 * dt); } if ((f.wait -= dt) < 0 && seen(g, f, -40)) { f.wait = gun.wait; volley(g, f, gun, f.x + f.dir * (info.parts ? 44 : 0), f.y, 4); if (info.brings && (f.beat = (f.beat || 0) + 1) % 2) for (let i = 0; i < 3; i++) spawn(g, info.brings, f.x - f.dir * 20, f.y + (i - 1) * 18); } },
-  // Aimed bursts and fans; then its prow marks lanes; at the end, rings with gaps and parasites.
-  kryx(g, f, dt) {
-    const step = phase(g, f); if (!keep(g, f, dt, 240, 60)) return; const n = f.beat = (f.beat || 0) + 1, nose = f.x + f.dir * 165, face = f.dir > 0 ? 0 : Math.PI, brood = c => { for (let i = 0; i < c; i++) spawn(g, 'parasite', f.x - f.dir * 120, f.y + (i - c / 2) * 24, { wave: 20, dir: f.dir, plain: true }); };
-    if (step > 1 && n % 6 === 3) { for (const d of step > 2 ? [-52, 0, 52] : [-26, 26]) g.lashes.push({ y: g.mark.y + d, h: 10, t: 0, warn: 1.05, life: 1.5, x: nose, dir: f.dir, look: 'veil' }); emit(g, 'warn'); f.wait = 1.4; } else if (step > 2 && n % 6 === 4) { const gap = Math.floor(g.rng() * 26); for (let i = 0; i < 26; i++) if ((i - gap + 26) % 26 > 3) bullet(g, f.x, f.y, i / 26 * 6.2832, 92, 4, 'veil'); f.wait = 1.1; }
-    else if (n % 6 < 3) { for (const i of step > 1 ? [-2, -1, 0, 1, 2] : [-1, 0, 1]) bullet(g, nose, f.y, aim(g, f) + i * .16, 134); f.wait = .5; } else if (n % 6 < 5) { const c = 8 + step; for (let i = 0; i < c; i++) bullet(g, nose, f.y, face + (i / (c - 1) - .5) * 2, 88, 4); f.wait = 1.05; } else { brood(3 + step); f.wait = 1.2; }
-  },
+  kryx: stepMantis,
   // Broadside: marks lanes and fires along them. Then it opens its hangar, and at the end it raises a shield in front.
   goliath(g, f, dt) {
     const step = phase(g, f); f.guard = step > 2 && f.t % 10 < 5; if (!keep(g, f, dt, 265, 46)) return; const n = f.beat = (f.beat || 0) + 1, lane = (y, warn) => g.lashes.push({ y, h: 10, t: 0, warn, life: warn + .5, x: f.x + f.dir * 190, dir: f.dir, look: 'gold' });

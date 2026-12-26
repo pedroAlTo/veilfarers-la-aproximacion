@@ -5,5 +5,5 @@ export const DOORS = {
   guard: { name: 'Guarded Door', shut: 'It opens when its keeper falls.', open: 'Its keeper has fallen.', tone: 'rose', c: '#ff6a5a' },
   arena: { name: 'Gate of the Arena', shut: '', open: 'The boss is behind it.', tone: 'cyan', c: '#5fdcff' },
 };
-// Units: how near the ship opens a door or is told about it, picks up the pass, and works a console. Seconds: the console, the door sliding, and between two warnings.
-export const DOOR = { near: 120, touch: 30, reach: 96, time: 3, slide: .7, tell: 14 };
+// Units: how near the ship opens a door or is told about it, picks up the pass, and works a console. Seconds: the console, the door sliding, the gates that shut the room of a boss, and between two warnings.
+export const DOOR = { near: 120, touch: 30, reach: 96, time: 3, slide: .7, slam: .55, tell: 14 };

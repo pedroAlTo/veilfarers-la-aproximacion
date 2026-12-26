@@ -13,8 +13,7 @@ test('cada ilustración existe y es de una región de verdad', () => {
   for (const [id, name] of Object.entries(PAINTED)) { assert.ok(STYLES.some(s => s.id === id), id); assert.ok(existsSync(new URL(`../src/art/interface/paint-${name}.webp`, import.meta.url)), name); }
 });
 
-test('nada explica cómo se vence a un jefe: ni línea bajo su barra ni rótulo con instrucciones', () => {
-  const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8'), notices = read('src/screens/notices.js'); assert.ok(!read('index.html').includes('bosscue') && !/f\.say|Tell\b/.test(read('src/rules/rigs.js') + read('src/rules/acts.js') + read('src/screens/hud.js')));
-  for (const id of ['phase', 'transform', 'rewind', 'beast', 'beastopen', 'beastshut', 'inside']) { const at = notices.indexOf(` ${id}: `); assert.ok(at > 0, id); const line = notices.slice(at, at + 260).split(/, (?=\w+: (?:e|\(\)) =>)/)[0]; assert.match(line, /banner\([^,]+, ''/, id); }
-  for (const id of ['breath', 'ribs', 'gap', 'hangar', 'exposed', 'mended', 'fed']) assert.ok(!new RegExp(`[ {]${id}: (e|\\(\\)) =>`).test(notices), id);
+test('nada explica cómo se vence a un jefe, ni hay letreros sobre la partida', () => {
+  const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8'); assert.ok(!read('index.html').includes('bosscue') && !/f\.say|Tell\b/.test(read('src/rules/rigs.js') + read('src/rules/acts.js') + read('src/screens/hud.js')));
+  for (const p of ['index.html', 'src/main.js', 'src/screens/notices.js', 'src/screens/hud.js', 'src/styles/hud.css']) assert.ok(!/banner/i.test(read(p)), p);
 });
