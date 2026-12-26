@@ -18,7 +18,7 @@ function curtain(g, b) {
   b.rays = { a: a + Math.PI / 2, nx, ny, c: x * nx + y * ny, t: 0, u: 0, on: false }; emit(g, 'warn');
 }
 // Where it comes out: another place each time. Where the ceiling is low the acid reaches it sooner, so there it only hangs while there is time to break it; never in the last phase, when the acid does not stop.
-function hang(g, b) { const list = B.anchors.filter(q => q !== b.at), free = list.filter(q => q[1] < 100 || b.phase < 3 && (q[1] + B.organ.len + 150) * K < (b.level ?? 1e9)); b.at = free[Math.floor(g.rng() * free.length)]; }
+function hang(g, b) { const list = B.anchors.filter(q => q !== b.at), free = list.filter(q => q[1] < 150 || b.phase < 3 && (q[1] + B.organ.len + 150) * K < (b.level ?? 1e9)); b.at = free[Math.floor(g.rng() * free.length)]; }
 function organ(g, b, dt) {
   const p = g.player, R = B.ray, n = b.phase - 1, last = n > 1, o = b.foe;
   if (!last && !b.hide && b.life <= B.cuts[b.cut]) { b.cut++; b.hide = { left: B.rounds[n] }; b.rest = .1; emit(g, 'drip', { x: o.x, y: o.y, hit: true }); }

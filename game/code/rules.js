@@ -405,6 +405,33 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   // `v`: speed of the ship. `full`: the speed from which nothing is held back.
   const tempo = (v, full) => Math.max(data.FAIR.least, Math.min(1, v / full));
 
+  // The end of a boss. It does not vanish: its body stays for a while, falling and blowing up, and one great explosion takes it away.
+  // A boss in pieces comes apart: each piece comes loose in its turn, and falls slowly, turning, until it lies on the floor. One made of a single drawing sinks whole and leans over.
+  // It hurts nobody and stops nothing: what the boss leaves and its portals are there from the first moment. Drawn in draw/wreck-show.js.
+  //   `g.wreck`: `f`, the boss as it died; `t`; `parts`: middle (`x`, `y`), turn (`a`, `va`), speed, half of its height (`low`), seconds until it comes loose (`wait`), `down` once it lies on the floor. The pieces of a rig bring their drawing (`key`, `k`, `face`...).
+  const { sin: sin$5, cos: cos$3, min: min$5, max: max$4, abs: abs$4, floor: floor$1 } = Math;
+  // Chance of its own: a corpse does not change the luck of the run.
+  const luck = n => { const v = sin$5(n * 127.1 + 11.7) * 43758.5453; return v - floor$1(v); };
+  function fall(g, f) {
+    const parts = [], P = data.RIG[f.kind]?.pieces; if (P) for (const s of f.shapes || []) {
+      const q = P[s.key]; if (!q || !(s.alpha > .1)) continue; const flip = s.free ? s.face > 0 : f.dir > 0, a = flip && !s.free ? -s.a : s.a, u = (q.w / 2 - q.at[0]) * s.k * (flip ? -1 : 1), v = (q.h / 2 - q.at[1]) * s.k, n = parts.length, x = (s.free ? s.x : f.x - f.dir * s.x) + u * cos$3(a) - v * sin$5(a), y = (s.free ? s.y : f.y + s.y) + u * sin$5(a) + v * cos$3(a); if (y > arena(f.region).y1) continue; // under the floor already
+      parts.push({ key: s.key, k: s.k, dim: s.dim, face: flip ? 1 : -1, alpha: s.alpha, x, y, a, wide: q.w * s.k, low: min$5(q.w, q.h) * s.k * .42, vx: (x - f.x) * data.WRECK.apart + (luck(n) - .5) * 14, vy: 0, va: (luck(n + 40) < .5 ? -1 : 1) * (data.WRECK.turn[0] + (data.WRECK.turn[1] - data.WRECK.turn[0]) * luck(n + 80)), wait: data.WRECK.loose * luck(n + 120) });
+    }
+    if (!parts.length) { const [w, h] = f.own?.size || data.DOME.size[f.kind] || [data.FOES[f.kind].r * 4, data.FOES[f.kind].r * 2]; parts.push({ whole: true, x: f.x, y: f.y, a: 0, wide: w * .8, low: h * .36, vx: 0, vy: 0, va: -(f.dir || 1) * data.WRECK.lean / 8, wait: .6 }); }
+    g.wreck = { f, t: 0, n: 0, next: .15, parts, lane: !!g.lane, region: g.here };
+  }
+  function stepWreck(g, dt) {
+    const w = g.wreck; if (!w) return; if (w.region !== g.here || w.lane !== !!g.lane) { g.wreck = null; return; } w.t += dt; const floorY = x => w.lane ? ground(g.world, x, 1) : arena(w.region).y1;
+    for (const q of w.parts) {
+      if ((q.wait -= dt) > 0) { q.jolt = (luck(floor$1(w.t * 30) + q.x) - .5) * 3; continue; } q.jolt = 0; if (q.down) continue; q.v ??= max$4(data.WRECK.v, (floorY(q.x) - q.y) / 11); q.vy = min$5(q.v, q.vy + data.WRECK.g * dt); /* what starts very high falls faster: all of it has to arrive */ q.x += q.vx * dt; q.y += q.vy * dt; q.a += q.va * dt; if (q.whole && abs$4(q.a) > data.WRECK.lean) q.va = 0;
+      if (q.y + q.low >= floorY(q.x)) { q.y = min$5(q.y, max$4(floorY(q.x) - q.low, q.y - q.vy * dt)); q.down = true; emit(g, 'boom', { x: q.x, y: q.y + q.low * .6, r: 20, kind: 'wreck' }); }
+    }
+    // More and more often, all over what is left of it.
+    if ((w.next -= dt) <= 0) { const n = ++w.n, q = w.parts[floor$1(luck(n) * w.parts.length)], u = min$5(1, w.t / data.WRECK.life); w.next = (data.WRECK.every[0] + (data.WRECK.every[1] - data.WRECK.every[0]) * u) * (.6 + .8 * luck(n + 7)); emit(g, 'boom', { x: q.x + (luck(n + 3) - .5) * q.wide * .8, y: q.y + (luck(n + 5) - .5) * q.low * 1.8, r: n % 5 ? 20 + 14 * luck(n + 9) : 42, kind: 'wreck' }); }
+    if (w.t < data.WRECK.life) return;
+    const x = w.parts.reduce((s, q) => s + q.x, 0) / w.parts.length, y = w.parts.reduce((s, q) => s + q.y, 0) / w.parts.length; emit(g, 'boom', { x, y, r: 46, kind: 'wreck' }); emit(g, 'perish', { x, y, kind: w.f.kind, at: w.parts.map(q => [q.x, q.y, q.wide, q.low]) }); g.wreck = null;
+  }
+
   // The machines of the Slipstream, all made of the pieces of each place: cannons that aim, saws, pistons, serpents and presses.
   // `think`: what it does. `bumps`: whether it touches the ship. Their numbers are in data/lane.js; how they look, in draw/lane-show.js.
   const X0$1 = LANE_X * TILE, A = data.AIMER, near$1 = (x, y, p, r) => Math.abs(x - p.x) < r + 13 && Math.abs(y - p.y) < r + 5;
@@ -903,7 +930,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   // Without losing a ship: one of the lost ships of the hangar, whichever is still missing. With none left, cores.
   function spoils(g) { const all = Object.keys(data.SHIPS).filter(id => data.SHIPS[id].found != null && !g.found.includes(id)), id = all[Math.floor(g.rng() * all.length)], p = g.player; if (!id) { earn(g, data.CORES.boss, p.x, p.y); return; } g.found = [...g.found, id]; emit(g, 'found', { ship: id, x: p.x, y: p.y }); emit(g, 'unveil', { ship: id, x: p.x, y: p.y }); }
   function finish$1(g, f) {
-    const L = g.lane; f.gone = true; g.kills++; for (const o of g.foes) if (!o.gone && o !== f) { o.gone = true; emit(g, 'boom', { x: o.x, y: o.y, r: 8, kind: o.kind }); } g.bullets.length = g.lashes.length = 0; emit(g, 'boom', { x: f.x, y: f.y, r: 44, kind: f.kind }); wake(g); L.done = true; g.player.mire = 0; g.shots.length = 0;
+    const L = g.lane; f.gone = true; g.kills++; for (const o of g.foes) if (!o.gone && o !== f) { o.gone = true; emit(g, 'boom', { x: o.x, y: o.y, r: 8, kind: o.kind }); } g.bullets.length = g.lashes.length = 0; fall(g, f); emit(g, 'boom', { x: f.x, y: f.y, r: 28, kind: 'plate' }); wake(g); L.done = true; g.player.mire = 0; g.shots.length = 0;
     g.bossOf[g.here] = 2; emit(g, 'beaten', { kind: f.kind }); mend(g, 1e6); earn(g, data.CORES.boss * 1.5, f.x, f.y); g.credits += 60; g.pending.push('elite', 'relic'); if (!L.fell) spoils(g); const all = choices(g); all.forEach((o, i) => g.portals.push({ ...o, x: L.x + g.view.w * .5, y: CY + (all.length > 1 ? i ? 118 : -118 : 0), leg: g.here, t: 0 })); emit(g, 'gate', { region: g.here, kind: g.route[g.here] });
   }
 
@@ -1914,7 +1941,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
     b.rays = { a: a + Math.PI / 2, nx, ny, c: x * nx + y * ny, t: 0, u: 0, on: false }; emit(g, 'warn');
   }
   // Where it comes out: another place each time. Where the ceiling is low the acid reaches it sooner, so there it only hangs while there is time to break it; never in the last phase, when the acid does not stop.
-  function hang(g, b) { const list = data.BELLY.anchors.filter(q => q !== b.at), free = list.filter(q => q[1] < 100 || b.phase < 3 && (q[1] + data.BELLY.organ.len + 150) * K < (b.level ?? 1e9)); b.at = free[Math.floor(g.rng() * free.length)]; }
+  function hang(g, b) { const list = data.BELLY.anchors.filter(q => q !== b.at), free = list.filter(q => q[1] < 150 || b.phase < 3 && (q[1] + data.BELLY.organ.len + 150) * K < (b.level ?? 1e9)); b.at = free[Math.floor(g.rng() * free.length)]; }
   function organ(g, b, dt) {
     const p = g.player, R = data.BELLY.ray, n = b.phase - 1, last = n > 1, o = b.foe;
     if (!last && !b.hide && b.life <= data.BELLY.cuts[b.cut]) { b.cut++; b.hide = { left: data.BELLY.rounds[n] }; b.rest = .1; emit(g, 'drip', { x: o.x, y: o.y, hit: true }); }
@@ -1960,7 +1987,9 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
 
   // ── The bench where each pose is put together ──────────────────────────────────────────────
   // `local` to the body: x grows towards its tail. World: mirrored by where it looks.
-  const out = (f, p) => ({ x: f.x - f.dir * p.x, y: f.y + p.y }), into = (f, p) => ({ x: (f.x - p.x) * f.dir, y: p.y - f.y }), angle = (f, a) => f.dir > 0 ? PI - a : a;
+  // One that leans has all of it turned `f.roll` around `f.hub`, a point of its body.
+  const lean = (p, c, a) => { const x = p.x - c.x, y = p.y - c.y, s = sin(a), k = cos(a); return { x: c.x + x * k - y * s, y: c.y + x * s + y * k }; };
+  const out = (f, p) => { const q = f.roll ? lean(p, f.hub, f.roll) : p; return { x: f.x - f.dir * q.x, y: f.y + q.y }; }, into = (f, p) => { const q = { x: (f.x - p.x) * f.dir, y: p.y - f.y }; return f.roll ? lean(q, f.hub, -f.roll) : q; }, angle = (f, a) => f.dir > 0 ? PI - a : a;
   function bench(g, f, dt) {
     const P = data.RIG[f.kind].pieces, d = data.MODULAR[f.kind], m = f.m, shapes = f.shapes = [], hull = f.hull = [], walls = f.walls = []; f.marks = [];
     const k = (key, size) => size ? size / max(P[key].w, P[key].h) : P[key].k;
@@ -2008,19 +2037,27 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   const THINK$1 = {
     // Two armoured gates in front of a reactor. What is fired from outside them barely hurts it, and whoever is there when they shut is crushed.
     bastion(g, f, m, b) {
-      const { P, d, me } = b, s = P.body.k, [t0, t1] = d.open; m.t = (m.t ?? 0) + b.dt; if (m.t >= d.cycle) { m.t -= d.cycle; m.feint = f.phase > 1 && (m.odd = !m.odd); m.spent = m.caught = false; m.dip = 0; }
+      const { P, d } = b, s = P.body.k, Z = d.laser, extra = m.long && !m.feint ? Z.on : 0, t0 = d.open[0], t1 = d.open[1] + extra; m.t = (m.t ?? 0) + b.dt; if (m.t >= d.cycle + extra) { m.t -= d.cycle + extra; m.feint = f.phase > 1 && (m.odd = !m.odd); m.long = f.phase > 2 && m.mid > .4; m.spent = m.caught = false; m.dip = 0; }
       // From just before they open until they are shut it stays where it is, and so does the gap: it has to be possible to get in.
       m.still = m.t > t0 - d.brace && m.t < t1 + d.lift[0] + d.slam + d.bounce[0]; if (!m.still) { stalk(g, f, b, 52, 235); m.sway = (m.sway || 0) + b.dt; }
       // From its second phase on, every other time it only half shuts, and opens again: whoever stays has more time.
-      if (m.feint && m.t > t1) { m.feint = false; m.dip = d.dip; m.t = t1 - d.more; } m.dip = max(0, (m.dip || 0) - b.dt); const u = m.t, [shut, more] = shutting(d, u - t1), k = ease((u - t0 + .6) / .6) * shut * (1 - .52 * sin(PI * m.dip / d.dip)), o = b.spot('body', { x: 0, y: 0 }, s, 0, P.body.socket), x = -196, half = d.travel * k + more, gap = o.y + 34 * sin(m.sway * 1.1);
+      if (m.feint && m.t > t1) { m.feint = false; m.dip = d.dip; m.t = t1 - d.more; } m.dip = max(0, (m.dip || 0) - b.dt); const u = m.t, [shut, more] = shutting(d, u - t1), k = ease((u - t0 + .6) / .6) * shut * (1 - .52 * sin(PI * m.dip / d.dip)), o = b.spot('body', { x: 0, y: 0 }, s, 0, P.body.socket), x = -196, half = d.travel * k + more;
+      // In its last phase, before they shut for good, a laser as wide as the gap comes out of the reactor and crosses the whole screen. All of it turns with the laser, slowly, to one side, any of the two, and comes back; then they shut.
+      // So the light is always right between the gates: they are put with the reactor in their middle beforehand, while they are shut (`m.mid`).
+      const near = t1 - u, last = extra && u > t0 && shut > 0 && near < Z.on + Z.warn, v = clamp(1 - near / Z.on, 0, 1), swing = min(1, 2.08 * min(v, 1 - v)); if (last && !m.lase) { emit(g, 'warn'); m.side = g.rng() < .5 ? -1 : 1; } if (last && near < Z.on && m.lase !== 2) emit(g, 'ray'); m.lase = last ? near < Z.on ? 2 : 1 : 0;
+      if (!m.still) m.mid = f.phase > 2 ? min(1, (m.mid || 0) + b.dt) : 0; const gap = o.y + 34 * sin(m.sway * 1.1) * (1 - ease(m.mid)); f.hub = o; f.roll = last ? m.side * Z.turn * PI / 180 * (swing - .05 * sin(TAU * swing)) : 0; b.me = into(f, g.player); const me = b.me;
       const guns = [{ x, y: gap - half - 118 }, { x, y: gap + half + 118 }]; for (const q of guns) b.put('truss', { x: x / 2 - 4, y: q.y });
       b.raw('body', { x: 0, y: 0 }, s); m.eye = clamp((m.eye || 0) + (k > .4 && u < t1 && !m.spent ? 4 : -7) * b.dt, 0, 1); f.eye = ease(m.eye); b.put('core', o, 0, f.t * .44, 1, { split: 13 * f.eye }); b.put('port', o, 0, 0, 1, { split: 5 * f.eye }); b.body({ x: 20, y: -20 }, 118); b.body({ x: 40, y: 70 }, 80);
       // Between the gates and the reactor: where it can really be hurt, and where they crush.
       const left = t1 - u, within = me.x > x - 34 && me.x < o.x + 30 && abs(me.y - gap) < d.travel + 12, open = k > .4 && !m.spent; m.gate = { x, gap, half, u, left, open, within, hot: open && !m.dip ? clamp(1 - left / (t1 - t0), 0, 1) : 0 }; f.gate = m.gate;
       [-1, 1].forEach((q, i) => { b.put('door', { x, y: gap + q * half }, 0, q < 0 ? 0 : PI); for (let n = 0; n < 4; n++) b.wall({ x, y: gap + q * (half + 28 + n * 50) }, 34); const gun = guns[i], a = atan2(gun.y - me.y, gun.x - me.x); b.put('weapon', gun, 0, a); b.put('port', gun, 58); m['tip' + i] = b.spot('weapon', gun, P.weapon.k, a, P.weapon.muzzles[floor(m.t * 2) % 2]); });
-      if (open) { if (b.node('core', o, 40, d.share, { feeds: true, look: 'hot', dull: within ? 0 : d.outside })) { m.spent = true; m.t = max(m.t, t1 - d.grace); m.feint = false; b.burst(o, 16, 110, 'ember', 4); } } else b.drop('core');
+      if (open) { if (b.node('core', o, 40, d.share, { feeds: true, look: 'hot', dull: within ? 0 : d.outside })) { m.spent = true; m.t = max(m.t, t1 - (extra ? Z.on + Z.warn : d.grace)); m.feint = false; b.burst(o, 16, 110, 'ember', 4); } } else b.drop('core');
       // The reactor beats faster and faster until they shut.
       if (open && (m.beat = (m.beat || 0) - b.dt) <= 0) { m.beat = .85 - .68 * m.gate.hot; const w = b.out(o); emit(g, 'beat', { x: w.x, y: w.y, k: m.gate.hot }); f.thump = f.t; }
+      // `ray.a`: its turn, seen from the reactor.
+      m.gate.ray = last ? { on: left < Z.on, u: clamp((Z.on + Z.warn - left) / Z.warn, 0, 1), x: o.x, y: o.y, a: -f.roll, h: half + 14, long: Z.long } : null;
+      if (m.gate.ray?.on) { const along = o.x - me.x, off = me.y - o.y; if (along > -20 && along < Z.long && abs(off) < half + 10 && maul(g, d.maul, f.kind)) { if (me.x > x - 60) Object.assign(g.player, b.out({ x: x - 70, y: gap })); g.player.kx = f.dir * 160; g.player.ky = (off < 0 ? -1 : 1) * 520; } }
+      if (f.roll) for (const q of f.shapes) { Object.assign(q, lean(q, o, f.roll)); q.a += f.roll; }
       if (u > t1 && shut <= 0 && !m.slam) { m.slam = true; const w = b.out({ x, y: gap }); emit(g, 'clank', { x: w.x, y: w.y }); } if (u < t1) m.slam = false;
       if (u > t1 && k < .3 && !m.caught && within) { m.caught = true; const w = b.out({ x: x - 70, y: gap }); if (caught(g, f.kind)) { g.player.x = w.x; g.player.kx = f.dir * 620; g.player.ky = 0; } }
       if (b.every('gun', k > .3 ? 2.1 : 1.35)) b.fire(m['tip' + (m.n = (m.n || 0) + 1) % 2], 1 + (f.phase > 1), .16, 150); if (f.phase > 1 && k > .9 && !m.shot) { m.shot = true; b.fire(o, 3 + f.phase * 2, .15, 118, 'veil'); } if (u < .3) m.shot = false;
@@ -2556,7 +2593,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   // A boss in pieces falls when its rule says so.
   const fell = (g, f) => destroy(g, f, 'rig');
   function destroy(g, f, id) {
-    const info = data.FOES[f.kind]; f.gone = true; g.kills++; g.streak = (g.streak || 0) + 1; if (g.ship === 'bubble' && info.xp && g.rng() < 1 / 12) for (let i = 0; i < 4; i++) shard(g, f.x + (g.rng() - .5) * 30, f.y + (g.rng() - .5) * 30, info.xp); if (f.kind === 'devourer') slay(g, f); g.hope = Math.min(HOPE_MAX, g.hope + (info.elite || info.boss ? 22 : .62) * stats(g).hope); if (g.ship === 'weaver' && ++g.meal % 12 === 0) mend(g, 1); if (g.ship === 'singularity' && !info.blast && g.rng() < .1) { g.implode = (g.implode || 0) + 1; if (g.implode < 4) blast(g, f.x, f.y, 46, 26 * (1 + g.level * .085)); g.implode--; } if (g.ship === 'ark' && info.xp && g.rng() < .008) drop(g, f.x, f.y - 6, 'repair'); if (f.goal) advance(g, f.region, f.x, f.y); reap(g, f); fallen$1(g, f); fallen(g, f); if (info.elite) did(g, 'elites'); if (info.boss) { clean(g, f); emit(g, 'beaten', { kind: f.kind }); } if (info.boss || info.elite) drop(g, f.x + 18, f.y, 'core', (info.boss ? data.CORES.boss : data.CORES.elite) * (g.ship === 'corsair' ? 2 : 1)); else if (f.champ && g.rng() < data.CORES.champ) drop(g, f.x, f.y - 8, 'core', 1); if (f.convoy && g.event?.id === 'convoy') { for (let i = 0; i < 3; i++) drop(g, f.x + (i - 1) * 14, f.y, 'credit'); if (--g.event.left <= 0) drop(g, f.x, f.y - 16, 'chest'); } if (f.kind === 'generator') for (let i = 0; i < 4; i++) drop(g, f.x + (g.rng() - .5) * 40, f.y + (g.rng() - .5) * 26, 'credit'); emit(g, 'boom', { x: f.x, y: f.y, r: info.r, kind: f.kind }); felled(g, f, id);
+    const info = data.FOES[f.kind]; f.gone = true; g.kills++; g.streak = (g.streak || 0) + 1; if (g.ship === 'bubble' && info.xp && g.rng() < 1 / 12) for (let i = 0; i < 4; i++) shard(g, f.x + (g.rng() - .5) * 30, f.y + (g.rng() - .5) * 30, info.xp); if (f.kind === 'devourer') slay(g, f); g.hope = Math.min(HOPE_MAX, g.hope + (info.elite || info.boss ? 22 : .62) * stats(g).hope); if (g.ship === 'weaver' && ++g.meal % 12 === 0) mend(g, 1); if (g.ship === 'singularity' && !info.blast && g.rng() < .1) { g.implode = (g.implode || 0) + 1; if (g.implode < 4) blast(g, f.x, f.y, 46, 26 * (1 + g.level * .085)); g.implode--; } if (g.ship === 'ark' && info.xp && g.rng() < .008) drop(g, f.x, f.y - 6, 'repair'); if (f.goal) advance(g, f.region, f.x, f.y); reap(g, f); fallen$1(g, f); fallen(g, f); if (info.elite) did(g, 'elites'); if (info.boss) { clean(g, f); emit(g, 'beaten', { kind: f.kind }); } if (info.boss || info.elite) drop(g, f.x + 18, f.y, 'core', (info.boss ? data.CORES.boss : data.CORES.elite) * (g.ship === 'corsair' ? 2 : 1)); else if (f.champ && g.rng() < data.CORES.champ) drop(g, f.x, f.y - 8, 'core', 1); if (f.convoy && g.event?.id === 'convoy') { for (let i = 0; i < 3; i++) drop(g, f.x + (i - 1) * 14, f.y, 'credit'); if (--g.event.left <= 0) drop(g, f.x, f.y - 16, 'chest'); } if (f.kind === 'generator') for (let i = 0; i < 4; i++) drop(g, f.x + (g.rng() - .5) * 40, f.y + (g.rng() - .5) * 26, 'credit'); if (info.boss || f.kind === 'devourer') { fall(g, f); emit(g, 'boom', { x: f.x, y: f.y, r: 28, kind: 'plate' }); } else emit(g, 'boom', { x: f.x, y: f.y, r: info.r, kind: f.kind }); felled(g, f, id);
     if (info.xp >= 20) for (let i = 0; i < 10; i++) shard(g, f.x + (g.rng() - .5) * 50, f.y + (g.rng() - .5) * 40, info.xp / 10); else if (info.xp) shard(g, f.x, f.y, info.xp * (f.champ ? 5 : 1)); if (info.splits) for (let i = -1; i < 2; i++) spawn(g, info.splits, f.x, f.y + i * 12, { dir: f.dir, wave: 40 + i * 30, plain: true }); if (info.blast) blast(g, f.x, f.y, info.blast, 55 * data.RISE.hp(clock(g)) / stats(g).damage);
     if (f.kind === 'crate') drop(g, f.x, f.y, pickItem(g)); else if (info.elite || info.boss) drop(g, f.x, f.y, 'chest'); else if (f.champ || g.rng() < (info.xp ? .08 : 0)) drop(g, f.x, f.y, 'credit');
     if (info.boss) { endAct(g, f); for (let i = 0; i < 8; i++) shard(g, f.x + (g.rng() - .5) * 60, f.y + (g.rng() - .5) * 60, needFor(g.level) * 1.2 / 8); // what its fight has not let gather
@@ -2782,7 +2819,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
     return g;
   }
   function tick(g, input, dt) {
-    if (g.fresh) g.fresh = false; else g.events.length = 0; const p = g.player, s = stats(g); if (g.state !== 'play') return g; g.time += dt; if (g.lane) return stepLane(g, input, dt); if (g.den) { if ((input.nova || input.power) && g.den.s === 'in' && usePower(g)) onPower(g); g.kit.top = s.hull; tune(g, dt); stepDen(g, input, dt); return g; } g.heat = 1; if ((input.nova || input.power) && usePower(g)) onPower(g); g.kit.top = s.hull; tune(g, dt); if (g.kit.stasis > 0) g.kit.stasis -= dt; const still = frozen(g) || g.kit.stasis > 0, way = home(g).room ? 0 : data.tierOf(depth(g) - g.from + 1); if (way > g.tier) { g.tier = way; emit(g, 'arsenal', { tier: way }); }
+    if (g.fresh) g.fresh = false; else g.events.length = 0; const p = g.player, s = stats(g); if (g.state !== 'play') return g; g.time += dt; stepWreck(g, dt); if (g.lane) return stepLane(g, input, dt); if (g.den) { if ((input.nova || input.power) && g.den.s === 'in' && usePower(g)) onPower(g); g.kit.top = s.hull; tune(g, dt); stepDen(g, input, dt); return g; } g.heat = 1; if ((input.nova || input.power) && usePower(g)) onPower(g); g.kit.top = s.hull; tune(g, dt); if (g.kit.stasis > 0) g.kit.stasis -= dt; const still = frozen(g) || g.kit.stasis > 0, way = home(g).room ? 0 : data.tierOf(depth(g) - g.from + 1); if (way > g.tier) { g.tier = way; emit(g, 'arsenal', { tier: way }); }
     let ix = input.x || 0, iy = input.y || 0; const len = Math.hypot(ix, iy); if (len > 1) { ix /= len; iy /= len; }
     // The ship never stops. Steering against its course turns it round.
     if (p.turn > 0) p.turn -= dt; else if (ix * p.dir < -0.35) { p.turn = .15; p.dir *= -1; p.vx = p.dir * CRUISE; emit(g, 'turn'); }
