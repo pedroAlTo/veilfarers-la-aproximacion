@@ -48,6 +48,7 @@ Kai y Juno Marrow llevan una caja sin destinatario a Threshold Station. A las 14
 - **Tú pilotas con el que elijas.** El otro va a bordo, en el segundo asiento, y comenta cómo juegas: cuando te dan, cuando chocas, cuando encadenas bajas. Las mismas escenas, con los papeles cambiados.
 - **La broma de la nave:** el diario de a bordo. Cada capítulo empieza con una entrada firmada por el capitán, con el nombre tachado y corregido por el otro.
 - **Se quieren y se nota.** Se ríen del otro, nunca de lo que le duele. Solo una vez cruzan esa línea, en el capítulo 7, y por eso pesa.
+- **Detalle interno, solo para quien escribe:** a Juno le gustan los malotes. **Ningún personaje lo dice y ningún texto lo explica.** Se escapa en cosas pequeñas, dos o tres en toda la historia: lo comprueba todo dos veces, menos lo que le cuentan ellos; tarda un segundo de más en cortarle la llamada a Corvane; dice de él que «al menos saluda». Kai la mira y no comenta nada.
 - **La broma es la trama.** La orden que apaga la red pide una firma: *Authorized by: the captain.* Toda la historia discutiendo quién lo es, y al final hay que serlo.
 
 ## 5. El informante
