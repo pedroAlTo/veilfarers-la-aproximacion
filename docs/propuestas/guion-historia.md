@@ -8,7 +8,7 @@ Borrador para que lo edites: tacha, cambia y añade donde quieras. Nada de esto 
 
 ## 1. Lo que es tuyo
 
-- La historia ocurre **el día del Silencio**. La nave tiene que ver con cómo se activa. **Lo causan los hermanos, en los dos finales** (aprobado).
+- La historia ocurre **el día del Silencio**. La nave tiene que ver con cómo se activa. **Lo causan los hermanos, en todos los finales** (aprobado).
 - Los portales fallan y hay que atravesar **universos inexplorados** para volver a casa. Un **artefacto precursor** hace la función de la perla.
 - Los protagonistas son **dos hermanos, chica y chico**. Eliges con cuál juegas. Se llevan bien, se pinchan, y los dos quieren ser el capitán.
 - Los demás son **viajeros perdidos**: de antes de las perlas, o atrapados por algún suceso del Velo. Se les va **rescatando del estasis** y sirven para contar el mundo.
@@ -18,7 +18,7 @@ Borrador para que lo edites: tacha, cambia y añade donde quieras. Nada de esto 
 - **El corsario del abrigo rojo es *The Red Admiral*,** el jefe de Ship Graveyard (aprobado).
 - **El visor dice quién está a bordo:** en color quien va en la misma nave, en holograma quien habla desde otra. No depende de la distancia en el mapa: es como funcionan las comunicaciones en tus libros.
 - **Las decisiones importan.** Nada de opciones que dicen lo mismo con otras palabras. Unas se toman hablando y otras con lo que haces: la ruta, a quién rescatas, qué misiones aceptas y cuáles no, y si destruyes un sistema que ayuda a unos y perjudica a otros, según lo que te han ido contando. También si revelas información, si ayudas a alguien, si calmas una situación que se está calentando, o si **sacrificas la mejora más avanzada que tengas** cuando alguien la necesita.
-- Hasta un jefe final, con **uno o dos finales** según lo que hagas y decidas.
+- Hasta un jefe final, con **dos finales** según lo que hagas y decidas, **y un tercero si los hermanos se rompen por el camino** (aprobado).
 
 Todo lo que sigue es propuesta mía.
 
@@ -285,9 +285,9 @@ Ocho capítulos sobre regiones y jefes que ya existen. Cada uno: entrada del dia
 
 **El epílogo.** Después del final, el diario sigue solo unos años: una entrada corta por cada decisión, con la fecha y lo que pasó con esa gente. Es donde se ve que importaba, y se monta con los fondos y retratos que ya hay.
 
-## 11. Los dos finales
+## 11. Los finales
 
-El Silencio ocurre en ambos. Lo que cambia es cómo, y quiénes son los hermanos cuando ocurre. Eso explica por qué en tus libros unos nodos muestran una sobrecarga y otros un apagado ordenado.
+El Silencio ocurre en todos. Lo que cambia es cómo, y quiénes son los hermanos cuando ocurre. Eso explica por qué en tus libros unos nodos muestran una sobrecarga y otros un apagado ordenado.
 
 **Final 1. *Home*: la puerta abierta.**
 Cruzan. Sujetan la puerta para que cada rescatado vuelva a su año. La red arde aguantándola y se apaga de golpe: pánico, sobrecarga, miles de naves perdidas. El Devorador pierde el rastro entre el ruido. Los Marrow llegan a casa a las 14:28, a una galaxia a oscuras, y saben por qué. Siguen juntos. No vuelven a discutir quién es el capitán. Queda una pregunta sin responder: **¿quién durmió a los dormidos?** Es la que invita a jugar otra vez.
@@ -295,7 +295,12 @@ Cruzan. Sujetan la puerta para que cada rescatado vuelva a su año. La red arde 
 **Final 2. *The Captain's Order*: la puerta cerrada.**
 Se quedan. Firman los dos en la misma casilla. La red se apaga en orden: puertas selladas, archivos a salvo y, para todos los que en ese instante estaban en el Velo, **estasis en lugar de muerte**. Era eso. Los dormidos que han ido despertando los durmieron ellos, para que alguien pudiera encontrarlos. La galaxia calla y el Devorador pasa de largo. Mueren millones igualmente, y ellos lo saben. No pueden volver.
 
-**Si os habéis roto por el camino: los dos a la vez.** Elijas lo que elijas, el otro entra por la otra puerta. Uno cruza a casa y el otro se queda a firmar solo: el formulario tenía una sola casilla. Unos nodos arden y otros se apagan en orden, en el mismo instante. **Es lo que cuentan los registros de tus libros,** y repite la historia de Celestia y Caelis.
+**Final 3. *One Box*: los hermanos separados.** No se elige: se llega.
+Elijas la puerta que elijas, el otro entra por la otra. Uno cruza a casa y el otro se queda a firmar solo: el formulario tenía una sola casilla. Unos nodos arden y otros se apagan en orden, en el mismo instante. **Es lo que cuentan los registros de tus libros,** y repite la historia de Celestia y Caelis.
+
+- **Qué los rompe.** Dos de estas tres cosas: cargarle al otro la firma del capítulo 1 cuando aparece el registro; no hacerle caso casi nunca; y devolver el golpe en la pelea del capítulo 7.
+- **Se ve venir, sin que nadie lo diga.** Primero deja de opinar. Después deja de corregir el nombre en el diario de a bordo. El día que la entrada sale limpia, sin tachones, algo va mal. Aún se puede arreglar en la pelea, cediéndole el mando.
+- **La última página.** El que volvió a casa vivió y envejeció en los años malos. El que se quedó sale del Velo cien años después y encuentra el diario. La última entrada dice: *There are two chairs. I kept yours.*
 
 - **Celestia y Caelis,** si están los dos: en el Final 1, uno renuncia a su año para no volver a separarse. En el Final 2 se quedan con la tripulación.
 - **Escena extra del Final 2,** si has despertado a los 19: PE 103. La nave roja sale del Velo delante de una estación, los relojes echan a andar, y alguien los espera en el muelle. Por primera vez Contact sale en color. Nunca hubo sombrero.
@@ -386,4 +391,3 @@ Para que juzgues el tono. Aquí se juega con Juno.
 ## 15. Lo que necesito que decidas
 
 - **Los nombres** de los hermanos y de los demás. Los que hay son provisionales.
-- **¿Existe el final de los hermanos separados?** Mi propuesta: sí, como castigo por romper con el otro, y no como tercera opción que se elige.
