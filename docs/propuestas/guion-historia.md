@@ -13,6 +13,7 @@ Borrador para que lo edites: tacha, cambia y añade donde quieras. Nada de esto 
 - Los protagonistas son **dos hermanos, chica y chico**. Eliges con cuál juegas. Se llevan bien, se pinchan, y los dos quieren ser el capitán.
 - Los demás son **viajeros perdidos**: de antes de las perlas, o atrapados por algún suceso del Velo. Se les va **rescatando del estasis** y sirven para contar el mundo.
 - Un **informante ailuran** investiga lo que pasa y oculta quién es. Habla con gente de antes de que se descubriera su raza y teme lo que ocurra si los descubren antes de tiempo.
+- **El visor muestra la distancia:** en color quien está cerca, en holograma quien está lejos.
 - Hasta un jefe final, con **uno o dos finales** según lo que hagas y decidas.
 
 Todo lo que sigue es propuesta mía.
@@ -96,7 +97,12 @@ En cada partida llegan **dos llamadas de auxilio y solo da tiempo a una**: son l
 | **Nyx of the Closed Hand** (`ailuran`), mensajería | El mismo día | Cap. 6 B | Los ailuran, a la vista | Va en una cápsula sellada que *Hat* ruega no abrir |
 | **Captain Okoro** (`captain`), mando | El mismo día | Cap. 7 | Los últimos minutos de la red | Manda naves de verdad. Se niega a mandar esta |
 
-**En la consola:** quien está fuera sale en **holograma**; al subir a bordo pasa a **color**. Contact sale siempre en holograma, hasta la última escena.
+**En el visor:** quien está cerca sale en **color**; quien está lejos, en **holograma**. Aplicado a este guion:
+
+- **Los hermanos y la tripulación,** en color: van en la misma nave.
+- **Una llamada de auxilio** empieza en holograma y pasa a color al llegar hasta la cápsula, aunque sea a mitad de frase.
+- **Corvane y Sorrel** amenazan en holograma. Cuando salen en color, ya están aquí.
+- **Contact,** siempre en holograma, hasta la última escena.
 
 ## 8. Los capítulos
 

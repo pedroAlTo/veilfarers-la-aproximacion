@@ -887,6 +887,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - **Los protagonistas son dos hermanos, chica y chico;** se elige con cuál se juega. Se llevan bien, se hacen rabiar y los dos quieren ser el capitán.
 - **Los demás personajes son viajeros perdidos,** de antes de las perlas o atrapados por algún suceso del Velo («hay un poco de todo»), y sirven para explicar el mundo. Se les va rescatando del estasis.
 - **Un informante ailuran** recoge información sobre lo que pasa. Oculta quién es: habla con gente de antes de que se descubriera su raza y teme las consecuencias.
+- **El visor muestra la distancia** (regla del autor, 27-12): el personaje sale en color si está cerca y con el efecto de holograma si está lejos. En `veil-comms.js` es el tercer dato de `show(id, gesto, 'color' | 'holo')`.
 
 **Borrador del guion:** `docs/propuestas/guion-historia.md` (27-12), escrito a petición del autor **para que lo edite él. Nada está aprobado,** ni la trama ni los nombres. No programar nada del modo historia hasta que lo devuelva y lo pida. Al final lleva cinco preguntas para él.
 
