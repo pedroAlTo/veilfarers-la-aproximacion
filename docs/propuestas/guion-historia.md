@@ -8,7 +8,7 @@ Borrador para que lo edites: tacha, cambia y añade donde quieras. Nada de esto 
 
 ## 1. Lo que es tuyo
 
-- La historia ocurre **el día del Silencio**. La nave tiene que ver con cómo se activa.
+- La historia ocurre **el día del Silencio**. La nave tiene que ver con cómo se activa. **Lo causan los hermanos, en los dos finales** (aprobado).
 - Los portales fallan y hay que atravesar **universos inexplorados** para volver a casa. Un **artefacto precursor** hace la función de la perla.
 - Los protagonistas son **dos hermanos, chica y chico**. Eliges con cuál juegas. Se llevan bien, se pinchan, y los dos quieren ser el capitán.
 - Los demás son **viajeros perdidos**: de antes de las perlas, o atrapados por algún suceso del Velo. Se les va **rescatando del estasis** y sirven para contar el mundo.
@@ -247,12 +247,11 @@ Para que juzgues el tono. Aquí se juega con Juno.
 ## 12. Qué respeta de tus libros y qué no
 
 - **Respeta:** las 14:27, las comunicaciones (sin red no hay conversación entre estrellas, y transmitir de más se oye), los registros contradictorios, la autorización sin dueño, la pregunta de Aurelius, los sintéticos que despiertan, la aventura del *Prosperity*, los nombres y el secreto de los ailuran, y que el Devorador busque señales y se marche cuando callan.
-- **Se arriesga en una cosa.** El *Keeper's Companion* pide no dar nunca por resuelta la causa del Silencio. Aquí se da una. Lo que la salva es que nadie puede comprobarla: los testigos vuelven a épocas distintas y nadie los creería. Tú decides si es la verdad o solo una versión.
+- **Se arriesga en una cosa.** El *Keeper's Companion* pide no dar nunca por resuelta la causa del Silencio. Aquí se da una, por decisión tuya. En el mundo sigue siendo un misterio, porque nadie puede comprobarla: los testigos vuelven a épocas distintas y nadie los creería.
 
 ## 13. Lo que necesito que decidas
 
-1. **¿El Silencio lo causan ellos?** Todo el guion cuelga de esto. Mi propuesta: sí, en los dos finales.
-2. **¿El jugador puede ver que Contact es un gato?** La silueta lo dice desde el primer minuto. Mi propuesta: sí, y que los únicos que no lo pillan sean los hermanos.
-3. **Nombres** de los hermanos y de los demás.
-4. **¿Dos vueltas para rescatar a todos,** o que quepan en una?
-5. **¿Corvane es el jefe *The Red Admiral*?** Coinciden el abrigo y el ancla.
+1. **¿El jugador puede ver que Contact es un gato?** La silueta lo dice desde el primer minuto. Mi propuesta: sí, y que los únicos que no lo pillan sean los hermanos.
+2. **Nombres** de los hermanos y de los demás.
+3. **¿Dos vueltas para rescatar a todos,** o que quepan en una?
+4. **¿Corvane es el jefe *The Red Admiral*?** Coinciden el abrigo y el ancla.
