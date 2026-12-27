@@ -13,6 +13,7 @@ Borrador para que lo edites: tacha, cambia y añade donde quieras. Nada de esto 
 - Los protagonistas son **dos hermanos, chica y chico**. Eliges con cuál juegas. Se llevan bien, se pinchan, y los dos quieren ser el capitán.
 - Los demás son **viajeros perdidos**: de antes de las perlas, o atrapados por algún suceso del Velo. Se les va **rescatando del estasis** y sirven para contar el mundo.
 - Un **informante ailuran** investiga lo que pasa y oculta quién es. Habla con gente de antes de que se descubriera su raza y teme lo que ocurra si los descubren antes de tiempo. **Sigue a los hermanos escondido en su propia nave** (aprobado).
+- **Lo que es se oculta a todos, también al jugador.** Los personajes están confundidos: primero creen que las orejas son un adorno, un sombrero con orejas de gato. Al rato ven que se mueven y empiezan a sospechar que no es un disfraz.
 - **El Devorador es una criatura colosal.** El personaje del visor es la **versión antropomórfica** que usa para establecer contacto. **Habla solo con frases robadas a los demás** (aprobado).
 - **El corsario del abrigo rojo es *The Red Admiral*,** el jefe de Ship Graveyard (aprobado).
 - **El visor dice quién está a bordo:** en color quien va en la misma nave, en holograma quien habla desde otra. No depende de la distancia en el mapa: es como funcionan las comunicaciones en tus libros.
@@ -53,7 +54,13 @@ Kai y Juno Marrow llevan una caja sin destinatario a Threshold Station. A las 14
 
 - **Está mucho más cerca de lo que dice.** Por la regla 6 no puede llamar desde su casa: también cayó al Velo, y sigue a los hermanos con la nave oculta desde el primer día. No lo confiesa. La pista es que en su línea no hay retraso, y la que se da cuenta es Juno, en el capítulo 5.
 - **Habla como un contrato:** frases exactas, una respuesta por cada pregunta, nada gratis. Paga siempre lo que debe.
-- **«Hat».** Solo se le ve la silueta, y los hermanos no han visto un ailuran en su vida, así que las orejas les parecen un sombrero. Lo llaman *Hat* toda la historia. El jugador se da cuenta mucho antes que ellos, y ese es el chiste.
+- **«Hat».** Solo se le ve la silueta. El visor pone *UNKNOWN CONTACT*, y ningún texto del juego dice qué es hasta que se descubre. La confusión va por pasos:
+  - *Capítulos 1 y 2, el sombrero.* Un adorno con orejas de gato. De ahí el mote.
+  - *Capítulo 3, el disfraz.* Kai apuesta a que es cosplay. Juno no apuesta.
+  - *Capítulo 4, se mueven.* Juno lo ve: las orejas giran hacia un ruido. Kai dice que llevan motor.
+  - *Capítulo 5, la sospecha.* Le hacen una pregunta que duele y las orejas se caen. Los sombreros no se ponen tristes. Dejan de hacer bromas y nadie lo dice en voz alta.
+  - *El descubrimiento.* Lo confirma preguntárselo (decisión 2) o abrir la cápsula (decisión 3). Si no hacéis ninguna de las dos, la duda dura hasta la escena extra, o para siempre.
+  - Los diez gestos de `contact` ya cambian la postura de las orejas: basta con usarlos poco al principio y más desde el capítulo 4.
 - **Las pistas,** para quien conozca tus libros:
   - No distingue colores: dice «la luz de la izquierda», nunca «la roja». En Data Vault, donde el registro está escrito en la luz de un cristal, pide que le lean el color.
   - Sabe cuándo tienen miedo, porque ve el calor.
@@ -164,13 +171,13 @@ Ocho capítulos sobre regiones y jefes que ya existen. Cada uno: entrada del dia
 - **A. Data Vault · Celestial Engine:** Vashti y Setsu. Encuentran la **prueba**: el registro del apagado, con una autorización que no corresponde a ningún cargo.
 - **B. Orbital Garden · Dionaea:** Eventide e Imani. Encuentran el **motivo**: Sorrel cuenta qué oye la red y qué viene detrás.
 - **Qué pasa.** Quien elige A tiene el qué sin el porqué; quien elige B, al revés. La otra mitad llega en el capítulo 7.
-- **Decisión 2: ¿preguntáis a *Hat* quién es?** Imani podría decirlo, y él lo sabe. Preguntar da una respuesta y rompe algo. No preguntar no da nada, y él lo agradece el resto de la historia.
+- **Decisión 2: ¿preguntáis a *Hat* quién es?** Imani podría decirlo, y él lo sabe. Ya sospechan, y por eso pesa. Preguntar da una respuesta y rompe algo. No preguntar no da nada, y él lo agradece el resto de la historia.
 
 ### Capítulo 6. *A Favour* — dos llamadas
 
 - **A. Eclipse Temple · Meridian:** Leandro y Varga. Dos vidas.
 - **B. Abyssal Reef · The Trench:** una cápsula sellada. Contact, que nunca pide nada, pide esto: que la recojan y no la abran.
-- **Decisión 3 (solo en B): ¿la abrís?** Dentro duerme Nyx. *Abrirla* da un tripulante y destapa a los ailuran. *Respetarla* deja la cápsula cerrada, y al final la abre Contact. **Las dos cuentan como rescate:** para despertar a todos no hace falta traicionarlo.
+- **Decisión 3 (solo en B): ¿la abrís?** Dentro duerme Nyx. *Abrirla* da un tripulante y enseña, por primera vez y en color, unas orejas que no son un sombrero. *Respetarla* deja la cápsula cerrada, y al final la abre Contact. **Las dos cuentan como rescate:** para despertar a todos no hace falta traicionarlo.
 - **Celestia.** Con cualquiera de los dos caminos, la fase lateral de salida pasa junto a su lanzadera. Al subir oye al Devorador por la línea y dice lo que nadie quería oír: que no se burla, que está intentando contestar.
 - **En esa misma fase,** Contact y el hermano que no pilota hablan a solas por primera vez.
 
@@ -202,9 +209,9 @@ Cruzan. Sujetan la puerta para que cada rescatado vuelva a su año. La red arde 
 Se quedan. Firman los dos en la misma casilla. La red se apaga en orden: puertas selladas, archivos a salvo y, para todos los que en ese instante estaban en el Velo, **estasis en lugar de muerte**. Era eso. Los dormidos que han ido despertando los durmieron ellos, para que alguien pudiera encontrarlos. La galaxia calla y el Devorador pasa de largo. Mueren millones igualmente, y ellos lo saben. No pueden volver.
 
 - **Celestia y Caelis,** si están los dos: en el Final 1, uno renuncia a su año para no volver a separarse. En el Final 2 se quedan con la tripulación.
-- **Escena extra del Final 2,** si has despertado a los 19: PE 103. La nave roja sale del Velo delante de una estación, los relojes echan a andar, y alguien los espera en el muelle. Por primera vez Contact sale en color. Sin sombrero.
+- **Escena extra del Final 2,** si has despertado a los 19: PE 103. La nave roja sale del Velo delante de una estación, los relojes echan a andar, y alguien los espera en el muelle. Por primera vez Contact sale en color. Nunca hubo sombrero.
 - **Lo que decide tu manera de jugar,** además del final:
-  - **El diario.** Si guardasteis su secreto, la última entrada dice: *Informant: unknown. Tall. Wears a hat.* Si no, dice lo que es, y un archivo de la época lo leerá.
+  - **El diario.** Si guardasteis su secreto, la última entrada dice: *Informant: unknown. Tall. Wears a hat.* Los dos saben ya que no es un sombrero, y lo escriben igual. Si no, dice lo que es, y un archivo de la época lo leerá.
   - **Corvane.** Si lo subisteis a bordo, en el Final 1 es él quien sujeta la puerta para que pasen los demás.
   - **Los que no despertaste** siguen dormidos ahí fuera. Son ganchos para tus partidas de mesa.
 
@@ -230,6 +237,17 @@ Para que juzgues el tono. Aquí se juega con Juno.
 > `contact` (*neutral*): That one is not.
 > `hero` (*flirtation*): Nice hat.
 > `contact` (*surprise*): …Thank you.
+
+**El sombrero** *(del capítulo 1 al 5)*
+> `hero` (*complicity*): Ten credits says it's a costume.
+> `contact` (*boredom*): I can hear you.
+> `heroine` (*surprise*): Kai. The hat moved.
+> `hero` (*embarrassment*): …Motors. It has motors.
+
+> `heroine` (*neutral*): Is anyone waiting for you?
+> `contact` (*sadness*): That one is expensive.
+> `heroine` (*sadness*): *(in a low voice)* Hats don't do that.
+> `hero` (*neutral*): No. They don't.
 
 **Cien años** *(capítulo 3, con Bram)*
 > `joric` (*neutral*): House Joric rescue. I was searching for survivors of the Silence.
@@ -277,5 +295,4 @@ Para que juzgues el tono. Aquí se juega con Juno.
 
 ## 14. Lo que necesito que decidas
 
-1. **¿El jugador puede ver que Contact es un gato?** La silueta lo dice desde el primer minuto. Mi propuesta: sí, y que los únicos que no lo pillan sean los hermanos.
-2. **Nombres** de los hermanos y de los demás.
+- **Los nombres** de los hermanos y de los demás. Los que hay son provisionales.
