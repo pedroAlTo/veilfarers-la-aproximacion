@@ -13,7 +13,7 @@ export function createStalkShow({ A, Nn, E, energy, lamp, puff, X, Y }) {
     ready(art) { skin = SKINS[STALK.skins[art]] || SKINS.amber; if (asked !== skin.file) fetch(skin.file); return !!pics; },
     draw(f, time) {
       if (!pics || !f.bend) return; const all = joints(f), n = f.links, k = f.k, lit = f.flash > 0 ? .6 : 0, at = i => [all[i][0] / k, all[i][1] / k, all[i][2]], grown = i => i === n - 1 ? .35 + .65 * f.fresh : 1, [sx, sy, sa] = at(n);
-      for (const [c] of LAYERS) { c.save(); c.imageSmoothingQuality = 'high'; c.translate(X(f.x0), Y(f.y0)); c.scale(-k, k * f.side); }
+      for (const [c] of LAYERS) { c.save(); c.imageSmoothingQuality = 'high'; c.translate(X(f.x0), Y(f.y0)); c.scale(-k * (f.face || 1), k * f.side); }
       piece('back', sx, sy, sa, 0); piece('dome', 0, 0, f.tilt || 0, 0); for (let i = 1; i <= n; i++) { const [x, y] = at(i); piece('ball', x, y, all[i - 1][2], lit, i === n ? grown(n - 1) : 1); }
       if (n) piece('link', ...at(0), lit, grown(0)); else piece('spike', sx, sy, sa, lit); piece('base', 0, 0, f.tilt || 0, 0); for (let i = 1; i < n; i++) piece('link', ...at(i), lit, grown(i)); if (n) piece('spike', sx, sy, sa, lit);
       for (const [c] of LAYERS) c.restore(); const soft = limbs(f).at(-4), end = limbs(f).at(-1), wound = f.s === 'coil' ? Math.min(1, f.wind / STALK.sting.coil) : 0; if (wound) { energy.burst('orange', X(end[0]), Y(end[1]), 5 + wound * 17 + Math.random() * 4, time * 6, .4 + wound * .6); lamp(end[0], end[1], 60 + wound * 90, skin.lamp, wound); } lamp(soft[0], soft[1], 130 * k * 4, f.hunt ? skin.lamp : skin.lamp.map(v => v * .65), f.flash > 0 ? 1.2 : .7); lamp(f.x0, f.y0, 300 * k, skin.lamp.map(v => v * .6), .6);

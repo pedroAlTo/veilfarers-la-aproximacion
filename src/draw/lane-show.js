@@ -103,13 +103,16 @@ export function createLaneShow({ A, Nn, E, S, energy, ring, line, box, block, la
       if (L.ward > 0) { const p = g.player, k = Math.min(1, L.ward); ring(X(p.x), Y(p.y), 34, '#7fe8ff', 2.5, 0, 1, .7, k); energy.burst('cyan', X(p.x), Y(p.y), 40, time * 3, .35 * k); lamp(p.x, p.y, 120, [.5, 1.4, 1.8], k); }
     },
     // Tongues of fire: a glow on the ground, then the head goes along the arch and leaves a body of flames.
-    fire(g, time, moving) {
+    columns(g, list, time, moving) {
       // The columns of energy: their foot shines and sparks, and then they come out at once, with a burst at each end.
-      if (g.world.columns.length && !sought) { sought = true; bringAll('giants/column').then(p => { light = p; }, e => { sought = false; console.error(e); }); }
-      for (const v of g.world.columns) {
-        if (!on(v.x, CY, 330)) continue; const s = columnAt(g, v); if (!s) continue; const x = X(v.x), y = Y(v.y), up = -v.side; if (s.warn != null) { if (light) flare(v, 1 + Math.min(7, Math.floor(s.warn * 8))); else energy.burst('gold', x, y, 9 + s.warn * 24 + Math.random() * 6, time * 6, .4 + s.warn * .6); lamp(v.x, v.y, 60 + s.warn * 120, [1.9, 1.3, .5], .4 + s.warn * .7); if (moving && Math.random() < .35 + s.warn * .5) puff({ look: 'spark', x: v.x + (Math.random() - .5) * 26, y: v.y, vx: (Math.random() - .5) * 60, vy: up * (60 + Math.random() * 170 * (.4 + s.warn)), life: .5, c: '#ffd76a' }); continue; }
+      if (list.length && !sought) { sought = true; bringAll('giants/column').then(p => { light = p; }, e => { sought = false; console.error(e); }); }
+      for (const v of list) {
+        if (!on(v.x, g.lane ? CY : v.y, 330)) continue; const s = columnAt(g, v); if (!s) continue; const x = X(v.x), y = Y(v.y), up = -v.side; if (s.warn != null) { if (light) flare(v, 1 + Math.min(7, Math.floor(s.warn * 8))); else energy.burst('gold', x, y, 9 + s.warn * 24 + Math.random() * 6, time * 6, .4 + s.warn * .6); lamp(v.x, v.y, 60 + s.warn * 120, [1.9, 1.3, .5], .4 + s.warn * .7); if (moving && Math.random() < .35 + s.warn * .5) puff({ look: 'spark', x: v.x + (Math.random() - .5) * 26, y: v.y, vx: (Math.random() - .5) * 60, vy: up * (60 + Math.random() * 170 * (.4 + s.warn)), life: .5, c: '#ffd76a' }); continue; }
         const end = v.y + up * v.high * s.out, h = COLUMN.half * 1.9 * s.thick; if (light) { const n = Math.floor(time * 14 + v.phase * 22) % 22; flare(v, s.out < 1 ? 9 + Math.min(8, Math.floor(s.out * 9)) : 18 + (n > 11 ? 22 - n : n), s.thick, .35 + .65 * s.thick); } else { energy.column('gold', x, Math.min(y, Y(end)), Math.max(y, Y(end)), h, time); energy.burst('gold', x, y, 30 * s.thick + 10, time * 7, .9); energy.burst('gold', x, Y(end), 24 * s.thick + 8, -time * 9, .95); } for (let q = 0; q <= 3; q++) lamp(v.x, v.y + up * v.high * s.out * q / 3, 130, [2, 1.35, .5], s.thick * (light ? .55 : 1)); if (moving && Math.random() < .5) puff({ look: 'spark', x: v.x, y: end, vx: (Math.random() - .5) * 190, vy: -up * Math.random() * 90, life: .4, c: '#ffe9a8' });
       }
+    },
+    fire(g, time, moving) {
+      this.columns(g, g.world.columns, time, moving);
       for (const v of g.world.tongues) {
         if (!on(v.x, 512, v.span + 60)) continue; const t = tongue(g, v); if (!t) continue; const [fx, fy] = arch(v, 0); if (t.warn != null) { for (const [q, r] of [[fx, 26], [arch(v, 1)[0], 15]]) { energy.burst('orange', X(q), Y(fy), r * (.5 + t.warn * 1.3) + Math.random() * 5, time * 5, .5 + t.warn * .5); lamp(q, fy, 60 + t.warn * 110, [2, .9, .25]); } if (moving) for (let i = 0; i < 2; i++) puff({ look: 'spark', x: fx + (Math.random() - .5) * 34, y: fy, vx: (Math.random() - .5) * 50, vy: -v.side * (70 + Math.random() * 130), life: .6, c: '#ffb347' }); continue; }
         // One body of fire, from red outside to white inside, thicker at its foot, with an edge that boils.

@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.42.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.43.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 92 naves (una por cada jefe, y una por cada casa, ancestro y facción), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -194,6 +194,17 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - El efecto no actúa en el Slipstream, como las evoluciones; el daño extra sí.
 - Las naves que salen con el arma evolucionada tienen el efecto desde el principio.
 - Se explica en el hangar, al desbloquear la nave y en la carta de mejora. Primeros números: el autor los afinará.
+
+## Los elementos laterales en las zonas normales (0.43.0)
+
+El autor: «podemos usar estos elementos en las zonas normales también?», «Ponlos en las zonas» y «en zonas normales si te atrapan deberían hacer mas daño que 1hp (…) deberian hacer el daño de un impacto fuerte».
+
+- **Reparto** (`src/data/snares.js`, `SNARES`): Star-Eater y The Maw, bocas y tentáculos; Orbital Garden, raíces; Amber Hive y The Shed Skin, aguijones y los que escupen miel; Precursor Forge, espinas de lava y tentáculos; Crystal Hollow, estalactitas; Eclipse Temple, columnas de energía.
+- **Colocación** (`src/rules/snares-map.js`): sobre suelo y techo reales, con dados propios (el resto del mapa no cambia), lejos de puertas, torretas y premios. Una boca que empieza cerrada solo sale si hay otro camino entre sus dos lados. No llegan a la sala del jefe.
+- **Reglas** (`src/rules/snares.js`): son las mismas funciones de las laterales (`lane-teeth`, `lane-stalks`, `lane-ice`, `lane-columns`, `lane-drops`) con `f.free`. Los tentáculos se giran (`f.face`) y solo persiguen a la nave que ven; las estalactitas tiemblan desde ambos lados y vuelven a colgar a los 30 s fuera de la pantalla; una boca cerrada se reabre cuando la nave se aleja. No son enemigos: no cuentan ni las buscan las armas, pero disparos, explosiones, láser y perlas les afectan. Los rayos y las armas que solo saltan entre enemigos, no.
+- **Daño:** que te atrape una (boca al cerrarse, tentáculo que te persigue, lo que cae, columna encendida) es un golpe fuerte como los de los jefes (`maul`, `SNARE.grab` .25 del casco antes del multiplicador: un 37 % sin escudo, menos con él). Luego hay 2,5 s sin otro. Rozar una quieta hace el daño de los rayos del mapa. La miel frena igual que en la lateral.
+- **Dibujo:** dientes, raíces y estalactitas se pintan sobre el mapa y encima se repinta solo el suelo de alrededor (`snares` y `fronts` en `src/draw/view.js`), así que la base nunca se ve.
+- **Probado:** `tests/snares.test.js`, fotos de las ocho zonas y capturas del modo desarrollador rehechas. Coste de dibujo: 0 a 7 ms sobre unos 70 en una máquina sin gráfica. El piloto de pruebas ya las esquiva: aguanta parecido en casi todas; The Maw y The Shed Skin son las más duras. **Pendiente:** que el autor diga si la dificultad es justa.
 
 ## Raíces del bosque y columna de energía del autor (0.42.0)
 

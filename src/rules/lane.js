@@ -20,7 +20,8 @@ import { weaponStats, nova as usePower, frozen } from './game.js';
 import { release, guide, burst, stepCharged } from './lane-shots.js';
 export const CY = MID * TILE, HALF = LANE.half * TILE;
 export const X0 = LANE_X * TILE, KEPT = ['weapons', 'evolved', 'turret', 'options', 'pearls'];
-export const left = g => g.lane.x - g.view.w, right = g => g.lane.x + g.view.w;
+// Out of the Slipstream, what these obstacles have around: nothing is left behind, and they wake up on the screen (rules/snares.js).
+export const left = g => g.lane ? g.lane.x - g.view.w : -1e9, right = g => g.lane ? g.lane.x + g.view.w : g.player.x + g.view.w;
 const height = g => Math.min(HALF, g.view.h) - 14;
 export const progress = g => clamp((g.lane.x - X0) / TILE / LANE.stop, 0, 1);
 export function enterLane(g) {

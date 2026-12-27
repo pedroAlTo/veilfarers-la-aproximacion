@@ -13,6 +13,7 @@ export * from './icicle-frames.js';
 export * from './spine-frames.js';
 export * from './icicles.js';
 export * from './teeth.js';
+export * from './snares.js';
 export * from './lane-shots.js';
 export * from './lane-arsenal.js';
 export * from './lane-masks.js';

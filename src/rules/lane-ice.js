@@ -2,7 +2,7 @@
 // Shots crack them in three steps, and then they come apart: each piece falls on its own, turning, and breaks against the ground.
 import { ICICLE as I, HANG } from '../data/index.js';
 import { emit } from './game.js';
-import { solidAt } from './world.js';
+import { solidAt, sight } from './world.js';
 import { right, left } from './lane.js';
 export const bodyOf = f => HANG[f.skin]['body' + f.shape];
 export const cracksOf = f => Math.max(I.cracks.filter(v => f.hp / f.max <= v).length, f.s === 'shake' ? 1 : f.s === 'fall' ? 2 : 0);
@@ -16,7 +16,7 @@ export function touchesIce(f, x, y, w = 0, h = 0) {
 }
 export function moveIce(g, f, dt) {
   f.s ||= 'hang'; f.drop ||= 0; f.max ||= f.hp; const long = bodyOf(f).long * f.k, p = g.player;
-  if (f.s === 'hang' && !f.stay && f.x0 < right(g) - 10 && f.x0 - p.x < f.near && f.x0 > p.x - 30) { f.s = 'shake'; f.wind = 0; emit(g, 'icecrack', { skin: f.skin, x: f.x0, y: f.out, k: f.k }); }
+  if (f.s === 'hang' && !f.stay && f.x0 < right(g) - 10 && f.x0 - p.x < f.near && f.x0 > p.x - (f.free ? f.near : 30) && (!f.free || p.y > f.out && sight(g.world, f.x0, f.out + long + 8, p.x, p.y))) { f.s = 'shake'; f.wind = 0; emit(g, 'icecrack', { skin: f.skin, x: f.x0, y: f.out, k: f.k }); }
   else if (f.s === 'shake' && (f.wind += dt) >= I.warn) { if (f.fate === 'scare') { f.s = 'hang'; f.stay = true; } else { f.s = 'fall'; f.v = 0; emit(g, 'loose', { skin: f.skin, x: f.x0, y: f.out, k: f.k }); } }
   else if (f.s === 'fall') { f.v = Math.min(I.top, f.v + I.g * dt); f.drop += f.v * dt; if (solidAt(g.world, f.x0 + (bodyOf(f).rows.at(-1)[0] + 6) * f.k * f.flip, f.y0 + f.drop + long - 5) && f.drop + f.y0 + long > f.out + 20) comeApart(g, f, f.v * .35); }
   else if (f.s === 'apart') {

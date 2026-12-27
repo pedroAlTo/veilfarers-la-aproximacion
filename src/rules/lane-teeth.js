@@ -1,5 +1,5 @@
 // The teeth of the flesh stage, and the roots of the forest one: mouths of several, one from the floor and the next from the ceiling. A closed one is opened by shooting its teeth, that go down for a while, tremble and shut at once; an open one shuts, tooth by tooth, on the ship that goes through. They never break. Numbers in data/teeth.js.
-import { TOOTH as T, TEETH, ROOT, ROOTS } from '../data/index.js';
+import { TOOTH as T, SNARE, TEETH, ROOT, ROOTS } from '../data/index.js';
 import { emit } from './game.js';
 import { left, right } from './lane.js';
 // The numbers of its kind, and its picture now: a root has one for each moment.
@@ -14,8 +14,10 @@ export function touchesTooth(f, x, y, w = 0, h = 0) {
 }
 export function moveTooth(g, f, dt) {
   f.s ||= f.trap ? 'open' : 'up'; f.up ??= f.trap ? kind(f).rest : 1; const p = g.player, { left: down, rest } = kind(f); f.old = f.s === 'up' ? (f.old ?? 9) + dt : 0; f.wind = (f.wind || 0) + dt; const say = type => emit(g, type, { x: f.x0, y: f.out, side: f.side, k: f.k, skin: f.skin });
-  if (f.s === 'open') { if (f.x0 - p.x < T.near && f.x0 - p.x > -T.near && !(g.lane.down > 0)) { f.s = 'warn'; f.wind = T.warn - T.trap; f.from = rest; say('toothwarn'); } }
-  else if (f.s === 'sink') { f.up = 1 - (1 - down) * Math.min(1, f.wind / T.sink) ** .7; if (f.wind >= T.sink) { f.s = 'low'; f.wind = 0; f.from = down; } }
+  if (f.s === 'open') { if (f.x0 - p.x < T.near && f.x0 - p.x > -T.near && !(g.lane?.down > 0) && (!f.free || (f.out - p.y) * f.side > -10 && (f.out - p.y) * f.side < f.high + 50)) { f.s = 'warn'; f.wind = T.warn - T.trap; f.from = rest; say('toothwarn'); } }
+  // In a normal map, a mouth that shut opens again when the ship is away, so that it can always come back.
+  else if (f.free && f.trap && f.s === 'up') { if (f.old - 9 > SNARE.reopen || f.old < 9 && f.old > SNARE.reopen) if (Math.hypot(f.x0 - p.x, f.y - p.y) > SNARE.away) { f.s = 'sink'; f.wind = 0; f.back = true; } }
+  else if (f.s === 'sink') { f.up = 1 - (1 - down) * Math.min(1, f.wind / T.sink) ** .7; if (f.wind >= T.sink) { f.s = f.back ? 'open' : 'low'; f.wind = 0; f.from = down; if (f.back) { f.up = rest; f.back = false; } } }
   else if (f.s === 'low' && f.wind >= T.low) { f.s = 'warn'; f.wind = 0; say('toothwarn'); }
   else if (f.s === 'warn' && f.wind >= T.warn) { f.s = 'snap'; f.wind = 0; }
   else if (f.s === 'snap') { f.up = f.from + (1 - f.from) * Math.min(1, f.wind / T.snap); if (f.wind >= T.snap) { f.s = 'up'; f.up = 1; f.hp = f.maxHp; emit(g, 'toothsnap', { x: f.x0, y: tipOf(f), side: f.side, k: f.k, skin: f.skin }); } }
