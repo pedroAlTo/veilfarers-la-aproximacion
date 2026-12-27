@@ -18,7 +18,7 @@ define(['exports'], (function (exports) { 'use strict';
   function createInput(surface, feel = 1) {
     if (!FEELS[feel]) feel = 1;
     const held = new Set(); let touch = null, touched = false, nova = false, power = false, thumb = false;
-    addEventListener('keydown', e => { const k = KEYS[e.code]; if (!k || e.ctrlKey || e.metaKey || e.target.closest?.('button')) return; e.preventDefault(); if (k === 'nova') nova ||= !e.repeat; if (k === 'power') power ||= !e.repeat; held.add(k); });
+    addEventListener('keydown', e => { const k = KEYS[e.code]; if (!k || e.ctrlKey || e.metaKey || e.target.closest?.('button, input')) return; e.preventDefault(); if (k === 'nova') nova ||= !e.repeat; if (k === 'power') power ||= !e.repeat; held.add(k); });
     addEventListener('keyup', e => held.delete(KEYS[e.code])); addEventListener('blur', () => held.clear());
     // Touch: a stick that appears wherever the finger lands.
     surface.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || touch) return; touched = true; touch = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, reach: reachOf(innerWidth, innerHeight, feel) }; try { surface.setPointerCapture(e.pointerId); } catch { /* the finger may be gone already */ } });

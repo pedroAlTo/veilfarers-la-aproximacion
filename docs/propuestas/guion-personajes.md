@@ -215,9 +215,9 @@ Los que aparecen y desaparecen. Para ellos tu libro pide tres cosas más: qué l
 
 ### Fourteen (`synthetic`) · rescate · el mismo día
 *Creer; si aprieta, sobrevivir.*
-- **Se ve.** Una unidad de rescate que rellena formularios. **No encaja:** tiene la cabeza cosida a mano, con hilo.
+- **Se ve.** Una unidad de rescate que rellena formularios. **No encaja:** tiene la cabeza cerrada con grapas, puestas a mano.
 - **Quiere** figurar en el diario como tripulación y no como carga. Lema: *There is no box for that.*
-- **Herida.** Cerró un bote al llegar a su cupo, catorce. Había una persona más: la que le cosió la cabeza. Entonces no significó nada. Desde las 14:27, sí.
+- **Herida.** Cerró un bote al llegar a su cupo, catorce. Había una persona más: la que le grapó la cabeza. Entonces no significó nada. Desde las 14:27, sí.
 - **Voz.** Informe administrativo que se va llenando de «yo». **Tic:** cuenta a los presentes cada vez que se cierra una puerta.
 - **Cede si** se lo pides por favor. Nadie lo había hecho.
 - **A bordo.** Pregunta en voz alta lo que nadie quiere oír. Lleva una lista de normas no escritas, y las lee.

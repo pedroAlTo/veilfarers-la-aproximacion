@@ -97,4 +97,7 @@ export const FLEET = {
   explorers: { tone: 'cyan', back: 24.4, fire: [[-4.9, 1], [4.9, 1]] },
   solara: { tone: 'orange', back: 19.0, fire: [[-5.4, 1], [5.4, 1]] },
   commerce: { tone: 'cyan', back: 27.3, fire: [[-3.9, 1], [3.9, 1]] },
+  goshawk: { tone: 'orange', back: 28.6, fire: [[0, 1.7]] },
+  swift: { tone: 'cyan', back: 19.2, fire: [[-5.2, 1.1], [5.2, 1.1]] },
+  aeon: { tone: 'violet', back: 32, fire: [[0, 1.1]] },
 };

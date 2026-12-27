@@ -17,3 +17,5 @@ arma_energia          freesound_community-sci-fi-energy-gun-39409
 arma_ametralladora    freesound_community-machine-gun-burst-43670
 premio_ruleta         floraphonic-playful-casino-slot-machine-jackpot-1-183922
 premio_especial       floraphonic-playful-casino-slot-machine-jackpot-3-183921
+com_vibracion         pwlpl-phone-vibration-377314
+com_estatica          dragon-studio-radio-static-323621

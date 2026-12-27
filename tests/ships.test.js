@@ -12,10 +12,10 @@ const quiet = o => { const g = newGame(o); g.pending = []; g.spawnWait = g.crate
 const run = (g, s, ask = {}) => { for (let i = 0; i < s * 60; i++) { g.pending = []; g.state = 'play'; step(g, ask); } };
 const memory = () => { let saved = null; return createLog(() => saved, v => { saved = v; }); };
 
-test('las 92 naves tienen dibujo, datos completos y una forma de conseguirse', () => {
-  const ids = Object.keys(SHIPS), log = memory(); assert.equal(ids.length, 92);
+test('las 95 naves tienen dibujo, datos completos y una forma de conseguirse', () => {
+  const ids = Object.keys(SHIPS), log = memory(); assert.equal(ids.length, 95);
   for (const id of ids) { const s = SHIPS[id]; assert.ok(FLEET[id], id + ' sin dibujo'); assert.ok(s.name && s.role && s.passive && s.power.name && s.power.text && s.bars.length === 4 && s.bars.every(n => n >= 1 && n <= 6) && s.hull > 0, id); for (const w of Object.keys(s.start)) assert.ok(WEAPONS[w], id); if (s.unlock) assert.ok(s.unlock.stat in log.totals && s.unlock.text, id); if (s.found != null) assert.equal(s.unlock.stat, 'ship_' + id); }
-  assert.equal(new Set(ids.map(id => SHIPS[id].name)).size, 92); assert.equal(new Set(ids.map(id => SHIPS[id].power.name)).size, 92); assert.equal(new Set(ids.map(id => SHIPS[id].passive)).size, 92);
+  assert.equal(new Set(ids.map(id => SHIPS[id].name)).size, 95); assert.equal(new Set(ids.map(id => SHIPS[id].power.name)).size, 95); assert.equal(new Set(ids.map(id => SHIPS[id].passive)).size, 95);
   STAGES.forEach((s, r) => { if (s.room || s.lane) assert.ok(ids.every(id => SHIPS[id].found !== r), s.name); }); const secret = ids.filter(id => SHIPS[id].secret); assert.deepEqual(secret, ['devourer', 'bubble']); assert.equal(SHIPS.devourer.unlock.stat, 'devourer');
 });
 test('cada poder hace daño o protege, se gasta y termina', () => {

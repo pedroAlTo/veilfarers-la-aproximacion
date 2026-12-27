@@ -1006,6 +1006,9 @@ define(['exports'], (function (exports) { 'use strict';
     explorers: s('Compass Rose', 'Four points that go out and find the way back', c(8, .24, { ring: true, v: 460, r: 13, look: 'orb', tone: 'gold', back: 300, again: .8 })),
     solara: s('Daybreak', 'A low sun that rises over everything', c(1, .8, { v: 300, r: 22, grow: 40, look: 'orb', tone: 'gold', again: .5, life: 1.6 })),
     commerce: s('Special Delivery', 'Three crates of something that explodes', c(3, .3, { fan: .6, v: 360, slow: .5, r: 17, look: 'orb', tone: 'gold', life: .9, pop: c(7, .12, { ring: true, v: 300, tone: 'orange' }) })),
+    goshawk: s('Both Barrels', 'Two shells side by side, and what they carry', c(2, .42, { rows: 26, v: 620, r: 15, tone: 'orange', pop: c(5, .1, { fan: 1.2, v: 420, r: 7, tone: 'gold' }) })),
+    swift: s('Crossed Blades', 'Two crescents that cross, go out and come back', c(2, .4, { rows: 60, sway: 90, v: 560, r: 20, look: 'crescent', back: 380, again: .8 })),
+    aeon: s('Held Breath', 'Erases every shot, and answers with one great orb', c(1, 1, { v: 240, r: 28, look: 'orb', tone: 'violet', again: .5 }), { clear: true }),
     bubble: s('Bubble Stream', 'Bubbles that float, bounce and burst', c(8, .16, { fan: 1.6, v: 230, slow: .5, r: 15, look: 'orb', bounce: true, life: 2, pop: c(3, .08, { ring: true, r: 6 }) })),
   };
 
@@ -1696,6 +1699,8 @@ define(['exports'], (function (exports) { 'use strict';
     amaranth: t(1.08, 1.8), joric: t(.86, 2.4, 2, { screen: .3 }), kurogane: t(1.18, 1, 1), solari: t(1.06, 2, 0, { mend: 1.3 }), valerius: t(1.04, 2.2, 0, { mend: 1.2 }), volkov: t(1.02, 1.2, 3), kaelen: t(1.04, 2, 1, { screen: .3 }),
     ailuran: t(1.3, 1, 0, { screen: .2 }), bloomstrider: t(1, 1.6, 1, { mend: 1.2 }), celestiari: t(1.2, 1.4, 0, { mend: 1.4 }), ethereal: t(1.22, 1.2), human: t(1.1, 1.4, 1), kryllian: t(.76, 1.6, 5), kryx: t(1.16, 1.2, 1), riftspinner: t(1.06, 1.6, 0, { screen: .2 }), synthetic: t(1.04, 1.6, 1),
     freefleet: t(1.34, 1.2), explorers: t(1.08, 1.8, 1), solara: t(.9, 2, 2, { mend: 1.3 }), commerce: t(.74, 2.4, 3, { screen: .3 }),
+    // Those of the endings of the story.
+    goshawk: t(1.14, 1.4, 2), swift: t(1.34, 1.2, 0, { screen: .2 }), aeon: t(1, 2, 1, { mend: 1.3 }),
     // Those that come with a weapon already evolved.
     lancer: t(.96, 1, 0, { evolved: 'laser' }), orrery: t(1.02, 1.2, 0, { evolved: 'pearl' }), diamond: t(1.08, 1, 0, { evolved: 'arc' }), singularity: t(1.06, 1, 0, { evolved: 'field' }), rocket: t(1.08, 1.2, 1, { evolved: 'missile' }), dynamo: t(1, 1.2, 0, { evolved: 'pylon' }), comet: t(1.24, .8, 0, { evolved: 'cannon' }),
   };
@@ -1784,6 +1789,17 @@ define(['exports'], (function (exports) { 'use strict';
     commerce: { name: 'True Balance', role: 'Stellar Commerce Guild', tone: 'cyan', hull: 142, damage: .98, start: { mines: 1, missile: 1 }, bars: [2, 6, 4], passive: 'Each chest it opens also repairs 25 hull', power: { name: 'Express Delivery', text: 'Four seconds: it drops its cargo on both sides, and the cargo explodes.', life: 4 }, unlock: { stat: 'chests', need: 40, text: 'Open 40 chests in total' } },
   };
 
+  // The three ships of the story: one for each of its endings. Until then they are three shadows in the hangar, and nothing says which ending.
+  // The same fields as in ships.js; what they do is in rules/endings.js. Their pictures are the author's (package VeilFarers-Historia: Azor, Vencejo and Eon).
+  // `ENDINGS`: ship and ending. Their names, their powers and their numbers are a first idea: the author will tune them.
+  const ENDINGS = { goshawk: 'home', swift: 'order', aeon: 'box' };
+  const won = id => ({ stat: 'end_' + ENDINGS[id], need: 1, text: 'Reach one of the three endings of the story' });
+  const TROPHIES = {
+    goshawk: { name: 'Goshawk', role: 'Interceptor', tone: 'orange', hull: 104, damage: 1.03, start: { cannon: 1, missile: 1 }, bars: [5, 3, 5], passive: '+1.5% damage for each enemy close by, up to +24%', power: { name: 'Stoop', text: 'Four seconds: golden blades dive from above on the thickest crowds.', life: 4 }, unlock: won('goshawk') },
+    swift: { name: 'Swift', role: 'Duelist', tone: 'cyan', hull: 88, damage: 1.03, start: { laser: 1, cannon: 1 }, bars: [6, 2, 5], passive: 'The first hit on an enemy that is still whole deals 50% more', power: { name: 'Scissors', text: 'Three and a half seconds: two long blue beams open and close ahead.', life: 3.5 }, unlock: won('swift') },
+    aeon: { name: 'Aeon', role: 'Precursor relic', tone: 'violet', hull: 100, damage: 1, start: { pearl: 1, field: 1 }, bars: [4, 3, 6], passive: '+1% damage for each minute of the run, up to +30%', power: { name: 'Quiet Hour', text: 'Five seconds: nothing near it moves. When time comes back, it comes back all at once.', life: 5 }, unlock: won('aeon') },
+  };
+
   // The ships. `start`: weapons it brings. `bars`: speed, armour and fire on the title screen, from 1 to 6.
   // `power` takes the place of the Nova: it is charged with Hope. `unlock`: what has to be reached, over all the games.
   // A ship with `secret` shows only that hint until it opens. A ship with `found` waits adrift in that region, behind a wall that breaks, one in each game. The others open with totals or missions (`done_` and the mission).
@@ -1829,6 +1845,7 @@ define(['exports'], (function (exports) { 'use strict';
     ...FLEET2,
     ...FLAGSHIPS,
     ...HOUSES,
+    ...TROPHIES,
   };
   for (const id in PRIZES) Object.assign(SHIPS[id], prize(id));
   // Its speed, its shield and its armour are in traits.js. The bars of the hangar, from 1 to 6, come from them: speed, hull, shield and attack.
@@ -1906,7 +1923,13 @@ define(['exports'], (function (exports) { 'use strict';
     amp_area: { name: 'Area Amplifier', what: 'area', text: 'Multiplies the surface that your attacks cover.' },
     amp_duration: { name: 'Duration Amplifier', what: 'duration', text: 'Multiplies how long your fires, fields, traps and states last.' },
     amp_haste: { name: 'Frequency Amplifier', what: 'fire frequency', text: 'Multiplies how often your weapons fire.' },
+    // This one multiplies nothing: it listens (rules/sounder.js).
+    amp_echo: { name: 'Echo Sounder', what: 'reach', echo: true, text: 'Marks the secrets that the ship passes near.' },
   };
+  // How far it hears, in units of the map: from what is about to be touched to more than a screen away.
+  const ECHO = { near: 240, far: 1200 }, echoReach = n => n > 0 ? Math.round((ECHO.near + (ECHO.far - ECHO.near) * (Math.min(n, AMP_TOP) - 1) / (AMP_TOP - 1)) / 10) * 10 : 0;
+  // What one gives at a level, as it is written on the cards.
+  const ampSay = (id, n) => AMPS[id].echo ? `${echoReach(n)} m` : ampText(n);
 
   // Which theme sounds in each place. The files are in src/sound/music; loops.json (scripts/sound.py) says where each one starts again.
   // Sci-Fi Action is for the places and Epic Adventure for the bosses, as the author asked.
@@ -2160,7 +2183,19 @@ define(['exports'], (function (exports) { 'use strict';
   "nope": [["ui_switch33",0.22,0.8]],
   "spin": [["premio_ruleta",0.5]],
   "spin:rare": [["premio_especial",0.6]],
-  "perk": [["ui_switch33",0.25,1.2],["confirmation_004",0.25,1.12,0,0,0.06]]
+  "perk": [["ui_switch33",0.25,1.2],["confirmation_004",0.25,1.12,0,0,0.06]],
+  "sounded": [["bong_001",0.1,2.6],["glass_005",0.07,1.5,0,0,0.12]],
+  "ring": [["com_vibracion",0.12]],
+  "pickup": [["open_001",0.2,1.2]],
+  "visor": [["maximize_006",0.05,1.2]],
+  "link": [["com_estatica",0.1,1,0.5,0.06]],
+  "unlink": [["com_estatica",0.07,1.25,0.26,0.06]],
+  "cut": [["com_estatica",0.2,0.9,1.1]],
+  "thud": [["golpe_roca",0.4,0.62],["boom",0.2,0.6]],
+  "blackout": [["minimize_005",0.5,0.4],["over",0.4,0.6,2]],
+  "hum": [["thruster",0.32,0.5],["maximize_005",0.16,0.6]],
+  "open": [["boom",0.3,0.8,1.2],["maximize_005",0.2,0.8,0,0,0.1]],
+  "lampout": [["glass_002",0.4,0.6],["exp_escombros",0.35,1.1],["minimize_005",0.3,0.5,0,0,0.2]]
   }
   ;
 
@@ -2203,6 +2238,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.DREAD = DREAD;
   exports.DRIFT = DRIFT;
   exports.DUELS = DUELS;
+  exports.ENDINGS = ENDINGS;
   exports.EVENTS = EVENTS;
   exports.EVO_RISE = EVO_RISE;
   exports.FAIR = FAIR;
@@ -2307,9 +2343,10 @@ define(['exports'], (function (exports) { 'use strict';
   exports.WRECK = WRECK;
   exports.WRECK_WORDS = WRECK_WORDS;
   exports.ampGain = ampGain;
-  exports.ampText = ampText;
+  exports.ampSay = ampSay;
   exports.bossAt = bossAt;
   exports.crowdAt = crowdAt;
+  exports.echoReach = echoReach;
   exports.fifth = fifth;
   exports.gradeAt = gradeAt;
   exports.ownName = ownName;

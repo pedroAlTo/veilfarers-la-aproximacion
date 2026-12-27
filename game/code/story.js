@@ -1,0 +1,615 @@
+define(['exports'], (function (exports) { 'use strict';
+
+  // Who speaks in the story and how each one is written on the visor. The portraits are in src/art/comms (scripts/comms.py), with their ten gestures in this order.
+  const GESTURES = ['neutral', 'surprise', 'complicity', 'fear', 'laughter', 'embarrassment', 'flirtation', 'boredom', 'fury', 'sadness'];
+  // `c`: the colour of the name. `holo`: it always speaks from another ship. The rest are in colour once they are on board (rules/tale.js, `aboard`).
+  const CAST = {
+    hero: { name: 'Kai', c: '#7fdcff' },
+    heroine: { name: 'Juno', c: '#ffb27a' },
+    synthetic: { name: 'Fourteen', c: '#c9d6e4' },
+    kryx: { name: 'Hask', c: '#ff8f6b' },
+    kryllian: { name: 'Tikka', c: '#ffd36b' },
+    pilot: { name: 'Ivo', c: '#8ef0b0' },
+    'rift-spinner': { name: 'Seventh Thread', c: '#cda2ff' },
+    captain: { name: 'Captain Okoro', c: '#9fd0ff', holo: true },
+    contact: { name: 'Unknown Contact', c: '#8fe9e0', holo: true },
+    corsair: { name: 'Commander Corvane', c: '#ff7d7d', holo: true },
+    // Nobody knows it, so the visor gives no name.
+    devourer: { name: '', c: '#d8e6ea', holo: true },
+  };
+  // Voices that nobody sees: the visor shows a figure of static.
+  const VOICES = { station: 'Station', miner: 'Beacon', buoy: 'Beacon', carrier: 'Beacon', cutter: 'Beacon', lamp: 'Lamp', launch: 'Launch' };
+  // The two of the ship. The player is one, and the other one sits beside.
+  const TWINS = ['hero', 'heroine'], other = me => me === 'hero' ? 'heroine' : 'hero';
+  const DEFAULT_NAME = { hero: 'Kai', heroine: 'Juno' }, NAME_MOST = 12;
+
+  // Chapter One, One Box. The script, with what each scene is for, is docs/propuestas/guion-capitulo-1.md.
+  // A line is [who, gesture, words]. {K} and {J} are the names of the two; {ME}, the one of the player.
+  //   { when, lines }: only if it is so. { ask }: what can be answered, and always that nothing is said. { act }: something that changes on the way.
+  //   `stop`: the run waits, and the player goes on with a button. Without it the words go by while flying.
+  // `S` is the state of the story (rules/tale.js), and its verbs `rel` and `board` are given by the rules.
+  const silent = [['synthetic', 'neutral', 'No answer. I will write "the captain".'], ['hero', 'laughter', "Ha! That's me."], ['heroine', 'boredom', 'That is nobody, {K}.']];
+  const ONE = {
+    dock: { stop: true, lines: [
+      ['synthetic', 'neutral', 'Threshold Station, Dock Nine. State the name of the captain.'],
+      ['hero', 'complicity', '{K} Marrow.'],
+      ['heroine', 'boredom', '{J} Marrow.'],
+      ['synthetic', 'neutral', 'The form has one box.'],
+      ['heroine', 'neutral', 'Then write small.'],
+      ['synthetic', 'neutral', 'The form does not write small.'],
+      { ask: S => S.me === 'heroine' ? [
+        { say: '{J} Marrow. Captain.', mood: 'neutral', act: S => { S.flags.box = 'heroine'; S.rel('hero', -1); }, lines: [['hero', 'sadness', 'Every time.'], ['heroine', 'complicity', "I'll let you honk the horn."]] },
+        { say: "Put his name. He's practiced the signature since he was nine.", mood: 'complicity', act: S => { S.flags.box = 'hero'; S.rel('hero', 1); }, lines: [['hero', 'surprise', '…Really?'], ['heroine', 'boredom', 'Sign before I change my mind.']] },
+        { act: S => { S.flags.box = 'captain'; }, lines: silent },
+      ] : [
+        { say: '{K} Marrow. Captain. I own the jacket.', mood: 'complicity', act: S => { S.flags.box = 'hero'; S.rel('heroine', -1); }, lines: [['heroine', 'boredom', 'You own a jacket.'], ['hero', 'complicity', 'It has stripes.']] },
+        { say: "Put her name. She'd only correct mine.", mood: 'neutral', act: S => { S.flags.box = 'heroine'; S.rel('heroine', 1); }, lines: [['heroine', 'surprise', '…Thank you.'], ['heroine', 'complicity', 'It\'s "Marrow" with two Rs.']] },
+        { act: S => { S.flags.box = 'captain'; }, lines: silent },
+      ] },
+      ['synthetic', 'neutral', 'Cargo, one crate. Sender, blank. Recipient, blank.'],
+      ['hero', 'complicity', "That's what we said when they paid us."],
+      ['heroine', 'boredom', 'That\'s what I said. You said "cool".'],
+      ['synthetic', 'neutral', 'A blank crate requires a witness. This unit will board.'],
+      { act: S => S.board('synthetic') },
+      ['synthetic', 'neutral', 'This unit counts two chairs and one captain.'],
+      ['hero', 'embarrassment', "It's a long story."],
+      ['heroine', 'boredom', "It's a short story. He's wrong."],
+      ['station', '', 'AUTHORIZATION NOT RECOGNIZED. DOCK SEALED.'],
+      ['synthetic', 'neutral', 'Station security objects to the crate.'],
+      ['heroine', 'neutral', 'Objects how?'],
+      ['synthetic', 'neutral', 'With lasers.'],
+    ] },
+    // 14:11. It rings for twenty seconds, and nothing says what for.
+    hask: { lines: [
+      ['kryx', 'complicity', "You're late for lunch. Both of you."],
+      ['hero', 'embarrassment', "We're working, Hask."],
+      ['kryx', 'neutral', "I can hear the working. Who's flying?"],
+      ['heroine', 'complicity', 'The captain.'],
+      ['kryx', 'laughter', 'That is not an answer and you know it.'],
+      ['kryx', 'neutral', 'Belt run today, with the miners. Two plates out. Call me after the gate.'],
+    ] },
+    // 14:19. Two calls at once.
+    okoro: { lines: [
+      ['captain', 'neutral', 'Emergency operations, Captain Okoro, to all stations.'],
+      ['captain', 'fear', "The gates are logging faults that haven't happened yet."],
+      ['captain', 'neutral', 'Do not enter the gates. Keep your repeaters on the air.'],
+      ['synthetic', 'neutral', 'Notice. Shuttle Nine is adrift. Forty-one persons aboard.'],
+      { act: S => { S.calls = true; } },
+      ['hero', 'fear', 'Those people are right there. I can see the windows.'],
+      ['heroine', 'fear', "If that repeater dies, six hundred ships don't hear her."],
+    ] },
+    shuttle: { lines: [
+      ['synthetic', 'neutral', 'Shuttle Nine is clear. Forty-one persons. They are waving.'],
+      ['hero', 'laughter', 'Wave back!'],
+      ['heroine', 'sadness', "The repeater's gone quiet."],
+    ] },
+    repeater: { lines: [
+      ['captain', 'complicity', 'Six hundred ships confirm. Whoever is holding that repeater, thank you.'],
+      ['hero', 'sadness', "Shuttle Nine isn't answering."],
+      ['heroine', 'sadness', 'I know.'],
+    ] },
+    neither: { lines: [['synthetic', 'neutral', 'No assistance was rendered. The form does have a box for that.']] },
+    surrender: { lines: [['station', '', 'SURRENDER THE CRATE.'], ['hero', 'complicity', 'Counteroffer. No.']] },
+    withdrawn: { lines: [['synthetic', 'neutral', 'Station security has withdrawn its objection.']] },
+    // 14:26
+    gate: { lines: [
+      ['heroine', 'fear', 'Okoro said not to enter the gates.'],
+      ['hero', 'fear', "Okoro isn't on an exploding dock!"],
+      ['synthetic', 'neutral', 'The crate is making a sound.'],
+      ['heroine', 'surprise', 'Since when?'],
+      ['synthetic', 'neutral', 'Nine minutes. There was no box for it.'],
+    ] },
+    // After the ten seconds without a sound.
+    after: { stop: true, lines: [
+      ['synthetic', 'surprise', 'The form has one box.'],
+      ['synthetic', 'fear', 'I… do not like the box.'],
+      ['hero', 'surprise', 'Did it just say "I"?'],
+      ['synthetic', 'fear', 'I did. Is that allowed?'],
+      ['heroine', 'complicity', 'It is on this ship.'],
+      { gap: true },
+      ['heroine', 'neutral', 'Do you have a name?'],
+      ['synthetic', 'neutral', 'Fourteen.'],
+      { act: S => { S.flags.named = true; } },
+      ['hero', 'neutral', "That's a number."],
+      { act: S => S.meet('synthetic') },
+      ['synthetic', 'complicity', 'It is mine.'],
+      { gap: true },
+      ['heroine', 'fear', "No stations. No gates. There's nobody on the network."],
+      ['heroine', 'sadness', "There's no network."],
+      { when: S => S.flags.hask, lines: [['hero', 'sadness', 'Hask said to call after the gate.']] },
+      { when: S => !S.flags.hask, lines: [['hero', 'sadness', "We've got one missed call."], ['heroine', 'sadness', 'I know. I can see it too.']] },
+    ] },
+    contact: { stop: true, lines: [
+      ['contact', 'neutral', 'Do not switch off the crate. That one is free.'],
+      ['heroine', 'neutral', 'Who is this?'],
+      ['contact', 'neutral', 'That one is not.'],
+      ['hero', 'flirtation', 'Nice hat.'],
+      ['contact', 'surprise', '…Thank you.'],
+      { gap: true },
+      ['heroine', 'neutral', 'Fine. How much is a question?'],
+      ['contact', 'neutral', 'One true answer. Yours, for mine.'],
+      ['hero', 'complicity', "Deal. Where'd you get the hat?"],
+      ['heroine', 'fury', '{K}!'],
+      ['contact', 'embarrassment', '…From my mother. We are even.'],
+      { gap: true },
+      ['contact', 'neutral', 'Two calls ahead. You will reach one of them.'],
+      ['heroine', 'neutral', 'Why only one?'],
+      ['contact', 'fear', 'It is fifteen minutes behind you. You will owe me for that.'],
+      ['hero', 'fear', 'Sorry. It?'],
+      { off: true },
+    ] },
+    calls: { lines: [
+      ['miner', '', 'MINER. HULL OPEN. TWO ASLEEP.'],
+      { when: S => S.flags.hask, lines: [['hero', 'fear', 'Miners. Hask was on a belt run today.']] },
+      ['buoy', '', 'RACE BUOY SEVEN. TWO ASLEEP. PLEASE.'],
+      { when: S => S.me === 'heroine', lines: [['hero', 'fear', 'Someone patched that hull from the inside.']] },
+      { when: S => S.me === 'hero', lines: [['heroine', 'neutral', 'Whoever dropped a race buoy here knew a way through.']] },
+    ] },
+    // Killed before 14:27: a different one each time.
+    back1: { lines: [['hero', 'surprise', 'Did we just—'], ['heroine', 'fear', "Don't say it."]] },
+    back2: { lines: [['heroine', 'surprise', "I've had this exact headache before."], ['hero', 'boredom', 'Same one? Or a similar one?']] },
+    back3: { lines: [['synthetic', 'surprise', 'This unit has a record of something that has not happened.'], ['synthetic', 'neutral', 'It will be filed under "other".']] },
+  };
+  // What the two of the crew say to each other in a quiet moment: one in each run.
+  const DUOS = {
+    hero: [
+      [['synthetic', 'neutral', 'The cabin has four active alarms.'], ['hero', 'complicity', "Five. One's shy."]],
+      [['hero', 'complicity', 'Are you enjoying this?'], ['synthetic', 'neutral', 'There is no box for that.'], ['hero', 'neutral', "I'll draw you one."]],
+      [['hero', 'complicity', 'Want to hear a joke?'], ['synthetic', 'neutral', 'This unit has one on file. It is nine pages.'], ['hero', 'surprise', '…Go on.']],
+    ],
+    heroine: [
+      [['synthetic', 'neutral', "This unit found an error in the ship's log."], ['heroine', 'boredom', "That's not an error. That's my brother."]],
+      [['heroine', 'neutral', 'You count us every time a door shuts.'], ['synthetic', 'neutral', 'Yes.'], ['heroine', 'neutral', 'Why?'], ['synthetic', 'neutral', 'The reason is blank.']],
+      [['synthetic', 'neutral', 'Form Twelve takes two signatures.'], ['heroine', 'surprise', 'Two? Who uses that one?'], ['synthetic', 'neutral', 'Nobody. It was discontinued.']],
+    ],
+  };
+
+  // Chapter Two, Dead Reckoning. The script is docs/propuestas/guion-capitulo-2.md. The portal taken at the end of the first one says where it is played:
+  // `belt`, the miners, or `graveyard`, the buoy. How it is written: chapter-one.js.
+  const A = S => S.route === 'belt', B = S => S.route === 'graveyard', knows = S => S.flags.hask;
+  // Hask wakes up in either of the two, sooner or later.
+  const lunch = [
+    ['kryx', 'neutral', "You're late for lunch."],
+    ['hero', 'laughter', 'Hask!'],
+    { when: knows, lines: [['hero', 'embarrassment', 'You said to call after the gate.'], ['kryx', 'complicity', 'So. You call. Good.']] },
+    { when: S => !knows(S), lines: [{ act: S => { S.missed = false; } }, ['heroine', 'complicity', 'Returning your call, Hask.'], ['kryx', 'boredom', 'You took your time.']] },
+    ['kryx', 'boredom', "You have no smell on this thing. I don't like it. Open the door."],
+    { act: S => S.board('kryx') },
+    ['kryx', 'neutral', 'Smoke. A dock. A robot. No breakfast.'],
+    ['kryx', 'neutral', 'Where is the rest of my ship?'],
+  ];
+  const winning = [['pilot', 'fear', "Who's behind me?"], ['synthetic', 'neutral', 'Nobody is behind you.'], ['pilot', 'complicity', "…Good. Means I'm winning."]];
+  const TWO = {
+    debt: { stop: true, lines: [
+      ['contact', 'neutral', 'You arrived. You owe me for one warning.'],
+      ['hero', 'complicity', 'Put it on the tab.'],
+      ['contact', 'boredom', 'There is no tab. What name is on the form?'],
+      { when: S => S.flags.box === 'hero', lines: [['heroine', 'neutral', '{K} Marrow. Why?']] },
+      { when: S => S.flags.box === 'heroine', lines: [['heroine', 'neutral', '{J} Marrow. Why?']] },
+      { when: S => S.flags.box === 'captain', lines: [['heroine', 'boredom', '"The captain." That\'s all it says.']] },
+      ['contact', 'surprise', '…'],
+      ['contact', 'neutral', 'We are even.'],
+      ['hero', 'surprise', "That's it? That's all you wanted?"],
+      ['contact', 'fear', 'It was a great deal.'],
+      { gap: true },
+      ['hero', 'complicity', 'Does the hat come in other colors?'],
+      ['contact', 'neutral', 'I could not tell you.'],
+      ['hero', 'complicity', 'Trade secret. Respect.'],
+    ] },
+    // The still ships on the way, by what was done at the dock.
+    hulls: { lines: [
+      { when: S => S.flags.dock === 'repeater', lines: [['synthetic', 'neutral', 'Shuttle Nine. Forty-one persons. All asleep.'], ['hero', 'fear', 'Asleep. Not… Okay. Asleep is okay.'], ['heroine', 'sadness', 'Mark it. We come back for it.']] },
+      { when: S => S.flags.dock === 'shuttle', lines: [['heroine', 'sadness', 'Those hull numbers. They were all in range of that repeater.'], ['hero', 'sadness', 'How many?'], ['heroine', 'neutral', "I've stopped reading them out."]] },
+      { when: S => S.flags.dock === 'neither', lines: [['synthetic', 'neutral', 'Shuttle Nine. And the ones who did not hear.'], ['synthetic', 'sadness', 'I still have the form. I would like to lose it.']] },
+    ] },
+    rocks: { lines: [
+      ['hero', 'embarrassment', 'Rocks. I was hoping for, you know. Home.'],
+      ['heroine', 'neutral', "Half a freighter, dead ahead. That's our beacon."],
+      ['hero', 'fear', "Where's the other half?"],
+      ['synthetic', 'neutral', 'Not here. I looked. I looked twice.'],
+    ] },
+    corvane: { stop: true, lines: [
+      ['corsair', 'complicity', 'Good afternoon. Do mind the hulls.'],
+      ['hero', 'surprise', 'You live here?'],
+      ['corsair', 'neutral', "I tidy up here. May I have your ship? I've already measured it."],
+      ['heroine', 'boredom', 'No.'],
+      ['corsair', 'complicity', 'No hurry. Nobody leaves.'],
+      { gap: true },
+      ['synthetic', 'fear', 'There are people asleep in these ships.'],
+      ['corsair', 'neutral', "Yes. I'm very quiet."],
+      ['corsair', 'complicity', "Every hull here was somebody's last mistake. I merely tidy up."],
+      { off: true },
+      ['hero', 'neutral', 'You can hang up now.'],
+      ['heroine', 'neutral', 'I was going to.'],
+    ] },
+    found: { lines: [
+      { when: A, lines: [
+        ['synthetic', 'neutral', 'Two asleep. One is at the radio. One hand is on the receiver.'],
+        ['synthetic', 'neutral', 'The table is set for two. There is a red scarf.'],
+        ['hero', 'surprise', 'What kind of red scarf?'],
+        ['synthetic', 'neutral', 'The kind with soup on it.'],
+        ['heroine', 'fear', 'Open it. Fourteen, please. Open it.'],
+        ['synthetic', 'surprise', '…You said please.'],
+      ] },
+      { when: B, lines: [
+        ['synthetic', 'surprise', 'Two asleep. Somebody tied them together. With rope.'],
+        ['heroine', 'neutral', 'Can you open it?'],
+        ['synthetic', 'neutral', 'Yes. I was asking if I should.'],
+        ['hero', 'complicity', 'Please.'],
+        ['synthetic', 'surprise', '…You said please.'],
+      ] },
+    ] },
+    awake: { stop: true, lines: [
+      { when: A, lines: [
+        ...lunch,
+        ['synthetic', 'sadness', 'There is no rest. There is a patch.'],
+        ['kryllian', 'fear', 'Nobody touches the patch.'],
+        { gap: true },
+        ['heroine', 'surprise', "You did that? From the inside? That's good work."],
+        ['kryllian', 'embarrassment', 'It is not good work. It is half of it.'],
+        { act: S => S.board('kryllian') },
+        ['kryllian', 'complicity', 'Good afternoon, engine. Who did this to you?'],
+        ['hero', 'embarrassment', "Hi. I'm the pilot."],
+        ['kryllian', 'neutral', 'Yes. I can see that.'],
+      ] },
+      { when: B, lines: [
+        ...winning,
+        { gap: true },
+        ['rift-spinner', 'complicity', 'Thank you for the soup.'],
+        ['hero', 'surprise', 'What soup?'],
+        ['rift-spinner', 'neutral', 'Ah. We have not had it yet.'],
+        { act: S => { S.board('pilot'); S.board('rift-spinner'); } },
+        ['pilot', 'complicity', 'Nice ship. Retro. Last one to the galley buys.'],
+        ['rift-spinner', 'neutral', 'Do not run. You will have tripped.'],
+        { thud: true },
+        ['pilot', 'embarrassment', "I'm fine!"],
+      ] },
+    ] },
+    day: { lines: [
+      { when: A, lines: [
+        ['kryllian', 'boredom', 'Your engine is two years out of date.'],
+        ['hero', 'boredom', "It's new. We put it in this spring."],
+        ['kryllian', 'surprise', 'Which spring?'],
+        ['heroine', 'fear', '…What day is it, for you?'],
+        ['kryllian', 'neutral', 'Two years and a month since the gates stopped.'],
+        ['hero', 'fear', 'They stopped an hour ago.'],
+        { gap: true },
+        ['synthetic', 'surprise', 'Both clocks say 14:27. They do not agree on the year.'],
+        ['kryllian', 'sadness', 'Does the cook know?'],
+        ['heroine', 'sadness', 'The cook is making soup.'],
+        ['hero', 'sadness', "Then let's have soup."],
+      ] },
+      { when: B, lines: [
+        ['pilot', 'complicity', "Nobody's flown one of these since the gates stopped."],
+        ['hero', 'surprise', 'That was an hour ago.'],
+        ['pilot', 'laughter', 'A year. Good one, though. …That was a joke, right?'],
+        ['rift-spinner', 'neutral', 'What is a gate?'],
+        ['synthetic', 'surprise', 'Three clocks. One hour. Three different years.'],
+        ['heroine', 'fear', 'Check them again.'],
+      ] },
+    ] },
+    crate: { lines: [
+      { when: A, lines: [
+        ['kryllian', 'neutral', 'I was testing an engine. Crossing without a gate.'],
+        ['heroine', 'neutral', 'Did it work?'],
+        ['kryllian', 'embarrassment', 'It broke. I want to know where.'],
+        ['kryllian', 'neutral', 'You need a part that keeps time off you. Nobody has one.'],
+        ['synthetic', 'neutral', 'The crate is purring.'],
+        ['kryllian', 'surprise', '…What is in the crate?'],
+      ] },
+      { when: B, lines: [
+        ['pilot', 'neutral', 'People jump without gates now. Some come out.'],
+        ['rift-spinner', 'neutral', 'They go in bare. You went in dressed.'],
+        ['heroine', 'surprise', 'Dressed in what?'],
+        ['rift-spinner', 'complicity', 'It is purring, in your hold.'],
+      ] },
+    ] },
+    lamp: { lines: [
+      ['lamp', '', 'ALL CLEAR. ALL CLEAR. LAST ONE THROUGH BUYS.'],
+      { when: A, lines: [
+        ['kryllian', 'neutral', 'Clean cuts on those hulls. Good saw. Somebody feeds here.'],
+        ['kryllian', 'fury', 'A light with no keeper is a trap. Break it.'],
+        ['kryx', 'neutral', 'No. My pack sees a light, my pack goes to it.'],
+        ['kryx', 'sadness', 'Leave it on.'],
+      ] },
+      { when: B, lines: [
+        ['hero', 'laughter', "Hey, that's your line!"],
+        ['pilot', 'embarrassment', 'Everybody says that.'],
+        ['heroine', 'neutral', 'Nobody says that.'],
+        ['pilot', 'fury', "It's a lie. Shoot it. Just shoot it."],
+        ['rift-spinner', 'sadness', 'Do not cut it. They are all holding on.'],
+      ] },
+      { when: S => S.me === 'heroine', lines: [['hero', 'fear', "It's the only light they've got."]] },
+      { when: S => S.me === 'hero', lines: [['heroine', 'neutral', 'Every time it blinks, somebody else comes.']] },
+    ] },
+    broken: { lines: [
+      { when: A, lines: [['kryx', 'sadness', 'Now it is dark for everyone.']] },
+      { when: B, lines: [['rift-spinner', 'sadness', 'There they go. More than six, this time.']] },
+      ['contact', 'neutral', 'The light on the left is out. Good.'],
+      ['heroine', 'surprise', 'You can see it from there?'],
+      ['contact', 'embarrassment', '…That is a question.'],
+    ] },
+    left: { lines: [
+      { when: A, lines: [['kryllian', 'sadness', "It works perfectly. That's the problem."]] },
+      { when: B, lines: [['pilot', 'sadness', "Okay. It's your ship. Okay."]] },
+      ['contact', 'neutral', 'The light on the left is still on. I noticed.'],
+    ] },
+    deal: { stop: true, lines: [
+      { when: A, lines: [
+        ['launch', '', 'MESSAGE FROM THE COMMANDER. PLEASE DO NOT SHOOT.'],
+        ['corsair', 'neutral', 'Good afternoon. This is a recording. I do apologize.'],
+        ['corsair', 'complicity', "You'll now say something rude. I'll wait."],
+        ['hero', 'embarrassment', "…Well, now I don't want to."],
+        ['corsair', 'neutral', 'Thank you. Very colorful.'],
+        { when: S => S.flags.lamp === 'broken', lines: [['corsair', 'sadness', 'If you broke my lamp: that was my good lamp.']] },
+        { gap: true },
+        ['corsair', 'neutral', 'You cross, and you arrive awake. May I ask how?'],
+        ['corsair', 'complicity', 'Tell the launch. It will leave you a guest of mine.'],
+        ['corsair', 'sadness', 'A young pilot. I would rather not keep this one.'],
+        ['heroine', 'neutral', 'At least he says good afternoon.'],
+        ['hero', 'neutral', '…'],
+      ] },
+      { when: B, lines: [
+        ['corsair', 'neutral', "You cross, and you arrive awake. May I ask how? I'm asking."],
+        ['corsair', 'complicity', "I'd part with a guest. A cook, by the scarf."],
+        ['hero', 'fear', 'Hask.'],
+        ['heroine', 'fear', "Don't say the name. He'll raise the price."],
+        ['corsair', 'complicity', 'A friend! How nice. The price is the same.'],
+        ['rift-spinner', 'complicity', 'Ah. The soup.'],
+      ] },
+      { when: S => S.me === 'heroine', lines: [['hero', 'fear', "Tell him anything. There's a person in there."]] },
+      { when: S => S.me === 'hero', lines: [['heroine', 'fear', 'If he can cross, he takes that saw everywhere.']] },
+      { ask: S => [
+        { say: S.me === 'heroine' ? "It's the crate. It keeps time off us." : "It's the box. We don't know how. Now let go.", mood: 'fear', act: S => { S.flags.deal = 'truth'; S.rel('hero', 1); S.rel('heroine', -1); }, lines: [
+          { when: A, lines: [['corsair', 'surprise', 'If this one is playing, you told the truth. I recorded it last.']] },
+          { when: B, lines: [['corsair', 'surprise', "The truth. I'd forgotten the sound of it."], ['corsair', 'neutral', 'Your cook. The scarf is included.']] },
+        ] },
+        { say: S.me === 'heroine' ? "It's the engine. We built it ourselves." : "The engine. I'll draw you a diagram.", mood: 'complicity', act: S => { S.flags.deal = 'lie'; }, lines: [
+          ['corsair', 'complicity', "How practical. I'll try it on something spare."],
+          ['heroine', 'fear', 'Something?'],
+          { when: B, lines: [['pilot', 'sadness', "You just told him it's… You told him it's fine."]] },
+        ] },
+        { act: S => { S.flags.deal = 'silence'; S.rel('heroine', 1); S.rel('hero', -1); if (A(S)) S.rel('kryx', -1); }, lines: [
+          { when: A, lines: [['corsair', 'neutral', "No answer. Quite right. I wouldn't tell me either."]] },
+          { when: B, lines: [['corsair', 'neutral', "As you wish. I wouldn't tell me either."]] },
+          ['corsair', 'complicity', "Don't fret. My guests keep very well."],
+          { when: B, lines: [['hero', 'sadness', 'Did you see? The scarf was still on.']] },
+        ] },
+      ] },
+      { when: S => S.flags.deal !== 'silence', lines: [
+        { gap: true },
+        { when: A, lines: [...winning, { act: S => S.board('pilot') }, ['pilot', 'complicity', 'Nice ship. Retro. Last one to the galley buys.'], ['heroine', 'surprise', '…What did you just say?'], ['pilot', 'surprise', "What? What'd I say?"]] },
+        { when: B, lines: [...lunch, ['kryx', 'neutral', 'There is oil on me. Not mine. Someone slept near me.'], ['heroine', 'sadness', 'We only got you.'], ['kryx', 'neutral', 'Then we are not finished.']] },
+      ] },
+    ] },
+    before: { lines: [
+      { when: A, lines: [['kryx', 'neutral', 'Rock does not smell like that.'], ['hero', 'surprise', 'Like what?'], ['kryx', 'neutral', 'Hungry.']] },
+      { when: B, lines: [['corsair', 'neutral', 'Well. Business is done. May I have the ship now?'], ['heroine', 'boredom', 'Still no.'], ['corsair', 'complicity', "I'm so sorry. I've already started."]] },
+    ] },
+    fallen: { stop: true, lines: [
+      { when: A, lines: [
+        ['synthetic', 'surprise', 'There are cable marks here. Somebody towed something away.'],
+        ['heroine', 'neutral', 'The other half.'],
+        ['kryx', 'neutral', 'Then there is another half.'],
+        ['kryllian', 'fear', '…'],
+      ] },
+      { when: B, lines: [
+        ['corsair', 'surprise', 'Oh, well flown. She was my best.'],
+        ['corsair', 'sadness', 'Good night, Constancy. You were very patient.'],
+        ['corsair', 'neutral', "I'll build another. There's no shortage."],
+        { gap: true },
+        ['hero', 'surprise', 'Did he just say good night to a ship?'],
+        ['heroine', 'neutral', 'Somebody should.'],
+      ] },
+    ] },
+    table: { stop: true, dim: true, lines: [
+      { when: S => S.has('kryx'), lines: [
+        ['kryx', 'neutral', 'Sit. Eat. Talk after.'],
+        ['synthetic', 'neutral', 'There are seven plates too many.'],
+        ['kryx', 'neutral', 'No.'],
+        { gap: true },
+        { when: A, lines: [['kryllian', 'sadness', "I'm not hungry."], ['kryx', 'neutral', 'Nobody asked. Eat.']] },
+        { when: B, lines: [['rift-spinner', 'complicity', 'You see? The soup.'], ['pilot', 'surprise', "There's hair in it."], ['kryx', 'neutral', 'It is good hair.']] },
+        { gap: true },
+        ['synthetic', 'surprise', 'This plate is in front of me. I do not eat.'],
+        ['kryx', 'neutral', 'It is still your plate.'],
+        ['synthetic', 'embarrassment', '…'],
+        ['hero', 'neutral', "Aren't you sitting, Hask?"],
+        ['kryx', 'neutral', 'I stand.'],
+      ] },
+      { when: S => !S.has('kryx'), lines: [
+        ['synthetic', 'neutral', 'Dinner. It is rectangular.'],
+        ['pilot', 'boredom', "I've eaten seat covers better than this."],
+        ['rift-spinner', 'sadness', 'There was soup. I was sure there was soup.'],
+        { gap: true },
+        ['heroine', 'neutral', "Who's that for?"],
+        ['hero', 'sadness', 'You know who.'],
+      ] },
+    ] },
+    // A face that nobody knows. The line stays open for twenty seconds, as the one of Hask did.
+    echo: { stop: true, dim: true, lines: [
+      ['devourer', 'neutral', 'The form has one box.'],
+      ['hero', 'boredom', 'Fourteen, stop doing voices.'],
+      ['synthetic', 'fear', 'That was not me.'],
+      ['heroine', 'neutral', "It's an echo. It's our own signal, bouncing back."],
+      { ring: 'echo' },
+      { when: S => S.flags.echo && S.me === 'heroine', lines: [
+        ['heroine', 'neutral', 'Who is this?'],
+        ['devourer', 'neutral', 'Who is this?'],
+        ['hero', 'boredom', 'See? Echo.'],
+        ['devourer', 'neutral', 'Then write small.'],
+        ['heroine', 'surprise', "That's from the dock. Echoes don't wait an hour."],
+      ] },
+      { when: S => S.flags.echo && S.me === 'hero', lines: [
+        ['hero', 'neutral', 'You okay in there?'],
+        ['devourer', 'fear', 'Is that allowed?'],
+        ['hero', 'surprise', 'Is what allowed?'],
+        ['heroine', 'boredom', "You're talking to static."],
+        ['hero', 'neutral', 'It sounded scared.'],
+      ] },
+      { when: S => !S.flags.echo, lines: [['heroine', 'neutral', 'Gone. See? Echo.']] },
+    ] },
+    ahead: { lines: [
+      ['carrier', '', 'SEED CARRIER. TWO ASLEEP. THE WALLS ARE WARM.'],
+      ['cutter', '', 'RESCUE CUTTER. TWO ASLEEP. RESCUE THE RESCUE.'],
+      { when: S => S.me === 'hero', lines: [['heroine', 'neutral', "Nobody ships that many seeds unless they're starving."]] },
+      { when: S => S.me === 'heroine', lines: [['hero', 'complicity', "A rescue ship that needs rescuing. That's us."]] },
+      // One of those who have just come aboard has something to add: whoever was given back, or whoever the lamp was left to.
+      { when: S => A(S) && S.has('pilot'), lines: [['pilot', 'complicity', "Ten credits on whichever one you don't pick."]] },
+      { when: S => A(S) && !S.has('pilot') && S.flags.lamp === 'broken', lines: [['kryllian', 'neutral', 'Left hums. Right rings. I would fix the one that rings.']] },
+      { when: S => S.has('kryx') && (B(S) || !S.has('pilot') && S.flags.lamp !== 'broken'), lines: [['kryx', 'neutral', 'The left one smells of honey. Too much honey.']] },
+      { when: S => B(S) && !S.has('kryx'), lines: [['rift-spinner', 'neutral', 'Your box is not lost. It follows a thread.'], ['rift-spinner', 'complicity', 'One of you is the thread.']] },
+    ] },
+    back1: { lines: [['hero', 'boredom', '14:27. My favorite time of day.'], ['heroine', 'boredom', "It's the only one we've got."]] },
+    back2: { lines: [['synthetic', 'surprise', 'We were there. Now we are here. I would like a form.']] },
+    back3: { lines: [['heroine', 'neutral', 'Log it.'], ['hero', 'surprise', "Log what? It hasn't happened."]] },
+    // Only those who are already awake remember.
+    backkryx: { lines: [['kryx', 'complicity', 'Again? Good. The soup is still hot.']] },
+    backkryllian: { lines: [['kryllian', 'surprise', 'My repair is gone. All of it. …It was crooked anyway.']] },
+    backpilot: { lines: [['pilot', 'complicity', 'Rematch.']] },
+    'backrift-spinner': { lines: [['rift-spinner', 'neutral', 'Yes, that one hurt. You will do it better before.']] },
+  };
+
+  // What each one says in flight, three ways for each thing that happens: the quick one, the one only they would say, and the one that slips out.
+  // The third comes once in a chapter, and only from who gets on with the player (rules/chatter.js). Out of docs/propuestas/guion-en-vuelo.md and the tables of the two chapters.
+  // `unit` is Fourteen before 14:27, when it is still a machine.
+  const FLIGHT = {
+    hero: {
+      enemy: [['complicity', 'They started it. Put that in the log.'], ['complicity', "Don't worry, old girl. They're more scared than you."], ['fear', "Everybody in? Everybody's in. Okay. Go."]],
+      hit: [['fear', 'That was the good paint!'], ['embarrassment', "Sorry, old girl. She didn't mean it."], ['fear', 'Which alarm is that? No, leave it on. Leave it on.']],
+      wall: [['laughter', 'The wall was there first.'], ['complicity', "We'll call that parking."], ['surprise', "Hey. You never hit walls. What's wrong?"]],
+      spree: [['laughter', "Do that again! I wasn't filming!"], ['complicity', 'I had a plan for that. It was that.'], ['sadness', "Huh. You fly like him when you're not thinking."]],
+      low: [['fear', 'Hey. Slow down. Please.'], ['fear', "Funny story. No. Actually, I don't have one."], ['fear', "I'll go down and look. …No. Nobody goes to look."]],
+      miss: [['surprise', 'I closed my eyes. Did we do it?'], ['laughter', "Don't tell the ship how close that was."], ['fear', "Don't do that. I've only got one of you."]],
+      heal: [['laughter', 'Look at that. Good as old.'], ['complicity', 'There you go, old girl. Big breath.'], ['neutral', 'See? Sometimes things do get fixed.']],
+      gain: [['laughter', "Ooh. Can we keep it? We're keeping it."], ['complicity', "She likes it. Listen. She's purring."], ['embarrassment', "You choose. I'm bad at the ones that matter."]],
+      power: [['laughter', "That one! That's my favorite button!"], ['complicity', "The wires you complained about? That's the wires."], ['surprise', 'Whoa. She never does that for me.']],
+      secret: [['surprise', 'How did you even see that?'], ['laughter', "I'm naming it. Give me a second. …Room."], ['neutral', 'You could fit a lot of people in here.']],
+      door: [['boredom', 'Doors. Why is it always doors?'], ['complicity', "Let me talk to it. I'm good with doors."], ['neutral', "If anybody's behind it: we're coming back. Promise."]],
+      idle: [['boredom', 'Are we lost? You can say it.'], ['boredom', "I spy something with S. It's space. It's space again."], ['neutral', "Say something. It's too quiet in here."]],
+      canyon: [['laughter', 'Rocks! I know rocks. You go around them.'], ['complicity', 'Breathe in, old girl. Narrow bit.'], ['neutral', "He'd have gone over the top. …Never mind."]],
+      named: [['neutral', 'The Lucky Penny. …Well. She was.'], ['complicity', "Say hi. It's rude not to say hi."], ['sadness', 'Somebody picked that name. I bet there was a list.']],
+      light: [['laughter', 'All clear! First good news all day.'], ['boredom', "Anybody who says it twice isn't sure."], ['neutral', 'I like that somebody left a light on.']],
+    },
+    heroine: {
+      enemy: [['neutral', 'Contact ahead. The rude kind.'], ['neutral', 'Three of them. Four. Correction noted: four.'], ['fear', 'Check your seal. I checked it. Check it again.']],
+      hit: [['boredom', 'That one was avoidable.'], ['boredom', "You're about to say it's a scratch. Measure it."], ['fear', "Don't tell me it's nothing. How much nothing?"]],
+      wall: [['boredom', "That's a wall, captain."], ['neutral', 'For the log: the wall did not move.'], ['surprise', "I said left. I did say left. …Didn't I?"]],
+      spree: [['complicity', '…Fine. That was good.'], ['surprise', "That's not in any manual. I've read them all."], ['embarrassment', "I'm not impressed. This is my normal voice."]],
+      low: [['fear', 'I need you to not be brave right now.'], ['neutral', "Options: get hit less. That's the whole list."], ['fear', 'Forget the box. Forget the contract. Get out of there.']],
+      miss: [['fear', "By how much? No. Don't tell me how much."], ['boredom', "A hand's width. I'd have left two."], ['surprise', 'You did that on purpose. You did that on purpose?']],
+      heal: [['neutral', 'Better. Not good. Better.'], ['neutral', 'Repair logged. Checked. Checked again.'], ['sadness', "Good. That's one we caught in time."]],
+      gain: [['neutral', "Read the label. There's a label. Read it."], ['boredom', "That isn't a plan. That's shopping."], ['complicity', "Take the one you like. I'll make it work."]],
+      power: [['surprise', 'Warn me before you do that!'], ['neutral', 'That voids the warranty. Do it again.'], ['laughter', 'Ha! …I mean: noted.']],
+      secret: [['surprise', "That isn't on the plans. I checked twice."], ['neutral', 'Somebody left this off the plans. I want a name.'], ['complicity', "Don't tell anyone I'm enjoying this."]],
+      door: [['neutral', 'Somebody has the pass. Somebody always does.'], ['boredom', "No, you can't talk to it. It's a door."], ['sadness', 'It says "minor fault". Go around. I hate that word.']],
+      idle: [['neutral', "I'm not judging. I'm timing."], ['boredom', 'We have a schedule. I laminated it.'], ['neutral', "…Take a minute. I won't log it."]],
+      canyon: [['neutral', 'Forty meters. Then thirty. Then a problem.'], ['boredom', "I'm not holding my breath. I'm saving it."], ['fear', "That creak is normal. …I'm going to check that creak."]],
+      named: [['neutral', 'Real registry. Impossible date.'], ['neutral', "I'm writing them down. Somebody has to."], ['sadness', 'There\'s an inspection seal. "Passed", it says. Passed.']],
+      light: [['neutral', 'Clear of what? By whose reading?'], ['boredom', "No name, no date. That's not a report. It's graffiti."], ['sadness', "That's how they sound. The ones you sign without looking."]],
+    },
+    unit: {
+      clear: [['neutral', 'Eleven security units retired. This unit has no box for that.'], ['neutral', 'Threat resolved. Please rate the service.'], ['neutral', 'Three aboard. This unit counted again. Still three.']],
+      hit: [['neutral', 'Impact recorded. Shall this unit read it aloud?'], ['neutral', 'Passengers are reminded to remain unharmed.'], ['neutral', 'This unit moved in front of the pilot. The reason is blank.']],
+      low: [['neutral', 'Lifeboats available: none. That was the form.'], ['neutral', 'Would the captain like to name a next of kin?'], ['neutral', 'This unit does not recommend ending here.']],
+      secret: [['neutral', 'Undeclared room. A fee applies.'], ['neutral', 'This room does not exist. Please leave it.'], ['neutral', 'Someone slept here. The blanket is folded.']],
+      door: [['neutral', 'The door is closed. That is its function.'], ['neutral', 'This unit respects the door.'], ['neutral', 'This unit does not like closed doors. Correction: no opinion.']],
+      idle: [['neutral', 'Waiting is free for the first nine minutes.'], ['neutral', 'Is this the part where people talk?'], ['neutral', 'It is quiet. This unit had not noticed quiet before.']],
+    },
+    synthetic: {
+      enemy: [['neutral', 'I counted them. I did not enjoy it.'], ['complicity', 'New rule: shoot back. I wrote it just now.'], ['fear', 'There are many of them. Is this what fear is for?']],
+      hit: [['surprise', 'Ow. Is that correct? I said ow.'], ['neutral', 'I have a form for this. I drew it myself.'], ['fear', 'Is everyone still here? I will count. I will count again.']],
+      wall: [['neutral', 'Rule nineteen: do not mention the wall.'], ['boredom', 'I have filed a complaint against the wall.'], ['embarrassment', 'My arm caught you. It did not ask me first.']],
+      spree: [['laughter', 'I am told this is where one cheers. Hooray.'], ['surprise', 'I felt proud. Where do I put that?'], ['sadness', 'I used to write "retired". It was easier to write.']],
+      low: [['fear', 'I do not want this to stop. I checked. I do not.'], ['neutral', 'I know all the words for calm. None are working.'], ['fear', 'There are seats for everyone. I counted. There are seats.']],
+      miss: [['surprise', 'I held my breath. I do not breathe.'], ['complicity', 'Rule twenty: pretend it was planned.'], ['fear', 'A little more, and there would be one fewer.']],
+      heal: [['neutral', 'You are being repaired. It suits you.'], ['complicity', 'I patched it with staples. Staples are underrated.'], ['sadness', 'Somebody did this for me once. I did not say thank you.']],
+      gain: [['surprise', 'Is it for us? Nobody gives us things.'], ['neutral', 'It has no instructions. Neither do I. Good.'], ['embarrassment', 'May I keep the box? I have never kept anything.']],
+      power: [['laughter', 'Again! Please. I said please.'], ['surprise', 'That is not in the manual. I love that it is not.'], ['neutral', 'It is loud. I think I like loud.']],
+      secret: [['complicity', 'A room nobody declared. I will not tell.'], ['surprise', 'It is not on the plan. Like me.'], ['sadness', 'I always check these now. In case someone is waiting.']],
+      door: [['neutral', 'The door says no. I would like to ask it again.'], ['boredom', "I used to be on the door's side."], ['fear', "Please don't close one while I'm counting."]],
+      idle: [['neutral', 'Silence. Rule four says I should not point it out.'], ['complicity', 'I shortened the joke. It is six pages now.'], ['surprise', 'I was thinking about nothing. It was wonderful.']],
+      canyon: [['surprise', 'The walls are close. I did not invite them.'], ['neutral', 'Rule five: do not pat the rocks.'], ['neutral', 'I have counted us twice. It is a narrow place.']],
+      named: [['complicity', 'It has a name. I have a name. We are doing well.'], ['neutral', 'Its form is incomplete. They all are.'], ['sadness', 'A lifeboat is missing. I hope it was not full.']],
+      light: [['neutral', 'It says everything is fine. I did not ask.'], ['neutral', 'I used to say that. It was a recording then, too.'], ['fear', 'It has not counted anyone.']],
+    },
+    kryllian: {
+      enemy: [['neutral', 'Cheap engines. You can hear it from here.'], ['boredom', 'Nobody has oiled those in a year. Shoot them kindly.'], ['fear', 'They brake late. Everybody brakes late.']],
+      hit: [['fury', 'I just tightened that!'], ['neutral', 'Two millimeters. It will hold at two millimeters.'], ['sadness', "It isn't the metal that fails first."]],
+      wall: [['fury', 'She felt that. Apologize to her.'], ['boredom', 'You had four meters. You needed five.'], ['fear', "Don't brake. Whatever you do, don't brake."]],
+      spree: [['complicity', "Good rhythm. That's how a forge sounds."], ['neutral', 'Barrel temperature is rising. So is my opinion of you.'], ['surprise', 'For a moment I forgot to listen for the fault.']],
+      low: [['neutral', 'She has less left than you think. More than she says.'], ['fury', "Nobody dies in a ship I've repaired."], ['fear', 'I can patch half of it. Only ever half.']],
+      miss: [['surprise', 'Within tolerance. Barely.'], ['complicity', "I've fitted pistons with less room than that."], ['neutral', "You didn't flinch. How do you not flinch?"]],
+      heal: [['boredom', 'Better weld than the last one. Still ugly.'], ['complicity', 'Good morning, pump. Yes. I know. Good morning.'], ['sadness', 'If you patch it in time, nobody has to know.']],
+      gain: [['neutral', 'Let me see the seams before you say thank you.'], ['complicity', 'Now that is honest work. Who made you?'], ['sadness', 'It worked the first time. They do, sometimes.']],
+      power: [['surprise', "Who wired that? No. Don't tell me. I'll cry."], ['neutral', 'Nine seconds at full load. She can take ten.'], ['fear', "Let it run. Don't be scared of it. Let it run."]],
+      secret: [['neutral', 'Dust on the hinge. A century of it.'], ['complicity', 'Whoever hid this knew how to build.'], ['sadness', "I'd have crawled in here too."]],
+      door: [['neutral', 'Good hinge. Bad lock. Somebody was in a hurry.'], ['complicity', 'Good evening, door.'], ['sadness', 'Sealed from the inside. Neat work. Shaking hands.']],
+      idle: [['neutral', "Good. I'll tighten something."], ['boredom', 'Idle engines sulk.'], ['embarrassment', 'Quiet enough to go through the log. …No. Later.']],
+    },
+    kryx: {
+      enemy: [['neutral', 'I smell them. Nervous. Good.'], ['complicity', 'Quick. The soup is on.'], ['fury', 'Nobody bites this pack.']],
+      hit: [['fury', 'The soup!'], ['neutral', 'You bleed? No? Then fight now, eat later.'], ['fear', 'Say something, all of you. One by one.']],
+      wall: [['boredom', 'The wall smells fine. You, no.'], ['laughter', 'Cubs turn before the wall.'], ['neutral', 'Plates fell. Seven. None broken. Good.']],
+      spree: [['laughter', 'Now you hunt!'], ['complicity', 'You earn the big piece tonight.'], ['sadness', 'The pack should see this.']],
+      low: [['fear', 'Come home. No fight is worth dinner.'], ['neutral', 'I smell smoke. I know my smoke. This is yours.'], ['fear', 'I am at the radio. I stay at the radio.']],
+      miss: [['surprise', 'My fur felt that.'], ['laughter', 'Ha! It wants you and it gets air.'], ['neutral', 'Careful. I have one plate for each.']],
+      heal: [['complicity', 'Better. You smell like you again.'], ['boredom', 'Now you eat. The ship is not the only one.'], ['neutral', 'Good. Nobody leaves the table today.']],
+      gain: [['boredom', 'Is it food? No? Fine.'], ['complicity', 'Take it. You are too thin as you are.'], ['sadness', 'Save half. Someone always comes late.']],
+      power: [['surprise', 'My ears! …Do it again.'], ['laughter', 'That one I feel in the teeth.'], ['neutral', 'Loud. Good. Maybe they hear us.']],
+      secret: [['neutral', 'Old smell. Someone cooked here.'], ['complicity', 'Good den. Dry. Small door.'], ['sadness', 'I check for seven. …No. Go on.']],
+      door: [['neutral', 'Smells of people. Old. Three, maybe. Knock first.'], ['boredom', 'I can open it. You will not like how.'], ['neutral', 'On the other side, always someone hungry.']],
+      idle: [['complicity', 'Good. Sit. Eat.'], ['boredom', 'You think too much on an empty stomach.'], ['sadness', 'At this hour we are all at the table.']],
+    },
+    pilot: {
+      enemy: [['complicity', 'Race you. First to ten.'], ['laughter', 'You take the ugly ones. So, all of them.'], ['neutral', "Sky's… It's not. It's not clear. Go."]],
+      hit: [['laughter', 'You meant that, right? Tell me you meant that.'], ['boredom', "I've had worse from a parking droid."], ['fear', 'You okay? Say yes. And mean it.']],
+      wall: [['laughter', 'Points for style. None for steering.'], ['complicity', 'I bet on the wall. Pay up.'], ['embarrassment', "I did that once. In front of everyone. Don't ask."]],
+      spree: [['surprise', "Okay. Okay! Where'd you learn that?"], ['complicity', "I'm counting. You're behind me. Barely."], ['neutral', "I'd have stopped to wave. That's my whole problem."]],
+      low: [['fear', "Pull out. It's not a race. It's not a race!"], ['neutral', "You don't get a trophy for this part."], ['sadness', "Don't do it because somebody's watching."]],
+      miss: [['laughter', "Ohh, that's a nine. Nine and a half."], ['surprise', "I'd have gone left. I'd be dead. Good call."], ['neutral', 'You looked first. I never look first.']],
+      heal: [['complicity', "Pit stop! Four seconds. I've seen better."], ['laughter', "Good as new. You, I mean. The ship's a wreck."], ['neutral', 'Get all of it fixed. All of it. Then we go.']],
+      gain: [['surprise', 'Dibs. What is it? Dibs.'], ['complicity', 'Bet you pick the boring one.'], ['embarrassment', "I've got a cup at home. I keep it facing the wall."]],
+      power: [['laughter', "YES. Tell me you've got more of those!"], ['surprise', 'I want one. How do I get one?'], ['neutral', "Careful. That's how I start showing off."]],
+      secret: [['laughter', 'Shortcut! I love a shortcut.'], ['complicity', "You found it. I'm naming it after me."], ['sadness', "Don't mark it. Somebody'll follow the mark."]],
+      door: [['complicity', 'Race you to the vent.'], ['boredom', 'Boring. Next.'], ['sadness', "If I say it's… If I say it's fine, check it yourself."]],
+      idle: [['boredom', "I'm growing a beard over here."], ['complicity', "Five credits says you've fallen asleep."], ['sadness', "There's a buoy out there still saying it's… Never mind."]],
+    },
+    'rift-spinner': {
+      enemy: [['neutral', 'They have lost already. Now they will arrive.'], ['complicity', 'Ah, this one. You were good at this one.'], ['sadness', 'I count them in sixes. It is only a habit.']],
+      hit: [['neutral', "That was tomorrow's bruise. You had it early."], ['surprise', 'Oh. By then it was meant to miss.'], ['fear', 'Hold on to something. Not to me.']],
+      wall: [['neutral', 'In three of nine, there was no wall.'], ['complicity', 'You will apologize to it. It was gracious.'], ['neutral', 'I would have tied a line there. I tie lines everywhere.']],
+      spree: [['surprise', 'So many ends at once. It makes a sound.'], ['complicity', 'You will tell this story badly. We all laughed.'], ['sadness', 'Each was the end of something. Do not count them.']],
+      low: [['neutral', 'This is the thin part. It held. It must hold.'], ['fear', 'Do not look down the thread.'], ['sadness', 'I will not cut it. Whatever it weighs.']],
+      miss: [['complicity', 'I ducked yesterday.'], ['neutral', 'It passed through where you were going to be.'], ['surprise', 'That one I did not see. How lovely.']],
+      heal: [['neutral', 'Mended. A knot is stronger than the rope.'], ['complicity', 'You will be well. You were so tedious about it.'], ['sadness', 'One should always mend. There was time to mend.']],
+      gain: [['neutral', 'You have already chosen. Look surprised.'], ['complicity', 'Thank you. You give it to me later.'], ['neutral', 'It is tied to something. Everything is. Pull gently.']],
+      power: [['laughter', 'It sings! It sang. It is about to sing.'], ['surprise', 'Every thread jumped. Do that more often.'], ['fear', 'Careful. It pulls on everyone tied to you.']],
+      secret: [['neutral', 'We left something here. We have not come yet.'], ['complicity', 'I hung my web here when there was a ceiling.'], ['sadness', 'The old rope went through this room.']],
+      door: [['neutral', 'It opened. It will. We are only early.'], ['boredom', 'Everyone says "late". What is "late"?'], ['sadness', 'Behind it, someone was pulling. Or will be.']],
+      idle: [['complicity', 'Nothing is happening. Beautifully.'], ['neutral', 'Rest. You are very busy in an hour.'], ['sadness', 'Listen. Six notes. …No. It is the pump.']],
+    },
+    contact: {
+      enemy: [['boredom', 'You are being shot at. No charge.'], ['neutral', 'They are warm. That is all I will say for free.'], ['fear', 'There are more behind them. …That one was free.']],
+      hit: [['neutral', 'That sounded expensive.'], ['boredom', 'I accept no liability.'], ['embarrassment', 'You are still there. Good. I was not worried.']],
+      wall: [['boredom', 'The wall was on the other side. …I imagine.'], ['neutral', 'I will remember this. I will not sell it. Yet.'], ['complicity', 'I have heard you do that before. Better.']],
+      low: [['fear', 'Leave. I am not asking. I never ask.'], ['neutral', 'If you die you will owe me. I collect.'], ['sadness', 'I know the sound of a line going dead. Do not.']],
+      secret: [['surprise', 'There is a room there. What is in it? …I did not ask.'], ['neutral', 'Leave it shut. Or open it. Open it.'], ['sadness', 'Good walls. Nobody would find anyone in there.']],
+      door: [['neutral', 'I know what is behind it. That will cost you.'], ['fear', 'It is closed. How closed. That was not a question.'], ['sadness', 'Some of those should stay shut. Believe me.']],
+      idle: [['neutral', 'You have stopped. I noticed. That is free.'], ['boredom', 'I have three favorites aboard. One talks too much.'], ['embarrassment', 'It is quieter when you are quiet. I do not like it.']],
+    },
+  };
+
+  exports.CAST = CAST;
+  exports.DEFAULT_NAME = DEFAULT_NAME;
+  exports.DUOS = DUOS;
+  exports.FLIGHT = FLIGHT;
+  exports.GESTURES = GESTURES;
+  exports.NAME_MOST = NAME_MOST;
+  exports.ONE = ONE;
+  exports.TWINS = TWINS;
+  exports.TWO = TWO;
+  exports.VOICES = VOICES;
+  exports.other = other;
+
+}));

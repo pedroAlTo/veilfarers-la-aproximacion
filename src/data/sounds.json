@@ -140,5 +140,17 @@
 "nope": [["ui_switch33",0.22,0.8]],
 "spin": [["premio_ruleta",0.5]],
 "spin:rare": [["premio_especial",0.6]],
-"perk": [["ui_switch33",0.25,1.2],["confirmation_004",0.25,1.12,0,0,0.06]]
+"perk": [["ui_switch33",0.25,1.2],["confirmation_004",0.25,1.12,0,0,0.06]],
+"sounded": [["bong_001",0.1,2.6],["glass_005",0.07,1.5,0,0,0.12]],
+"ring": [["com_vibracion",0.12]],
+"pickup": [["open_001",0.2,1.2]],
+"visor": [["maximize_006",0.05,1.2]],
+"link": [["com_estatica",0.1,1,0.5,0.06]],
+"unlink": [["com_estatica",0.07,1.25,0.26,0.06]],
+"cut": [["com_estatica",0.2,0.9,1.1]],
+"thud": [["golpe_roca",0.4,0.62],["boom",0.2,0.6]],
+"blackout": [["minimize_005",0.5,0.4],["over",0.4,0.6,2]],
+"hum": [["thruster",0.32,0.5],["maximize_005",0.16,0.6]],
+"open": [["boom",0.3,0.8,1.2],["maximize_005",0.2,0.8,0,0,0.1]],
+"lampout": [["glass_002",0.4,0.6],["exp_escombros",0.35,1.1],["minimize_005",0.3,0.5,0,0,0.2]]
 }

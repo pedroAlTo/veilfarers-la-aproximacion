@@ -11,7 +11,7 @@ export function createTitle(ui) {
     : `<dl><dt>Move</dt><dd>Arrows or WASD. The ship never stops; press back to turn around</dd><dt>Fire</dt><dd>Automatic</dd><dt>Power</dt><dd>Space or Enter. Hope charges it as you destroy enemies</dd><dt>Slipstream</dt><dd>Space or Enter fires; hold it to charge, let go to shoot. X or Shift: ship power</dd><dt>Camera</dt><dd>Mouse wheel, + or −</dd><dt>Pause and map</dt><dd>P or Esc</dd><dt>Gamepad</dt><dd>${pad.live ? 'Connected' : 'Plug it in and press a button. If nothing happens, open Gamepad'}</dd></dl>`;
   // The ship over the platform. The delay keeps it going when the page is written again.
   const dock = () => { const front = view.ship === 'vanguard', src = ui.picture(front ? 'hangar-vanguard.webp' : view.S.portrait(view.ship)), late = `style="animation-delay:-${(performance.now() / 1000 % 60).toFixed(2)}s"`; return `<div class="dock${front ? ' front' : ''}" aria-hidden="true"><div><i ${late}></i><img class="mirror" ${late} src="${src}" alt=""><img ${late} src="${src}" alt=""></div></div>`; };
-  const KEYS = [['play', 'Start game'], ['classic', 'Classic mode'], ['workshop', 'Workshop'], ['collection', 'Upgrades']];
+  const KEYS = [['play', 'Start game'], ['stories', 'Story mode'], ['classic', 'Classic mode'], ['workshop', 'Workshop'], ['collection', 'Upgrades']];
   return {
     padControls,
     html() {

@@ -4,8 +4,8 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.47.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
-- Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 92 naves (una por cada jefe, y una por cada casa, ancestro y facción), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
+- **Versión 0.48.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 95 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), los dos primeros capítulos del modo historia, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
 ## Decisiones del autor
@@ -199,6 +199,49 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - El efecto no actúa en el Slipstream, como las evoluciones; el daño extra sí.
 - Las naves que salen con el arma evolucionada tienen el efecto desde el principio.
 - Se explica en el hangar, al desbloquear la nave y en la carta de mejora. Primeros números: el autor los afinará.
+
+## Modo historia, capítulos 1 y 2 (0.48.0)
+
+Petición del autor: «¿puedes meter cómo se vería el modo historia con los capítulos actuales? Quiero ver cómo se siente mientras juegas». **Es una primera versión para probar el ritmo;** los guiones siguen siendo suyos para editar, y el capítulo 3 no se escribe hasta que lo diga.
+
+**Cómo se juega**
+- *Story mode* en la portada: eliges a Kai o a Juno (la otra persona va siempre a bordo) y *Chapter One*, *Chapter Two: The belt*, *Chapter Two: The graveyard* o *Continue*. Los accesos directos al 2 son para probar: dan una nave de nivel 16 y el muelle resuelto con la lanzadera salvada.
+- Se vuela con la nave roja. Valen las mejoras del taller. **No cuenta para récords, naves ni totales** (`log.trial`), así que probarla no ensucia el progreso.
+- El cuaderno de a bordo abre cada capítulo. En el primero se escribe el nombre (hasta 12 letras) y el otro lo tacha.
+- **Visor grande:** todo se para y se pasa con E, Intro, A o Y; las respuestas, con números, flechas o cruceta, y siempre hay una de callarse («…»). **Visor pequeño:** habla mientras se vuela. **Llamada:** suena 20 s; si no se coge, queda «1 missed call» abajo.
+- **Morir** lleva a una pantalla negra con «14:27» y a repetir la zona desde el último guardado; alguien lo comenta. Se guarda al empezar cada zona. En la pausa: tripulación con la cara de cada relación, volver al último guardado, o salir.
+
+**Lo que cambia según lo que hagas:** la casilla del capitán, contestar o no a Hask, lanzadera, repetidor o ninguno (*neither*: hay un pase escondido en la sala secreta más honda, y entonces el Devorador tarda 2,5 minutos más), la ruta, qué se le dice a Corvane, y el faro: se rompe a disparos (unos 3 s de fuego seguido, solo después de que hablen) o se pasa de largo.
+
+**Dónde está**
+- `src/story/`: el guion en datos. `cast.js` (reparto, colores, voces sin retrato), `chapter-one.js`, `chapter-two.js` y `flight.js` (frases en vuelo). **Para cambiar una frase se toca solo aquí,** y a la vez en su `docs/propuestas/guion-*.md`.
+- `src/rules/tale.js`: estado (`g.tale`), charlas, llamadas, relaciones, guardar y repetir. `tale-one.js` y `tale-two.js`: cada zona, paso a paso (`S.at`). `chatter.js`: quién comenta qué en vuelo (tres voces por zona, la tercera versión una vez por capítulo, nunca durante un jefe, y la misma frase no vuelve en 95 s).
+- `src/screens/visor.js`, `diary.js`, `story.js`, `src/styles/story.css`; `src/draw/comms.js` (retrato, estática, señal) y `src/draw/tale-show.js` (naves quietas, dormidos, faro, lancha).
+- **Arte del autor:** `scripts/comms.py` saca de su paquete `src/art/comms/` (23 archivos, 8,3 MB). En la pantalla donde se elige hermano va la ilustración original entera (`hero-full`, `heroine-full`, 1254 px), recortada a la caja y nunca estirada: el autor avisó de que se veía deformada. En `game/art/comms/` van sueltas y se piden cuando alguien va a hablar. **La silueta de estática** es el retrato de balizas, faro y voces sin cara, y la llamada antes de contestar.
+- **Sonidos:** la vibración del autor es la llamada (`ring`) y su estática es el visor que se abre o se corta (`link`, `unlink`, `cut`). El resto usa los de siempre (`pickup`, `visor`, `thud`, `blackout`, `hum`, `open`, `lampout`). Están en la mesa, en «Modo historia».
+- La flecha del objetivo sale a los 35 s en este modo (`GUIDE.story`), no a los 5 minutos.
+- El modo libre y Classic no cambian: sin `g.tale`, nada de esto corre (lo vigila `tests/story-2.test.js`).
+
+**Reglas que el código cumple y hay que mantener:** nadie habla durante un jefe; ningún texto explica una mecánica ni dice que alguien «recordará» algo; color a bordo y holograma en otra nave; la relación se enseña con cara, sin número; el Devorador solo repite frases ya oídas en esa partida.
+
+**Las tres naves de los finales** (paquete `VeilFarers-Historia`; «las naves son cuando consigues uno de los finales»): *Goshawk* (Azor), *Swift* (Vencejo) y *Aeon* (Eón). Datos en `src/data/endings.js`, reglas en `src/rules/endings.js`. En el hangar son siluetas con «Reach one of the three endings of the story», sin decir cuál. **Hoy no se pueden conseguir:** los finales no existen todavía. El capítulo 8 tendrá que sumar `end_home`, `end_order` o `end_box`. Reparto propuesto por mí: Goshawk en *Home*, Swift en *The Captain's Order* y Aeon en *One Box*. También son míos los nombres en inglés, los poderes y los números.
+  - Goshawk: +1,5 % de daño por enemigo cercano (hasta 24 %); *Stoop*, cuchillas que caen en picado.
+  - Swift: el primer golpe a un enemigo entero hace un 50 % más; *Scissors*, dos rayos que se abren y se cierran.
+  - Aeon: +1 % de daño por minuto (hasta 30 %); *Quiet Hour*, congela lo cercano y al acabar lo golpea todo de una vez.
+
+**Probado:** los dos capítulos enteros con piloto automático (`tests/tale-bot.js`): las tres salidas del muelle, las dos rutas, faro roto y pasado, llamada cogida y perdida; caer y repetir; guardar y cargar. En el juego empaquetado, abierto como archivo: título, firma, charla, respuesta, primera mejora, llamada, pausa durante una charla, caída, vuelta y *Continue*. **Sin probar:** una partida a mano, el ritmo real de los comentarios, el mando dentro de las charlas y los sonidos de oído.
+
+**Vigilar:** una vez, en el navegador de pruebas (incógnito, tres a la vez), el guardado no estaba al recargar. El juego no borra nunca esa clave, y en 24 recargas más, con perfil normal y en incógnito, no volvió a pasar. Si el autor echa en falta *Continue*, mirar por aquí.
+
+**Por decidir con el autor:** si las charlas del muelle son largas, si 20 s de llamada bastan, y si el faro se entiende sin que nadie lo explique.
+
+## Echo Sounder (0.48.0)
+
+Petición del autor: «un add-on para descubrir secretos, te marca los secretos si pasas cerca de uno; a más nivel, más alcance». Es un amplificador (`amp_echo`, `src/data/amps.js`): no ocupa sitio a bordo, sale en las cartas como los demás y llega al nivel 20. **Alcance de 240 a 1200 unidades** (`ECHO`); con la cámara lejana se ven 1160 de ancho, así que hacia el nivel 8 ya llega al borde y al 20 oye a una pantalla de distancia.
+
+- Marca **el muro que se rompe**, no lo que hay detrás, aunque no enseñe sus grietas; y las piezas sueltas escondidas por la región. Queda marcado, también en el mapa. Si hay varias salas seguidas, el muro siguiente se marca al abrir la anterior (`src/rules/sounder.js`).
+- Se ve como un barrido de luz verde agua sobre el muro, sin letrero (`src/draw/sounder-show.js`), y suena una vez (`sounded`). No hace nada en las fases laterales ni dentro de un jefe.
+- Pruebas en `tests/sounder.test.js`.
 
 ## Trampas, muros ciegos y The Long Throat (0.47.0)
 
@@ -416,7 +459,7 @@ El autor: «podemos usar estos elementos en las zonas normales también?», «Po
 
 Petición del autor: paredes que se rompen y descubren una o varias salas; dentro, jefe secreto, acceso a una fase especial, cofres especiales o naves que solo se consiguen así. **Nunca contienen nada que haga falta para pasar la fase, y no salen en el mapa hasta que se descubren.**
 
-- **Dónde están:** en la roca de encima y de debajo de la sala del jefe. Se planean con el mapa (`hide`, `rules/burrows.js`, con dados propios: el resto del mapa no cambia) y **siguen siendo roca maciza hasta que se rompe el muro** (`uncover`, `rules/secrets.js`). Por eso no las delatan ni el mapa, ni la cámara, ni la flecha del tesoro, ni el radar. La única pista es el muro agrietado, y desde la 0.47.0 el 40 % de ellos no la da hasta el primer disparo.
+- **Dónde están:** en la roca de encima y de debajo de la sala del jefe. Se planean con el mapa (`hide`, `rules/burrows.js`, con dados propios: el resto del mapa no cambia) y **siguen siendo roca maciza hasta que se rompe el muro** (`uncover`, `rules/secrets.js`). Por eso no las delatan ni el mapa, ni la cámara, ni la flecha del tesoro, ni el radar. La única pista es el muro agrietado, y desde la 0.47.0 el 40 % de ellos no la da hasta el primer disparo. **Desde la 0.48.0 las marca el Echo Sounder,** pedido por el autor: solo a quien lo lleva y pasa cerca.
 - **Cuántas:** unas cuatro de cada cinco regiones tienen al menos una (`SECRET.sides`, `data/secrets.js`). De una a tres salas seguidas, cada una con su propio muro.
 - **Qué hay al final** (`SECRET.holds`): cofres 50 %, nave 17 %, portal 15 %, jefe 18 % (no en la primera región).
   - **Cofres:** reliquia con una sala, reliquia y cofre con dos, cofre diamante y cofre con tres.
@@ -868,14 +911,16 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - **Plan del autor antes de Godot (24-12).** Hecho en la 0.20: fase lateral y jefes. Las oleadas están bien como están: no añadir más. **Arte (0.21):** revisión aplicada. La dirección de arte está cerrada desde la 0.22.1; ahora el autor rehace las naves con ese estilo.
 - **Evaluar la 0.23.0 con el autor:** si el arranque sin taller es demasiado duro, si la mitad de velocidad se nota bien, si los once jefes por piezas agobian lo justo. Quitar *Reset progress* cuando lo diga.
 - Los textos de desbloqueo de naves que nombran a un jefe cuentan por región, así que valen con cualquiera de los dos.
-- **Modo historia (brief del autor; de momento no hacer nada):** ver «Modo historia».
+- **Modo historia:** el autor prueba los capítulos 1 y 2 (0.48.0) y está leyendo el guion del 2. Esperar sus cambios antes de escribir el 3.
 - **Arte de las naves:** las 72 antiguas ya están reemplazadas (0.34.0), pero el autor volverá a mandar las que tienen mal la animación. Su idea: «ir coleccionando y desbloqueando naves haciendo cosas especiales».
 - **Sonidos:** el autor los irá asignando con `docs/sonidos` y devolverá la lista; se aplica con `node scripts/sounds.mjs <lista.json>`.
 - **Naves con condición propia:** el autor dirá qué hay que hacer para descubrir algunas.
 - **Mando: resuelto.** El autor confirma que su 8BitDo funciona. Con el mando en modo DInput, Chrome no veía ninguno (0.12.1); las salidas eran el modo X y *Choose gamepad*. No dijo cuál usó.
 - Fluidez en una tarjeta gráfica real, y el equilibrio de música y efectos de oído (nadie lo ha escuchado aún).
 
-## Modo historia (brief del autor, 27-12; no empezar sin que lo pida)
+## Modo historia: lo que ha dicho el autor (27-12)
+
+Lo que ya se juega está en «Modo historia, capítulos 1 y 2 (0.48.0)».
 
 **Lo que ha dicho**
 - Personajes que hablan, sucesos con guion y una historia detrás del juego, que avanza hasta el jefe final. **Uno o dos finales,** según cómo se juegue y las decisiones que se tomen.
@@ -897,7 +942,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - **Hacen falta dos vueltas para rescatar a todos** (aprobado el 27-12): en cada partida se elige entre dos llamadas de auxilio, y quien ya despertó sigue despierto en la siguiente.
 - **El visor dice quién está a bordo** (regla del autor, 27-12): en color si el personaje va en la misma nave y con el efecto de holograma si está en otra. **Es distancia lógica, lo decide el guion en cada escena;** no se calcula con las coordenadas del juego. Sale del canon de las comunicaciones (*Corebook*, cap. 13, «The Galactic Communications Network»): tras caer la Q-Net, dentro del Velo no hay cobertura y las naves solo hablan entre sí por haz directo (*tightbeam*); entre estrellas solo están los Templos de la Información, y el *Quantum Comm* de una nave manda pulsos cortos, nunca una conversación, y se puede detectar. **Ningún personaje puede charlar desde lejos después de las 14:27.** En `veil-comms.js` es el tercer dato de `show(id, gesto, 'color' | 'holo')`.
 
-**Borrador del guion:** `docs/propuestas/guion-historia.md` (27-12), escrito a petición del autor **para que lo edite él. Solo está aprobado lo que figura en esta lista;** ni la trama ni los nombres lo están. No programar nada del modo historia hasta que lo devuelva y lo pida. Lo que queda por decidir son los nombres. **El jugador puede ponerle su propio nombre a su personaje o dejar el de defecto** (pedido por el autor el 27-12), cuando se escribe quién es el capitán: en la primera línea del diario, donde el otro hermano lo tacha enseguida. Va al principio y no en la casilla del muelle porque los nombres ya se dicen antes. Todos los diálogos que nombren a Kai o a Juno tienen que admitir el cambio. **Capítulo 1 completo:** `docs/propuestas/guion-capitulo-1.md` (27-12). **El tono de los hermanos está aprobado.** Lo que añade al brief va marcado como *Nuevo*. La llamada de la madre se quitó porque no hay retrato: ahora llama Hask, que lo tiene y reaparece en el capítulo 2. No meter personajes que hablen sin retrato.
+**Borrador del guion:** `docs/propuestas/guion-historia.md` (27-12), escrito a petición del autor **para que lo edite él. Solo está aprobado lo que figura en esta lista;** ni la trama ni los nombres lo están. El 27-12 pidió ver en el juego los dos capítulos escritos, para sentir cómo se juega; del 3 en adelante, esperar a que lo diga. Lo que queda por decidir son los nombres. **El jugador puede ponerle su propio nombre a su personaje o dejar el de defecto** (pedido por el autor el 27-12), cuando se escribe quién es el capitán: en la primera línea del diario, donde el otro hermano lo tacha enseguida. Va al principio y no en la casilla del muelle porque los nombres ya se dicen antes. Todos los diálogos que nombren a Kai o a Juno tienen que admitir el cambio. **Capítulo 1 completo:** `docs/propuestas/guion-capitulo-1.md` (27-12). **El tono de los hermanos está aprobado.** Lo que añade al brief va marcado como *Nuevo*. La llamada de la madre se quitó porque no hay retrato: ahora llama Hask, que lo tiene y reaparece en el capítulo 2. No meter personajes que hablen sin retrato.
 
 **Capítulo 2 completo:** `docs/propuestas/guion-capitulo-2.md` (27-12). **Aprobado que mentirle a Corvane salga gratis hoy y se pague en el capítulo 7;** al escribir el 7, la mentira se probó en un casco con dormidos, Corvane −3 y lo sabe toda la tripulación. Va en espejo: las mismas escenas y decisiones por los dos portales, defendidas por personas distintas. Propuestas mías, sin comentar todavía: la baliza falsa habla con la voz de Ivo (y nadie lo dice en el capítulo); el Devorador llama como llamó Hask, y se puede contestar. En el capítulo 2 nadie dice *Silence*: el nombre llega en el 3. **Antes de describir a alguien, mirar su retrato** (Hask lleva pañuelo rojo y chaqueta de cocina, sin letras).
 

@@ -2,6 +2,7 @@ import { FLEET2 } from './fleet.js';
 import { TRAITS } from './traits.js';
 import { FLAGSHIPS, PRIZES, prize } from './flagships.js';
 import { HOUSES } from './houses.js';
+import { TROPHIES } from './endings.js';
 // The ships. `start`: weapons it brings. `bars`: speed, armour and fire on the title screen, from 1 to 6.
 // `power` takes the place of the Nova: it is charged with Hope. `unlock`: what has to be reached, over all the games.
 // A ship with `secret` shows only that hint until it opens. A ship with `found` waits adrift in that region, behind a wall that breaks, one in each game. The others open with totals or missions (`done_` and the mission).
@@ -47,6 +48,7 @@ export const SHIPS = {
   ...FLEET2,
   ...FLAGSHIPS,
   ...HOUSES,
+  ...TROPHIES,
 };
 for (const id in PRIZES) Object.assign(SHIPS[id], prize(id));
 // Its speed, its shield and its armour are in traits.js. The bars of the hangar, from 1 to 6, come from them: speed, hull, shield and attack.

@@ -28,7 +28,7 @@ export function createDoorShow({ A, Nn, E, S, energy, ring, line, lamp, sprite, 
   return { under(g, time, moving, ground) { for (const d of g.world.doors) if ((d.kind === 'arena' || d.lair) && d.region === g.here) gates(g.world, d, time, moving, ground); }, over(g, time, moving) {
     for (const d of g.world.doors) if (d.region === g.here) door(d, time, moving);
     for (const o of g.items) {
-      if (o.kind === 'pass' && on(o.x, o.y)) { const x = X(o.x), y = Y(o.y) + Math.sin(time * 3) * 3; energy.burst('gold', x, y, 26 + Math.sin(time * 5) * 4, time, .6); sprite(S.pass, 0, x, y, 1); const u = time * .7 % 1; ring(x, y, 18 + u * 30, '#ffc24a', 1.8, 0, 1, 1, 1 - u); lamp(o.x, o.y, 130, LAMP.gold); }
+      if ((o.kind === 'pass' || o.kind === 'clearance') && on(o.x, o.y)) { const x = X(o.x), y = Y(o.y) + Math.sin(time * 3) * 3; energy.burst('gold', x, y, 26 + Math.sin(time * 5) * 4, time, .6); sprite(S.pass, 0, x, y, 1); const u = time * .7 % 1; ring(x, y, 18 + u * 30, '#ffc24a', 1.8, 0, 1, 1, 1 - u); lamp(o.x, o.y, 130, LAMP.gold); }
       if (o.kind === 'console' && on(o.x, o.y, 130)) { const x = X(o.x), y = Y(o.y), c = o.lit ? '#5fdcff' : '#7dffb0'; sprite(S.console, 0, x, y, 1); energy.burst(o.lit ? 'cyan' : 'green', x, y + 2, 13 + Math.sin(time * 6) * 2, time * 2, .8); if (!o.lit) { ring(x, y, DOOR.reach, c, 1.4, 0, 1, 1, o.near ? .8 : .35); if (o.charge) ring(x, y, DOOR.reach - 6, c, 4, 0, o.charge); } lamp(o.x, o.y, 110, o.lit ? LAMP.cyan : LAMP.green); }
     }
     // The pass on board.

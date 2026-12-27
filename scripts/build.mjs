@@ -35,6 +35,7 @@ for (const f of await readdir(at('src/art/giants'))) { const name = 'giants/' + 
 for (const n of await readdir(at('src/art/stages'))) { let text = 'window.ART ??= {};\n'; for (const f of (await readdir(at('src/art/stages', n))).sort()) text += `ART['stages/${n}/${f.replace('.webp', '')}'] = 'data:image/webp;base64,${(await readFile(at('src/art/stages', n, f))).toString('base64')}';\n`; await put(`art/stages/${n}.js`, text); }
 await mkdir(resolve(OUT, 'art/interface'), { recursive: true }); for (const f of await readdir(at('src/art/interface'))) await copyFile(at('src/art/interface', f), resolve(OUT, 'art/interface', f));
 await mkdir(resolve(OUT, 'art/previews'), { recursive: true }); for (const f of await readdir(at('src/art/previews'))) await copyFile(at('src/art/previews', f), resolve(OUT, 'art/previews', f)); // of the Developer screen
+await mkdir(resolve(OUT, 'art/comms'), { recursive: true }); for (const f of await readdir(at('src/art/comms'))) await copyFile(at('src/art/comms', f), resolve(OUT, 'art/comms', f)); // the portraits of the story, asked for when somebody is about to speak
 
 // ── Sound: the effects inside a script, as the drawings; the music as loose files, which a page opened with a double click can play ──
 { let text = 'window.SOUNDS = {};\n'; const list = JSON.parse(await readFile(at('src/data/sounds.json'), 'utf8')); for (const f of [...new Set(Object.values(list).flatMap(l => l.flatMap(q => q[0])))].sort()) text += `SOUNDS['${f}'] = '${(await readFile(at('art/sonidos', f + '.ogg'))).toString('base64')}';\n`; await put('art/sounds.js', text); art.push('art/sounds.js'); }
@@ -53,7 +54,7 @@ To play, open index.html with Chrome, Edge or Firefox. No internet or installati
 If you got it in a zip, extract the whole folder first: it does not work from inside the zip.
 
 index.html   the page
-code/        rules, data, drawing, screens, gamepad and sound
+code/        rules, data, drawing, screens, story, gamepad and sound
 styles/      colors, sizes and font
 art/         ships, enemies, scenery, backdrops and interface, and the effects
 music/       the themes

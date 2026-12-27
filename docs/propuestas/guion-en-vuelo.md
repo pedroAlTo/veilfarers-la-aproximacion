@@ -34,7 +34,7 @@ Cada suceso tiene tres versiones:
 | Muchas bajas seguidas | (*laughter*) I am told this is where one cheers. Hooray. | (*surprise*) I felt proud. Where do I put that? | (*sadness*) I used to write "retired". It was easier to write. |
 | Queda poca vida | (*fear*) I do not want this to stop. I checked. I do not. | (*neutral*) I know all the words for calm. None are working. | (*fear*) There are seats for everyone. I counted. There are seats. |
 | Esquivas por muy poco | (*surprise*) I held my breath. I do not breathe. | (*complicity*) Rule twenty: pretend it was planned. | (*fear*) A little more, and there would be one fewer. |
-| Recuperas vida | (*neutral*) You are being repaired. It suits you. | (*complicity*) I patched it with thread. Thread is underrated. | (*sadness*) Somebody did this for me once. I did not say thank you. |
+| Recuperas vida | (*neutral*) You are being repaired. It suits you. | (*complicity*) I patched it with staples. Staples are underrated. | (*sadness*) Somebody did this for me once. I did not say thank you. |
 | Mejora o cofre | (*surprise*) Is it for us? Nobody gives us things. | (*neutral*) It has no instructions. Neither do I. Good. | (*embarrassment*) May I keep the box? I have never kept anything. |
 | Usas el poder | (*laughter*) Again! Please. I said please. | (*surprise*) That is not in the manual. I love that it is not. | (*neutral*) It is loud. I think I like loud. |
 | Sala secreta | (*complicity*) A room nobody declared. I will not tell. | (*surprise*) It is not on the plan. Like me. | (*sadness*) I always check these now. In case someone is waiting. |

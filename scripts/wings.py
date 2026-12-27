@@ -1,4 +1,4 @@
-"""The ships that roll, from the author's packages (VeilFarers-Flota-Alabeo, and VeilFarers-Flota-72 with the ones that were remade): python3 -I scripts/wings.py <folder of the package>  [only these ids of the package]
+"""The ships that roll, from the author's packages (VeilFarers-Flota-Alabeo, VeilFarers-Flota-72 with the ones that were remade, and VeilFarers-Historia with those of the three endings): python3 -I scripts/wings.py <folder of the package>  [only these ids of the package]
 Each ship brings seven pictures, from -90 to +90 degrees, all with the same pivot, and one illustration. Nothing is drawn here: they are made smaller.
 Writes src/art/wings/<id>.webp (pieces r0 to r6), the illustration of the hangar, its small copy, and src/art/pieces.json.
 To change the drawings of some ships: run this with the new package and their ids. If a name is not the one of the game, add it to IDS. Then look at its engines in src/draw/ships.js."""
@@ -8,18 +8,19 @@ import numpy as np
 from PIL import Image
 ROOT, SRC = Path(__file__).resolve().parent.parent, Path(sys.argv[1]); spec = importlib.util.spec_from_file_location('cut', ROOT / 'scripts/cut.py'); C = importlib.util.module_from_spec(spec); spec.loader.exec_module(C)
 # The package, the game. `WIDE`: units that the whole picture takes, the same for all, so each one keeps its size next to the others.
-IDS = {'rift-spinner': 'riftspinner', 'free-fleet': 'freefleet', 'explorers-guild': 'explorers', 'solara-compact': 'solara', 'stellar-commerce-guild': 'commerce'}; WIDE = 78
+IDS = {'rift-spinner': 'riftspinner', 'free-fleet': 'freefleet', 'explorers-guild': 'explorers', 'solara-compact': 'solara', 'stellar-commerce-guild': 'commerce', 'brother': 'goshawk', 'sister': 'swift', 'precursor': 'aeon'}; WIDE = 78
 # What gives light in each one: hues in degrees, from and to.
 LIGHT = {'cyan': (165, 222), 'red': (348, 372), 'green': (85, 145), 'violet': (255, 300), 'orange': (12, 42), 'gold': (36, 58), 'rose': (290, 348)}
 LAMP = {'kurogane': 'red', 'volkov': 'red', 'ailuran': 'green', 'bloomstrider': 'green', 'ethereal': 'violet', 'rift-spinner': 'violet', 'kryllian': 'orange', 'kryx': 'orange', 'solara-compact': 'orange',
   'phantom': 'green', 'solaris': 'orange', 'weaver': 'violet', 'prism': 'cyan violet', 'ironbore': 'cyan orange', 'bloom': 'gold', 'ouroboros': 'violet rose', 'bulwark': 'orange', 'devourer': 'green', 'scrap': 'cyan orange', 'magma': 'orange', 'hive': 'orange', 'singularity': 'rose', 'mantis': 'cyan',
   'chronos': 'cyan orange', 'helios': 'orange', 'ark': 'green', 'claw': 'cyan orange', 'nautilus': 'rose', 'loco': 'orange', 'crane': 'cyan', 'legion': 'violet', 'diamond': 'rose cyan', 'bathy': 'orange cyan', 'nacre': 'violet', 'arsenal': 'orange cyan', 'corsair': 'orange', 'biodome': 'green', 'dynamo': 'cyan violet', 'obsidian': 'orange', 'ribbon': 'violet', 'lancer': 'rose violet cyan',
-  'bastion': 'cyan orange', 'eagle': 'cyan', 'bubble': 'cyan', 'breaker': 'orange', 'systole': 'red', 'vespera': 'violet rose cyan', 'caldera': 'orange', 'dionaea': 'rose', 'meridian': 'gold cyan', 'wasp': 'red', 'trench': 'cyan orange', 'admiral': 'orange', 'goliath': 'orange', 'titan': 'violet rose', 'sentinel': 'violet cyan', 'heart': 'cyan', 'skarrh': 'cyan'}
+  'bastion': 'cyan orange', 'eagle': 'cyan', 'bubble': 'cyan', 'breaker': 'orange', 'systole': 'red', 'vespera': 'violet rose cyan', 'caldera': 'orange', 'dionaea': 'rose', 'meridian': 'gold cyan', 'wasp': 'red', 'trench': 'cyan orange', 'admiral': 'orange', 'goliath': 'orange', 'titan': 'violet rose', 'sentinel': 'violet cyan', 'heart': 'cyan', 'skarrh': 'cyan',
+  'brother': 'orange gold', 'sister': 'cyan', 'precursor': 'violet rose'}
 def lights(rgb, al, lamp):
     v = rgb.max(2); s = (v - rgb.min(2)) / np.maximum(v, 1); hsv = np.asarray(Image.fromarray(rgb.clip(0, 255).astype('uint8')).convert('HSV'), 'float32')[..., 0] * 360 / 255; on = np.zeros(hsv.shape, bool)
     for a, b in (LIGHT[q] for q in lamp.split()): on |= ((hsv >= a) & (hsv <= b)) | (hsv + 360 <= b)
     return (rgb * (on * ((s - .5) / .25).clip(0, 1) * ((v - 135) / 80).clip(0, 1) * (al > 200))[..., None])
-where = json.load(open(ROOT / 'src/art/pieces.json')); fleet, done = json.load(open(SRC / 'flota.json')), []
+where = json.load(open(ROOT / 'src/art/pieces.json')); fleet, done = json.load(open(next(p for p in (SRC / 'flota.json', SRC / 'recompensas.json') if p.exists()))), []
 for ship in fleet['ships']:
     name = ship['id']
     if sys.argv[2:] and name not in sys.argv[2:]: continue

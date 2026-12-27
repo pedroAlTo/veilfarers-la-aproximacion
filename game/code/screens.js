@@ -1,4 +1,4 @@
-define(['exports', './data', './rules', './draw'], (function (exports, data, rules, draw) { 'use strict';
+define(['exports', './data', './rules', './draw', './story'], (function (exports, data, rules, draw, story) { 'use strict';
 
   // Watches how fast the game runs: it lowers the picture when the machine cannot keep up and brings it back when it can. F3 shows the numbers.
   const SLOW = 1 / 40, FAST = 1 / 52, AWFUL = 1 / 22, PATIENCE = 2.5, CALM = 12, TRIAL = 4, GAIN = .88, TRUCE = 45;
@@ -56,7 +56,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     return { html: () => `<div class="deck">${bar('Hangar', `${FLEET.filter(log.open).length} / ${FLEET.length} ships available`, 'home', log.totals.cores)}<div class="split"><div class="grid bays" data-scroll role="group" aria-label="Ship">${FLEET.map(tile).join('')}</div><aside class="glass dossier">${sheet(ui.shown)}</aside></div></div>` };
   }
 
-  const version = "0.47.0";
+  const version = "0.48.0";
 
   // The first screen, over the hangar, and how to play.
   function createTitle(ui) {
@@ -67,7 +67,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
       : `<dl><dt>Move</dt><dd>Arrows or WASD. The ship never stops; press back to turn around</dd><dt>Fire</dt><dd>Automatic</dd><dt>Power</dt><dd>Space or Enter. Hope charges it as you destroy enemies</dd><dt>Slipstream</dt><dd>Space or Enter fires; hold it to charge, let go to shoot. X or Shift: ship power</dd><dt>Camera</dt><dd>Mouse wheel, + or −</dd><dt>Pause and map</dt><dd>P or Esc</dd><dt>Gamepad</dt><dd>${pad.live ? 'Connected' : 'Plug it in and press a button. If nothing happens, open Gamepad'}</dd></dl>`;
     // The ship over the platform. The delay keeps it going when the page is written again.
     const dock = () => { const front = view.ship === 'vanguard', src = ui.picture(front ? 'hangar-vanguard.webp' : view.S.portrait(view.ship)), late = `style="animation-delay:-${(performance.now() / 1000 % 60).toFixed(2)}s"`; return `<div class="dock${front ? ' front' : ''}" aria-hidden="true"><div><i ${late}></i><img class="mirror" ${late} src="${src}" alt=""><img ${late} src="${src}" alt=""></div></div>`; };
-    const KEYS = [['play', 'Start game'], ['classic', 'Classic mode'], ['workshop', 'Workshop'], ['collection', 'Upgrades']];
+    const KEYS = [['play', 'Start game'], ['stories', 'Story mode'], ['classic', 'Classic mode'], ['workshop', 'Workshop'], ['collection', 'Upgrades']];
     return {
       padControls,
       html() {
@@ -108,7 +108,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
         ['Evolved weapons', 'Evolved weapon', Object.entries(data.WEAPONS).filter(([, w]) => w.evolution).map(([id, w]) => ({ id, name: w.evolution.name, text: w.evolution.text, of: [id, w.needs], n: t['evolution_' + id], max: data.TOP_RANK, set: 'evo-', how: `A weapon at level ${data.MAX_LEVEL} and the module it needs. Find this one in a run.` }))],
         ['Weapons', 'Weapon', Object.entries(data.WEAPONS).map(([id, w]) => ({ id, name: w.name, text: w.text, n: t['weapon_' + id], max: t['weapon_' + id] > data.MAX_LEVEL ? data.OWN_TOP : data.MAX_LEVEL, how: shut(w, 'Carry this weapon in a run to see it here.') }))],
         ['Modules', 'Module', Object.entries(data.MODULES).map(([id, m]) => ({ id, name: m.name, text: m.text, n: t['module_' + id], max: data.MAX_LEVEL, how: shut(m, 'Carry this module in a run to see it here.') }))],
-        ['Amplifiers', 'Amplifier', Object.entries(data.AMPS).map(([id, a]) => ({ id, name: a.name, text: a.text + ' It takes about two levels to double.', n: t[id], max: data.AMP_TOP, how: 'Carry this amplifier in a run to see it here.' }))],
+        ['Amplifiers', 'Amplifier', Object.entries(data.AMPS).map(([id, a]) => ({ id, name: a.name, text: a.text + (a.echo ? ' Each level reaches farther.' : ' It takes about two levels to double.'), n: t[id], max: data.AMP_TOP, how: 'Carry this amplifier in a run to see it here.' }))],
         ['Workshop', 'Permanent upgrade', Object.entries(data.PERKS).map(([id, p]) => ({ id, name: p.name, text: p.say, n: log.level(id), max: p.max, set: 'perk-', own: true, how: 'Buy this upgrade in the workshop.' }))]];
     }
     const tile = (q, i) => q.n ? `<button class="tile find" data-item="${i}" aria-pressed="${i === item}">${icon(q.id, q.set)}<b>${q.name}</b></button>` : `<button class="tile find hidden" data-item="${i}" aria-pressed="${i === item}" aria-label="Not found yet"><i>?</i><b>Not found yet</b></button>`;
@@ -126,7 +126,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
   const pips = (n, max) => `<span class="pips${max > data.MAX_LEVEL ? ' ten' : ''}">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(max - n)}</span>`;
   // «+10% damage» three times reads better as «+30% damage».
   function sum(o) { const c = data.MODULES[o.id], list = c.say.slice(o.from, o.to), n = list.length; if (o.id === 'magnet' || c.tier) return [list.at(-1)]; return [list[0].replace(/\d+(\.\d+)?/, d => +(d * n).toFixed(2))]; }
-  function offerText(o, ui) { if (o.kind === 'evolution') return data.WEAPONS[o.id].evolution.text; const c = CAT(o.id); if (o.kind === 'amp') return `${o.from ? '' : c.text + '<br>'}+${data.ampText(o.to)} ${c.what}${o.from ? `, up from ${data.ampText(o.from)}` : ''}`; if (o.kind === 'fusion') return `${o.from ? '' : c.text + '<br>'}${c.say[o.to - 1]}`; const lines = o.kind === 'module' ? sum(o) : ui.g.evolved[o.id] ? [] : c.say.slice(Math.max(1, o.from), o.to).filter(Boolean); if (!o.from) lines.unshift(c.text); const rise = o.kind === 'weapon' && data.ownOf(ui.g.ship) === o.id ? [ui.g.weapons[o.id] || 0, Math.min(data.topOf(ui.g.ship, o.id), (ui.g.weapons[o.id] || 0) + o.to - o.from)] : [0, 0], above = Math.max(0, rise[1] - data.MAX_LEVEL) - Math.max(0, rise[0] - data.MAX_LEVEL); if (above > 0) lines.push(`+${Math.round(above * data.OWN_RISE.more * 100)}% weapon damage`); if (rise[1] >= data.MAX_LEVEL && rise[1] > rise[0]) lines.push(rise[0] < data.MAX_LEVEL ? `<b>${data.ownName(ui.g.ship)}</b>: ${data.ownText(ui.g.ship)}` : `Stronger <b>${data.ownName(ui.g.ship)}</b>`); if (o.power) { const evo = ui.g.evolved[o.id] && data.ownOf(ui.g.ship) !== o.id, had = ui.g.power[o.id] || 0, more = evo ? (1 + data.POWER * (had + o.power)) / (1 + data.POWER * had) * data.EVO_RISE ** (o.to - o.from) - 1 : o.power * data.POWER; lines.push(`+${Math.round(more * 100)}% damage`); } return lines.join('<br>'); }
+  function offerText(o, ui) { if (o.kind === 'evolution') return data.WEAPONS[o.id].evolution.text; const c = CAT(o.id); if (o.kind === 'amp') return `${o.from ? '' : c.text + '<br>'}${c.echo ? '' : '+'}${data.ampSay(o.id, o.to)} ${c.what}${o.from ? `, up from ${data.ampSay(o.id, o.from)}` : ''}`; if (o.kind === 'fusion') return `${o.from ? '' : c.text + '<br>'}${c.say[o.to - 1]}`; const lines = o.kind === 'module' ? sum(o) : ui.g.evolved[o.id] ? [] : c.say.slice(Math.max(1, o.from), o.to).filter(Boolean); if (!o.from) lines.unshift(c.text); const rise = o.kind === 'weapon' && data.ownOf(ui.g.ship) === o.id ? [ui.g.weapons[o.id] || 0, Math.min(data.topOf(ui.g.ship, o.id), (ui.g.weapons[o.id] || 0) + o.to - o.from)] : [0, 0], above = Math.max(0, rise[1] - data.MAX_LEVEL) - Math.max(0, rise[0] - data.MAX_LEVEL); if (above > 0) lines.push(`+${Math.round(above * data.OWN_RISE.more * 100)}% weapon damage`); if (rise[1] >= data.MAX_LEVEL && rise[1] > rise[0]) lines.push(rise[0] < data.MAX_LEVEL ? `<b>${data.ownName(ui.g.ship)}</b>: ${data.ownText(ui.g.ship)}` : `Stronger <b>${data.ownName(ui.g.ship)}</b>`); if (o.power) { const evo = ui.g.evolved[o.id] && data.ownOf(ui.g.ship) !== o.id, had = ui.g.power[o.id] || 0, more = evo ? (1 + data.POWER * (had + o.power)) / (1 + data.POWER * had) * data.EVO_RISE ** (o.to - o.from) - 1 : o.power * data.POWER; lines.push(`+${Math.round(more * 100)}% damage`); } return lines.join('<br>'); }
   function createUpgrades(ui) {
     const { icon } = ui, knows = id => ui.log.totals['evolution_' + id] > 0, waiting = id => rules.armed(ui.g).find(k => data.WEAPONS[k].needs === id && knows(k));
     // What evolves with what is told only once that evolution has been made, in this run or in another. Of several, first the one whose other half is on board.
@@ -146,7 +146,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
         const g = ui.g, kind = g.shop, chain = g.chain, paid = g.taken && !chain, title = chain ? 'Draw Again' : g.rich ? 'Diamond Chest' : kind === 'elite' ? 'Elite Arsenal' : kind === 'chest' ? 'Chest' : kind === 'relic' ? 'Precursor Relic' : g.level === 1 ? 'Fit out your ship' : `Level ${g.level}`, cost = rules.rerollCost(g);
         return `<div class="store${g.rich ? ' rich' : ''}"><h1>${title}</h1><p>${chain ? `Your ${data.TIERS[chain.from].name.toLowerCase()} upgrade draws once more for ${CAT(g.offers[0].id).name}` : paid ? `You can buy another for ${rules.extraCost(g)} credits` : g.rich ? 'Five options and twice the luck. Choose one' : kind === 'elite' ? 'Already evolved, and it takes no place. Choose one' : g.offers.every(o => o.kind === 'aid') ? 'Everything on board is at its best. Take supplies, or choose what to take from now on without being asked' : 'Choose an upgrade'}</p><div class="offers" data-n="${g.offers.length}">${g.offers.map(card).join('')}</div><div class="go">${chain ? '' : paid ? '<button data-go="leave">Continue</button>' : kind === 'elite' ? '' : `<button data-go="reroll" class="plain" ${g.credits < cost || g.offers.every(o => o.kind === 'aid') ? 'disabled' : ''}>Reroll: ${cost ? `${cost} credits` : `free, ${g.free} left`}</button>${g.offers.every(o => o.kind === 'aid') ? '<button data-go="autorepair" class="plain">Always repairs</button><button data-go="autocredit" class="plain">Always credits</button>' : ''}`}<span class="purse">You have ${g.credits}</span></div></div>`;
       },
-      build() { const g = ui.g, of = list => Object.fromEntries(list.map(id => [id, g.weapons[id] || g.modules[id]])), all = { ...of(Object.keys(g.evolved).filter(id => !g.spent['evo_' + id])), ...Object.fromEntries(Object.entries(g.fused).filter(([id]) => !g.spent[id])), ...of(rules.armed(g)), ...of(rules.fitted(g)), ...g.amps }; return `<div class="build">${Object.entries(all).map(([id, n]) => { const w = data.WEAPONS[id], q = pair(id); return `<div>${icon(id, g.evolved[id] ? 'evo-' : '')}<p><b>${g.evolved[id] ? w.evolution.name : CAT(id).name}</b>${pips(w && g.evolved[id] ? rules.levelOf(g, 'evo_' + id) : n, data.AMPS[id] ? data.AMP_TOP : data.FUSIONS[id] || g.evolved[id] ? data.TOP_RANK : data.topOf(g.ship, id))}${data.ownOf(g.ship) === id && g.weapons[id] >= data.MAX_LEVEL ? `<small class="good">${data.ownName(g.ship)}</small>` : ''}${data.AMPS[id] ? `<small>+${data.ampText(n)} ${data.AMPS[id].what}</small>` : ''}${w?.needs && !g.evolved[id] && knows(id) ? `<small>Evolves with ${data.MODULES[w.needs].name}</small>` : ''}${data.FUSIONS[id] ? `<small>${data.FUSIONS[id].say[n - 1]}</small>` : ''}${q ? `<small>Evolves with ${CAT(q[1]).name}</small>` : ''}</p></div>`; }).join('')}</div>`; },
+      build() { const g = ui.g, of = list => Object.fromEntries(list.map(id => [id, g.weapons[id] || g.modules[id]])), all = { ...of(Object.keys(g.evolved).filter(id => !g.spent['evo_' + id])), ...Object.fromEntries(Object.entries(g.fused).filter(([id]) => !g.spent[id])), ...of(rules.armed(g)), ...of(rules.fitted(g)), ...g.amps }; return `<div class="build">${Object.entries(all).map(([id, n]) => { const w = data.WEAPONS[id], q = pair(id); return `<div>${icon(id, g.evolved[id] ? 'evo-' : '')}<p><b>${g.evolved[id] ? w.evolution.name : CAT(id).name}</b>${pips(w && g.evolved[id] ? rules.levelOf(g, 'evo_' + id) : n, data.AMPS[id] ? data.AMP_TOP : data.FUSIONS[id] || g.evolved[id] ? data.TOP_RANK : data.topOf(g.ship, id))}${data.ownOf(g.ship) === id && g.weapons[id] >= data.MAX_LEVEL ? `<small class="good">${data.ownName(g.ship)}</small>` : ''}${data.AMPS[id] ? `<small>${data.AMPS[id].echo ? '' : '+'}${data.ampSay(id, n)} ${data.AMPS[id].what}</small>` : ''}${w?.needs && !g.evolved[id] && knows(id) ? `<small>Evolves with ${data.MODULES[w.needs].name}</small>` : ''}${data.FUSIONS[id] ? `<small>${data.FUSIONS[id].say[n - 1]}</small>` : ''}${q ? `<small>Evolves with ${CAT(q[1]).name}</small>` : ''}</p></div>`; }).join('')}</div>`; },
     };
   }
 
@@ -262,12 +262,40 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     };
   }
 
+  // The story mode outside the action: who you are and which chapter, its pause, the hour that comes back when the ship is lost, and where it ends for now.
+  const ABOUT = { hero: 'Everybody in. Then we go.', heroine: 'Check it again.' }, WAYS = { belt: 'The belt', graveyard: 'The graveyard' };
+  const hour = S => `${Math.floor(S.min / 60)}:${String(Math.floor(S.min % 60)).padStart(2, '0')}`;
+  function createStory(ui) {
+    let me = read('story-who') === 'heroine' ? 'heroine' : 'hero'; const names = () => Object.fromEntries(story.TWINS.map(w => [w, read('name-' + w) || story.DEFAULT_NAME[w]]));
+    const kept = () => { try { const q = JSON.parse(read('story') || 'null'); return q?.tale?.me ? q : null; } catch { return null; } }, how = () => ({ perks: ui.log.perks, reach: ui.log.totals.reach });
+    // Who is on the ship, each one with the face of how you get on.
+    const crew = S => `<ul class="crew">${S.aboard.map(w => `<li><i style="${draw.bust(w)}"></i><b>${S.names[w] || story.CAST[w].name}</b>${w === S.me ? '' : `<em style="${draw.tie(S.ties[w] || 0)}"></em>`}</li>`).join('')}</ul>`;
+    return {
+      get me() { return me; }, get names() { return names(); }, get kept() { return kept(); }, choose(who) { me = who; save('story-who', who); },
+      // The portraits that a chapter is going to need.
+      faces: S => ['hero', 'heroine', 'synthetic', 'contact-holo', 'kryx-holo', ...S.chapter === 1 ? ['synthetic-holo', 'captain-holo'] : ['kryx', 'pilot', 'pilot-holo', 'corsair-holo', 'devourer-holo', ...S.route === 'belt' ? ['kryllian', 'kryllian-holo'] : ['rift-spinner', 'rift-spinner-holo']]],
+      keep(g) { save('story', JSON.stringify(g.saved)); },
+      begin: () => rules.story(me, names()[me], how()), skip: way => rules.skipTo(way, me, names()[me], how()), resume: () => { const q = kept(); return q && rules.again({ ...q, tale: { ...q.tale, deaths: q.tale.deaths - 1 } }, how()); },
+      // The same moment again. Only the ones who are awake remember.
+      rewind: g => { const q = g.saved || kept(); const next = rules.again(JSON.parse(JSON.stringify(q)), how()); next.saved = q; q.tale.deaths = next.tale.deaths; save('story', JSON.stringify(q)); return next; },
+      html() {
+        const q = kept(), n = names(), tile = w => `<button data-who="${w}" class="tile sibling" aria-pressed="${w === me}"><i class="bust ${w}" style="${draw.poster(w)}"></i><span><b>${n[w]}</b><small>Marrow</small></span></button>`;
+        return `<div class="deck">${bar('Story mode', 'Chapters one and two', 'home', ui.log.totals.cores)}<div class="split"><div class="grid pair" role="group" aria-label="Who you are">${story.TWINS.map(tile).join('')}</div><aside class="glass launch"><small>You are</small><h2>${n[me]} Marrow</h2><div class="facts"><p class="told">“${ABOUT[me]}”</p>${q ? `<p class="need">Your story: ${q.tale.names[q.tale.me]}, chapter ${q.tale.chapter === 1 ? 'one' : 'two'}${q.tale.route ? ' · ' + WAYS[q.tale.route] : ''}</p>` : ''}</div><div class="go stack">${q ? '<button data-go="tale">Continue</button>' : ''}<button data-go="taleone"${q ? ' class="plain"' : ''}>Chapter one</button><button data-go="talebelt" class="plain">Chapter two: the belt</button><button data-go="talegrave" class="plain">Chapter two: the graveyard</button></div></aside></div></div>`;
+      },
+      pause: () => { const g = ui.g, S = g.tale; return `<div class="card wide paused"><div class="top"><h1>Paused</h1><p class="note">Chapter ${S.chapter === 1 ? 'one' : 'two'} / ${g.here === 1 ? 'No signal' : rules.home(g).name}</p></div><canvas id="bigmap" aria-label="Map of the region"></canvas><div class="top"><p class="note">${g.goal || ' '}</p><p class="sums"><span>${hour(S)}</span></p></div>${crew(S)}${ui.upgrades.build()}<div class="go"><button data-go="resume">Resume</button><button data-go="rewind" class="plain">Back to the last checkpoint</button><button data-go="abortask" class="plain">Leave</button><button data-go="zoom" class="plain">Camera: <span id="zoomname">${ui.zoomName()}</span></button>${ui.extras()}</div></div>`; },
+      abort: () => '<div class="shade"><div class="card"><h1>Leave the story?</h1><p>It goes on from the last checkpoint.</p><div class="go"><button data-go="resume">Keep playing</button><button data-go="abort" class="plain">Leave</button></div></div></div>',
+      clock: () => '<p class="hour">14:27</p>',
+      told: () => { const g = ui.g; return `<div class="scene"><img src="${draw.frame('paint-expedition.webp')}" alt=""></div><div class="card"><h1>To be continued</h1>${crew(g.tale)}<ul class="stats"><li><b>14:27</b>hour</li><li><b>${time(g.time)}</b>flown</li><li><b>${g.tale.aboard.length}</b>aboard</li></ul><div class="go"><button data-go="stories">Story mode</button><button data-go="home" class="plain">Main screen</button></div></div>`; },
+    };
+  }
+
   // What is on the glass while playing.
   function createHud(ui) {
     let mapWait = 0, lastKit = ''; const put = (id, text) => { const e = $(id); if (e.textContent !== text) e.textContent = text; };
     // One line with what is being done now, and what opens the door in the way.
     const SHUT = { pass: 'Find the access pass', console: 'Hold at the console to open its door', guard: 'Take down the guard of the door', door: 'The pass opens the amber door' };
     function goal(g, b) {
+      if (g.tale) return b || g.beast ? '' : SHUT[rules.target(g)?.kind] ? SHUT[rules.target(g).kind] : g.goal;
       if (g.lane && !g.lane.done) return b ? '' : 'Survive to the end of the current'; if (g.classic) return 'Go on to the next stage';
       if (g.portals.length && !b) return rules.home(g).room ? 'Secret room' : 'Choose a portal'; const m = data.MISSIONS[g.missions[g.here]]; if (!m) return ''; const n = g.beacons[g.here], near = g.items.find(o => o.near && !o.lit && o.region === g.here), pct = near && Math.min(99, Math.floor(near.charge * 100)), score = `${m.goal} ${Math.min(n, rules.BEACONS)}/${rules.BEACONS}`;
       if (b) return ''; if (n >= rules.BEACONS) return 'Go to the end of the region';
@@ -277,7 +305,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
       reset() { lastKit = ''; },
       frame(dt) {
         const g = ui.g, p = g.player, C = g.classic, s = rules.stats(g), I = g.den, b = I ? I.by : rules.boss(g);
-        $('xp').firstChild.style.width = (C ? 0 : g.xp / rules.needFor(g.level) * 100) + '%'; put('level', C ? `Stage ${C.stage + 1}` : `Lv ${g.level}`); const ships = C && (g.lane?.lives ?? C.ships); $('hull').style.width = (C ? Math.min(1, ships / data.CLASSIC.ships) : p.hull / s.hull) * 100 + '%'; put('hulltext', C ? ships === 1 ? 'Last ship' : `${ships} ships` : `${Math.ceil(p.hull)}/${s.hull}`); $('fear').style.width = g.fear + '%'; $('hud').classList.toggle('classic', !!C); put('money', C ? `Best ${Math.max(ui.ranking.best(), C.score).toLocaleString('en-US')}` : g.credits === 1 ? '1 credit' : `${g.credits} credits`); put('corenum', String(g.cores)); put('clock', time(g.time)); put('threat', String(g.threat)); $('hud').classList.toggle('drift', !!g.lane); $('hud').classList.toggle('fight', !!b); if (C) put('place', `${C.score.toLocaleString('en-US')} · ×${C.chain}`); else if (!g.lane || g.lane.done) put('place', g.lane ? g.lane.theme.name : rules.home(g).name);
+        $('xp').firstChild.style.width = (C ? 0 : g.xp / rules.needFor(g.level) * 100) + '%'; put('level', C ? `Stage ${C.stage + 1}` : `Lv ${g.level}`); const ships = C && (g.lane?.lives ?? C.ships); $('hull').style.width = (C ? Math.min(1, ships / data.CLASSIC.ships) : p.hull / s.hull) * 100 + '%'; put('hulltext', C ? ships === 1 ? 'Last ship' : `${ships} ships` : `${Math.ceil(p.hull)}/${s.hull}`); $('fear').style.width = g.fear + '%'; $('hud').classList.toggle('classic', !!C); put('money', C ? `Best ${Math.max(ui.ranking.best(), C.score).toLocaleString('en-US')}` : g.credits === 1 ? '1 credit' : `${g.credits} credits`); put('corenum', String(g.cores)); put('clock', g.tale ? hour(g.tale) : time(g.time)); put('threat', String(g.threat)); $('hud').classList.toggle('drift', !!g.lane); $('hud').classList.toggle('fight', !!b); if (C) put('place', `${C.score.toLocaleString('en-US')} · ×${C.chain}`); else if (!g.lane || g.lane.done) put('place', g.lane ? g.lane.theme.name : g.tale && g.here === 1 ? 'No signal' : rules.home(g).name);
         const Q = g.lane && !g.lane.done ? g.lane : null, W = Q && rules.worth(g), wait = Q && Q.guard < W.hits ? Math.ceil(Q.back) : 0, share = Q ? (Q.guard + (wait ? 1 - wait / W.mend : 0)) / W.hits : p.charges / s.charges, points = n => Math.round(n * rules.cell(g));
         $('shield').innerHTML = `<i><b style="width:${share * 100}%" class="${Q ? Q.guard ? 'full' : '' : share > .05 ? 'full' : ''}"></b></i><em>${Q ? Q.guard ? `Takes ${Q.guard} hit${Q.guard > 1 ? 's' : ''}${wait ? ` · +1 in ${time(wait)}` : ''}` : `Back in ${time(wait)}` : `${points(p.charges)}/${points(s.charges)}`}</em>`; if (Q && !C) put('place', `${Q.lives === 1 ? 'Last ship' : Q.lives + ' ships left'} · ${Q.theme.name.split(': ')[1]}`);
         const limit = rules.home(g).room ? rules.home(g).late || 80 : data.LATE, hunt = g.woken && !g.beast && !g.slain && g.time < g.doom, ev = hunt ? null : g.event, late = !hunt && !b && !g.beast && (rules.home(g).room || g.bossOf[g.here] < 2) && g.stay > limit - 30 && g.time > 5; $('event').hidden = !ev && !late; if (ev || late) { put('eventname', ev ? data.EVENTS[ev.id].name : g.stay < limit ? `The Reaper arrives in ${Math.ceil(limit - g.stay)} s` : 'The Reaper is after you'); $('event').className = ev && data.EVENTS[ev.id].good ? 'good' : ''; $('eventtime').style.width = (ev ? 1 - ev.t / ev.life : g.stay < limit ? (limit - g.stay) / 30 : 1) * 100 + '%'; }
@@ -443,7 +471,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
   }
 
   // The birth of an evolution: its two parts spin round each other, melt into one light, and what comes out of it is the new piece.
-  const MEET = 1.35, REST = 3.3, HUES = ['#5fdcff', '#c77dff'], TAU = Math.PI * 2;
+  const MEET = 1.35, REST$1 = 3.3, HUES = ['#5fdcff', '#c77dff'], TAU = Math.PI * 2;
   // The events that are the birth of something: a pair of upgrades at its first level, or a weapon that evolves.
   const isBirth = e => e.type === 'evolve' || e.type === 'fusion' && e.rank === 1;
   const birth = e => e.type === 'evolve' ? { of: [e.id, data.WEAPONS[e.id].needs], id: 'evo_' + e.id, text: data.WEAPONS[e.id].evolution.text } : { of: data.FUSIONS[e.id].of, id: e.id, text: data.FUSIONS[e.id].text };
@@ -476,8 +504,8 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     return {
       start(root, list, done) { run = { root, list: [...list], done }; next(); }, stop() { run = null; }, get busy() { return !!run; },
       // The first press goes to the end of the melt; the next one closes.
-      skip() { if (!run || run.t < .25) return; if (!run.hit) run.t = MEET; else if (run.t > MEET + .35) run.t = REST; },
-      frame(dt) { if (!run) return; run.t += dt; if (!run.hit && run.t >= MEET) { run.hit = true; sound({ type: 'fusion', rank: 1 }); for (const c of ['#ffffff', '#ffcf4a', ...HUES]) spark(...run.at, 620, c, calm ? 4 : 34); } if (run.t >= REST + (run.hit ? 0 : 1)) { next(); return; } place(dt); },
+      skip() { if (!run || run.t < .25) return; if (!run.hit) run.t = MEET; else if (run.t > MEET + .35) run.t = REST$1; },
+      frame(dt) { if (!run) return; run.t += dt; if (!run.hit && run.t >= MEET) { run.hit = true; sound({ type: 'fusion', rank: 1 }); for (const c of ['#ffffff', '#ffcf4a', ...HUES]) spark(...run.at, 620, c, calm ? 4 : 34); } if (run.t >= REST$1 + (run.hit ? 0 : 1)) { next(); return; } place(dt); },
     };
   }
 
@@ -570,7 +598,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
   }
 
   // The Classic mode outside the action: its page, with the ten best runs of this computer, and what is seen when a run ends.
-  const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', number = n => Math.round(n).toLocaleString('en-US');
+  const LETTERS$1 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', number = n => Math.round(n).toLocaleString('en-US');
   function createRanking(ui) {
     let list = []; try { list = JSON.parse(read('ranking') || '[]').filter(r => r.score > 0 && data.SHIPS[r.ship]).slice(0, data.CLASSIC.places); } catch { /* a broken ranking starts again */ }
     let run = null, name = null, mine = -1; const where = score => { const i = list.findIndex(r => score > r.score); return i < 0 ? list.length : i; };
@@ -588,7 +616,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
         return `${won ? `<div class="scene"><img src="${draw.frame('paint-galaxy.webp')}" alt=""></div>` : scene(data.STAGE[g.lane?.theme.place] ?? 0)}<div class="card wide classic"><h1>${won ? 'Prosperity in Sight' : 'Game over'}</h1><ol class="way" aria-label="Route">${rules.stagesOf(seen).map((n, i) => `<li${i === seen - 1 ? ' aria-current="step"' : ''} style="--rim:var(--cyan)">${n}</li>`).join('')}</ol>${facts}${name ? ask() : `${table()}<div class="go"><button data-go="start">Play again</button><button data-go="hangar" class="plain">Change ship</button><button data-go="home" class="plain">Main screen</button></div>`}</div>`;
       },
       // The letters: turned with up and down, or typed.
-      turn(i, d) { const n = LETTERS.length; name[i] = LETTERS[(LETTERS.indexOf(name[i]) + d + n) % n]; }, type(i, key) { const l = key.toUpperCase(); if (!LETTERS.includes(l)) return false; name[i] = l; return true; },
+      turn(i, d) { const n = LETTERS$1.length; name[i] = LETTERS$1[(LETTERS$1.indexOf(name[i]) + d + n) % n]; }, type(i, key) { const l = key.toUpperCase(); if (!LETTERS$1.includes(l)) return false; name[i] = l; return true; },
       sign() { if (!name) return; const c = run.classic, r = { name: name.join(''), score: c.score, stage: run.state === 'win' ? rules.LAST + 1 : c.stage + 1, ship: run.ship }; mine = where(c.score); list.splice(mine, 0, r); list.length = Math.min(list.length, data.CLASSIC.places); save('ranking', JSON.stringify(list)); save('initials', r.name); name = null; },
     };
   }
@@ -621,12 +649,80 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     };
   }
 
+  // The ship's log, on black, letter by letter. The first page is signed by the player, and the other one of the two crosses the name out.
+  const MIND = { hero: 'is great', heroine: 'worries me' }, LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  function createDiary() {
+    let me = 'hero', page = 1, stage = 'sign', names = { ...story.DEFAULT_NAME }, wrong = '';
+    // Each letter comes a little after the one before: `*` goes in one's own hand, `~` is crossed out by somebody, `_` is written over it.
+    function type(rows) {
+      let n = 0; const step = .032;
+      const run = (t, tag = 'span', c = 'run') => { const from = n, words = t.split(' ').map(w => `<span class="word">${[...w].map(ch => `<i style="animation-delay:${(n++ * step).toFixed(2)}s">${ch}</i>`).join('')}</span>`).join(' '); if (tag === 's') { n += 14; return `<s style="--at:${((from + t.length + 9) * step).toFixed(2)}s">${words}</s>`; } return tag === 'b' ? `<b class="${c}">${words}</b>` : words; };
+      return rows.map(row => { const out = `<p>${row.map(q => typeof q === 'string' ? run(q) : q[0] === 's' ? run(q[1], 's') : run(q[1], 'b', q[2])).join(' ')}</p>`; n += 8; return out; }).join('');
+    }
+    const mate = () => story.other(me);
+    const PAGES = {
+      1: () => [["SHIP'S LOG.", 'Captain', ['s', names[me]], ['b', names[mate()], mate()], 'Marrow.'], ['Cargo: one box. Sender: blank. Recipient: blank.'], ['Paid up front, which', ['s', MIND[me]], ['b', MIND[mate()] + '.', mate()]]],
+      2: () => [["SHIP'S LOG.", 'Captain', ['s', names[me]], ['b', names[mate()], mate()], 'Marrow.'], ['Time: 14:27.', ['s', 'Still.'], ['b', 'Again.', mate()]], ['Crew: two. Cargo: one box,', ['s', 'one robot.']], [['b', 'CREW: THREE. I COUNTED.', 'synthetic']]],
+    };
+    return {
+      open(who, n, list) { me = who; page = n; names = { ...story.DEFAULT_NAME, ...list }; stage = n === 1 ? 'sign' : 'read'; wrong = ''; if (n === 1) names[me] = (read('name-' + me) || story.DEFAULT_NAME[me]).slice(0, story.NAME_MOST); },
+      get signing() { return stage === 'sign'; }, get name() { return names[me]; }, get page() { return page; },
+      html: () => `<div class="diary"><small>${page === 1 ? 'Chapter One / One Box' : 'Chapter Two / Dead Reckoning'}</small>${stage === 'sign' ? `<p class="line"><span>SHIP'S LOG. Captain</span> <input id="signed" value="${names[me].replace(/[^\p{L}' -]/gu, '')}" maxlength="${story.NAME_MOST}" autocomplete="off" spellcheck="false" aria-label="Your name"></p><p class="wrong" role="status">${wrong ? `<s>${wrong[0]}</s> ${wrong[1]}` : '&nbsp;'}</p><div class="go"><button data-go="sign" class="plain">Sign</button></div>` : `${type(PAGES[page]())}<div class="go"><button data-go="turn" class="plain">Continue</button></div>`}</div>`,
+      // True when the name is good. The one of the other is taken, and nobody signs as «Captain».
+      sign(text) {
+        const t = text.replace(/\s+/g, ' ').trim().slice(0, story.NAME_MOST) || story.DEFAULT_NAME[me], low = t.toLowerCase(); wrong = low === names[mate()].toLowerCase() ? [t, "That one's taken."] : /^(captain|capt\.?|cap)$/.test(low) ? [t, 'Nice try.'] : '';
+        if (wrong) { names[me] = story.DEFAULT_NAME[me]; return false; } names[me] = t; save('name-' + me, t); stage = 'read'; return true;
+      },
+      // With the pad: up and down turn the last letter, right adds one and left takes one away.
+      wheel(way, input) { let t = input.value; if (way === 'left') t = t.slice(0, -1); else if (way === 'right') { if (t.length < story.NAME_MOST) t += t ? 'a' : 'A'; } else { const c = t.at(-1) || 'A', i = LETTERS.indexOf(c.toUpperCase()), q = LETTERS[(Math.max(0, i) + (way === 'up' ? 1 : 25)) % 26]; t = t.slice(0, -1) + (t.length > 1 ? q.toLowerCase() : q); } input.value = t; },
+    };
+  }
+
+  // The visor of the ship: the author's console with who speaks, in colour if they are aboard and as a hologram if they are in another ship.
+  // Two sizes: the big one when everything stops to talk, and the small one while flying. A call only rings: nothing says what the button is for.
+  const PACE = 62, REST = .3; // letters each second, and how long a line cannot be passed: a button pressed for something else does not eat it
+  function createVisor(ui) {
+    const root = document.createElement('div'); root.id = 'visor'; root.hidden = true; document.body.append(root);
+    root.innerHTML = `<div class="ways" role="group" aria-label="Answers"></div><div class="console" style="background-image:url(${draw.comm('console')})"><canvas class="face"></canvas><b class="who"></b><i class="tie"></i><canvas class="signal"></canvas><p class="said" role="status"></p><kbd class="call"></kbd></div>`;
+    const missed = document.createElement('p'); missed.id = 'missed'; missed.hidden = true; missed.textContent = '1 missed call'; document.body.append(missed);
+    const part = c => root.querySelector('.' + c), face = part('face'), sig = part('signal'), pen = face.getContext('2d'), ink = sig.getContext('2d'), ways = part('ways'), calm = matchMedia('(prefers-reduced-motion:reduce)');
+    let time = 0, line = null, shown = 0, seen = { name: null, holo: false, t: 9 }, asked = null, sel = 0, big = null, tied = null, was = '';
+    const put = (c, text) => { const e = part(c); if (e.textContent !== text) e.textContent = text; }, key = () => ui.usingPad ? ui.pad.name(3) : 'E';
+    function fit() { const w = part('console').clientWidth, z = w / draw.WIDE * Math.min(2, devicePixelRatio || 1); if (Math.abs(z - (face.z || 0)) < 1e-4 || !w) return; face.z = z; face.width = Math.round(draw.SHOT[2] * z); face.height = Math.round(draw.SHOT[3] * z); sig.width = Math.round(255 * z); sig.height = Math.round(50 * z); }
+    function choices(T) { ways.innerHTML = T.ask.map((o, i) => `<button class="plain" data-say="${i}"><small>${i + 1}</small><span>${o.say || '…'}</span></button>`).join(''); sel = -1; }
+    const mark = () => [...ways.children].forEach((b, i) => b.classList.toggle('on', i === sel));
+    root.addEventListener('pointerdown', e => { const b = e.target.closest('[data-say]'); e.preventDefault(); ui.answer(b ? +b.dataset.say : 0, !!b); });
+    return {
+      warm: draw.warm, clear() { root.hidden = missed.hidden = true; line = asked = big = null; seen = { name: null, holo: false, t: 9 }; document.body.classList.remove('talking', 'calling'); $hud(false); },
+      get choosing() { return !!asked; }, move(d) { if (!asked) return; sel = sel < 0 ? (d > 0 ? 0 : asked.length - 1) : (sel + d + asked.length) % asked.length; mark(); ui.audio.play({ type: 'hover' }); },
+      // What a button does here before the rules hear of it: the letters that were left, all at once. `i`: which answer, or -1 for the one with the light. Returns the answer, or null when there is nothing to press yet.
+      ready(g, i, exact) { const T = g.talk; if (g.ring || T?.ring) return 0; if (!T) return null; if (T.ask) return asked ? exact ? i : sel >= 0 ? sel : null : null; if (!T.line) return null; if (T.stop && shown < T.line.text.length) { if (T.t > .12) shown = 1e4; return null; } return T.stop || T.t > REST ? 0 : null; },
+      frame(g, dt) {
+        const S = g?.tale; document.getElementById('hud').classList.toggle('dead', S?.at === 'dark'); if (!S) { if (!root.hidden || !missed.hidden) this.clear(); return; } time += dt; const T = g.talk, call = g.ring ? { who: g.ring.who } : T?.ring ? { who: 'devourer' } : null;
+        const lost = S.missed && !S.has('kryx') && g.state !== 'told'; missed.hidden = !lost; if (lost) missed.className = S.at === 'table' ? 'blink' : '';
+        const on = !!(T || call) && g.state !== 'over'; root.hidden = !on; document.body.classList.toggle('talking', on); document.body.classList.toggle('calling', !!call); $hud(!!T?.stop); if (!on) { line = asked = null; seen.name = null; return; }
+        const size = T?.stop ? 'big' : 'small'; if (size !== big) { big = size; face.z = 0; } root.className = `${size}${T?.dim ? ' dim' : ''}${call ? ' ring' : ''}`; fit();
+        // A new line. Whoever comes from another ship enters through the static, and so does whoever is cut.
+        const l = call ? null : T.line; if (l !== line) { line = l; shown = 0; if (l) { const name = draw.faceOf(l); if (name !== seen.name) { seen = { name, holo: l.holo, t: 0, hiss: l.holo ? 1 : 0 }; } else if (l.mood !== seen.mood && !l.holo) seen.t = Math.max(seen.t, .37); seen.mood = l.mood; } }
+        if (call && seen.name !== 'static') seen = { name: 'static', holo: true, t: 0, hiss: 0 }; seen.t += dt; seen.hiss = T?.off && !call ? 1 : Math.max(0, (seen.hiss || 0) - dt * 3.4); if (T?.off && !call) { seen.name = 'static'; seen.holo = true; line = undefined; }
+        if (l) shown += dt * (calm.matches ? 1e4 : T.stop ? PACE : PACE * 1.5); const text = l?.text || '', full = shown >= text.length, who = call ? { who: call.who} : l; if (who) put('who', draw.nameOf$1(who, S)); else if (!T?.ask) put('who', ''); part('who').style.color = story.CAST[who?.who]?.c || '#cfe6ee';
+        const said = part('said'), body = call ? (call.who === 'devourer' ? '' : 'calling') : text; const stamp = body + '|' + Math.min(shown | 0, body.length) + !!call; if (stamp !== was) { was = stamp; said.textContent = ''; if (call || full) said.textContent = body; else { const rest = document.createElement('span'); rest.textContent = body.slice(shown | 0); rest.style.visibility = 'hidden'; said.append(body.slice(0, shown | 0), rest); } }
+        const cap = part('call'), press = !!call || T?.stop && l && full && !T.ask; cap.hidden = !press; if (press) { if (cap.textContent !== key()) cap.textContent = key(); cap.className = 'call' + (call ? ' now' : ''); }
+        const n = l && l.who !== S.me ? S.ties[l.who] : undefined, box = part('tie'); if (n !== tied) { tied = n; box.style.cssText = n == null ? 'display:none' : draw.tie(n); box.classList.remove('new'); void box.offsetWidth; if (n != null) box.classList.add('new'); }
+        const ask = T?.ask || null; if (ask !== asked) { asked = ask; if (ask) choices(T); else ways.innerHTML = ''; } root.classList.toggle('ask', !!ask);
+        draw.portrait(pen, { name: seen.name && (seen.name === 'static' || !T?.ask) ? seen.name : seen.name, mood: seen.mood, holo: seen.holo, t: seen.t, noise: seen.hiss }, time, face.z || .1); draw.signal(ink, sig.width, sig.height, time, call ? (time % 1.08 < .55 ? 1 : .08) : l && !full ? 1 : l ? .22 : .05);
+      },
+    };
+  }
+  const $hud = on => document.getElementById('hud').classList.toggle('talk', on);
+
   exports.$ = $;
   exports.createAim = createAim;
   exports.createArrival = createArrival;
   exports.createCollection = createCollection;
   exports.createCurtain = createCurtain;
   exports.createDeveloper = createDeveloper;
+  exports.createDiary = createDiary;
   exports.createFleet = createFleet;
   exports.createHud = createHud;
   exports.createIcons = createIcons;
@@ -639,10 +735,12 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
   exports.createRoulette = createRoulette;
   exports.createSpeed = createSpeed;
   exports.createStages = createStages;
+  exports.createStory = createStory;
   exports.createStudio = createStudio;
   exports.createTitle = createTitle;
   exports.createUnlock = createUnlock;
   exports.createUpgrades = createUpgrades;
+  exports.createVisor = createVisor;
   exports.createWorkshop = createWorkshop;
   exports.desktop = desktop;
   exports.isBirth = isBirth;

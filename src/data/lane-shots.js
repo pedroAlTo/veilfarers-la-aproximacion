@@ -98,5 +98,8 @@ export const CHARGED = {
   explorers: s('Compass Rose', 'Four points that go out and find the way back', c(8, .24, { ring: true, v: 460, r: 13, look: 'orb', tone: 'gold', back: 300, again: .8 })),
   solara: s('Daybreak', 'A low sun that rises over everything', c(1, .8, { v: 300, r: 22, grow: 40, look: 'orb', tone: 'gold', again: .5, life: 1.6 })),
   commerce: s('Special Delivery', 'Three crates of something that explodes', c(3, .3, { fan: .6, v: 360, slow: .5, r: 17, look: 'orb', tone: 'gold', life: .9, pop: c(7, .12, { ring: true, v: 300, tone: 'orange' }) })),
+  goshawk: s('Both Barrels', 'Two shells side by side, and what they carry', c(2, .42, { rows: 26, v: 620, r: 15, tone: 'orange', pop: c(5, .1, { fan: 1.2, v: 420, r: 7, tone: 'gold' }) })),
+  swift: s('Crossed Blades', 'Two crescents that cross, go out and come back', c(2, .4, { rows: 60, sway: 90, v: 560, r: 20, look: 'crescent', back: 380, again: .8 })),
+  aeon: s('Held Breath', 'Erases every shot, and answers with one great orb', c(1, 1, { v: 240, r: 28, look: 'orb', tone: 'violet', again: .5 }), { clear: true }),
   bubble: s('Bubble Stream', 'Bubbles that float, bounce and burst', c(8, .16, { fan: 1.6, v: 230, slow: .5, r: 15, look: 'orb', bounce: true, life: 2, pop: c(3, .08, { ring: true, r: 6 }) })),
 };

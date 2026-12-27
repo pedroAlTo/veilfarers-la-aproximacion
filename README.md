@@ -1,4 +1,4 @@
-# Veilfarers Survivors: The Approach (0.47)
+# Veilfarers Survivors: The Approach (0.48)
 
 Juego de naves en 2D con exploración y mejoras al estilo de *Vampire Survivors*. Se juega en local. **Los textos del juego están en inglés**; esta documentación, en español.
 
@@ -16,6 +16,8 @@ También hay un programa de Windows, sin navegador: `npm run windows` lo deja en
 | Poder de la nave (en la fase lateral, X o Mayús; X o RT) | Espacio o X | A, X o RT | Botón |
 | Acercar o alejar | Rueda del ratón, + o − | LB, RB | Desde la pausa |
 | Elegir mejora | 1 a 5, o flechas e Intro | Palanca o cruceta y A | Tocar |
+| Hablar: seguir o contestar una llamada | E o Intro | A o Y | Tocar |
+| Elegir respuesta | 1 a 3, o flechas y E | Cruceta y A | Tocar |
 | Pausa y mapa | P, Esc o Tab | Menú | Botón |
 
 Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador en ese momento y qué probar. Hay que pulsar un botón del mando para que el navegador lo enseñe, y Steam abierto puede quedárselo.
@@ -25,13 +27,14 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 - **La nave nunca se para.** Al pulsar hacia atrás da la vuelta.
 - **Once regiones, tres salas secretas y una fase secreta.** Dos misiones en cada región; después, el jefe y los portales.
 - **Mapas en vertical, con puertas.** Pasillos, pozos y cruces. La puerta ámbar pide el pase de acceso, la verde su consola, la roja vencer a su guardián, y la azul, la del jefe, las dos misiones.
-- **Salas ocultas.** Algunas paredes se rompen y descubren salas que no están en el mapa: cofres especiales, tres naves que solo están ahí, un portal o un jefe secreto. Unas paredes enseñan sus grietas y otras parecen normales hasta el primer disparo. Nunca hacen falta para seguir.
+- **Salas ocultas.** Algunas paredes se rompen y descubren salas que no están en el mapa: cofres especiales, tres naves que solo están ahí, un portal o un jefe secreto. Unas paredes enseñan sus grietas y otras parecen normales hasta el primer disparo. Nunca hacen falta para seguir. El amplificador *Echo Sounder* marca esos muros y lo escondido al pasar cerca: cuanto más nivel, desde más lejos.
 - ***The Long Throat*.** La fase secreta, escondida tras una pared de *Inside the Star-Eater*: un pasillo largo con hileras de dientes que se cierran detrás de la nave y no se vuelven a abrir. Al final espera *The Under-Gullet*, una fase lateral mucho más difícil, con el mejor premio.
 - **Siempre dos caminos.** Tras cada jefe se elige entre dos caminos, y no se vuelve atrás. Desde la cuarta región uno de los dos acaba la partida y el otro sigue. Ciertas combinaciones de regiones abren un portal a una sala secreta.
 - ***The Slipstream*.** Tras la primera región, y luego cada tres, se abre un tercer portal en el centro: una fase lateral clásica, con objetos que suben de nivel 1 a 15, disparo cargado (más fuerte cuanto mayor es el nivel del arma) y jefe propio. Es opcional; la nave entra con su arma principal, su poder y sus mejoras pasivas, y el resto del arsenal vuelve al salir. Hay doce escenarios, con torretas, sierras, pistones, serpientes y compuertas, y un jefe distinto en cada uno. Hay tres naves; el escudo aguanta un golpe y vuelve a los 2 minutos, y cada golpe más quita entre un cuarto y la mitad del casco. Cada nave tiene su disparo cargado; quien la supera elige un arma élite, y sin perder ninguna gana una nave.
 - **Jefes.** Cada uno llama a sus propias oleadas y tiene sus ataques y defensas; dos duermen hasta que te acercas y tres cambian de forma.
 - **Empezar.** *Start game*: eliges nave, después región y después dificultad. Al principio solo está abierta la primera región; cada una se abre al vencer a su jefe.
 - **Dificultades.** *Hard* se abre en cada región al superarla en Normal: los muros hacen daño, los enemigos pegan un 50 % más y aguantan un 75 % más, y la amenaza sube un 50 % más rápido. *Extreme* se abre al superarla en Hard: pegan el doble, aguantan más del doble y la amenaza sube el doble de rápido.
+- **Modo historia (*Story mode*), capítulos 1 y 2.** Primera versión para probar. Eres Kai o Juno, dos hermanos que se disputan ser el capitán el día en que todo se para. Zonas y misiones escritas a mano, con un visor por el que hablan los demás: en color si van a bordo, como holograma si están en otra nave. Lo que contestas y lo que haces cambia a quién rescatas, por dónde sigues y cómo te llevas con cada uno. Siempre puedes callarte. Al caer, vuelven a ser las 14:27.
 - **Modo *Classic*.** Las doce fases laterales seguidas, con tres naves. Un impacto sin escudo destruye la nave, las mejoras se conservan hasta el final y hay insignias propias: *options* que vuelan y disparan contigo, barreras, condensadores y naves extra. Se juega por puntos, con un ranking de diez puestos.
 - **Dientes y raíces.** El jefe de la fase de carne los hace salir del suelo y del techo, y el del bosque hace lo mismo con raíces.
 - **Jefes con mecánica.** Cada uno se protege a su manera, y hay que descubrirlo jugando: solo hay pistas en la imagen y en el sonido, nunca un texto. *The Trench*, por ejemplo, solo se vence desde su estómago, y *The Hive Queen* cruza la pantalla entera a la carga.
@@ -39,7 +42,7 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 - **Duro pero justo.** El combate con un jefe va a la velocidad de tu nave: con una lenta, sus avisos, cargas y disparos se frenan en la misma medida.
 - **El Devorador (*The Devourer*).** Llega a los 15 minutos y persigue a la nave. Cada región superada lo retrasa 10 minutos, o más con *Cold Trail* en el taller. Matarlo es casi imposible sin la combinación adecuada; quien lo logra abre su nave y una región nueva.
 - **Trece sucesos y once misiones.** Balizas, sabotaje, rescate, transmisión, caza de ases, escolta, repetidores, sondas, carga explosiva, mensajeros y grietas.
-- **49 armas y 92 naves**, cada una con su velocidad, escudo, blindaje, arma inicial, ventaja y poder. Se coleccionan haciendo cosas especiales. Cada jefe de región da la suya al vencerlo por primera vez; otras piden hazañas o misiones, y once están perdidas en el mapa, tras un muro que se rompe: solo se ve su silueta hasta que se tocan. Al conseguir una, la partida se para y la presenta.
+- **49 armas y 95 naves**, cada una con su velocidad, escudo, blindaje, arma inicial, ventaja y poder. Se coleccionan haciendo cosas especiales. Cada jefe de región da la suya al vencerlo por primera vez; otras piden hazañas o misiones, y once están perdidas en el mapa, tras un muro que se rompe: solo se ve su silueta hasta que se tocan. Tres más, *Goshawk*, *Swift* y *Aeon*, son el premio de cada final de la historia; siguen cerradas porque los finales aún no están. Al conseguir una, la partida se para y la presenta.
 - **Casas, ancestros y facciones.** Veinte naves, una por cada uno, con ilustración propia. Como el resto de la flota, giran de verdad al volar: al subir enseñan el lomo y al bajar, el vientre. Las 72 primeras naves llevan ya el arte mejorado del autor.
 - **Mejoras.** Al subir de nivel o abrir un cofre gira la ruleta y se elige una. Azul da 1 nivel y se acabó. Morado, dorado y diamante vuelven a girar la ruleta solo para esa pieza: del diamante puede salir dorado (50 %) o azul; del dorado, morado (50 %) o azul; del morado, siempre azul. Con mucha suerte, un diamante vale 5 niveles. Armas y módulos llegan al nivel 10. Se llevan hasta 6 módulos.
 - **Arma propia.** El arma con la que sale cada nave llega al nivel 20. Desde el 10 suma un efecto que depende del arma y del color de la nave, cada vez más fuerte.
@@ -62,12 +65,13 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 | `game/` | El juego terminado. Lo escribe `npm run build`; no se edita a mano |
 | `src/data/` | **Aquí se ajusta casi todo**: armas, módulos, evoluciones, naves, enemigos, regiones, misiones, taller y textos |
 | `src/rules/` | Reglas, sin dibujo ni sonido: partida, mapa, misiones, sucesos, poderes, evoluciones y progreso guardado |
+| `src/story/` | El guion que se juega: personajes, capítulos y frases en vuelo. Para cambiar un diálogo se toca solo aquí |
 | `src/draw/` | Dibujo con WebGL2: naves, enemigos, energía, fuego, paredes, luces e iconos |
 | `src/screens/` | Título, taller, colección, mejoras, marcador, avisos, pausa y mando |
 | `src/controls/`, `src/sound/`, `src/styles/` | Mando y teclado, sonido, estilos |
-| `src/art/` | Dibujos ya recortados. Los escriben `scripts/cut.py` y, los de la fase lateral, `scripts/modules.py`, y, los jefes por piezas, `scripts/rigs.py`, y los adornos de los muros, `scripts/walls.py`; la miel y las abejas, `scripts/honey.py`; los tentáculos (panal, carne y lava), `scripts/stalk.py`; los carámbanos, `scripts/icicle.py`; las espinas de lava, `scripts/spine.py`; las naves que alabean, `scripts/wings.py` |
+| `src/art/` | Dibujos ya recortados. Los escriben `scripts/cut.py` y, los de la fase lateral, `scripts/modules.py`, y, los jefes por piezas, `scripts/rigs.py`, y los adornos de los muros, `scripts/walls.py`; la miel y las abejas, `scripts/honey.py`; los tentáculos (panal, carne y lava), `scripts/stalk.py`; los carámbanos, `scripts/icicle.py`; las espinas de lava, `scripts/spine.py`; las naves que alabean, `scripts/wings.py`; los retratos del visor, `scripts/comms.py` |
 | `art/` | Láminas, naves, entornos e iconos originales |
-| `docs/propuestas/` | Ideas por aprobar. Nada de lo que hay ahí está en el juego. `guion-historia.md` es el borrador del modo historia, para que lo edite el autor, `guion-capitulo-1.md` y `guion-capitulo-2.md` sus dos primeros capítulos con todos los diálogos, `guion-personajes.md` las fichas de los personajes y `guion-en-vuelo.md` lo que dice cada uno durante la partida |
+| `docs/propuestas/` | Ideas por aprobar y guiones. De ahí, en el juego solo están los capítulos 1 y 2 y las frases en vuelo. `guion-historia.md` es el borrador del modo historia, para que lo edite el autor, `guion-capitulo-1.md` y `guion-capitulo-2.md` sus dos primeros capítulos con todos los diálogos, `guion-personajes.md` las fichas de los personajes y `guion-en-vuelo.md` lo que dice cada uno durante la partida |
 | `docs/evoluciones/` | Kit para diseñar armas, módulos y evoluciones (abrir `index.html`). No forma parte del juego |
 | `docs/sonidos/` | Mesa de sonidos: qué suena en cada suceso, para escucharlo y cambiarlo (abrir `index.html`). *Turret Fire* suena a ráfagas, al ritmo del arma. En el juego está en `sonidos/index.html`: guarda en `sonidos/config.js`, que el juego lee. Para dejarlo fijo, `node scripts/sounds.mjs config.js` |
 | `docs/revision-arte/` | Revisión de arte: cada pieza por región, a su tamaño real, para decidir si encaja (abrir `index.html`). No forma parte del juego |
