@@ -6,7 +6,7 @@ import { might, sharp, slips, stung } from './fleet.js';
 import { aimed, seasoned, pace, sting, fallen, broken } from './flagships.js';
 import * as house from './houses.js';
 import { did, scar, clean } from './deeds.js';
-import { QUEEN, SECRET, LEAK, PLATED, DRAG, STRIDE, SURGE, WALL, BLOW, CELL, TRAPPED, paceOf, BOSSES, FAIR, FIGHT, WEAPONS, MODULES, FUSIONS, FOES, STAGES, ITEMS, TIERS, POWER, LOGS, SHIPS, CORES, RICH, DEVOURER, UNVEIL, MAX_LEVEL, topOf, TOP_RANK, AMPS, AMP_TOP, AMP_REPAIR, WEAPON_SLOTS, MODULE_SLOTS, THREAT, RISE, LATE, LENGTH, REGION_TIME, tierOf } from '../data/index.js';
+import { QUEEN, SECRET, LEAK, PLATED, DRAG, STRIDE, SURGE, WALL, BLOW, CELL, TRAPPED, paceOf, BOSSES, FAIR, FIGHT, WEAPONS, MODULES, FUSIONS, FOES, STAGES, ITEMS, TIERS, POWER, LOGS, SHIPS, CORES, RICH, DEVOURER, UNVEIL, MAX_LEVEL, topOf, TOP_RANK, AMPS, AMP_TOP, AMP_REPAIR, SWEEP, RAISE, same, WEAPON_SLOTS, MODULE_SLOTS, THREAT, RISE, LATE, LENGTH, REGION_TIME, tierOf } from '../data/index.js';
 import { guarded, HABITS } from './bestiary.js';
 import { createWorld, arena, solidAt, slide, sight, rayLength, clearTile, flow, arrives, downhill, boxHits, within, LEGS, TILE, MAP_W, MAP_H, REGION_W, WORLD_H, PANEL, MID } from './world.js';
 import { MAIN, home, depth, grade, crowdOf, bossLife, levelLife, levelBlow, depthsOf, openPortals, stepPortals, arrive, nextPortal } from './routes.js';
@@ -71,12 +71,15 @@ export function settle(g, leg) {
 }
 
 // ── What the ship is made of ───────────────────────────────────────────────────────────────
-const mod = (g, id) => g.modules[id] || 0;
+// Every module is written for five steps and has ten levels: each one is worth half a step.
+const mod = (g, id) => (g.modules[id] || 0) / 2, step5 = (list, n) => { const i = Math.floor(n); return list[i] + ((list[i + 1] ?? list[i]) - list[i]) * (n - i); };
+// What each level of the ship itself gives, more with the workshop. Its speed stops somewhere: a ship too fast to steer is no gift.
+export const grown = (g, what) => (g.level - 1) * (RAISE.each + .01 * (g.perks['rise_' + what] || 0));
 // The class of ship, its modules, and what was bought in the workshop (`perks`).
 export const stats = g => { const c = SHIPS[g.ship], own = id => g.ship === id, perk = id => g.perks[id] || 0, low = own('legion') && g.player.hull < c.hull / 2; return {
-  damage: amp(g, 'damage') * might(g) * seasoned(g) * house.seasoned(g) * g.kit.mul.damage * c.damage * (1 + (own('loco') ? g.steam : own('obelisk') ? .025 * g.steps : 0)) * (own('devourer') ? 1.5 - .5 * Math.min(1, g.player.hull / SHIPS.devourer.hull) : 1) * (1 + .1 * mod(g, 'damage')) * (1 + .06 * perk('damage')) * (g.special?.id === 'phantom' ? 2 : 1), cooldown: 1 / amp(g, 'haste') * pace(g) * house.pace(g) * (1 - .07 * mod(g, 'haste')) / (1 + g.surge) / g.kit.mul.rate * (1 - .04 * perk('haste')) * (g.over > 0 ? .5 : 1) * (own('racer') ? 1 - .05 * mod(g, 'speed') : own('helios') && g.player.hull >= SHIPS.helios.hull ? .85 : own('legion') && low ? .8 : 1), area: Math.sqrt(amp(g, 'area')) * ((own('solaris') ? 1.2 : 1) + .1 * mod(g, 'area') + .05 * perk('area')) * (1 + g.surge), speed: SPEED * c.speed * (g.special?.id === 'racer' ? 2 : 1) * (1 + (own('loco') ? g.steam : own('legion') && low ? .25 : 0)) * (1 + .09 * mod(g, 'speed')) * (1 + .04 * perk('speed')),
-  hull: g.kit.mul.hull + c.hull + 25 * mod(g, 'hull') + 10 * perk('hull'), armour: c.armour + 1.5 * mod(g, 'armour') + perk('armour'), reach: 52 * (1 + .6 * mod(g, 'magnet')) * (1 + .25 * perk('magnet')) * (own('ouroboros') ? 1.6 : 1), sweep: [0, 0, 0, 20, 14, 8][mod(g, 'magnet')], learn: (own('vanguard') ? 1.1 : 1) + .1 * mod(g, 'learn') + .05 * perk('learn'), crit: g.kit.mul.sure ? 1 : (own('skarrh') ? .14 : own('prismatic') ? .16 : own('eagle') ? .06 + Math.min(.2, .01 * g.level) : .06) + house.keen(g) + .05 * mod(g, 'crit') + .03 * perk('crit'), critical: (own('ronin') ? 3 : 2) + .2 * perk('critical'),
-  charges: c.shield + [0, 1, 1, 2, 2, 3][mod(g, 'shield')] + perk('shield'), recharge: [14, 9, 6.5, 6.5, 4.8, 4.8][mod(g, 'shield')] / c.mend, safe: own('phantom') ? 1.3 : .65, regen: (g.kit.mul.regen + .1 * perk('regen') + (own('bloom') ? .25 : 0) + (g.amps.amp_regen ? AMP_REPAIR : 0)) * amp(g, 'regen'), greed: 1 + .15 * perk('greed') + (own('scrap') ? .4 : 0), hope: 1 + .12 * mod(g, 'hope') + .1 * perk('hope') + (own('chronos') ? .25 : 0), slots: MODULE_SLOTS + own('bulwark'),
+  damage: amp(g, 'damage') * might(g) * seasoned(g) * house.seasoned(g) * g.kit.mul.damage * c.damage * (1 + grown(g, 'damage')) * (1 + (own('loco') ? g.steam : own('obelisk') ? .025 * g.steps : 0)) * (own('devourer') ? 1.5 - .5 * Math.min(1, g.player.hull / SHIPS.devourer.hull) : 1) * (1 + .1 * mod(g, 'damage')) * (1 + .06 * perk('damage')) * (g.special?.id === 'phantom' ? 2 : 1), cooldown: 1 / amp(g, 'haste') * pace(g) * house.pace(g) * (1 - .07 * mod(g, 'haste')) / (1 + g.surge) / g.kit.mul.rate * (1 - .04 * perk('haste')) * (g.over > 0 ? .5 : 1) * (own('racer') ? 1 - .05 * mod(g, 'speed') : own('helios') && g.player.hull >= SHIPS.helios.hull ? .85 : own('legion') && low ? .8 : 1), area: Math.sqrt(amp(g, 'area')) * ((own('solaris') ? 1.2 : 1) + .1 * mod(g, 'area') + .05 * perk('area')) * (1 + g.surge), speed: SPEED * c.speed * (1 + Math.min(RAISE.fastest, grown(g, 'speed'))) * (g.special?.id === 'racer' ? 2 : 1) * (1 + (own('loco') ? g.steam : own('legion') && low ? .25 : 0)) * (1 + .09 * mod(g, 'speed')) * (1 + .04 * perk('speed')),
+  resist: 1 + grown(g, 'armour'), hull: g.kit.mul.hull + c.hull + RAISE.hull * (g.level - 1) + 25 * mod(g, 'hull') + 10 * perk('hull'), armour: c.armour + 1.5 * mod(g, 'armour') + perk('armour'), reach: 52 * (1 + .6 * mod(g, 'magnet')) * (1 + .25 * perk('magnet')) * (own('ouroboros') ? 1.6 : 1), sweep: SWEEP[g.modules.magnet || 0], learn: (own('vanguard') ? 1.1 : 1) + .1 * mod(g, 'learn') + .05 * perk('learn'), crit: g.kit.mul.sure ? 1 : (own('skarrh') ? .14 : own('prismatic') ? .16 : own('eagle') ? .06 + Math.min(.2, .01 * g.level) : .06) + house.keen(g) + .05 * mod(g, 'crit') + .03 * perk('crit'), critical: (own('ronin') ? 3 : 2) + .2 * perk('critical'),
+  charges: c.shield + 3 * mod(g, 'shield') / 5 + perk('shield'), recharge: step5([14, 9, 6.5, 5.9, 5.3, 4.8], mod(g, 'shield')) / c.mend, safe: own('phantom') ? 1.3 : .65, regen: (g.kit.mul.regen + .1 * perk('regen') + (own('bloom') ? .25 : 0) + (g.amps.amp_regen ? AMP_REPAIR : 0)) * amp(g, 'regen'), greed: 1 + .15 * perk('greed') + (own('scrap') ? .4 : 0), hope: 1 + .12 * mod(g, 'hope') + .1 * perk('hope') + (own('chronos') ? .25 : 0), slots: MODULE_SLOTS + own('bulwark'),
 }; };
 // Repairs, never beyond the whole hull. What was really repaired is counted: a ship of the hangar asks for it.
 export function mend(g, n) { const p = g.player, got = Math.min(stats(g).hull, p.hull + n) - p.hull; p.hull += got; if (got > 0) g.healed += got; }
@@ -85,7 +88,7 @@ export function earn(g, n, x = g.player.x, y = g.player.y) { g.dust += n * stats
 export const weaponStats = (g, id) => refit(g, id, lift(g, id, g.evolved[id] ? WEAPONS[id].evolution : WEAPONS[id].levels[Math.min(MAX_LEVEL, g.weapons[id]) - 1]));
 
 // ── Offers ─────────────────────────────────────────────────────────────────────────────────
-// { kind: 'weapon' | 'module' | 'evolution' of a weapon | 'fusion' of two upgrades, id, tier, from, to, power }. Rarity says how many levels it gives.
+// { kind: 'weapon' | 'module' | 'evolution' of a weapon | 'fusion' of two upgrades, id, tier, from, to, power }. Rarity says how many draws may follow it.
 export function rollTier(g, least = 0, boost = 1) { const odds = TIERS.map((t, i) => i < least ? 0 : t.odds * (i ? (1 + Math.min(4, grade(g)) * .3) * (g.ship === 'prism' ? 2 : 1) * (1 + .2 * (g.perks.luck || 0)) * (1 + .15 * mod(g, 'luck')) * amp(g, 'luck') * boost : 1) * (least && i === 3 ? 8 : 1)); let n = g.rng() * odds.reduce((a, b) => a + b, 0); for (let i = 0; i < 4; i++) if ((n -= odds[i]) <= 0 && odds[i]) return i; return least; }
 export function makeOffers(g, count = 3, least = 0, boost = 1) {
   // What has opened on the way comes on top of the first lists, but the chance of finding something new stays the same as before: it is shared
@@ -101,10 +104,17 @@ export function makeOffers(g, count = 3, least = 0, boost = 1) {
   const out = [];
   while (out.length < count && pool.length) {
     let pick = g.rng() * pool.reduce((s, e) => s + e[1], 0), i = 0; while (i < pool.length - 1 && (pick -= pool[i][1]) > 0) i++; const o = pool.splice(i, 1)[0][0]; if (o.kind === 'evolution') { out.push({ ...o, tier: 2, from: 0, to: 1, power: 0 }); continue; } if (o.kind === 'fusion' && !g.fused[o.id]) { out.push({ ...o, tier: 2, from: 0, to: 1, power: 0 }); continue; }
-    // An evolved weapon goes on to the tenth level: each one is more damage.
-    const evo = o.kind === 'weapon' && !!g.evolved[o.id], top = evo || o.kind === 'fusion' ? TOP_RANK : o.kind === 'amp' ? AMP_TOP : o.kind === 'weapon' ? topOf(g.ship, o.id) : MAX_LEVEL, from = evo ? levelOf(g, 'evo_' + o.id) : (o.kind === 'weapon' ? g.weapons : o.kind === 'fusion' ? g.fused : o.kind === 'amp' ? g.amps : g.modules)[o.id] || 0; let tier = rollTier(g, least, boost); if (o.kind !== 'weapon') while (tier > 0 && TIERS[tier].gain > top - from + (tier === 3 ? 4 : 0)) tier--; const sum = from + TIERS[tier].gain, to = Math.min(top, sum); out.push({ ...o, tier, from, to, power: evo ? sum - from : o.kind === 'weapon' ? sum - to : 0 });
+    // An evolved weapon goes on to the last level: each one is more damage.
+    const [from, top] = reach(g, o); // A rarity that there is no room to enjoy goes down.
+    let tier = rollTier(g, least, boost); while (tier > 0 && top - from <= tier) tier--; out.push(offer(g, o, tier));
   }
   return out;
+}
+// How far that thing has got, how far it can go, and the card that takes it higher. A level that brings nothing by itself is given together with the next one.
+const reach = (g, o) => { const evo = o.kind === 'weapon' && !!g.evolved[o.id]; return [evo ? levelOf(g, 'evo_' + o.id) : (o.kind === 'weapon' ? g.weapons : o.kind === 'fusion' ? g.fused : o.kind === 'amp' ? g.amps : g.modules)[o.id] || 0, evo || o.kind === 'fusion' ? TOP_RANK : o.kind === 'amp' ? AMP_TOP : o.kind === 'weapon' ? topOf(g.ship, o.id) : MAX_LEVEL, evo]; };
+function offer(g, { kind, id }, tier) {
+  const [from, top, evo] = reach(g, { kind, id }), values = kind === 'fusion' ? FUSIONS[id].ranks : kind === 'weapon' && !evo ? WEAPONS[id].levels : null; let to = Math.min(top, from + TIERS[tier].gain); if (values && from) while (to < Math.min(top, values.length) && same(values[to - 1], values[from - 1])) to++;
+  return { kind, id, tier, from, to, power: evo ? to - from : 0 };
 }
 export const rerollCost = g => g.shop === 'elite' ? Infinity : g.free > 0 ? 0 : 5 + 5 * g.rerolls, extraCost = g => g.shop === 'elite' ? Infinity : 25 + 20 * g.extras;
 const LEAST = { level: 0, chest: 1, relic: 2, jewel: 1, elite: 2 };
@@ -113,7 +123,7 @@ export const AID = { repair: [.35, .6, 1, 1], credit: [15, 30, 60, 120] };
 // The prize of the Slipstream: a weapon already evolved, of any Mark, that takes no place. First those that are still far away.
 const elites = g => { const all = Object.keys(WEAPONS).filter(id => WEAPONS[id].evolution && !g.evolved[id] && !g.spent[id]), late = all.filter(id => (WEAPONS[id].tier || 1) > g.tier), out = []; for (const list of [late, all]) while (out.length < 3 && list.some(id => !out.includes(id))) { const id = one(g, list.filter(q => !out.includes(q))); out.push(id); } return out.map(id => ({ kind: 'evolution', id, elite: true, tier: 3, from: 0, to: 1, power: 0 })); };
 const deal = g => { if (g.shop === 'elite') { const list = elites(g); if (list.length) return list; } const count = Math.min(5, (g.rich ? RICH.offers : g.ship === 'orrery' ? 4 : 3) + (g.shop === 'level' && g.rng() < (rank(g, 'archive')?.odds || 0) ? 1 : 0)), least = LEAST[g.shop], boost = g.rich ? RICH.boost : 1, list = makeOffers(g, count, least, boost); for (const id of Object.keys(AID)) if (list.length < Math.min(3, count)) list.push({ kind: 'aid', id, tier: rollTier(g, least, boost), from: 0, to: 0, power: 0 }); return list; };
-export function openShop(g) { g.state = 'shop'; g.taken = false; g.shop = g.pending[0]; g.rich = g.shop === 'jewel' || g.shop !== 'elite' && g.rng() < RICH.chance * (g.ship === 'diamond' ? 10 : 1); g.offers = deal(g);
+export function openShop(g) { g.state = 'shop'; g.taken = false; g.chain = null; g.shop = g.pending[0]; g.rich = g.shop === 'jewel' || g.shop !== 'elite' && g.rng() < RICH.chance * (g.ship === 'diamond' ? 10 : 1); g.offers = deal(g);
   // With nothing left to improve, the player may have said to take always the same supplies: then the run does not stop. A full hull takes credits.
   if (g.offers.every(o => o.kind === 'aid')) { g.auto ??= ''; if (g.auto) { const id = g.auto === 'repair' && g.player.hull >= stats(g).hull - .5 ? 'credit' : g.auto, o = g.offers.find(q => q.id === id); apply(g, o); g.offers = null; g.state = 'play'; g.pending.shift(); emit(g, 'supplies', { id, n: id === 'repair' ? Math.round(stats(g).hull * AID.repair[o.tier]) : AID.credit[o.tier], x: g.player.x, y: g.player.y }); return; } }
   emit(g, 'levelup', { kind: g.shop, rich: g.rich, tier: Math.max(...g.offers.map(o => o.tier)) }); }
@@ -126,10 +136,15 @@ function apply(g, o) {
   if (o.kind === 'module') g.modules[o.id] = o.to;
   if (o.kind !== 'amp') { const now = stats(g); g.player.hull += Math.max(0, now.hull - before.hull); g.player.charges += Math.max(0, now.charges - before.charges); }
 }
-// The first choice is free. Any other in the same visit is paid with credits.
-export function buy(g, index) { const o = g.offers?.[index]; if (!o || o.sold || g.taken && o.kind === 'aid') return false; if (g.taken) { if (g.credits < extraCost(g)) return false; g.credits -= extraCost(g); g.extras++; } apply(g, o); o.sold = true; g.taken = true; if (g.offers.every(x => x.sold || x.kind === 'aid') || g.credits < extraCost(g)) leaveShop(g); return true; }
-export function reroll(g) { if (g.state !== 'shop' || g.taken || g.offers.every(o => o.kind === 'aid') || g.credits < rerollCost(g)) return false; if (g.free > 0) g.free--; else { g.credits -= rerollCost(g); g.rerolls++; } g.offers = deal(g); return true; }
-export function leaveShop(g) { if (!g.taken) return; g.offers = null; g.state = 'play'; g.pending.shift(); g.player.inv = Math.max(g.player.inv, .8); }
+// A rare upgrade draws again, for that same thing alone: with luck, one rarity lower; without it, a common one, which ends the chain. `g.chain.rest` keeps the other cards.
+function link(g, o) {
+  const first = !o.from && (o.kind === 'fusion' || o.kind === 'evolution'); if (!o.tier || first || o.elite || o.kind === 'aid') return false; const [from, top] = reach(g, o); if (from >= top) return false;
+  const tier = g.rng() < TIERS[o.tier].again ? o.tier - 1 : 0; g.chain = { rest: g.chain?.rest || g.offers, from: o.tier, n: (g.chain?.n || 0) + 1 }; g.offers = [offer(g, o, tier)]; return true;
+}
+// The first choice is free, and so is what it draws. Any other in the same visit is paid with credits.
+export function buy(g, index) { const o = g.offers?.[index], after = g.chain; if (!o || o.sold || g.taken && o.kind === 'aid') return false; if (g.taken && !after) { if (g.credits < extraCost(g)) return false; g.credits -= extraCost(g); g.extras++; } apply(g, o); o.sold = true; g.taken = true; if (link(g, o)) return true; if (after) { g.offers = after.rest; g.chain = null; } if (g.offers.every(x => x.sold || x.kind === 'aid') || g.credits < extraCost(g)) leaveShop(g); return true; }
+export function reroll(g) { if (g.state !== 'shop' || g.taken || g.chain || g.offers.every(o => o.kind === 'aid') || g.credits < rerollCost(g)) return false; if (g.free > 0) g.free--; else { g.credits -= rerollCost(g); g.rerolls++; } g.offers = deal(g); return true; }
+export function leaveShop(g) { if (!g.taken || g.chain) return; g.offers = null; g.state = 'play'; g.pending.shift(); g.player.inv = Math.max(g.player.inv, .8); }
 
 // ── Damage ─────────────────────────────────────────────────────────────────────────────────
 export const clock = g => { const t = g.time - g.away; return t * DRAG + SURGE.k * Math.max(0, t - SURGE.from) ** 2 + depth(g) * STRIDE + g.head; }; // `away`: seconds in the Slipstream, which do not count. // A region tried again keeps the strength its enemies had.
@@ -164,7 +179,7 @@ export const drop = (g, x, y, kind, value = 1) => g.items.push({ x, y, kind, val
 export function hitTile(g, x, y, dmg) { if (g.den) return; if (g.lane) return chip(g, x, y, dmg); const i = Math.floor(y / TILE) * MAP_W + Math.floor(x / TILE), hp = g.world.hp.get(i); if (hp == null) return; if (hp > dmg) { g.world.hp.set(i, hp - dmg); g.world.changed.push(i); return; } const panel = g.world.tiles[i] === PANEL; clearTile(g.world, i); emit(g, 'crumble', { x: (i % MAP_W + .5) * TILE, y: (Math.floor(i / MAP_W) + .5) * TILE, panel }); if (panel && g.rng() < .12) drop(g, (i % MAP_W + .5) * TILE, (Math.floor(i / MAP_W) + .5) * TILE, 'credit'); }
 export function hurt(g, amount, why = '') {
   const p = g.player; if (p.inv > 0 || g.state !== 'play' || dodge(g) || slips(g) || house.phased(g)) return false; g.fear = Math.min(FEAR_MAX, g.fear + 4 * g.kit.mul.fear); dropCapsule(g);
-  if (why !== 'wall') amount *= BLOW * fury(g); if (p.charges > 0) { const left = wear(g, amount * (why.startsWith('bullet') ? 1 - SHIPS[g.ship].screen : 1)); if (left <= 1) { const n = amount * LEAK * Math.max(1 - PLATED, 1 - stats(g).armour / amount); p.hull = Math.max(1, p.hull - n); emit(g, 'number', { x: p.x, y: p.y - 22, value: Math.max(1, Math.round(n)), hurt: true }); p.inv = stats(g).safe + .2; wounded(g, amount, true); return true; } amount = left; }
+  if (why !== 'wall') amount *= BLOW * fury(g) / stats(g).resist; if (p.charges > 0) { const left = wear(g, amount * (why.startsWith('bullet') ? 1 - SHIPS[g.ship].screen : 1)); if (left <= 1) { const n = amount * LEAK * Math.max(1 - PLATED, 1 - stats(g).armour / amount); p.hull = Math.max(1, p.hull - n); emit(g, 'number', { x: p.x, y: p.y - 22, value: Math.max(1, Math.round(n)), hurt: true }); p.inv = stats(g).safe + .2; wounded(g, amount, true); return true; } amount = left; }
   lose(g, amount, why); return true;
 }
 // A blow wears the shield down, and only what the shield cannot hold goes on to the hull. It gives back that part.
@@ -173,7 +188,7 @@ function wear(g, amount) { const p = g.player, need = amount / cell(g), took = M
 // It comes back by itself, little by little, once nothing has hit the ship for a while.
 export function mendShield(g, cells) { const p = g.player, top = stats(g).charges, was = p.charges; if (was >= top) return; p.charges = Math.min(top, was + cells); if (p.charges === top) emit(g, 'recharge'); }
 // The blow of a boss whose rule has not been played. The shield does not stop it: a cell takes off a part. Nor does the moment of safety after a smaller hit; that of a power does.
-export function maul(g, share, why = '', more = fury(g)) {
+export function maul(g, share, why = '', more = fury(g) / stats(g).resist) {
   const p = g.player, s = stats(g); if (g.state !== 'play' || p.mauled > 0 || p.inv > (p.sore || 0) + .05) return false; let n = Math.min(.85, share * BLOW * more); if (p.charges > 0) { const part = Math.min(1, p.charges); wear(g, part * cell(g)); n *= 1 - .4 * part; } p.mauled = 1.5; emit(g, 'maul', { x: p.x, y: p.y, why }); lose(g, s.hull * n + s.armour, why); return true;
 }
 // Caught inside something that shuts: half of the hull, whatever it had to protect it.
@@ -392,7 +407,7 @@ function tick(g, input, dt) {
   if (p.inv <= 0) for (const f of g.foes) if (!f.gone && FOES[f.kind].dmg && !(still && !FOES[f.kind].fixed) && !(f.gape > 0) && !(f.bay > 0) && near(f, p.x, p.y, 4)) { if (runOver(g, f)) continue; if (f.rush > 0 && maul(g, FIGHT.maul.rush, f.kind)) break; hurt(g, FOES[f.kind].dmg * RISE.blow(g.threat) * (f.champ ? 1.4 : 1) * (g.ship === 'grappler' ? .6 : 1), f.kind); if (!FOES[f.kind].boss && !FOES[f.kind].lone) strike(g, f, g.ship === 'grappler' ? 150 * (1 + g.level * .085) : 15); touched(g, f); break; }
   if (!still) stepRays(g, late);
   if (!still) for (const l of g.lashes) { l.t += late; if (l.by?.gone && l.t < l.warn) { l.gone = true; continue; } if (!l.hit && l.t > l.warn) { l.hit = true; emit(g, l.len ? 'ray' : 'lash'); } if (l.t > l.warn && (p.x - l.x) * l.dir > 0 && (p.x - l.x) * l.dir < (l.len || 1e9) && Math.abs(p.y - l.y) < l.h + 4) hurt(g, (22 + grade(g) * 4) * (l.dmg || 1), 'lash'); if (l.t > l.life) l.gone = true; }
-  // From level 3 the magnet also empties the whole screen from time to time.
+  // From level 6 the magnet also empties the whole screen from time to time.
   if (s.sweep && (g.sweep -= dt) <= 0) { g.sweep = s.sweep; let n = 0; for (const q of g.shards) if (!q.pulled && Math.abs(q.x - p.x) < g.view.w && Math.abs(q.y - p.y) < g.view.h) { q.pulled = true; n++; } if (n) emit(g, 'sweep', { x: p.x, y: p.y }); }
   for (const q of g.shards) {
     q.t += dt; const dx = p.x - q.x, dy = p.y - q.y, d = Math.hypot(dx, dy) || 1; if (d < s.reach || q.pulled) { q.pulled = true; q.v = Math.min(520, (q.v || 60) + 700 * dt); q.x += dx / d * q.v * dt; q.y += dy / d * q.v * dt; } else if (q.t < 1.2) { q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= .93; q.vy *= .93; } else if (q.t > 60 && d > 700) q.gone = true;

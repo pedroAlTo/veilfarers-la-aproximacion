@@ -6,7 +6,7 @@
 import { MODULAR } from '../data/rigs.js';
 import { RIG } from '../data/rig-frames.js';
 import { FOES, RISE } from '../data/index.js';
-import { arena, boxHits, MID, TILE } from './world.js';
+import { arena, boxHits, slide, MID, TILE } from './world.js';
 import { swallow } from './belly.js';
 import { go, call, shelter, debris, openGates, covered, dropCover } from './acts.js';
 import { spawn, emit, aim, bullet, clamp, phase, hurt, maul, caught, fell } from './game.js';
@@ -216,7 +216,7 @@ const THINK = {
     m.bees = m.bees.filter(o => !o.gone); if (m.dash == null && b.every('fire', 1.5)) b.fire(tip, 2 + f.phase, .3, 136);
   },
   // A fish of the deep. In its first phase its lure opens and everything is dragged into its mouth, shots too.
-  // From the second on it lets jellyfish out. The dead ones stay afloat, and when none is left alive it opens its mouth and swallows them to mend. That is the moment to go in: nothing hurts it from outside. Only when its stomach has thrown the ship out is it knocked out, with its light in the open; when it wakes up, all of it again.
+  // From the second on it lets jellyfish out. The dead ones stay afloat, and when none is left alive it opens its mouth and swallows them to mend. The ship goes with them, whatever it does, and that costs it nothing: the fight goes on inside, since nothing hurts it from outside. Only when its stomach has thrown the ship out is it knocked out, with its light in the open; when it wakes up, all of it again.
   fosa(g, f, m, b) {
     const { P, d } = b, s = P.skull.k, late = f.phase > 1, was = m.choke || 0, out = (m.choke = max(0, was - b.dt)) > 0, full = (m.full = max(0, (m.full || 0) - b.dt)) > 0, p = g.player, a0 = arena(f.region); m.t = out ? 0 : (m.t ?? 0) + b.dt * b.fury; const u = m.t % d.cycle; m.gasp = max(0, (m.gasp || 0) - b.dt);
     if (!out && !late && u < .5) m.spent = false; if (out) { f.y = clamp(f.y + (14 + 26 * sin(f.t * 1.4)) * b.dt, a0.y0 + 120, a0.y1 - 120); f.x += 5 * sin(f.t * 23) * b.dt * 6; } else stalk(g, f, b, 0, 215);
@@ -229,9 +229,9 @@ const THINK = {
       f.call = 7; if (m.s !== 'brood' && m.s !== 'feast') { m.s = 'brood'; m.left = d.brood.n[f.phase - 1]; m.next = d.brood.first; m.brood = []; }
       for (const o of m.brood) if (o.gone) { if (abs(o.x - p.x) > g.view.w * 1.7 || abs(o.y - p.y) > g.view.h * 1.7) m.left++; else f.dead.push({ x: o.x, y: o.y, vx: (o.x - p.x) * .15, vy: (o.y - p.y) * .15, t: 0, seed: o.id, dir: o.dir }); } m.brood = m.brood.filter(o => !o.gone);
       if (m.s === 'brood') { if (m.left > 0 && (m.next -= b.dt) <= 0) { m.left--; m.next = d.brood.every; m.gasp = .35; m.brood.push(spawn(g, 'krill', w.x + f.dir * 10, w.y + (g.rng() - .5) * 30, { plain: true, called: f.id, wait: 1.6 })); emit(g, 'burst', { x: w.x, y: w.y, r: 14, look: 'violet' }); } if (!m.left && !m.brood.length) { m.s = 'feast'; m.at = 0; } }
-      else { m.at += b.dt; for (const q of f.dead) if (z > .6) { const e = hypot(w.x - q.x, w.y - q.y) || 1, v = 90 + m.at * 150; q.vx += ((w.x - q.x) / e * v - q.vx) * min(1, b.dt * 3); q.vy += ((w.y - q.y) / e * v - q.vy) * min(1, b.dt * 3); if (e < 34 || m.at > d.feast + 2) { q.gone = true; const had = f.hp; heal(f, d.heal); m.fed = (m.fed || 0) + (f.hp - had) / f.maxHp; emit(g, 'fed', { x: w.x, y: w.y }); } } f.dead = f.dead.filter(q => !q.gone); if (m.at > d.feast && !f.dead.length) m.s = ''; }
+      else { m.at += b.dt; for (const q of f.dead) if (z > .6) { const e = hypot(w.x - q.x, w.y - q.y) || 1, v = 90 + m.at * 150; q.vx += ((w.x - q.x) / e * v - q.vx) * min(1, b.dt * 3); q.vy += ((w.y - q.y) / e * v - q.vy) * min(1, b.dt * 3); if (e < 34 || m.at > d.feast + 2) { q.gone = true; const had = f.hp; heal(f, d.heal); m.fed = (m.fed || 0) + (f.hp - had) / f.maxHp; emit(g, 'fed', { x: w.x, y: w.y }); } } f.dead = f.dead.filter(q => !q.gone); }
     }
-    if (k > 0) { const v = d.pull * k * (1 + .3 * Math.exp(-D / 150)), spin = .2; f.drag = [(dx - dy * spin) / D * v, (dy + dx * spin) / D * v]; for (const q of g.bullets) { const e = hypot(w.x - q.x, w.y - q.y) || 1; q.vx += (w.x - q.x) / e * 60 * k * b.dt; q.vy += (w.y - q.y) / e * 60 * k * b.dt; } if (D < 52) swallow(g, f); } else f.drag = null;
+    if (k > 0) { const v = d.pull * k * (1 + .3 * Math.exp(-D / 150)), spin = .2; f.drag = [(dx - dy * spin) / D * v, (dy + dx * spin) / D * v]; for (const q of g.bullets) { const e = hypot(w.x - q.x, w.y - q.y) || 1; q.vx += (w.x - q.x) / e * 60 * k * b.dt; q.vy += (w.y - q.y) / e * 60 * k * b.dt; } if (feast) devour(g, f, w, m.at, b.dt); else if (D < 52) swallow(g, f); } else f.drag = null;
     if (k > .3 && !m.told) { m.told = true; emit(g, 'gravity'); } if (k <= 0) m.told = false; const open = lid > .6 && !m.spent && (out || !late); if (open) { if (b.node('lure', o, 26, d.share, { feeds: true, look: 'amber' })) { m.spent = true; m.choke = min(m.choke, .9); } } else b.drop('lure'); if (z < .3 && !out && b.every('fire', 1)) b.fire(tip, 3 + f.phase, .28, 118, 'veil', 5);
   },
   // A shipyard at war: it makes arms and lengthens them, link by link, until they reach the ship. Each one is cut from its claw backwards; once it is gone, the place it grew from lies open.
@@ -258,6 +258,11 @@ const THINK = {
     if (b.me.y > 125 && abs(b.me.x) < 230 && b.every('keel', .9)) b.fire({ x: b.me.x, y: 118 }, 3, .34, 112, 'ember', 5); // nobody rests under its keel
   },
 };
+// The feast of The Trench. Its breath grows until no engine is enough, nothing hurts the ship on the way, and no wall keeps it out.
+const FEAST = { v: 110, more: 150, sure: 3.2 };
+function devour(g, f, w, at, dt) {
+  const p = g.player, dx = w.x - p.x, dy = w.y - p.y, D = hypot(dx, dy) || 1, go = min(D, (FEAST.v + FEAST.more * at + hypot(p.vx, p.vy) * min(1, at)) * dt), x = dx / D * go, y = dy / D * go; p.inv = max(p.inv, .25); if (at > FEAST.sure) { p.x += x; p.y += y; } else slide(g.world, p, x, y, 15, 7); if (!f.dead.length && hypot(w.x - p.x, w.y - p.y) < 52) swallow(g, f, true); // the last one in
+}
 // The skull and the jaw of a serpent that turns every way: upside down when it goes to the right, so that its brow is always up.
 function jawOf(f, z) { const M = RIG[f.kind].mouth, P = RIG[f.kind].pieces, s = P.skull.k * .92, right = f.dir > 0, a0 = right ? f.m.a : f.m.a - PI, turn = M.closed.map((v, i) => v + z * (M.open[i] - v)), o = i => ({ x: f.x, y: f.y, k: s * M.scale[i], a: a0 + (right ? -turn[i] : turn[i]), alpha: 1, free: true, face: right ? 1 : -1 }); return [o(0), o(1)]; }
 // The core behind two locks: it opens when both arms are gone, gives so much and shuts again with new arms.

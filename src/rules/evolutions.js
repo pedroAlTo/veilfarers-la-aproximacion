@@ -1,5 +1,5 @@
 // What the evolutions of data/evolutions.js do. Those that only change a number of a weapon or a module are read there, with `rank`.
-import { FOES } from '../data/index.js';
+import { FOES, MAX_LEVEL } from '../data/index.js';
 import { emit, strike, near, seen, closest, blast, stats, shard, hurt, turnTo, mendShield } from './game.js';
 import { rank, several, openDark, amp } from './fusions.js';
 import { put, shot, ray, leap, storm, thick, throwAt, ahead, toward, each, inside, clear, small, ignite, poison, chill, freeze, stun, silence, drag, away, kinds, strength, cast } from './tools.js';
@@ -46,7 +46,7 @@ export function lastBranch(g, q) {
 export function onFall(g, f, id) {
   const info = FOES[f.kind], k = g.kit; let r; if (!info.xp) return;
   if (f.frozen > 0) { if (f.shatter) splinters(g, f.x, f.y, f.shatter, 22, 'cryoray', { look: 'ice' }); if ((r = rank(g, 'winter'))) splinters(g, f.x, f.y, r.frags, 24, 'shuriken', { look: 'ice', then: r.cold ? o => freeze(o, 1) : o => chill(o, 1) }); }
-  if (f.venom > 0) { const v = g.weapons.venom && g.weapons.venom >= 5; if (v && !g.fused.plague) { const o = closest(g, f.x, f.y, 90, new Set([f])); if (o) poison(g, o, Math.max(1, Math.round(f.venom / 2)), 5, f.toxin); } if ((r = rank(g, 'pandemic')) && count(g, q => q.k === 'wave') < 12) wave(g, { id: 'poison', look: 'venom', tone: 'green', x: f.x, y: f.y, reach: r.reach, dmg: r.dmg, life: .4, quiet: true, then: (o, { stacks }) => poison(g, o, stacks, 1e4, 4), stacks: r.stacks }); }
+  if (f.venom > 0) { const v = g.weapons.venom && g.weapons.venom >= MAX_LEVEL; if (v && !g.fused.plague) { const o = closest(g, f.x, f.y, 90, new Set([f])); if (o) poison(g, o, Math.max(1, Math.round(f.venom / 2)), 5, f.toxin); } if ((r = rank(g, 'pandemic')) && count(g, q => q.k === 'wave') < 12) wave(g, { id: 'poison', look: 'venom', tone: 'green', x: f.x, y: f.y, reach: r.reach, dmg: r.dmg, life: .4, quiet: true, then: (o, { stacks }) => poison(g, o, stacks, 1e4, 4), stacks: r.stacks }); }
   if (f.burn > 0 && (r = rank(g, 'wildfire')) && count(g, q => q.k === 'wave') < 12) { wave(g, { id: 'burn', look: 'fire', tone: 'orange', x: f.x, y: f.y, reach: r.reach, dmg: r.dmg, life: .35, quiet: true, then: o => ignite(g, o, 2, 8) }); k.hot = g.time + 3; k.fed = Math.min(1, k.fed + .04); }
   if (id === 'torpedo' && (r = rank(g, 'reaction')) && g.rng() < r.odds) burst(g, f.x, f.y, r.blast, 60, 'torpedo');
   if (id === 'dark' && (r = rank(g, 'harvest')) && g.rng() < r.odds) { shard(g, f.x, f.y, info.xp); g.shards.at(-1).dark = true; }

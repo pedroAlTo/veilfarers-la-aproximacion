@@ -2,7 +2,7 @@
 // Nobody knows the colour of a frame until it stops.
 import { TIERS } from '../data/index.js';
 const COLOURS = { blue: ['#2b7be0', '#6fc6ff', '#e4f6ff'], purple: ['#7a2ad8', '#c77dff', '#f6e8ff'], gold: ['#d07a10', '#ffcf4a', '#fffbe0'], diamond: ['#37b8d8', '#b8fbff', '#ffffff'] }, RAINBOW = ['#ff6f8f', '#ffcf4a', '#7dffb0', '#6fd8ff', '#c77dff'];
-const TIME = { level: [.65, .95, 1.3], chest: [1.35, 1.95, 2.65], relic: [1.6, 2.4, 3.3], jewel: [1.6, 2.4, 3.3], reroll: [.45, .65, .9] };
+const TIME = { level: [.65, .95, 1.3], chest: [1.35, 1.95, 2.65], relic: [1.6, 2.4, 3.3], jewel: [1.6, 2.4, 3.3], reroll: [.45, .65, .9], chain: [.95, .95, .95] };
 export function createRoulette(canvas, icons, sound) {
   const k = canvas.getContext('2d'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let run = null, bits = [], time = 0, W = 0, H = 0, ratio = 1;
   const pick = l => l[Math.random() * l.length | 0], spark = (x, y, c, v = 300, n = 1) => { for (let i = 0; i < n && bits.length < 420; i++) { const a = Math.random() * 6.283, s = v * (.25 + Math.random()); bits.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - v * .15, t: 0, life: .5 + Math.random() * .8, c: pick(c), w: 1.5 + Math.random() * 2.5 }); } };
@@ -36,7 +36,7 @@ export function createRoulette(canvas, icons, sound) {
     for (let i = 0; i < 9; i++) { const v = Math.sin(((time * .7 + i / 9) % 1) * 3.14) ** 6, [x, y] = at(i * 977 + Math.floor(time * .7 + i / 9) * 431), r = 24 * v, X = c.x - m + x, Y = c.y - m + y; if (v < .05) continue; k.globalAlpha = v; k.fillStyle = '#ffffff'; k.beginPath(); for (let q = 0; q < 8; q++) { const a = q * .7854, z = q % 2 ? r * .13 : r; k.lineTo(X + Math.cos(a) * z, Y + Math.sin(a) * z); } k.fill(); } k.globalAlpha = 1;
   }
   function draw(dt) {
-    k.setTransform(ratio, 0, 0, ratio, 0, 0); k.clearRect(0, 0, W, H); if (calm) return; k.globalCompositeOperation = 'lighter'; const big = run.rich || run.kind !== 'level' && run.kind !== 'reroll', fade = run.open ? Math.max(.28, 1 - run.after * .7) : Math.min(1, run.t * 4), first = run.cards[0], last = run.cards.at(-1), cx = (first.x + last.x + last.w) / 2, cy = (first.y + last.y + last.h) / 2, top = run.rich ? 'diamond' : run.open ? TIERS[run.best].id : null;
+    k.setTransform(ratio, 0, 0, ratio, 0, 0); k.clearRect(0, 0, W, H); if (calm) return; k.globalCompositeOperation = 'lighter'; const big = run.rich || run.kind !== 'level' && run.kind !== 'reroll' && run.kind !== 'chain', fade = run.open ? Math.max(.28, 1 - run.after * .7) : Math.min(1, run.t * 4), first = run.cards[0], last = run.cards.at(-1), cx = (first.x + last.x + last.w) / 2, cy = (first.y + last.y + last.h) / 2, top = run.rich ? 'diamond' : run.open ? TIERS[run.best].id : null;
     // Turning rays behind the frames.
     const rays = big || run.best > 1 ? 18 : 12, R = Math.hypot(W, H) * .62; for (let i = 0; i < rays; i++) { const a = i / rays * 6.283 + time * (run.open ? .25 : .9), w = 6.283 / rays * .28, c = top === 'diamond' ? RAINBOW[i % 5] : top ? COLOURS[top][1] : RAINBOW[(i + Math.floor(time * 5)) % 5], g = k.createRadialGradient(cx, cy, 30, cx, cy, R); g.addColorStop(0, c + '55'); g.addColorStop(1, c + '00'); k.globalAlpha = fade * (big ? .8 : .5); k.fillStyle = g; k.beginPath(); k.moveTo(cx, cy); k.arc(cx, cy, R, a - w, a + w); k.fill(); }
     // Bulbs that run round each frame, and its glow.

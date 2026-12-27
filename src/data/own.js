@@ -1,14 +1,14 @@
-// The weapon of each ship: the one it leaves with at the highest level. It goes up to the tenth level when the others stop at the
-// fifth, and from the fifth it does something more, which depends on the weapon and on the colour of the ship. The rules are in rules/own.js.
+// The weapon of each ship: the one it leaves with at the highest level. It goes up to the twentieth level when the others stop at the
+// tenth, and from the tenth it does something more, which depends on the weapon and on the colour of the ship. The rules are in rules/own.js.
 import { SHIPS } from './ships.js';
 import { MAX_LEVEL } from './weapons.js';
-export const OWN_TOP = 10;
+export const OWN_TOP = 20;
 const known = {};
 export const ownOf = ship => known[ship] ||= (() => { const { start, evolved } = SHIPS[ship]; return evolved in start ? evolved : Object.keys(start).reduce((a, b) => start[b] > start[a] ? b : a); })();
 export const topOf = (ship, id) => ownOf(ship) === id ? OWN_TOP : MAX_LEVEL;
-// `more`: extra damage for each level above the fifth. `force`: how strong the effect is from the fifth to the tenth: about half as much again with each one. `wait`: seconds between two, at the fifth and at the tenth.
-export const OWN_RISE = { more: .22, force: [.6, .95, 1.45, 2.1, 3, 4.2], wait: [1.9, 1.1] };
-// `dmg`: of each hit, at the fifth level.
+// `more`: extra damage for each level above the tenth. `force`: how strong the effect is from the tenth to the last, in six steps: about half as much again with each one. `wait`: seconds between two, at the tenth and at the last.
+export const OWN_RISE = { more: .11, force: [.6, .95, 1.45, 2.1, 3, 4.2], wait: [1.9, 1.1] };
+// `dmg`: of each hit, at the tenth level.
 export const OWN = {
   cannon: { name: 'Broadside', text: 'heavy rounds in a fan', dmg: 34 },
   laser: { name: 'Lances', text: 'extra beams to the sides', dmg: 30 },

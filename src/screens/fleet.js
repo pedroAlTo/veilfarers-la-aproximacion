@@ -1,12 +1,12 @@
 // The hangar: all the ships, and beside them what the chosen one does.
-import { SHIPS, WEAPONS, CHARGED, ownOf, ownName, ownText } from '../data/index.js';
+import { SHIPS, WEAPONS, CHARGED, MAX_LEVEL, ownOf, ownName, ownText } from '../data/index.js';
 import { bar, ticks, scope } from './common.js';
 const FLEET = Object.keys(SHIPS), ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
 export const meters = s => `<ul class="meters">${['Speed', 'Hull', 'Shield', 'Attack'].map((name, i) => `<li>${name}${ticks(s.bars[i], 6)}</li>`).join('')}</ul>`;
 // What sets it apart from the others, from data/traits.js.
 export const traits = s => { const list = [s.armour >= 2 && `Armor: −${s.armour} per hit`, s.screen && `Bullet screen: −${s.screen * 100}%`, s.mend > 1 && `Shield back ${Math.round((s.mend - 1) * 100)}% faster`, s.evolved && 'Evolved from the start', s.speed >= 1.2 && 'Fast', s.speed <= .8 && 'Very slow'].filter(Boolean); return list.length ? `<p class="traits">${list.map(t => `<span>${t}</span>`).join('')}</p>` : ''; };
 export const guns = (ui, s) => `<p class="guns">${s.evolved ? `<span class="born">${ui.icon(s.evolved, 'evo-')}${WEAPONS[s.evolved].evolution.name}</span>` : ''}${Object.entries(s.start).map(([w, n]) => `<span>${ui.icon(w)}${WEAPONS[w].name} <b>${ROMAN[n]}</b></span>`).join('')}</p>`;
-export const signature = id => `<p>${WEAPONS[ownOf(id)].name}, from level 5: <b>${ownName(id)}</b> · ${ownText(id)}</p>`;
+export const signature = id => `<p>${WEAPONS[ownOf(id)].name}, from level ${MAX_LEVEL}: <b>${ownName(id)}</b> · ${ownText(id)}</p>`;
 export function createFleet(ui) {
   const { log, view } = ui;
   const tile = (id, i) => { const open = log.open(id), secret = !open && SHIPS[id].secret, name = open ? SHIPS[id].name : secret ? 'Secret ship, locked' : SHIPS[id].name + ', locked'; return `<button class="tile bay${open ? '' : ' shut'}${secret ? ' secret' : ''}" data-ship="${id}" aria-pressed="${ui.shown === id}" aria-label="${name}"><img src="${view.S.poster[id]}" alt=""><small>${String(i + 1).padStart(2, '0')}</small>${open ? '' : `<em>${secret ? '?' : '×'}</em>`}</button>`; };

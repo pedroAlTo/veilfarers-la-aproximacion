@@ -5,14 +5,14 @@ import { mates } from '../src/rules/fusions.js';
 import { weakOf } from '../src/rules/weakness.js';
 import { mouthOf } from '../src/rules/hold.js';
 import { acidAt, offGap } from '../src/rules/belly.js';
-import { FOES, WEAPONS, STAGES, HANGAR, WEAK } from '../src/data/index.js';
+import { FOES, WEAPONS, STAGES, HANGAR, WEAK, MAX_LEVEL } from '../src/data/index.js';
 import { flow, downhill, solidAt, TILE, REGION_W, MAP_W, MAP_H } from '../src/rules/world.js';
 // A player who thinks about the build: evolutions first, then what completes a pair or what an owned weapon needs, then rarity.
 const worth = (g, o) => {
   if (o.kind === 'evolution' || o.kind === 'fusion' && !o.from) return 20; if (o.kind === 'fusion') return 8 + o.tier * 3;
-  if (o.kind === 'weapon') return o.tier * 3 + (o.from ? 4 : Object.keys(g.weapons).length < 3 ? 3 : 0) - (o.from === 5 ? 3 : 0);
-  if (o.kind === 'amp') return o.tier * 2 + o.to * 1.2 - 1;
-  const pair = mates(o.id).some(([, m]) => g.modules[m]) ? 3 : 0; return o.tier * 3 + (Object.keys(g.weapons).some(w => WEAPONS[w].needs === o.id) ? 3 : 0) + pair + (o.from > 2 ? 2 : 0) + (o.id === 'magnet' && !o.from ? 3 : 1);
+  if (o.kind === 'weapon') return o.tier * 3 + (o.from ? 4 : Object.keys(g.weapons).length < 3 ? 3 : 0) - (o.from === MAX_LEVEL ? 3 : 0);
+  if (o.kind === 'amp') return o.tier * 2 + o.to * .6 - 1;
+  const pair = mates(o.id).some(([, m]) => g.modules[m]) ? 3 : 0; return o.tier * 3 + (Object.keys(g.weapons).some(w => WEAPONS[w].needs === o.id) ? 3 : 0) + pair + (o.from > 4 ? 2 : 0) + (o.id === 'magnet' && !o.from ? 3 : 1);
 };
 // Shoots its targets from one side, and stays inside the circle of an antenna.
 const aimFor = (g, o) => { if (!['sabotage', 'hunt', 'courier', 'rifts'].includes(o.kind)) return o; for (const d of [110, -110, 90, -90, 60, -60]) if (!solidAt(g.world, o.x - d, o.y) && !solidAt(g.world, o.x - d / 2, o.y)) return { ...o, x: o.x - d, face: o }; return o; };
@@ -40,7 +40,7 @@ export function play({ seed = 7, stage = 0, limit = 2400, skill = 1, until, wise
   const g = newGame({ seed, stage, ship, missions, perks, route, known, hard }); setup?.(g); let dir = [1, 0], most = 0, hits = 0, ticks = 0, map = null, aimAt = ''; const bosses = {}, levels = [], marks = [];
   while (g.time < limit && !['over', 'win'].includes(g.state)) {
     if (until?.(g)) break;
-    if (g.state === 'shop') { const order = g.offers.map((o, i) => [i, wise ? worth(g, o) + g.rng() : g.rng()]).sort((a, b) => b[1] - a[1]); buy(g, order[0][0]); if (g.state === 'shop') { if (!buy(g, g.offers.findIndex(o => !o.sold))) leaveShop(g); if (g.state === 'shop') leaveShop(g); } continue; }
+    if (g.state === 'shop') { const order = g.offers.map((o, i) => [i, wise ? worth(g, o) + g.rng() : g.rng()]).sort((a, b) => b[1] - a[1]); buy(g, order[0][0]); while (g.chain) buy(g, 0); if (g.state === 'shop') { if (!buy(g, g.offers.findIndex(o => !o.sold))) leaveShop(g); while (g.chain) buy(g, 0); if (g.state === 'shop') leaveShop(g); } continue; }
     if (ticks++ % Math.round(7 / skill) === 0) {
       const p = g.player, b = boss(g), w = b && weakOf(g, b), nest = roost(g, b), look = nest ? nest[3] : w?.behind ? b : w, goal = aimFor(g, wayOf(g, deep) || target(g)), fast = stats(g).speed, key = `${Math.floor(goal.x / 16)},${Math.floor(goal.y / 16)},${g.world.version}`; if (!b && key !== aimAt && (ticks % 42 < 7 || !map)) { map = wide(g.world, Math.floor(goal.x / TILE), Math.floor(goal.y / TILE)); aimAt = key; }
       // The breath: first in front of the loose side of the nearest shelter, then through it, and there it waits.

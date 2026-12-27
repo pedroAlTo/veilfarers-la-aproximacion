@@ -1,6 +1,6 @@
 // The modules of tiers 2 to 4, and the moments of the game in which modules and evolutions have something to say:
 // a hit given, an enemy that falls, a hit taken. The evolutions themselves are in evolutions.js.
-import { FOES, FAR } from '../data/index.js';
+import { FOES, FAR, GEAR, fifth } from '../data/index.js';
 import { emit, strike, near, stats, blast, drop, shard, mend } from './game.js';
 import { rank } from './fusions.js';
 import { put, gear, small, inside, chill, away, clear } from './tools.js';
@@ -9,12 +9,13 @@ export const kit = () => ({ halos: [], suns: [], ring: [], orbit: 0, fed: 0, eat
 // True at most once every `gap` seconds.
 export const every = (g, key, gap) => { if (g.time < (g.kit.wait[key] ?? 0)) return false; g.kit.wait[key] = g.time + gap; return true; };
 export const later = (g, secs, f) => put(g, 'mark', { life: secs, end: f });
-const lv = (g, id) => g.modules[id] || 0, low = g => 1 - g.player.hull / Math.max(1, g.kit.top);
+// `lv`: the step a module has reached, from 1 to 5, of its ten levels.
+const lv = (g, id) => fifth(g.modules[id] || 0), extra = (g, id) => GEAR[id].dmg[g.modules[id] || 0], low = g => 1 - g.player.hull / Math.max(1, g.kit.top);
 
 // What modules and evolutions add to the ship, worked out once per step.
 export function tune(g, dt) {
   const k = g.kit, m = k.mul, fly = gear(g, 'flywheel'), wind = rank(g, 'secondwind'), hurt = Math.max(0, low(g)); k.calm += dt; if (wind?.keep && hurt > .67) { k.fury = g.time + wind.keep; k.worst = Math.max(hurt, g.time < (k.fury || 0) ? k.worst || 0 : 0); } const pain = g.time < (k.fury || 0) ? Math.max(hurt, k.worst || 0) : hurt, still = lv(g, 'flywheel') === 5 ? 20 : 30;
-  m.damage = 1 + [0, .04, .04, .08, .12, .12][lv(g, 'extrabarrel')] + [0, 0, .06, .06, .12, .12][lv(g, 'piercing')] + (lv(g, 'coil') === 5 ? .1 : 0) + gear(g, 'adrenal') * Math.min(1, pain * 1.25) + fly * Math.min(1, k.calm / still) + k.streak;
+  m.damage = 1 + extra(g, 'extrabarrel') + extra(g, 'piercing') + (lv(g, 'coil') === 5 ? .1 : 0) + gear(g, 'adrenal') * Math.min(1, pain * 1.25) + fly * Math.min(1, k.calm / still) + k.streak;
   const per = rank(g, 'perpetual'), wild = rank(g, 'wildfire'); m.rate = (1 + (per ? per.most * Math.min(1, g.run / FAR) : 0)) * (1 + (wild && g.time < (k.hot || 0) ? wild.fast : 0));
   m.regen = gear(g, 'medic') * (wind && hurt > .67 ? wind.gain : 1); m.hull = k.grown; m.fear = 1 - gear(g, 'calm'); m.sure = g.time < (k.sure || 0);
   const every = gear(g, 'lure'); if (every && !g.decoy && g.time > (k.nextLure ?? 4) && g.special?.id !== 'phantom') { k.nextLure = g.time + every; const l = lv(g, 'lure'), p = g.player, d = g.decoy = { x: p.x - p.dir * 30, y: p.y, vx: 0, vy: 0, lure: true }; later(g, l > 2 ? 3 : 2, () => { if (g.decoy === d) g.decoy = null; if (l === 5) blast(g, d.x, d.y, 80, 90, 'lure'); }); }

@@ -1,25 +1,27 @@
-// Modules: they improve the whole ship while a run lasts. Each one has five levels.
+// Modules: they improve the whole ship while a run lasts. Each one has ten levels.
 import { GEAR } from './gear.js';
 import { grow } from './ranks.js';
 import { EVOLUTIONS } from './evolutions.js';
 export const MODULE_SLOTS = 6;
+// Seconds between two pulls of the magnet over the whole screen, at each of its levels.
+export const SWEEP = [0, 0, 0, 0, 0, 0, 20, 17, 14, 11, 8];
 export const MODULES = {
-  hull: { name: 'Hull', text: 'The ship takes more punishment.', say: Array(5).fill('+25 hull') },
-  armour: { name: 'Armor', text: 'Every hit hurts less.', say: Array(5).fill('−1.5 damage taken per hit') },
-  shield: { name: 'Shields', text: 'A thicker shield: hits wear it down before they reach the hull.', say: ['+1 shield cell', 'Recharges faster', '+2 shield cells', 'Recharges faster', '+3 shield cells'] },
-  speed: { name: 'Engines', text: 'The ship moves faster.', say: Array(5).fill('+9% speed') },
-  damage: { name: 'Base Damage', text: 'All weapons hit harder.', say: Array(5).fill('+10% damage') },
-  crit: { name: 'Critical', text: 'You find the weak spots.', say: Array(5).fill('+5% critical chance') },
-  haste: { name: 'Fire Rate', text: 'All weapons reload sooner.', say: Array(5).fill('−7% reload time') },
-  area: { name: 'Area', text: 'Bigger beams, blasts and fields.', say: Array(5).fill('+10% area') },
-  magnet: { name: 'Magnet', text: 'Pulls in experience crystals.', say: ['+60% reach', '+120% reach', '+180% reach. Pulls in the whole screen every 20 s', '+240% reach. Pulls in the whole screen every 14 s', '+300% reach. Pulls in the whole screen every 8 s'] },
-  luck: { name: 'Luck', text: 'Rare upgrades show up more often.', say: Array(5).fill('+15% rare upgrades') },
-  learn: { name: 'Learning', text: 'You level up sooner.', say: Array(5).fill('+10% experience') },
-  hope: { name: 'Hope', text: 'Your ship power charges sooner.', say: Array(5).fill('+12% Hope') },
+  hull: { name: 'Hull', text: 'The ship takes more punishment.', say: Array(10).fill('+12.5 hull') },
+  armour: { name: 'Armor', text: 'Every hit hurts less.', say: Array(10).fill('−0.75 damage taken per hit') },
+  shield: { name: 'Shields', text: 'A thicker shield: hits wear it down before they reach the hull.', say: Array(10).fill('+0.3 shield cells, recharges faster') },
+  speed: { name: 'Engines', text: 'The ship moves faster.', say: Array(10).fill('+4.5% speed') },
+  damage: { name: 'Base Damage', text: 'All weapons hit harder.', say: Array(10).fill('+5% damage') },
+  crit: { name: 'Critical', text: 'You find the weak spots.', say: Array(10).fill('+2.5% critical chance') },
+  haste: { name: 'Fire Rate', text: 'All weapons reload sooner.', say: Array(10).fill('−3.5% reload time') },
+  area: { name: 'Area', text: 'Bigger beams, blasts and fields.', say: Array(10).fill('+5% area') },
+  magnet: { name: 'Magnet', text: 'Pulls in experience crystals.', say: Array.from({ length: 10 }, (_, i) => `+${(i + 1) * 30}% reach${SWEEP[i + 1] ? `. Pulls in the whole screen every ${SWEEP[i + 1]} s` : ''}`) },
+  luck: { name: 'Luck', text: 'Rare upgrades show up more often.', say: Array(10).fill('+7.5% rare upgrades') },
+  learn: { name: 'Learning', text: 'You level up sooner.', say: Array(10).fill('+5% experience') },
+  hope: { name: 'Hope', text: 'Your ship power charges sooner.', say: Array(10).fill('+6% Hope') },
   ...GEAR,
 };
-// Evolutions of two upgrades: modules, weapons or one of each. When both reach the top level this one is offered. They stay as they are and the
-// evolution adds a new rank of its own, from 1 to 5: `ranks[i]` holds its values at rank i+1 and `say[i]` what is shown.
+// Evolutions of two upgrades: modules, weapons or one of each. When both reach the tenth level this one is offered. They stay as they are and the
+// evolution adds ranks of its own, written here in five and spread over twenty by data/ranks.js: `ranks[i]` holds its values at rank i+1 and `say[i]` what is shown.
 // To add one: a line here, what it does in rules/fusions.js, an icon in draw/art.js and how it looks in draw/fusion-show.js.
 export const FUSIONS = grow({
   megamagnet: { name: 'Mega Magnet', of: ['luck', 'magnet'], text: 'Every experience crystal you pick up sends out a pulse that damages enemies.', ranks: [{ dmg: 9, reach: 72 }, { dmg: 14, reach: 88 }, { dmg: 20, reach: 104 }, { dmg: 28, reach: 122 }, { dmg: 38, reach: 142 }], say: ['Pulse: 9 damage', 'Pulse: 14 damage, wider', 'Pulse: 20 damage, wider', 'Pulse: 28 damage, wider', 'Pulse: 38 damage, wider'] },

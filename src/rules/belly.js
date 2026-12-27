@@ -9,7 +9,8 @@ export const roofAt = x => line(B.roof, x / K) * K, floorAt = x => line(B.floor,
 const LEFT = B.roof[0][0] * K, RIGHT = B.roof.at(-1)[0] * K;
 export const acidAt = (b, x) => b.level + 2.2 * sin(x * .043 + b.t * 2) + 1.3 * sin(x * .085 - b.t * 3);
 // The mouth has shut on the ship: first the dark, then the inside.
-export function swallow(g, f) { if (g.den || !maul(g, B.gulp, f.kind)) return false; emit(g, 'swallow', { x: g.player.x, y: g.player.y }); if (g.state === 'play') goIn(g, f, 'belly', f.sink); return true; }
+// `free`: when it feasts nobody can stay out, so going in costs nothing.
+export function swallow(g, f, free = false) { if (g.den || !free && !maul(g, B.gulp, f.kind)) return false; if (free) g.player.inv = Math.max(g.player.inv, 1); emit(g, 'swallow', { x: g.player.x, y: g.player.y }); if (g.state === 'play') goIn(g, f, 'belly', f.sink); return true; }
 // How far a point of the stomach is from the middle of the nearest gap of a curtain, along its normal.
 export const offGap = (r, x, y) => { const v = (x * r.nx + y * r.ny - r.c) / B.ray.gap; return (v - Math.round(v)) * B.ray.gap; };
 // Parallel rays that cross the whole stomach. One of the gaps is always within reach of the ship.

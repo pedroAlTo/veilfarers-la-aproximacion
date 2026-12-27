@@ -41,7 +41,10 @@ export function createRigShow({ A, Nn, E, S, turned, energy, ring, line, box, di
     // The rays of the lamp, and the fronts that run from it to the gates.
     for (let i = 0; i < 7; i++) { const v = Math.sin(time * (.5 + i * .13) + i * 2.1) * .94; E.globalAlpha = (.07 + .05 * Math.sin(time * 3 + i * 1.7)) * k; line(E, cx, cy, near, y + v * h, '#8dffb0', 5); line(E, near, y + v * h, far, y + v * h, '#8dffb0', 5); }
     for (let i = 0; i < 4; i++) { const u = (time * .55 + i / 4) % 1, [ax, a, b] = edge(u * whole); E.globalAlpha = .6 * Math.sin(u * Math.PI) * k; line(E, ax, a, ax, b, '#b8ffd0', 2); for (let n = 1; n < 5; n++) { E.globalAlpha *= .6; line(E, ax - side * n * 4, a, ax - side * n * 4, b, '#35ff8c', 4); } }
-    E.restore(); E.globalAlpha = .6 * k; for (const s of [-1, 1]) { line(E, cx, s < 0 ? a0 : b0, near, y + s * h, '#8dffb0', 1.6); line(E, near, y + s * h, far, y + s * h, '#8dffb0', 2.4); } line(E, far, y - h, far, y + h, '#8dffb0', 1.6); E.globalAlpha = 1; lamp((core.x + f.x - f.dir * q.x) / 2, f.y + q.gap, 190, [.25, 1.5, .7], .8 * k);
+    E.restore();
+    // Arrows that go in from outside: that light is a place to be in. The same ones, in green, as when the gates are about to shut.
+    if (!q.within) for (let i = 0; i < 4; i++) { const u = (time * 1.1 + i / 4) % 1, ax = far + side * (112 - u * 128); E.globalAlpha = Math.sin(u * Math.PI); for (const s of [-1, 1]) line(E, ax + side * 17, y + s * 25, ax, y, '#8dffb0', 6); }
+    E.globalAlpha = .6 * k; for (const s of [-1, 1]) { line(E, cx, s < 0 ? a0 : b0, near, y + s * h, '#8dffb0', 1.6); line(E, near, y + s * h, far, y + s * h, '#8dffb0', 2.4); } line(E, far, y - h, far, y + h, '#8dffb0', 1.6); E.globalAlpha = 1; lamp((core.x + f.x - f.dir * q.x) / 2, f.y + q.gap, 190, [.25, 1.5, .7], .8 * k);
   }
   return {
     warm: get,

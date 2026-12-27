@@ -38,9 +38,11 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 - **Trece sucesos y once misiones.** Balizas, sabotaje, rescate, transmisión, caza de ases, escolta, repetidores, sondas, carga explosiva, mensajeros y grietas.
 - **49 armas y 92 naves**, cada una con su velocidad, escudo, blindaje, arma inicial, ventaja y poder. Se coleccionan haciendo cosas especiales. Cada jefe de región da la suya al vencerlo por primera vez; otras piden hazañas o misiones, y once están perdidas en el mapa, tras un muro que se rompe: solo se ve su silueta hasta que se tocan. Al conseguir una, la partida se para y la presenta.
 - **Casas, ancestros y facciones.** Veinte naves, una por cada uno, con ilustración propia. Como el resto de la flota, giran de verdad al volar: al subir enseñan el lomo y al bajar, el vientre. Las 50 primeras naves llevan ya el arte mejorado del autor.
-- **Mejoras.** Al subir de nivel o abrir un cofre gira la ruleta y se elige una. Azul da 1 nivel, morado 2, dorado 3 y diamante 5. Se llevan hasta 6 módulos.
-- **Arma propia.** El arma con la que sale cada nave llega al nivel 10. Desde el 5 suma un efecto que depende del arma y del color de la nave, cada vez más fuerte.
-- **Evoluciones.** Dos piezas a nivel 5 (módulos o armas) dan una evolución, que se suma a ellas y llega al nivel 10; desde el 5 sirve para otra. Un arma a nivel 5 evoluciona si llevas su módulo. Hay más armas al superar más de 3, 6 y 10 pantallas sin morir.
+- **Mejoras.** Al subir de nivel o abrir un cofre gira la ruleta y se elige una. Azul da 1 nivel y se acabó. Morado, dorado y diamante vuelven a girar la ruleta solo para esa pieza: del diamante puede salir dorado (50 %) o azul; del dorado, morado (50 %) o azul; del morado, siempre azul. Con mucha suerte, un diamante vale 5 niveles. Armas y módulos llegan al nivel 10. Se llevan hasta 6 módulos.
+- **Arma propia.** El arma con la que sale cada nave llega al nivel 20. Desde el 10 suma un efecto que depende del arma y del color de la nave, cada vez más fuerte.
+- **Evoluciones.** Dos piezas a nivel 10 (módulos o armas) dan una evolución, que se suma a ellas y llega al nivel 20; desde el 10 sirve para otra. Un arma a nivel 10 evoluciona si llevas su módulo. Hay más armas al superar más de 3, 6 y 10 pantallas sin morir.
+- **La nave también crece.** Con cada nivel: +2 de casco y un 1 % de velocidad, ataque y resistencia. En el taller, *Rising Damage*, *Rising Speed* y *Rising Resistance* lo suben al 2 y al 3 % por nivel.
+- **Abortar misión.** En la pausa, *Abort mission* termina la partida y vuelve a la pantalla principal; pide confirmación y se conserva lo ganado.
 - **Cofre diamante.** Un 0,5 % de los cofres: cinco opciones y el doble de probabilidad de calidad alta.
 - **Taller (*Workshop*).** Los núcleos que sueltan élites, jefes y misiones se cambian por mejoras permanentes.
 - ***Upgrades*.** Desde el título: todo lo que has llevado alguna vez. Lo que falta sale tapado.

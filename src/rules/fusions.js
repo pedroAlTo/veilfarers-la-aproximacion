@@ -1,7 +1,7 @@
 // The evolutions of two upgrades. Their numbers are in data/modules.js; the drawing, in draw/fusion-show.js.
 import { FUSIONS, WEAPONS, FOES, MAX_LEVEL, TOP_RANK, topOf, FAR, ampGain } from '../data/index.js';
 import { emit, strike, closest, near, stats, blast, mend } from './game.js';
-// What an evolution gives now, or null. `levelOf`: of anything on board. `ready`: its two parts have reached the fifth level and it can be offered. `mates`: what each part makes, and with whom.
+// What an evolution gives now, or null. `levelOf`: of anything on board. `ready`: its two parts have reached the tenth level and it can be offered. `mates`: what each part makes, and with whom.
 export const levelOf = (g, id) => id.startsWith('evo_') ? (g.evolved[id.slice(4)] === true ? MAX_LEVEL : g.evolved[id.slice(4)] || 0) : g.weapons[id] || g.modules[id] || g.fused[id] || 0;
 // How many times more an amplifier gives: 1 without it.
 export const amp = (g, id) => 1 + ampGain(g.amps['amp_' + id] || 0);

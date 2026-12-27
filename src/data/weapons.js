@@ -1,21 +1,23 @@
 // Weapons and rarity. Every number to tune is in this folder.
 // Distances are in world units: a tile is 16 and the default view is 960 × 540.
 import { ARSENAL } from './arsenal.js';
-export const MAX_LEVEL = 5, WEAPON_SLOTS = 4;
+import { LEVELS, climb } from './climb.js';
+export const MAX_LEVEL = LEVELS, WEAPON_SLOTS = 4;
 
-// Rarity of each offer. `gain`: levels it gives. `odds`: weight in the first region.
+// Rarity of each offer. `gain`: levels it gives. `odds`: weight in the first region. Whoever takes a rare one draws again for that same thing alone, one rarity
+// lower: `again` is its chance, and if it fails the draw is a common one, which ends it. A diamond with all the luck gives five levels: 2 + 1 + 1 + 1.
 export const TIERS = [
-  { id: 'blue', name: 'Common', gain: 1, odds: 70 }, { id: 'purple', name: 'Rare', gain: 2, odds: 23.5 }, { id: 'gold', name: 'Epic', gain: 3, odds: 6 }, { id: 'diamond', name: 'Diamond', gain: 5, odds: .5 },
+  { id: 'blue', name: 'Common', gain: 1, again: 0, odds: 70 }, { id: 'purple', name: 'Rare', gain: 1, again: 1, odds: 23.5 }, { id: 'gold', name: 'Epic', gain: 1, again: .5, odds: 6 }, { id: 'diamond', name: 'Diamond', gain: 2, again: .5, odds: .5 },
 ];
 // The rarest reward: any level or chest can turn into a diamond chest. More offers, and the high rarities `boost` times as likely.
 export const RICH = { chance: .005, offers: 5, boost: 2 };
-export const POWER = .12; // Extra damage for each level gained above the maximum.
-// An evolved weapon, from its first level to its tenth: each one multiplies its damage by this, on top of POWER. With both, the tenth hits about five times as hard as the first.
-export const EVO_RISE = 1.1;
+export const POWER = .057; // Extra damage for each level gained above the maximum.
+// An evolved weapon, from its first level to the last: each one multiplies its damage by this, on top of POWER. With both, the last one hits about five times as hard as the first.
+export const EVO_RISE = 1.0462;
 
-// `levels[i]` holds the values of level i+1 and `say[i]` what the shop shows for it.
-// A weapon at level 5 becomes its `evolution` if the ship carries the module `needs`.
-export const WEAPONS = {
+// Each weapon is written in five steps, `levels[i]` its values and `say[i]` what each one brings; data/climb.js spreads them over its ten levels.
+// A weapon at the top level becomes its `evolution` if the ship carries the module `needs`.
+const STEPS = {
   cannon: { name: 'Pulse Cannon', text: 'Fires straight ahead.', needs: 'haste',
     levels: [{ shots: 1, dmg: 12, cd: .26 }, { shots: 2, dmg: 11, cd: .26 }, { shots: 2, dmg: 15, cd: .25 }, { shots: 3, dmg: 15, cd: .25 }, { shots: 3, dmg: 19, cd: .23, pierce: 1 }],
     say: ['', '+1 shot', '+4 damage', '+1 shot', '+4 damage, pierces one enemy'],
@@ -50,3 +52,4 @@ export const WEAPONS = {
     evolution: { name: 'Hunter Protocol', text: 'A second turret aims at the most dangerous enemy.', barrels: 2, dmg: 12, cd: .068, second: true } },
   ...ARSENAL,
 };
+export const WEAPONS = Object.fromEntries(Object.entries(STEPS).map(([id, w]) => [id, climb(w)]));

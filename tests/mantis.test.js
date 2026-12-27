@@ -7,7 +7,7 @@ import { beamsOf, reachOf } from '../src/rules/mantis.js';
 import { partsOf } from '../src/rules/weakness.js';
 import { arena, solidAt, MID, TILE } from '../src/rules/world.js';
 const PI = Math.PI, turn = a => Math.atan2(Math.sin(a), Math.cos(a));
-function meet(kind = 'kryx', dx = -330, dy = 0, ship = 'vanguard') { const g = newGame({ seed: 4, route: [0, STAGE.belt], ship }); Object.assign(g, { pending: [], foes: [], weapons: {}, modules: { speed: 3 } }); g.spawnWait = g.eventWait = g.crateWait = 1e9; const a = arena(1), x = (a.x0 + a.x1) / 2; Object.assign(g.player, { x: x + dx, y: MID * TILE + dy }); g.beacons[1] = 3; g.bossOf[1] = 1; const f = spawn(g, kind, x, MID * TILE, { region: 1 }); f.dir = Math.sign(dx) || 1; f.enter = 0; return [g, f]; }
+function meet(kind = 'kryx', dx = -330, dy = 0, ship = 'vanguard') { const g = newGame({ seed: 4, route: [0, STAGE.belt], ship }); Object.assign(g, { pending: [], foes: [], weapons: {}, modules: { speed: 6 } }); g.spawnWait = g.eventWait = g.crateWait = 1e9; const a = arena(1), x = (a.x0 + a.x1) / 2; Object.assign(g.player, { x: x + dx, y: MID * TILE + dy }); g.beacons[1] = 3; g.bossOf[1] = 1; const f = spawn(g, kind, x, MID * TILE, { region: 1 }); f.dir = Math.sign(dx) || 1; f.enter = 0; return [g, f]; }
 const until = (g, stop, each, max = 40) => { for (let i = 0; i < max * 60; i++) { g.pending = []; g.state = 'play'; g.player.inv = 9; g.player.hull = 90; each?.(); step(g, {}); if (stop()) return true; } return false; };
 test('abre los haces a media vuelta uno de otro, los cierra hasta quedar paralelos y gira entera', () => {
   for (const [dx, dy] of [[-330, 0], [330, 60], [40, -320], [-30, 320]]) {

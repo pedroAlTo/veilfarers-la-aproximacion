@@ -1,5 +1,63 @@
 define(['exports'], (function (exports) { 'use strict';
 
+  // The climb. Every weapon, module and evolution is written with a few steps, and goes up in twice as many levels: the first level is
+  // the first step and the last level the last one, so at the top it is worth the same as always and each level on the way gives half as much.
+  //   What is counted (shots, jumps, flags) changes when its step is reached; what is measured (damage, reach, seconds) grows with every level.
+  const LEVELS = 10;
+  // The step where level n is, from 1 to `steps`, with its part of the way to the next one.
+  const stepAt = (n, steps = 5, levels = LEVELS) => 1 + (n - 1) * (steps - 1) / (levels - 1);
+  // The last whole step reached at level n: what used to be called its level, from 1 to 5. 0 if it is not on board.
+  const fifth = n => n > 0 ? Math.floor(stepAt(n) + 1e-9) : 0;
+  const trim = n => Math.abs(n) >= 20 ? Math.round(n) : +n.toPrecision(3);
+  const COUNT = new Set(['shots', 'count', 'jumps', 'pierce', 'bounce', 'barrels', 'split', 'splits', 'frags', 'twice', 'hush', 'hops', 'limbs', 'back', 'most', 'link', 'beams', 'rays', 'bombs', 'chain', 'copies', 'guns', 'tails', 'kinds', 'again', 'stacks', 'born', 'walls', 'spots', 'seeds', 'spread']);
+  // Two levels in a row may be worth the same when all they do is count: an offer never stops at one that brings nothing.
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const flag = v => typeof v !== 'number' || v === 0;
+  function between(key, list, u) {
+    const i = Math.min(list.length - 1, Math.floor(u + 1e-9) - 1), a = list[i], b = list[Math.min(list.length - 1, i + 1)], k = u - 1 - i; if (k < 1e-6 || a === b) return a; if (typeof b !== 'number' || typeof a !== 'number') return a;
+    if (COUNT.has(key) && list.every(v => Number.isInteger(v)) || list.some(flag) && list.every(v => Number.isInteger(v) && v < 3)) return a; const v = a + (b - a) * k; return Number.isInteger(a) && Number.isInteger(b) && Math.max(a, b) >= 20 ? Math.round(v) : trim(v);
+  }
+  const row = (rows, key) => rows.map(r => r[key] ?? 0), keysOf = rows => [...new Set(rows.flatMap(r => Object.keys(r)))];
+  const put = (o, k, v) => { if (v !== 0 || k in o) o[k] = v; return o; };
+  const cap = s => s && s[0].toUpperCase() + s.slice(1);
+
+  // ── Weapons ────────────────────────────────────────────────────────────────────────────────
+  // Half of the damage follows its steps and half goes straight up, so that no level hits less than the one before.
+  const HARD$1 = (list, n) => { const a = list[0], z = list.at(-1), u = stepAt(n); return trim((between('', list, u) + a + (z - a) * (n - 1) / (LEVELS - 1)) / 2); };
+  const EVEN = new Set(['dmg', 'dps', 'cd', 'reach', 'radius', 'width', 'blast', 'size', 'life', 'dist', 'push', 'pull', 'speed', 'spin', 'need', 'shred', 'share', 'gain', 'burn', 'ice', 'count']);
+  const NAMES = { cd: 'faster reload', reach: 'longer reach', radius: 'wider', width: 'wider', blast: 'bigger blast', size: 'bigger', life: 'lasts longer', dist: 'farther', push: 'stronger push', pull: 'stronger pull', speed: 'faster', burn: 'burns longer', need: 'freezes sooner', share: 'shares more damage', gain: 'stronger boost', dps: 'stronger poison', shred: 'less armor', ice: 'freezes for longer' };
+  const MEASURED = /damage$|damage ×|damage for each|reload|^(much )?(wider|longer|bigger|farther|faster)|reach|area$|blast$|stronger|\blast|width|strength|length|sooner|thicker|holds longer|^for longer|freezes for|every \d+ s|for \d+ s$|\d s$|gain \d+%|shares \d+%|armor$|twice as fast/i;
+  function climb(w) {
+    const old = w.levels; if (old.length !== 5) return w; const keys = keysOf(old), levels = [], say = ['']; let last = 1;
+    for (let n = 1; n <= LEVELS; n++) {
+      const u = stepAt(n), r = {}; for (const k of keys) { const list = row(old, k), whole = COUNT.has(k) && list.every(Number.isInteger) && !(k === 'count' && list.at(-1) > 9); put(r, k, n === 1 || n === LEVELS ? list[n === 1 ? 0 : 4] : typeof list[4] !== 'number' ? list[Math.floor(u) - 1] : whole ? list[Math.floor(u + 1e-9) - 1] : k === 'count' ? Math.round((between('', list, u) + list[0] + (list[4] - list[0]) * (n - 1) / 9) / 2) : EVEN.has(k) && list.every(v => v > 0) ? HARD$1(list, n) : between(k, list, u)); }
+      levels.push(r); if (n === 1) continue; const was = levels[n - 2], at = Math.floor(u + 1e-9), out = [], more = (r.dmg / was.dmg - 1) * 100;
+      const many = old[4].count > 9; if (at > last) { out.push(...w.say[at - 1].split(', ').filter(t => !MEASURED.test(t) && !(many && /drones$/.test(t)))); last = at; }
+      if (many && r.count > was.count) out.push(`+${r.count - was.count} drone${r.count - was.count > 1 ? 's' : ''}`); if (more > .5) out.push(`+${Math.round(more)}% damage`);
+      // Of what is measured, only what is noticed; if nothing is, whatever changes the most.
+      const grown = keys.filter(k => NAMES[k] && typeof r[k] === 'number' && r[k] !== was[k]).map(k => [NAMES[k], Math.abs(r[k] / (was[k] || r[k]) - 1)]).sort((a, b) => b[1] - a[1]); for (const [name, by] of grown) if (out.length < 3 && (by > .045 || !out.length) && !out.includes(name)) out.push(name); say.push(cap(out.slice(0, 3).join(', ')));
+    }
+    return { ...w, levels, say };
+  }
+
+  // ── What is said of a module or an evolution ───────────────────────────────────────────────
+  // The words of the last step reached, with the numbers of the level: each number of the text is looked up among the values it was written from.
+  const round = v => +v.toFixed(Math.abs(v) < 1 ? 2 : Math.abs(v) < 10 ? 1 : 0);
+  function retell(text, from, now) {
+    return text.replace(/\d+(?:\.\d+)?/g, d => { const n = Number(d), fits = Object.keys(from).filter(k => typeof from[k] === 'number' && [1, 100].some(m => Math.abs(Math.abs(from[k]) * m - n) < 1e-6)), hit = fits.some(k => from[k] === now[k]) ? null : fits[0]; if (hit) return round(Math.abs(now[hit]) * (Math.abs(Math.abs(from[hit]) - n) < 1e-6 ? 1 : 100)); return d; });
+  }
+  // A module of the way: `at` and `say` with five values become ten; those already written with ten stay as they are.
+  function climbGear(m) {
+    const old = m.at.slice(1); if (old.length !== 5) return m; const at = Array.from({ length: LEVELS }, (_, i) => between('', old, stepAt(i + 1)));
+    return { ...m, at: [0, ...at], say: at.map((v, i) => { const s = Math.floor(stepAt(i + 1) + 1e-9) - 1; return retell(m.say[s], { v: old[s] }, { v }); }) };
+  }
+  // The ranks of an evolution, spread over `top` levels.
+  function climbRanks(f, top, words) {
+    const old = f.ranks, keys = keysOf(old), ranks = [], say = []; for (let n = 1; n <= top; n++) {
+      const u = stepAt(n, old.length, top), s = Math.floor(u + 1e-9) - 1, r = {}; for (const k of keys) put(r, k, between(k, row(old, k), u)); ranks.push(r); const said = retell(f.say[s], old[s], r); say.push(n > 1 && (say.includes(said) || s >= 5) ? words(ranks[n - 2], r) : said);
+    } return { ...f, ranks, say };
+  }
+
   // The weapons that open with the way (tiers 2 to 4). What each one does is in rules/arsenal.js; how it looks, in draw/arsenal-show.js.
   // Each column has the values of the five levels, or a single one for all of them. `code`: its name in docs/evoluciones.
   // A tier opens for good the first time a run enters the region `opens` without dying. The way counts without its secret rooms.
@@ -56,21 +114,22 @@ define(['exports'], (function (exports) { 'use strict';
 
   // Weapons and rarity. Every number to tune is in this folder.
   // Distances are in world units: a tile is 16 and the default view is 960 × 540.
-  const MAX_LEVEL = 5, WEAPON_SLOTS = 4;
+  const MAX_LEVEL = LEVELS, WEAPON_SLOTS = 4;
 
-  // Rarity of each offer. `gain`: levels it gives. `odds`: weight in the first region.
+  // Rarity of each offer. `gain`: levels it gives. `odds`: weight in the first region. Whoever takes a rare one draws again for that same thing alone, one rarity
+  // lower: `again` is its chance, and if it fails the draw is a common one, which ends it. A diamond with all the luck gives five levels: 2 + 1 + 1 + 1.
   const TIERS = [
-    { id: 'blue', name: 'Common', gain: 1, odds: 70 }, { id: 'purple', name: 'Rare', gain: 2, odds: 23.5 }, { id: 'gold', name: 'Epic', gain: 3, odds: 6 }, { id: 'diamond', name: 'Diamond', gain: 5, odds: .5 },
+    { id: 'blue', name: 'Common', gain: 1, again: 0, odds: 70 }, { id: 'purple', name: 'Rare', gain: 1, again: 1, odds: 23.5 }, { id: 'gold', name: 'Epic', gain: 1, again: .5, odds: 6 }, { id: 'diamond', name: 'Diamond', gain: 2, again: .5, odds: .5 },
   ];
   // The rarest reward: any level or chest can turn into a diamond chest. More offers, and the high rarities `boost` times as likely.
   const RICH = { chance: .005, offers: 5, boost: 2 };
-  const POWER = .12; // Extra damage for each level gained above the maximum.
-  // An evolved weapon, from its first level to its tenth: each one multiplies its damage by this, on top of POWER. With both, the tenth hits about five times as hard as the first.
-  const EVO_RISE = 1.1;
+  const POWER = .057; // Extra damage for each level gained above the maximum.
+  // An evolved weapon, from its first level to the last: each one multiplies its damage by this, on top of POWER. With both, the last one hits about five times as hard as the first.
+  const EVO_RISE = 1.0462;
 
-  // `levels[i]` holds the values of level i+1 and `say[i]` what the shop shows for it.
-  // A weapon at level 5 becomes its `evolution` if the ship carries the module `needs`.
-  const WEAPONS = {
+  // Each weapon is written in five steps, `levels[i]` its values and `say[i]` what each one brings; data/climb.js spreads them over its ten levels.
+  // A weapon at the top level becomes its `evolution` if the ship carries the module `needs`.
+  const STEPS = {
     cannon: { name: 'Pulse Cannon', text: 'Fires straight ahead.', needs: 'haste',
       levels: [{ shots: 1, dmg: 12, cd: .26 }, { shots: 2, dmg: 11, cd: .26 }, { shots: 2, dmg: 15, cd: .25 }, { shots: 3, dmg: 15, cd: .25 }, { shots: 3, dmg: 19, cd: .23, pierce: 1 }],
       say: ['', '+1 shot', '+4 damage', '+1 shot', '+4 damage, pierces one enemy'],
@@ -105,13 +164,15 @@ define(['exports'], (function (exports) { 'use strict';
       evolution: { name: 'Hunter Protocol', text: 'A second turret aims at the most dangerous enemy.', barrels: 2, dmg: 12, cd: .068, second: true } },
     ...ARSENAL,
   };
+  const WEAPONS = Object.fromEntries(Object.entries(STEPS).map(([id, w]) => [id, climb(w)]));
 
-  // The modules that open with the way: five with tier 2, ten with tier 3 and five with tier 4. `at`: their value at each level; what they do is in rules/gear.js.
-  const m = (code, tier, name, text, at, say) => ({ code, tier, name, text, at: [0, ...at], say: say.split('|') });
+  // The modules that open with the way: five with tier 2, ten with tier 3 and five with tier 4. `at`: their value in five steps, that data/climb.js spreads over the ten levels, or in ten if each one is different; `dmg`: damage that comes with them. What they do is in rules/gear.js.
+  const m = (code, tier, name, text, at, say, more) => climbGear({ code, tier, name, text, at: [0, ...at], say: say.split('|'), ...more });
+  const EB = [.04, .05, .06, .06, .07, .08, .09, .1, .11, .12], PR = [0, .01, .03, .04, .06, .07, .08, .1, .11, .12], pc = v => Math.round(v * 100), LURE = [20, 19.5, 19, 18.5, 18, 17, 16, 15, 14.5, 14], EYE = [1.25, 1.35, 1.4, 1.45, 1.5, 1.6, 1.7, 1.8, 1.9, 2], AT = [0, 0, 0, 1, 1, 1, 1, 1, 1, 2], IN = [1, 1, 1, 1, 1, 2, 2, 2, 2, 4];
   const GEAR = {
     longburn: m('M1', 2, 'Long Burn', 'What stays in place lasts longer: fire, mines, fields, poison.', [.12, .24, .36, .48, .65], '+12% duration|+24% duration|+36% duration|+48% duration|+65% duration'),
-    extrabarrel: m('M2', 2, 'Extra Barrel', 'More projectiles for the weapons that throw them.', [0, 1, 1, 1, 2], '+4% damage|+1 projectile|+1 projectile, +8% damage|+1 projectile, +12% damage|+2 projectiles, +12% damage'),
-    piercing: m('M3', 2, 'Piercing Rounds', 'Shots pierce more enemies.', [1, 1, 2, 2, 4], 'Pierces 1 more|Pierces 1 more, +6% damage|Pierces 2 more, +6% damage|Pierces 2 more, +12% damage|Pierces 4 more, +12% damage'),
+    extrabarrel: m('M2', 2, 'Extra Barrel', 'More projectiles for the weapons that throw them.', AT, AT.map((n, i) => `${n ? `+${n} projectile${n > 1 ? 's' : ''}, ` : ''}+${pc(EB[i])}% damage`).join('|'), { dmg: [0, ...EB] }),
+    piercing: m('M3', 2, 'Piercing Rounds', 'Shots pierce more enemies.', IN, IN.map((n, i) => `Pierces ${n} more${PR[i] ? `, +${pc(PR[i])}% damage` : ''}`).join('|'), { dmg: [0, ...PR] }),
     quills: m('M7', 2, 'Quill Plating', 'Whoever touches you is hurt and thrown back.', [20, 35, 50, 70, 100], '20 damage|35 damage|50 damage, stronger push|70 damage|100 damage, also to those around'),
     hunter: m('M15', 2, 'Hunter Eye', 'More damage to bosses and elites.', [.08, .16, .24, .32, .45], '+8% to bosses and elites|+16% to bosses and elites|+24% to bosses and elites|+32% to bosses and elites|+45% to bosses and elites'),
     coil: m('M4', 3, 'Coil Accelerator', 'Shots fly faster and reach farther.', [.12, .24, .36, .48, .6], '+12% shot speed|+24% shot speed|+36% shot speed|+48% shot speed|+60% shot speed, +10% damage'),
@@ -121,29 +182,30 @@ define(['exports'], (function (exports) { 'use strict';
     evasion: m('M9', 3, 'Evasion', 'A chance to dodge a whole hit.', [.04, .08, .12, .16, .2], '4% chance|8% chance|12% chance|16% chance|20% chance'),
     adrenal: m('M10', 3, 'Adrenal Matrix', 'The less hull you have left, the harder you hit.', [.12, .24, .36, .48, .65], 'Up to +12% damage|Up to +24% damage|Up to +36% damage|Up to +48% damage|Up to +65% damage'),
     salvage: m('M12', 3, 'Salvage Drone', 'Enemies drop credits and objects more often.', [.12, .24, .36, .48, .65], '+12% drops|+24% drops|+36% drops|+48% drops|+65% drops'),
-    radar: m('M13', 3, 'Sweep Radar', 'Uncovers the map from farther away and marks secrets.', [1.25, 1.5, 1.5, 2, 2], 'Map: +25% reach|Map: +50% reach|Marks secrets nearby|Map: +100% reach|Marks every secret and chest'),
+    radar: m('M13', 3, 'Sweep Radar', 'Uncovers the map from farther away and marks secrets.', EYE, EYE.map((v, i) => `Map: +${pc(v - 1)}% reach${i > 8 ? ', marks every secret and chest' : i > 4 ? ', marks secrets nearby' : ''}`).join('|')),
     medic: m('M14', 3, 'Medical Drone', 'Repairs the hull little by little.', [.1, .2, .3, .4, .6], '0.1 hull per second|0.2 hull per second|0.3 hull per second|0.4 hull per second|0.6 hull per second'),
     targeting: m('M17', 3, 'Targeting Relay', 'The first hit on each enemy is much stronger.', [.25, .45, .65, .85, 1.2], '+25% first hit|+45% first hit|+65% first hit|+85% first hit|+120% first hit'),
     flywheel: m('M11', 4, 'Flywheel', 'You gain damage while nothing hits you. One hit resets it.', [.1, .18, .26, .34, .45], 'Up to +10% in 30 s|Up to +18% in 30 s|Up to +26% in 30 s|Up to +34% in 30 s|Up to +45% in 20 s'),
-    lure: m('M16', 4, 'Decoy', 'Now and then you drop a decoy that enemies go after.', [20, 18, 18, 14, 14], 'Every 20 s, lasts 2 s|Every 18 s|Lasts 3 s|Every 14 s|Blows up at the end'),
+    lure: m('M16', 4, 'Decoy', 'Now and then you drop a decoy that enemies go after.', LURE, LURE.map((v, i) => `Every ${v} s, lasts ${i > 4 ? 3 : 2} s${i > 8 ? ', and blows up at the end' : ''}`).join('|')),
     calm: m('M18', 4, 'Calm Protocol', 'Fear rises more slowly.', [.08, .16, .24, .32, .45], '−8% fear|−16% fear|−24% fear|−32% fear|−45% fear'),
     stasis: m('M19', 4, 'Stasis Capsule', 'When you are hit, time stops for a moment.', [.4, .6, .8, 1, 1.4], '0.4 s|0.6 s|0.8 s|1 s|1.4 s, and clears the bullets near you'),
     recycler: m('M20', 4, 'Recycler', 'A weapon may reload at once when it fires.', [.03, .06, .09, .12, .16], '3% chance|6% chance|9% chance|12% chance|16% chance'),
   };
 
-  // An evolution is written with five ranks. From the sixth to the tenth it grows from the fifth by these rules, and says so by itself.
-  const TOP_RANK = 10;
+  // An evolution is written with five ranks. From the sixth to the tenth it grows from the fifth by these rules, and those ten are spread over its twenty levels (climb.js).
+  const TOP_RANK = 20;
+  const RANKS = 10;
   const WIDE = new Set(['reach', 'area', 'blast', 'len', 'wide', 'dist', 'size', 'pull']), MORE = new Set(['shots', 'chain', 'frags', 'rays', 'jumps', 'count']), SHARE = new Set(['absorb', 'part', 'share', 'odds', 'weak']), FIXED = new Set(['splits', 'copies', 'guns', 'tails', 'kinds', 'eats', 'ice', 'cold', 'walls', 'boss', 'again', 'twice', 'guard', 'stacks', 'spread', 'born', 'end', 'elite', 'shred']);
-  const trim = n => Math.abs(n) >= 20 ? Math.round(n) : +n.toPrecision(3);
   function next(key, was, v, k) {
     if (typeof v !== 'number' || !v || FIXED.has(key)) return v; if (key === 'dmg' || key === 'slam') return trim(v * 1.2 ** k); if (key === 'heal') return trim(v * (1 + .14 * k)); if (WIDE.has(key)) return trim(v * (1 + .04 * k)); if (MORE.has(key)) return v + Math.round(v * .1 * k);
     if (key === 'life') return trim(v * (1 + .1 * k)); if (SHARE.has(key)) return Math.min(1, trim(v * (1 + .06 * k))); if (key === 'cd' || v < was) return v >= 12 ? Math.round(v * (1 - .06 * k)) : trim(v * (1 - .06 * k)); return Number.isInteger(v) && v > 1 ? Math.round(v * (1 + .1 * k)) : v === 1 && was === 0 ? v : trim(v * (1 + .1 * k));
   }
+  const effect = by => by > 1.01 && by < 1.6 || by < .99 && by > .5 ? `${Math.round(Math.abs(by - 1) * 100)}% stronger effect` : 'stronger effect';
   function words(a, b) {
     const out = [], keys = Object.keys(b).filter(k => b[k] !== a[k]), some = f => keys.some(f); if (some(k => k === 'dmg')) out.push(`${b.dmg} damage`); if (some(k => k === 'cd')) out.push('more often'); if (some(k => MORE.has(k))) out.push('more hits'); if (some(k => WIDE.has(k))) out.push('bigger'); if (some(k => k === 'life')) out.push('lasts longer');
-    const rest = keys.filter(k => !['dmg', 'cd', 'life'].includes(k) && !MORE.has(k) && !WIDE.has(k)); if (rest.length && out.length < 3) out.push(out.length ? 'stronger effect' : `${Math.round(Math.abs(b[rest[0]] / a[rest[0]] - 1) * 100)}% stronger effect than at level 5`); const s = out.slice(0, 3).join(', '); return s[0].toUpperCase() + s.slice(1);
+    const rest = keys.filter(k => !['dmg', 'cd', 'life'].includes(k) && !MORE.has(k) && !WIDE.has(k)); if (rest.length && out.length < 3) out.push(out.length ? 'stronger effect' : effect(b[rest[0]] / a[rest[0]])); const s = out.slice(0, 3).join(', ') || 'stronger effect'; return s[0].toUpperCase() + s.slice(1);
   }
-  function grow(list) { for (const f of Object.values(list)) { const [was, top] = f.ranks.slice(3, 5); for (let k = 1; f.ranks.length < TOP_RANK; k++) { const r = Object.fromEntries(Object.entries(top).map(([key, v]) => [key, next(key, was[key], v, k)])); f.ranks.push(r); f.say.push(words(top, r)); } } return list; }
+  function grow(list) { for (const [id, f] of Object.entries(list)) { const [was, top] = f.ranks.slice(3, 5); for (let k = 1; f.ranks.length < RANKS; k++) { const r = Object.fromEntries(Object.entries(top).map(([key, v]) => [key, next(key, was[key], v, k)])); f.ranks.push(r); f.say.push(words(top, r)); } list[id] = climbRanks(f, TOP_RANK, words); } return list; }
 
   // The evolutions that came after the first seven, in their three levels: of two upgrades, of an evolution, and of an evolution of evolutions.
   // Both parts have to be at the top. `evo_` is a weapon that has already evolved. What each one does is in rules/evolutions.js.
@@ -233,25 +295,27 @@ define(['exports'], (function (exports) { 'use strict';
     armageddon: e('G10', 'Armageddon', 'eclipse', 'twin', 'Giant cannons come in from the edges of the screen and fire with yours.', { guns: [1, 2, 2, 3, 4], dmg: [80, 80, 104, 108, 125] }, 'One cannon|Two cannons|+30% damage|Three cannons|Four cannons'),
   };
 
-  // Modules: they improve the whole ship while a run lasts. Each one has five levels.
+  // Modules: they improve the whole ship while a run lasts. Each one has ten levels.
   const MODULE_SLOTS = 6;
+  // Seconds between two pulls of the magnet over the whole screen, at each of its levels.
+  const SWEEP = [0, 0, 0, 0, 0, 0, 20, 17, 14, 11, 8];
   const MODULES = {
-    hull: { name: 'Hull', text: 'The ship takes more punishment.', say: Array(5).fill('+25 hull') },
-    armour: { name: 'Armor', text: 'Every hit hurts less.', say: Array(5).fill('−1.5 damage taken per hit') },
-    shield: { name: 'Shields', text: 'A thicker shield: hits wear it down before they reach the hull.', say: ['+1 shield cell', 'Recharges faster', '+2 shield cells', 'Recharges faster', '+3 shield cells'] },
-    speed: { name: 'Engines', text: 'The ship moves faster.', say: Array(5).fill('+9% speed') },
-    damage: { name: 'Base Damage', text: 'All weapons hit harder.', say: Array(5).fill('+10% damage') },
-    crit: { name: 'Critical', text: 'You find the weak spots.', say: Array(5).fill('+5% critical chance') },
-    haste: { name: 'Fire Rate', text: 'All weapons reload sooner.', say: Array(5).fill('−7% reload time') },
-    area: { name: 'Area', text: 'Bigger beams, blasts and fields.', say: Array(5).fill('+10% area') },
-    magnet: { name: 'Magnet', text: 'Pulls in experience crystals.', say: ['+60% reach', '+120% reach', '+180% reach. Pulls in the whole screen every 20 s', '+240% reach. Pulls in the whole screen every 14 s', '+300% reach. Pulls in the whole screen every 8 s'] },
-    luck: { name: 'Luck', text: 'Rare upgrades show up more often.', say: Array(5).fill('+15% rare upgrades') },
-    learn: { name: 'Learning', text: 'You level up sooner.', say: Array(5).fill('+10% experience') },
-    hope: { name: 'Hope', text: 'Your ship power charges sooner.', say: Array(5).fill('+12% Hope') },
+    hull: { name: 'Hull', text: 'The ship takes more punishment.', say: Array(10).fill('+12.5 hull') },
+    armour: { name: 'Armor', text: 'Every hit hurts less.', say: Array(10).fill('−0.75 damage taken per hit') },
+    shield: { name: 'Shields', text: 'A thicker shield: hits wear it down before they reach the hull.', say: Array(10).fill('+0.3 shield cells, recharges faster') },
+    speed: { name: 'Engines', text: 'The ship moves faster.', say: Array(10).fill('+4.5% speed') },
+    damage: { name: 'Base Damage', text: 'All weapons hit harder.', say: Array(10).fill('+5% damage') },
+    crit: { name: 'Critical', text: 'You find the weak spots.', say: Array(10).fill('+2.5% critical chance') },
+    haste: { name: 'Fire Rate', text: 'All weapons reload sooner.', say: Array(10).fill('−3.5% reload time') },
+    area: { name: 'Area', text: 'Bigger beams, blasts and fields.', say: Array(10).fill('+5% area') },
+    magnet: { name: 'Magnet', text: 'Pulls in experience crystals.', say: Array.from({ length: 10 }, (_, i) => `+${(i + 1) * 30}% reach${SWEEP[i + 1] ? `. Pulls in the whole screen every ${SWEEP[i + 1]} s` : ''}`) },
+    luck: { name: 'Luck', text: 'Rare upgrades show up more often.', say: Array(10).fill('+7.5% rare upgrades') },
+    learn: { name: 'Learning', text: 'You level up sooner.', say: Array(10).fill('+5% experience') },
+    hope: { name: 'Hope', text: 'Your ship power charges sooner.', say: Array(10).fill('+6% Hope') },
     ...GEAR,
   };
-  // Evolutions of two upgrades: modules, weapons or one of each. When both reach the top level this one is offered. They stay as they are and the
-  // evolution adds a new rank of its own, from 1 to 5: `ranks[i]` holds its values at rank i+1 and `say[i]` what is shown.
+  // Evolutions of two upgrades: modules, weapons or one of each. When both reach the tenth level this one is offered. They stay as they are and the
+  // evolution adds ranks of its own, written here in five and spread over twenty by data/ranks.js: `ranks[i]` holds its values at rank i+1 and `say[i]` what is shown.
   // To add one: a line here, what it does in rules/fusions.js, an icon in draw/art.js and how it looks in draw/fusion-show.js.
   const FUSIONS = grow({
     megamagnet: { name: 'Mega Magnet', of: ['luck', 'magnet'], text: 'Every experience crystal you pick up sends out a pulse that damages enemies.', ranks: [{ dmg: 9, reach: 72 }, { dmg: 14, reach: 88 }, { dmg: 20, reach: 104 }, { dmg: 28, reach: 122 }, { dmg: 38, reach: 142 }], say: ['Pulse: 9 damage', 'Pulse: 14 damage, wider', 'Pulse: 20 damage, wider', 'Pulse: 28 damage, wider', 'Pulse: 38 damage, wider'] },
@@ -1607,20 +1671,20 @@ define(['exports'], (function (exports) { 'use strict';
   const lost = (id, found, where) => ({ found, unlock: { stat: 'ship_' + id, need: 1, text: `${where}. Follow its signal and break the wall` } }), total = (stat, need, text) => ({ unlock: { stat, need, text } });
   const FLEET2 = {
     bathy: { name: 'Bathysphere', role: 'Deep explorer', tone: 'cyan', hull: 138, speed: .84, damage: 1, start: { mines: 1, cannon: 1 }, bars: [2, 6, 4], passive: 'Pressure hull: thick plates and a bullet screen', power: { name: 'Depth Charges', text: 'Five seconds dropping charges above and below.', life: 5 }, ...lost('bathy', 13, 'Resting on the Abyssal Reef') },
-    nacre: { name: 'Nacre', role: 'Living pearl', tone: 'violet', hull: 90, speed: 1.1, damage: 1.02, start: { pearl: 2 }, bars: [5, 3, 4], passive: 'Repairs 10 hull when its shield breaks', power: { name: 'String of Pearls', text: 'Five seconds of pearls that open in a ring and seek enemies.', life: 5 }, ...lost('nacre', 3, 'Drifting in the Veil Storm') },
-    arsenal: { name: 'VF-16 Arsenal', role: 'Missile boat', tone: 'orange', hull: 112, speed: .94, damage: 1, start: { missile: 2, cannon: 1 }, bars: [3, 4, 6], passive: 'Explosions deal 15% more damage', power: { name: 'Empty the Racks', text: 'Three seconds of torpedoes, one after another.', life: 3 }, ...total('kills', 10000, 'Destroy 10000 enemies') },
+    nacre: { name: 'Nacre', role: 'Living pearl', tone: 'violet', hull: 90, speed: 1.1, damage: 1.02, start: { pearl: 3 }, bars: [5, 3, 4], passive: 'Repairs 10 hull when its shield breaks', power: { name: 'String of Pearls', text: 'Five seconds of pearls that open in a ring and seek enemies.', life: 5 }, ...lost('nacre', 3, 'Drifting in the Veil Storm') },
+    arsenal: { name: 'VF-16 Arsenal', role: 'Missile boat', tone: 'orange', hull: 112, speed: .94, damage: 1, start: { missile: 3, cannon: 1 }, bars: [3, 4, 6], passive: 'Explosions deal 15% more damage', power: { name: 'Empty the Racks', text: 'Three seconds of torpedoes, one after another.', life: 3 }, ...total('kills', 10000, 'Destroy 10000 enemies') },
     icebreaker: { name: 'Icebreaker', role: 'Glacier cutter', tone: 'cyan', hull: 106, speed: 1, damage: 1.02, start: { pearl: 1, laser: 1 }, bars: [4, 4, 5], passive: '+35% damage to slowed or frozen enemies', power: { name: 'Shatter', text: 'Four waves of ice that freeze, and a hail of splinters.', life: 4 }, ...lost('icebreaker', 5, 'Frozen in the Crystal Hollow') },
-    corsair: { name: 'Corsair', role: 'Privateer', tone: 'orange', hull: 110, speed: 1.02, damage: 1.04, start: { cannon: 2, missile: 1 }, bars: [4, 4, 5], passive: 'Elites and bosses drop twice the cores', power: { name: 'Fire at Will', text: 'Four seconds of cannon volleys from both sides.', life: 4 }, ...lost('corsair', 4, 'Boarded in the Ship Graveyard') },
-    biodome: { name: 'Biodome', role: 'Garden ship', tone: 'green', hull: 122, speed: .92, damage: 1, start: { field: 2 }, bars: [3, 5, 3], passive: 'Each repair also charges a quarter of its power', power: { name: 'Pollen Season', text: 'Six seconds: clouds of pollen poison the crowds, and the ship heals.', life: 6 }, ...lost('biodome', 11, 'Rooted in the Orbital Garden') },
-    dynamo: { name: 'VF-17 Dynamo', role: 'Coil ship', tone: 'cyan', hull: 98, speed: 1, damage: 1.02, start: { arc: 2 }, bars: [4, 3, 5], passive: 'Every 3 seconds its coil strikes the three nearest enemies', power: { name: 'Thunderhead', text: 'Four seconds of lightning on everyone in sight.', life: 4 }, ...total('ship_dynamo', 1, 'Hidden in a room that is on no map') },
+    corsair: { name: 'Corsair', role: 'Privateer', tone: 'orange', hull: 110, speed: 1.02, damage: 1.04, start: { cannon: 3, missile: 1 }, bars: [4, 4, 5], passive: 'Elites and bosses drop twice the cores', power: { name: 'Fire at Will', text: 'Four seconds of cannon volleys from both sides.', life: 4 }, ...lost('corsair', 4, 'Boarded in the Ship Graveyard') },
+    biodome: { name: 'Biodome', role: 'Garden ship', tone: 'green', hull: 122, speed: .92, damage: 1, start: { field: 3 }, bars: [3, 5, 3], passive: 'Each repair also charges a quarter of its power', power: { name: 'Pollen Season', text: 'Six seconds: clouds of pollen poison the crowds, and the ship heals.', life: 6 }, ...lost('biodome', 11, 'Rooted in the Orbital Garden') },
+    dynamo: { name: 'VF-17 Dynamo', role: 'Coil ship', tone: 'cyan', hull: 98, speed: 1, damage: 1.02, start: { arc: 3 }, bars: [4, 3, 5], passive: 'Every 3 seconds its coil strikes the three nearest enemies', power: { name: 'Thunderhead', text: 'Four seconds of lightning on everyone in sight.', life: 4 }, ...total('ship_dynamo', 1, 'Hidden in a room that is on no map') },
     obsidian: { name: 'Obsidian', role: 'Volcanic fighter', tone: 'orange', hull: 116, speed: .96, damage: 1.06, start: { missile: 1, laser: 1 }, bars: [4, 5, 5], passive: 'Erupts when it is hit and burns everyone nearby', power: { name: 'Eruption', text: 'Five seconds: craters open under the crowds and hot stone rains.', life: 5 }, ...lost('obsidian', 6, 'Cooling in the Precursor Forge') },
     ribbon: { name: 'Mobius', role: 'Endless loop', tone: 'violet', hull: 86, speed: 1.14, damage: 1.04, start: { arc: 1, pearl: 1 }, bars: [6, 2, 5], passive: 'One hit in eight passes through it', power: { name: 'Infinity', text: 'Five seconds: two suns trace an endless loop around the ship.', life: 5 }, ...total('rooms', 3, 'Enter 3 secret rooms') },
     comet: { name: 'VF-18 Comet', role: 'Interceptor', tone: 'cyan', hull: 92, speed: 1.16, damage: 1, start: { cannon: 1, laser: 1 }, bars: [6, 3, 4], passive: '+4% damage for each region left behind', power: { name: 'Meteor Shower', text: 'Four seconds of falling stars.', life: 4 }, ...total('reach', 7, 'Reach region 7 without dying') },
-    triplane: { name: 'Red Triplane', role: 'Flying ace', tone: 'cyan', hull: 88, speed: 1.12, damage: 1, start: { cannon: 2 }, bars: [5, 2, 5], passive: '+5% damage every 25 kills without being hit, up to +25%', power: { name: 'Barrel Roll', text: 'Three seconds spinning untouched with every gun open.', life: 3 }, ...total('bosses', 20, 'Defeat 20 bosses') },
+    triplane: { name: 'Red Triplane', role: 'Flying ace', tone: 'cyan', hull: 88, speed: 1.12, damage: 1, start: { cannon: 3 }, bars: [5, 2, 5], passive: '+5% damage every 25 kills without being hit, up to +25%', power: { name: 'Barrel Roll', text: 'Three seconds spinning untouched with every gun open.', life: 3 }, ...total('bosses', 20, 'Defeat 20 bosses') },
     raven: { name: 'Raven', role: 'Silent hunter', tone: 'cyan', hull: 82, speed: 1.18, damage: 1.04, start: { laser: 1, option: 1 }, bars: [6, 1, 5], passive: '+40% damage to enemies with full health', power: { name: 'Storm of Feathers', text: 'Four seconds of black feathers that hunt through walls.', life: 4 }, ...lost('raven', 14, 'Perched in the Eclipse Temple') },
     grappler: { name: 'Grappler', role: 'Demolition tug', tone: 'cyan', hull: 142, speed: .84, damage: 1.02, start: { cannon: 1, field: 1 }, bars: [2, 6, 4], passive: 'Collisions hurt it 40% less and wreck small enemies', power: { name: 'Wrecking Ball', text: 'Five seconds swinging a huge iron ball. It breaks weak walls.', life: 5 }, ...lost('grappler', 1, 'Working alone in the Asteroid Belt') },
     dragonfly: { name: 'Dragonfly', role: 'Light skimmer', tone: 'cyan', hull: 80, speed: 1.2, damage: 1.02, start: { pearl: 1, option: 1 }, bars: [6, 1, 4], passive: 'Bullets that only graze it charge its power', power: { name: 'Gale', text: 'Four seconds of wing beats that throw back enemies and erase bullets.', life: 4 }, ...lost('dragonfly', 12, 'Caught in the Amber Hive') },
-    lancer: { name: 'VF-19 Lancer', role: 'Siege lance', tone: 'cyan', hull: 90, speed: .96, damage: 1.06, start: { laser: 2 }, bars: [3, 3, 6], passive: '+25% damage to distant enemies', power: { name: 'Long Lance', text: 'Three seconds of a beam that sweeps up and down through everything.', life: 3.4 }, ...total('wins', 3, 'Reach the Prosperity 3 times') },
+    lancer: { name: 'VF-19 Lancer', role: 'Siege lance', tone: 'cyan', hull: 90, speed: .96, damage: 1.06, start: { laser: 3 }, bars: [3, 3, 6], passive: '+25% damage to distant enemies', power: { name: 'Long Lance', text: 'Three seconds of a beam that sweeps up and down through everything.', life: 3.4 }, ...total('wins', 3, 'Reach the Prosperity 3 times') },
     rocket: { name: 'Rocket 57', role: 'Retro pioneer', tone: 'cyan', hull: 104, speed: 1.06, damage: 1, start: { missile: 1, cannon: 1 }, bars: [5, 4, 4], passive: 'Enters each new region with its power charged', power: { name: 'Liftoff', text: 'Three seconds at full thrust, untouchable, over a trail of fire. Lands with a bang.', life: 3 }, ...total('runs', 15, 'Launch 15 runs') },
     mercy: { name: 'Mercy', role: 'Hospital ship', tone: 'cyan', hull: 128, speed: .94, damage: .96, start: { field: 1, option: 1 }, bars: [3, 6, 3], passive: 'Repairs restore 50 hull instead of 30', power: { name: 'Triage', text: 'Repairs 25 hull, and 5 more each second for five seconds. Stuns whoever comes close.', life: 5 }, ...total('healed', 10000, 'Repair 10,000 hull in total') },
     eagle: { name: 'Sun Eagle', role: 'Golden raptor', tone: 'cyan', hull: 96, speed: 1.1, damage: 1.04, start: { cannon: 1, pearl: 1 }, bars: [5, 3, 5], passive: '+1% critical chance per level, up to +20%', power: { name: 'Golden Flock', text: 'Five seconds: eagles of light cross the whole screen.', life: 5 }, ...total('diamonds', 12, 'Install 12 diamond upgrades') },
@@ -1640,7 +1704,7 @@ define(['exports'], (function (exports) { 'use strict';
   const BEFORE = { claw: ['ship_claw', 1], leviatan: ['ship_leviatan', 1], hive: ['ship_hive', 1], angler: ['ship_angler', 1], magma: ['ship_magma', 1], ironbore: ['ship_ironbore', 1], singularity: ['ship_singularity', 1], cryos: ['done_harvest', 2], bloom: ['ship_bloom', 1], ouroboros: ['ship_ouroboros', 1], obelisk: ['ship_obelisk', 1], loco: ['missions', 12], mantis: ['done_courier', 2], scrap: ['ship_scrap', 1], nautilus: ['ship_nautilus', 1], prismatic: ['done_sabotage', 3], orrery: ['secrets', 24], mercy: ['ship_mercy', 1] };
   const prize = id => ({ found: undefined, unlock: { stat: 'beat_' + PRIZES[id], need: 1, text: `Defeat ${FOES[PRIZES[id]].boss}` } });
   const FLAGSHIPS = {
-    ninth: { name: 'Bastion IX', role: 'Security gate', tone: 'cyan', hull: 148, damage: 1, start: { cannon: 2, laser: 1 }, bars: [2, 6, 4], passive: '+30% damage to whoever stands right in front of it', power: { name: 'Access Denied', text: 'Five seconds: it scans what is ahead and brings its gates down on it.', life: 5 } },
+    ninth: { name: 'Bastion IX', role: 'Security gate', tone: 'cyan', hull: 148, damage: 1, start: { cannon: 3, laser: 1 }, bars: [2, 6, 4], passive: '+30% damage to whoever stands right in front of it', power: { name: 'Access Denied', text: 'Five seconds: it scans what is ahead and brings its gates down on it.', life: 5 } },
     breaker: { name: 'Quebranta', role: 'Living quarry', tone: 'orange', hull: 144, damage: 1.02, start: { cannon: 1, mines: 1 }, bars: [2, 6, 5], passive: 'One enemy in seven bursts into rock splinters', power: { name: 'Rockslide', text: 'Four seconds of burning rock that bounces off the walls.', life: 4 } },
     systole: { name: 'Systole', role: 'Fossil predator', tone: 'rose', hull: 112, damage: 1.05, start: { laser: 1, field: 1 }, bars: [4, 4, 6], passive: 'Every twelfth kill sends out a heartbeat that hurts everyone nearby', power: { name: 'Crimson Sweep', text: 'One huge ray that sweeps from the floor to the ceiling.', life: 2.8 } },
     vespera: { name: 'Vespera', role: 'Mirror moth', tone: 'violet', hull: 84, damage: 1.04, start: { arc: 1, option: 1 }, bars: [6, 2, 5], passive: 'Every 2 seconds its prism turns the nearest bullet against them', power: { name: 'Hall of Mirrors', text: 'Five seconds of light that never leaves the screen.', life: 5 } },
@@ -1648,11 +1712,11 @@ define(['exports'], (function (exports) { 'use strict';
     caldera: { name: 'Caldera', role: 'Volcanic wyrm', tone: 'orange', hull: 118, damage: 1.06, start: { missile: 1, field: 1 }, bars: [3, 5, 6], passive: 'One hit in eight sets the enemy on fire', power: { name: 'Magma Breath', text: 'Four seconds of fire that rolls forward and stays burning.', life: 4 } },
     dionaea: { name: 'Dionaea', role: 'Three hungry mouths', tone: 'green', hull: 108, damage: 1.02, start: { option: 1, field: 1 }, bars: [4, 4, 5], passive: 'Its critical hits poison', power: { name: 'Feeding Time', text: 'Five seconds: it opens mouths among the crowds. They drag in, digest, and a little comes back as hull.', life: 5 } },
     meridian: { name: 'Meridian', role: 'Solar judge', tone: 'gold', hull: 102, damage: 1, start: { laser: 1, pearl: 1 }, bars: [4, 4, 6], passive: '+3% damage for each minute of the run, up to +30%', power: { name: 'Twelve Strokes', text: 'Four seconds: twelve rays, one for each hour of the dial.', life: 4 } },
-    wasp: { name: 'Wasp Queen', role: 'Royal swarm', tone: 'gold', hull: 92, damage: 1.02, start: { option: 2 }, bars: [6, 3, 4], passive: 'One enemy in ten leaves honey that holds the others', power: { name: 'Royal Guard', text: 'Five seconds of stings that seek and poison.', life: 5 } },
+    wasp: { name: 'Wasp Queen', role: 'Royal swarm', tone: 'gold', hull: 92, damage: 1.02, start: { option: 3 }, bars: [6, 3, 4], passive: 'One enemy in ten leaves honey that holds the others', power: { name: 'Royal Guard', text: 'Five seconds of stings that seek and poison.', life: 5 } },
     trench: { name: 'The Trench', role: 'Light in the dark', tone: 'green', hull: 124, damage: 1.03, start: { pearl: 1, mines: 1 }, bars: [3, 5, 5], passive: '+35% damage to whoever comes from behind', power: { name: 'Undertow', text: 'Four and a half seconds: a current around it that drags in enemies and swallows bullets.', life: 4.5 } },
-    admiral: { name: 'Red Admiral', role: 'Ship of the line', tone: 'orange', hull: 150, damage: 1.02, start: { cannon: 2, missile: 1 }, bars: [1, 6, 6], passive: 'Every 4 seconds its batteries fire three shells at the nearest enemy', power: { name: 'Orbital Barrage', text: 'Four seconds: red rays fall on the thickest crowds.', life: 4 } },
-    goliath: { name: 'Iron Goliath', role: 'Dreadnought', tone: 'orange', hull: 150, damage: 1.04, start: { missile: 2 }, bars: [1, 6, 5], passive: 'When its shield breaks, a shock wave clears what is around', power: { name: 'Carpet Bombing', text: 'Four seconds: bombs cross the whole screen, from end to end.', life: 4 } },
-    titan: { name: 'Rift Titan', role: 'Beast of the abyss', tone: 'violet', hull: 126, damage: 1.05, start: { field: 2, cannon: 1 }, bars: [3, 5, 6], passive: 'Repairs 25 hull for each elite or boss it kills', power: { name: 'Abyssal Breath', text: 'Three seconds breathing rifts that roll forward and tear what they touch.', life: 3 } },
+    admiral: { name: 'Red Admiral', role: 'Ship of the line', tone: 'orange', hull: 150, damage: 1.02, start: { cannon: 3, missile: 1 }, bars: [1, 6, 6], passive: 'Every 4 seconds its batteries fire three shells at the nearest enemy', power: { name: 'Orbital Barrage', text: 'Four seconds: red rays fall on the thickest crowds.', life: 4 } },
+    goliath: { name: 'Iron Goliath', role: 'Dreadnought', tone: 'orange', hull: 150, damage: 1.04, start: { missile: 3 }, bars: [1, 6, 5], passive: 'When its shield breaks, a shock wave clears what is around', power: { name: 'Carpet Bombing', text: 'Four seconds: bombs cross the whole screen, from end to end.', life: 4 } },
+    titan: { name: 'Rift Titan', role: 'Beast of the abyss', tone: 'violet', hull: 126, damage: 1.05, start: { field: 3, cannon: 1 }, bars: [3, 5, 6], passive: 'Repairs 25 hull for each elite or boss it kills', power: { name: 'Abyssal Breath', text: 'Three seconds breathing rifts that roll forward and tear what they touch.', life: 3 } },
     sentinel: { name: 'Temporal Sentinel', role: 'Keeper of the hour', tone: 'cyan', hull: 100, damage: 1.03, start: { arc: 1, pearl: 1 }, bars: [4, 4, 5], passive: 'One hit in twenty stops the enemy for a second', power: { name: 'Stopped Clock', text: 'Three and a half seconds: whoever is around it stands still, and each tick hurts.', life: 3.5 } },
     heart: { name: 'Heart of the Devourer', role: 'It still beats', tone: 'rose', hull: 130, damage: 1, start: { field: 1, missile: 1 }, bars: [3, 5, 5], passive: 'Beats faster among many enemies: up to +25% fire rate', power: { name: 'Cardiac Storm', text: 'Five seconds of heartbeats that hurt everyone, erase bullets and repair 3 hull each.', life: 5 } },
   };
@@ -1666,8 +1730,8 @@ define(['exports'], (function (exports) { 'use strict';
     joric: { name: 'Watchtower', role: 'House Joric', tone: 'cyan', hull: 126, damage: 1, start: { laser: 1, mines: 1 }, bars: [3, 5, 4], passive: 'Each hit on its shield is answered with a bolt', power: { name: 'Lockdown', text: 'Five seconds: its tower aims at four enemies at once and holds them in place.', life: 5 }, unlock: { stat: 'done_defend', need: 4, text: 'Complete 4 Defense missions' } },
     kurogane: { name: 'Red Edge', role: 'House Kurogane', tone: 'rose', hull: 92, damage: 1.02, start: { cannon: 1, arc: 1 }, bars: [5, 2, 5], passive: 'Each module on board makes it fire 2.5% faster', power: { name: 'Red Gears', text: 'Four and a half seconds: three toothed wheels open in a spiral and saw through everything.', life: 4.5 }, unlock: { stat: 'done_sabotage', need: 3, text: 'Complete 3 Sabotage missions' } },
     solari: { name: 'Diadem', role: 'House Solari', tone: 'cyan', hull: 100, damage: 1.02, start: { laser: 1, option: 1 }, bars: [4, 3, 5], passive: '+20% damage while its shield is whole', power: { name: 'Coronation', text: 'Four seconds: a crown of ten golden rays turns around it.', life: 4 }, unlock: { stat: 'wins', need: 2, text: 'Reach the Prosperity twice' } },
-    valerius: { name: 'Pearl Crown', role: 'House Valerius', tone: 'cyan', hull: 94, damage: .98, start: { pearl: 2 }, bars: [4, 3, 5], passive: '+1% damage for every 8 credits gathered in the run, up to +25%', power: { name: 'Pearl Market', text: 'Five seconds of pearls that look for a buyer, and never miss one.', life: 5 }, unlock: { stat: 'credits', need: 1000, text: 'Gather 1,000 credits in total' } },
-    volkov: { name: 'Wolf Fang', role: 'House Volkov', tone: 'rose', hull: 118, damage: 1.06, start: { cannon: 2 }, bars: [4, 4, 6], passive: '+25% damage to enemies below half their life', power: { name: 'Red Jaws', text: 'Four seconds: jaws of red light snap shut on the thickest crowds.', life: 4 }, unlock: { stat: 'elites', need: 60, text: 'Destroy 60 elites' } },
+    valerius: { name: 'Pearl Crown', role: 'House Valerius', tone: 'cyan', hull: 94, damage: .98, start: { pearl: 3 }, bars: [4, 3, 5], passive: '+1% damage for every 8 credits gathered in the run, up to +25%', power: { name: 'Pearl Market', text: 'Five seconds of pearls that look for a buyer, and never miss one.', life: 5 }, unlock: { stat: 'credits', need: 1000, text: 'Gather 1,000 credits in total' } },
+    volkov: { name: 'Wolf Fang', role: 'House Volkov', tone: 'rose', hull: 118, damage: 1.06, start: { cannon: 3 }, bars: [4, 4, 6], passive: '+25% damage to enemies below half their life', power: { name: 'Red Jaws', text: 'Four seconds: jaws of red light snap shut on the thickest crowds.', life: 4 }, unlock: { stat: 'elites', need: 60, text: 'Destroy 60 elites' } },
     kaelen: { name: 'Concordia', role: 'House Kaelen', tone: 'cyan', hull: 106, damage: .96, start: { option: 1, field: 1 }, bars: [4, 4, 3], passive: 'One hit in twelve leaves the enemy unable to fire', power: { name: 'Ceasefire', text: 'Five seconds: nobody around it can fire, and bullets are erased.', life: 5 }, unlock: { stat: 'done_rescue', need: 4, text: 'Complete 4 Rescue missions' } },
     // ── Peoples ──
     ailuran: { name: 'Penumbra', role: 'Ailuran', tone: 'green', hull: 82, damage: 1.03, start: { missile: 1, arc: 1 }, bars: [6, 2, 5], passive: '+20% critical chance after three seconds without being hit', power: { name: 'Nine Lives', text: 'Three seconds untouchable, while its claws open whoever is near.', life: 3 }, unlock: { stat: 'spree', need: 300, text: 'Destroy 300 enemies without a hit reaching the hull' } },
@@ -1677,8 +1741,8 @@ define(['exports'], (function (exports) { 'use strict';
     human: { name: 'Halcyon', role: 'Human', tone: 'cyan', hull: 108, damage: 1.02, start: { cannon: 1, missile: 1 }, bars: [4, 4, 5], passive: 'Too stubborn to die: once in each region, a killing blow leaves it with 1 hull', power: { name: 'Everything We Have', text: 'Four seconds: both cannons and both racks, without stopping.', life: 4 }, unlock: { stat: 'falls', need: 10, text: 'Be shot down 10 times' } },
     kryllian: { name: 'Vise', role: 'Kryllian', tone: 'orange', hull: 138, damage: 1.02, start: { field: 1, mines: 1 }, bars: [2, 6, 4], passive: 'Each hit on the same enemy opens its armor: +2% damage, up to +30%', power: { name: 'Crushing Grip', text: 'Four and a half seconds: two claws of light close ahead, again and again.', life: 4.5 }, unlock: { stat: 'evolved', need: 10, text: 'Evolve 10 weapons in total' } },
     kryx: { name: 'Blood Trail', role: 'Kryx', tone: 'orange', hull: 102, damage: 1.03, start: { missile: 1, field: 1 }, bars: [5, 3, 6], passive: 'Each kill excites it for 4 seconds: up to +25% damage', power: { name: 'Pack Hunt', text: 'Five seconds: three beasts of light go from prey to prey.', life: 5 }, unlock: { stat: 'done_hunt', need: 4, text: 'Complete 4 Hunt missions' } },
-    riftspinner: { name: 'Long Thread', role: 'Rift Spinner', tone: 'violet', hull: 94, damage: 1, start: { arc: 2 }, bars: [4, 2, 5], passive: 'One hit in fifteen ties the enemy to another two, and lightning runs along the thread', power: { name: 'Great Web', text: 'Five seconds: threads run from crowd to crowd. They cut and hold.', life: 5 }, unlock: { stat: 'fused', need: 5, text: 'Fuse 5 pairs in total' } },
-    synthetic: { name: 'Vector', role: 'Synthetic', tone: 'cyan', hull: 96, damage: 1, start: { laser: 2 }, bars: [4, 3, 6], passive: 'It learns: +1% damage for every 120 enemies destroyed, up to +25%', power: { name: 'Convergence', text: 'Three and a half seconds: its two rails join in one ray that burns all that is ahead.', life: 3.5 }, unlock: { stat: 'level', need: 50, text: 'Reach level 50 in one run' } },
+    riftspinner: { name: 'Long Thread', role: 'Rift Spinner', tone: 'violet', hull: 94, damage: 1, start: { arc: 3 }, bars: [4, 2, 5], passive: 'One hit in fifteen ties the enemy to another two, and lightning runs along the thread', power: { name: 'Great Web', text: 'Five seconds: threads run from crowd to crowd. They cut and hold.', life: 5 }, unlock: { stat: 'fused', need: 5, text: 'Fuse 5 pairs in total' } },
+    synthetic: { name: 'Vector', role: 'Synthetic', tone: 'cyan', hull: 96, damage: 1, start: { laser: 3 }, bars: [4, 3, 6], passive: 'It learns: +1% damage for every 120 enemies destroyed, up to +25%', power: { name: 'Convergence', text: 'Three and a half seconds: its two rails join in one ray that burns all that is ahead.', life: 3.5 }, unlock: { stat: 'level', need: 50, text: 'Reach level 50 in one run' } },
     // ── Factions ──
     freefleet: { name: 'Starwake', role: 'Free Fleet', tone: 'cyan', hull: 96, damage: 1.02, start: { cannon: 1, option: 1 }, bars: [6, 3, 5], passive: 'The faster it flies, the harder it hits: up to +20%', power: { name: 'Golden Wake', text: 'Four and a half seconds: whatever crosses its trail burns.', life: 4.5 }, unlock: { stat: 'drifts', need: 5, text: 'Enter the Slipstream 5 times' } },
     explorers: { name: 'Meridiana', role: "Explorers' Guild", tone: 'cyan', hull: 104, damage: 1, start: { option: 1, missile: 1 }, bars: [4, 3, 4], passive: '+4% damage for each secret found in the run, up to +28%', power: { name: 'Four Winds', text: 'Four seconds: whirlwinds leave towards the four points of the compass.', life: 4 }, unlock: { stat: 'regions', need: 40, text: 'Enter 40 regions in total' } },
@@ -1692,41 +1756,41 @@ define(['exports'], (function (exports) { 'use strict';
   // Those of data/flagships.js open when their boss falls: that replaces the `found` and the `unlock` written here.
   const SHIPS = {
     vanguard: { name: 'VF-01 Vanguard', role: 'Balanced', tone: 'cyan', hull: 100, speed: 1, damage: 1, start: { cannon: 1 }, bars: [4, 3, 3], passive: '+10% experience', power: { name: 'Nova', text: 'Clears the screen of bullets and damages everyone.', life: 0 } },
-    skarrh: { name: 'Crimson Skarrh', role: 'Assault', tone: 'gold', hull: 92, speed: 1.08, damage: 1.08, start: { cannon: 1, option: 2 }, bars: [4, 2, 4], passive: '+8% critical chance', power: { name: 'Broadside', text: 'Three seconds of fire in every direction.', life: 3.2 } },
-    bastion: { name: 'VF-02 Bastion', role: 'Heavy armor', tone: 'gold', hull: 120, speed: .84, damage: .94, start: { cannon: 2 }, bars: [2, 6, 3], passive: 'Its bullet screen takes half the strength from every shot', power: { name: 'Aegis', text: 'Invulnerable for four seconds. Reflects bullets and rams.', life: 4 }, unlock: { stat: 'boss0', need: 1, text: 'Defeat the boss of Threshold Station' } },
-    phantom: { name: 'VF-03 Phantom', role: 'Speed and stealth', tone: 'green', hull: 80, speed: 1.22, damage: 1.12, start: { laser: 3 }, bars: [6, 1, 4], passive: 'Twice as long safe after a hit', power: { name: 'Phantom Jump', text: 'Vanishes for five seconds and deals double damage.', life: 5 }, unlock: { stat: 'ship_phantom', need: 1, text: 'Hidden in a room that is on no map' } },
-    solaris: { name: 'VF-04 Solaris', role: 'Thermal attack', tone: 'gold', hull: 84, speed: 1, damage: 1.18, start: { missile: 3 }, bars: [4, 2, 6], passive: '+20% area', power: { name: 'Flare', text: 'A ring of fire burns everything and melts bullets.', life: 5 }, unlock: { stat: 'boss1', need: 1, text: 'Defeat the boss of the Asteroid Belt' } },
-    weaver: { name: 'VF-05 Void Weaver', role: 'Void biology', tone: 'violet', hull: 100, speed: 1, damage: 1.05, start: { field: 3, cannon: 1 }, bars: [4, 3, 4], passive: 'Repairs 1 hull every 12 kills', power: { name: 'Abyss', text: 'A black hole pulls everyone in and bursts.', life: 3.2 }, unlock: { stat: 'kills', need: 4000, text: 'Destroy 4000 enemies' } },
-    prism: { name: 'VF-06 Star Prism', role: 'Crystal technology', tone: 'cyan', hull: 90, speed: 1.05, damage: 1, start: { arc: 3 }, bars: [5, 3, 4], passive: 'Rare upgrades twice as often', power: { name: 'Stasis', text: 'Stops time for four and a half seconds. You keep going.', life: 4.5 }, unlock: { stat: 'wins', need: 1, text: 'Reach the Prosperity' } },
-    tempest: { name: 'VF-07 Tempest', role: 'Storm fighter', tone: 'cyan', hull: 90, speed: 1.1, damage: 1.02, start: { arc: 2, cannon: 1 }, bars: [5, 2, 4], passive: 'Its arcs jump to two more enemies', power: { name: 'Overload', text: 'Four seconds of lightning at anything that comes close.', life: 4 }, found: 0, unlock: { stat: 'ship_tempest', need: 1, text: 'Adrift in Threshold Station. Follow its signal and break the wall' } },
+    skarrh: { name: 'Crimson Skarrh', role: 'Assault', tone: 'gold', hull: 92, speed: 1.08, damage: 1.08, start: { cannon: 1, option: 3 }, bars: [4, 2, 4], passive: '+8% critical chance', power: { name: 'Broadside', text: 'Three seconds of fire in every direction.', life: 3.2 } },
+    bastion: { name: 'VF-02 Bastion', role: 'Heavy armor', tone: 'gold', hull: 120, speed: .84, damage: .94, start: { cannon: 3 }, bars: [2, 6, 3], passive: 'Its bullet screen takes half the strength from every shot', power: { name: 'Aegis', text: 'Invulnerable for four seconds. Reflects bullets and rams.', life: 4 }, unlock: { stat: 'boss0', need: 1, text: 'Defeat the boss of Threshold Station' } },
+    phantom: { name: 'VF-03 Phantom', role: 'Speed and stealth', tone: 'green', hull: 80, speed: 1.22, damage: 1.12, start: { laser: 6 }, bars: [6, 1, 4], passive: 'Twice as long safe after a hit', power: { name: 'Phantom Jump', text: 'Vanishes for five seconds and deals double damage.', life: 5 }, unlock: { stat: 'ship_phantom', need: 1, text: 'Hidden in a room that is on no map' } },
+    solaris: { name: 'VF-04 Solaris', role: 'Thermal attack', tone: 'gold', hull: 84, speed: 1, damage: 1.18, start: { missile: 6 }, bars: [4, 2, 6], passive: '+20% area', power: { name: 'Flare', text: 'A ring of fire burns everything and melts bullets.', life: 5 }, unlock: { stat: 'boss1', need: 1, text: 'Defeat the boss of the Asteroid Belt' } },
+    weaver: { name: 'VF-05 Void Weaver', role: 'Void biology', tone: 'violet', hull: 100, speed: 1, damage: 1.05, start: { field: 6, cannon: 1 }, bars: [4, 3, 4], passive: 'Repairs 1 hull every 12 kills', power: { name: 'Abyss', text: 'A black hole pulls everyone in and bursts.', life: 3.2 }, unlock: { stat: 'kills', need: 4000, text: 'Destroy 4000 enemies' } },
+    prism: { name: 'VF-06 Star Prism', role: 'Crystal technology', tone: 'cyan', hull: 90, speed: 1.05, damage: 1, start: { arc: 6 }, bars: [5, 3, 4], passive: 'Rare upgrades twice as often', power: { name: 'Stasis', text: 'Stops time for four and a half seconds. You keep going.', life: 4.5 }, unlock: { stat: 'wins', need: 1, text: 'Reach the Prosperity' } },
+    tempest: { name: 'VF-07 Tempest', role: 'Storm fighter', tone: 'cyan', hull: 90, speed: 1.1, damage: 1.02, start: { arc: 3, cannon: 1 }, bars: [5, 2, 4], passive: 'Its arcs jump to two more enemies', power: { name: 'Overload', text: 'Four seconds of lightning at anything that comes close.', life: 4 }, found: 0, unlock: { stat: 'ship_tempest', need: 1, text: 'Adrift in Threshold Station. Follow its signal and break the wall' } },
     ironbore: { name: 'VF-08 Ironbore', role: 'Heavy drill', tone: 'orange', hull: 125, speed: .86, damage: 1, start: { cannon: 1, missile: 1 }, bars: [2, 6, 4], passive: 'Breaks cracked walls on contact. +25% damage to elites and bosses', power: { name: 'Ram', text: 'A three-second charge through enemies and weak walls, taking no damage.', life: 3 }, found: 1, unlock: { stat: 'ship_ironbore', need: 1, text: 'Buried in the Asteroid Belt. Follow its signal and break the wall' } },
-    bloom: { name: 'Wandering Bloom', role: 'Living ship', tone: 'gold', hull: 104, speed: .98, damage: 1, start: { missile: 2, field: 1 }, bars: [4, 4, 3], passive: 'Repairs 1 hull every 4 seconds', power: { name: 'Blossom', text: 'Repairs 35 hull and scatters seeds in every direction.', life: 1.2 }, found: 2, unlock: { stat: 'ship_bloom', need: 1, text: 'Trapped inside the Star-Eater. Follow its signal and break the wall' } },
-    ouroboros: { name: 'Ouroboros', role: 'Precursor relic', tone: 'violet', hull: 100, speed: .94, damage: 1.04, start: { pearl: 2, field: 1 }, bars: [3, 4, 4], passive: '+60% reach for pulling in crystals', power: { name: 'Horizon', text: 'Six seconds inside a sphere that swallows bullets and pushes everyone away.', life: 6 }, found: 3, unlock: { stat: 'ship_ouroboros', need: 1, text: 'Lost in the Veil Storm. Follow its signal and break the wall' } },
-    bulwark: { name: 'USC Bulwark', role: 'Carrier', tone: 'orange', hull: 150, speed: .76, damage: .94, start: { option: 3 }, bars: [1, 6, 4], passive: 'Fits seven modules instead of six', power: { name: 'Open Hangars', text: 'Launches four fighters that fight by your side for twelve seconds.', life: 12 }, unlock: { stat: 'done_escort', need: 2, text: 'Complete 2 Escort missions' } },
+    bloom: { name: 'Wandering Bloom', role: 'Living ship', tone: 'gold', hull: 104, speed: .98, damage: 1, start: { missile: 3, field: 1 }, bars: [4, 4, 3], passive: 'Repairs 1 hull every 4 seconds', power: { name: 'Blossom', text: 'Repairs 35 hull and scatters seeds in every direction.', life: 1.2 }, found: 2, unlock: { stat: 'ship_bloom', need: 1, text: 'Trapped inside the Star-Eater. Follow its signal and break the wall' } },
+    ouroboros: { name: 'Ouroboros', role: 'Precursor relic', tone: 'violet', hull: 100, speed: .94, damage: 1.04, start: { pearl: 3, field: 1 }, bars: [3, 4, 4], passive: '+60% reach for pulling in crystals', power: { name: 'Horizon', text: 'Six seconds inside a sphere that swallows bullets and pushes everyone away.', life: 6 }, found: 3, unlock: { stat: 'ship_ouroboros', need: 1, text: 'Lost in the Veil Storm. Follow its signal and break the wall' } },
+    bulwark: { name: 'USC Bulwark', role: 'Carrier', tone: 'orange', hull: 150, speed: .76, damage: .94, start: { option: 6 }, bars: [1, 6, 4], passive: 'Fits seven modules instead of six', power: { name: 'Open Hangars', text: 'Launches four fighters that fight by your side for twelve seconds.', life: 12 }, unlock: { stat: 'done_escort', need: 2, text: 'Complete 2 Escort missions' } },
     eclipse: { name: 'VF-09 Eclipse', role: 'Electronic warfare', tone: 'violet', hull: 84, speed: 1.14, damage: 1.02, start: { option: 1, laser: 1 }, bars: [5, 2, 4], passive: 'Enemy bullets fly 15% slower', power: { name: 'Jamming', text: 'Enemy bullets become yours. Nobody fires for five seconds.', life: 5 }, unlock: { stat: 'done_relay', need: 2, text: 'Complete 2 Transmission missions' } },
-    cryos: { name: 'VF-10 Cryos', role: 'Ice fighter', tone: 'cyan', hull: 92, speed: 1.04, damage: 1, start: { cannon: 2, pearl: 1 }, bars: [5, 3, 4], passive: 'One hit in five slows the enemy', power: { name: 'Blizzard', text: 'Five seconds of cold: everything is slow but you.', life: 5 }, unlock: { stat: 'done_harvest', need: 2, text: 'Complete 2 Harvest missions' } },
-    seraph: { name: 'VF-11 Seraph', role: 'Light interceptor', tone: 'cyan', hull: 86, speed: 1.18, damage: 1, start: { cannon: 2, option: 1 }, bars: [6, 2, 4], passive: 'Repairs 20 hull on level up instead of 6', power: { name: 'Wings of Light', text: 'Five seconds of feathers of light that seek enemies.', life: 5 }, unlock: { stat: 'done_rescue', need: 2, text: 'Complete 2 Rescue missions' } },
+    cryos: { name: 'VF-10 Cryos', role: 'Ice fighter', tone: 'cyan', hull: 92, speed: 1.04, damage: 1, start: { cannon: 3, pearl: 1 }, bars: [5, 3, 4], passive: 'One hit in five slows the enemy', power: { name: 'Blizzard', text: 'Five seconds of cold: everything is slow but you.', life: 5 }, unlock: { stat: 'done_harvest', need: 2, text: 'Complete 2 Harvest missions' } },
+    seraph: { name: 'VF-11 Seraph', role: 'Light interceptor', tone: 'cyan', hull: 86, speed: 1.18, damage: 1, start: { cannon: 3, option: 1 }, bars: [6, 2, 4], passive: 'Repairs 20 hull on level up instead of 6', power: { name: 'Wings of Light', text: 'Five seconds of feathers of light that seek enemies.', life: 5 }, unlock: { stat: 'done_rescue', need: 2, text: 'Complete 2 Rescue missions' } },
     ronin: { name: 'VF-12 Ronin', role: 'Duelist', tone: 'cyan', hull: 80, speed: 1.16, damage: 1.06, start: { cannon: 1, arc: 1 }, bars: [6, 1, 5], passive: 'Critical hits deal triple damage', power: { name: 'Thousand Cuts', text: 'Jumps from prey to prey and cuts them down.', life: 1.9 }, unlock: { stat: 'done_hunt', need: 2, text: 'Complete 2 Hunt missions' } },
-    devourer: { name: 'Kryx Devourer', role: 'Biomechanical beast', tone: 'green', hull: 108, speed: .96, damage: 1.04, start: { laser: 2, cannon: 1 }, bars: [4, 4, 5], passive: 'The less hull it has, the harder it hits: up to +50%', power: { name: 'Green Breath', text: 'Three seconds of a huge beam straight ahead.', life: 3 }, secret: 'Something hunts whoever stays too long in the Veil.', unlock: { stat: 'devourer', need: 1, text: 'Kill the Devourer' } },
+    devourer: { name: 'Kryx Devourer', role: 'Biomechanical beast', tone: 'green', hull: 108, speed: .96, damage: 1.04, start: { laser: 3, cannon: 1 }, bars: [4, 4, 5], passive: 'The less hull it has, the harder it hits: up to +50%', power: { name: 'Green Breath', text: 'Three seconds of a huge beam straight ahead.', life: 3 }, secret: 'Something hunts whoever stays too long in the Veil.', unlock: { stat: 'devourer', need: 1, text: 'Kill the Devourer' } },
     scrap: { name: 'Scrapper', role: 'Built from wrecks', tone: 'orange', hull: 112, speed: .92, damage: 1.02, start: { laser: 1, missile: 1 }, bars: [3, 5, 4], passive: '+40% cores', power: { name: 'Electromagnet', text: 'Four seconds: enemy bullets turn into experience and every pickup flies to you.', life: 4 }, found: 15, unlock: { stat: 'ship_scrap', need: 1, text: 'Seized in the Data Vault. Follow its signal and break the wall' } },
     magma: { name: 'USC Forge', role: 'Flying foundry', tone: 'orange', hull: 135, speed: .82, damage: 1.02, start: { missile: 1, field: 1 }, bars: [2, 6, 4], passive: 'Whoever sticks to it burns', power: { name: 'Lava Flow', text: 'Six seconds leaving a trail of lava that burns whoever touches it.', life: 6 }, found: 1, unlock: { stat: 'ship_magma', need: 1, text: 'Buried in the Asteroid Belt. Follow its signal and break the wall' } },
-    hive: { name: 'Kryx Hive', role: 'Biomechanical nest', tone: 'gold', hull: 116, speed: .9, damage: 1, start: { option: 2, field: 1 }, bars: [3, 5, 4], passive: 'Wingmen fire 25% faster', power: { name: 'Swarm', text: 'Releases ten wasps that chase enemies for eight seconds.', life: 8 }, found: 12, unlock: { stat: 'ship_hive', need: 1, text: 'Sealed in the Amber Hive. Follow its signal and break the wall' } },
+    hive: { name: 'Kryx Hive', role: 'Biomechanical nest', tone: 'gold', hull: 116, speed: .9, damage: 1, start: { option: 3, field: 1 }, bars: [3, 5, 4], passive: 'Wingmen fire 25% faster', power: { name: 'Swarm', text: 'Releases ten wasps that chase enemies for eight seconds.', life: 8 }, found: 12, unlock: { stat: 'ship_hive', need: 1, text: 'Sealed in the Amber Hive. Follow its signal and break the wall' } },
     leviatan: { name: 'Leviathan', role: 'Abyssal predator', tone: 'cyan', hull: 118, speed: .96, damage: 1.02, start: { arc: 1, pearl: 1 }, bars: [4, 5, 4], passive: 'Finishes off small enemies below 20% health', power: { name: 'Abyssal Song', text: 'Three seconds of waves that push and shatter what is ahead.', life: 3 }, found: 13, unlock: { stat: 'ship_leviatan', need: 1, text: 'Sunk in the Abyssal Reef. Follow its signal and break the wall' } },
-    singularity: { name: 'Singularity', role: 'Gravity fighter', tone: 'rose', hull: 90, speed: 1.06, damage: 1.05, start: { field: 2, cannon: 1 }, bars: [5, 2, 5], passive: 'One enemy in ten implodes when it dies', power: { name: 'Three Black Suns', text: 'Three black holes circle you and swallow bullets and enemies.', life: 4.5 }, found: 5, unlock: { stat: 'ship_singularity', need: 1, text: 'Lost in the Crystal Hollow. Follow its signal and break the wall' } },
-    railgun: { name: 'VF-13 Railgun', role: 'Rail cannon', tone: 'cyan', hull: 94, speed: 1, damage: 1.08, start: { laser: 2 }, bars: [4, 3, 6], passive: 'Shots pierce one more enemy', power: { name: 'Rail Shot', text: 'Three shots that pierce everything, walls included.', life: 1.6 }, unlock: { stat: 'done_defend', need: 2, text: 'Complete 2 Defense missions' } },
+    singularity: { name: 'Singularity', role: 'Gravity fighter', tone: 'rose', hull: 90, speed: 1.06, damage: 1.05, start: { field: 3, cannon: 1 }, bars: [5, 2, 5], passive: 'One enemy in ten implodes when it dies', power: { name: 'Three Black Suns', text: 'Three black holes circle you and swallow bullets and enemies.', life: 4.5 }, found: 5, unlock: { stat: 'ship_singularity', need: 1, text: 'Lost in the Crystal Hollow. Follow its signal and break the wall' } },
+    railgun: { name: 'VF-13 Railgun', role: 'Rail cannon', tone: 'cyan', hull: 94, speed: 1, damage: 1.08, start: { laser: 3 }, bars: [4, 3, 6], passive: 'Shots pierce one more enemy', power: { name: 'Rail Shot', text: 'Three shots that pierce everything, walls included.', life: 1.6 }, unlock: { stat: 'done_defend', need: 2, text: 'Complete 2 Defense missions' } },
     mantis: { name: 'VF-14 Mantis', role: 'Close combat', tone: 'green', hull: 98, speed: 1.14, damage: 1.02, start: { cannon: 1, field: 1 }, bars: [6, 3, 5], passive: '+30% damage to nearby enemies', power: { name: 'Scythes', text: 'Three seconds of huge slashes on both sides.', life: 3 }, unlock: { stat: 'done_courier', need: 2, text: 'Complete 2 Interception missions' } },
     chronos: { name: 'Chronos', role: 'Clockwork engine', tone: 'cyan', hull: 96, speed: 1.02, damage: 1, start: { pearl: 1, cannon: 1 }, bars: [4, 3, 4], passive: 'Power charges 25% sooner', power: { name: 'Rewind', text: 'Returns to where you were five seconds ago, with the hull you had. Everyone else stands still.', life: 2.6 }, unlock: { stat: 'done_charge', need: 2, text: 'Complete 2 Unstable Cargo missions' } },
     helios: { name: 'VF-15 Helios', role: 'Solar sailer', tone: 'gold', hull: 88, speed: 1.12, damage: 1.02, start: { missile: 1, laser: 1 }, bars: [5, 2, 5], passive: 'Fires 15% faster with a full hull', power: { name: 'Solar Eruption', text: 'Five seconds of flares that sweep everything nearby.', life: 5 }, unlock: { stat: 'done_beacons', need: 3, text: 'Complete 3 Beacons missions' } },
     prismatic: { name: 'Quartz Wing', role: 'Crystal resonance', tone: 'rose', hull: 88, speed: 1.1, damage: 1.02, start: { arc: 1, laser: 1 }, bars: [5, 2, 5], passive: '+10% critical chance', power: { name: 'Refraction', text: 'Four seconds of six beams turning around you.', life: 4 }, unlock: { stat: 'done_sabotage', need: 3, text: 'Complete 3 Sabotage missions' } },
     ark: { name: 'Green Ark', role: 'Wandering greenhouse', tone: 'green', hull: 124, speed: .94, damage: 1, start: { field: 1, option: 1 }, bars: [3, 5, 3], passive: 'Some enemies drop repairs', power: { name: 'Roots', text: 'Five seconds: ties down the enemies around you and drains them.', life: 5 }, found: 11, unlock: { stat: 'ship_ark', need: 1, text: 'Overgrown in the Orbital Garden. Follow its signal and break the wall' } },
     claw: { name: 'Scrap Crab', role: 'Salvage tug', tone: 'orange', hull: 132, speed: .9, damage: 1.02, start: { missile: 1, cannon: 1 }, bars: [3, 6, 4], passive: 'Credits count double', power: { name: 'Pincers', text: 'Four seconds: grabs enemies one after another and smashes them in front of you.', life: 4.5 }, found: 4, unlock: { stat: 'ship_claw', need: 1, text: 'Adrift in the Ship Graveyard. Follow its signal and break the wall' } },
-    angler: { name: 'Abyss', role: 'Deep-sea hunter', tone: 'cyan', hull: 110, speed: 1, damage: 1.04, start: { pearl: 2, arc: 1 }, bars: [4, 4, 5], passive: 'Its lure shows secrets on the map', power: { name: 'Jaws', text: 'Bites whatever is ahead. Each prey repairs its hull.', life: 4 }, found: 13, unlock: { stat: 'ship_angler', need: 1, text: 'Sunk in the Abyssal Reef. Follow its signal and break the wall' } },
+    angler: { name: 'Abyss', role: 'Deep-sea hunter', tone: 'cyan', hull: 110, speed: 1, damage: 1.04, start: { pearl: 3, arc: 1 }, bars: [4, 4, 5], passive: 'Its lure shows secrets on the map', power: { name: 'Jaws', text: 'Bites whatever is ahead. Each prey repairs its hull.', life: 4 }, found: 13, unlock: { stat: 'ship_angler', need: 1, text: 'Sunk in the Abyssal Reef. Follow its signal and break the wall' } },
     nautilus: { name: 'Nautilus', role: 'Biomechanical cephalopod', tone: 'violet', hull: 114, speed: .98, damage: 1.02, start: { arc: 1, field: 1 }, bars: [4, 4, 4], passive: 'When hit, its ink slows everyone and erases bullets', power: { name: 'Tentacles', text: 'Five seconds: six tentacles strike and drag the nearest enemies.', life: 5 }, found: 14, unlock: { stat: 'ship_nautilus', need: 1, text: 'Moored in the Eclipse Temple. Follow its signal and break the wall' } },
     obelisk: { name: 'Obelisk', role: 'Precursor relic', tone: 'cyan', hull: 104, speed: 1, damage: 1, start: { laser: 1, pearl: 1 }, bars: [4, 4, 4], passive: '+2.5% damage for each mission goal completed', power: { name: 'Judgment', text: 'Four seconds: columns of light fall on the strongest enemies.', life: 4 }, found: 6, unlock: { stat: 'ship_obelisk', need: 1, text: 'Asleep in the Precursor Forge. Follow its signal and break the wall' } },
-    orrery: { name: 'Astrolabe', role: 'Celestial machine', tone: 'gold', hull: 96, speed: 1.02, damage: 1, start: { pearl: 2 }, bars: [4, 3, 4], passive: 'You choose from four upgrades instead of three', power: { name: 'Alignment', text: 'Six seconds with five planets in orbit that crush everything.', life: 6 }, unlock: { stat: 'secrets', need: 24, text: 'Find 24 secrets' } },
+    orrery: { name: 'Astrolabe', role: 'Celestial machine', tone: 'gold', hull: 96, speed: 1.02, damage: 1, start: { pearl: 3 }, bars: [4, 3, 4], passive: 'You choose from four upgrades instead of three', power: { name: 'Alignment', text: 'Six seconds with five planets in orbit that crush everything.', life: 6 }, unlock: { stat: 'secrets', need: 24, text: 'Find 24 secrets' } },
     loco: { name: 'Void Express', role: 'Star locomotive', tone: 'orange', hull: 128, speed: .9, damage: 1, start: { missile: 1, laser: 1 }, bars: [3, 5, 5], passive: 'Builds up steam: up to +30% speed and damage while it is not hit', power: { name: 'Full Steam', text: 'A five-second charge, taking no damage, with six cars behind that run enemies over.', life: 5 }, unlock: { stat: 'missions', need: 12, text: 'Complete 12 missions' } },
-    crane: { name: 'White Crane', role: 'Folding fighter', tone: 'gold', hull: 84, speed: 1.16, damage: 1.04, start: { cannon: 2 }, bars: [6, 2, 5], passive: 'Critical hits charge its power', power: { name: 'Thousand Folds', text: 'Four seconds: eight blades spin out and back around you.', life: 4 }, unlock: { stat: 'bosses', need: 10, text: 'Defeat 10 bosses' } },
-    legion: { name: 'Legion', role: 'Modular swarm', tone: 'violet', hull: 100, speed: 1.04, damage: 1.02, start: { option: 2, arc: 1 }, bars: [4, 4, 4], passive: 'Below half hull: +25% speed and fire rate', power: { name: 'Dispersion', text: 'Five seconds: splits into eight modules joined by cutting lightning.', life: 5 }, unlock: { stat: 'kinds', need: 11, text: 'Complete one mission of each kind' } },
+    crane: { name: 'White Crane', role: 'Folding fighter', tone: 'gold', hull: 84, speed: 1.16, damage: 1.04, start: { cannon: 3 }, bars: [6, 2, 5], passive: 'Critical hits charge its power', power: { name: 'Thousand Folds', text: 'Four seconds: eight blades spin out and back around you.', life: 4 }, unlock: { stat: 'bosses', need: 10, text: 'Defeat 10 bosses' } },
+    legion: { name: 'Legion', role: 'Modular swarm', tone: 'violet', hull: 100, speed: 1.04, damage: 1.02, start: { option: 3, arc: 1 }, bars: [4, 4, 4], passive: 'Below half hull: +25% speed and fire rate', power: { name: 'Dispersion', text: 'Five seconds: splits into eight modules joined by cutting lightning.', life: 5 }, unlock: { stat: 'kinds', need: 11, text: 'Complete one mission of each kind' } },
     diamond: { name: 'Diamond', role: 'Mythic', tone: 'rose', hull: 92, speed: 1.08, damage: 1.06, start: { laser: 1, arc: 1 }, bars: [5, 3, 6], passive: 'The diamond chest shows up ten times as often', power: { name: 'Spectrum', text: 'Four seconds: seven beams of color that pierce everything.', life: 4 }, unlock: { stat: 'diamonds', need: 5, text: 'Install 5 diamond upgrades' } },
     ...FLEET2,
     ...FLAGSHIPS,
@@ -1748,11 +1812,15 @@ define(['exports'], (function (exports) { 'use strict';
   const WRECK_WORDS = ['The ship you seek is not in this galaxy.', 'Sorry, pilot. Your ship is in another galaxy.', 'You already took the good one.', 'This one will never fly again. Its cores will.', 'Not this one. Not here. Keep looking.'];
 
   // The workshop: what is bought between games with cores, and stays. `each`: what one level gives; `cost`: of the first level, and each one costs more.
+  // What each level of the ship gives by itself in a run: hull, and this part more damage, speed and resistance (`each`). The workshop takes each of the three to 2 % and to 3 %. `fastest`: the most speed that comes from it.
+  const RAISE = { hull: 2, each: .01, fastest: 1 };
   const PERKS = {
     hull: { name: 'Hull', say: '+10 hull', max: 5, cost: 8 }, armour: { name: 'Armor', say: '−1 damage taken per hit', max: 4, cost: 14 }, shield: { name: 'Shields', say: '+1 shield cell', max: 2, cost: 45 }, regen: { name: 'Repair', say: '+1 hull every 10 seconds', max: 3, cost: 18 },
     damage: { name: 'Base Damage', say: '+6% damage', max: 5, cost: 12 }, haste: { name: 'Fire Rate', say: '−4% reload time', max: 5, cost: 12 }, crit: { name: 'Critical', say: '+3% critical chance', max: 5, cost: 10 }, critical: { name: 'Critical Damage', say: '+20% critical damage', max: 3, cost: 16 },
     area: { name: 'Area', say: '+5% area', max: 4, cost: 10 }, speed: { name: 'Engines', say: '+4% speed', max: 3, cost: 10 }, magnet: { name: 'Magnet', say: '+25% reach', max: 4, cost: 6 }, learn: { name: 'Learning', say: '+5% experience', max: 4, cost: 12 },
     luck: { name: 'Luck', say: '+20% rare upgrades', max: 3, cost: 18 }, hope: { name: 'Hope', say: 'Power charges 10% sooner', max: 3, cost: 14 }, reroll: { name: 'Reroll', say: 'One free reroll per run', max: 3, cost: 9 }, greed: { name: 'Prospecting', say: '+15% cores', max: 3, cost: 15 }, trail: { name: 'Cold Trail', say: '+1 minute per region until the Devourer', max: 5, cost: 10 }, revive: { name: 'Second Life', say: 'Once per run, return with half hull', max: 1, cost: 90 },
+    // What the ship gains with every level of a run, from 1 % to 3 %.
+    rise_damage: { name: 'Rising Damage', say: '+1% more damage with every ship level', max: 2, costs: [80, 200] }, rise_speed: { name: 'Rising Speed', say: '+1% more speed with every ship level', max: 2, costs: [80, 200] }, rise_armour: { name: 'Rising Resistance', say: '+1% more resistance with every ship level', max: 2, costs: [80, 200] },
     // Room for one more thing, weapon or module, on top of what the ship can carry.
     slots: { name: 'Hardpoints', say: '+1 weapon or module on board', max: 5, costs: [50, 100, 200, 400, 800] },
   };
@@ -1784,8 +1852,9 @@ define(['exports'], (function (exports) { 'use strict';
   // The ships that are only there, and what opened them before: whoever had them keeps them.
   const HIDDEN = { phantom: 8, amaranth: 20, dynamo: 40 };
 
-  // The amplifiers: they take no place on board, and each level doubles the one before: 1 %, 2 %, 4 %... up to 512 %.
-  const AMP_TOP = 10, ampGain = n => n > 0 ? 2 ** (n - 1) / 100 : 0;
+  // The amplifiers: they take no place on board, and each level multiplies the one before, so two of them come to about twice as much: from 1 % up to 512 %.
+  const AMP_TOP = 20, ampGain = n => n > 0 ? 2 ** ((n - 1) * 9 / (AMP_TOP - 1)) / 100 : 0;
+  const ampText = n => { const v = ampGain(n) * 100; return `${v < 10 ? +v.toFixed(1) : Math.round(v)}%`; };
   // What a repair amplifier gives by itself, in hull per second: with nothing to multiply it would do nothing.
   const AMP_REPAIR = .2;
   const AMPS = {
@@ -1820,15 +1889,15 @@ define(['exports'], (function (exports) { 'use strict';
   const GROUPS = { places: PLACES, currents: CURRENTS, duels: DUELS }, WAS = { MENU: exports.MENU, HUNT: exports.HUNT, CLOCK: exports.CLOCK }; for (const g in GROUPS) for (const k in GROUPS[g]) WAS[`${g}/${k}`] = GROUPS[g][k];
   function retune(more = {}) { const now = { ...WAS, ...more }; exports.MENU = now.MENU; exports.HUNT = now.HUNT; exports.CLOCK = now.CLOCK; for (const g in GROUPS) for (const k in GROUPS[g]) GROUPS[g][k] = now[`${g}/${k}`]; }
 
-  // The weapon of each ship: the one it leaves with at the highest level. It goes up to the tenth level when the others stop at the
-  // fifth, and from the fifth it does something more, which depends on the weapon and on the colour of the ship. The rules are in rules/own.js.
-  const OWN_TOP = 10;
+  // The weapon of each ship: the one it leaves with at the highest level. It goes up to the twentieth level when the others stop at the
+  // tenth, and from the tenth it does something more, which depends on the weapon and on the colour of the ship. The rules are in rules/own.js.
+  const OWN_TOP = 20;
   const known = {};
   const ownOf = ship => known[ship] ||= (() => { const { start, evolved } = SHIPS[ship]; return evolved in start ? evolved : Object.keys(start).reduce((a, b) => start[b] > start[a] ? b : a); })();
   const topOf = (ship, id) => ownOf(ship) === id ? OWN_TOP : MAX_LEVEL;
-  // `more`: extra damage for each level above the fifth. `force`: how strong the effect is from the fifth to the tenth: about half as much again with each one. `wait`: seconds between two, at the fifth and at the tenth.
-  const OWN_RISE = { more: .22, force: [.6, .95, 1.45, 2.1, 3, 4.2], wait: [1.9, 1.1] };
-  // `dmg`: of each hit, at the fifth level.
+  // `more`: extra damage for each level above the tenth. `force`: how strong the effect is from the tenth to the last, in six steps: about half as much again with each one. `wait`: seconds between two, at the tenth and at the last.
+  const OWN_RISE = { more: .11, force: [.6, .95, 1.45, 2.1, 3, 4.2], wait: [1.9, 1.1] };
+  // `dmg`: of each hit, at the tenth level.
   const OWN = {
     cannon: { name: 'Broadside', text: 'heavy rounds in a fan', dmg: 34 },
     laser: { name: 'Lances', text: 'extra beams to the sides', dmg: 30 },
@@ -2145,6 +2214,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.PRESS = PRESS;
   exports.PRIZES = PRIZES;
   exports.QUEEN = QUEEN;
+  exports.RAISE = RAISE;
   exports.REGION_TIME = REGION_TIME;
   exports.RICH = RICH;
   exports.RIG = RIG;
@@ -2172,6 +2242,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.STRIDE = STRIDE;
   exports.STYLES = STYLES;
   exports.SURGE = SURGE;
+  exports.SWEEP = SWEEP;
   exports.TEETH = TEETH;
   exports.THEMES = THEMES;
   exports.THREAT = THREAT;
@@ -2189,8 +2260,10 @@ define(['exports'], (function (exports) { 'use strict';
   exports.WRECK = WRECK;
   exports.WRECK_WORDS = WRECK_WORDS;
   exports.ampGain = ampGain;
+  exports.ampText = ampText;
   exports.bossAt = bossAt;
   exports.crowdAt = crowdAt;
+  exports.fifth = fifth;
   exports.gradeAt = gradeAt;
   exports.ownName = ownName;
   exports.ownOf = ownOf;
@@ -2198,6 +2271,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.paceOf = paceOf;
   exports.perkCost = perkCost;
   exports.retune = retune;
+  exports.same = same;
   exports.tierOf = tierOf;
   exports.topOf = topOf;
 

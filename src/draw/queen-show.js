@@ -20,15 +20,28 @@ export function createQueenShow({ A, Nn, E, energy, line, box, lamp, puff, X, Y 
       const k = o.r / HONEY[o.id].r, tall = 1 + Math.sin(o.t * 16) * .12 * Math.exp(-o.t * 2) + Math.min(.1, o.v / 6000); piece(o.id, x, y, k / Math.sqrt(tall), Math.sin(10 * o.t) * .047, 1, k * tall); lamp(o.x, o.y, 60 + o.r * 2, [1.8, 1.1, .25], .8); }
     for (const o of f.drips) { const u = o.t / o.life; piece(o.id, X(o.x), Y(o.y), o.k * (.63 + .59 * smooth(u * 3)), 0, 1 - u * u); if (o.vx == null) lamp(o.x, o.y, 90, [1.8, 1.1, .25], 1 - u); }
   }
+  // The row she is going to take: a strip of warning light across the screen, with its hazard stripes running the way she will fly, and a sign at the side she comes from.
+  function sign(x, y, r, alpha, c) { E.globalAlpha = alpha; E.lineJoin = 'round'; E.beginPath(); E.moveTo(x, y - r); E.lineTo(x + r * .98, y + r * .72); E.lineTo(x - r * .98, y + r * .72); E.closePath(); E.fillStyle = '#3a0406'; E.fill(); E.strokeStyle = c; E.lineWidth = r * .17; E.stroke(); E.fillStyle = c; E.beginPath(); E.moveTo(x - r * .13, y - r * .42); E.lineTo(x + r * .13, y - r * .42); E.lineTo(x + r * .07, y + r * .2); E.lineTo(x - r * .07, y + r * .2); E.fill(); E.beginPath(); E.arc(x, y + r * .43, r * .11, 0, 7); E.fill(); E.globalAlpha = 1; }
+  function danger(q, time) {
+    const y = Y(q.y), W = A.canvas.width, dir = -q.from, far = q.near ? X(q.near) : W, x0 = 0, wide = far - x0, h = 78, u = q.u, beat = .72 + .28 * Math.sin(time * 16), edge = 13, hot = beat > .72 ? '#ff5a48' : '#ff2f28', come = q.from > 0 ? far : x0; if (wide < 4) return;
+    E.save(); E.beginPath(); E.rect(x0, y - h - 2, wide, h * 2 + 4); E.clip();
+    // The light of the strip, stronger where she comes from.
+    const light = E.createLinearGradient(come, 0, come + dir * Math.min(wide, 900), 0); light.addColorStop(0, `rgba(255,30,26,${.13 + u * .08})`); light.addColorStop(.45, `rgba(220,14,18,${.06 + u * .05})`); light.addColorStop(1, `rgba(200,8,14,${.03 + u * .04})`); E.fillStyle = light; E.fillRect(x0, y - h, wide, h * 2);
+    // Its two rails of hazard stripes.
+    const step = 30, run = time * 150 * dir % step; for (const s of [-1, 1]) { const a = s < 0 ? y - h : y + h - edge; E.globalAlpha = .3; E.fillStyle = '#1c0204'; E.fillRect(x0, a, wide, edge); E.globalAlpha = (.55 + u * .45) * beat; E.fillStyle = hot; E.beginPath(); for (let x = x0 - step * 2 + run; x < far + step; x += step) { E.moveTo(x, a + edge); E.lineTo(x + dir * 13, a); E.lineTo(x + dir * 13 + 15, a); E.lineTo(x + 15, a + edge); E.closePath(); } E.fill(); E.globalAlpha = .9; E.fillRect(x0, s < 0 ? a + edge + 3 : a - 5, wide, 2); }
+    // Signs and arrowheads that run along it.
+    const gap = 330, go = time * 210 % gap; E.font = '400 21px Michroma,"Smooch Sans",sans-serif'; E.textAlign = 'center'; E.textBaseline = 'middle'; for (let d = go - gap; d < wide + gap; d += gap) { const x = come + dir * d, k = Math.min(1, .55 + u * .45) * (1 - .4 * Math.min(1, Math.max(0, d) / 1100)); sign(x - 88, y + 2, 17, k, hot); E.globalAlpha = k; E.fillStyle = '#ffb0a4'; E.fillText('DANGER', x + 4, y + 1); for (let i = 0; i < 3; i++) { E.globalAlpha = k * (.35 + .65 * ((time * 5 - i) % 3 + 3) % 3 / 3); const cx = x + 96 + (dir > 0 ? i : 2 - i) * 17; for (const s of [-1, 1]) line(E, cx - dir * 8, y + s * 15, cx + dir * 4, y, hot, 5); } }
+    E.restore(); E.globalAlpha = 1; if (q.near) return;
+    // Where she comes in.
+    const x = come + dir * 62, r = 40 + u * 9 + Math.sin(time * 16) * 3; energy.burst('red', come, y, 60 + u * 90 + Math.sin(time * 26) * 8, time * 4, .2 + u * .25); sign(x, y - 4, r, .95, beat > .72 ? '#ff8a78' : '#ff4a3c');
+  }
   return { bee(f, time) { // four pictures of flight, 50 ms each; they look to the left
     if (!asked) fetch(); const x = X(f.x), y = Y(f.y), k = QUEEN.breeds[f.breed].k, id = f.breed + Math.floor(time * 20 + f.seed * 4) % 4, aim = f.rush > 0 && f.rush < .55, a = Math.max(-.35, Math.min(.35, f.vy / 260)) * f.dir;
     if (aim) energy.burst('orange', x + f.dir * 14, y, 8 + 10 * (1 - f.rush / .55), time * 6, .8); if (f.rush < 0) energy.comet('orange', x, y, f.vx / 330, f.vy / 330, 1.1); piece(id, x + (aim ? Math.sin(time * 70) : 0), y, k, a, 1, k, -f.dir, f.flash > 0);
   }, over(g, f, time, moving) {
     if (!asked) fetch();
     // The row she is going to take, and the side she comes from.
-    if (f.lane) { const q = f.lane, y = Y(q.y), W = A.canvas.width, c = Math.floor(time * 13) % 2 ? '#ff4433' : '#ffa64d', far = q.near ? X(q.near) : W, h = 78; for (const s of [-h, h]) q.from > 0 ? dash(far, y + s, 0, y + s, time, c, 2.4) : dash(0, y + s, W, y + s, time, c, 2.4); E.globalAlpha = .06 + q.u * .12; box(E, 0, y - h, far, h * 2, '#ff4433');
-      E.globalAlpha = 1; for (let i = 0; i < 4; i++) { const v = (time * 1.6 + i / 4) % 1, x = q.from > 0 ? far - v * far : v * far; E.globalAlpha = Math.sin(v * Math.PI) * (.4 + q.u * .6); for (const s of [-1, 1]) line(E, x + q.from * 26, y + s * 34, x, y, c, 5); } E.globalAlpha = 1;
-      if (!q.near) { const x = q.from > 0 ? W : 0; energy.burst('red', x, y, 50 + q.u * 90 + Math.sin(time * 26) * 8, time * 4, .4 + q.u * .6); energy.burst('orange', x, y, 30 + q.u * 50, -time * 6, q.u); } }
+    if (f.lane) danger(f.lane, time);
     if (f.dash?.s === 'fly' || f.shoot) lamp(f.x, f.y, 260, [2.2, 1.2, .4]);
     if (f.lasers) for (const [i, q] of f.lasers.entries()) ray(q, i, time, moving);
     for (const q of f.plates || []) if (q.u > 0) { energy.burst('gold', X(q.x), Y(q.y), 10 + q.u * 12, time * 2, .3 + q.u * .5); lamp(q.x, q.y, 70 + q.u * 50, [2, 1.3, .3]); }

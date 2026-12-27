@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.44.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.45.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 92 naves (una por cada jefe, y una por cada casa, ancestro y facción), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -45,7 +45,7 @@ No se cambian sin que lo pida.
 - ***Hardpoints*, en el taller (0.14.2):** 5 niveles a 50, 100, 200, 400 y 800 núcleos (precios del autor). Cada uno deja llevar una pieza más, arma o módulo a elección, sobre las 4 armas y 6 módulos de siempre. Lo entendí así de «número de mejoras máximas disponibles a la vez»; las opciones de cada subida siguen siendo tres.
 - **Recetas ocultas (0.15.0):** ni las cartas ni la pausa dicen con qué evoluciona una pieza hasta haber hecho esa evolución alguna vez. La primera vez, la animación dice *New evolution discovered*. Sustituye a la pista anterior, que salía al llevar la otra mitad.
 - **Evolucionar consume las dos piezas (0.15.0):** salen de la tira y de la pausa, dejan su hueco y no sirven para otra evolución, pero siguen dando su mejora (`g.spent` y `free/spend/raise` en `src/rules/fusions.js`). Ninguna evolución ocupa hueco, tampoco las armas evolucionadas. Al subir la evolución suben sus dos piezas lo mismo, hasta su tope. Excepción mía: 7 evoluciones llevan la misma pieza por los dos lados, y ahí puede usarse dos veces (`TWICE`). `docs/evoluciones` todavía calcula los huecos con la regla antigua.
-- **Amplificadores (0.15.0):** daño, regeneración, suerte, área, duración y frecuencia. 10 niveles: 1, 2, 4… 512 %; el número es el total de ese nivel, no se suma a los anteriores. No ocupan hueco (`src/data/amps.js`, `g.amps`). Decisiones mías: el área cuenta como superficie (512 % es unas 2,5 veces más ancho), el de reparación da además 0,2 de casco por segundo, y la rareza da niveles como en lo demás.
+- **Amplificadores (0.15.0):** daño, regeneración, suerte, área, duración y frecuencia. 20 niveles desde la 0.45.0, del 1 al 512 % (antes 10, doblando en cada uno); el número es el total de ese nivel, no se suma a los anteriores. No ocupan hueco (`src/data/amps.js`, `g.amps`). Decisiones mías: el área cuenta como superficie (512 % es unas 2,5 veces más ancho), el de reparación da además 0,2 de casco por segundo, y la rareza da niveles como en lo demás.
 - **Flechas en el borde (0.15.1):** dorada con rombo para un tesoro cercano fuera de la pantalla (cofre, reliquia, joya, escama o nave perdida, también los escondidos), y cian para el objetivo solo tras 5 minutos sin completar nada de él. Antes la del objetivo salía siempre. Reglas en `src/rules/guide.js`, dibujo en `pointer()` de `view.js`. El autor ve bien la dificultad: a partir del tercer escenario cuesta bastante, y es lo esperado. El Reaper pasa de 4:30 a 6:30 por región (`LATE`, 0.15.2, aprobado por el autor) para que la flecha llegue antes que él.
 - **Fase lateral (0.16.0, rehecha en la 0.17.0):** el autor pidió una fase «tradicional, tipo Gradius, R-Type o Nemesis», con menos lluvia de balas y jefe final. Ver «The Slipstream».
 - **NUNCA dibujar sprites (0.17.0):** «no crees elementos gráficos, usa los existentes, no mantienen la misma calidad y rompen la dirección de arte». Todo cuerpo, pieza o decorado sale de las láminas y paquetes del autor (recortado, girado, animado). Efectos especiales, animaciones y partículas sí se pueden hacer por código. Si falta una pieza, pedírsela.
@@ -69,8 +69,8 @@ No se cambian sin que lo pida.
 - **Cada pantalla superada da siempre 10 minutos más** antes de que llegue, y eso se mejora en el taller.
 
 **Evoluciones**
-- **Ocurren durante la partida**, al tener las dos piezas a nivel 5. No en el taller.
-- «Mantienen los rangos básicos y añaden uno nuevo que es evolucionable»: los dos módulos se quedan y la evolución sube aparte. **Llega al nivel 10, y desde el 5 ya sirve para la siguiente evolución** (0.13; antes, 5 rangos). Las armas evolucionadas también.
+- **Ocurren durante la partida**, al tener las dos piezas a nivel 10 (al 5 antes de la 0.45.0). No en el taller.
+- «Mantienen los rangos básicos y añaden uno nuevo que es evolucionable»: los dos módulos se quedan y la evolución sube aparte. **Llega al nivel 20, y desde el 10 ya sirve para la siguiente evolución** (0.45.0; antes, 10 y 5). Las armas evolucionadas también.
 - **Cada evolución se celebra con una animación**: los dos iconos se funden y sale el nuevo.
 - **Todo lo del kit está en el juego**, por nivel de poder y por pantallas superadas sin morir: 10 armas nuevas tras más de 3, 15 más tras más de 6 y las 16 últimas tras más de 10. Aprobado por el autor en la 0.14.1; antes eran 5, 10 y 26.
 - El autor dictará el resto. Las diseña en el **kit de evoluciones** (`docs/evoluciones/index.html`), una herramienta suya que no va en el juego: junta dos piezas, enseña el árbol y edita icono, nombre, descripción y mejoras. Guarda en el navegador y en un archivo `.json`; *Copiar para el chat* da el texto que nos pasa.
@@ -185,7 +185,7 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - **Disparos enemigos:** núcleo blanco, cuerpo rojo, anillo claro y una luz roja suave que se afina por detrás. **Nunca la estela amarilla deshilachada.** Los que esperan o frenan no dejan luz. `createPlasma` en `stamps.js`.
 - **Slipstream:** nada que salga del terreno enseña su corte, y todo se posa encima. `rooted` (en `lane-map.js`) mide el borde inferior de cada pieza y la hunde lo justo; `seat` busca el sitio más llano para cañones y enemigos de suelo; `surface` es lo que se ve desde el hueco. Las rocas sueltas ya no flotan: descansan en el suelo.
 - **Créditos:** los lingotes (icono 30 de la lámina), también al recogerlos. Las monedas no encajaban.
-- **Arma propia:** el arma de salida de cada nave llega al nivel 10 (las demás, al 5). Desde el 5 hace algo más, y a niveles altos es mucho más potente.
+- **Arma propia:** el arma de salida de cada nave llega al nivel 20 (las demás, al 10; la mitad antes de la 0.45.0). Desde el 10 hace algo más, y a niveles altos es mucho más potente.
 
 **Arma propia:** números y textos en `src/data/own.js`, reglas en `src/rules/own.js`.
 - Es la de mayor nivel en `start` (o la que ya sale evolucionada, si está en `start`). El efecto depende del arma (8) y del color de la nave (6: frena, silencia, quema, golpea más a élites y jefes, aturde, envenena).
@@ -194,6 +194,23 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - El efecto no actúa en el Slipstream, como las evoluciones; el daño extra sí.
 - Las naves que salen con el arma evolucionada tienen el efecto desde el principio.
 - Se explica en el hangar, al desbloquear la nave y en la carta de mejora. Primeros números: el autor los afinará.
+
+## Subida escalonada, avisos de jefe y The Trench (0.45.0)
+
+Pedido por el autor. Sustituye a los topes 5 y 10 y a las ganancias 1/2/3/5 de versiones anteriores: donde otras secciones de este documento hablen de esos niveles, valen el doble.
+
+- **El doble de niveles, mismo final** (`src/data/climb.js`): armas y módulos llegan al 10 (`MAX_LEVEL`), evoluciones, arma propia y amplificadores al 20 (`TOP_RANK`, `OWN_TOP`, `AMP_TOP`). El nivel 1 de un arma es el de antes y el último también; los de en medio se reparten. Los módulos dan la mitad por nivel. Los datos se siguen escribiendo en 5 pasos y `climb` los reparte y escribe sus textos. Un nivel igual que el anterior (raro) se salta en las ofertas. Las armas con las que salen las naves se han pasado a la escala nueva.
+- **Ruleta encadenada** (`link` en `rules/game.js`, `g.chain`): azul, 1 nivel y fin. Morado, 1 y después un azul seguro. Dorado, 1 y gira para esa pieza: 50 % morado, si no azul. Diamante, 2 y gira: 50 % dorado, si no azul. Total de un diamante: 3, 4 o 5. Lo encadenado no cuesta créditos ni se puede volver a tirar. Decisión mía: el diamante da 2 niveles él solo, para que la cadena entera sume los 5 que dijo el autor; y las evoluciones nuevas y las armas de élite no encadenan.
+- **La nave crece con su nivel** (`RAISE` en `data/workshop.js`): +2 de casco y +1 % de velocidad, ataque y resistencia. En el taller, *Rising Damage / Speed / Resistance* (80 y 200 núcleos) lo dejan en 2 y 3 %. La resistencia divide los golpes (con 100 % se recibe la mitad), nunca hace inmune, y no cuenta para los muros ni al quedar atrapado. Mío: el tope de la velocidad ganada así, +100 %, y los precios.
+- **Dificultad medida, sin compensar nada:** con el taller completo, el piloto automático ganaba 4 de 6 partidas y ahora ninguna de 17; pasa siempre la primera región y cae en la segunda, sobre los 10 minutos y nivel 12. El piloto juega peor que el autor, que decide si se afloja. Para eso: `odds` en `TIERS`, `RAISE` o la experiencia por nivel. `pilot.test.js` comprueba ahora que se pasa la primera región.
+- **Ácido** (`pools` en `draw/arsenal-show.js`): todos los charcos se rellenan como una sola figura al 13 %, así que no se suman por muchos que haya.
+- **WARNING de jefe** (`screens/alarm.js`, `styles/alarm.css`): 3,2 s de bandas rojas y cartel con su nombre, al llegar cualquier jefe, también los laterales. No para la partida y se congela en la pausa. Es la **única excepción** a «sin letreros».
+- **Embestida de la reina** (`danger` en `draw/queen-show.js`): franja roja con rayas de peligro, DANGER y flechas que corren hacia donde va a volar, y una señal en el lado por el que entra.
+- **The Bastion:** flechas verdes hacia la zona del escáner mientras está abierta y la nave está fuera (`scan` en `draw/rig-show.js`). Excepción a «nada explica cómo se vence a un jefe».
+- **The Trench** (`devour` en `rules/rigs.js`): con todas las medusas muertas aspira la nave sin escape posible, y entrar así no hace ningún daño. Sustituye a «puedes no hacerlo» de la 0.31. En la primera fase sigue igual, con su golpe.
+- **Abort mission**, en la pausa, con confirmación: termina la partida, conserva lo ganado y vuelve a la pantalla principal (`abort` en `main.js`).
+- Con las armas al nivel 1 y 2, las misiones de destruir cosas grandes (*Rifts*, *Sabotage*) se le hacen muy largas al piloto, hasta 15 minutos; `events.test.js` las prueba ahora con armas de media partida.
+- **Probado:** todas las pruebas, con `climb.test.js` nuevo; fotos en navegador de cada cosa. Sin probar en una GPU real ni con mando físico. `docs/evoluciones` sigue con la escala antigua.
 
 ## Arte mejorado de las naves 1 a 50 (0.44.0)
 
@@ -341,7 +358,7 @@ Todo pedido por el autor. **Los jefes los diseña él: no añadir ni cambiar mec
   - **Torretas:** una por pared, abanico de 3, y un hilo de 1 px con energía que viaja hasta ella.
   - **Pinzas:** siguen siendo las piezas de `limbs.js`; `arm` y `claw` (`puppet.js`) las mueven según `f.m.open` y `f.m.reach`, y `beamsOf` calcula el haz con la misma cuenta. `f.head` es a dónde mira, `f.tilt` el giro del dibujo y `f.hull` su cuerpo girado. Solo se da la vuelta (`dir`) sin haces.
 - **Puertas de la sala de los jefes** (`sealed` en `rules/doors.js`, `gates` en `draw/door-show.js`). Se cierran al entrar la nave y se abren al caer el jefe; con todos menos Bastion IX. En el Slipstream no hay sala, así que no hay puertas. Son las compuertas de Bastion (`scripts/gate.py` → `giants/gate.webp`). Van **por debajo del suelo** (la capa de suelo se repinta encima, `ground` en `view.js`) y **no sobresalen del muro** (`face` mide dónde acaba en cada región). Si la nave acabase fuera, se abren.
-- **Sin letreros.** El autor los quitó todos: «no son necesarios y quitan parte de la magia». `notices.js` ya solo suma totales y hace sonar. Quedan la línea de misión del HUD, los contadores y la voz del piloto (diarios y naves perdidas, en `#log`). **No volver a poner avisos sobre la partida.**
+- **Sin letreros** (salvo el WARNING de los jefes, que pidió en la 0.45.0). El autor los quitó todos: «no son necesarios y quitan parte de la magia». `notices.js` ya solo suma totales y hace sonar. Quedan la línea de misión del HUD, los contadores y la voz del piloto (diarios y naves perdidas, en `#log`). **No volver a poner avisos sobre la partida.**
 - **Niveles de arma más escalonados.** Un arma evolucionada pega ×4,9 más al 10 que al 1 (antes ×2,1): `EVO_RISE`, `data/weapons.js`. Las fusiones suben su daño un 20 % compuesto por nivel del 6 al 10 (`ranks.js`). El efecto propio de cada nave sube por escalones (`OWN_RISE.force`, `data/own.js`): el nivel 5 da un salto menor y los siguientes se notan más; las minas, bajadas de 40 a 25.
 - **Probado:** `tests/mantis.test.js` (haces, hueco entre ellos con tres naves, choque contra las cuatro paredes, torretas, puertas con todos los jefes) y `own.test.js`; fotos de cada estado y de la puerta en seis regiones.
 
@@ -408,7 +425,7 @@ Todo lo eligió el autor: *Sci-Fi Action* para los lugares, *Epic Adventure* par
 
 ## Los jefes se descubren jugando (0.25.4)
 
-- **Nada explica cómo se vence a un jefe** (pedido del autor: «quiero que el jugador lo descubra, no quiero railrolear todo»). Fuera la línea bajo la barra del jefe (`bosscue`, `tell`, `f.say`), los rótulos con instrucciones, también los del Devorador, los avisos de cambio de fase y las flechas verdes del hueco del Bastion. Quedan nombres, número de fase y consecuencias. Lo vigila `tests/style.test.js`. No volver a añadirlos: la pista ha de ser visual o sonora.
+- **Nada explica cómo se vence a un jefe** (salvo la flecha verde de The Bastion, pedida en la 0.45.0) (pedido del autor: «quiero que el jugador lo descubra, no quiero railrolear todo»). Fuera la línea bajo la barra del jefe (`bosscue`, `tell`, `f.say`), los rótulos con instrucciones, también los del Devorador, los avisos de cambio de fase y las flechas verdes del hueco del Bastion. Quedan nombres, número de fase y consecuencias. Lo vigila `tests/style.test.js`. No volver a añadirlos: la pista ha de ser visual o sonora.
 - **Quién diseña los jefes.** El autor los va a afinar uno a uno, a mano, a medida que los pruebe. No proponer ni cambiar mecánicas por iniciativa propia: aplicar lo que indique, literalmente.
 - **Bastion IX en el lore** (idea del autor): un robot de seguridad averiado. Escanea la nave, no la reconoce, cierra de golpe, y el fallo le hace repetir la verificación en bucle. No se cuenta con texto en el juego.
 

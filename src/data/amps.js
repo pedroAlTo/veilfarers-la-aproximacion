@@ -1,5 +1,6 @@
-// The amplifiers: they take no place on board, and each level doubles the one before: 1 %, 2 %, 4 %... up to 512 %.
-export const AMP_TOP = 10, ampGain = n => n > 0 ? 2 ** (n - 1) / 100 : 0;
+// The amplifiers: they take no place on board, and each level multiplies the one before, so two of them come to about twice as much: from 1 % up to 512 %.
+export const AMP_TOP = 20, ampGain = n => n > 0 ? 2 ** ((n - 1) * 9 / (AMP_TOP - 1)) / 100 : 0;
+export const ampText = n => { const v = ampGain(n) * 100; return `${v < 10 ? +v.toFixed(1) : Math.round(v)}%`; };
 // What a repair amplifier gives by itself, in hull per second: with nothing to multiply it would do nothing.
 export const AMP_REPAIR = .2;
 export const AMPS = {
