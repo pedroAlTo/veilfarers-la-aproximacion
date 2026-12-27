@@ -7,7 +7,7 @@ import { TILE, MAP_W, REGION_W, SOLID, EMPTY, CRACKED, LEGS, arena, rng, sizeOf 
 import { LEFT } from './burrows.js';
 import { emit, awake, boss } from './game.js';
 // Digs a room for real, with the wall to the next one and what it holds.
-function uncover(g, s, n) {
+export function uncover(g, s, n) {
   const w = g.world, q = s.rooms[n], next = s.rooms[n + 1], X0 = s.region * REGION_W, r = rng(w.seed * 911 + s.region * 37 + s.side * 5 + n), last = !next; q.open = true;
   for (const i of q.tiles) if (w.tiles[i] === SOLID) { w.tiles[i] = EMPTY; w.back[i] = s.gate ? 0 : 1; w.changed.push(i); } if (next) for (const i of next.plug) if (w.tiles[i] === SOLID) { w.tiles[i] = CRACKED; w.back[i] = 1; w.hp.set(i, 45); w.changed.push(i); } w.version++;
   const mid = { x: (X0 + q.x + .5) * TILE, y: (q.y + .5) * TILE }, put = (kind, dx, dy, more) => g.items.push({ kind, x: mid.x + dx * TILE, y: mid.y + dy * TILE, region: s.region, t: 0, still: true, value: 5, ...more }), hoard = m => { for (let i = 0; i < 12; i++) put('credit', Math.cos(i * .5236) * m, Math.sin(i * .5236) * m * .62); };

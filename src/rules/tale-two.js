@@ -4,7 +4,8 @@ import { STAGE } from '../data/index.js';
 import { TWO } from '../story/chapter-two.js';
 import { TILE, MID, REGION_W, MAP_H, arena, boxHits, flow, downhill } from './world.js';
 import { emit, boss, edge } from './game.js';
-import { say, keep, hang, at, away, doorway, stepDone, HOUR } from './tale.js';
+import { say, hang, at, away, doorway, stepDone, HOUR } from './tale.js';
+import { keep, idle as rested } from './tale-save.js';
 import { inside } from './tale-one.js';
 const SLEEPERS = [63, 141], LAMP = [104, 48];
 // `lamp.need`: seconds of the ship's own fire on it, almost in a row, once everybody has said what they think. It is not an enemy: nothing aims at it.
@@ -21,11 +22,12 @@ export const two = {
     if (nine) put(30, 84, { ship: 'nine' }); const list = [[36, 70], [26, 100], [48, 122], [44, 96], [84, 126], [90, 88], [120, 70], [128, 100], [60, 60], [76, 104]]; (more ? list : list.slice(0, 3)).forEach(([x, y], i) => put(x, y, { ship: STILL[i % STILL.length], back: i % 3 === 1 }));
     const lamp = spot(...LAMP, 96, 62), crowd = []; for (let i = 0; i < 26 && crowd.length < 13; i++) { const a = i * 2.4, d = 120 + i * 13, x = lamp.x + Math.cos(a) * d * 1.35, y = lamp.y + Math.sin(a) * d * .8; if (!boxHits(g.world, x, y, 30, 12) && !crowd.some(q => Math.hypot(q.x - x, q.y - y) < 74)) crowd.push({ x, y, ship: STILL[(i * 7) % STILL.length], seed: i * .9, vx: Math.cos(a), vy: Math.sin(a) * .7, gone: 0 }); }
     g.places = { hulls, sleepers: { ...spot(...SLEEPERS, 60, 34), charge: 0 }, lamp: { ...lamp, hurt: 0, on: true, t: 0, crowd, voice: 0 }, launch: null };
-    if (S.at === 'fly') { const extra = S.aboard.filter(w => 'back' + w in TWO), n = (S.deaths - 1) % (3 + extra.length); say(g, TWO[n < 3 ? 'back' + (n + 1) : 'back' + extra[n - 3]]); S.wait = 6; return; }
+    if (S.at === 'fly') { S.wait = 6; return; }
     S.at = 'debt'; say(g, TWO.debt, () => { S.at = 'fly'; S.wait = A ? 2.5 : 9; S.flags.said = false; keep(g); });
   },
+  back(g, S) { const extra = S.aboard.filter(w => 'back' + w in TWO), n = (S.deaths - 1) % (3 + extra.length); say(g, TWO[n < 3 ? 'back' + (n + 1) : 'back' + extra[n - 3]]); },
   step(g, S, dt) {
-    const A = S.route === 'belt', { sleepers: q, lamp: L, hulls, launch } = g.places, idle = !g.talk && !g.talks.length, to = (o, goal) => { g.aim = { x: o.x, y: o.y, kind: 'story' }; g.goal = goal; }; g.aim = null; g.goal = ''; L.t += dt;
+    const A = S.route === 'belt', { sleepers: q, lamp: L, hulls, launch } = g.places, idle = rested(g), to = (o, goal) => { g.aim = { x: o.x, y: o.y, kind: 'story' }; g.goal = goal; }; g.aim = null; g.goal = ''; L.t += dt;
     if (S.at === 'fly' || S.at === 'waking') {
       if (!S.flags.said && !S.wait && idle) { S.flags.said = true; say(g, A ? TWO.rocks : TWO.corvane); }
       else if (S.flags.said && !S.flags.hulls && idle && hulls.some(h => away(g, h) < 260)) { S.flags.hulls = true; say(g, TWO.hulls); }
@@ -38,10 +40,12 @@ export const two = {
     else if (S.at === 'deal') {
       if (A && !launch && S.wait < 3) { const p = g.player, [x, y] = edge(g, 'crate') || [p.x + p.dir * g.view.w, p.y]; g.places.launch = { x, y, dir: Math.sign(p.x - x) || 1, t: 0, pod: true }; }
       if (!S.wait && idle && (!launch || away(g, launch) < 170)) { S.at = 'dealing'; say(g, TWO.deal, () => { S.at = 'arena'; g.beacons[2] = 3; emit(g, 'beacon', { x: g.player.x, y: g.player.y, count: 3, mission: 'story' }); if (g.places.launch) Object.assign(g.places.launch, { leaving: true, pod: S.flags.deal === 'silence' }); }); }
-    } else if (S.at === 'arena') { g.goal = 'Go to the end of the region'; if (inside(g) && idle) { S.at = 'before'; say(g, TWO.before, () => { g.hold = false; S.at = 'boss'; }); } }
+    } else if (S.at === 'arena') { g.goal = 'Go to the end of the region'; if (inside(g) && idle) { S.at = 'before'; say(g, TWO.before, () => { S.at = 'ready'; }); } }
+    else if (S.at === 'ready') { g.goal = 'Go to the end of the region'; if (inside(g) && idle) { g.hold = false; S.at = 'boss'; } }
     else if (S.at === 'boss' && g.bossOf[2] === 2 && !boss(g)) { S.at = 'after'; S.wait = 1.2; if (!g.beast) g.slain = true; }
-    else if (S.at === 'after' && !S.wait) { S.at = 'table'; say(g, TWO.fallen); say(g, TWO.table); say(g, TWO.echo, () => { S.at = 'ahead'; doorway(g, STAGE.hive, -10, { end: 'hive', call: 'Seed carrier' }); doorway(g, STAGE.hollow, 10, { end: 'hollow', call: 'Rescue cutter' }); emit(g, 'open'); say(g, TWO.ahead); }); }
-    if (S.at === 'ahead') g.goal = 'Choose a portal'; if (S.at === 'after' || S.at === 'ahead') g.noise = .3;
+    else if (S.at === 'after' && !S.wait) { S.at = 'table'; say(g, TWO.fallen); say(g, TWO.table); say(g, TWO.echo, () => { S.at = 'ahead'; doorway(g, STAGE.hive, -10, { end: 'hive', call: 'Seed carrier' }); doorway(g, STAGE.hollow, 10, { end: 'hollow', call: 'Rescue cutter' }); emit(g, 'open'); }); }
+    else if (S.at === 'ahead' && idle) { S.at = 'way'; say(g, TWO.ahead); }
+    if (S.at === 'ahead' || S.at === 'way') g.goal = 'Choose a portal'; if (['after', 'ahead', 'way'].includes(S.at)) g.noise = .3;
     if (launch) sail(g, launch, dt); if (!L.on) for (const o of L.crowd) { o.gone += dt; o.x += o.vx * dt * (8 + o.gone * 2); o.y += o.vy * dt * (8 + o.gone * 2); }
   },
   // It is decided flying: the ship shoots at it, or goes past.

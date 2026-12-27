@@ -270,7 +270,7 @@ Durante la pelea no habla nadie. Al caer:
 
 > 🟧 `synthetic` (*neutral*): Station security has withdrawn its objection.
 
-**Si te matan en este capítulo** · *Nuevo*. La regla del brief es que morir devuelve a las 14:27, y aquí todavía no han llegado. Propongo usarlo de pista: la pantalla se apaga, el reloj marca **14:27** un segundo y se vuelve al principio de la zona. Quien muera pronto sospechará que esto ya ha pasado. Una de estas, distinta cada vez:
+**Si te matan en este capítulo** · *Nuevo*. La regla del brief es que morir devuelve a las 14:27, y aquí todavía no han llegado. Propongo usarlo de pista: la pantalla se apaga, el reloj marca **14:27** un segundo y se vuelve al último punto de control. Quien muera pronto sospechará que esto ya ha pasado. Una de estas, distinta cada vez:
 
 > 🟧 `hero` (*surprise*): Did we just—
 > 🟧 `heroine` (*fear*): Don't say it.

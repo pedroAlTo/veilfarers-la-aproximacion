@@ -1,7 +1,7 @@
 // The story mode: both chapters can be finished by all their ways, and what is decided counts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { story, skipTo, again, HOUR } from '../src/rules/tale.js';
+import { story, skipTo, HOUR } from '../src/rules/tale.js';
 import { tell } from './tale-bot.js';
 const met = (S, who) => S.aboard.includes(who);
 test('de principio a fin, ayudando a la lanzadera, por el cinturón y apagando el faro', () => {

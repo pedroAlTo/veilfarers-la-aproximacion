@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.48.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.49.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 95 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), los dos primeros capítulos del modo historia, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -209,13 +209,13 @@ Petición del autor: «¿puedes meter cómo se vería el modo historia con los c
 - Se vuela con la nave roja. Valen las mejoras del taller. **No cuenta para récords, naves ni totales** (`log.trial`), así que probarla no ensucia el progreso.
 - El cuaderno de a bordo abre cada capítulo. En el primero se escribe el nombre (hasta 12 letras) y el otro lo tacha.
 - **Visor grande:** todo se para y se pasa con E, Intro, A o Y; las respuestas, con números, flechas o cruceta, y siempre hay una de callarse («…»). **Visor pequeño:** habla mientras se vuela. **Llamada:** suena 20 s; si no se coge, queda «1 missed call» abajo.
-- **Morir** lleva a una pantalla negra con «14:27» y a repetir la zona desde el último guardado; alguien lo comenta. Se guarda al empezar cada zona. En la pausa: tripulación con la cara de cada relación, volver al último guardado, o salir.
+- **Morir** lleva a una pantalla negra con «14:27» y al último punto de control; alguien lo comenta. Ver «Puntos de control (0.49.0)». En la pausa: tripulación con la cara de cada relación, volver al último punto, o salir.
 
 **Lo que cambia según lo que hagas:** la casilla del capitán, contestar o no a Hask, lanzadera, repetidor o ninguno (*neither*: hay un pase escondido en la sala secreta más honda, y entonces el Devorador tarda 2,5 minutos más), la ruta, qué se le dice a Corvane, y el faro: se rompe a disparos (unos 3 s de fuego seguido, solo después de que hablen) o se pasa de largo.
 
 **Dónde está**
 - `src/story/`: el guion en datos. `cast.js` (reparto, colores, voces sin retrato), `chapter-one.js`, `chapter-two.js` y `flight.js` (frases en vuelo). **Para cambiar una frase se toca solo aquí,** y a la vez en su `docs/propuestas/guion-*.md`.
-- `src/rules/tale.js`: estado (`g.tale`), charlas, llamadas, relaciones, guardar y repetir. `tale-one.js` y `tale-two.js`: cada zona, paso a paso (`S.at`). `chatter.js`: quién comenta qué en vuelo (tres voces por zona, la tercera versión una vez por capítulo, nunca durante un jefe, y la misma frase no vuelve en 95 s).
+- `src/rules/tale.js`: estado (`g.tale`), charlas, llamadas y relaciones. `tale-save.js`: guardar, caer y volver. `tale-posts.js`: los puntos de control. `tale-one.js` y `tale-two.js`: cada zona, paso a paso (`S.at`). `chatter.js`: quién comenta qué en vuelo (tres voces por zona, la tercera versión una vez por capítulo, nunca durante un jefe, y la misma frase no vuelve en 95 s).
 - `src/screens/visor.js`, `diary.js`, `story.js`, `src/styles/story.css`; `src/draw/comms.js` (retrato, estática, señal) y `src/draw/tale-show.js` (naves quietas, dormidos, faro, lancha).
 - **Arte del autor:** `scripts/comms.py` saca de su paquete `src/art/comms/` (23 archivos, 8,3 MB). En la pantalla donde se elige hermano va la ilustración original entera (`hero-full`, `heroine-full`, 1254 px), recortada a la caja y nunca estirada: el autor avisó de que se veía deformada. En `game/art/comms/` van sueltas y se piden cuando alguien va a hablar. **La silueta de estática** es el retrato de balizas, faro y voces sin cara, y la llamada antes de contestar.
 - **Sonidos:** la vibración del autor es la llamada (`ring`) y su estática es el visor que se abre o se corta (`link`, `unlink`, `cut`). El resto usa los de siempre (`pickup`, `visor`, `thud`, `blackout`, `hum`, `open`, `lampout`). Están en la mesa, en «Modo historia».
@@ -231,9 +231,34 @@ Petición del autor: «¿puedes meter cómo se vería el modo historia con los c
 
 **Probado:** los dos capítulos enteros con piloto automático (`tests/tale-bot.js`): las tres salidas del muelle, las dos rutas, faro roto y pasado, llamada cogida y perdida; caer y repetir; guardar y cargar. En el juego empaquetado, abierto como archivo: título, firma, charla, respuesta, primera mejora, llamada, pausa durante una charla, caída, vuelta y *Continue*. **Sin probar:** una partida a mano, el ritmo real de los comentarios, el mando dentro de las charlas y los sonidos de oído.
 
-**Vigilar:** una vez, en el navegador de pruebas (incógnito, tres a la vez), el guardado no estaba al recargar. El juego no borra nunca esa clave, y en 24 recargas más, con perfil normal y en incógnito, no volvió a pasar. Si el autor echa en falta *Continue*, mirar por aquí.
+**Aclarado (0.49.0):** el guardado que a veces faltaba al recargar en el navegador de pruebas no era cosa del juego. Lo causaba la comprobación: un `addInitScript` de Playwright que toca `localStorage` en una página `file://` se ejecuta a veces antes de que exista el origen, y toda esa carga ve un almacenamiento vacío (13 de 45 en una página en blanco). Sin él, 3.367 recargas y ningún fallo. **En las comprobaciones, escribir en `localStorage` después de abrir la página y recargar.**
 
 **Por decidir con el autor:** si las charlas del muelle son largas, si 20 s de llamada bastan, y si el faro se entiende sin que nadie lo explique.
+
+## Puntos de control de la historia (0.49.0)
+
+Petición del autor: «en un punto se ha reseteado todo. Pon puntos de control en la fase; si vas a uno de ellos, reseteas en ese punto. Que cueste 1 crédito la primera vez, 2 la segunda, 4 la siguiente (el contador se resetea al dejar una fase). Si sales y vuelves, que vuelva al mismo punto donde lo dejaste». Y después: «en la muerte conserve los créditos conseguidos».
+
+**Qué pasaba:** hasta la 0.48.0 solo se guardaba al entrar en cada zona, así que caer o salir en cualquier otro momento devolvía al principio. En la sala de las 14:27 no se guardaba nunca y se volvía al capítulo entero. Además, *Continue* sin haber caído antes daba un error al buscar una frase que no existe.
+
+**Cómo es ahora (solo en el modo historia)**
+- **Cuatro puntos por zona** (Umbral, cinturón y cementerio), sobre suelo firme: tres repartidos por los caminos y uno ante la sala del jefe. Son el pilar de las estaciones, que ya existía: **luz dorada que late** mientras esperan y **azul** al tocarlos; el que cuenta tiene el haz alto. En el mapa salen los ya tocados. Se tocan pasando por el pilar o por la luz de encima. Volver a pasar por uno lo hace valer otra vez y guarda cómo vas en ese momento.
+- **Al caer** se vuelve al último que se tocó, con la nave y la zona como estaban entonces, casco y escudo llenos y **los créditos conseguidos hasta el final**, menos el coste: 1, 2, 4, 8… La cuenta empieza de nuevo en cada zona; salir al menú no la borra. La pantalla de las 14:27 enseña los lingotes que hay y los que cuesta (en rojo si no llegan).
+- **Si no hay créditos bastantes,** se empieza la zona desde la entrada, gratis y con los créditos que quedaran. Igual si no se había tocado ninguno.
+- **Lo hablado y lo decidido no se repite:** cada paso de la historia (despertar a los dormidos, el faro, el trato, hablar con el jefe, vencerlo) queda apuntado en el último punto en cuanto se acaba, aunque se caiga antes de llegar a otro. Caer ante un jefe devuelve al punto de delante, con el jefe entero y sin oír otra vez la charla.
+- **Salir y volver** (*Leave* o cerrar la ventana, y *Continue*): el mismo lugar, rumbo, casco, escudo, nivel, armas, créditos, puertas abiertas, muros rotos, salas secretas, objetos, torretas destruidas, cristales, mapa visto y misión. Los enemigos sueltos no se guardan; vuelven solos, y hay 2 s de protección. Dos excepciones: una charla a medias empieza otra vez desde su principio (la nave sigue donde estaba) y un jefe a medias empieza entero.
+- El botón de la pausa dice lo que cuesta (*Last checkpoint: 2 credits*) o *Start the region again*.
+
+**Decidido por mí, por confirmar:** nivel, armas y mejoras vuelven a lo que había al tocar el punto; solo se quedan los créditos. Los hermanos salen del muelle con **7 créditos** (`PURSE`), lo justo para tres vueltas (1 + 2 + 4), porque al principio del capítulo 1 casi no hay lingotes y la primera caída no se podría pagar. Una compra deshecha al volver devuelve lo que costó. Volver a la entrada es gratis.
+
+**Dónde está**
+- `src/rules/tale-save.js`: `g.saved` es lo que va al disco, con hasta tres momentos: él mismo (la entrada de la zona), `check` (el último punto) y `spot` (el sitio exacto). `snap` hace la foto, `rebuild` la monta sobre la zona recién hecha (el mapa sale siempre de la misma semilla: solo se guardan las casillas que han cambiado), `toll` dice el precio y `fallBack` vuelve. `g.leaf` es la historia en el último momento en que nadie hablaba. Ocupa unos 20 KB.
+- `src/rules/tale-posts.js`: dónde van (`POSTS`, en casillas aproximadas; `seat` busca suelo llano cerca, lejos de torretas y puertas, y aparta el decorado). **Una zona nueva de la historia necesita su línea en `POSTS`.**
+- `idle(g)`: nadie habla y lo último ya está apuntado. Lo que empiece tras una charla tiene que esperar a `idle`, y todo estado de `S.at` que se quiera conservar tiene que pasar un instante sin charla. Los estados nuevos `ready`, `fallen` y `way` están para eso.
+- Se escribe cada 4 s, en cada pausa, al salir y al cerrar (`remember` en `main.js`). Los guardados de la 0.48.0 sirven.
+- Sonido `post` en la mesa, en «Modo historia».
+
+**Probado:** `tests/saves.test.js` (diez pruebas: coste, cuenta por zona, sin créditos, puertas y muros, charla a medias, jefe del capítulo 1 y del 2, guardado antiguo, y los dos capítulos enteros saliendo y volviendo cada 23 s, una de cada tres veces a mitad de una charla). En navegador: los doce pilares, tocarlos, caer, pantalla con el coste, pausa, salir, recargar y *Continue*. **Sin probar:** jugado a mano, si cuatro por zona son los justos y si 7 créditos bastan.
 
 ## Echo Sounder (0.48.0)
 
@@ -911,7 +936,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - **Plan del autor antes de Godot (24-12).** Hecho en la 0.20: fase lateral y jefes. Las oleadas están bien como están: no añadir más. **Arte (0.21):** revisión aplicada. La dirección de arte está cerrada desde la 0.22.1; ahora el autor rehace las naves con ese estilo.
 - **Evaluar la 0.23.0 con el autor:** si el arranque sin taller es demasiado duro, si la mitad de velocidad se nota bien, si los once jefes por piezas agobian lo justo. Quitar *Reset progress* cuando lo diga.
 - Los textos de desbloqueo de naves que nombran a un jefe cuentan por región, así que valen con cualquiera de los dos.
-- **Modo historia:** el autor prueba los capítulos 1 y 2 (0.48.0) y está leyendo el guion del 2. Esperar sus cambios antes de escribir el 3.
+- **Modo historia:** el autor prueba los capítulos 1 y 2 (0.49.0) y está leyendo el guion del 2. Esperar sus cambios antes de escribir el 3.
 - **Arte de las naves:** las 72 antiguas ya están reemplazadas (0.34.0), pero el autor volverá a mandar las que tienen mal la animación. Su idea: «ir coleccionando y desbloqueando naves haciendo cosas especiales».
 - **Sonidos:** el autor los irá asignando con `docs/sonidos` y devolverá la lista; se aplica con `node scripts/sounds.mjs <lista.json>`.
 - **Naves con condición propia:** el autor dirá qué hay que hacer para descubrir algunas.
@@ -920,7 +945,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 
 ## Modo historia: lo que ha dicho el autor (27-12)
 
-Lo que ya se juega está en «Modo historia, capítulos 1 y 2 (0.48.0)».
+Lo que ya se juega está en «Modo historia, capítulos 1 y 2 (0.48.0)» y «Puntos de control de la historia (0.49.0)».
 
 **Lo que ha dicho**
 - Personajes que hablan, sucesos con guion y una historia detrás del juego, que avanza hasta el jefe final. **Uno o dos finales,** según cómo se juegue y las decisiones que se tomen.

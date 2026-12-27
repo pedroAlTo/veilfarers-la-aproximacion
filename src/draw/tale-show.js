@@ -1,5 +1,6 @@
 // What the story mode puts in its places, with the drawings that there already are: the ships that went still, those who sleep, the light with no keeper and the launch.
 import { WAKING, BEACON } from '../rules/tale-two.js';
+import { POST } from '../rules/tale-posts.js';
 const COLD = '#7fc8ff', GREEN = '#7dffb0';
 export function createTaleShow({ A, Nn, E, S, energy, ring, line, disc, lamp, sprite, puff, X, Y, on }) {
   const faint = (k, draw) => { for (const c of [A, Nn, E]) c.globalAlpha = k; draw(); for (const c of [A, Nn, E]) c.globalAlpha = 1; };
@@ -32,13 +33,22 @@ export function createTaleShow({ A, Nn, E, S, energy, ring, line, disc, lamp, sp
     lamp(o.x, o.y - 34, 330, [1.5, 1.15, .55], beat); lamp(o.x, o.y + 20, 150, [.8, .62, .4], beat);
   }
   function launch(o, ship, time) { if (!on(o.x, o.y, 90)) return; const x = X(o.x), y = Y(o.y) + Math.sin(time * 1.3) * 3, dir = o.leaving ? -o.dir : o.dir; const s = S.ships[ship]; for (const [dy, m, far = s.back] of s.exhaust) energy.fire(s.tone, x - dir * far, y + dy * .3, dir, 18 + Math.sin(time * 11 + dy) * 4, 6 * m); sprite(s.whole, 3, x, y, dir); if (o.pod) { line(A, x - dir * 22, y + 8, x - dir * 58, y + 16, '#8a93a8', 1.6); sprite(S.capsule, 0, x - dir * 66, y + 16, dir, 0, .9); energy.burst('cyan', x - dir * 66, y + 16, 9, time * .4, .6); } const w = Math.max(0, Math.sin(time * 5)); energy.burst('cyan', x + dir * 30, y - 12, 6 + w * 10, time, .5 + w * .5); disc(E, x + dir * 30, y - 12, 2 + w * 2, '#ffffff'); lamp(o.x, o.y, 150, [1.1, 1.15, 1.2], .6 + w * .5); }
+  // A checkpoint: the pylon of the stations. It waits with a golden light that comes and goes, and it turns blue once somebody has gone to it; the one that counts has the high one.
+  function post(o, time) {
+    if (!on(o.x, o.y, 170)) return; const x = X(o.x), y = Y(o.y), beat = .5 + .5 * Math.sin(time * 2.1 + o.x); sprite(S.beacon, 0, x, y, 1);
+    const beam = (c, wide, tall, k) => { const t = E.createLinearGradient(0, y - tall, 0, y - 12); t.addColorStop(0, c + '00'); t.addColorStop(1, c + 'a0'); E.globalAlpha = k; E.fillStyle = t; E.fillRect(x - wide / 2, y - tall, wide, tall - 12); E.fillRect(x - wide / 7, y - tall, wide / 3.5, tall - 12); E.globalAlpha = 1; };
+    if (!o.lit) { beam('#ffd070', 5, 84, .25 + beat * .6); energy.burst('gold', x, y - 9, 8 + beat * 7, time * .4, .5 + beat * .5); lamp(o.x, o.y - 12, 120, [1.2, .9, .4], .35 + beat * .65); return; }
+    if (o.on) { beam('#5fdcff', 11, POST.tall, 1); for (let i = 0; i < 3; i++) { const u = (time * .45 + i / 3) % 1; ring(x, y - 10 - u * 70, 9 + u * 7, '#8be6ff', 1.4, 0, 1, .3, (1 - u) * .8); } }
+    energy.burst('cyan', x, y - 9, o.on ? 16 + beat * 3 : 10, time, o.on ? 1 : .7); lamp(o.x, o.y - 12, o.on ? 190 : 100, [.35, 1.1, 1.5], o.on ? 1 : .6);
+  }
   return {
     draw(g, time, moving) {
+      for (const o of g.items) if (o.kind === 'post') post(o, time);
       const q = g.places, T = g.tale; if (!q) return;
       if (q.dark != null) for (const o of q.stills) { const u = Math.min(q.dark, o.stop), k = Math.max(0, 1 - (q.dark - o.stop) * 1.6), x = o.x + o.v * u, here = { ...o, x }, s = S.ships[o.ship]; if (on(x, o.y, 90) && k > 0) for (const [dy, m, far = s.back] of s.exhaust) energy.fire(s.tone, X(x) - far, Y(o.y) + dy, 1, 30 * k + 4, 6 * k * m); still(here, time, { alpha: .9, dir: 1, lit: q.dark < o.stop ? 0 : Math.min(1, (q.dark - o.stop) * 1.4) }); if (q.dark > o.stop && q.dark < o.stop + .8) { const v = (q.dark - o.stop) / .8; ring(X(x), Y(o.y), 16 + v * 60, COLD, 2, 0, 1, .7, 1 - v); } }
       if (q.hulls) for (const o of q.hulls) still(o, time, o.back ? { alpha: .42, z: .72, lit: .6 } : {}); if (q.sleepers) sleepers(q.sleepers, T, time); if (q.lamp) light(q.lamp, time, moving); if (q.launch) launch(q.launch, T.route === 'belt' ? 'grappler' : 'corsair', time);
     },
-    // On the map, only where they have to go.
-    map(g, region, plot, size) { if (region === g.here && g.aim) plot(g.aim.x / 16, g.aim.y / 16, '#ffe08a', size); },
+    // On the map, where they have to go, and the checkpoints they have touched.
+    map(g, region, plot, size) { for (const o of g.items) if (o.lit && o.kind === 'post' && o.region === region) { plot(o.x / 16, o.y / 16, '#0b2a3a', size + 2); plot(o.x / 16, o.y / 16, o.on ? '#8be6ff' : '#2f6f86', size); } if (region === g.here && g.aim) plot(g.aim.x / 16, g.aim.y / 16, '#ffe08a', size); },
   };
 }

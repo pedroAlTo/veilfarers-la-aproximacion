@@ -2145,6 +2145,7 @@ define(['exports'], (function (exports) { 'use strict';
   "late": [["bong_001",0.6,0.5],["bong_001",0.6,0.4,0,0,0.5],["over",0.35,1.6,1.3]],
   "ambush": [["error_003",0.25,0.7],["error_003",0.25,0.7,0,0,0.35]],
   "beacon": [["confirmation_004",0.28,0.85],["confirmation_001",0.22,1.5,0,0,0.3]],
+  "post": [["maximize_006",0.24,0.8],["confirmation_001",0.24,0.75,0,0,0.12]],
   "missiondone": [["jingle_hit10",0.4,1.12],["confirmation_004",0.2,1.2,0,0,0.3]],
   "capsule": [["confirmation_001",0.24]],
   "dropped": [["minimize_008",0.3]],

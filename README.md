@@ -1,4 +1,4 @@
-# Veilfarers Survivors: The Approach (0.48)
+# Veilfarers Survivors: The Approach (0.49)
 
 Juego de naves en 2D con exploración y mejoras al estilo de *Vampire Survivors*. Se juega en local. **Los textos del juego están en inglés**; esta documentación, en español.
 
@@ -34,7 +34,7 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 - **Jefes.** Cada uno llama a sus propias oleadas y tiene sus ataques y defensas; dos duermen hasta que te acercas y tres cambian de forma.
 - **Empezar.** *Start game*: eliges nave, después región y después dificultad. Al principio solo está abierta la primera región; cada una se abre al vencer a su jefe.
 - **Dificultades.** *Hard* se abre en cada región al superarla en Normal: los muros hacen daño, los enemigos pegan un 50 % más y aguantan un 75 % más, y la amenaza sube un 50 % más rápido. *Extreme* se abre al superarla en Hard: pegan el doble, aguantan más del doble y la amenaza sube el doble de rápido.
-- **Modo historia (*Story mode*), capítulos 1 y 2.** Primera versión para probar. Eres Kai o Juno, dos hermanos que se disputan ser el capitán el día en que todo se para. Zonas y misiones escritas a mano, con un visor por el que hablan los demás: en color si van a bordo, como holograma si están en otra nave. Lo que contestas y lo que haces cambia a quién rescatas, por dónde sigues y cómo te llevas con cada uno. Siempre puedes callarte. Al caer, vuelven a ser las 14:27.
+- **Modo historia (*Story mode*), capítulos 1 y 2.** Primera versión para probar. Eres Kai o Juno, dos hermanos que se disputan ser el capitán el día en que todo se para. Zonas y misiones escritas a mano, con un visor por el que hablan los demás: en color si van a bordo, como holograma si están en otra nave. Lo que contestas y lo que haces cambia a quién rescatas, por dónde sigues y cómo te llevas con cada uno. Siempre puedes callarte. Al caer, vuelven a ser las 14:27 en el último punto de control que tocaste: cuesta 1 crédito, luego 2, luego 4, y la cuenta empieza de nuevo en cada zona. Si sales, *Continue* te devuelve al mismo sitio donde lo dejaste.
 - **Modo *Classic*.** Las doce fases laterales seguidas, con tres naves. Un impacto sin escudo destruye la nave, las mejoras se conservan hasta el final y hay insignias propias: *options* que vuelan y disparan contigo, barreras, condensadores y naves extra. Se juega por puntos, con un ranking de diez puestos.
 - **Dientes y raíces.** El jefe de la fase de carne los hace salir del suelo y del techo, y el del bosque hace lo mismo con raíces.
 - **Jefes con mecánica.** Cada uno se protege a su manera, y hay que descubrirlo jugando: solo hay pistas en la imagen y en el sonido, nunca un texto. *The Trench*, por ejemplo, solo se vence desde su estómago, y *The Hive Queen* cruza la pantalla entera a la carga.
