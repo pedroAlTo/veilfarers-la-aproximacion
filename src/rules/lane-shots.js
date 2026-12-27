@@ -1,22 +1,23 @@
 // What the ship fires in the Slipstream when it lets go of a charge: the parts of each one are in data/lane-shots.js.
 import { CHARGED, LANE } from '../data/index.js';
 import { worth } from './lane.js';
+import { at, lv } from './lane-arsenal.js';
 import { emit, stats, turnTo, mend } from './game.js';
 import { TILE, MID, solidAt } from './world.js';
 export const chargedOf = g => CHARGED[g.ship];
 const CY = MID * TILE, HALF = LANE.half * TILE, mix = ([a, b], c) => a + (b - a) * c * c;
-// Lets go of a charge of `c`, from LANE.wave.least to 1.
+// Lets go of a charge of `c`, from LANE.wave.least to 1. The gun on board says how strong it is.
 export function release(g, c) {
-  const L = g.lane, p = g.player, dmg = mix(LANE.wave.dmg, c) * worth(g).damage; emit(g, 'rail');
+  const L = g.lane, p = g.player, n = lv(g, L.gun), dmg = mix(LANE.wave.dmg, c) * at(LANE.wave.force, n) * worth(g).damage, size = at(LANE.wave.size, n); emit(g, 'rail');
   for (const k of chargedOf(g).parts) {
     if (k.heal) mend(g, stats(g).hull * k.heal * c); if (k.safe) p.inv = Math.max(p.inv, k.safe * c); if (k.mend && !L.guard) L.back = Math.max(0, L.back - k.mend * c); if (k.clear && c > .9) for (const b of g.bullets) b.gone = true;
-    if (k.beam) { L.rays.push({ ...k, n: k.n || 1, t: 0, life: k.beam * (.4 + .6 * c), beat: 0, hit: dmg * k.dmg * BEAT / k.beam }); continue; } if (!k.n) continue;
-    const n = k.n < 3 ? k.n : Math.max(2, Math.round(k.n * (.4 + .6 * c))); for (let i = 0; i < n; i++) L.queue.push({ wait: i * (k.beat || 0), k, i, n, c, dmg: dmg * k.dmg });
+    if (k.beam) { L.rays.push({ ...k, n: k.n || 1, t: 0, life: k.beam * (.4 + .6 * c), beat: 0, w: k.w * size, hit: dmg * k.dmg * BEAT / k.beam }); continue; } if (!k.n) continue;
+    const many = k.n < 3 ? k.n : Math.max(2, Math.round(k.n * (.4 + .6 * c))); for (let i = 0; i < many; i++) L.queue.push({ wait: i * (k.beat || 0), k, i, n: many, c, size, dmg: dmg * k.dmg });
   }
 }
 const BEAT = .06, push = (g, k, o) => g.shots.push({ id: 'lane', kind: 'charge', wide: true, pierce: k.pierce ?? 99, k, look: k.look, tone: k.tone, life: k.life || 9, t: 0, full: 1, ...o });
-function send(g, { k, i, n, c, dmg }) {
-  const p = g.player, mid = i - (n - 1) / 2, u = n > 1 ? mid / (n - 1) : 0, r = k.r * (.45 + .55 * c), W = g.view.w; let x = p.x + 26, y = p.y, a = (k.tilt || 0) + (k.fan || 0) * u;
+function send(g, { k, i, n, c, size, dmg }) {
+  const p = g.player, mid = i - (n - 1) / 2, u = n > 1 ? mid / (n - 1) : 0, r = k.r * (.45 + .55 * c) * size, W = g.view.w; let x = p.x + 26, y = p.y, a = (k.tilt || 0) + (k.fan || 0) * u;
   if (k.ring) a = i / n * 6.2832; if (k.scatter) a += (g.rng() - .5) * .3; if (k.rows) y += mid * k.rows; if (k.wedge) { x -= Math.abs(mid) * k.wedge; y += mid * k.wedge; }
   if (k.from) { const top = k.from === 'roof' || k.from === 'sides' && i % 2; x = p.x + 60 + (i + .5) / n * W * 1.1; y = CY + (top ? -1 : 1) * HALF * .72; a = (top ? 1 : -1) * 1.35 + (k.scatter ? (g.rng() - .5) * .5 : 0); }
   push(g, k, { x, y, y0: p.y, vx: Math.cos(a) * k.v, vy: Math.sin(a) * k.v, r, dmg, side: i % 2 ? -1 : 1 });

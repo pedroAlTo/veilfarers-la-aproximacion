@@ -10,9 +10,9 @@ export function createNotices(ui) {
   const speak = (text, secs = 8) => { $('logtext').textContent = text; $('log').className = 'on'; logLeft = secs; };
   const ON = {
     boss: e => alarm.ring(e.kind), over: () => alarm.clear(),
-    stage: e => { const s = STAGES[e.kind], all = ui.log.totals; count('regions', 1); if (s.lane) { count('drifts', 1); return; } if (s.room) { count('rooms', 1); return; } const life = e.depth + 1 - ui.g.from; if (life > all.reach) count('reach', life - all.reach); if (e.depth + 1 > all.deepest) count('deepest', e.depth + 1 - all.deepest); },
-    slain: () => count('devourer', 1), missiondone: e => { if (!ui.log.totals['done_' + e.id]) count('kinds', 1); count('done_' + e.id, 1); count('missions', 1); }, cores: e => count('cores', e.n), win: () => count('wins', 1),
-    gate: e => { count('boss' + e.kind, 1); count('bosses', 1); }, beaten: e => { if (e.hidden) { count('bosses', 1); count('secrets', 1); } if ('beat_' + e.kind in ui.log.totals) count('beat_' + e.kind, 1); },
+    stage: e => { if (ui.g.classic) return; const s = STAGES[e.kind], all = ui.log.totals; count('regions', 1); if (s.lane) { count('drifts', 1); return; } if (s.room) { count('rooms', 1); return; } const life = e.depth + 1 - ui.g.from; if (life > all.reach) count('reach', life - all.reach); if (e.depth + 1 > all.deepest) count('deepest', e.depth + 1 - all.deepest); },
+    slain: () => count('devourer', 1), missiondone: e => { if (!ui.log.totals['done_' + e.id]) count('kinds', 1); count('done_' + e.id, 1); count('missions', 1); }, cores: e => count('cores', e.n), win: () => { if (!ui.g.classic) count('wins', 1); },
+    gate: e => { count('boss' + e.kind, 1); if (ui.g.dare > 0) count('hard' + e.kind, 1); if (ui.g.dare > 1) count('extreme' + e.kind, 1); count('bosses', 1); }, beaten: e => { if (e.hidden) { count('bosses', 1); count('secrets', 1); } if ('beat_' + e.kind in ui.log.totals) count('beat_' + e.kind, 1); },
     found: e => { if (!e.ship || ui.log.trial) return; ui.log.add('ship_' + e.ship, 1); ui.won.push(e.ship); ui.unlock.add(e.ship, UNVEIL.at + UNVEIL.leave + .4); }, unveil: e => speak(say(e.ship ? FOUND_WORDS : WRECK_WORDS), 5),
     item: e => { if (e.secret) count('secrets', 1); if (e.text) speak(e.text); },
   };

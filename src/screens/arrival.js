@@ -1,5 +1,6 @@
 // The illustration of a region, on the way in. The curtain opens it, only once; at the end it melts into the game. The run waits behind it; any button that is not a direction skips it.
-import { STAGES } from '../data/index.js';
+import { STAGES, STAGE } from '../data/index.js';
+import { LAST } from '../rules/classic.js';
 import { PAINTED, ARRIVAL } from '../data/scenes.js';
 import { PLACES } from '../draw/places.js';
 import { backdrop, frame as picture } from '../draw/pictures.js';
@@ -11,7 +12,7 @@ export function scene(kind) {
 export function createArrival() {
   let run = null; const end = () => { const { done, root } = run; root.style.opacity = ''; run = null; done(); };
   return {
-    start(root, kind, done) { const s = STAGES[kind]; run = { t: 0, done, root }; root.style.opacity = ''; root.innerHTML = `${scene(kind)}<div class="where" role="status"><small>${s.lane ? 'Extra stage' : s.room ? 'Secret room' : 'Entering'}</small><h1>${s.name}</h1><p>${s.text}</p></div>`; },
+    start(root, kind, done, g) { const s = STAGES[kind], c = g.classic, t = c && g.lane.theme; run = { t: 0, done, root }; root.style.opacity = ''; root.innerHTML = `${scene(c ? STAGE[t.place] : kind)}<div class="where" role="status"><small>${c ? `Stage ${c.stage + 1} of ${LAST}` : s.lane ? 'Extra stage' : s.room ? 'Secret room' : 'Entering'}</small><h1>${c ? t.name.split(': ')[1] : s.name}</h1><p>${c ? t.text : s.text}</p></div>`; },
     frame(dt) { if (!run) return; run.t += dt; const left = ARRIVAL.secs + ARRIVAL.melt - run.t; if (left <= 0) end(); else if (left < ARRIVAL.melt) run.root.style.opacity = left / ARRIVAL.melt; }, skip() { if (run?.t > ARRIVAL.wait) run.t = Math.max(run.t, ARRIVAL.secs); }, stop() { if (run) run.root.style.opacity = ''; run = null; },
   };
 }

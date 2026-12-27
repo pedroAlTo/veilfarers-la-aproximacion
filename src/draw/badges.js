@@ -1,6 +1,6 @@
-// The badges of what is picked up in the Slipstream: blue for guns, red for missiles, gold for what helps. The drawings are the author's (scripts/badges.py), 384 × 320, three in a row.
+// The badges of what is picked up in the Slipstream: blue for guns, red for missiles, gold for what helps; the last three are of the Classic mode. The drawings are the author's (scripts/badges.py), 384 × 320, three in a row.
 import { canvas } from './pictures.js';
-const W = 384, H = 320, ORDER = ['laser', 'focus', 'spread', 'ground', 'homing', 'atomic', 'shield', 'life', 'speed'], LIGHT = [[70, 170, 255], [255, 80, 60], [255, 205, 90]];
+const W = 384, H = 320, ORDER = ['laser', 'focus', 'spread', 'ground', 'homing', 'atomic', 'shield', 'life', 'speed', 'option', 'barrier', 'coil'], LIGHT = [[70, 170, 255], [255, 80, 60], [255, 205, 90], [255, 205, 90]];
 export const SHAPE = H / W;
 export function createBadges(sheet) {
   const made = {}, at = id => ORDER.indexOf(id);

@@ -36,8 +36,8 @@ const roost = (g, b) => {
   if (!b) return null; if (b.kind === 'fosa' && b.phase > 1 && b.sink?.k > .2) return [b.sink.x, b.sink.y, 2, b.sink]; if (b.gate) { const q = b.gate, y = b.y + q.gap; return q.open && q.left > 1.3 ? [b.x - b.dir * (q.x + 45), y, .7, { x: b.x, y }] : q.within ? [b.x - b.dir * (q.x - 100), y, 2, { x: b.x, y }] : null; }
   if (b.gape > 0) return b.gape > 1.7 ? [b.x + b.dir * (WEAK.chest[0] - 18), b.y + WEAK.chest[1], .8, b] : [b.x + b.dir * 200, b.y - 40, .8, b]; if (b.kind === 'goliath' && b.bay > 0) { const m = mouthOf(b); return [m.x, m.y, 1, m]; } return null;
 };
-export function play({ seed = 7, stage = 0, limit = 2400, skill = 1, until, wise = true, ship = 'vanguard', missions, perks, route, known, deep = false, hard = false, setup } = {}) {
-  const g = newGame({ seed, stage, ship, missions, perks, route, known, hard }); setup?.(g); let dir = [1, 0], most = 0, hits = 0, ticks = 0, map = null, aimAt = ''; const bosses = {}, levels = [], marks = [];
+export function play({ seed = 7, stage = 0, limit = 2400, skill = 1, until, wise = true, ship = 'vanguard', missions, perks, route, known, deep = false, dare = 0, setup } = {}) {
+  const g = newGame({ seed, stage, ship, missions, perks, route, known, dare }); setup?.(g); let dir = [1, 0], most = 0, hits = 0, ticks = 0, map = null, aimAt = ''; const bosses = {}, levels = [], marks = [];
   while (g.time < limit && !['over', 'win'].includes(g.state)) {
     if (until?.(g)) break;
     if (g.state === 'shop') { const order = g.offers.map((o, i) => [i, wise ? worth(g, o) + g.rng() : g.rng()]).sort((a, b) => b[1] - a[1]); buy(g, order[0][0]); while (g.chain) buy(g, 0); if (g.state === 'shop') { if (!buy(g, g.offers.findIndex(o => !o.sold))) leaveShop(g); while (g.chain) buy(g, 0); if (g.state === 'shop') leaveShop(g); } continue; }

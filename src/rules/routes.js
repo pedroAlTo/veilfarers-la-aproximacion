@@ -6,6 +6,7 @@ import { emit, settle, solid } from './game.js';
 import { setMission, STEPS } from './missions.js';
 import { shake } from './devourer.js';
 import { enterLane, wake } from './lane.js';
+import { pack } from './classic.js';
 // `hold`: seconds inside before it takes the ship, so that whoever flies past at full speed does not go in by accident.
 export const PORTAL = { w: 34, h: 58, wait: 1.1, hold: .45 };
 export const MAIN = [0, 1, 2, 3]; // The way a test or a tool takes when it does not say.
@@ -38,7 +39,7 @@ export function tearPortal(g, to, x, y) { const p = g.player, m = g.flow; let be
 export function stepPortals(g, dt) { const p = g.player; for (const o of g.portals) { o.t += dt; const inside = o.t > PORTAL.wait && ((p.x - o.x) / PORTAL.w) ** 2 + ((p.y - o.y) / PORTAL.h) ** 2 < .9; o.held = inside ? (o.held || 0) + dt : Math.max(0, (o.held || 0) - dt * 2); if (o.held > PORTAL.hold) { cross(g, o); return; } } }
 // Everything of the leg that is left behind disappears, and the next one is built.
 export function cross(g, o) {
-  const p = g.player; if (o.to === 'win') { g.state = 'win'; emit(g, 'win'); return; } if (!extra(g.route[g.here])) shake(g); wake(g); g.lane = null; const old = g.here, leg = old + 1, beast = g.beast; g.route.push(o.to); g.depths = depthsOf(g.route); const s = STAGES[o.to];
+  const p = g.player; if (o.to === 'win') { g.state = 'win'; emit(g, 'win'); return; } if (!extra(g.route[g.here])) shake(g); wake(g); if (g.classic) pack(g); g.lane = null; const old = g.here, leg = old + 1, beast = g.beast; g.route.push(o.to); g.depths = depthsOf(g.route); const s = STAGES[o.to];
   buildRegion(g.world, leg, o.to); wipe(g.world, old); g.here = leg; g.stage = leg; g.pass = null; g.portals.length = 0; g.foes.length = g.shots.length = g.bullets.length = g.items.length = g.lines.length = g.beams.length = g.lashes.length = g.snares.near.length = g.snares.drops.length = g.rays.length = g.zones.length = g.darks.length = 0;
   g.cover = null; p.x = (leg * REGION_W + (s.room ? ROOM.x0 + 4 : 12)) * TILE; p.y = MID * TILE; p.dir = 1; p.vx = 27; p.kx = p.ky = 0; p.vy = 0; p.inv = Math.max(p.inv, 1.4); p.trail.length = 0; g.past = []; for (const q of [...g.options, ...g.allies]) { q.x = p.x - 20; q.y = p.y; } g.shards = g.shards.filter(q => q.pulled); for (const q of g.shards) { q.x = p.x - 60 - g.rng() * 60; q.y = p.y + (g.rng() - .5) * 90; }
   Object.assign(g, { stay: 0, eventWait: 16, event: null, dark: 0, cargo: 0, load: null, hauler: null, depot: null, decoy: null, pull: 0, warned: false, note: 0, spawnWait: 1.2 }); g.round[leg] = g.beacons[leg] = g.bossOf[leg] = 0; g.flow = flow(g.world, Math.floor(p.x / TILE), MID, 46, 34); g.flowWait = .22;

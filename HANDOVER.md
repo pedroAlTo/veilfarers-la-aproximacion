@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.45.1**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.46.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 92 naves (una por cada jefe, y una por cada casa, ancestro y facción), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -59,7 +59,8 @@ No se cambian sin que lo pida.
 - **Lo orgánico se mueve (0.19.0):** alas, garras, mandíbulas y colas de los bichos (`src/draw/rig.js`). Las naves pueden quedarse rígidas.
 - **Nada se amplía (0.19.0):** «no amplies usa en la resolucion correcta». Ninguna pieza se dibuja por encima de sus píxeles reales; si algo queda pequeño, se busca otra pieza, no se estira.
 - **Mapas en vertical y con bifurcaciones (0.19.0):** pasillos, pozos y cruces, con zonas que se abren al hacer algo o al encontrar el pase de acceso. Ver «Mapa de una región».
-- **Modo Hard (0.17.0):** opción en la portada; chocar con las paredes hace daño.
+- **Región de salida y dificultad (0.46.0):** la partida empieza por la nave, luego la región y luego la dificultad. Solo se eligen regiones normales ya superadas, y cada dificultad pide haber superado esa región en la anterior. Sustituye a la opción Hard de la portada (0.17.0). Ver «Región, dificultad y modo Classic».
+- **Modo Classic (0.46.0):** solo fases laterales, las mejoras se conservan hasta el final, un impacto sin escudo destruye la nave y hay puntos con ranking.
 - **Los jefes no son esponjas (0.16.0):** cada uno tiene su mecánica y más vida, y ninguna fase se puede saltar. Ver «Jefes».
 - La ruleta no enseña el color ni la mejora hasta que para.
 - Los recursos ganados se cambian por mejoras permanentes en el taller.
@@ -195,6 +196,39 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - El efecto no actúa en el Slipstream, como las evoluciones; el daño extra sí.
 - Las naves que salen con el arma evolucionada tienen el efecto desde el principio.
 - Se explica en el hangar, al desbloquear la nave y en la carta de mejora. Primeros números: el autor los afinará.
+
+## Región, dificultad y modo Classic (0.46.0)
+
+Pedido por el autor: «empezar juego → seleccionas nave → seleccionas fase (solo normales, no laterales) → seleccionar dificultad», armas laterales hasta el nivel 15 y un modo clásico.
+
+**Región y dificultad**
+- **Pantallas:** portada (*Start game*) → hangar (*Choose region*) → `src/screens/stages.js` → partida. La portada pierde *Select ship*, porque *Start game* lleva al hangar, y la opción Hard.
+- **Qué se puede elegir** (`beaten` y `starts` en `src/rules/hangar.js`): Threshold Station siempre; las demás, si se venció a su jefe alguna vez (`boss<i>`, así que cuenta lo superado antes de esta versión). Hard pide haberla superado en Normal, y Extreme, en Hard (`hard<i>`, `extreme<i>`). Cuenta cada región cuyo jefe cae durante la partida, no solo la de salida, y lo ganado en una dificultad vale también para las de abajo.
+- **Dificultades** (`DARES` en `src/data/modes.js`, `g.dare`):
+
+| | Vida y daño de los enemigos | Amenaza | Muros |
+| --- | --- | --- | --- |
+| Normal | como siempre | como siempre | empujan (0,5 %) |
+| Hard | +50 % | sube un 50 % más rápido | quitan el 10 % |
+| Extreme | +100 % | sube un 100 % más rápido | quitan el 10 % |
+
+- La vida se aplica en `spawn` (y al jefe y a los enemigos laterales con `L.hard`); el daño, en `hurt`, `maul` y `strikeShip`; la amenaza, en la parte de `clock` que depende del tiempo, no en la de las regiones superadas. Como la vida también crece con la amenaza, en una partida larga la diferencia es mayor que ese 50 o 100 %. Los muros y los atrapes no se multiplican.
+- Se empieza a nivel 1 y profundidad 0 en la región elegida, y los portales siguen desde ahí. La última elección se recuerda. *Retry* y *New run* mantienen región y dificultad. En *Developer* hay un mando *Difficulty*.
+
+**Armas laterales hasta el 15**
+- `ARM_TOP = 15`: el nivel 15 vale lo mismo que valía el 10, y el camino se reparte en más pasos.
+- **Disparo cargado según el arma** (`LANE.wave.force` y `size`): con el arma a nivel 1 hace el 20 % de su daño y mide el 60 %; a nivel 15, lo de antes. Vale para los 92 disparos, rayos incluidos.
+
+**Modo Classic** (`CLASSIC` en `src/data/modes.js`, reglas en `src/rules/classic.js`, `g.classic`)
+- Doce fases laterales en orden fijo, con un solo portal entre una y la siguiente. Sin pantallas de mejora y sin el taller, para que las puntuaciones se puedan comparar. Los núcleos y las naves que se ganan sí se guardan.
+- **Naves:** tres. Cualquier impacto sin escudo destruye una; el escudo aguanta los suyos. Al perderla se conserva todo y vuelve con un golpe de escudo.
+- **Mejoras que solo están aquí:** *Option* (hasta 4 bolas que siguen la estela y disparan con la nave, a la mitad), *Barrier* (un golpe más de escudo, hasta 3), *Capacitor* (el disparo cargado se llena antes, hasta 4) y nave extra (la insignia del corazón, hasta 9). Sus insignias son la dorada del autor con uno de sus iconos (`scripts/badges.py`).
+- **Enemigos:** aguantan cada vez más de una fase a otra (`tough`, `hard`) porque el arsenal no se pierde. Desde la segunda fase solo una de cada dos presas deja insignia; la otra deja lingotes, que son puntos.
+- **Puntos:** por enemigo, escuadrón completo, insignia, lingote y jefe, y un premio al acabar cada fase por naves restantes y por no perder ninguna. Cada escuadrón completo sube el multiplicador hasta ×8, y perder una nave lo deja en ×1.
+- **Ranking:** los diez mejores de ese ordenador, con tres letras (`src/screens/ranking.js`, clave `ranking`). Las letras se cambian con arriba y abajo, con el teclado o con el ratón. Abortar también cierra la partida con su puntuación. *Reset progress* lo borra.
+- **Decisiones mías, por confirmar:** cambiar de arma en Classic no pierde la anterior: al volver a cogerla sigue donde estaba (`aside`), porque el autor pidió conservar las mejoras hasta el final. En la fase lateral de una partida normal se sigue empezando de cero, como él pidió. También son míos el orden de las fases, los valores de los puntos, y que perder una nave no quite mejoras.
+- **Medido:** el piloto automático, con 99 naves, termina las doce fases en 81 y 102 minutos de juego en dos de tres partidas; la tercera iba por la última al llegar al límite de 150. Con tres naves cae en la primera. Sirve para saber que se puede terminar, no para juzgar la dificultad.
+- **Probado:** `tests/modes.test.js` y las pantallas en navegador (elegir región y dificultad, partida Classic, final con letras y ranking).
 
 ## Cuelgue con The Devourer y torreta a ráfagas (0.45.1)
 
@@ -763,7 +797,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 
 **En la 0.19**, el piloto deja sitio a las esquinas de los pozos (`wide` en `tests/bot.js`), así que no se compara con lo de arriba: 5 victorias de 71, frente a 6 de 76 de la 0.18 con ese mismo piloto. Con la cúpula de la 0.19.1, que para también los disparos perforantes, 6 de 94, y los jefes duran lo mismo. Una partida ganada dura unos 17 minutos; antes, 9. Los tres últimos jefes tienen más vida (`BOSS_HP`), porque se llega con más nivel.
 
-**Hard** (`g.hard`, `WALL`): cada choque quita el 10 % del casco; en Normal, el 0,5 %. Las dos empujan la nave. No cuenta en *Ironbore* (los perfora) ni mientras se entra en un refugio.
+**Muros** (`g.hard`, `WALL`; en Hard y Extreme): cada choque quita el 10 % del casco; en Normal, el 0,5 %. Las dos empujan la nave. No cuenta en *Ironbore* (los perfora) ni mientras se entra en un refugio.
 
 **En la 0.23**, con la calibración, no se compara con lo de antes. El piloto, sin taller, cae entre los 33 y los 523 s, en la primera o la segunda región (8 de 8). Con medio taller se puede ganar (2 de 4 partidas terminadas a tiempo de medirlas, con Vanguard y Bastion; 18 a 28 minutos) y con el taller entero, 2 de 2. Son muestras pequeñas. `tests/pilot.test.js` comprueba ahora que se gana con medio taller. Fase lateral, con lo que trae la nave: sin mejoras la supera en 2 de 9; a media partida, en 4 de 9; con la nave muy mejorada, en 13 de 13, perdiendo de 0 a 3 naves. Solo la Hive Queen, sin mejoras y antes de heredar nada, en 8 de 12.
 

@@ -19,9 +19,11 @@ function round(g, b, dir) {
   let go; if (b.in) go = leave ? at(RING.outer + 60) : at(RING.orb + 24); else if (b.gate !== 'open' || leave) { if (Math.abs(wrap(now - Math.PI)) < .8 && far > RING.outer + 40) return dir; go = far < RING.outer + 26 ? at(RING.outer + 60, now) : at(RING.outer + 70, now + Math.max(-.5, Math.min(.5, wrap(Math.PI - now)))); } else go = Math.abs(off) < .3 ? at(RING.orb + 24) : at(RING.outer + 40, now + Math.max(-.5, Math.min(.5, off)));
   const dx = go[0] - p.x, dy = go[1] - p.y, l = Math.hypot(dx, dy) || 1; return l < 4 ? [0, 0] : [dx / l, dy / l];
 }
-export function drift({ seed = 7, route = [0, STAGE.slipstream], limit = 420, setup, each, theme, ship } = {}) {
-  const g = newGame({ seed, route, theme, ship }); g.pending = []; setup?.(g); const L0 = g.lane; let dir = [0, 0], n = 0, hits = 0, best = 0; const marks = [];
-  while (g.time < limit && g.state !== 'over' && g.lane && !g.lane.done) {
+export function drift({ seed = 7, route = [0, STAGE.slipstream], limit = 420, setup, each, theme, ship, dare, classic = false, stages = 12 } = {}) {
+  const g = newGame({ seed, route, theme, ship, dare, classic }); g.pending = []; setup?.(g); const L0 = g.lane; let dir = [0, 0], n = 0, hits = 0, best = 0; const marks = [];
+  while (g.time < limit && g.state !== 'over' && g.state !== 'win' && g.lane && (classic ? g.classic.stage < stages : !g.lane.done)) {
+    // Between stages: into the portal, by what is left to pick up.
+    if (g.lane.done) { const p = g.player, to = g.items.find(o => o.kind === 'power') || g.portals[0], dx = to.x - p.x, dy = to.y - p.y, l = Math.hypot(dx, dy) || 1, was = g.classic.stage; step(g, { x: l > 5 ? dx / l : 0, y: l > 5 ? dy / l : 0 }); if (g.classic.stage !== was) marks.push([was + 1, Math.round(g.time), g.classic.ships, g.classic.score, g.classic.kit.gun, Object.entries(g.classic.kit.arms).map(q => q.join('')).join(' ')].join(' ')); continue; }
     if (g.state === 'shop') { buy(g, 0); if (g.state === 'shop') leaveShop(g); continue; } const p = g.player, L = g.lane, b = L.boss && !L.boss.gone ? L.boss : null, bees = b?.warded ? g.foes.filter(f => f.role === 'bee' && f.x > p.x + 20) : [];
     if (n++ % 5 === 0) {
       const item = g.items.find(o => (o.kind === 'power' || o.kind === 'repair') && o.x > p.x - 120 && o.x < p.x + 330), other = item?.what && swaps(g, inside(item)), foe = bees.sort((a, c) => a.x - c.x)[0] || b || g.foes.filter(f => f.x > p.x + 30 && f.x < L.x + g.view.w).sort((a, c) => a.x - c.x)[0], row = item ? item.y : foe === b && b ? b.own?.core ? b.y + b.own.core[1] * b.side : b.y : foe ? foe.y : MID * TILE, col = item ? item.x - (other ? 115 : 0) : L.x - g.view.w * .5; let least = 1e9;

@@ -22,7 +22,7 @@ export const PHASES = [...THEMES.map(t => ({ kind: 'lane-' + t.art, phase: true,
 export const STARTS = [['The start', 0], ['A quarter in', .25], ['Halfway', .5], ['Three quarters in', .75]];
 
 export const HUNTS = ['Off', 'Normal', '1 minute left', 'Full: it comes'], WORKS = ['Nothing', 'Yours', 'Everything'], NOTHING = () => ({ weapons: {}, modules: {}, evolved: {}, fused: {}, amps: {}, power: {} });
-export const PLAN = () => ({ boss: 'bastion', start: 0, ship: 'vanguard', depth: 0, minute: 0, level: 1, work: 1, hunt: 0, safe: 0, gun: 'focus', guns: 1, missile: '', missiles: 1, gear: NOTHING() });
+export const PLAN = () => ({ boss: 'bastion', start: 0, ship: 'vanguard', depth: 0, minute: 0, level: 1, dare: 0, work: 1, hunt: 0, safe: 0, gun: 'focus', guns: 1, missile: '', missiles: 1, gear: NOTHING() });
 
 // Something on board, with everything that it is made of.
 function fit(g, id) {
@@ -37,8 +37,8 @@ export function equip(g, gear) {
 export { rival };
 const works = (plan, perks) => [{}, perks, Object.fromEntries(Object.entries(PERKS).map(([id, p]) => [id, p.max]))][plan.work] || {}, rival = plan => [...RIVALS, ...PHASES].find(r => r.kind === plan.boss) || RIVALS[0], before = n => Array.from({ length: n }, (_, i) => i ? 1 + (i - 1) % 3 : 0);
 
-export function trial(plan, { seed = 7, perks = {}, found = [], hard = false } = {}) {
-  const r = rival(plan), lane = STAGES[r.stage].lane, g = newGame({ seed, route: [...before(plan.depth + (lane ? 1 : 0)), r.stage], theme: r.theme, ship: plan.ship, perks: works(plan, perks), found, hard, known: { devourer: 1, reach: plan.depth + 1 } }), p = g.player;
+export function trial(plan, { seed = 7, perks = {}, found = [] } = {}) {
+  const r = rival(plan), lane = STAGES[r.stage].lane, g = newGame({ seed, route: [...before(plan.depth + (lane ? 1 : 0)), r.stage], theme: r.theme, ship: plan.ship, perks: works(plan, perks), found, dare: plan.dare || 0, known: { devourer: 1, reach: plan.depth + 1 } }), p = g.player;
   g.time = plan.minute * 60; g.head = 0; g.pending = []; g.level = plan.level; g.tier = Math.max(g.tier, tierOf(plan.depth + 1)); g.events.length = 0; g.safe = !!plan.safe; g.hope = HOPE_MAX; equip(g, plan.gear); g.threat = threatOf(g);
   const s = stats(g); p.hull = s.hull; p.charges = s.charges; const hunt = r.kind === 'devourer' ? 3 : plan.hunt; g.slain = !hunt; if (hunt) g.doom = [0, Math.max(g.time + DEVOURER.warn + 1, DEVOURER.at + DEVOURER.extra * plan.depth), g.time + DEVOURER.warn, g.time][hunt]; if (hunt === 3) g.woken = true;
   if (lane) {
@@ -56,7 +56,7 @@ function buried(g, holds) {
 }
 export const threatOf = g => 1 + Math.floor(clock(g) / THREAT);
 // The threat that a plan gives, to show it before starting.
-export const threatAt = plan => threatOf({ time: plan.minute * 60, away: 0, head: 0, here: 0, depths: [plan.depth] });
+export const threatAt = plan => threatOf({ time: plan.minute * 60, away: 0, head: 0, here: 0, dare: plan.dare || 0, depths: [plan.depth] });
 // The Devourer, now, whatever was left.
 export function summon(g) { if (g.beast) return; g.slain = false; g.woken = true; g.doom = g.time; }
 // What a ship of that level could carry: it goes up one by one with the offers of the game, evolving whenever it can.

@@ -1,4 +1,4 @@
-# Veilfarers Survivors: The Approach (0.45)
+# Veilfarers Survivors: The Approach (0.46)
 
 Juego de naves en 2D con exploración y mejoras al estilo de *Vampire Survivors*. Se juega en local. **Los textos del juego están en inglés**; esta documentación, en español.
 
@@ -27,9 +27,11 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 - **Mapas en vertical, con puertas.** Pasillos, pozos y cruces. La puerta ámbar pide el pase de acceso, la verde su consola, la roja vencer a su guardián, y la azul, la del jefe, las dos misiones.
 - **Salas ocultas.** Algunas paredes se rompen y descubren salas que no están en el mapa: cofres especiales, tres naves que solo están ahí, un portal o un jefe secreto. Nunca hacen falta para seguir.
 - **Siempre dos caminos.** Tras cada jefe se elige entre dos caminos, y no se vuelve atrás. Desde la cuarta región uno de los dos acaba la partida y el otro sigue. Ciertas combinaciones de regiones abren un portal a una sala secreta.
-- ***The Slipstream*.** Tras la primera región, y luego cada tres, se abre un tercer portal en el centro: una fase lateral clásica, con objetos que suben de nivel 1 a 10, disparo cargado y jefe propio. Es opcional; la nave entra con su arma principal, su poder y sus mejoras pasivas, y el resto del arsenal vuelve al salir. Hay doce escenarios, con torretas, sierras, pistones, serpientes y compuertas, y un jefe distinto en cada uno. Hay tres naves; el escudo aguanta un golpe y vuelve a los 2 minutos, y cada golpe más quita entre un cuarto y la mitad del casco. Cada nave tiene su disparo cargado; quien la supera elige un arma élite, y sin perder ninguna gana una nave.
+- ***The Slipstream*.** Tras la primera región, y luego cada tres, se abre un tercer portal en el centro: una fase lateral clásica, con objetos que suben de nivel 1 a 15, disparo cargado (más fuerte cuanto mayor es el nivel del arma) y jefe propio. Es opcional; la nave entra con su arma principal, su poder y sus mejoras pasivas, y el resto del arsenal vuelve al salir. Hay doce escenarios, con torretas, sierras, pistones, serpientes y compuertas, y un jefe distinto en cada uno. Hay tres naves; el escudo aguanta un golpe y vuelve a los 2 minutos, y cada golpe más quita entre un cuarto y la mitad del casco. Cada nave tiene su disparo cargado; quien la supera elige un arma élite, y sin perder ninguna gana una nave.
 - **Jefes.** Cada uno llama a sus propias oleadas y tiene sus ataques y defensas; dos duermen hasta que te acercas y tres cambian de forma.
-- **Hard.** Opción en la portada: chocar con las paredes quita el 10 % del casco; en Normal, un 0,5 %.
+- **Empezar.** *Start game*: eliges nave, después región y después dificultad. Al principio solo está abierta la primera región; cada una se abre al vencer a su jefe.
+- **Dificultades.** *Hard* se abre en cada región al superarla en Normal: los muros hacen daño, los enemigos pegan y aguantan un 50 % más y la amenaza sube un 50 % más rápido. *Extreme* se abre al superarla en Hard, y es todo un 100 %.
+- **Modo *Classic*.** Las doce fases laterales seguidas, con tres naves. Un impacto sin escudo destruye la nave, las mejoras se conservan hasta el final y hay insignias propias: *options* que vuelan y disparan contigo, barreras, condensadores y naves extra. Se juega por puntos, con un ranking de diez puestos.
 - **Dientes y raíces.** El jefe de la fase de carne los hace salir del suelo y del techo, y el del bosque hace lo mismo con raíces.
 - **Jefes con mecánica.** Cada uno se protege a su manera, y hay que descubrirlo jugando: solo hay pistas en la imagen y en el sonido, nunca un texto. *The Trench*, por ejemplo, solo se vence desde su estómago, y *The Hive Queen* cruza la pantalla entera a la carga.
 - **Mueren a lo grande.** El cuerpo de un jefe se desmonta, cae y estalla durante diez segundos antes de la explosión final.

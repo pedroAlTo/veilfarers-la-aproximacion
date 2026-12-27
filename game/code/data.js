@@ -58,6 +58,28 @@ define(['exports'], (function (exports) { 'use strict';
     } return { ...f, ranks, say };
   }
 
+  // The ways to play: how hard a run is, and the Classic mode.
+  // Hard and Extreme open for each region once it has been beaten one step below. `foes`: how much harder the enemies hit and how much more they hold. `threat`: how much faster the threat rises. `walls`: whether touching a wall hurts.
+  const DARES = [
+    { id: 'normal', name: 'Normal', text: 'Walls only push you back.', foes: 1, threat: 1, walls: false },
+    { id: 'hard', name: 'Hard', text: 'Walls hurt. Enemies hit 50% harder and hold 50% more. The threat rises 50% faster.', foes: 1.5, threat: 1.5, walls: true },
+    { id: 'extreme', name: 'Extreme', text: 'Walls hurt. Enemies hit twice as hard and hold twice as much. The threat rises twice as fast.', foes: 2, threat: 2, walls: true },
+  ];
+  // The Classic mode: the twelve side-scrolling stages in a row, one hit for each ship, and points.
+  const CLASSIC = {
+    // The way, by the `art` of THEMES. What asks for more hands goes last.
+    order: ['01', '02', '04', '07', '03', '11', '08', '09', '06', '05', '12', '10'], ships: 3, most: 9,
+    // What the ship picks up is kept to the end, so its enemies go on from where those of the stage before were. For each stage, how much they hold where it starts; the next number is where it ends. `hard`: the same for its bosses.
+    tough: [1.4, 3.4, 5.4, 7, 8.3, 9.4, 10.4, 11.3, 12.2, 13, 13.8, 14.6, 15.4], hard: [1, 1.7, 2.4, 3, 3.5, 3.9, 4.3, 4.6, 4.9, 5.2, 5.5, 5.8], shots: .035, // and what their shots gain in speed with each stage
+    coil: .18, // how much sooner the charged shot is full with each capacitor
+    // What the badges bring, by turns. A `life` is one more ship here. As nothing is lost on the way, from the second stage on only one of each `spare` is a badge, and the others leave ingots.
+    bag: ['gun', 'missile', 'gun', 'option', 'shield', 'gun', 'missile', 'speed', 'gun', 'barrier', 'missile', 'gun', 'life', 'gun', 'missile', 'option', 'gun', 'coil', 'missile', 'gun', 'shield', 'missile'], spare: 2,
+    // Points. `foe`: for each point of life of what falls, as its table says (FLIERS). `squad`: a whole one; each one also raises the multiplier, up to `chain`, and losing a ship puts it back to one.
+    // `badge`: each one, and `spare` when it has nothing left to give. `boss`: and `deeper`, more for each stage. `clear`: at the end of a stage, for each ship left; `whole`: with none lost in it.
+    points: { foe: 6, least: 50, squad: 1000, chain: 8, badge: 500, spare: 5000, credit: 250, boss: 50000, deeper: 10000, clear: 5000, whole: 30000 },
+    places: 10, // of the ranking
+  };
+
   // The weapons that open with the way (tiers 2 to 4). What each one does is in rules/arsenal.js; how it looks, in draw/arsenal-show.js.
   // Each column has the values of the five levels, or a single one for all of them. `code`: its name in docs/evoluciones.
   // A tier opens for good the first time a run enters the region `opens` without dying. The way counts without its secret rooms.
@@ -538,7 +560,7 @@ define(['exports'], (function (exports) { 'use strict';
   const LANE = {
     pace: { fly: .78, shot: .72, boss: .85, wind: .6 }, // how fast everything else goes there: what flies, its shots, the bosses, and what they drag with
     length: 864, scroll: 48, half: 17, stop: 810, // tiles of the way; units a second; half its height; where the screen stops for the boss
-    speed: 89, faster: 14, option: { most: 3, share: .6, gap: 15 }, burst: 3, press: .42, // what one press of the button lasts, at least `burst` rounds
+    speed: 89, faster: 14, option: { most: 4, share: .5, gap: 15 }, burst: 3, press: .42, // what one press of the button lasts, at least `burst` rounds
     // How much harder everything there is at the start and at the end of the way, over FLIERS; `bulk`: part of it for the gunship in the middle; `boss`: the same for the bosses.
     tough: [1.4, 4.2], bulk: .4, boss: 1.6, gives: .6, // and the part of a squadron that has to fall for it to leave its capsule
     // The fire button: each press is a `burst` of rounds, and holding it fills the charged shot of the ship (lane-shots.js), that leaves when it is let go. `least`: how full it has to be.
@@ -546,7 +568,8 @@ define(['exports'], (function (exports) { 'use strict';
     // run does not sweep the stage; `power`: part of the blow of the ship power that gets through; `bare`: the same when nobody aims it at the open spot of a boss. `cells`: each so many cells of shield, one more hit; `most`: hits, at most.
     // `plate`: what a point of armour takes off a blow, and `least`, what is left of it at best. `hope`: what each enemy charges the ship power.
     aboard: { soft: .4, top: 1.9, power: .8, bare: .6, open: .5, cells: 2, most: 3, plate: .02, least: .6, hope: 1.6, pace: [.75, 1.4], mend: .4 },
-    wave: { fill: 2.6, least: .3, dmg: [60, 420]},
+    // `force`: what part of it there is with the gun at level 1 and at the last one: the charged shot grows with the gun. `size`: the same, for how large it is.
+    wave: { fill: 2.6, least: .3, dmg: [60, 420], force: [.2, 1], size: [.6, 1]},
     // Three ships, each with its whole hull. With the three of them lost, the stream throws the ship out: the run goes on with half its hull and without the prize.
     lives: 3, down: 1.3, safe: 2.6, thrown: .5,
     // Part of the hull that a blow takes: small shots and small ships; the rest of what flies, and machines; rays and bosses. The shield takes one blow, whatever it is, and is back after `mend` seconds.
@@ -977,15 +1000,15 @@ define(['exports'], (function (exports) { 'use strict';
     bubble: s('Bubble Stream', 'Bubbles that float, bounce and burst', c(8, .16, { fan: 1.6, v: 230, slow: .5, r: 15, look: 'orb', bounce: true, life: 2, pop: c(3, .08, { ring: true, r: 6 }) })),
   };
 
-  // What is picked up in the Slipstream. Each thing goes from level 1 to 10 by taking the same one again. Each pair of numbers: what it is worth at level 1 and at level 10.
-  const ARM_TOP = 10;
+  // What is picked up in the Slipstream. Each thing goes from level 1 to 15 by taking the same one again. Each pair of numbers: what it is worth at level 1 and at the last one.
+  const ARM_TOP = 15;
   // One gun at a time: another one starts at level 1, and the one before is lost. `every`: seconds between shots. `size`: how large each one is drawn. All of them start slow, weak and narrow, and grow with each badge.
   const GUNS = {
     // More shots, a wider arc and harder shots.
     spread: { name: 'Spread Shot', icon: 'cluster', tone: 'orange', every: [.38, .14], dmg: [5, 11], n: [2, 9], arc: [.1, 1.6], size: [.4, .8], v: 600 },
     // Everything to the front: harder and faster.
     focus: { name: 'Focused Shot', icon: 'cannon', tone: 'cyan', every: [.34, .075], dmg: [9, 32], n: [1, 3], size: [.5, 1.25], v: 680 },
-    // Goes through the whole screen and hits all that is on its line at once. At level 10 it does not go out while the ship fires.
+    // Goes through the whole screen and hits all that is on its line at once. At the last level it does not go out while the ship fires.
     laser: { name: 'Laser', icon: 'laser', tone: 'violet', every: [1.15, .3], dmg: [18, 62], w: [2.5, 16], beat: .08, steady: 25 },
   };
   // They leave with the gun, at their own pace. One kind at a time, as with the guns. `n`: how many leave.
@@ -996,7 +1019,9 @@ define(['exports'], (function (exports) { 'use strict';
     // One every so often, and a great blast that also puts out the shots.
     atomic: { name: 'Atomic Missile', icon: 'gravbomb', tone: 'green', every: [8, 4.5], dmg: [280, 1300], n: [1, 1], v: 230, r: [110, 200], far: 300 },
   };
-  const HELP = { speed: { name: 'Speed', icon: 'speed', tone: 'gold', top: 5 }, shield: { name: 'Shield restored', icon: 'shield', tone: 'cyan' }, life: { name: 'Hull repaired', icon: 'repair', tone: 'green', part: .35 } };
+  const HELP = { speed: { name: 'Speed', icon: 'speed', tone: 'gold', top: 5 }, shield: { name: 'Shield restored', icon: 'shield', tone: 'cyan' }, life: { name: 'Hull repaired', icon: 'repair', tone: 'green', part: .35 },
+    // Only in the Classic mode. An option goes behind the ship and fires with it; a barrier is one more hit for the shield; a capacitor fills the charged shot sooner.
+    option: { name: 'Option', icon: 'suns', tone: 'orange', top: 4 }, barrier: { name: 'Barrier', icon: 'field', tone: 'violet', top: 3 }, coil: { name: 'Capacitor', icon: 'perk-hope', tone: 'cyan', top: 4 } };
   const LANE_ARMS = { ...GUNS, ...MISSILES, ...HELP };
   // What the capsules carry, by turns. One of guns or of missiles changes of kind every `turn` seconds, and does not change while the ship is near: whoever waits, chooses.
   const BAG = ['gun', 'missile', 'gun', 'shield', 'missile', 'gun', 'speed', 'gun', 'missile', 'life', 'gun', 'missile'], CAPSULE = { gun: Object.keys(GUNS), missile: Object.keys(MISSILES), turn: 4.5 };
@@ -2144,10 +2169,12 @@ define(['exports'], (function (exports) { 'use strict';
   exports.CAPSULE = CAPSULE;
   exports.CELL = CELL;
   exports.CHARGED = CHARGED;
+  exports.CLASSIC = CLASSIC;
   exports.COLUMN = COLUMN;
   exports.COLUMNS = COLUMNS;
   exports.CORES = CORES;
   exports.CURRENTS = CURRENTS;
+  exports.DARES = DARES;
   exports.DEN = DEN;
   exports.DEVOURER = DEVOURER;
   exports.DOME = DOME;

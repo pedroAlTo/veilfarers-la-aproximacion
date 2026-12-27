@@ -6,7 +6,7 @@ import { might, sharp, slips, stung } from './fleet.js';
 import { aimed, seasoned, pace, sting, fallen, broken } from './flagships.js';
 import * as house from './houses.js';
 import { did, scar, clean } from './deeds.js';
-import { QUEEN, SECRET, LEAK, PLATED, DRAG, STRIDE, SURGE, WALL, BLOW, CELL, TRAPPED, paceOf, BOSSES, FAIR, FIGHT, WEAPONS, MODULES, FUSIONS, FOES, STAGES, ITEMS, TIERS, POWER, LOGS, SHIPS, CORES, RICH, DEVOURER, UNVEIL, MAX_LEVEL, topOf, TOP_RANK, AMPS, AMP_TOP, AMP_REPAIR, SWEEP, RAISE, same, WEAPON_SLOTS, MODULE_SLOTS, THREAT, RISE, LATE, LENGTH, REGION_TIME, tierOf } from '../data/index.js';
+import { QUEEN, SECRET, LEAK, PLATED, DRAG, STRIDE, SURGE, WALL, BLOW, CELL, TRAPPED, paceOf, BOSSES, FAIR, FIGHT, WEAPONS, MODULES, FUSIONS, FOES, STAGES, ITEMS, TIERS, POWER, LOGS, SHIPS, CORES, RICH, DEVOURER, UNVEIL, MAX_LEVEL, topOf, TOP_RANK, AMPS, AMP_TOP, AMP_REPAIR, SWEEP, RAISE, same, WEAPON_SLOTS, MODULE_SLOTS, THREAT, RISE, DARES, CLASSIC, STAGE, LATE, LENGTH, REGION_TIME, tierOf } from '../data/index.js';
 import { guarded, HABITS } from './bestiary.js';
 import { createWorld, arena, solidAt, slide, sight, rayLength, clearTile, flow, arrives, downhill, boxHits, within, LEGS, TILE, MAP_W, MAP_H, REGION_W, WORLD_H, PANEL, MID } from './world.js';
 import { MAIN, home, depth, grade, crowdOf, bossLife, levelLife, levelBlow, depthsOf, openPortals, stepPortals, arrive, nextPortal } from './routes.js';
@@ -18,6 +18,7 @@ import { among, gatherCrowd, partCrowd } from './crowd.js';
 import { stepMantis } from './mantis.js';
 import { go, stepBoss, stepRays, clearField, endAct } from './acts.js';
 import { stepLane, struck, touches, chip } from './lane.js';
+import { record } from './classic.js';
 import { stepRig, isRig, heads, walled } from './rigs.js';
 import { breaks } from './ward.js';
 import { stepDen } from './den.js';
@@ -44,10 +45,11 @@ export const one = (g, list) => Array.isArray(list) ? list[Math.floor(g.rng() * 
 export const turnTo = (a, to, most) => { const d = Math.atan2(Math.sin(to - a), Math.cos(to - a)); return a + clamp(d, -most, most); };
 
 export const solid = (g, x, y) => solidAt(g.world, x, y);
-// `route`: the regions taken so far, one for each leg. `stage`: how many legs are already behind. `known`: what was done in other games.
-export function newGame({ seed = 7, stage = 0, ship = 'vanguard', missions, perks = {}, found = [], route, known = {}, theme, hard = false } = {}) {
+// `dare`: how hard, over DARES. `classic`: the side stages in a row (rules/classic.js). `route`: the regions taken so far, one for each leg. `stage`: how many legs are already behind. `known`: what was done in other games.
+export function newGame({ seed = 7, stage = 0, ship = 'vanguard', missions, perks = {}, found = [], route, known = {}, theme, dare = 0, classic = false } = {}) {
+  if (classic) { route = [STAGE.slipstream]; theme = CLASSIC.order[0]; perks = {}; dare = 0; }
   const way = route ? [...route] : Array.from({ length: stage + 1 }, (_, i) => MAIN[i] ?? 1 + i % 3); stage = way.length - 1; const depths = depthsOf(way), step = depths[stage], world = createWorld(seed, way, stage, theme), none = () => Array(LEGS).fill(0), g = {
-    seed, world, ship, hard, healed: 0, perks, found, known, route: way, depths, portals: [], rng: mulberry(seed), time: 0, away: 0, head: step * REGION_TIME, threat: 1, sweep: 0, stage, here: stage, stay: 0, state: 'play', ids: 0, events: [], view: { w: 480, h: 270 },
+    seed, world, ship, dare, hard: DARES[dare].walls, classic: classic ? record() : null, healed: 0, perks, found, known, route: way, depths, portals: [], rng: mulberry(seed), time: 0, away: 0, head: step * REGION_TIME, threat: 1, sweep: 0, stage, here: stage, stay: 0, state: 'play', ids: 0, events: [], view: { w: 480, h: 270 },
     player: { x: (stage * REGION_W + 9) * TILE, y: MID * TILE, vx: CRUISE, vy: 0, dir: 1, turn: 0, hull: SHIPS[ship].hull, inv: 1, charges: 0, calm: 0, kx: 0, ky: 0, trail: [] },
     weapons: { ...SHIPS[ship].start }, evolved: {}, power: {}, modules: {}, fused: {}, amps: {}, spent: {}, gulp: 0, gulpWait: 0, darks: [], lastDark: -9, surge: 0, salvo: 0, salvoWait: 1, turret: null, run: 0, stuck: 0, timers: {}, orbit: 0, over: 0,
     lane: null, foes: [], shots: [], bullets: [], shards: [], items: [], lines: [], beams: [], lashes: [], rays: [], cover: null, pearls: [], options: [], zones: [], allies: [],
@@ -55,7 +57,7 @@ export function newGame({ seed = 7, stage = 0, ship = 'vanguard', missions, perk
     level: 1, xp: 0, pending: ['level'], credits: 0, hope: 0, fear: 0, kills: 0, spawnWait: 1, crateWait: 16, pull: 0, offers: null, shop: null, rerolls: 0, extras: 0, taken: false, beast: null, scent: null, woken: false, doom: DEVOURER.at, slain: false, scale: false,
     fx: [], snares: { near: [], drops: [] }, kit: kit(), from: step, tier: Math.max(1, tierOf(known.reach || 0)), beacons: none(), bossOf: none(), pass: null, secrets: 0, secretTotal: 0, note: 0, flow: null, flowWait: 0,
   };
-  const born = SHIPS[ship].evolved; if (born) { g.weapons[born] = MAX_LEVEL; g.evolved[born] = 1; g.spent[born] = 'evo_' + born; }
+  if (classic) g.pending = []; const born = SHIPS[ship].evolved; if (born) { g.weapons[born] = MAX_LEVEL; g.evolved[born] = 1; g.spent[born] = 'evo_' + born; }
   for (let i = 0; i < stage; i++) { g.bossOf[i] = 2; g.beacons[i] = BEACONS; } for (let i = 0; i < step * 7; i++) g.pending.push('level'); g.level += step * 7; settle(g, stage); arrive(g, stage);
   g.player.charges = stats(g).charges; g.player.hull = stats(g).hull; emit(g, 'stage', { index: stage, kind: way[stage], depth: step }); g.fresh = true; return g;
 }
@@ -65,7 +67,7 @@ export function settle(g, leg) {
   for (const m of world.marks) {
     if (m.region !== leg || m.kind === 'beacon') continue; if (m.secret) g.secretTotal++;
     if (m.kind === 'turret') { if (!guns || g.foes.some(f => Math.abs(f.x - m.x) < 40 && Math.abs(f.y - m.y) < 24)) continue; if (solidAt(world, m.x, m.y + TILE)) seat(one(g, guns[0]), m.x, m.y + TILE / 2, 1); else if (solidAt(world, m.x, m.y - TILE)) seat(guns[1], m.x, m.y - TILE / 2, -1); else spawn(g, 'turret', m.x, m.y); }
-    else if (m.kind in GUN) seat(one(g, guns[GUN[m.kind]]), m.x, m.y, m.side || 0); else if (m.kind === 'nest') seat('spores', m.x, m.y, 1); else if (m.kind === 'sleeper') spawn(g, m.who, m.x, m.y, { asleep: true, region: leg, plain: true }); else if (m.kind === 'guard') { const f = spawn(g, one(g, elites), m.x, m.y, { asleep: true, region: leg, door: m.door }); f.hp = f.maxHp = FOES[f.kind].hp * RISE.hp(depth(g, leg) * REGION_TIME) * 1.2; }
+    else if (m.kind in GUN) seat(one(g, guns[GUN[m.kind]]), m.x, m.y, m.side || 0); else if (m.kind === 'nest') seat('spores', m.x, m.y, 1); else if (m.kind === 'sleeper') spawn(g, m.who, m.x, m.y, { asleep: true, region: leg, plain: true }); else if (m.kind === 'guard') { const f = spawn(g, one(g, elites), m.x, m.y, { asleep: true, region: leg, door: m.door }); f.hp = f.maxHp = FOES[f.kind].hp * RISE.hp(depth(g, leg) * REGION_TIME) * 1.2 * rough(g); }
     else if (m.kind === 'hulk') { const id = Object.keys(SHIPS).find(k => SHIPS[k].found === g.route[leg] && !g.found.includes(k)); g.items.push(id ? { ...m, t: 0, still: true, ship: id } : { ...m, kind: 'core', t: 0, still: true, value: CORES.wreck }); } else g.items.push({ ...m, t: 0, still: true, value: 5 });
   }
 }
@@ -147,10 +149,12 @@ export function reroll(g) { if (g.state !== 'shop' || g.taken || g.chain || g.of
 export function leaveShop(g) { if (!g.taken || g.chain) return; g.offers = null; g.state = 'play'; g.pending.shift(); g.player.inv = Math.max(g.player.inv, .8); }
 
 // ── Damage ─────────────────────────────────────────────────────────────────────────────────
-export const clock = g => { const t = g.time - g.away; return t * DRAG + SURGE.k * Math.max(0, t - SURGE.from) ** 2 + depth(g) * STRIDE + g.head; }; // `away`: seconds in the Slipstream, which do not count. // A region tried again keeps the strength its enemies had.
+export const clock = g => { const t = g.time - g.away; return (t * DRAG + SURGE.k * Math.max(0, t - SURGE.from) ** 2) * DARES[g.dare].threat + depth(g) * STRIDE + g.head; }; // `away`: seconds in the Slipstream, which do not count. // A region tried again keeps the strength its enemies had.
+// How much harder the enemies are for the difficulty of the run.
+export const rough = g => DARES[g.dare].foes;
 export function spawn(g, kind, x, y, extra = {}) {
   // Fixed ones are born with the map, so they grow by step. A boss is stronger the later the ship reaches it.
-  const f = FOES[kind], late = depth(g), champ = !f.boss && !f.elite && !f.fixed && f.dmg > 0 && f.xp > 0 && !f.lone && !extra.plain && g.rng() < Math.min(RISE.most, RISE.champion * (g.threat - 2)), hp = (f.boss ? levelLife(kind, bossLife(kind, late) * (1 + RISE.boss * late) * (1 + clamp((clock(g) - REGION_TIME * (late + 1)) / 400, -.15, 1.2)), g.level) : f.lone ? f.hp : f.hp * (f.fixed ? f.blast ? 1 : RISE.hp(late * REGION_TIME) : RISE.hp(clock(g)))) * (champ ? 3 : 1);
+  const f = FOES[kind], late = depth(g), champ = !f.boss && !f.elite && !f.fixed && f.dmg > 0 && f.xp > 0 && !f.lone && !extra.plain && g.rng() < Math.min(RISE.most, RISE.champion * (g.threat - 2)), hp = (f.boss ? levelLife(kind, bossLife(kind, late) * (1 + RISE.boss * late) * (1 + clamp((clock(g) - REGION_TIME * (late + 1)) / 400, -.15, 1.2)), g.level) : f.lone ? f.hp : f.hp * (f.fixed ? f.blast ? 1 : RISE.hp(late * REGION_TIME) : RISE.hp(clock(g)))) * (champ ? 3 : 1) * (f.dmg > 0 && !f.blast ? rough(g) : 1);
   const foe = { id: ++g.ids, kind, x, y, hp, maxHp: hp, t: 0, dir: x > (g.player?.x || 0) ? -1 : 1, wait: 1 + g.rng() * 1.5, flash: 0, seed: g.rng() * 6.28, slow: 0, pearl: 0, champ, ...extra }; if (f.boss) foe.since = g.time; g.foes.push(foe); return foe;
 }
 // How much faster a weapon is because of an evolution of its own.
@@ -179,7 +183,7 @@ export const drop = (g, x, y, kind, value = 1) => g.items.push({ x, y, kind, val
 export function hitTile(g, x, y, dmg) { if (g.den) return; if (g.lane) return chip(g, x, y, dmg); const i = Math.floor(y / TILE) * MAP_W + Math.floor(x / TILE), hp = g.world.hp.get(i); if (hp == null) return; if (hp > dmg) { g.world.hp.set(i, hp - dmg); g.world.changed.push(i); return; } const panel = g.world.tiles[i] === PANEL; clearTile(g.world, i); emit(g, 'crumble', { x: (i % MAP_W + .5) * TILE, y: (Math.floor(i / MAP_W) + .5) * TILE, panel }); if (panel && g.rng() < .12) drop(g, (i % MAP_W + .5) * TILE, (Math.floor(i / MAP_W) + .5) * TILE, 'credit'); }
 export function hurt(g, amount, why = '') {
   const p = g.player; if (p.inv > 0 || g.state !== 'play' || dodge(g) || slips(g) || house.phased(g)) return false; g.fear = Math.min(FEAR_MAX, g.fear + 4 * g.kit.mul.fear); dropCapsule(g);
-  if (why !== 'wall') amount *= BLOW * fury(g) / stats(g).resist; if (p.charges > 0) { const left = wear(g, amount * (why.startsWith('bullet') ? 1 - SHIPS[g.ship].screen : 1)); if (left <= 1) { const n = amount * LEAK * Math.max(1 - PLATED, 1 - stats(g).armour / amount); p.hull = Math.max(1, p.hull - n); emit(g, 'number', { x: p.x, y: p.y - 22, value: Math.max(1, Math.round(n)), hurt: true }); p.inv = stats(g).safe + .2; wounded(g, amount, true); return true; } amount = left; }
+  if (why !== 'wall') amount *= BLOW * rough(g) * fury(g) / stats(g).resist; if (p.charges > 0) { const left = wear(g, amount * (why.startsWith('bullet') ? 1 - SHIPS[g.ship].screen : 1)); if (left <= 1) { const n = amount * LEAK * Math.max(1 - PLATED, 1 - stats(g).armour / amount); p.hull = Math.max(1, p.hull - n); emit(g, 'number', { x: p.x, y: p.y - 22, value: Math.max(1, Math.round(n)), hurt: true }); p.inv = stats(g).safe + .2; wounded(g, amount, true); return true; } amount = left; }
   lose(g, amount, why); return true;
 }
 // A blow wears the shield down, and only what the shield cannot hold goes on to the hull. It gives back that part.
@@ -189,7 +193,7 @@ function wear(g, amount) { const p = g.player, need = amount / cell(g), took = M
 export function mendShield(g, cells) { const p = g.player, top = stats(g).charges, was = p.charges; if (was >= top) return; p.charges = Math.min(top, was + cells); if (p.charges === top) emit(g, 'recharge'); }
 // The blow of a boss whose rule has not been played. The shield does not stop it: a cell takes off a part. Nor does the moment of safety after a smaller hit; that of a power does.
 export function maul(g, share, why = '', more = fury(g) / stats(g).resist) {
-  const p = g.player, s = stats(g); if (g.state !== 'play' || p.mauled > 0 || p.inv > (p.sore || 0) + .05) return false; let n = Math.min(.85, share * BLOW * more); if (p.charges > 0) { const part = Math.min(1, p.charges); wear(g, part * cell(g)); n *= 1 - .4 * part; } p.mauled = 1.5; emit(g, 'maul', { x: p.x, y: p.y, why }); lose(g, s.hull * n + s.armour, why); return true;
+  const p = g.player, s = stats(g); if (g.state !== 'play' || p.mauled > 0 || p.inv > (p.sore || 0) + .05) return false; let n = Math.min(.85, share * BLOW * rough(g) * more); if (p.charges > 0) { const part = Math.min(1, p.charges); wear(g, part * cell(g)); n *= 1 - .4 * part; } p.mauled = 1.5; emit(g, 'maul', { x: p.x, y: p.y, why }); lose(g, s.hull * n + s.armour, why); return true;
 }
 // Caught inside something that shuts: half of the hull, whatever it had to protect it.
 export function caught(g, why) { const p = g.player; p.inv = p.mauled = 0; p.charges = 0; return maul(g, TRAPPED / BLOW, why, 1); }

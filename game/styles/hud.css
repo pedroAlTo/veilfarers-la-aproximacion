@@ -40,3 +40,5 @@
 /* In the Slipstream the big button loads the shot of the ship; its power has another one, over it. */
 #power{display:none;bottom:84px;height:46px;font-size:18px}.drift #power{display:block}
 #speed{position:fixed;left:14px;top:70px;z-index:9;margin:0;padding:8px 12px;background:#050b11d9;color:#d8fff8;font:15px/1.35 'Smooch Sans',sans-serif;pointer-events:none}
+/* The Classic mode has points in place of the threat, and no levels. */
+#hud.classic .threat{display:none}#hud.classic .middle small{font-size:23px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}#hud.classic .tally{top:38px}

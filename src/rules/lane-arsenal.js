@@ -1,18 +1,19 @@
 // What the ship picks up and fires in the Slipstream: one gun, one kind of missile, and what helps it. Numbers in data/lane-arsenal.js.
-import { LANE, FOES, FLIERS, GUNS, MISSILES, HELP, LANE_ARMS, BAG, CAPSULE, ROAM, ARM_TOP, LOSS } from '../data/index.js';
+import { LANE, CLASSIC, FOES, FLIERS, GUNS, MISSILES, HELP, LANE_ARMS, BAG, CAPSULE, ROAM, ARM_TOP, LOSS } from '../data/index.js';
 import { LANE_BOSS } from './lane-bosses.js';
 import { ground } from './lane-map.js';
 import { worth, lucky, wound, touches, chip, right, CY, HALF } from './lane.js';
 import { TILE, solidAt } from './world.js';
+import { badge, another } from './classic.js';
 import { emit, clamp, stats, turnTo, mend } from './game.js';
 export const STARTS = () => ({ gun: 'focus', arms: { focus: 1 } });
 export const lv = (g, id) => g.lane.arms[id] || 0;
-const at = ([a, b], n) => a + (b - a) * (n - 1) / (ARM_TOP - 1), count = (s, n) => Math.round(at(s.n, n));
+export const at = ([a, b], n) => a + (b - a) * (n - 1) / (ARM_TOP - 1), count = (s, n) => Math.round(at(s.n, n));
 // How many missiles leave at that level, and how many shots a spread has.
 export const missilesOf = (id, n) => count(MISSILES[id], n), shotsOf = n => count(GUNS.spread, n);
 
 // ── Capsules ───────────────────────────────────────────────────────────────────────────────
-export const nextCapsule = g => { const what = BAG[g.lane.bag++ % BAG.length]; return { what, turn: Math.floor(g.rng() * 3) }; };
+export const nextCapsule = g => { const bag = g.classic ? CLASSIC.bag : BAG, what = bag[g.lane.bag++ % bag.length]; return { what, turn: Math.floor(g.rng() * 3) }; };
 // It goes slowly about the screen, turning, and bounces on its edges and on the walls, until its time is up.
 export function roam(g, o, dt) {
   const L = g.lane, half = Math.min(HALF, g.view.h) - ROAM.edge, x0 = L.x - g.view.w + ROAM.edge, x1 = L.x + g.view.w - ROAM.edge, shut = (x, y) => solidAt(g.world, x, y - 12) || solidAt(g.world, x, y + 12);
@@ -30,21 +31,22 @@ const rivals = id => id in GUNS ? GUNS : id in MISSILES ? MISSILES : null;
 export const swaps = (g, id) => { const all = rivals(id); return !!all && !g.lane.arms[id] && Object.keys(all).some(k => g.lane.arms[k]); };
 export function take(g, o) {
   const L = g.lane, p = g.player, id = inside(o), s = LANE_ARMS[id], heal = part => { mend(g, stats(g).hull * part); };
-  if (id === 'life') heal(HELP.life.part); else if (id === 'shield') { L.guard = worth(g).hits; L.back = 0; } else {
-    const top = s.top || ARM_TOP, was = lv(g, id); if (!was) for (const k in rivals(id) || {}) delete L.arms[k]; if (id in GUNS) L.gun = id; if (was >= top) heal(HELP.life.part / 2); L.arms[id] = Math.min(top, was + 1); if (id in MISSILES && !was) L.wait[id] = .2; }
+  let full = false; if (id === 'life') { if (g.classic) full = !another(g); else heal(HELP.life.part); } else if (id === 'shield') { full = L.guard >= worth(g).hits; L.guard = worth(g).hits; L.back = 0; } else {
+    const top = s.top || ARM_TOP, kept = g.classic?.aside, was = lv(g, id) || kept?.[id] || 0; if (!lv(g, id)) for (const k in rivals(id) || {}) { if (kept && L.arms[k]) kept[k] = L.arms[k]; delete L.arms[k]; } if (id in GUNS) L.gun = id; full = was >= top; if (full && !g.classic) heal(HELP.life.part / 2); L.arms[id] = Math.min(top, was + 1); if (id in MISSILES) L.wait[id] ??= .2; if (id === 'barrier' && !full) L.guard++; }
+  if (g.classic) badge(g, full);
   emit(g, 'piece', { id, level: lv(g, id) });
 }
-// Another ship takes the place of a lost one, with less of everything.
-export function lose(g) { const L = g.lane; for (const id in L.arms) L.arms[id] -= Math.floor(L.arms[id] * LOSS); }
+// Another ship takes the place of a lost one, with less of everything. In the Classic mode it keeps it all, and so does the gun that is changed for another: it comes back as it was (`aside`).
+export function lose(g) { const L = g.lane; if (g.classic) return; for (const id in L.arms) L.arms[id] -= Math.floor(L.arms[id] * LOSS); }
 
 // ── Guns ───────────────────────────────────────────────────────────────────────────────────
 const shot = (g, x, y, vx, vy, o) => g.shots.push({ id: 'lane', kind: 'pulse', x, y, vx, vy, r: 4, pierce: 0, ...o });
 export const paceOfGun = g => at(GUNS[g.lane.gun].every, lv(g, g.lane.gun)) * worth(g).pace;
 export function volley(g, x, y, share, own) {
   const L = g.lane, id = L.gun, s = GUNS[id], n = lv(g, id), hit = at(s.dmg, n) * worth(g).damage * lucky(g) * share;
-  if (id === 'spread') { const all = shotsOf(n), arc = at(s.arc, n); for (let i = 0; i < all; i++) { const a = (i / (all - 1) - .5) * arc; shot(g, x, y, Math.cos(a) * s.v, Math.sin(a) * s.v, { dmg: hit, kind: 'dot', r: 2.5 + n * .25, size: at(s.size, n) }); } return; }
+  if (id === 'spread') { const all = shotsOf(n), arc = at(s.arc, n); for (let i = 0; i < all; i++) { const a = (i / (all - 1) - .5) * arc; shot(g, x, y, Math.cos(a) * s.v, Math.sin(a) * s.v, { dmg: hit, kind: 'dot', r: at([2.75, 5], n), size: at(s.size, n) }); } return; }
   if (id === 'laser' && own) { lance(g, y, at(s.w, n), hit); L.rays.push({ n: 1, tone: s.tone, w: at(s.w, n), t: 0, life: .24, beat: 1e9, through: true }); emit(g, 'laser', {}); return; }
-  const all = id === 'laser' ? 1 : count(s, n), v = GUNS.focus.v, dmg = id === 'laser' ? hit * .4 : hit; for (let i = 0; i < all; i++) shot(g, x - Math.abs(i - (all - 1) / 2) * 9, y + (i - (all - 1) / 2) * 7, v, 0, { dmg: dmg / all, gold: n > 6, r: 2.5 + n * .3, size: at(GUNS.focus.size, n) });
+  const all = id === 'laser' ? 1 : count(s, n), v = GUNS.focus.v; for (let i = 0; i < all; i++) shot(g, x - Math.abs(i - (all - 1) / 2) * 9, y + (i - (all - 1) / 2) * 7, v, 0, { dmg: hit / all, gold: n > ARM_TOP * .6, r: at([2.8, 5.5], n), size: at(GUNS.focus.size, n) });
 }
 // The laser at the top: lit for as long as the ship fires, or loads.
 export function steady(g, dt, on) {
