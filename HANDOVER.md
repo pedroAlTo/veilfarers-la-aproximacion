@@ -62,7 +62,7 @@ No se cambian sin que lo pida.
 - **Región de salida y dificultad (0.46.0):** la partida empieza por la nave, luego la región y luego la dificultad. Solo se eligen regiones normales ya superadas, y cada dificultad pide haber superado esa región en la anterior. Sustituye a la opción Hard de la portada (0.17.0). Ver «Región, dificultad y modo Classic». Desde la 0.47.0, cada elección tiene su pantalla: «el workflow es Nave-Fase-dificultad-empieza partida».
 - **Las trampas no actúan siempre (0.47.0):** «los dientes y trampas deberían activarse de vez en cuando no siempre, salvo las partes que por diseño son así»; muchas hileras juntas, todas; un par sueltas, a veces no. Y avisan según la velocidad de la nave: «si es muy lenta da algo más de margen».
 - **Muros secretos que no se ven (0.47.0):** «las paredes secretas a veces no se verán los bloques destruibles y parecerán paredes normales».
-- **Normal, un 15 % menos de resistencia (0.47.0),** solo en Normal.
+- **Normal, un 15 % menos de resistencia (0.47.0),** solo en Normal. Hard y Extreme se quedan como estaban: el autor lo confirmó («Dejar Hard como está»), sabiendo que Hard aguanta ahora un 75 % más que Normal.
 - **Modo Classic (0.46.0):** solo fases laterales, las mejoras se conservan hasta el final, un impacto sin escudo destruye la nave y hay puntos con ranking.
 - **Los jefes no son esponjas (0.16.0):** cada uno tiene su mecánica y más vida, y ninguna fase se puede saltar. Ver «Jefes».
 - La ruleta no enseña el color ni la mejora hasta que para.
@@ -228,7 +228,7 @@ Pedido por el autor: las naves 51 a 72, que dientes y trampas no actúen siempre
 
 **Para probarlo** (*Developer*): en *Boss*, *Secret rooms: The Long Throat* (delante de su muro) y *Secret rooms: a wall that looks whole*; en *Stages*, *The Long Throat* y *The Under-Gullet* desde el comienzo.
 
-**Decisiones mías, por confirmar:** las proporciones (la mitad de las trampas, el 40 % de los muros), el 92 % del cierre, los números y el premio de The Under-Gullet, los dos nombres, y que Hard y Extreme no bajen.
+**Decisiones mías, por confirmar:** las proporciones (la mitad de las trampas, el 40 % de los muros), el 92 % del cierre, los números y el premio de The Under-Gullet y los dos nombres.
 
 **Comprobado:** 286 pruebas en 42 archivos (`tests/throat.test.js` es nuevo). En navegador, el recorrido entero: muro, sala, pasillo y fase difícil; las 22 naves en vuelo; los muros ciegos en tres regiones; y el menú con teclado. Las naves de 59 a 142 de velocidad cruzan el pasillo sin un roce si no se paran, en 23 a 57 s; un piloto que se entretiene muere en 15 a 24 s. En `tests/ends-*.js` el piloto usa ahora `bold`: como allí no se le puede hacer daño, no se aparta de los enemigos de camino al jefe (antes daba vueltas por azar, también con la 0.46.0).
 **Sin comprobar:** cómo suena el muro y la dificultad jugada por una persona.
