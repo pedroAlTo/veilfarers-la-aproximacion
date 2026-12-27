@@ -13,7 +13,7 @@ Borrador para que lo edites: tacha, cambia y añade donde quieras. Nada de esto 
 - Los protagonistas son **dos hermanos, chica y chico**. Eliges con cuál juegas. Se llevan bien, se pinchan, y los dos quieren ser el capitán.
 - Los demás son **viajeros perdidos**: de antes de las perlas, o atrapados por algún suceso del Velo. Se les va **rescatando del estasis** y sirven para contar el mundo.
 - Un **informante ailuran** investiga lo que pasa y oculta quién es. Habla con gente de antes de que se descubriera su raza y teme lo que ocurra si los descubren antes de tiempo.
-- **El visor dice quién está a bordo:** en color quien va en la misma nave, en holograma quien habla desde otra. No depende de la distancia en el mapa.
+- **El visor dice quién está a bordo:** en color quien va en la misma nave, en holograma quien habla desde otra. No depende de la distancia en el mapa: es como funcionan las comunicaciones en tus libros.
 - Hasta un jefe final, con **uno o dos finales** según lo que hagas y decidas.
 
 Todo lo que sigue es propuesta mía.
@@ -22,13 +22,14 @@ Todo lo que sigue es propuesta mía.
 
 Kai y Juno Marrow llevan una caja sin destinatario a Threshold Station. A las 14:27, mientras cruzan la puerta, la red que une la galaxia se apaga. La caja se enciende sola, envuelve la nave en tiempo quieto y los deja caer debajo de la realidad, donde flotan las naves de todas las épocas que se perdieron en el Velo. Para volver tienen que cruzar mundos que no están en ningún mapa, despertando a quien encuentran. Unos vienen de antes que ellos; otros, de cien años después, y saben cómo se llama lo que acaba de pasar. Al final del camino, los hermanos descubren que el Silencio no fue un accidente ni un ataque: **fue una orden, y la firma es la suya.**
 
-## 3. Las cinco reglas del mundo
+## 3. Las seis reglas del mundo
 
 1. **Siempre son las 14:27.** Todos los relojes están parados en esa hora. Es la hora exacta que da tu *Corebook*.
 2. **El estasis salva.** Quien cae al Velo no muere: queda dormido, sin que pase el tiempo. Nadie sabe quién puso esa red de seguridad. *(Fueron ellos. Se descubre en el Final 2.)*
 3. **La caja abre puertas, y cada puerta gasta red.** Cada salto tira de la red del día en que salieron. Por eso los ingenieros veían consumos imposibles y sucesos anteriores a su causa: era la nave de los Marrow, volviendo.
 4. **Morir es volver a las 14:27.** La nave aparece otra vez en la puerta. Los hermanos y los despiertos lo recuerdan todo; los dormidos, no.
 5. **Algo oye la red.** El Devorador no persigue naves: persigue ruido. Sigue a la caja, quince minutos por detrás, y la caja lo está llevando a casa.
+6. **Solo se habla con quien está cerca.** Sin red y dentro del Velo no hay cobertura: de nave a nave solo llega un haz directo (*tightbeam*), y a otra estrella no llega nadie. Los hermanos vienen de un mundo donde se podía llamar a cualquiera al instante. Ahora, si oyen una voz, es que hay alguien ahí fuera.
 
 ## 4. Los hermanos
 
@@ -39,23 +40,25 @@ Kai y Juno Marrow llevan una caja sin destinatario a Threshold Station. A las 14
 | Quiere | Llevar a todo el mundo a casa | Entender qué ha pasado |
 | Como capitán | «Un capitán es a quien siguen» | «Un capitán es quien firma» |
 
-- **Tú pilotas con el que elijas.** El otro va en la radio y comenta cómo juegas: cuando te dan, cuando chocas, cuando encadenas bajas. Las mismas escenas, con los papeles cambiados.
+- **Tú pilotas con el que elijas.** El otro va a bordo, en el segundo asiento, y comenta cómo juegas: cuando te dan, cuando chocas, cuando encadenas bajas. Las mismas escenas, con los papeles cambiados.
 - **La broma de la nave:** el diario de a bordo. Cada capítulo empieza con una entrada firmada por el capitán, con el nombre tachado y corregido por el otro.
 - **Se quieren y se nota.** Se ríen del otro, nunca de lo que le duele. Solo una vez cruzan esa línea, en el capítulo 7, y por eso pesa.
 - **La broma es la trama.** La orden que apaga la red pide una firma: *Authorized by: the captain.* Toda la historia discutiendo quién lo es, y al final hay que serlo.
 
 ## 5. El informante
 
-**Contact** (`contact`). Su nombre real es **Kel of the Stopped Clock**: raíz y foco, como los nombres de su raza. Escribe desde cien años después, meses después del *Veil Rip* que descubrió a los suyos.
+**Contact** (`contact`). Su nombre real es **Kel of the Stopped Clock**: raíz y foco, como los nombres de su raza. Viene de cien años después, meses después del *Veil Rip* que descubrió a los suyos.
+
+- **Está mucho más cerca de lo que dice.** Por la regla 6 no puede llamar desde su casa: también cayó al Velo, y sigue a los hermanos con la nave oculta desde el primer día. No lo confiesa. La pista es que en su línea no hay retraso, y la que se da cuenta es Juno.
 
 - **Habla como un contrato:** frases exactas, una respuesta por cada pregunta, nada gratis. Paga siempre lo que debe.
 - **«Hat».** Solo se le ve la silueta, y los hermanos no han visto un ailuran en su vida, así que las orejas les parecen un sombrero. Lo llaman *Hat* toda la historia. El jugador se da cuenta mucho antes que ellos, y ese es el chiste.
 - **Las pistas,** para quien conozca tus libros:
-  - No distingue colores: dice «la luz de la izquierda», nunca «la roja».
+  - No distingue colores: dice «la luz de la izquierda», nunca «la roja». En Data Vault, donde el registro está escrito en la luz de un cristal, pide que le lean el color.
   - Sabe cuándo tienen miedo, porque ve el calor.
   - No soporta una caja cerrada.
 - **Lo que teme:** que los hermanos vuelvan a su tiempo y lo cuenten. Su pueblo quedaría expuesto un siglo antes, sin leyes que lo protejan.
-- **Por qué ayuda:** encontró en un archivo la autorización que nadie sabe de quién es. Es la pregunta de su vida, y tiene a la respuesta discutiendo por radio.
+- **Por qué ayuda:** encontró en un archivo la autorización que nadie sabe de quién es. Es la pregunta de su vida, y tiene a la respuesta discutiendo al otro lado de la línea.
 - **Lo más valioso que se le puede dar es no preguntar.** Entre los ailuran, renunciar a investigar a alguien es la mayor muestra de afecto. Es el otro silencio de esta historia, el bueno.
 
 ## 6. Los dos antagonistas
@@ -68,7 +71,7 @@ Ninguno es malo porque sí. Cada uno empuja hacia un final.
 **Matriarch Sorrel** (`thornbind`), de la Alianza Thornbind, los que protegen los jardines de lo que los devoraría. Es muy anterior a la red. Su arboleda recuerda la última vez que el Devorador oyó a una civilización hablar tan alto. **Quiere la puerta cerrada a cualquier precio.** Tiene razón en casi todo, y eso la hace peor.
 > `thornbind` (*neutral*): You call it a network. We call it a scream. Something heard.
 
-El **Devorador** no habla nunca.
+El **Devorador** no habla nunca. Escucha.
 
 ## 7. El reparto: 18 dormidos
 
@@ -89,7 +92,7 @@ En cada partida llegan **dos llamadas de auxilio y solo da tiempo a una**: son l
 | **Bram** (`joric`), centinela | PE 88 | Cap. 3 B | Las Grandes Casas y el nuevo orden | Buscaba supervivientes del Silencio. Los encuentra |
 | **Lisa Park**, mecánica | PE 103 | Cap. 4 | El bucle del *Prosperity* | Lleva 178 días viviendo el mismo. Los reconoce al momento |
 | **Vashti** (`amaranth`), archivo | PE 97 | Cap. 5 A | La tesis de los ciclos | Tiene el registro con la firma. Adora tener razón; esta vez, no |
-| **Setsu** (`kurogane`), astillero | PE 101 | Cap. 5 A | La tecnología precursora | Quiere abrir la caja. Mucho |
+| **Setsu** (`kurogane`), astillero | PE 101 | Cap. 5 A | La tecnología precursora y los Templos de la Información: cómo se habla entre estrellas después del Silencio, y quién lo cobra | Quiere abrir la caja. Mucho |
 | **Eventide** (`ethereal`), navegación | Sin fecha | Cap. 5 B | El tiempo visto desde fuera | Contesta antes de que preguntes. No quiere hablar del final |
 | **Imani** (`kaelen`), arbitraje | PE 103 | Cap. 5 B | Los ailuran, sin nombrarlos | Reconoce a *Hat* a la primera, y su oficio le obliga a callar |
 | **Leandro** (`solari`), diplomacia | PE 40 | Cap. 6 A | La nostalgia del viejo orden | Venera la época de los hermanos. Conocerlos es una decepción |
@@ -97,10 +100,11 @@ En cada partida llegan **dos llamadas de auxilio y solo da tiempo a una**: son l
 | **Nyx of the Closed Hand** (`ailuran`), mensajería | El mismo día | Cap. 6 B | Los ailuran, a la vista | Va en una cápsula sellada que *Hat* ruega no abrir |
 | **Captain Okoro** (`captain`), mando | El mismo día | Cap. 7 | Los últimos minutos de la red | Manda naves de verdad. Se niega a mandar esta |
 
-**En el visor:** quien va en la misma nave sale en **color**; quien está en otra, en **holograma**, por cerca que esté en el mapa. Aplicado a este guion:
+**En el visor:** quien va en la misma nave sale en **color**, porque habla por el intercomunicador; quien está en otra, en **holograma**, porque llega por haz directo. Aplicado a este guion:
 
 - **Los hermanos,** siempre en color.
-- **Los rescatados,** en holograma mientras piden auxilio; en color desde que suben a bordo, y ya para el resto de la historia.
+- **Las llamadas de auxilio,** sin retrato: las mandan balizas automáticas, porque los dormidos no hablan. Pulsos y dos o tres palabras.
+- **Los rescatados,** en holograma al despertar, todavía en su nave o su cápsula; en color desde que suben a bordo, y ya para el resto de la historia.
 - **Corvane y Sorrel,** en holograma, también durante su pelea. Corvane pasa a color solo si lo subís a bordo (decisión 4).
 - **Contact,** siempre en holograma, hasta la última escena, donde por fin están en el mismo sitio.
 
@@ -121,7 +125,7 @@ Ocho capítulos sobre regiones y jefes que ya existen. Cada uno: entrada del dia
 - **A. Asteroid Belt · Quebranta.** Un carguero minero partido en dos: Tikka y Hask.
 - **B. Ship Graveyard · The Red Admiral.** Una baliza de carreras entre cientos de cascos: Ivo y Seventh Thread.
 - **Qué pasa.** Primeros dormidos. Fourteen sabe despertarlos. Los relojes de naves muy distintas marcan la misma hora.
-- **Suceso de guion.** Corvane se presenta por radio y reclama la nave como chatarra suya. En B, desde su propia casa; en A, mandando a su gente.
+- **Suceso de guion.** Corvane se presenta por radio y reclama la nave como chatarra suya. En B, desde su nave insignia; en A no puede llegar su voz, así que sus hombres traen el mensaje grabado.
 - **Se aprende.** No son los únicos, y no todos son de su tiempo.
 
 ### Capítulo 3. *A Name for It* — dos llamadas
@@ -151,13 +155,13 @@ Ocho capítulos sobre regiones y jefes que ya existen. Cada uno: entrada del dia
 - **A. Eclipse Temple · Meridian:** Leandro y Varga. Dos vidas.
 - **B. Abyssal Reef · The Trench:** una cápsula sellada. Contact, que nunca pide nada, pide esto: que la recojan y no la abran.
 - **Decisión 3 (solo en B): ¿la abrís?** Dentro duerme Nyx. *Abrirla* da un tripulante y destapa a los ailuran. *Respetarla* deja la cápsula cerrada hasta el final.
-- **En la fase lateral** de camino al 7, Contact y el hermano de la radio hablan a solas por primera vez.
+- **En la fase lateral** de camino al 7, Contact y el hermano que no pilota hablan a solas por primera vez.
 
 ### Capítulo 7. *Two Chairs* — Inside the Star-Eater · Systole
 
 - **Qué pasa.** Despiertan a Okoro, que estaba en la sala de emergencias a las 14:26. Encaja las dos mitades: alguien dio la orden de apagar desde una nave con una caja precursora. La nave roja que recuerda es la suya.
 - **La pelea.** Kai quiere usar la caja para volver a casa. Juno entiende que, si vuelven, llevan al Devorador detrás. Es la única vez que se hacen daño.
-- **Suceso de guion.** Corvane ataca en ese momento. Si callasteis en el capítulo 3, él lo cuenta por radio y parte de la tripulación deja de ayudar. Persecución por *Red Wake*, con Ivo o Varga en la radio si están.
+- **Suceso de guion.** Corvane ataca en ese momento. Si callasteis en el capítulo 3, él lo cuenta por radio y parte de la tripulación deja de ayudar. Persecución por *Red Wake*, con Ivo o Varga en el segundo asiento si están.
 - **Decisión 4: Corvane cae.** ¿Se le deja en su cementerio o se le sube a bordo?
 - **Atajo secreto.** *The Long Throat* y *The Under-Gullet* salen de esta región, y pueden llevar al capítulo 8 con ventaja.
 
@@ -165,7 +169,7 @@ Ocho capítulos sobre regiones y jefes que ya existen. Cada uno: entrada del dia
 
 - **Qué pasa.** La última puerta da al minuto anterior. El Devorador los alcanza allí, con la red entera sonando al otro lado. Hay que callar su corazón el tiempo justo para decidir.
 - **Los rescatados ayudan.** Cada uno aporta una frase y algo concreto durante el combate. Con pocos, la pelea es más dura y más callada.
-- **La voz sin imagen.** Por el canal de emergencia habla Aurelius Magnus. No sabe quiénes son. Pregunta si se puede interrumpir sin peligro.
+- **La voz sin imagen.** Por el canal de emergencia habla Aurelius Magnus. No sabe quiénes son. Pregunta si se puede interrumpir sin peligro. A las 14:26 la red aún funciona: es la única conversación a larga distancia de toda la historia, y la última que tendrá la galaxia.
 - **Decisión final: dos portales.** Como siempre en este juego, pero ahora los dos son para siempre.
 
 ## 9. Los dos finales
@@ -213,6 +217,12 @@ Para que juzgues el tono. Aquí se juega con Juno.
 > `joric` (*surprise*): What year do you think it is?
 > `joric` (*sadness*): Oh. Oh, no. Sit down, both of you.
 
+**La línea sin retraso** *(capítulo 5)*
+> `heroine` (*neutral*): There's no delay on this line.
+> `contact` (*neutral*): No.
+> `heroine` (*surprise*): Then you're close.
+> `contact` (*embarrassment*): …That one was free as well.
+
 **La pelea** *(capítulo 7)*
 > `heroine` (*fury*): You never wanted to go home. You wanted a ship with one chair!
 > `hero` (*sadness*): There are two chairs.
@@ -237,7 +247,7 @@ Para que juzgues el tono. Aquí se juega con Juno.
 
 ## 12. Qué respeta de tus libros y qué no
 
-- **Respeta:** las 14:27, los registros contradictorios, la autorización sin dueño, la pregunta de Aurelius, los sintéticos que despiertan, la aventura del *Prosperity*, los nombres y el secreto de los ailuran, y que el Devorador busque señales y se marche cuando callan.
+- **Respeta:** las 14:27, las comunicaciones (sin red no hay conversación entre estrellas, y transmitir de más se oye), los registros contradictorios, la autorización sin dueño, la pregunta de Aurelius, los sintéticos que despiertan, la aventura del *Prosperity*, los nombres y el secreto de los ailuran, y que el Devorador busque señales y se marche cuando callan.
 - **Se arriesga en una cosa.** El *Keeper's Companion* pide no dar nunca por resuelta la causa del Silencio. Aquí se da una. Lo que la salva es que nadie puede comprobarla: los testigos vuelven a épocas distintas y nadie los creería. Tú decides si es la verdad o solo una versión.
 
 ## 13. Lo que necesito que decidas
@@ -247,3 +257,4 @@ Para que juzgues el tono. Aquí se juega con Juno.
 3. **Nombres** de los hermanos y de los demás.
 4. **¿Dos vueltas para rescatar a todos,** o que quepan en una?
 5. **¿Corvane es el jefe *The Red Admiral*?** Coinciden el abrigo y el ancla.
+6. **¿Contact los sigue escondido en su propia nave?** Es lo que hace posible que hablen, según tus libros. Mi propuesta: sí, y que se descubra en el capítulo 5.
