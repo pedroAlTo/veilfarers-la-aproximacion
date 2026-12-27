@@ -7,6 +7,7 @@ Muestra para juzgar el tono, el largo de las charlas y cómo funcionan las decis
 - Cada frase lleva quién habla y el gesto. Todas caben en dos líneas del visor.
 - ⬛ sale en **holograma** (habla desde otro sitio). 🟧 sale en **color** (va a bordo). 🔇 es voz sin retrato.
 - **Los diálogos son los mismos juegues con quien juegues.** Cambian las opciones y quién va en el segundo asiento.
+- **Kai y Juno son los nombres de defecto.** El de tu personaje es el que hayas escrito en el diario, y sustituye al suyo en todas las frases.
 - Las cifras de relación son para nosotros. El jugador solo ve cambiar el icono.
 - *Nuevo* marca lo que no estaba en el brief.
 
@@ -16,15 +17,26 @@ Muestra para juzgar el tono, el largo de las charlas y cómo funcionan las decis
 
 ## 0. El diario
 
-Pantalla negra; las letras aparecen una a una, en Michroma. La última corrección es siempre de quien va en el segundo asiento.
+Pantalla negra; las letras aparecen una a una, en Michroma. La línea se para al llegar al capitán, con el cursor encendido:
 
-*Si juegas con Juno:*
+> SHIP'S LOG. Captain ▮
+
+### Tu nombre *(idea tuya)*
+
+**Lo escribes ahí mismo.** El campo trae puesto el de defecto, Kai o Juno: si te vale, un botón y sigues. En cuanto aceptas, **tu hermano o tu hermana lo tacha y pone el suyo.** Es la primera broma del juego, y te la hacen a ti.
+
+- **Solo el nombre de pila,** hasta 12 letras. *Marrow* se queda, porque lo compartís. Con el mando se eligen las letras en una rueda.
+- **Si escribes el nombre del otro,** se tacha solo: ***That one's taken.*** Y vuelve a preguntar.
+- **Si escribes «Captain»,** igual: ***Nice try.***
+- **Sale en todas partes:** en el visor, en el diario, en boca de todos y en la firma. Se recuerda para la segunda vuelta.
+
+*Si juegas con Juno y no lo cambias:*
 
 > SHIP'S LOG. Captain ~~Juno~~ **Kai** Marrow.
 > Cargo: one box. Sender: blank. Recipient: blank.
 > Paid up front, which ~~worries me~~ **is great**.
 
-*Si juegas con Kai:*
+*Si juegas con Kai y no lo cambias:*
 
 > SHIP'S LOG. Captain ~~Kai~~ **Juno** Marrow.
 > Cargo: one box. Sender: blank. Recipient: blank.
@@ -63,7 +75,7 @@ Se ven las frases exactas. Siempre se puede callar.
 | «Put her name. She'd only correct mine.» | 🟧 `heroine` (*surprise*): …Thank you.<br>🟧 `heroine` (*complicity*): It's "Marrow" with two Rs. |
 | *(callar)* | ⬛ `synthetic` (*neutral*): No answer. I will write "the captain".<br>🟧 `hero` (*laughter*): Ha! That's me.<br>🟧 `heroine` (*boredom*): That is nobody, Kai. |
 
-- **Qué se guarda:** el nombre de la casilla. Es la firma que aparecerá en el registro del Silencio.
+- **Qué se guarda:** el nombre de la casilla. Es la firma que aparecerá en el registro del Silencio. Si firmas tú, será **el nombre que escribiste con tu mano**.
 - **Relación con el otro:** firmar tú, −1. Ceder, +1. Callar, 0.
 - **La trampa:** ceder parece un regalo. En el capítulo 5 será una acusación.
 
@@ -286,6 +298,7 @@ Entras por uno. Corte. Capítulo 2.
 
 | Dato | Valores | Dónde vuelve |
 | --- | --- | --- |
+| Tu nombre | El que escribas, o Kai o Juno | Siempre. Firma en el cap. 5, y lo roba el Devorador |
 | La casilla | Kai, Juno o «the captain» | Cap. 5, 7 y 8 |
 | La llamada de casa | Contestada o perdida | Cap. 1 y 5, y el visor para siempre |
 | El muelle | Lanzadera, repetidor o ninguna | Cap. 2, y el epílogo |
@@ -293,7 +306,7 @@ Entras por uno. Corte. Capítulo 2.
 | El otro hermano | De −2 a +2 al salir | Toda la historia, y el final |
 | Frases para el Devorador | Todas las que se hayan oído | Desde el cap. 2 |
 
-**Frases plantadas a propósito** para que el Devorador las robe: «*The form has one box*», «*Nice hat*», «*Is that allowed?*» y «*Call me after the gate*», si contestaste.
+**Frases plantadas a propósito** para que el Devorador las robe: tu presentación en el muelle, con tu nombre y tu cara; «*The form has one box*», «*Nice hat*», «*Is that allowed?*» y «*Call me after the gate*», si contestaste.
 
 ## Lo que haría falta
 

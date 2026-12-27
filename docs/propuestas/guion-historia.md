@@ -10,7 +10,7 @@ Borrador para que lo edites: tacha, cambia y añade donde quieras. Nada de esto 
 
 - La historia ocurre **el día del Silencio**. La nave tiene que ver con cómo se activa. **Lo causan los hermanos, en todos los finales** (aprobado).
 - Los portales fallan y hay que atravesar **universos inexplorados** para volver a casa. Un **artefacto precursor** hace la función de la perla.
-- Los protagonistas son **dos hermanos, chica y chico**. Eliges con cuál juegas. Se llevan bien, se pinchan, y los dos quieren ser el capitán.
+- Los protagonistas son **dos hermanos, chica y chico**. Eliges con cuál juegas y **le pones tu propio nombre, o dejas el de defecto**. Se escribe cuando toca poner quién es el capitán. Se llevan bien, se pinchan, y los dos quieren ser el capitán.
 - Los demás son **viajeros perdidos**: de antes de las perlas, o atrapados por algún suceso del Velo. Se les va **rescatando del estasis** y sirven para contar el mundo.
 - Un **informante ailuran** investiga lo que pasa y oculta quién es. Habla con gente de antes de que se descubriera su raza y teme lo que ocurra si los descubren antes de tiempo. **Sigue a los hermanos escondido en su propia nave** (aprobado).
 - **Lo que es se oculta a todos, también al jugador.** Los personajes están confundidos: primero creen que las orejas son un adorno, un sombrero con orejas de gato. Al rato ven que se mueven y empiezan a sospechar que no es un disfraz.
@@ -46,6 +46,7 @@ Kai y Juno Marrow llevan una caja sin destinatario a Threshold Station. A las 14
 | Como capitán | «Un capitán es a quien siguen» | «Un capitán es quien firma» |
 
 - **Tú pilotas con el que elijas.** El otro va a bordo, en el segundo asiento, y comenta cómo juegas: cuando te dan, cuando chocas, cuando encadenas bajas. Las mismas escenas, con los papeles cambiados.
+- **Kai y Juno son los nombres de defecto.** El jugador puede cambiar el de su personaje en la primera línea del diario; el apellido se queda. El otro hermano conserva siempre el suyo.
 - **La broma de la nave:** el diario de a bordo. Cada capítulo empieza con una entrada firmada por el capitán, con el nombre tachado y corregido por el otro.
 - **Se quieren y se nota.** Se ríen del otro, nunca de lo que le duele. Solo una vez cruzan esa línea, en el capítulo 7, y por eso pesa.
 - **Detalle interno, solo para quien escribe:** a Juno le gustan los malotes. **Ningún personaje lo dice y ningún texto lo explica.** Se escapa en cosas pequeñas, dos o tres en toda la historia: lo comprueba todo dos veces, menos lo que le cuentan ellos; tarda un segundo de más en cortarle la llamada a Corvane; dice de él que «al menos saluda». Kai la mira y no comenta nada.
@@ -89,6 +90,7 @@ Ninguno es malo porque sí. Cada uno empuja hacia un final.
 - **Habla solo con palabras de otros.** Repite por la línea frases que ha oído antes, muchas de los hermanos. Nunca dice una suya. *(En el juego: solo puede usar frases que ya hayan salido en esa partida. Única excepción, la pregunta de Aurelius en el capítulo 8, que dice antes de tiempo.)*
 - **Copia también el gesto** que llevaba quien la dijo. Por eso un Devorador puede ruborizarse o coquetear: repite a Kai sin saber qué significa. Los diez gestos sirven, y todos dan mal cuerpo. La única excepción está en el apartado 11.
 - **Va aprendiendo.** Al principio repite al azar. Después elige bien la frase, y eso es peor.
+- **También roba tu nombre.** Lo dijiste en el muelle, al presentarte. Un día se presenta él, con tu nombre y con la cara que pusiste.
 - **Nadie sabe qué quiere.** Puede ser una amenaza, un ruego o un eco. El guion no lo aclara nunca. Tus libros tampoco: los Devoradores «no negocian en términos reconocibles».
 - **Usa la regla del visor.** Toda la historia sale en holograma: está ahí fuera. En el capítulo 8 sale **en color**. Nadie lo comenta. El jugador ya sabe lo que significa: esa forma está a bordo.
 > `devourer` (*neutral*): The form has one box.
@@ -269,7 +271,7 @@ Escrito entero, con sus diálogos, en `guion-capitulo-1.md`.
 
 | Decisión | Vuelve pronto | Vuelve al final |
 | --- | --- | --- |
-| La casilla | Cap. 5 y 7: a quién se culpa | La firma de la orden |
+| La casilla | Cap. 5 y 7: a quién se culpa | La firma de la orden, con el nombre que escribiste |
 | Lanzadera o repetidor | Cap. 2: el casco de la lanzadera, o alguien que oyó la alarma | Cuántos supieron qué pasaba |
 | Rutas | Quién hay a bordo, y qué sabéis | Quién ayuda en el cap. 8 |
 | Baliza falsa | Cap. 7: con cuántas naves viene Corvane | Los que esperaban junto a ella |
