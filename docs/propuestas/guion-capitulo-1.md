@@ -105,22 +105,99 @@ Empieza la partida.
 
 ## 2. En vuelo, de 14:03 a 14:18
 
-Consola pequeña, sin parar la acción. Una frase como mucho cada medio minuto, y nunca la misma dos veces por partida.
+Consola pequeña, sin parar la acción. Una frase como mucho cada medio minuto.
 
-| Cuándo | Kai en el segundo asiento | Juno en el segundo asiento |
-| --- | --- | --- |
-| Primer enemigo | (*complicity*) They started it. Put that in the log. | (*neutral*) Contact ahead. The rude kind. |
-| Te dan | (*fear*) That was the good paint! | (*boredom*) That one was avoidable. |
-| Chocas con una pared | (*laughter*) The wall was there first. | (*boredom*) That's a wall, captain. |
-| Muchas bajas seguidas | (*laughter*) Do that again! I wasn't filming! | (*complicity*) …Fine. That was good. |
-| Queda poca vida | (*fear*) Hey. Slow down. Please. | (*fear*) I need you to not be brave right now. |
-| Encuentras una sala secreta | (*surprise*) How did you even see that? | (*surprise*) That isn't on the plans. I checked twice. |
-| Puerta cerrada | (*boredom*) Doors. Why is it always doors? | (*neutral*) Somebody has the pass. Somebody always does. |
-| Mucho rato sin moverte | (*boredom*) Are we lost? You can say it. | (*neutral*) I'm not judging. I'm timing. |
+**Tres versiones por suceso** (idea tuya). No son tres maneras de decir lo mismo:
 
-Fourteen, una sola vez, tras la primera sala despejada:
+1. **La rápida.** La reacción que hace gracia a la primera.
+2. **La suya.** Solo la podría decir esa persona. Sale de su ficha.
+3. **La que se le escapa.** Deja ver lo que lleva dentro, sin explicarlo.
 
-> 🟧 `synthetic` (*neutral*): Eleven security units retired. This unit has no box for that.
+Se van turnando, y ninguna se repite hasta que han salido las tres. **La tercera nunca sale la primera vez, y solo se oye una vez por capítulo.** Quien termine la historia y vuelva a empezar las entenderá de otra manera.
+
+### Kai en el segundo asiento *(juegas con Juno)*
+
+Habla con la nave, siempre tiene un plan y no soporta que falte nadie. *Him* es su padre, y no se aclara.
+
+| Cuándo | 1. La rápida | 2. La suya | 3. La que se le escapa |
+| --- | --- | --- | --- |
+| Primer enemigo | (*complicity*) They started it. Put that in the log. | (*complicity*) Don't worry, old girl. They're more scared than you. | (*fear*) Everybody in? Everybody's in. Okay. Go. |
+| Te dan | (*fear*) That was the good paint! | (*embarrassment*) Sorry, old girl. She didn't mean it. | (*fear*) Which alarm is that? No, leave it on. Leave it on. |
+| Chocas con una pared | (*laughter*) The wall was there first. | (*complicity*) We'll call that parking. | (*surprise*) Hey. You never hit walls. What's wrong? |
+| Muchas bajas seguidas | (*laughter*) Do that again! I wasn't filming! | (*complicity*) I had a plan for that. It was that. | (*sadness*) Huh. You fly like him when you're not thinking. |
+| Queda poca vida | (*fear*) Hey. Slow down. Please. | (*fear*) Funny story. No. Actually, I don't have one. | (*fear*) I'll go down and look. …No. Nobody goes to look. |
+| Esquivas por muy poco | (*surprise*) I closed my eyes. Did we do it? | (*laughter*) Don't tell the ship how close that was. | (*fear*) Don't do that. I've only got one of you. |
+| Recuperas vida | (*laughter*) Look at that. Good as old. | (*complicity*) There you go, old girl. Big breath. | (*neutral*) See? Sometimes things do get fixed. |
+| Mejora o cofre | (*laughter*) Ooh. Can we keep it? We're keeping it. | (*complicity*) She likes it. Listen. She's purring. | (*embarrassment*) You choose. I'm bad at the ones that matter. |
+| Usas el poder | (*laughter*) That one! That's my favorite button! | (*complicity*) The wires you complained about? That's the wires. | (*surprise*) Whoa. She never does that for me. |
+| Sala secreta | (*surprise*) How did you even see that? | (*laughter*) I'm naming it. Give me a second. …Room. | (*neutral*) You could fit a lot of people in here. |
+| Puerta cerrada | (*boredom*) Doors. Why is it always doors? | (*complicity*) Let me talk to it. I'm good with doors. | (*neutral*) If anybody's behind it: we're coming back. Promise. |
+| Mucho rato sin moverte | (*boredom*) Are we lost? You can say it. | (*boredom*) I spy something with S. It's space. It's space again. | (*neutral*) Say something. It's too quiet in here. |
+
+### Juno en el segundo asiento *(juegas con Kai)*
+
+Corrige, mide y lo comprueba todo dos veces. Odia la palabra *minor*, y tampoco se aclara por qué.
+
+| Cuándo | 1. La rápida | 2. La suya | 3. La que se le escapa |
+| --- | --- | --- | --- |
+| Primer enemigo | (*neutral*) Contact ahead. The rude kind. | (*neutral*) Three of them. Four. Correction noted: four. | (*fear*) Check your seal. I checked it. Check it again. |
+| Te dan | (*boredom*) That one was avoidable. | (*boredom*) You're about to say it's a scratch. Measure it. | (*fear*) Don't tell me it's nothing. How much nothing? |
+| Chocas con una pared | (*boredom*) That's a wall, captain. | (*neutral*) For the log: the wall did not move. | (*surprise*) I said left. I did say left. …Didn't I? |
+| Muchas bajas seguidas | (*complicity*) …Fine. That was good. | (*surprise*) That's not in any manual. I've read them all. | (*embarrassment*) I'm not impressed. This is my normal voice. |
+| Queda poca vida | (*fear*) I need you to not be brave right now. | (*neutral*) Options: get hit less. That's the whole list. | (*fear*) Forget the box. Forget the contract. Get out of there. |
+| Esquivas por muy poco | (*fear*) By how much? No. Don't tell me how much. | (*boredom*) A hand's width. I'd have left two. | (*surprise*) You did that on purpose. You did that on purpose? |
+| Recuperas vida | (*neutral*) Better. Not good. Better. | (*neutral*) Repair logged. Checked. Checked again. | (*sadness*) Good. That's one we caught in time. |
+| Mejora o cofre | (*neutral*) Read the label. There's a label. Read it. | (*boredom*) That isn't a plan. That's shopping. | (*complicity*) Take the one you like. I'll make it work. |
+| Usas el poder | (*surprise*) Warn me before you do that! | (*neutral*) That voids the warranty. Do it again. | (*laughter*) Ha! …I mean: noted. |
+| Sala secreta | (*surprise*) That isn't on the plans. I checked twice. | (*neutral*) Somebody left this off the plans. I want a name. | (*complicity*) Don't tell anyone I'm enjoying this. |
+| Puerta cerrada | (*neutral*) Somebody has the pass. Somebody always does. | (*boredom*) No, you can't talk to it. It's a door. | (*sadness*) It says "minor fault". Go around. I hate that word. |
+| Mucho rato sin moverte | (*neutral*) I'm not judging. I'm timing. | (*boredom*) We have a schedule. I laminated it. | (*neutral*) …Take a minute. I won't log it. |
+
+### Fourteen, a bordo con los dos
+
+Aún es una máquina: dice «this unit» y **solo usa el gesto *neutral* hasta las 14:27**. La única grieta es si morís antes. En la tercera columna ya hay alguien ahí dentro, y ni Fourteen lo sabe.
+
+| Cuándo | 1. La rápida | 2. La suya | 3. La que se le escapa |
+| --- | --- | --- | --- |
+| Primera sala despejada | (*neutral*) Eleven security units retired. This unit has no box for that. | (*neutral*) Threat resolved. Please rate the service. | (*neutral*) Three aboard. This unit counted again. Still three. |
+| Te dan | (*neutral*) Impact recorded. Shall this unit read it aloud? | (*neutral*) Passengers are reminded to remain unharmed. | (*neutral*) This unit moved in front of the pilot. The reason is blank. |
+| Queda poca vida | (*neutral*) Lifeboats available: none. That was the form. | (*neutral*) Would the captain like to name a next of kin? | (*neutral*) This unit does not recommend ending here. |
+| Sala secreta | (*neutral*) Undeclared room. A fee applies. | (*neutral*) This room does not exist. Please leave it. | (*neutral*) Someone slept here. The blanket is folded. |
+| Puerta cerrada | (*neutral*) The door is closed. That is its function. | (*neutral*) This unit respects the door. | (*neutral*) This unit does not like closed doors. Correction: no opinion. |
+| Mucho rato sin moverte | (*neutral*) Waiting is free for the first nine minutes. | (*neutral*) Is this the part where people talk? | (*neutral*) It is quiet. This unit had not noticed quiet before. |
+
+### A dos voces
+
+Una por partida, en un rato tranquilo.
+
+*Con Kai:*
+
+> 🟧 `synthetic` (*neutral*): The cabin has four active alarms.
+> 🟧 `hero` (*complicity*): Five. One's shy.
+
+> 🟧 `hero` (*complicity*): Are you enjoying this?
+> 🟧 `synthetic` (*neutral*): There is no box for that.
+> 🟧 `hero` (*neutral*): I'll draw you one.
+
+> 🟧 `hero` (*complicity*): Want to hear a joke?
+> 🟧 `synthetic` (*neutral*): This unit has one on file. It is nine pages.
+> 🟧 `hero` (*surprise*): …Go on.
+
+*Con Juno:*
+
+> 🟧 `synthetic` (*neutral*): This unit found an error in the ship's log.
+> 🟧 `heroine` (*boredom*): That's not an error. That's my brother.
+
+> 🟧 `heroine` (*neutral*): You count us every time a door shuts.
+> 🟧 `synthetic` (*neutral*): Yes.
+> 🟧 `heroine` (*neutral*): Why?
+> 🟧 `synthetic` (*neutral*): The reason is blank.
+
+> 🟧 `synthetic` (*neutral*): Form Twelve takes two signatures.
+> 🟧 `heroine` (*surprise*): Two? Who uses that one?
+> 🟧 `synthetic` (*neutral*): Nobody. It was discontinued.
+
+*(La casilla con dos firmas vuelve en el Final 2.)*
 
 ---
 
@@ -310,7 +387,7 @@ Entras por uno. Corte. Capítulo 2.
 | El otro hermano | De −2 a +2 al salir | Toda la historia, y el final |
 | Frases para el Devorador | Todas las que se hayan oído | Desde el cap. 2 |
 
-**Frases plantadas a propósito** para que el Devorador las robe: tu presentación en el muelle, con tu nombre y tu cara; «*The form has one box*», «*Nice hat*», «*Is that allowed?*» y «*Call me after the gate*», si contestaste.
+**Frases plantadas a propósito** para que el Devorador las robe: cualquiera de las de vuelo que se haya oído; tu presentación en el muelle, con tu nombre y tu cara; «*The form has one box*», «*Nice hat*», «*Is that allowed?*» y «*Call me after the gate*», si contestaste.
 
 ## Lo que haría falta
 
