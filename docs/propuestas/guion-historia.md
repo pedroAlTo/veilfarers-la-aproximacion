@@ -18,6 +18,7 @@ Borrador para que lo edites: tacha, cambia y añade donde quieras. Nada de esto 
 - **El corsario del abrigo rojo es *The Red Admiral*,** el jefe de Ship Graveyard (aprobado).
 - **El visor dice quién está a bordo:** en color quien va en la misma nave, en holograma quien habla desde otra. No depende de la distancia en el mapa: es como funcionan las comunicaciones en tus libros.
 - **Las decisiones importan.** Nada de opciones que dicen lo mismo con otras palabras. Unas se toman hablando y otras con lo que haces: la ruta, a quién rescatas, qué misiones aceptas y cuáles no, y si destruyes un sistema que ayuda a unos y perjudica a otros, según lo que te han ido contando. También si revelas información, si ayudas a alguien, si calmas una situación que se está calentando, o si **sacrificas la mejora más avanzada que tengas** cuando alguien la necesita.
+- **Relaciones de −5 a +5** con cada personaje, según cómo te llevas con él. A partir de +4 puedes intentar una relación con alguno.
 - Hasta un jefe final, con **dos finales** según lo que hagas y decidas, **y un tercero si los hermanos se rompen por el camino** (aprobado).
 
 Todo lo que sigue es propuesta mía.
@@ -285,7 +286,64 @@ Ocho capítulos sobre regiones y jefes que ya existen. Cada uno: entrada del dia
 
 **El epílogo.** Después del final, el diario sigue solo unos años: una entrada corta por cada decisión, con la fecha y lo que pasó con esa gente. Es donde se ve que importaba, y se monta con los fondos y retratos que ya hay.
 
-## 11. Los finales
+## 11. Las relaciones
+
+Cada personaje lleva un número de −5 a +5. El lado positivo ya existe en tu *Alien Species* (etapas de relación, de 0 a 5), así que uso sus nombres. El negativo usa los de reputación del *Corebook*.
+
+| Número | Etapa | Qué cambia |
+| --- | --- | --- |
+| −5 | *Hated* | Se va, o te vende. No está en el capítulo 8 |
+| −4 y −3 | *Scorned* | Hace su trabajo y no te avisa de lo que sabe: **decides a ciegas** |
+| −2 y −1 | *Distrusted* | Te contesta lo justo. Te lleva la contraria en las broncas |
+| 0 y +1 | *Stranger*, *Acquaintance* | Cumple |
+| +2 | *Associate* | Te cuenta su versión antes de una decisión |
+| +3 | *Companion* | Te cuenta también lo que le da vergüenza. Se ofrece para el segundo asiento |
+| +4 | *Friend* | Te defiende delante de los demás. **Puedes intentar algo más** |
+| +5 | *Bonded* | Renuncia a algo suyo por ti en el final. Se llega por amor o por amistad, y valen lo mismo |
+
+**Cómo se mueve**
+
+- **Con tus medidas:** +1 por algo bueno vivido juntos; +2 por un sacrificio de verdad o por contar algo que cuesta; −1 por un roce; **−3 por una mentira descubierta.** Se baja más deprisa de lo que se sube.
+- **Cada decisión mueve a varios, y nunca a todos en la misma dirección.** Quemar el índice sube con Contact y hunde con Vashti. No se puede quedar bien con todo el mundo.
+- **No hay regalos ni frases que den puntos.** Solo cuentan las decisiones.
+- **En la segunda vuelta se conserva,** porque los despiertos lo recuerdan todo. Así se llega a +4 con quien subió tarde.
+- **La media de la tripulación carga la barra de *Hope*** más deprisa o más despacio. Es la *cohesión* del *Corebook*.
+
+**El otro hermano también tiene número,** y es el que decide el Final 3: si llega en negativo a la última puerta, entra por la otra.
+
+**Intentar una relación**
+
+- **Intentar no es conseguir.** Con +4 se puede dar el paso, y cada uno tiene **una cosa que no perdona**. Si la hiciste, te dice que no, y seguís siendo amigos.
+- **Una a la vez.** Intentarlo con dos acaba en bronca, con el otro hermano comiendo palomitas.
+- **El Devorador repite tu declaración** delante de toda la tripulación, con tu misma cara de vergüenza.
+- **Si tú no te decides,** puede que lo intente tu hermano o tu hermana.
+- **El tono:** adultos todos, tierno y con humor. Un beso, y corte.
+- **Ama cada uno como dicen tus libros.** Empezaría por ocho, repartidos para que en cada partida haya cinco posibles:
+
+| Quién | Cómo quiere | Lo que no perdona |
+| --- | --- | --- |
+| **Contact** | Entre los ailuran, amar a alguien es **decidir no investigarlo** | Que se lo preguntes |
+| **Lisa Park** | Te conoce de muchas vueltas; tú a ella, de una | Recargar la caja con el artefacto |
+| **Ivo** | Compite, presume y se asusta cuando va en serio | Que no fueras a por quien saltó con él |
+| **Hask** | La manada: quien lo quiere, se queda con todos | Que dejes a alguien atrás pudiendo salvarlo |
+| **Linden** | No se enamora, crece. Solo cuentan los cuidados pequeños | Que rompieras la colmena sin pensar en quién los cuidaría |
+| **Caelis** | Siente lo que sientes. No se le puede mentir | Que callaras lo de los cien años |
+| **Setsu** | Se interesa por ti como por una máquina que no entiende, y se da cuenta tarde | Que le contaras a Corvane lo de la caja |
+| **Imani** | Los Arbiters no pueden quedarse con nadie, y se saltaría la norma | Que abrieras la cápsula de Contact |
+
+- **Fourteen, solo amistad:** acaba de despertar hoy. Corvane y Sorrel tienen número, sin romance: el suyo decide de qué lado están en la última puerta.
+- **Los demás llegan a +5 como amigos.** Si gusta, se amplía.
+
+**Lo que cuesta.** Casi nadie es de tu año. En el Final 1 cada uno vuelve al suyo, así que alguien tiene que renunciar a su época. En el Final 2 os dormís juntos y os despertáis cien años después.
+
+> `heroine` (*neutral*): I have a question about you.
+> `contact` (*fear*): Go on.
+> `heroine` (*complicity*): I've decided not to ask it.
+> `contact` (*embarrassment*): …
+
+**En pantalla.** Sin números durante el vuelo. En el diario, una página con los retratos: el gesto de cada uno dice cómo está contigo (*fury, boredom, neutral, complicity, laughter*), con el nombre de la etapa debajo. Si hay algo más, *embarrassment*.
+
+## 12. Los finales
 
 El Silencio ocurre en todos. Lo que cambia es cómo, y quiénes son los hermanos cuando ocurre. Eso explica por qué en tus libros unos nodos muestran una sobrecarga y otros un apagado ordenado.
 
@@ -298,7 +356,7 @@ Se quedan. Firman los dos en la misma casilla. La red se apaga en orden: puertas
 **Final 3. *One Box*: los hermanos separados.** No se elige: se llega.
 Elijas la puerta que elijas, el otro entra por la otra. Uno cruza a casa y el otro se queda a firmar solo: el formulario tenía una sola casilla. Unos nodos arden y otros se apagan en orden, en el mismo instante. **Es lo que cuentan los registros de tus libros,** y repite la historia de Celestia y Caelis.
 
-- **Qué los rompe.** Dos de estas tres cosas: cargarle al otro la firma del capítulo 1 cuando aparece el registro; no hacerle caso casi nunca; y devolver el golpe en la pelea del capítulo 7.
+- **Qué los rompe.** Que su número llegue en negativo a la última puerta. Lo que más lo baja: cargarle al otro la firma del capítulo 1 cuando aparece el registro; no hacerle caso casi nunca; y devolver el golpe en la pelea del capítulo 7.
 - **Se ve venir, sin que nadie lo diga.** Primero deja de opinar. Después deja de corregir el nombre en el diario de a bordo. El día que la entrada sale limpia, sin tachones, algo va mal. Aún se puede arreglar en la pelea, cediéndole el mando.
 - **La última página.** El que volvió a casa vivió y envejeció en los años malos. El que se quedó sale del Velo cien años después y encuentra el diario. La última entrada dice: *There are two chairs. I kept yours.*
 
@@ -309,7 +367,7 @@ Elijas la puerta que elijas, el otro entra por la otra. Uno cruza a casa y el ot
   - **Corvane.** Si va a bordo, o si lo dejasteis huir, en el Final 1 es él quien sujeta la puerta para que pasen los demás.
   - **Los que no despertaste** siguen dormidos ahí fuera. Son ganchos para tus partidas de mesa.
 
-## 12. Escenas de muestra
+## 13. Escenas de muestra
 
 Para que juzgues el tono. Aquí se juega con Juno.
 
@@ -372,7 +430,7 @@ Para que juzgues el tono. Aquí se juega con Juno.
 > *(sin imagen)*: On whose authority?
 > `heroine` (*complicity*): The captain's.
 
-## 13. Cómo se contaría en el juego
+## 14. Cómo se contaría en el juego
 
 - **Antes y después de cada región:** la consola grande, de dos a seis frases, y se puede saltar.
 - **En vuelo:** frases sueltas por radio, con la consola pequeña y sin parar la acción. Nunca durante un aviso de jefe.
@@ -383,11 +441,13 @@ Para que juzgues el tono. Aquí se juega con Juno.
 - **La barra del poder se llama *Hope*.** Tus libros dicen que el Velo responde a las tripulaciones unidas. Con más gente despierta y sin secretos entre ellos, se cargaría antes.
 - **Es un modo aparte.** El modo libre y Classic se quedan como están.
 
-## 14. Qué respeta de tus libros y qué no
+## 15. Qué respeta de tus libros y qué no
 
 - **Respeta:** las 14:27, las comunicaciones (sin red no hay conversación entre estrellas, y transmitir de más se oye), los registros contradictorios, la autorización sin dueño, la pregunta de Aurelius, los sintéticos que despiertan, la aventura del *Prosperity*, los nombres y el secreto de los ailuran, y que el Devorador busque señales y se marche cuando callan.
 - **Se arriesga en una cosa.** El *Keeper's Companion* pide no dar nunca por resuelta la causa del Silencio. Aquí se da una, por decisión tuya. En el mundo sigue siendo un misterio, porque nadie puede comprobarla: los testigos vuelven a épocas distintas y nadie los creería.
 
-## 15. Lo que necesito que decidas
+## 16. Lo que necesito que decidas
 
 - **Los nombres** de los hermanos y de los demás. Los que hay son provisionales.
+- **¿Se ve el número de la relación,** o solo el gesto del retrato? Mi propuesta: solo el gesto y el nombre de la etapa.
+- **¿Qué ocho personajes** admiten romance? Los de la tabla son una propuesta.
