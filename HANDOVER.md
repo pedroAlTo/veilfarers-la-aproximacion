@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.40.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.41.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 92 naves (una por cada jefe, y una por cada casa, ancestro y facción), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -194,6 +194,15 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - El efecto no actúa en el Slipstream, como las evoluciones; el daño extra sí.
 - Las naves que salen con el arma evolucionada tienen el efecto desde el principio.
 - Se explica en el hangar, al desbloquear la nave y en la carta de mejora. Primeros números: el autor los afinará.
+
+## Bocas, tres clases de tentáculo y choques con el terreno (0.41.0)
+
+- **Petición del autor:** «los dientes pon varios a la vez, que parezca una boca, en una zona abiertos y si pasas por encima se van cerrando para atraparte, en otras cerrados y tienes que golpearlos para que se vayan abriendo (…) si arriba es 0 1 0 1 0 1 abajo sería 1 0 1 0 1 0»; tentáculos: «solo crecen y te persiguen», «como serpientes, o agijones de escorpion, se contraen hacia atras para tomar impulso y luego te atacan», «te persiguen como los de carne, son mas lentos pero escupen gotas de miel que te ralentizan»; «En las fases laterales chocarte con elementos del terreno te quita el escudo o te mata si no lo tienes.»
+- **Sustituye a lo de 0.40.0:** ya no hay dientes sueltos ni parejas de puntas que se tocan, y los choques con el terreno ya no son un arañazo.
+- **Bocas (fase 03):** cinco, de ocho dientes alternos (`mouth` en `lane-map.js`, `TOOTH` en `teeth.js`), abiertas y cerradas por turnos. **Cerradas:** cada diente aguanta poco (`FLIERS.tooth.hp` 10), baja, espera 3 s, tiembla .8 s y se cierra de golpe. **Abiertas:** solo asoman las puntas; cada diente tiembla cuando la nave está a 45 unidades y se cierra 1 s después. Sin parar se sale; al paso de la pantalla, muerde. Entrar pegado al borde derecho deja sin sitio para acelerar.
+- **Tentáculos** (`STALK.habits`, `lane-stalks.js`): 03 `chase` (nace con un eslabón, crece uno cada .5 s con la nave cerca y la persigue sin descanso); 06 `sting` (se encoge .85 s con luz en la punta, elige el sitio .12 s antes y golpea en un cuarto de segundo); 09 `spit` (persigue a 62 en vez de 100 y cada 2,8 s escupe una gota, `lane-drops.js`, que frena 1,6 s como la miel de la reina, sin herir). Lo cortado vuelve cada 1,5 s en los tres. **El autor escribió «los de miel» dos veces; el aguijón se ha puesto en la lava, la zona que faltaba.** Confirmarlo con él.
+- **Choques** (`smash` en `lane.js`): suelo, techo, rocas, muros, púas, dientes, estalactitas y espinas quitan **todo** el escudo, o la nave si no hay. Tras el golpe hay 1,2 s de respiro y la nave sale despedida. Vale en normal y en difícil; en las regiones normales no cambia nada. Los demás obstáculos (sierras, pistones, tentáculos, columnas…) hieren como antes.
+- **Probado:** 245 pruebas en 37 archivos; fotos de bocas y tentáculos; un piloto cuidadoso con el arma inicial pasa 27 de 30 bocas. El piloto automático completa 01, 07 y 11, y llega al jefe en 05, 06 y 09; en la 03 lo echan en tres de cuatro partidas (dientes sobre todo): es la fase más dura ahora. **Pendiente:** que el autor lo juegue y diga si la 03 es justa; oír `sting` y `spit`.
 
 ## Dientes, columnas de energía y tentáculos más vivos (0.40.0)
 

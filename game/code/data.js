@@ -495,7 +495,7 @@ define(['exports'], (function (exports) { 'use strict';
   const THEMES = [
     { art: '01', place: 'threshold', name: 'Slipstream: Drowned Docks', text: 'A shipyard that kept growing after its builders died.', boss: 'harvester', tusk: [], has: { beams: 2, saws: 3, pistons: 3, presses: 2, jaws: 0 }, cast: {} },
     { art: '02', place: 'belt', name: 'Slipstream: The Undermine', text: 'Somebody dug here for too long. The digging goes on.', boss: 'oldshaft', tusk: ['prop4'], has: { saws: 3, pistons: 2, walls: 3 }, cast: { scout: 'crusher', dart: 'auger', blade: 'crusher', redeye: 'sentry', ironclad: 'quarry' } },
-    { art: '03', place: 'eater', name: 'Slipstream: The Gullet', text: 'Everything here is alive, and all of it is hungry.', boss: 'gorger', tusk: ['prop3', 'prop5'], has: { teeth: 6, stalks: 7, jaws: 0, serpents: 0, saws: 1, pistons: 0, walls: 3, presses: 0 }, cast: { scout: 'rasp', dart: 'parasite', wasp: 'mosquito', blade: 'bonemaw', redeye: 'iris', disk: 'carapace', ironclad: 'hatchery', barrier: 'bonemaw', flak: 'bioturret', rock: 'spikeball', boulder: 'virus', gunner: 'brooder' } },
+    { art: '03', place: 'eater', name: 'Slipstream: The Gullet', text: 'Everything here is alive, and all of it is hungry.', boss: 'gorger', tusk: ['prop3', 'prop5'], has: { teeth: 5, stalks: 7, jaws: 0, serpents: 0, saws: 1, pistons: 0, walls: 3, presses: 0 }, cast: { scout: 'rasp', dart: 'parasite', wasp: 'mosquito', blade: 'bonemaw', redeye: 'iris', disk: 'carapace', ironclad: 'hatchery', barrier: 'bonemaw', flak: 'bioturret', rock: 'spikeball', boulder: 'virus', gunner: 'brooder' } },
     { art: '04', place: 'storm', name: 'Slipstream: The Hollow Choir', text: 'The stones remember a song. Do not listen.', boss: 'oracle', tusk: ['prop3'], has: { jaws: 2, saws: 2, serpents: 2 }, cast: { scout: 'shardling', dart: 'brood', wasp: 'finned', blade: 'fang', redeye: 'umbra', disk: 'iris', ironclad: 'geode', barrier: 'fang', rock: 'spikeball', gunner: 'leviathan' } },
     { art: '05', place: 'hollow', name: 'Slipstream: Glacier Throat', text: 'It is not the cold that moves the ice.', boss: 'observatory', tusk: ['prop3'], has: { icicles: 14, jaws: 0, saws: 2, pistons: 1 }, cast: { scout: 'glider', dart: 'shears', wasp: 'finned', blade: 'shears', redeye: 'glider', ironclad: 'iceberg' } },
     { art: '06', place: 'forge', name: 'Slipstream: Solar Forge', text: 'The star is awake. Fly through its flares, or under them.', boss: 'crucible', tusk: ['prop6'], has: { icicles: 9, stalks: 7, tongues: 7, heat: 9, jaws: 0, saws: 2, pistons: 1, serpents: 0 }, cast: { scout: 'saw', dart: 'lancet', blade: 'lancet', redeye: 'kiln', disk: 'kiln', ironclad: 'smelter', gunner: 'dread' } },
@@ -507,7 +507,7 @@ define(['exports'], (function (exports) { 'use strict';
     { art: '12', place: 'graveyard', name: 'Slipstream: Red Wake', text: 'The crew left. The engines did not.', boss: 'turbine', tusk: ['prop5'], has: { jaws: 1, saws: 3, pistons: 3, presses: 2, beams: 1 }, cast: { scout: 'mauler', dart: 'hook', blade: 'mauler', redeye: 'sentry', ironclad: 'mutiny' } },
   ];
   // What moves in a stage, unless its place says otherwise. `walls`: blocks that shut the way until they are shot. `isles`: loose ground in the middle.
-  // `presses`: two columns with a saw at each end; they never break, and the way between them moves. `heat`: modules whose edges burn. `stalks`: tentacles that look for the ship (stalks.js). `icicles`: they hang and fall, of ice or of lava rock (icicles.js). `teeth`: they shut the way until they are shot; `columns`: of energy, from the ground (teeth.js).
+  // `presses`: two columns with a saw at each end; they never break, and the way between them moves. `heat`: modules whose edges burn. `stalks`: tentacles that look for the ship (stalks.js). `icicles`: they hang and fall, of ice or of lava rock (icicles.js). `teeth`: mouths, open or closed; `columns`: of energy, from the ground (teeth.js).
   const MACHINES = { saws: 2, pistons: 2, serpents: 1, presses: 1, isles: 4, walls: 2, jaws: 2, cores: 5, gates: 1, beams: 0, tongues: 0, heat: 0, stalks: 0, icicles: 0, teeth: 0, columns: 0 };
   // A module of the author, of floor or of ceiling, is 200 units long. `room`: least height left between the two. Pieces are drawn at `scale` units for each pixel.
   const MODULE = { wide: 200, room: 165, quiet: 128, scale: .5 };
@@ -522,7 +522,7 @@ define(['exports'], (function (exports) { 'use strict';
   const FLIERS = {
     scout: { hp: 9, way: 'sine', v: 150 }, dart: { hp: 9, way: 'loop', v: 210 }, wasp: { hp: 18, way: 'dive', v: 230 }, blade: { hp: 22, way: 'chase', v: 130 }, redeye: { hp: 48, way: 'sine', v: 90, fire: 1.8 },
     disk: { hp: 90, way: 'hold', v: 150, fire: 1.3 }, ironclad: { hp: 130, way: 'hold', v: 110, fire: 1.6, fan: 3, spot: 9 }, rock: { hp: 26, way: 'drift', v: 95 }, boulder: { hp: 130, way: 'drift', v: 62, splits: 'rock' }, barrier: { hp: 120, way: 'chase', v: 60 },
-    flak: { hp: 62, way: 'ground', fire: 1.9 }, aimer: { hp: 74, way: 'aimer', still: true }, saw: { kind: 'buzz', hp: 70, way: 'saw', still: true }, piston: { hp: 110, way: 'piston', still: true }, serpent: { hp: 170, way: 'serpent', still: true }, stalk: { hp: 1, way: 'stalk', still: true, shaped: true }, tooth: { hp: 26, way: 'tooth', still: true, shaped: true }, icicle: { hp: 180, way: 'icicle', still: true, shaped: true }, disc: { kind: 'buzz', hp: 44, way: 'disc' }, spores: { hp: 110, way: 'hatch', fire: 1.1 }, bee: { kind: 'mosquito', hp: 26, way: 'bee', v: 92 }, gunner: { hp: 2600, way: 'mid', v: 70, fire: 1.5 },
+    flak: { hp: 62, way: 'ground', fire: 1.9 }, aimer: { hp: 74, way: 'aimer', still: true }, saw: { kind: 'buzz', hp: 70, way: 'saw', still: true }, piston: { hp: 110, way: 'piston', still: true }, serpent: { hp: 170, way: 'serpent', still: true }, stalk: { hp: 1, way: 'stalk', still: true, shaped: true }, tooth: { hp: 10, way: 'tooth', still: true, shaped: true }, icicle: { hp: 180, way: 'icicle', still: true, shaped: true }, disc: { kind: 'buzz', hp: 44, way: 'disc' }, spores: { hp: 110, way: 'hatch', fire: 1.1 }, bee: { kind: 'mosquito', hp: 26, way: 'bee', v: 92 }, gunner: { hp: 2600, way: 'mid', v: 70, fire: 1.5 },
   };
   // [tile where it enters, who, height, how many, more]. `red`: leaves a capsule, wherever it is alone. One squadron of four or more out of two leaves one when all of it falls.
   const W = (at, who, y, n = 1, more = {}) => ({ at, who, y, n, ...more });
@@ -617,12 +617,17 @@ define(['exports'], (function (exports) { 'use strict';
   // `sizes`: units for each pixel of its picture, never enlarged, and the most and the least links of each size: how many, the room of the place says. `free`: units left open when it stands straight.
   // `bury`: how much higher than its first joint the ground may be, at the edge of the screen. On a slope: `sole`, where the ground is in the picture of its root; `flat`, how uneven the slope may be, in its pixels; `steep`, how much, in radians;
   // `hollow`, the part of what is `under` it, at those depths, that may be empty. `grow`: seconds until it gets a link back; `wait`: while a blow cannot take another one.
-  // `v`: speed of its tip, in units a second: a little more than that of a slow ship while it looks for it, but its cycle lets go. `rest`, `reach`: seconds of each part of its cycle; `far`: how much further than its own length it notices the ship. `sway`: how much and how fast it moves about at rest.
+  // `habits`: what they do in each stage. In the flesh they only grow, link by link, and go after the ship; in the lava they draw back, like the sting of a scorpion, and strike at once where the ship was;
+  // in the honey they go after it like those of the flesh, slower, and spit drops of honey. `v`: speed of the tip, in units a second. `far`: how much further than its own length it notices the ship. `sway`: how much and how fast it moves about at rest.
+  // `sprout`: seconds for each link the first time that it grows, from `least` of them. `sting`: seconds that it is `coil`ed before the blow and how fast it draws `back`, how long before the blow the place is chosen (`lock`), the speed of the blow, how long it lasts (`dash`), what it stays out (`stay`) and what it `rest`s; `near`: how much further than its length it strikes.
+  // `spit`: seconds between drops, what one takes to swell (`load`), its speed and radius, how far it is spat, and for how long it slows the ship.
   // `bend`: how far each joint turns, back and forth, in radians: the first one, the others and the spike. `pose`: how it stands at rest, as the author mounted it.
   // `skins`: the stages where it is drawn in other colours.
   const STALK = { skins: { '03': 'flesh', '06': 'lava' },
     sizes: [[.19, 7, 3], [.25, 6, 2], [.31, 5, 1]], free: 62, bury: 24, sole: 245, flat: 150, steep: .35, hollow: .1, under: [8, 22, 36, 50, 66, 84], grow: 1.5, wait: .22, out: .4,
-    v: 96, rest: .7, reach: 5.2, far: 210, sway: [.2, 2.2], bend: { root: [-0.55, .7], link: [-0.5, .8], spike: [-0.6, 1] }, pose: { root: .08, link: .4, spike: .6 },
+    habits: { '03': 'chase', '06': 'sting', '09': 'spit' }, v: { chase: 100, sting: 46, spit: 62 }, far: 210, sway: [.2, 2.2], sprout: .5, least: 1,
+    sting: { coil: .85, back: 1150, lock: .12, v: 1700, dash: .32, stay: .3, rest: 1.1, near: 30, pose: { root: -0.55, low: -0.45, high: .8, spike: 1 } }, spit: { every: 2.8, load: .55, v: 165, r: 9, far: 430, secs: 1.6 },
+    bend: { root: [-0.55, .7], link: [-0.5, .8], spike: [-0.6, 1] }, pose: { root: .08, link: .4, spike: .6 },
     // What can be touched, in pixels from the joint of each piece: x, y and radius. The spike follows its curve down to the tip.
     body: { link: [[-20, -45, 72], [-8, -100, 62]], spike: [[-22, -45, 74], [-45, -130, 58], [-72, -225, 44], [-88, -320, 32], [-82, -400, 20], [-70, -460, 9]], root: [[-30, 30, 78], [-30, 105, 120]] },
   };
@@ -727,10 +732,11 @@ define(['exports'], (function (exports) { 'use strict';
     tooth1: {"w":190,"h":649,"at":[89,0],"long":649,"rows":[[83,100],[62,93],[46,87],[33,80],[15,75],[2,71],[-9,67],[-21,61],[-31,59],[-40,58],[-44,55],[-48,54],[-63,55],[-68,51],[-71,56],[-76,56],[-80,56],[-83,58],[-85,60],[-81,63],[-89,67],[-88,71],[-87,77],[-87,88]]},
   };
 
-  // The teeth of the flesh stage (rules/lane-teeth.js, draw/tooth-show.js): they come out of the floor and of the ceiling, from behind the ground, that hides where they begin.
-  // `jaws`: how many places have one from each side, whose tips meet and shut the way; the other teeth are alone, as high as `share` of the room, by turns. `cross`: how far the tips of two go past each other. `k`: most units for each pixel of its picture; `free`: least room left past the tip of one alone.
-  // A blow makes it shake; when it has taken as much as it holds (FLIERS, in lane.js) it goes down in `sink` seconds, to a part `left` of its height; it stays there `low`, trembles `warn`, and shuts at once, in `snap`. The way stays open long enough to go through from where it was shot.
-  const TOOTH = { jaws: 3, share: [.5, .66, .42, .6], cross: 8, k: .46, free: 88, holes: .05, sink: .28, low: 1.9, warn: .8, snap: .08, left: .1 };
+  // The teeth of the flesh stage (rules/lane-teeth.js, draw/tooth-show.js): rows of them, like a mouth, from behind the ground, that hides where they begin.
+  // `n` teeth in each mouth, `step` apart, one from below and the next from above; closed, each one reaches almost to the other side (`gap`). `k`: most units for each pixel of its picture. Mouths are open or closed by turns.
+  // Closed: they are up. When one has taken as much as it holds (FLIERS, in lane.js) it goes down in `sink` seconds, to a part `left` of its height; it stays there `low`, trembles `warn`, and shuts at once, in `snap`.
+  // Open: only their tips are seen (`rest`). Each one trembles when the ship is `near` from it, and shuts `trap` seconds later: the ship has time to leave it behind if it does not stop.
+  const TOOTH = { n: 8, step: 62, gap: 34, k: .46, holes: .08, sink: .28, low: 3, warn: .8, snap: .08, left: .1, rest: .17, near: 45, trap: 1 };
   // The columns of energy of the temple (rules/lane-columns.js): three in each place, one after the other, from the floor and from the ceiling. The ground shines during `warn`, the column comes out at once (`rise`), stays (`hold`) and goes out (`fall`).
   // `share`: how much of the way it takes, least and most; `free`: room that it always leaves; `half`: half its width.
   const COLUMN = { period: 4.6, warn: 1.15, rise: .14, hold: 1.05, fall: .35, gap: 118, share: [.55, .74], free: 92, half: 13 };
@@ -1919,6 +1925,8 @@ define(['exports'], (function (exports) { 'use strict';
   "toothdown": [["golpe_viscoso",0.4,0.8,0,0.12]],
   "toothwarn": [["scratch_003",0.2,0.45,0,0.15]],
   "toothsnap": [["golpe_roca",0.45,1.25,0,0.1],["clank",0.25,0.7,0.4]],
+  "sting": [["thruster",0.4,1.4,0,0.1],["golpe_viscoso",0.25,1.3,0.12]],
+  "spit": [["golpe_viscoso",0.22,1.6,0,0.15]],
   "columnwarn": [["thruster",0.12,1.7,0.6,0.1]],
   "column": [["laser4",0.3,0.5,0,0.1],["thruster",0.25,1.1,0.9]],
   "door": [["open_002",0.28,0.5],["open_004",0.16,0.6]],

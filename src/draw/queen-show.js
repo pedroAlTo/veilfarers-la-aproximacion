@@ -33,6 +33,9 @@ export function createQueenShow({ A, Nn, E, energy, line, box, lamp, puff, X, Y 
     if (f.lasers) for (const [i, q] of f.lasers.entries()) ray(q, i, time, moving);
     for (const q of f.plates || []) if (q.u > 0) { energy.burst('gold', X(q.x), Y(q.y), 10 + q.u * 12, time * 2, .3 + q.u * .5); lamp(q.x, q.y, 70 + q.u * 50, [2, 1.3, .3]); }
     honey(g, f, time, moving);
+  }, drops(g, foes, time) { // of the tentacles of the honeycomb stage: the drop that swells at the tip, and those that fly
+    if (!asked) fetch(); for (const [x, y, u] of foes) { piece('esfera', X(x), Y(y), .1 * smooth(u), 0, 1); lamp(x, y, 40 + u * 60, [1.8, 1.1, .25], u); }
+    for (const o of g.lane.drops || []) { if (o.hit) { const u = o.t / .45; piece(o.hit === 'ship' ? 'impacto' : 'suelo', X(o.x), Y(o.y), .13 * (.6 + .6 * smooth(u * 3)), 0, 1 - u * u); lamp(o.x, o.y, 80, [1.8, 1.1, .25], 1 - u); continue; } piece('hilo', X(o.x), Y(o.y), o.r / 30, Math.atan2(o.vy, o.vx) - 1.5708, 1, o.r / 30 * (.8 + Math.sin(o.t * 18) * .06)); lamp(o.x, o.y, 90, [1.8, 1.1, .25], .9); }
   }, coat(g, time) {
     // Covered in honey: over the hull, with what is left of it under the ship.
     const p = g.player; if (!(p.mire > 0)) return; const x = X(p.x), y = Y(p.y), u = time * 2 % 1, all = Math.min(1, p.mire * 4); piece('cubierta', x - 3, y - 6, .19, 0, all, .15 + .018 * Math.sin(time * 8)); piece('perlas', x - 28 - 20 * u, y + 9, .09, 0, 1 - u); lamp(p.x, p.y, 70, [1.6, 1, .2], all * .7); box(E, x - 30, y + 25, 60, 3.4, '#1d1408'); box(E, x - 30, y + 25, 60 * p.mire / p.mired, 3.4, '#ffc24a');
