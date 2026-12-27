@@ -884,7 +884,15 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - **La historia ocurre el día del Silencio** (decidido por el autor el 27-12), no en la época de las perlas.
 - De un brief anterior: se cuenta a medida que se avanza, con los sprites de personajes 2D. La nave ha entrado en una distorsión del Velo y no se puede morir: al morir se vuelve al principio, como en el día de la marmota, pero se conservan recuerdos y experiencias. Se puede rescatar a otros navíos y tripulaciones atrapados en el mismo bucle.
 
-**Muestras que ha enseñado** (capturas; para el juego hacen falta los originales con fondo transparente)
+- **Los protagonistas son dos hermanos, chica y chico;** se elige con cuál se juega. Se llevan bien, se hacen rabiar y los dos quieren ser el capitán.
+- **Los demás personajes son viajeros perdidos,** de antes de las perlas o atrapados por algún suceso del Velo («hay un poco de todo»), y sirven para explicar el mundo. Se les va rescatando del estasis.
+- **Un informante ailuran** recoge información sobre lo que pasa. Oculta quién es: habla con gente de antes de que se descubriera su raza y teme las consecuencias.
+
+**Borrador del guion:** `docs/propuestas/guion-historia.md` (27-12), escrito a petición del autor **para que lo edite él. Nada está aprobado,** ni la trama ni los nombres. No programar nada del modo historia hasta que lo devuelva y lo pida. Al final lleva cinco preguntas para él.
+
+**El arte ya está:** el autor entregó `VeilFarers-Comms.zip` (270 MB, no está en el repositorio: pedírselo cuando toque). Trae 23 personajes con 10 gestos cada uno, en color y en holograma (460 PNG de 384 × 384 con fondo transparente), atlas, originales de 1254, la consola por capas y `veil-comms.js`, que la dibuja y anima. `contacts.json` da casa, linaje y oficio; los nombres y los diálogos están en blanco. Revisado: el único defecto visto es el borde de abajo de `celestiari/fear`, con una franja gris y 10 píxeles más corto.
+
+**Primeras muestras** (capturas, ya sustituidas por el paquete)
 - Dos personajes de busto, con ocho expresiones cada uno: serena, sorpresa, guiño, susto, risa, rubor, pícara y desdén. Uno, calvo, con bigote y perilla blancos, ojo mecánico rojo y abrigo rojo con un ancla rota; otro, con pelo azul y mechón blanco, auricular y traje de piloto.
 - La interfaz de comunicación: marco metálico, a la izquierda el recuadro del retrato con cuadrícula cian, y a la derecha una franja para el nombre y debajo el texto.
 
@@ -895,8 +903,8 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - *Keeper's Companion*, aventura del *Prosperity*: un artefacto precursor sin declarar se activó en una tormenta del Velo y encerró la nave en un bucle de 24 horas. La primera escena se llama *The Approach*, como el juego. Se rompe de cuatro maneras: destruirlo, reprogramarlo, sacarlo de la nave o comunicarse con él.
 - *Alien Species*, partes IV y V, ese día y los años de antes: gobierna el emperador Aurelius Magnus, en la llamada Paz Dorada, con la red uniendo a todos. Los ingenieros avisan de fallos de sincronía y de «sucesos que aparecen en los registros antes que sus causas», y casi nadie hace caso. En los últimos registros, unos nodos muestran una sobrecarga y otros un apagado ordenado; varios guardan **una autorización que no corresponde a ningún cargo conocido**, y otros sitúan a Aurelius hablando con los equipos de emergencia. Después, tres años en los que las naves se pierden o vuelven con tiempos imposibles.
 - **Ideas mías, sin aprobar:** la autorización desconocida es la del artefacto de la nave del jugador; la sobrecarga y el apagado ordenado son los dos finales; los sucesos anteriores a su causa son el bucle.
-- **Consecuencia de la fecha:** no hay perlas, ni las seis Grandes Casas, ni el Gremio de Exploradores, que son posteriores. Las naves de las Casas y los textos que las nombran no pueden salir tal cual en la historia; en el modo libre se quedan.
-- **Por resolver con el autor:** el *Prosperity*, hoy destino del juego, se pierde unos 103 años después. Hay que decidir si la nave lo encuentra a través del tiempo (en el Velo no va igual) o si la historia tiene otro destino.
+- **Consecuencia de la fecha:** ese día no hay perlas, ni las seis Grandes Casas, ni el Gremio de Exploradores, que son posteriores. Los personajes de las Casas sí salen, porque los rescatados vienen de épocas distintas: para los hermanos, hablan del futuro.
+- **Por resolver con el autor:** el *Prosperity*, hoy destino del juego, se pierde unos 103 años después. El borrador propone que sea el capítulo 4, encontrado a través del tiempo, y no el destino final.
 
 **Lo que el juego ya tiene y sirve:** el portal final al *Prosperity* y sus diarios (`src/data/items.js`: «day 1» repetido, el artefacto, Lisa Park), el Devorador que persigue la nave, las naves perdidas en el mapa, los portales con dos caminos y las regiones secretas.
 
