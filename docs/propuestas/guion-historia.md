@@ -332,7 +332,7 @@ Cada personaje lleva un número de −5 a +5, como en el sistema: las etapas de 
 | **Imani** | Los Arbiters no pueden quedarse con nadie, y se saltaría la norma | Que abrieras la cápsula de Contact |
 
 - **Fourteen, solo amistad:** acaba de despertar hoy. Corvane y Sorrel tienen número, sin romance: el suyo decide de qué lado están en la última puerta.
-- **La amistad llega hasta +4** y no es un premio menor. El +5 lleva corazones, así que se reserva para las parejas; tu hermano o hermana tampoco pasa de +4.
+- **El +5 es solo para parejas** (aprobado): lleva corazones. La amistad llega hasta +4 y no es un premio menor; tu hermano o hermana tampoco pasa de +4.
 
 **Lo que cuesta.** Casi nadie es de tu año. En el Final 1 cada uno vuelve al suyo, así que alguien tiene que renunciar a su época. En el Final 2 os dormís juntos y os despertáis cien años después.
 
