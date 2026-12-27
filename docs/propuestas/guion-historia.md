@@ -86,7 +86,7 @@ Ninguno es malo porque sí. Cada uno empuja hacia un final.
 **The Devourer** (`devourer`). La cara del visor es una máscara, hecha a medida para hablar con nosotros. Lo que hay detrás no cabe en la pantalla: *The Maw*, la última región, es su interior.
 
 - **Habla solo con palabras de otros.** Repite por la línea frases que ha oído antes, muchas de los hermanos. Nunca dice una suya. *(En el juego: solo puede usar frases que ya hayan salido en esa partida. Única excepción, la pregunta de Aurelius en el capítulo 8, que dice antes de tiempo.)*
-- **Copia también el gesto** que llevaba quien la dijo. Por eso un Devorador puede ruborizarse o coquetear: repite a Kai sin saber qué significa. Los diez gestos sirven, y todos dan mal cuerpo.
+- **Copia también el gesto** que llevaba quien la dijo. Por eso un Devorador puede ruborizarse o coquetear: repite a Kai sin saber qué significa. Los diez gestos sirven, y todos dan mal cuerpo. La única excepción está en el apartado 11.
 - **Va aprendiendo.** Al principio repite al azar. Después elige bien la frase, y eso es peor.
 - **Nadie sabe qué quiere.** Puede ser una amenaza, un ruego o un eco. El guion no lo aclara nunca. Tus libros tampoco: los Devoradores «no negocian en términos reconocibles».
 - **Usa la regla del visor.** Toda la historia sale en holograma: está ahí fuera. En el capítulo 8 sale **en color**. Nadie lo comenta. El jugador ya sabe lo que significa: esa forma está a bordo.
@@ -333,6 +333,25 @@ Cada personaje lleva un número de −5 a +5, como en el sistema: las etapas de 
 
 - **Fourteen, solo amistad:** acaba de despertar hoy. Corvane y Sorrel tienen número, sin romance: el suyo decide de qué lado están en la última puerta.
 - **El +5 es solo para parejas** (aprobado): lleva corazones. La amistad llega hasta +4 y no es un premio menor; tu hermano o hermana tampoco pasa de +4.
+
+**La opción rara: el Devorador** (idea tuya). **Solo si juegas con la hermana,** y el juego no la anuncia nunca.
+
+- **Cómo empieza.** Hay que contestarle la primera vez que habla, en el capítulo 2, cuando todos lo toman por una avería. Si no, no hay camino en esa vuelta. Después, contestarle siempre.
+- **El icono aparece sin avisar.** Hasta entonces el Devorador no lleva. Un día, junto a su nombre, hay una cara de robot en cian.
+- **Corteja con lo único que tiene:** frases robadas, elegidas cada vez mejor. **La señal de que va en serio es el gesto.** Siempre copia la cara de quien dijo la frase; con ella, un día, la frase es robada y la cara es suya.
+- **Cómo quiere.** Es una criatura que va hacia cualquier ruido. Querer a alguien es oírla y no ir. Es la pareja de Contact, que quiere sin preguntar.
+- **Lo que no perdona:** que dejes de contestar.
+- **Nadie sabe si es amor, imitación o hambre,** y no se aclara. Celestia, que siente lo que siente, solo dice: *It isn't lying. It has no words of its own to lie with.*
+- **Lo que opinan los demás.** Baja el número con casi todos, y Sorrel no lo tolera. Kai necesita sentarse.
+- **Los finales son los mismos,** con otra última página. El Devorador no pasa de largo: **se aparta porque ella se lo pide.** En el epílogo, alguien le habla bajito por un canal cerrado durante cien años, y por eso la galaxia vive tranquila. En PE 103 la conversación se corta, y él sale a buscarla. Es la época en que tus libros dicen que los ataques van a más.
+- **El tono:** raro, tierno y un poco inquietante. Una mano y una garra a los dos lados del cristal, y corte.
+
+> `devourer` (*neutral*): Is anyone waiting for you?
+> `heroine` (*surprise*): That's my line.
+> `devourer` (*sadness*): Is anyone waiting for you?
+> `heroine` (*embarrassment*): …No. Not anymore.
+> `devourer` (*complicity*): I can hear you.
+> `hero` (*fear*): Juno. No. Juno. *No.*
 
 **Lo que cuesta.** Casi nadie es de tu año. En el Final 1 cada uno vuelve al suyo, así que alguien tiene que renunciar a su época. En el Final 2 os dormís juntos y os despertáis cien años después.
 
