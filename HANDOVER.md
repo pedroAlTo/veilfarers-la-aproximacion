@@ -868,12 +868,35 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - **Plan del autor antes de Godot (24-12).** Hecho en la 0.20: fase lateral y jefes. Las oleadas están bien como están: no añadir más. **Arte (0.21):** revisión aplicada. La dirección de arte está cerrada desde la 0.22.1; ahora el autor rehace las naves con ese estilo.
 - **Evaluar la 0.23.0 con el autor:** si el arranque sin taller es demasiado duro, si la mitad de velocidad se nota bien, si los once jefes por piezas agobian lo justo. Quitar *Reset progress* cuando lo diga.
 - Los textos de desbloqueo de naves que nombran a un jefe cuentan por región, así que valen con cualquiera de los dos.
-- **Historia (brief del autor; de momento no hacer nada):** se cuenta a medida que se avanza, con los sprites de personajes 2D. La nave ha entrado en una distorsión del Velo y no se puede morir: cuando te matan vuelves al principio, como en el día de la marmota, pero conservas recuerdos y experiencias. Se puede rescatar a otros navíos y tripulaciones perdidas, atrapados en el mismo bucle.
+- **Modo historia (brief del autor; de momento no hacer nada):** ver «Modo historia».
 - **Arte de las naves:** las 72 antiguas ya están reemplazadas (0.34.0), pero el autor volverá a mandar las que tienen mal la animación. Su idea: «ir coleccionando y desbloqueando naves haciendo cosas especiales».
 - **Sonidos:** el autor los irá asignando con `docs/sonidos` y devolverá la lista; se aplica con `node scripts/sounds.mjs <lista.json>`.
 - **Naves con condición propia:** el autor dirá qué hay que hacer para descubrir algunas.
 - **Mando: resuelto.** El autor confirma que su 8BitDo funciona. Con el mando en modo DInput, Chrome no veía ninguno (0.12.1); las salidas eran el modo X y *Choose gamepad*. No dijo cuál usó.
 - Fluidez en una tarjeta gráfica real, y el equilibrio de música y efectos de oído (nadie lo ha escuchado aún).
+
+## Modo historia (brief del autor, 27-12; no empezar sin que lo pida)
+
+**Lo que ha dicho**
+- Personajes que hablan, sucesos con guion y una historia detrás del juego, que avanza hasta el jefe final. **Uno o dos finales,** según cómo se juegue y las decisiones que se tomen.
+- Trata del **Silencio**: cómo se llega a activar, y la nave del jugador tiene que ver con ello. Cuando los portales fallan, hay que atravesar **universos inexplorados** para volver a casa.
+- La nave lleva un **artefacto precursor que hace la función de la perla**.
+- De un brief anterior: se cuenta a medida que se avanza, con los sprites de personajes 2D. La nave ha entrado en una distorsión del Velo y no se puede morir: al morir se vuelve al principio, como en el día de la marmota, pero se conservan recuerdos y experiencias. Se puede rescatar a otros navíos y tripulaciones atrapados en el mismo bucle.
+
+**Muestras que ha enseñado** (capturas; para el juego hacen falta los originales con fondo transparente)
+- Dos personajes de busto, con ocho expresiones cada uno: serena, sorpresa, guiño, susto, risa, rubor, pícara y desdén. Uno, calvo, con bigote y perilla blancos, ojo mecánico rojo y abrigo rojo con un ancla rota; otro, con pelo azul y mechón blanco, auricular y traje de piloto.
+- La interfaz de comunicación: marco metálico, a la izquierda el recuadro del retrato con cuadrícula cian, y a la derecha una franja para el nombre y debajo el texto.
+
+**Lo que dicen los libros del autor** (repositorio del VTT, `System/`), para no contradecirlos
+- *Corebook*, cap. 1: el Gran Silencio fue un instante; falló la red cuántica (Q-Net), se cerraron las puertas y viajar por el Velo se volvió mortal. Las perlas llegaron años después: en el momento del Silencio nadie las tenía. Un artefacto que haga su función explica por qué esta nave sí puede cruzar.
+- La causa «es desconocida, el misterio más profundo». *Alien Species*, historia de la Q-Net: «un proceso automático, una intervención deliberada, o ambas»; nadie dejó un relato que se pueda comprobar. Encaja con dos finales sin romper el canon.
+- *Alien Species*: tras el Silencio, algunas naves volvieron con tiempos imposibles o recuerdos incompatibles. *The Silence Engine*, artefacto precursor que algunos creen la causa.
+- *Keeper's Companion*, aventura del *Prosperity*: un artefacto precursor sin declarar se activó en una tormenta del Velo y encerró la nave en un bucle de 24 horas. La primera escena se llama *The Approach*, como el juego. Se rompe de cuatro maneras: destruirlo, reprogramarlo, sacarlo de la nave o comunicarse con él.
+- **Por resolver con el autor:** el *Prosperity* se pierde unos 103 años después del Silencio. Si la historia ocurre el día del Silencio, hay que decidir cómo se cruzan (el tiempo en el Velo no va igual) o si el destino es otro. Lo mismo con las Grandes Casas, que son posteriores.
+
+**Lo que el juego ya tiene y sirve:** el portal final al *Prosperity* y sus diarios (`src/data/items.js`: «day 1» repetido, el artefacto, Lisa Park), el Devorador que persigue la nave, las naves perdidas en el mapa, los portales con dos caminos y las regiones secretas.
+
+**Decisiones de siempre que también valen aquí:** textos del juego en inglés; las mecánicas de los jefes se descubren jugando, así que ningún diálogo las explica; no se dibujan sprites nuevos, el arte lo entrega el autor.
 
 ## Para trabajar
 
