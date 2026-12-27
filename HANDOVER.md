@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.41.1**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.42.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 92 naves (una por cada jefe, y una por cada casa, ancestro y facción), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -195,6 +195,16 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - Las naves que salen con el arma evolucionada tienen el efecto desde el principio.
 - Se explica en el hangar, al desbloquear la nave y en la carta de mejora. Primeros números: el autor los afinará.
 
+## Raíces del bosque y columna de energía del autor (0.42.0)
+
+- **Arte:** `art/raiz/raiz.gif` y `art/columna/columna.gif` (los GIF sueltos llegan aquí como una imagen fija: hay que pedirlos en zip). `scripts/bloom.py` quita los cuadros pintados y escribe `giants/root.webp`, `giants/column.webp` y `src/data/bloom-frames.js`.
+- **Raíces (fase 07):** «funcionaría como el diente». Mismas reglas (`lane-teeth.js`), con `skin: 'root'` y sus números en `ROOT` (`data/teeth.js`): cinco hileras de seis, alternando suelo y techo, abiertas y cerradas por turnos. El dibujo es el fotograma que toca (`poseOf`); al quedarse fuera le crecen las enredaderas. Sustituyen a las púas (`jaws`) de esa fase.
+- **«La raíz sí que tiene que ir la mayoría de las veces detrás del suelo»:** se dibujan detrás del terreno y hundidas (`sunk`); solo una de cada cinco posiciones, si el suelo es llano (`flat`), va delante (`over`).
+- **Dónde caben:** `scripts/roots.mjs` mira qué parejas de módulos admiten dos raíces y escribe `src/data/root-pairs.js`. **Repetirlo si cambian los módulos de la 07 o `ROOT`.**
+- **Columna (fase 08):** `flare` en `lane-show.js`: chispa mientras avisa, sube y ondea con los fotogramas del autor. Las reglas no cambian. Es pequeña (360 px), así que las más altas se amplían un poco; si el autor manda una mayor, se cambia el GIF y se repite el script.
+- **Comprobado:** 248 pruebas en 37 archivos; fotos; un piloto cuidadoso con la primera arma pasa 12 de 15 hileras cerradas y 14 de 15 abiertas. El piloto automático cae en la 07 antes del jefe (dos de dos partidas, antes de hundir las raíces): es bastante más dura que antes.
+- **Pendiente:** jugarlo; las raíces usan los sonidos de los dientes.
+
 ## Bocas, tres clases de tentáculo y choques con el terreno (0.41.0)
 
 - **Petición del autor:** «los dientes pon varios a la vez, que parezca una boca, en una zona abiertos y si pasas por encima se van cerrando para atraparte, en otras cerrados y tienes que golpearlos para que se vayan abriendo (…) si arriba es 0 1 0 1 0 1 abajo sería 1 0 1 0 1 0»; tentáculos: «solo crecen y te persiguen», «como serpientes, o agijones de escorpion, se contraen hacia atras para tomar impulso y luego te atacan», «te persiguen como los de carne, son mas lentos pero escupen gotas de miel que te ralentizan»; «En las fases laterales chocarte con elementos del terreno te quita el escudo o te mata si no lo tienes.»
@@ -204,7 +214,7 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - **Choques** (`smash` en `lane.js`): suelo, techo, rocas, muros, púas, dientes, estalactitas y espinas quitan **todo** el escudo, o la nave si no hay. Tras el golpe hay 1,2 s de respiro y la nave sale despedida. Vale en normal y en difícil; en las regiones normales no cambia nada. Los demás obstáculos (sierras, pistones, tentáculos, columnas…) hieren como antes.
 - **Probado:** 246 pruebas en 37 archivos (0.41.1); fotos de bocas y tentáculos; un piloto cuidadoso con el arma inicial pasa 27 de 30 bocas. El piloto automático completa 01, 06, 07 y 11, y llega al jefe en 05 y 09; en la 03 lo echan antes del jefe en dos de tres partidas: es la fase más dura ahora. **Pendiente:** que el autor lo juegue y diga si la 03 es justa; oír `sting` y `spit`. En la 0.41.1 al piloto lo echan de la 09 en dos de dos partidas (no sabe esquivar el aguijón).
 - **Preguntado por el autor:** «podemos usar estos elementos en las zonas normales también?». Propuesto, sin empezar, a falta de su visto bueno: dientes y tentáculos en *Inside the Star-Eater* y *The Maw*; aguijón y miel en *Amber Hive* y *The Shed Skin*; espinas y tentáculos en *Precursor Forge*; estalactitas en *Crystal Hollow*; columnas en *Eclipse Temple*. Las reglas dependen hoy de `g.lane`: habría que separarlas de la fase lateral.
-- **Raíz del bosque (pendiente de arte):** el autor quiere en la fase 07 (*The Overgrowth*) un tocón del que sale un pincho de madera, que «funcionaría como el diente». El archivo llegó como un solo fotograma de 360×640 con el pincho recogido (unos 80 px) y los cuadros de transparencia pintados: no da para un pincho de unos 450 px sin ampliar. Pedido el pincho entero, en grande, o la animación en zip. Las reglas serán las de `lane-teeth.js` con otro aspecto.
+- **Raíz y columna del autor:** puestas en la 0.42.0 (ver su sección).
 
 ## Dientes, columnas de energía y tentáculos más vivos (0.40.0)
 

@@ -1,5 +1,5 @@
 // What only exists in the Slipstream: capsules, the wave cannon, the Force and the core of the Harvester.
-import { COLUMN, CAPSULE, HARVESTER, GROWTH, LANE, AIMER, SERPENT, PRESS, MODULE, RING } from '../data/index.js';
+import { COLUMN, COLUMNS, CAPSULE, HARVESTER, GROWTH, LANE, AIMER, SERPENT, PRESS, MODULE, RING } from '../data/index.js';
 import { eyeOf, gapOf } from '../rules/lane-ring.js';
 import { columnAt } from '../rules/lane-columns.js';
 import { tongue, arch, biting, CY, worth } from '../rules/lane.js';
@@ -9,8 +9,11 @@ import { rigOf, muzzle, pressAt, flame } from '../rules/lane-machines.js';
 import { ground } from '../rules/lane-map.js';
 import { TILE, MAP_W, MID, LANE_X, CRACKED } from '../rules/world.js';
 import { INK } from './pixel.js';
+import { bringAll } from './pictures.js';
 import { SHAPE } from './badges.js';
 export function createLaneShow({ A, Nn, E, S, energy, ring, line, box, block, lamp, X, Y, puff, on, turned, window: window_ }) {
+  // The author's column of energy (art/columna): its pictures 1 to 8 while it warns, up to 17 while it comes out, and from 18 on, there and back, while it stays.
+  let light = null, sought = false; const flare = (v, n, u = 1, wide = 1) => { const q = COLUMNS['col' + n], z = v.high / 262; E.save(); E.imageSmoothingQuality = 'high'; E.globalCompositeOperation = 'lighter'; E.globalAlpha = u * .5; E.translate(X(v.x), Y(v.y)); E.scale(z * wide, z * v.side); E.drawImage(light['col' + n].e, -q.at[0], -q.at[1]); E.restore(); };
   const pill = (k, x, y, w, h) => { k.beginPath(); k.roundRect(x - w / 2, y - h / 2, w, h, h / 2); k.fill(); };
   // One square of the blocks of the author, centred.
   const cell = (P, n, x, y, z) => { for (const [k, i] of [[A, P.tiles.a], [Nn, P.tiles.n], [E, P.tiles.e]]) k.drawImage(i, n % 8 * 96, Math.floor(n / 8) * 96, 96, 96, X(x) - z / 2, Y(y) - z / 2, z + .4, z + .4); };
@@ -102,9 +105,10 @@ export function createLaneShow({ A, Nn, E, S, energy, ring, line, box, block, la
     // Tongues of fire: a glow on the ground, then the head goes along the arch and leaves a body of flames.
     fire(g, time, moving) {
       // The columns of energy: their foot shines and sparks, and then they come out at once, with a burst at each end.
+      if (g.world.columns.length && !sought) { sought = true; bringAll('giants/column').then(p => { light = p; }, e => { sought = false; console.error(e); }); }
       for (const v of g.world.columns) {
-        if (!on(v.x, CY, 330)) continue; const s = columnAt(g, v); if (!s) continue; const x = X(v.x), y = Y(v.y), up = -v.side; if (s.warn != null) { energy.burst('gold', x, y, 9 + s.warn * 24 + Math.random() * 6, time * 6, .4 + s.warn * .6); lamp(v.x, v.y, 60 + s.warn * 120, [1.9, 1.3, .5], .4 + s.warn * .7); if (moving && Math.random() < .35 + s.warn * .5) puff({ look: 'spark', x: v.x + (Math.random() - .5) * 26, y: v.y, vx: (Math.random() - .5) * 60, vy: up * (60 + Math.random() * 170 * (.4 + s.warn)), life: .5, c: '#ffd76a' }); continue; }
-        const end = v.y + up * v.high * s.out, h = COLUMN.half * 1.9 * s.thick; energy.column('gold', x, Math.min(y, Y(end)), Math.max(y, Y(end)), h, time); energy.burst('gold', x, y, 30 * s.thick + 10, time * 7, .9); energy.burst('gold', x, Y(end), 24 * s.thick + 8, -time * 9, .95); for (let q = 0; q <= 3; q++) lamp(v.x, v.y + up * v.high * s.out * q / 3, 130, [2, 1.35, .5], s.thick); if (moving && Math.random() < .5) puff({ look: 'spark', x: v.x, y: end, vx: (Math.random() - .5) * 190, vy: -up * Math.random() * 90, life: .4, c: '#ffe9a8' });
+        if (!on(v.x, CY, 330)) continue; const s = columnAt(g, v); if (!s) continue; const x = X(v.x), y = Y(v.y), up = -v.side; if (s.warn != null) { if (light) flare(v, 1 + Math.min(7, Math.floor(s.warn * 8))); else energy.burst('gold', x, y, 9 + s.warn * 24 + Math.random() * 6, time * 6, .4 + s.warn * .6); lamp(v.x, v.y, 60 + s.warn * 120, [1.9, 1.3, .5], .4 + s.warn * .7); if (moving && Math.random() < .35 + s.warn * .5) puff({ look: 'spark', x: v.x + (Math.random() - .5) * 26, y: v.y, vx: (Math.random() - .5) * 60, vy: up * (60 + Math.random() * 170 * (.4 + s.warn)), life: .5, c: '#ffd76a' }); continue; }
+        const end = v.y + up * v.high * s.out, h = COLUMN.half * 1.9 * s.thick; if (light) { const n = Math.floor(time * 14 + v.phase * 22) % 22; flare(v, s.out < 1 ? 9 + Math.min(8, Math.floor(s.out * 9)) : 18 + (n > 11 ? 22 - n : n), s.thick, .35 + .65 * s.thick); } else { energy.column('gold', x, Math.min(y, Y(end)), Math.max(y, Y(end)), h, time); energy.burst('gold', x, y, 30 * s.thick + 10, time * 7, .9); energy.burst('gold', x, Y(end), 24 * s.thick + 8, -time * 9, .95); } for (let q = 0; q <= 3; q++) lamp(v.x, v.y + up * v.high * s.out * q / 3, 130, [2, 1.35, .5], s.thick * (light ? .55 : 1)); if (moving && Math.random() < .5) puff({ look: 'spark', x: v.x, y: end, vx: (Math.random() - .5) * 190, vy: -up * Math.random() * 90, life: .4, c: '#ffe9a8' });
       }
       for (const v of g.world.tongues) {
         if (!on(v.x, 512, v.span + 60)) continue; const t = tongue(g, v); if (!t) continue; const [fx, fy] = arch(v, 0); if (t.warn != null) { for (const [q, r] of [[fx, 26], [arch(v, 1)[0], 15]]) { energy.burst('orange', X(q), Y(fy), r * (.5 + t.warn * 1.3) + Math.random() * 5, time * 5, .5 + t.warn * .5); lamp(q, fy, 60 + t.warn * 110, [2, .9, .25]); } if (moving) for (let i = 0; i < 2; i++) puff({ look: 'spark', x: fx + (Math.random() - .5) * 34, y: fy, vx: (Math.random() - .5) * 50, vy: -v.side * (70 + Math.random() * 130), life: .6, c: '#ffb347' }); continue; }

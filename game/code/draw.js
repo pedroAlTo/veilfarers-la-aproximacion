@@ -7629,6 +7629,280 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
   190,
   649
   ]
+  },
+  "giants/root":{
+  "root4":[
+  0,
+  0,
+  236,
+  573
+  ],
+  "root5":[
+  240,
+  0,
+  235,
+  569
+  ],
+  "root6":[
+  479,
+  0,
+  235,
+  569
+  ],
+  "root7":[
+  718,
+  0,
+  235,
+  569
+  ],
+  "root8":[
+  0,
+  577,
+  235,
+  569
+  ],
+  "root9":[
+  239,
+  577,
+  235,
+  569
+  ],
+  "root10":[
+  478,
+  577,
+  235,
+  569
+  ],
+  "root11":[
+  717,
+  577,
+  236,
+  569
+  ],
+  "root12":[
+  0,
+  1150,
+  236,
+  569
+  ],
+  "root13":[
+  240,
+  1150,
+  235,
+  569
+  ],
+  "root14":[
+  479,
+  1150,
+  236,
+  569
+  ],
+  "root15":[
+  719,
+  1150,
+  236,
+  569
+  ],
+  "root3":[
+  0,
+  1723,
+  217,
+  483
+  ],
+  "root2":[
+  221,
+  1723,
+  224,
+  303
+  ],
+  "root1":[
+  449,
+  1723,
+  225,
+  220
+  ],
+  "root0":[
+  678,
+  1723,
+  236,
+  162
+  ]
+  },
+  "giants/column":{
+  "col18":[
+  0,
+  0,
+  189,
+  344
+  ],
+  "col17":[
+  193,
+  0,
+  189,
+  326
+  ],
+  "col19":[
+  386,
+  0,
+  189,
+  312
+  ],
+  "col20":[
+  579,
+  0,
+  188,
+  309
+  ],
+  "col22":[
+  771,
+  0,
+  174,
+  299
+  ],
+  "col25":[
+  0,
+  348,
+  161,
+  299
+  ],
+  "col26":[
+  165,
+  348,
+  161,
+  297
+  ],
+  "col21":[
+  330,
+  348,
+  176,
+  294
+  ],
+  "col27":[
+  510,
+  348,
+  160,
+  293
+  ],
+  "col28":[
+  674,
+  348,
+  155,
+  292
+  ],
+  "col29":[
+  833,
+  348,
+  155,
+  292
+  ],
+  "col23":[
+  0,
+  651,
+  170,
+  291
+  ],
+  "col24":[
+  174,
+  651,
+  165,
+  291
+  ],
+  "col16":[
+  343,
+  651,
+  184,
+  290
+  ],
+  "col15":[
+  531,
+  651,
+  180,
+  257
+  ],
+  "col14":[
+  715,
+  651,
+  175,
+  238
+  ],
+  "col13":[
+  894,
+  651,
+  172,
+  215
+  ],
+  "col12":[
+  0,
+  946,
+  162,
+  189
+  ],
+  "col11":[
+  166,
+  946,
+  155,
+  162
+  ],
+  "col10":[
+  325,
+  946,
+  150,
+  129
+  ],
+  "col9":[
+  479,
+  946,
+  147,
+  116
+  ],
+  "col8":[
+  630,
+  946,
+  137,
+  111
+  ],
+  "col7":[
+  771,
+  946,
+  131,
+  95
+  ],
+  "col6":[
+  906,
+  946,
+  116,
+  82
+  ],
+  "col5":[
+  0,
+  1139,
+  97,
+  67
+  ],
+  "col4":[
+  101,
+  1139,
+  86,
+  62
+  ],
+  "col3":[
+  191,
+  1139,
+  63,
+  47
+  ],
+  "col2":[
+  258,
+  1139,
+  45,
+  36
+  ],
+  "col1":[
+  307,
+  1139,
+  30,
+  23
+  ]
   }
   };
 
@@ -8382,6 +8656,8 @@ void main(){
 
   // What only exists in the Slipstream: capsules, the wave cannon, the Force and the core of the Harvester.
   function createLaneShow({ A, Nn, E, S, energy, ring, line, box, block, lamp, X, Y, puff, on, turned, window: window_ }) {
+    // The author's column of energy (art/columna): its pictures 1 to 8 while it warns, up to 17 while it comes out, and from 18 on, there and back, while it stays.
+    let light = null, sought = false; const flare = (v, n, u = 1, wide = 1) => { const q = data.COLUMNS['col' + n], z = v.high / 262; E.save(); E.imageSmoothingQuality = 'high'; E.globalCompositeOperation = 'lighter'; E.globalAlpha = u * .5; E.translate(X(v.x), Y(v.y)); E.scale(z * wide, z * v.side); E.drawImage(light['col' + n].e, -q.at[0], -q.at[1]); E.restore(); };
     // One square of the blocks of the author, centred.
     const cell = (P, n, x, y, z) => { for (const [k, i] of [[A, P.tiles.a], [Nn, P.tiles.n], [E, P.tiles.e]]) k.drawImage(i, n % 8 * 96, Math.floor(n / 8) * 96, 96, 96, X(x) - z / 2, Y(y) - z / 2, z + .4, z + .4); };
     const rotor = (P, x, y, z, a, f) => { turned(P.rotor, X(x), Y(y), z, z, a); lamp(x, y, 80, [1.2, 1, .9]); if (f?.flash > 0) { E.globalAlpha = .4; turned({ a: P.rotor.a, e: P.rotor.a }, X(x), Y(y), z, z, a); E.globalAlpha = 1; } if (f && f.hp < f.maxHp) { const h = Math.max(0, f.hp / f.maxHp); block(X(x) - 19, Y(y) - z * .5 - 9, 38, 4, INK); block(X(x) - 18, Y(y) - z * .5 - 8, 36 * h, 2, '#ffad65'); } };
@@ -8472,9 +8748,10 @@ void main(){
       // Tongues of fire: a glow on the ground, then the head goes along the arch and leaves a body of flames.
       fire(g, time, moving) {
         // The columns of energy: their foot shines and sparks, and then they come out at once, with a burst at each end.
+        if (g.world.columns.length && !sought) { sought = true; bringAll('giants/column').then(p => { light = p; }, e => { sought = false; console.error(e); }); }
         for (const v of g.world.columns) {
-          if (!on(v.x, rules.CY, 330)) continue; const s = rules.columnAt(g, v); if (!s) continue; const x = X(v.x), y = Y(v.y), up = -v.side; if (s.warn != null) { energy.burst('gold', x, y, 9 + s.warn * 24 + Math.random() * 6, time * 6, .4 + s.warn * .6); lamp(v.x, v.y, 60 + s.warn * 120, [1.9, 1.3, .5], .4 + s.warn * .7); if (moving && Math.random() < .35 + s.warn * .5) puff({ look: 'spark', x: v.x + (Math.random() - .5) * 26, y: v.y, vx: (Math.random() - .5) * 60, vy: up * (60 + Math.random() * 170 * (.4 + s.warn)), life: .5, c: '#ffd76a' }); continue; }
-          const end = v.y + up * v.high * s.out, h = data.COLUMN.half * 1.9 * s.thick; energy.column('gold', x, Math.min(y, Y(end)), Math.max(y, Y(end)), h, time); energy.burst('gold', x, y, 30 * s.thick + 10, time * 7, .9); energy.burst('gold', x, Y(end), 24 * s.thick + 8, -time * 9, .95); for (let q = 0; q <= 3; q++) lamp(v.x, v.y + up * v.high * s.out * q / 3, 130, [2, 1.35, .5], s.thick); if (moving && Math.random() < .5) puff({ look: 'spark', x: v.x, y: end, vx: (Math.random() - .5) * 190, vy: -up * Math.random() * 90, life: .4, c: '#ffe9a8' });
+          if (!on(v.x, rules.CY, 330)) continue; const s = rules.columnAt(g, v); if (!s) continue; const x = X(v.x), y = Y(v.y), up = -v.side; if (s.warn != null) { if (light) flare(v, 1 + Math.min(7, Math.floor(s.warn * 8))); else energy.burst('gold', x, y, 9 + s.warn * 24 + Math.random() * 6, time * 6, .4 + s.warn * .6); lamp(v.x, v.y, 60 + s.warn * 120, [1.9, 1.3, .5], .4 + s.warn * .7); if (moving && Math.random() < .35 + s.warn * .5) puff({ look: 'spark', x: v.x + (Math.random() - .5) * 26, y: v.y, vx: (Math.random() - .5) * 60, vy: up * (60 + Math.random() * 170 * (.4 + s.warn)), life: .5, c: '#ffd76a' }); continue; }
+          const end = v.y + up * v.high * s.out, h = data.COLUMN.half * 1.9 * s.thick; if (light) { const n = Math.floor(time * 14 + v.phase * 22) % 22; flare(v, s.out < 1 ? 9 + Math.min(8, Math.floor(s.out * 9)) : 18 + (n > 11 ? 22 - n : n), s.thick, .35 + .65 * s.thick); } else { energy.column('gold', x, Math.min(y, Y(end)), Math.max(y, Y(end)), h, time); energy.burst('gold', x, y, 30 * s.thick + 10, time * 7, .9); energy.burst('gold', x, Y(end), 24 * s.thick + 8, -time * 9, .95); } for (let q = 0; q <= 3; q++) lamp(v.x, v.y + up * v.high * s.out * q / 3, 130, [2, 1.35, .5], s.thick * (light ? .55 : 1)); if (moving && Math.random() < .5) puff({ look: 'spark', x: v.x, y: end, vx: (Math.random() - .5) * 190, vy: -up * Math.random() * 90, life: .4, c: '#ffe9a8' });
         }
         for (const v of g.world.tongues) {
           if (!on(v.x, 512, v.span + 60)) continue; const t = rules.tongue(g, v); if (!t) continue; const [fx, fy] = rules.arch(v, 0); if (t.warn != null) { for (const [q, r] of [[fx, 26], [rules.arch(v, 1)[0], 15]]) { energy.burst('orange', X(q), Y(fy), r * (.5 + t.warn * 1.3) + Math.random() * 5, time * 5, .5 + t.warn * .5); lamp(q, fy, 60 + t.warn * 110, [2, .9, .25]); } if (moving) for (let i = 0; i < 2; i++) puff({ look: 'spark', x: fx + (Math.random() - .5) * 34, y: fy, vx: (Math.random() - .5) * 50, vy: -v.side * (70 + Math.random() * 130), life: .6, c: '#ffb347' }); continue; }
@@ -8547,16 +8824,16 @@ void main(){
     };
   }
 
-  // The teeth of the flesh stage, with the author's pieces, drawn behind the ground, and the dust of their moves. Rules in rules/lane-teeth.js.
+  // The teeth of the flesh stage, with the author's pieces, drawn behind the ground; the roots of the forest one, that nearly always go behind it too; and the dust of their moves. Rules in rules/lane-teeth.js.
   function createToothShow({ A, Nn, E, lamp, puff, X, Y }) {
-    let pics = null, asked = false; const LAYERS = [[A, 'a'], [Nn, 'n'], [E, 'e']];
-    const spray = (e, n, v) => { for (let i = 0; i < n; i++) puff({ look: i % 3 ? 'chip' : 'spark', x: e.x + (Math.random() - .5) * 180 * e.k, y: e.y - e.side * 4, vx: (Math.random() - .5) * v, vy: -e.side * Math.random() * v, life: .4 + Math.random() * .4, r: 1 + Math.random() * 2, c: ['#e8d6a8', '#b8323e', '#7a1626'][i % 3] }); };
+    let pics = null, asked = ''; const LAYERS = [[A, 'a'], [Nn, 'n'], [E, 'e']];
+    const spray = (e, n, v) => { for (let i = 0; i < n; i++) puff({ look: i % 3 ? 'chip' : 'spark', x: e.x + (Math.random() - .5) * 180 * e.k, y: e.y - e.side * 4, vx: (Math.random() - .5) * v, vy: -e.side * Math.random() * v, life: .4 + Math.random() * .4, r: 1 + Math.random() * 2, c: (e.skin ? ['#c9a06a', '#6a4a30', '#6f8a34'] : ['#e8d6a8', '#b8323e', '#7a1626'])[i % 3] }); };
     return {
-      ready() { if (!asked) { asked = true; bringAll('giants/tooth').then(p => { pics = p; }, e => { asked = false; console.error(e); }); } return !!pics; },
+      ready(kind) { if (asked !== kind) { asked = kind; pics = null; bringAll('giants/' + kind).then(p => { if (asked === kind) pics = p; }, e => { asked = ''; console.error(e); }); } return !!pics; },
       draw(f, time) {
-        if (!pics || !f.s) return; const B = rules.toothOf(f), shake = f.s === 'warn' ? Math.sin(time * 66) * (.8 + f.wind * 2.2) : f.flash > 0 ? Math.sin(time * 90) * 1.4 : 0, id = 'tooth' + f.shape;
-        for (const [c, l] of LAYERS) { c.save(); c.imageSmoothingQuality = 'high'; c.translate(X(f.x0) + shake, Y(rules.tipOf(f)) + (f.s === 'warn' ? Math.cos(time * 51) * f.wind * 1.6 : 0)); c.scale(f.k * f.flip, f.k * f.side); c.drawImage(pics[id][l], -B.at[0], 0); if (f.flash > 0 && l === 'e') { c.globalAlpha = .35; c.globalCompositeOperation = 'lighter'; c.drawImage(pics[id].a, -B.at[0], 0); } c.restore(); }
-        lamp(f.x, f.y, 90 + f.high * .3, [1, .72, .6], .6);
+        if (!pics || !f.s || !!f.skin !== (asked === 'root')) return; const B = rules.toothOf(f), shake = f.s === 'warn' ? Math.sin(time * 66) * (.8 + f.wind * 2.2) : f.flash > 0 ? Math.sin(time * 90) * 1.4 : 0, id = f.skin ? 'root' + rules.poseOf(f) : 'tooth' + f.shape;
+        for (const [c, l] of LAYERS) { c.save(); c.imageSmoothingQuality = 'high'; c.translate(X(f.x0) + shake * (f.skin ? .4 : 1), Y(f.skin ? f.out : rules.tipOf(f)) + (f.s === 'warn' && !f.skin ? Math.cos(time * 51) * f.wind * 1.6 : 0)); c.scale(f.k, f.k * f.side); if (f.skin) c.rotate(f.tilt + shake * .008); c.scale(f.flip, 1); const top = f.skin ? -B.at[1] : 0; c.drawImage(pics[id][l], -B.at[0], top); if (f.flash > 0 && l === 'e') { c.globalAlpha = .35; c.globalCompositeOperation = 'lighter'; c.drawImage(pics[id].a, -B.at[0], top); } c.restore(); }
+        lamp(f.x, f.y, 90 + f.high * .3, f.skin ? [.75, .8, .6] : [1, .72, .6], .6);
       },
       event(e) { if (e.type === 'toothdown') spray(e, 14, 130); if (e.type === 'toothwarn') spray(e, 10, 90); if (e.type === 'toothsnap') spray({ ...e, y: e.y + e.side * 10 }, 12, 170); },
     };
@@ -8938,7 +9215,7 @@ void main(){
         const next = g.woken && !g.slain ? 'devourer' : L ? L.theme.boss : g.bossOf[leg] < 2 && [rules.home(g).boss].flat().slice(0, 2); for (const k of [next || []].flat()) data.FOES[k]?.rig ? rigs.warm(k) : S.giants.warm(k); if (next?.includes?.('fosa')) belly.warm(); if (next?.includes?.('goliath')) hangar.warm(); // its boss gets ready while the ship is on its way
         const wide = ((rules.gear(g, 'radar') || 1) - 1) * W / 2; for (let y = Math.floor((Y0 - wide) / 64); y <= (Y0 + H + wide) / 64; y++) for (let x = Math.floor((X0 - wide) / 64); x <= (X0 + W + wide) / 64; x++) if (x >= 0 && y >= 0 && x < WIDE$1) seen[y * WIDE$1 + x] = 1; square(); for (const c of [A, Nn, E]) c.clearRect(0, 0, W, H);
         if (moving) bank += (Math.max(-1, Math.min(1, p.vy / 52)) * (Math.abs(p.vx) > 35 ? 2 / 3 : 1) - bank) * (1 - Math.exp(-11 * dt)); const px = X(p.x), py = Y(p.y), alive = g.state !== 'over' && !(L?.down > 0); if (alive) { if (g.dark) { lamp(p.x, p.y, 210, [.9, .9, 1], g.dark); lamp(p.x + p.dir * 170, p.y, 250, [1.3, 1.25, 1.1], g.dark); } lamp(p.x + p.dir * 10, p.y, 130, [.34, .32, .32]); lamp(p.x - p.dir * 44, p.y, 74, [.3, .85, 1.5], .9 + Math.random() * .25); }
-        let glows = 0; const decor = g.world.decor[leg] || []; const prop = d => { if (!on(d.x, d.y, 90)) return; const s = S.decor[d.kind].frames, f = s[Math.floor(time * (S.decor[d.kind].fps || 7) + d.phase * s.length) % s.length], x = X(d.x) - f.w / 2, y = Y(d.y) - (d.side > 0 ? f.h - 1 : d.side < 0 ? 1 : f.h / 2 + Math.sin(time * .5 + d.phase * 6) * 5); stamp(f, x, y); const l = GLOW[d.kind]; if (l && glows++ < 8) lamp(d.x, Y0 + y + f.h * (d.side > 0 ? .45 : .6), l[3] || 90, l, FIRE[d.kind] ? .8 + Math.sin(time * 13 + d.phase * 9) * .12 + Math.sin(time * 31 + d.phase * 5) * .1 : .85 + Math.sin(time * 3 + d.phase * 9) * .2); if (FIRE[d.kind] && moving && Math.random() < .05) puff({ look: 'spark', x: d.x + (Math.random() - .5) * f.w * .5, y: Y0 + y + f.h * .3, vx: (Math.random() - .5) * 26, vy: -30 - Math.random() * 40, life: .9, c: FIRE[d.kind] }); }; arsenal.start(time, moving); arsenal.rifts(g); for (const d of decor) if (!d.side && !I) prop(d); if (I) I.kind === 'hangar' ? hangar.back(I, W, H, time, moving) : belly.back(I, time, moving); else if (L) { const P = S.stage(L.theme.art); if (P) { lane.under(g, P, time, moving); if (L.theme.has.teeth) { teeth.ready(); for (const f of g.foes) if (f.role === 'tooth' && !f.gone && on(f.x0, f.y, 330)) teeth.draw(f, time); } if (L.theme.has.icicles) { ice.ready(L.theme.art); for (const f of g.foes) if (f.role === 'icicle' && !f.gone && on(f.x0, f.y0, 330)) ice.draw(f, time, moving); } modules(g, P); if (L.theme.has.stalks) { stalks.ready(L.theme.art); for (const f of g.foes) if (f.role === 'stalk' && !f.gone && on(f.x0, f.y0, 330)) stalks.draw(f, time); } if (L.theme.has.stalks && data.STALK.habits[L.theme.art].includes('spit')) queen.drops(g, g.foes.filter(f => f.load > 0 && !f.gone).map(f => { const [x, y] = rules.limbs(f).at(-1); return [x, y, f.load]; })); if (L.theme.has.icicles) ice.bits(time, moving); lane.over(g, P, time, moving); } lane.fire(g, time, moving); } else { tiles(g); showDoors.under(g, time, moving, ground); overBack(g); } if (g.portals.some(o => o.lane)) S.stage(rules.themeFor(g.world.seed, rules.drifts(g.route)).art);
+        let glows = 0; const decor = g.world.decor[leg] || []; const prop = d => { if (!on(d.x, d.y, 90)) return; const s = S.decor[d.kind].frames, f = s[Math.floor(time * (S.decor[d.kind].fps || 7) + d.phase * s.length) % s.length], x = X(d.x) - f.w / 2, y = Y(d.y) - (d.side > 0 ? f.h - 1 : d.side < 0 ? 1 : f.h / 2 + Math.sin(time * .5 + d.phase * 6) * 5); stamp(f, x, y); const l = GLOW[d.kind]; if (l && glows++ < 8) lamp(d.x, Y0 + y + f.h * (d.side > 0 ? .45 : .6), l[3] || 90, l, FIRE[d.kind] ? .8 + Math.sin(time * 13 + d.phase * 9) * .12 + Math.sin(time * 31 + d.phase * 5) * .1 : .85 + Math.sin(time * 3 + d.phase * 9) * .2); if (FIRE[d.kind] && moving && Math.random() < .05) puff({ look: 'spark', x: d.x + (Math.random() - .5) * f.w * .5, y: Y0 + y + f.h * .3, vx: (Math.random() - .5) * 26, vy: -30 - Math.random() * 40, life: .9, c: FIRE[d.kind] }); }; arsenal.start(time, moving); arsenal.rifts(g); for (const d of decor) if (!d.side && !I) prop(d); if (I) I.kind === 'hangar' ? hangar.back(I, W, H, time, moving) : belly.back(I, time, moving); else if (L) { const P = S.stage(L.theme.art); if (P) { lane.under(g, P, time, moving); if (data.ROWS[L.theme.art]) { teeth.ready(data.ROWS[L.theme.art]); for (const f of g.foes) if (f.role === 'tooth' && !f.over && !f.gone && on(f.x0, f.y, 330)) teeth.draw(f, time); } if (L.theme.has.icicles) { ice.ready(L.theme.art); for (const f of g.foes) if (f.role === 'icicle' && !f.gone && on(f.x0, f.y0, 330)) ice.draw(f, time, moving); } modules(g, P); if (data.ROWS[L.theme.art]) for (const f of g.foes) if (f.role === 'tooth' && f.over && !f.gone && on(f.x0, f.y, 330)) teeth.draw(f, time); if (L.theme.has.stalks) { stalks.ready(L.theme.art); for (const f of g.foes) if (f.role === 'stalk' && !f.gone && on(f.x0, f.y0, 330)) stalks.draw(f, time); } if (L.theme.has.stalks && data.STALK.habits[L.theme.art].includes('spit')) queen.drops(g, g.foes.filter(f => f.load > 0 && !f.gone).map(f => { const [x, y] = rules.limbs(f).at(-1); return [x, y, f.load]; })); if (L.theme.has.icicles) ice.bits(time, moving); lane.over(g, P, time, moving); } lane.fire(g, time, moving); } else { tiles(g); showDoors.under(g, time, moving, ground); overBack(g); } if (g.portals.some(o => o.lane)) S.stage(rules.themeFor(g.world.seed, rules.drifts(g.route)).art);
         if (!I) for (let y = Math.floor(Y0 / rules.TILE); y <= (Y0 + H) / rules.TILE; y++) for (let x = Math.floor(X0 / rules.TILE); x <= (X0 + W) / rules.TILE; x++) { if (x < 0 || y < 0 || x >= rules.MAP_W || y >= rules.MAP_H) continue; const i = y * rules.MAP_W + x; if (g.world.back[i] === 2 && !g.world.tiles[i] && x % 3 === 1 && lights.length < 9) lamp(x * rules.TILE + 8, y * rules.TILE + 8, 56, times(MATERIALS[g.world.mat[i]].light, 1 / 255), .55); }
         if (!I) for (const d of decor) if (d.side) prop(d); if (!I) showPortals(g, time, moving, U); if (!L && !I) showDoors.over(g, time, moving);
 

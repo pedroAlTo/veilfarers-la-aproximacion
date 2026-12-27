@@ -1,6 +1,6 @@
 // The way of the Slipstream, after the last region of the map: the author's modules of floor and ceiling, all of the same place.
 // What is solid follows the drawing (data/lane-masks.js). No drawing here.
-import { LANE, STALK, STALK_PIECES, HANG, ICICLE, TOOTH, TEETH, COLUMN, THEMES, MACHINES, MODULE, MASKS, STAGES, TONGUE, JAWS, GROWTH, SHAPES } from '../data/index.js';
+import { LANE, STALK, STALK_PIECES, HANG, ICICLE, TOOTH, TEETH, ROOT, ROOTS, ROOT_PAIRS, ROWS, COLUMN, THEMES, MACHINES, MODULE, MASKS, STAGES, TONGUE, JAWS, GROWTH, SHAPES } from '../data/index.js';
 import { TILE, MAP_W, MAP_H, MID, LANE_X, SOLID, EMPTY, CRACKED, rng, shuffle, solidAt } from './world.js';
 const read = {}, span = () => ({ X0: LANE_X * TILE, CY: MID * TILE, HALF: LANE.half * TILE }); // world.js and this file need each other: nothing of it is used while loading
 const unpack = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
@@ -27,7 +27,7 @@ export function buildLane(w, region, seed = 1) {
   const skin = ICICLE.skins[w.lane.theme.art]; w.icicles = []; for (let i = 0, n = has.icicles ? ICICLE.walls[skin] : 0; i < n; i++) { const c = Math.floor((from + (i + .25 + r() * .5) * (to - from) / n - X0) / MODULE.wide), was = cols[c], x = X0 + (c + .5) * MODULE.wide; let o = null; for (let k = 0; k < 60 && !o; k++) { const q = { top: pick(12), bottom: pick(12) }; if (room(q.top, q.bottom) < MODULE.room) continue; cols[c] = q; o = hangIce(w, x, 1, (i + k + seed) % 3, true); }
     if (!o) { cols[c] = was; continue; } used.push([o.x, 100]); w.icicles.push({ ...o, shut: true }); w.machines.push({ role: 'icicle', ...o, up: o.y, down: o.y, flip: 1, near: 0, stay: true, shut: true }); }
   // The mouths, over three pairs of modules on which every tooth has its place.
-  w.teeth = []; for (let i = 0; i < has.teeth; i++) { const c = Math.floor((from + (i + .3 + r() * .4) * (to - from) / has.teeth - X0) / MODULE.wide), was = cols.slice(c, c + 3); let row = null; for (let k = 0; k < 400 && !row; k++) { for (let q = 0; q < 3; q++) do cols[c + q] = { top: pick(12), bottom: pick(12) }; while (room(cols[c + q].top, cols[c + q].bottom) < MODULE.room); row = mouth(w, X0 + (c + 1.5) * MODULE.wide, i); }
+  w.teeth = []; for (let i = 0; i < has.teeth; i++) { const c = Math.floor((from + (i + .3 + r() * .4) * (to - from) / has.teeth - X0) / MODULE.wide), was = cols.slice(c, c + 3); let row = null; if (ROWS[theme.art] === 'root') { for (let k = 0; k < 12 && !row; k++) row = thicket(w, X0, c, i, pick); } else for (let k = 0; k < 400 && !row; k++) { for (let q = 0; q < 3; q++) do cols[c + q] = { top: pick(12), bottom: pick(12) }; while (room(cols[c + q].top, cols[c + q].bottom) < MODULE.room); row = mouth(w, X0 + (c + 1.5) * MODULE.wide, i); }
     if (!row) { cols.splice(c, 3, ...was); continue; } used.push([X0 + (c + 1.5) * MODULE.wide, 270]); for (const o of row) { o.trap = (i + seed) % 2 === 0; o.mouth = i; w.teeth.push(o); w.machines.push({ role: 'tooth', ...o, x0: o.x, up: null, down: null }); } }
   put(has.isles, 150, (x, up, down, i) => { const piece = 'prop' + (i + pick(2)) % 3, art3 = `${art}/${piece}`, S = SHAPES[art3], wide = Math.min(150 + r() * 30, S.w * MODULE.scale), high = wide * S.h / S.w, flip = r() < .5, at = rooted(w, art3, x, 1, wide, high, flip, 90); if (at.y - high - up < 150) return; w.lane.isles.push({ art: piece, x: at.x, y: at.y - high / 2, wide, high, flip, bits: shapeOf(art3) }); }, 260);
   // Blocks of 2 × 2 tiles, from the floor to the ceiling.
@@ -91,6 +91,21 @@ const grow = (w, q, side, high, shape, s) => { const B = TEETH['tooth' + shape],
 // The teeth of a mouth, around `x`: where there is one above there is none below, and the other way round. Null unless all of them have their place.
 export function mouth(w, x, first) {
   const out = []; for (let i = 0; i < TOOTH.n; i++) { const side = (i + first) % 2 ? -1 : 1, at = x + (i - (TOOTH.n - 1) / 2) * TOOTH.step; let o = null; for (const d of [0, 8, -8]) { const s = socket(w, at + d, side, 20); if (!s) continue; const high = Math.min(...[-20, 0, 20, 40].map(u => Math.abs(surface(w, at + d + u, -side) - s.out))) - TOOTH.gap; for (const shape of i % 3 === first % 3 ? [1, 0] : [0]) if (high > 120 && (o = grow(w, at + d, side, high, shape, s))) break; if (o) break; } if (!o) return null; out.push(o); } return out;
+}
+// The same of roots, that stand on the ground. `k`: so that the tip almost reaches the other side.
+export function rootAt(w, at, side, reach) {
+  const s = seat(w, at, side, reach, reach, ROOT.half * .6); if (!s || s.rough > ROOT.rough || Math.abs(s.tilt) > ROOT.tilt || w.lane.isles.some(o => Math.abs(o.x - s.x) < o.wide / 2 + 60)) return null;
+  const high = Math.min(...[-30, 0, 30, 60].map(u => Math.abs(surface(w, s.x + u, -side) - s.y))) - ROOT.gap + ROOT.sunk, k = high / ROOTS.root4.tall; return k < ROOT.k[0] || k > ROOT.k[1] ? null : { x: s.x, y: s.y, side, out: s.y + side * ROOT.sunk, high, k, skin: 'root', shape: 0, tilt: s.tilt, flip: 1, rough: s.rough };
+}
+// Two that follow each other do not touch, neither at their feet nor at their tips.
+const end = o => o.x + Math.sin(o.tilt) * ROOTS.root4.tall * o.k;
+export const apart = (a, b) => !a || Math.min(b.x, end(b)) - Math.max(a.x, end(a)) > ROOT.apart;
+// Three modules from `c` on, with two roots each, of the pairs on which two fit (ROOT_PAIRS). None is there twice, so that the wood does not repeat.
+export function thicket(w, x0, c, first, pick) {
+  const { cols } = w.lane, side = first % 2 ? -1 : 1, all = ROOT_PAIRS[side], row = [], was = [];
+  for (let q = 0; q < ROOT.n / 2; q++) { let found = false; for (let k = 0; k < ROOT.tries && !found; k++) { const [top, bottom, u, v] = all[pick(all.length)]; if (was.some(o => o.top === top || o.bottom === bottom)) continue; cols[c + q] = { top, bottom }; const x = x0 + (c + q) * MODULE.wide, a = rootAt(w, x + u, side, 10), b = a && rootAt(w, x + v, -side, 10); if (!b || !apart(row.at(-1), a) || !apart(a, b)) continue; row.push(a, b); was.push(cols[c + q]); found = true; } if (!found) return null; }
+  // Its neighbours are in place now: it looks again where it stands.
+  const again = row.map((o, i) => { const s = rootAt(w, o.x, o.side, 10); return s && { ...s, over: s.rough < ROOT.flat && (i + first) % 5 === 0, flip: (i >> 1) % 2 ? -1 : 1 }; }); return again.every((o, i) => o && apart(again[i - 1], o)) ? again : null;
 }
 // The connector of the honeycomb stage (lane-stalks.js), near `x`. As the author asked, its root goes either on the very edge of the screen, below or above, where the ground is lowest,
 // or, with `lean`, on a slope and turned like it (`tilt`), on thick ground. The largest size that fits, from the one that was asked, with as many links as the room allows. Null when there is no place.

@@ -42,7 +42,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
     const skin = data.ICICLE.skins[w.lane.theme.art]; w.icicles = []; for (let i = 0, n = has.icicles ? data.ICICLE.walls[skin] : 0; i < n; i++) { const c = Math.floor((from + (i + .25 + r() * .5) * (to - from) / n - X0) / data.MODULE.wide), was = cols[c], x = X0 + (c + .5) * data.MODULE.wide; let o = null; for (let k = 0; k < 60 && !o; k++) { const q = { top: pick(12), bottom: pick(12) }; if (room(q.top, q.bottom) < data.MODULE.room) continue; cols[c] = q; o = hangIce(w, x, 1, (i + k + seed) % 3, true); }
       if (!o) { cols[c] = was; continue; } used.push([o.x, 100]); w.icicles.push({ ...o, shut: true }); w.machines.push({ role: 'icicle', ...o, up: o.y, down: o.y, flip: 1, near: 0, stay: true, shut: true }); }
     // The mouths, over three pairs of modules on which every tooth has its place.
-    w.teeth = []; for (let i = 0; i < has.teeth; i++) { const c = Math.floor((from + (i + .3 + r() * .4) * (to - from) / has.teeth - X0) / data.MODULE.wide), was = cols.slice(c, c + 3); let row = null; for (let k = 0; k < 400 && !row; k++) { for (let q = 0; q < 3; q++) do cols[c + q] = { top: pick(12), bottom: pick(12) }; while (room(cols[c + q].top, cols[c + q].bottom) < data.MODULE.room); row = mouth$1(w, X0 + (c + 1.5) * data.MODULE.wide, i); }
+    w.teeth = []; for (let i = 0; i < has.teeth; i++) { const c = Math.floor((from + (i + .3 + r() * .4) * (to - from) / has.teeth - X0) / data.MODULE.wide), was = cols.slice(c, c + 3); let row = null; if (data.ROWS[theme.art] === 'root') { for (let k = 0; k < 12 && !row; k++) row = thicket(w, X0, c, i, pick); } else for (let k = 0; k < 400 && !row; k++) { for (let q = 0; q < 3; q++) do cols[c + q] = { top: pick(12), bottom: pick(12) }; while (room(cols[c + q].top, cols[c + q].bottom) < data.MODULE.room); row = mouth$1(w, X0 + (c + 1.5) * data.MODULE.wide, i); }
       if (!row) { cols.splice(c, 3, ...was); continue; } used.push([X0 + (c + 1.5) * data.MODULE.wide, 270]); for (const o of row) { o.trap = (i + seed) % 2 === 0; o.mouth = i; w.teeth.push(o); w.machines.push({ role: 'tooth', ...o, x0: o.x, up: null, down: null }); } }
     put(has.isles, 150, (x, up, down, i) => { const piece = 'prop' + (i + pick(2)) % 3, art3 = `${art}/${piece}`, S = data.SHAPES[art3], wide = Math.min(150 + r() * 30, S.w * data.MODULE.scale), high = wide * S.h / S.w, flip = r() < .5, at = rooted(w, art3, x, 1, wide, high, flip, 90); if (at.y - high - up < 150) return; w.lane.isles.push({ art: piece, x: at.x, y: at.y - high / 2, wide, high, flip, bits: shapeOf(art3) }); }, 260);
     // Blocks of 2 × 2 tiles, from the floor to the ceiling.
@@ -106,6 +106,21 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   // The teeth of a mouth, around `x`: where there is one above there is none below, and the other way round. Null unless all of them have their place.
   function mouth$1(w, x, first) {
     const out = []; for (let i = 0; i < data.TOOTH.n; i++) { const side = (i + first) % 2 ? -1 : 1, at = x + (i - (data.TOOTH.n - 1) / 2) * data.TOOTH.step; let o = null; for (const d of [0, 8, -8]) { const s = socket(w, at + d, side, 20); if (!s) continue; const high = Math.min(...[-20, 0, 20, 40].map(u => Math.abs(surface(w, at + d + u, -side) - s.out))) - data.TOOTH.gap; for (const shape of i % 3 === first % 3 ? [1, 0] : [0]) if (high > 120 && (o = grow$1(w, at + d, side, high, shape, s))) break; if (o) break; } if (!o) return null; out.push(o); } return out;
+  }
+  // The same of roots, that stand on the ground. `k`: so that the tip almost reaches the other side.
+  function rootAt(w, at, side, reach) {
+    const s = seat$1(w, at, side, reach, reach, data.ROOT.half * .6); if (!s || s.rough > data.ROOT.rough || Math.abs(s.tilt) > data.ROOT.tilt || w.lane.isles.some(o => Math.abs(o.x - s.x) < o.wide / 2 + 60)) return null;
+    const high = Math.min(...[-30, 0, 30, 60].map(u => Math.abs(surface(w, s.x + u, -side) - s.y))) - data.ROOT.gap + data.ROOT.sunk, k = high / data.ROOTS.root4.tall; return k < data.ROOT.k[0] || k > data.ROOT.k[1] ? null : { x: s.x, y: s.y, side, out: s.y + side * data.ROOT.sunk, high, k, skin: 'root', shape: 0, tilt: s.tilt, flip: 1, rough: s.rough };
+  }
+  // Two that follow each other do not touch, neither at their feet nor at their tips.
+  const end = o => o.x + Math.sin(o.tilt) * data.ROOTS.root4.tall * o.k;
+  const apart = (a, b) => !a || Math.min(b.x, end(b)) - Math.max(a.x, end(a)) > data.ROOT.apart;
+  // Three modules from `c` on, with two roots each, of the pairs on which two fit (ROOT_PAIRS). None is there twice, so that the wood does not repeat.
+  function thicket(w, x0, c, first, pick) {
+    const { cols } = w.lane, side = first % 2 ? -1 : 1, all = data.ROOT_PAIRS[side], row = [], was = [];
+    for (let q = 0; q < data.ROOT.n / 2; q++) { let found = false; for (let k = 0; k < data.ROOT.tries && !found; k++) { const [top, bottom, u, v] = all[pick(all.length)]; if (was.some(o => o.top === top || o.bottom === bottom)) continue; cols[c + q] = { top, bottom }; const x = x0 + (c + q) * data.MODULE.wide, a = rootAt(w, x + u, side, 10), b = a && rootAt(w, x + v, -side, 10); if (!b || !apart(row.at(-1), a) || !apart(a, b)) continue; row.push(a, b); was.push(cols[c + q]); found = true; } if (!found) return null; }
+    // Its neighbours are in place now: it looks again where it stands.
+    const again = row.map((o, i) => { const s = rootAt(w, o.x, o.side, 10); return s && { ...s, over: s.rough < data.ROOT.flat && (i + first) % 5 === 0, flip: (i >> 1) % 2 ? -1 : 1 }; }); return again.every((o, i) => o && apart(again[i - 1], o)) ? again : null;
   }
   // The connector of the honeycomb stage (lane-stalks.js), near `x`. As the author asked, its root goes either on the very edge of the screen, below or above, where the ground is lowest,
   // or, with `lean`, on a slope and turned like it (`tilt`), on thick ground. The largest size that fits, from the one that was asked, with as many links as the room allows. Null when there is no place.
@@ -567,25 +582,29 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
     const was = cracksOf(f); f.hp -= dmg; if (f.hp <= 0) comeApart(g, f, f.v || 0); else if (cracksOf(f) > was) emit(g, 'icecrack', { skin: f.skin, x: f.x0, y: q?.y ?? f.y, k: f.k, hit: true }); return true;
   }
 
-  // The teeth of the flesh stage: mouths of several, one from the floor and the next from the ceiling. A closed one is opened by shooting its teeth, that go down for a while, tremble and shut at once; an open one shuts, tooth by tooth, on the ship that goes through. They never break. Numbers in data/teeth.js.
-  const toothOf = f => data.TEETH['tooth' + f.shape];
+  // The teeth of the flesh stage, and the roots of the forest one: mouths of several, one from the floor and the next from the ceiling. A closed one is opened by shooting its teeth, that go down for a while, tremble and shut at once; an open one shuts, tooth by tooth, on the ship that goes through. They never break. Numbers in data/teeth.js.
+  // The numbers of its kind, and its picture now: a root has one for each moment.
+  const kind = f => f.skin ? data.ROOT : data.TOOTH;
+  const poseOf$1 = f => { const n = data.ROOT.poses.length - 1; if (f.s === 'up') return n + Math.min(data.ROOT.vines, Math.floor((f.old ?? 9) * data.ROOT.fps)); let i = 0; while (i < n && data.ROOTS['root' + i].tall / data.ROOTS['root' + n].tall < (f.up ?? 1) - .02) i++; return i; };
+  const toothOf = f => f.skin ? data.ROOTS['root' + poseOf$1(f)] : data.TEETH['tooth' + f.shape];
   // Where its tip is now.
-  const tipOf$1 = f => f.out - f.side * f.high * (f.up ?? 1);
+  const tipOf$1 = f => f.out - f.side * (f.skin ? toothOf(f).tall * f.k * Math.cos(f.tilt) : f.high * (f.up ?? 1));
   function touchesTooth(f, x, y, w = 0, h = 0) {
-    const B = toothOf(f), n = B.rows.length, one = B.long * f.k / n, v = (y - tipOf$1(f)) * f.side; for (let i = Math.max(0, Math.floor((v - h) / one)); i <= Math.min(n - 1, Math.floor((v + h) / one)); i++) { const [a, b] = B.rows[i], u = (x - f.x0) * f.flip; if (u + w > a * f.k && u - w < b * f.k) return true; } return false;
+    const B = toothOf(f), n = B.rows.length, one = (B.tall ?? B.long) * f.k / n; let v = (y - tipOf$1(f)) * f.side, side = x - f.x0; if (f.skin) { const c = Math.cos(f.tilt), s = Math.sin(f.tilt), d = (y - f.out) * f.side; v = d * c - side * s + B.tall * f.k; side = side * c + d * s; }
+    for (let i = Math.max(0, Math.floor((v - h) / one)); i <= Math.min(n - 1, Math.floor((v + h) / one)); i++) { const [a, b] = B.rows[i], u = side * f.flip; if (u + w > a * f.k && u - w < b * f.k) return true; } return false;
   }
   function moveTooth(g, f, dt) {
-    f.s ||= f.trap ? 'open' : 'up'; f.up ??= f.trap ? data.TOOTH.rest : 1; const p = g.player; f.wind = (f.wind || 0) + dt; const say = type => emit(g, type, { x: f.x0, y: f.out, side: f.side, k: f.k });
-    if (f.s === 'open') { if (f.x0 - p.x < data.TOOTH.near && f.x0 - p.x > -45 && !(g.lane.down > 0)) { f.s = 'warn'; f.wind = data.TOOTH.warn - data.TOOTH.trap; f.from = data.TOOTH.rest; say('toothwarn'); } }
-    else if (f.s === 'sink') { f.up = 1 - (1 - data.TOOTH.left) * Math.min(1, f.wind / data.TOOTH.sink) ** .7; if (f.wind >= data.TOOTH.sink) { f.s = 'low'; f.wind = 0; f.from = data.TOOTH.left; } }
+    f.s ||= f.trap ? 'open' : 'up'; f.up ??= f.trap ? kind(f).rest : 1; const p = g.player, { left: down, rest } = kind(f); f.old = f.s === 'up' ? (f.old ?? 9) + dt : 0; f.wind = (f.wind || 0) + dt; const say = type => emit(g, type, { x: f.x0, y: f.out, side: f.side, k: f.k, skin: f.skin });
+    if (f.s === 'open') { if (f.x0 - p.x < data.TOOTH.near && f.x0 - p.x > -45 && !(g.lane.down > 0)) { f.s = 'warn'; f.wind = data.TOOTH.warn - data.TOOTH.trap; f.from = rest; say('toothwarn'); } }
+    else if (f.s === 'sink') { f.up = 1 - (1 - down) * Math.min(1, f.wind / data.TOOTH.sink) ** .7; if (f.wind >= data.TOOTH.sink) { f.s = 'low'; f.wind = 0; f.from = down; } }
     else if (f.s === 'low' && f.wind >= data.TOOTH.low) { f.s = 'warn'; f.wind = 0; say('toothwarn'); }
     else if (f.s === 'warn' && f.wind >= data.TOOTH.warn) { f.s = 'snap'; f.wind = 0; }
-    else if (f.s === 'snap') { f.up = f.from + (1 - f.from) * Math.min(1, f.wind / data.TOOTH.snap); if (f.wind >= data.TOOTH.snap) { f.s = 'up'; f.up = 1; f.hp = f.maxHp; emit(g, 'toothsnap', { x: f.x0, y: tipOf$1(f), side: f.side, k: f.k }); } }
+    else if (f.s === 'snap') { f.up = f.from + (1 - f.from) * Math.min(1, f.wind / data.TOOTH.snap); if (f.wind >= data.TOOTH.snap) { f.s = 'up'; f.up = 1; f.hp = f.maxHp; emit(g, 'toothsnap', { x: f.x0, y: tipOf$1(f), side: f.side, k: f.k, skin: f.skin }); } }
     f.x = f.x0; f.y = tipOf$1(f) + f.side * f.high * f.up * .4; if (f.x0 < left(g) - 120) f.gone = true;
   }
   // A blow. Down, it feels nothing: it does not stay there for ever.
   function hitTooth(g, f, dmg) {
-    if (f.s !== 'up' || f.x0 > right(g) + 6) return false; f.flash = .08; f.hp -= dmg; if (f.hp <= 0) { f.s = 'sink'; f.wind = 0; emit(g, 'toothdown', { x: f.x0, y: f.out, side: f.side, k: f.k }); } return true;
+    if (f.s !== 'up' || f.x0 > right(g) + 6) return false; f.flash = .08; f.hp -= dmg; if (f.hp <= 0) { f.s = 'sink'; f.wind = 0; emit(g, 'toothdown', { x: f.x0, y: f.out, side: f.side, k: f.k, skin: f.skin }); } return true;
   }
 
   // The columns of energy of the temple: they come out of the floor and of the ceiling, and nothing breaks them. Numbers in data/teeth.js.
@@ -3340,6 +3359,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   exports.muzzle = muzzle;
   exports.needFor = needFor;
   exports.newGame = newGame;
+  exports.poseOf = poseOf$1;
   exports.pressAt = pressAt;
   exports.progress = progress;
   exports.rank = rank;

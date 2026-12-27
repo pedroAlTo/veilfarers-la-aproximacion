@@ -499,7 +499,7 @@ define(['exports'], (function (exports) { 'use strict';
     { art: '04', place: 'storm', name: 'Slipstream: The Hollow Choir', text: 'The stones remember a song. Do not listen.', boss: 'oracle', tusk: ['prop3'], has: { jaws: 2, saws: 2, serpents: 2 }, cast: { scout: 'shardling', dart: 'brood', wasp: 'finned', blade: 'fang', redeye: 'umbra', disk: 'iris', ironclad: 'geode', barrier: 'fang', rock: 'spikeball', gunner: 'leviathan' } },
     { art: '05', place: 'hollow', name: 'Slipstream: Glacier Throat', text: 'It is not the cold that moves the ice.', boss: 'observatory', tusk: ['prop3'], has: { icicles: 14, jaws: 0, saws: 2, pistons: 1 }, cast: { scout: 'glider', dart: 'shears', wasp: 'finned', blade: 'shears', redeye: 'glider', ironclad: 'iceberg' } },
     { art: '06', place: 'forge', name: 'Slipstream: Solar Forge', text: 'The star is awake. Fly through its flares, or under them.', boss: 'crucible', tusk: ['prop6'], has: { icicles: 9, stalks: 7, tongues: 7, heat: 9, jaws: 0, saws: 2, pistons: 1, serpents: 0 }, cast: { scout: 'saw', dart: 'lancet', blade: 'lancet', redeye: 'kiln', disk: 'kiln', ironclad: 'smelter', gunner: 'dread' } },
-    { art: '07', place: 'garden', name: 'Slipstream: The Overgrowth', text: 'Nobody has pruned it in a thousand years.', boss: 'nightbloom', tusk: ['prop3'], has: { jaws: 3, serpents: 3, walls: 3, pistons: 0 }, cast: { scout: 'briar', dart: 'beetle', wasp: 'mosquito', blade: 'briar', redeye: 'flytrap', disk: 'flytrap', ironclad: 'orchard', barrier: 'flytrap', gunner: 'behemoth' } },
+    { art: '07', place: 'garden', name: 'Slipstream: The Overgrowth', text: 'Nobody has pruned it in a thousand years.', boss: 'nightbloom', tusk: ['prop3'], has: { teeth: 5, jaws: 0, serpents: 3, walls: 3, pistons: 0 }, cast: { scout: 'briar', dart: 'beetle', wasp: 'mosquito', blade: 'briar', redeye: 'flytrap', disk: 'flytrap', ironclad: 'orchard', barrier: 'flytrap', gunner: 'behemoth' } },
     { art: '08', place: 'temple', name: 'Slipstream: Sunken Procession', text: 'They built it to keep the sun inside.', boss: 'orrery', tusk: ['prop3'], has: { columns: 7, jaws: 1, saws: 2, presses: 2, pistons: 1 }, cast: { scout: 'horus', dart: 'brood', wasp: 'horus', blade: 'fang', redeye: 'umbra', disk: 'umbra', ironclad: 'ziggurat', barrier: 'fang', gunner: 'dread' } },
     { art: '09', place: 'hive', name: 'Slipstream: Amber Combs', text: 'They have heard you. All of them.', boss: 'mandible', tusk: [], has: { stalks: 12, jaws: 0, serpents: 0, walls: 3, pistons: 0, presses: 0 }, cast: { scout: 'lancet', dart: 'beetle', wasp: 'mosquito', blade: 'sickle', redeye: 'beetle', disk: 'carapace', ironclad: 'horn', barrier: 'sickle', flak: 'bioturret', rock: 'spikeball', boulder: 'virus', gunner: 'behemoth' } },
     { art: '10', place: 'datavault', name: 'Slipstream: Cold Storage', text: 'Every light here is somebody it has already read.', boss: 'archivist', tusk: ['prop3'], has: { beams: 4, jaws: 1, saws: 2, pistons: 3, presses: 2 }, cast: { scout: 'checksum', dart: 'vector', wasp: 'vector', blade: 'checksum', redeye: 'vector', ironclad: 'stack', gunner: 'dread' } },
@@ -507,7 +507,7 @@ define(['exports'], (function (exports) { 'use strict';
     { art: '12', place: 'graveyard', name: 'Slipstream: Red Wake', text: 'The crew left. The engines did not.', boss: 'turbine', tusk: ['prop5'], has: { jaws: 1, saws: 3, pistons: 3, presses: 2, beams: 1 }, cast: { scout: 'mauler', dart: 'hook', blade: 'mauler', redeye: 'sentry', ironclad: 'mutiny' } },
   ];
   // What moves in a stage, unless its place says otherwise. `walls`: blocks that shut the way until they are shot. `isles`: loose ground in the middle.
-  // `presses`: two columns with a saw at each end; they never break, and the way between them moves. `heat`: modules whose edges burn. `stalks`: tentacles that look for the ship (stalks.js). `icicles`: they hang and fall, of ice or of lava rock (icicles.js). `teeth`: mouths, open or closed; `columns`: of energy, from the ground (teeth.js).
+  // `presses`: two columns with a saw at each end; they never break, and the way between them moves. `heat`: modules whose edges burn. `stalks`: tentacles that look for the ship (stalks.js). `icicles`: they hang and fall, of ice or of lava rock (icicles.js). `teeth`: mouths, open or closed, of teeth or of roots; `columns`: of energy, from the ground (teeth.js).
   const MACHINES = { saws: 2, pistons: 2, serpents: 1, presses: 1, isles: 4, walls: 2, jaws: 2, cores: 5, gates: 1, beams: 0, tongues: 0, heat: 0, stalks: 0, icicles: 0, teeth: 0, columns: 0 };
   // A module of the author, of floor or of ceiling, is 200 units long. `room`: least height left between the two. Pieces are drawn at `scale` units for each pixel.
   const MODULE = { wide: 200, room: 165, quiet: 128, scale: .5 };
@@ -732,11 +732,69 @@ define(['exports'], (function (exports) { 'use strict';
     tooth1: {"w":190,"h":649,"at":[89,0],"long":649,"rows":[[83,100],[62,93],[46,87],[33,80],[15,75],[2,71],[-9,67],[-21,61],[-31,59],[-40,58],[-44,55],[-48,54],[-63,55],[-68,51],[-71,56],[-76,56],[-80,56],[-83,58],[-85,60],[-81,63],[-89,67],[-88,71],[-87,77],[-87,88]]},
   };
 
+  // Written by scripts/bloom.py from the author's animations, in pixels.
+  const ROOTS = {
+    root0: {"w":236,"h":162,"at":[113,130],"tall":130,"rows":[[34,43],[28,41],[23,37],[18,37],[13,35],[8,33],[5,31],[0,29],[-4,27],[-8,25],[-27,26],[-28,29],[-28,41],[-29,41],[-32,42],[-35,45],[-43,45],[-45,45],[-45,45],[-45,45],[-45,45],[-45,45],[-45,45],[-45,45]]},
+    root1: {"w":225,"h":220,"at":[108,189],"tall":189,"rows":[[18,25],[15,25],[9,24],[4,22],[0,23],[-3,24],[-6,24],[-9,23],[-10,23],[-13,25],[-16,27],[-18,27],[-18,27],[-18,31],[-21,41],[-25,39],[-37,39],[-37,44],[-37,45],[-45,45],[-45,45],[-45,45],[-45,45],[-45,45]]},
+    root2: {"w":224,"h":303,"at":[108,272],"tall":272,"rows":[[6,12],[3,13],[0,15],[-2,17],[-5,19],[-7,20],[-8,20],[-10,22],[-11,24],[-13,26],[-14,26],[-16,28],[-17,29],[-16,31],[-19,44],[-23,41],[-27,40],[-36,37],[-30,39],[-32,45],[-43,45],[-45,45],[-45,45],[-45,45]]},
+    root3: {"w":217,"h":483,"at":[101,452],"tall":452,"rows":[[1,9],[-3,10],[-5,13],[-6,14],[-9,15],[-9,16],[-10,20],[-12,22],[-13,24],[-13,23],[-14,25],[-15,26],[-15,26],[-17,30],[-19,42],[-23,38],[-37,39],[-37,35],[-30,38],[-29,39],[-31,45],[-42,45],[-45,45],[-45,45]]},
+    root4: {"w":236,"h":573,"at":[113,541],"tall":541,"rows":[[-1,8],[-4,10],[-6,16],[-8,16],[-12,18],[-13,19],[-14,22],[-15,24],[-16,25],[-16,26],[-18,28],[-19,29],[-18,30],[-22,45],[-27,44],[-27,41],[-40,40],[-37,37],[-30,38],[-29,42],[-31,45],[-40,45],[-45,45],[-45,45]]},
+    root5: {"w":235,"h":569,"at":[112,537],"tall":537,"rows":[[-1,8],[-4,10],[-6,16],[-8,16],[-12,18],[-13,19],[-14,21],[-15,24],[-18,25],[-16,26],[-23,29],[-19,29],[-24,30],[-25,45],[-29,44],[-26,41],[-40,40],[-37,37],[-30,41],[-29,44],[-34,45],[-42,45],[-45,45],[-45,45]]},
+    root6: {"w":235,"h":569,"at":[112,537],"tall":537,"rows":[[-1,8],[-4,10],[-6,16],[-8,16],[-12,18],[-13,19],[-14,22],[-15,24],[-25,25],[-16,32],[-25,34],[-19,30],[-25,30],[-26,45],[-29,44],[-26,41],[-40,40],[-37,37],[-30,40],[-29,44],[-36,45],[-42,45],[-45,45],[-45,45]]},
+    root7: {"w":235,"h":569,"at":[112,537],"tall":537,"rows":[[-1,8],[-4,10],[-6,16],[-8,16],[-12,20],[-13,24],[-14,27],[-15,24],[-25,25],[-17,32],[-25,34],[-19,29],[-25,30],[-27,45],[-29,45],[-26,45],[-40,40],[-37,37],[-30,40],[-29,45],[-36,45],[-42,45],[-45,45],[-45,45]]},
+    root8: {"w":235,"h":569,"at":[112,537],"tall":537,"rows":[[-1,8],[-4,10],[-6,16],[-8,16],[-12,20],[-13,24],[-14,27],[-15,24],[-25,25],[-16,32],[-25,34],[-19,29],[-24,30],[-26,45],[-29,45],[-26,45],[-40,40],[-37,37],[-30,40],[-29,44],[-36,45],[-42,45],[-45,45],[-45,45]]},
+    root9: {"w":235,"h":569,"at":[112,537],"tall":537,"rows":[[-1,8],[-4,10],[-6,16],[-13,16],[-13,21],[-13,24],[-14,28],[-15,24],[-25,25],[-35,32],[-35,40],[-19,29],[-45,30],[-45,45],[-34,44],[-26,45],[-40,40],[-37,37],[-30,40],[-29,44],[-36,45],[-42,45],[-45,45],[-45,45]]},
+    root10: {"w":235,"h":569,"at":[112,537],"tall":537,"rows":[[-1,8],[-4,10],[-6,16],[-13,16],[-13,22],[-13,24],[-14,28],[-15,24],[-25,25],[-17,32],[-25,35],[-19,29],[-45,30],[-45,45],[-38,44],[-26,41],[-40,40],[-37,37],[-30,40],[-29,44],[-36,45],[-42,45],[-45,45],[-45,45]]},
+    root11: {"w":236,"h":569,"at":[113,537],"tall":537,"rows":[[-1,8],[-4,10],[-6,15],[-13,16],[-13,23],[-13,24],[-14,28],[-43,24],[-25,25],[-17,45],[-25,34],[-19,29],[-45,30],[-45,44],[-29,44],[-26,41],[-40,40],[-37,37],[-30,41],[-29,44],[-36,45],[-42,45],[-45,45],[-45,45]]},
+    root12: {"w":236,"h":569,"at":[113,537],"tall":537,"rows":[[-1,8],[-4,10],[-6,15],[-13,16],[-13,21],[-13,24],[-14,28],[-43,24],[-25,25],[-37,31],[-37,34],[-19,29],[-45,30],[-45,45],[-29,44],[-26,41],[-40,40],[-37,37],[-30,40],[-29,44],[-36,45],[-42,45],[-45,45],[-45,45]]},
+    root13: {"w":235,"h":569,"at":[112,537],"tall":537,"rows":[[-1,8],[-4,10],[-6,15],[-14,16],[-14,21],[-13,24],[-14,28],[-43,24],[-25,25],[-37,45],[-37,34],[-19,29],[-45,30],[-45,45],[-37,44],[-26,41],[-40,40],[-37,37],[-30,41],[-29,44],[-36,45],[-41,45],[-45,45],[-45,45]]},
+    root14: {"w":236,"h":569,"at":[113,537],"tall":537,"rows":[[-1,8],[-4,10],[-6,15],[-30,16],[-14,21],[-13,24],[-14,28],[-44,26],[-25,25],[-16,45],[-24,45],[-19,29],[-45,30],[-45,44],[-28,44],[-26,41],[-40,40],[-37,37],[-30,40],[-29,44],[-36,45],[-41,45],[-45,45],[-45,45]]},
+    root15: {"w":236,"h":569,"at":[113,537],"tall":537,"rows":[[-1,8],[-4,10],[-6,15],[-30,16],[-14,21],[-13,24],[-14,28],[-44,26],[-25,25],[-17,45],[-24,45],[-19,29],[-24,30],[-27,44],[-29,44],[-26,41],[-40,40],[-37,37],[-30,40],[-29,44],[-36,45],[-41,45],[-45,45],[-45,45]]},
+  };
+  const COLUMNS = {
+    col1: {"at":[14,15]},
+    col2: {"at":[19,27]},
+    col3: {"at":[26,37]},
+    col4: {"at":[35,48]},
+    col5: {"at":[41,50]},
+    col6: {"at":[51,59]},
+    col7: {"at":[61,68]},
+    col8: {"at":[71,79]},
+    col9: {"at":[75,83]},
+    col10: {"at":[75,95]},
+    col11: {"at":[80,128]},
+    col12: {"at":[84,155]},
+    col13: {"at":[88,181]},
+    col14: {"at":[89,204]},
+    col15: {"at":[92,225]},
+    col16: {"at":[95,258]},
+    col17: {"at":[98,295]},
+    col18: {"at":[98,315]},
+    col19: {"at":[98,284]},
+    col20: {"at":[97,281]},
+    col21: {"at":[86,267]},
+    col22: {"at":[86,273]},
+    col23: {"at":[89,266]},
+    col24: {"at":[87,266]},
+    col25: {"at":[84,275]},
+    col26: {"at":[84,273]},
+    col27: {"at":[83,268]},
+    col28: {"at":[79,268]},
+    col29: {"at":[79,268]},
+  };
+
+  // Written by scripts/roots.mjs.
+  const ROOT_PAIRS = {"1":[[0,0,35,105],[0,1,115,155],[0,2,45,105],[0,3,115,155],[0,6,85,125],[0,7,85,125],[0,8,75,115],[0,9,75,115],[0,10,75,115],[0,11,115,155],[1,0,35,115],[1,1,125,175],[1,2,45,115],[1,3,125,175],[1,6,105,175],[1,7,95,175],[1,8,75,175],[1,9,85,175],[1,10,75,175],[1,11,115,175],[2,0,35,115],[2,2,45,115],[2,6,85,125],[2,7,85,125],[2,8,75,115],[2,9,75,115],[2,10,75,115],[3,0,35,145],[3,1,105,145],[3,2,45,145],[3,6,105,145],[3,7,85,145],[3,8,75,145],[3,9,85,145],[3,10,75,145],[4,2,35,85],[5,0,35,125],[5,2,45,125],[5,6,85,125],[5,7,85,125],[5,8,75,125],[5,9,75,125],[5,10,75,125],[8,2,45,85],[9,0,35,125],[9,2,35,75],[9,6,85,125],[9,7,85,125],[9,8,75,125],[9,9,75,125],[9,10,75,125],[10,0,35,105],[10,2,45,105],[11,0,35,125],[11,2,45,125],[11,6,85,125],[11,7,85,125],[11,8,75,125],[11,9,75,125],[11,10,75,125]],"-1":[[1,0,25,75],[1,1,115,165],[1,2,25,75],[1,3,25,145],[1,7,65,105],[1,8,25,85],[1,9,25,85],[1,10,25,95],[1,11,65,125],[2,0,85,125],[2,1,85,125],[2,2,35,75],[2,3,85,165],[2,7,35,95],[2,8,35,85],[2,9,35,85],[2,10,35,95],[2,11,85,125],[3,0,25,75],[3,1,25,125],[3,2,25,75],[3,3,25,145],[3,7,25,95],[3,8,25,85],[3,9,25,85],[3,10,25,95],[3,11,25,125],[4,0,85,125],[4,1,85,125],[4,3,85,165],[4,11,85,125],[5,1,105,145],[5,3,105,165],[8,0,75,145],[8,1,75,125],[8,3,75,165],[8,11,75,125],[11,1,115,165]]};
+
   // The teeth of the flesh stage (rules/lane-teeth.js, draw/tooth-show.js): rows of them, like a mouth, from behind the ground, that hides where they begin.
   // `n` teeth in each mouth, `step` apart, one from below and the next from above; closed, each one reaches almost to the other side (`gap`). `k`: most units for each pixel of its picture. Mouths are open or closed by turns.
   // Closed: they are up. When one has taken as much as it holds (FLIERS, in lane.js) it goes down in `sink` seconds, to a part `left` of its height; it stays there `low`, trembles `warn`, and shuts at once, in `snap`.
   // Open: only their tips are seen (`rest`). Each one trembles when the ship is `near` from it, and shuts `trap` seconds later: the ship has time to leave it behind if it does not stop.
   const TOOTH = { n: 8, step: 62, gap: 34, k: .46, holes: .08, sink: .28, low: 3, warn: .8, snap: .08, left: .1, rest: .17, near: 45, trap: 1 };
+  // In the forest stage the same rows are of roots: a stump, turned like the ground up to `tilt`, that goes behind it and `sunk` in it, so that it hides the feet (as the author asked, nearly always: only one in five, where it is as even as `flat`, is in front); and a spike of wood that comes out of it. They are never out of sight: down, the stump is left.
+  // `poses`: its pictures (ROOTS) while it grows; and then `vines` more of them, `fps` each second. `apart`: least between two, `rough`: how uneven the ground may be under it. `half`: half of its base, in pixels of the picture.
+  const ROOT = { n: 6, gap: 34, k: [.38, .95], tilt: .3, rough: 135, tries: 60, apart: 36, sunk: 20, flat: 70, half: 78, left: .23, rest: .23, poses: [0, 1, 2, 3, 4], vines: 11, fps: 10 };
+  const ROWS = { '03': 'tooth', '07': 'root' };
   // The columns of energy of the temple (rules/lane-columns.js): three in each place, one after the other, from the floor and from the ceiling. The ground shines during `warn`, the column comes out at once (`rise`), stays (`hold`) and goes out (`fall`).
   // `share`: how much of the way it takes, least and most; `free`: room that it always leaves; `half`: half its width.
   const COLUMN = { period: 4.6, warn: 1.15, rise: .14, hold: 1.05, fall: .35, gap: 118, share: [.55, .74], free: 92, half: 13 };
@@ -2007,6 +2065,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.CELL = CELL;
   exports.CHARGED = CHARGED;
   exports.COLUMN = COLUMN;
+  exports.COLUMNS = COLUMNS;
   exports.CORES = CORES;
   exports.CURRENTS = CURRENTS;
   exports.DEN = DEN;
@@ -2083,6 +2142,10 @@ define(['exports'], (function (exports) { 'use strict';
   exports.RISE = RISE;
   exports.RIVAL = RIVAL;
   exports.ROAM = ROAM;
+  exports.ROOT = ROOT;
+  exports.ROOTS = ROOTS;
+  exports.ROOT_PAIRS = ROOT_PAIRS;
+  exports.ROWS = ROWS;
   exports.SCRIPT = SCRIPT;
   exports.SECRET = SECRET;
   exports.SECRETS = SECRETS;
