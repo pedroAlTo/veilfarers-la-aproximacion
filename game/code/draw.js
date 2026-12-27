@@ -332,6 +332,7 @@ define(['exports', './data', './rules'], (function (exports, data, rules) { 'use
     reef: { art: '11', rim: '#5affea', fog: '#0c4a5c', neb: ['#021018', '#083a4c', '#1a8a90'], amb: [.46, .60, .70], key: [.72, 1, .96] },
     temple: { art: '08', rim: '#ffd98a', fog: '#4a3a50', neb: ['#0c0a18', '#30264a', '#c08a3a'], amb: [.56, .52, .62], key: [1, .88, .68] },
     datavault: { art: '10', rim: '#5affc8', fog: '#2a1f4c', neb: ['#070614', '#1c1636', '#7a2a7a'], amb: [.56, .56, .78], key: [.84, .90, 1] },
+    throat: { art: '03', rim: '#ff4a5a', fog: '#2a0c14', neb: ['#0c0306', '#22080f', '#5a1620'], amb: [.60, .46, .50], key: [1, .74, .66] },
     maw: { art: '03', rim: '#8dff5a', fog: '#1f4014', neb: ['#040b04', '#112a0e', '#44821c'], amb: [.50, .60, .50], key: [.86, 1, .72], tone: ['#a8d070', .62], wash: ['#4c8a20', .8] },
     slipstream: { art: '02', rim: '#ff8a3c', fog: '#1a2348', neb: ['#05060f', '#141c44', '#8a3a4a'], amb: [.52, .52, .70], key: [1, .88, .76], wash: ['#3a4a9a', .55] },
     vault: { art: '10', rim: '#ffe17c', fog: '#2a1f4c', neb: ['#070614', '#1c1636', '#7a2a7a'], amb: [.60, .56, .76], key: [1, .84, .96] },
@@ -9139,7 +9140,7 @@ void main(){
     let R = 1.67, U = 1.5; const F = createFire(), gl = createGL(canvas), pic = {}, ctx = {}, parts = [], numbers = [], lamps = [], cam = { x: 0, y: 0, set: false, shake: 0 }, seen = new Uint8Array(WIDE$1 * rules.MAP_H / 4), chunks = new Map(), fronts = new Map(), rim = createRim(); let W = 960, H = 540, zoom = 1, X0 = 0, Y0 = 0, time = 0, wave = null, hurtGlow = 0, broken = 0, quality = BEST, bank = 0, flash = 0, world = null, leg = -1, lights = [];
     for (const k of 'ANE') { pic[k] = document.createElement('canvas'); ctx[k] = pic[k].getContext('2d'); } const { A, N: Nn, E } = ctx, energy = createEnergy(E), plasma = createPlasma(A, E), figure = createNumbers(A, E), strokes = createStrokes(E), plain = gl ? null : canvas.getContext('2d');
     if (gl) { const k = document.createElement('canvas'), size = 512; k.width = k.height = size; const x = k.getContext('2d'), d = x.createImageData(size, size), a = clouds(size, 3, 4, 6), b = clouds(size, 77, 3, 6); for (let i = 0; i < size * size; i++) d.data.set([a[i] * 255, b[i] * 255, 0, 255], i * 4); x.putImageData(d, 0, 0); gl.haze(k); }
-    const tileSource = w => ({ code: (x, y) => { if (x < 0 || y < 0 || x >= rules.MAP_W || y >= rules.MAP_H) return 1; const t = w.tiles[y * rules.MAP_W + x]; return t === rules.GATE ? 0 : t; }, back: (x, y) => x < 0 || y < 0 || x >= rules.MAP_W || y >= rules.MAP_H ? 0 : w.back[y * rules.MAP_W + x], mat: (x, y) => w.mat[Math.max(0, Math.min(rules.MAP_H - 1, y)) * rules.MAP_W + Math.max(0, Math.min(rules.MAP_W - 1, x))], worn: (x, y) => { const i = y * rules.MAP_W + x, hp = w.hp.get(i); return hp != null && hp < (w.tiles[i] === rules.PANEL ? 22 : 45); } });
+    const tileSource = w => ({ code: (x, y) => { if (x < 0 || y < 0 || x >= rules.MAP_W || y >= rules.MAP_H) return 1; const i = y * rules.MAP_W + x, t = w.tiles[i]; return t === rules.GATE ? 0 : w.blind.has(i) ? 1 : t; }, back: (x, y) => x < 0 || y < 0 || x >= rules.MAP_W || y >= rules.MAP_H || w.blind.has(y * rules.MAP_W + x) ? 0 : w.back[y * rules.MAP_W + x], mat: (x, y) => w.mat[Math.max(0, Math.min(rules.MAP_H - 1, y)) * rules.MAP_W + Math.max(0, Math.min(rules.MAP_W - 1, x))], worn: (x, y) => { const i = y * rules.MAP_W + x, hp = w.hp.get(i); return hp != null && hp < (w.tiles[i] === rules.PANEL ? 22 : 45); } });
     // The ground alone, without the walls behind it, over something that comes out of it. It is painted once and again only if the map changes.
     let slab = null; function ground(tx, ty, cols, rows) {
       const key = [tx, ty, cols, rows, world.version].join(); if (slab?.key !== key) { const n = data.STYLES[world.kinds[leg]]; slab = { key, c: paint({ ...tileSource(world), back: () => 0 }, tx, ty, cols, rows, PLACES[world.kinds[leg]].tone, n.wall, n.paint) }; }
@@ -9200,6 +9201,7 @@ void main(){
       if (e.type === 'inferno') { flash = .6; cam.shake = 16; wave = { x: e.x, y: e.y, t: 0, k: 3 }; } if (e.type === 'activate') { cam.shake = 7; flashLamp(e.x, e.y, 420, [2, 1.4, .8], .9); } if (e.type === 'transform') { flash = .5; cam.shake = 13; wave = { x: e.x, y: e.y, t: 0, k: 2.6 }; for (let i = 0; i < 9; i++) explode(e.x + (Math.random() - .5) * 180, e.y + (Math.random() - .5) * 80, 16, e.kind === 'titan' ? 'veil' : 'fire', i * .05); } if (e.type === 'inked') for (let i = 0; i < 26; i++) puff({ look: 'veil', x: e.x + (Math.random() - .5) * 170, y: e.y + (Math.random() - .5) * 90, vx: (Math.random() - .5) * 90, vy: (Math.random() - .5) * 60, r: 14 + Math.random() * 15, life: 1.1, delay: Math.random() * .3 });
       if (e.type === 'uncover') { cam.shake = Math.max(cam.shake, 5); for (let i = 0; i < 26; i++) puff({ look: 'smoke', x: e.x + (Math.random() - .3) * 70, y: e.y + (Math.random() - .5) * 110, r: 8 + Math.random() * 12, vx: -20 - Math.random() * 40, life: .7 + Math.random() * .7 }); }
       if (e.type === 'severed') stalks.severed(e); if (e.type.startsWith('tooth')) { teeth.event(e); if (e.type === 'toothsnap') cam.shake = Math.max(cam.shake, 4); } if (e.type === 'icecrack' || e.type === 'loose' || e.type === 'shatter') ice.event(e);
+      if (e.type === 'fissure') for (let i = 0; i < 16; i++) puff({ look: 'chip', x: e.x + (Math.random() - .5) * 26, y: e.y + (Math.random() - .5) * 90, vx: (Math.random() - .5) * 70, vy: Math.random() * 60 - 10, life: .8, r: .8 + Math.random() * 1.5, c: MATERIALS[rules.home(g).stuff].map });
       if (e.type === 'crumble') { puff({ look: 'fire', x: e.x, y: e.y, r: 8, life: .4 }); for (let i = 0; i < 9; i++) puff({ look: 'chip', x: e.x + (Math.random() - .5) * 12, y: e.y + (Math.random() - .5) * 12, vx: (Math.random() - .5) * 110, vy: (Math.random() - .5) * 110, life: .7, r: 1 + Math.random() * 1.6, c: e.panel ? '#406bd6' : MATERIALS[rules.home(g).stuff].map }); }
       if (e.type === 'atom') { wave = { x: e.x, y: e.y, t: 0, k: 1.5, gold: true }; cam.shake = 11; flashLamp(e.x, e.y, e.r * 4, [1.8, 2.4, 1.2], .8); puff({ look: 'flash', c: 'green', x: e.x, y: e.y, r: e.r * 1.1, life: .34 }); for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283, d = e.r * (.3 + Math.random() * .55); puff({ look: 'fire', x: e.x + Math.cos(a) * d, y: e.y + Math.sin(a) * d * .8, vx: Math.cos(a) * 60, vy: Math.sin(a) * 50, r: 22 + Math.random() * 20, life: .4 + Math.random() * .4 }); } }
       // Two gates that meet: white-hot sparks along the joint, that fall and cool.
@@ -9957,32 +9959,32 @@ void main(){
     dynamo: { tone: 'violet', back: 34.8, fire: [[-5.1, 1.1], [4.9, 1.1]] },
     obsidian: { tone: 'orange', back: 32.3, fire: [[-4.4, 1.1], [4.3, 1.1]] },
     ribbon: { tone: 'violet', back: 32, fire: [[-4.2, 1.1], [4, 1.1]] },
-    bubble: { tone: 'cyan', back: 35, fire: [[0, 1.7]] },
+    bubble: { tone: 'cyan', back: 30.7, fire: [[0, 1.7]] },
     comet: { tone: 'cyan', back: 27.5, fire: [[-3.5, 1], [4.2, 1]] },
     triplane: { tone: 'cyan', back: 28, fire: [[-4.5, 1.2], [4.4, 1.2]] },
     raven: { tone: 'cyan', back: 30.2, fire: [[-3.9, 1], [4.3, 1]] },
     grappler: { tone: 'cyan', back: 34.1, fire: [[-5.4, 1.4], [5.7, 1.4]] },
-    dragonfly: { tone: 'cyan', back: 30.5, fire: [[-3.5, .8], [2.7, .8]] },
-    lancer: { tone: 'cyan', back: 35.8, fire: [[-2.9, .9], [3.7, .9]] },
-    rocket: { tone: 'cyan', back: 35.8, fire: [[0, 1.6]] },
-    mercy: { tone: 'cyan', back: 35.8, fire: [[0, 1.4]] },
-    eagle: { tone: 'cyan', back: 32.2, fire: [[-3, .9], [4.5, .9]] },
-    racer: { tone: 'cyan', back: 35.8, fire: [[-5.4, 1.3], [5.7, 1.3]] },
-    ninth: { tone: 'cyan', back: 33, fire: [[0, 1.4]] },
+    dragonfly: { tone: 'cyan', back: 28.8, fire: [[-3.4, .8], [2.7, .8]] },
+    lancer: { tone: 'cyan', back: 34.3, fire: [[-3.9, .9], [2.9, .9]] },
+    rocket: { tone: 'cyan', back: 31.2, fire: [[0, 1.6]] },
+    mercy: { tone: 'cyan', back: 34.1, fire: [[0, 1.4]] },
+    eagle: { tone: 'cyan', back: 29.5, fire: [[-3.2, .9], [3.9, .9]] },
+    racer: { tone: 'cyan', back: 34.1, fire: [[-5.5, 1.3], [5.6, 1.3]] },
+    ninth: { tone: 'cyan', back: 26.8, fire: [[0, 1.4]] },
     breaker: { tone: 'orange', back: 10, fire: [[0, 1.1]] },
-    systole: { tone: 'rose', back: 26, fire: [[0, 1.1]] },
+    systole: { tone: 'rose', back: 30, fire: [[0, 1.1]] },
     vespera: { tone: 'violet', back: 12.4, fire: [[0, .8]] },
     boreal: { tone: 'cyan', back: 35, fire: [] },
-    caldera: { tone: 'orange', back: 22, fire: [[0, 1.1]] },
+    caldera: { tone: 'orange', back: 18.8, fire: [[0, 1.1]] },
     dionaea: { tone: 'green', back: 28, fire: [] },
-    meridian: { tone: 'gold', back: 19, fire: [[0, 1.1]] },
+    meridian: { tone: 'gold', back: 20.5, fire: [[0, 1.1]] },
     wasp: { tone: 'gold', back: 27, fire: [] },
     trench: { tone: 'cyan', back: 35, fire: [] },
-    admiral: { tone: 'orange', back: 28, fire: [[0, 1.3]] },
-    goliath: { tone: 'orange', back: 36, fire: [[-5.6, 1.1], [0, 1.1], [5.5, 1.1]] },
+    admiral: { tone: 'orange', back: 30.4, fire: [[0, 1.3]] },
+    goliath: { tone: 'orange', back: 35.1, fire: [[-5.6, 1.1], [0, 1.1], [5.5, 1.1]] },
     titan: { tone: 'violet', back: 35, fire: [] },
     sentinel: { tone: 'violet', back: 35, fire: [] },
-    heart: { tone: 'cyan', back: 22.5, fire: [[.5, 1]] },
+    heart: { tone: 'cyan', back: 15.4, fire: [[-17, .9], [17.2, .9]] },
     // The houses, the ancestors and the factions.
     amaranth: { tone: 'cyan', back: 29.7, fire: [[-6.3, 1], [6.3, 1]] },
     joric: { tone: 'cyan', back: 28.8, fire: [[-5.4, 1], [5.4, 1]] },

@@ -1,6 +1,6 @@
 // The way of the Slipstream, after the last region of the map: the author's modules of floor and ceiling, all of the same place.
 // What is solid follows the drawing (data/lane-masks.js). No drawing here.
-import { LANE, STALK, STALK_PIECES, HANG, ICICLE, TOOTH, TEETH, ROOT, ROOTS, ROOT_PAIRS, ROWS, COLUMN, THEMES, MACHINES, MODULE, MASKS, STAGES, TONGUE, JAWS, GROWTH, SHAPES } from '../data/index.js';
+import { SNARE, LANE, STALK, STALK_PIECES, HANG, ICICLE, TOOTH, TEETH, ROOT, ROOTS, ROOT_PAIRS, ROWS, COLUMN, THEMES, DEEP, MACHINES, MODULE, MASKS, STAGES, TONGUE, JAWS, GROWTH, SHAPES } from '../data/index.js';
 import { TILE, MAP_W, MAP_H, MID, LANE_X, SOLID, EMPTY, CRACKED, rng, shuffle, solidAt } from './world.js';
 const read = {}, span = () => ({ X0: LANE_X * TILE, CY: MID * TILE, HALF: LANE.half * TILE }); // world.js and this file need each other: nothing of it is used while loading
 const unpack = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
@@ -13,7 +13,7 @@ const HIGH = 42, WIDE = 40, bit = (m, u, v) => m[(v * WIDE + u) >> 3] >> (7 - ((
 const reach = (art, side, n) => read[art + side + n] ||= Array.from({ length: WIDE }, (_, u) => { const m = masksOf(art)[side][n]; let far = 0; for (let v = 0; v < HIGH; v++) if (bit(m, u, v)) far = Math.max(far, side === 'top' ? v + 1 : HIGH - v); return far * 5; });
 export function buildLane(w, region, seed = 1) {
   const { X0, CY, HALF } = span();
-  const theme = w.theme ? THEMES.find(t => t.art === w.theme) : themeFor(seed, drifts(w.kinds.slice(0, region))), art = theme.art, r = rng(seed * 977 + region * 13 + 1), has = { ...MACHINES, ...theme.has }, cols = [], pick = n => Math.floor(r() * n);
+  const theme = w.theme ? [...THEMES, DEEP].find(t => (t.id || t.art) === w.theme) : themeFor(seed, drifts(w.kinds.slice(0, region))), art = theme.art, r = rng(seed * 977 + region * 13 + 1), has = { ...MACHINES, ...theme.has }, cols = [], pick = n => Math.floor(r() * n);
   // Floor and ceiling go each on its own, and the room between them is always enough. The first ones and the hall of the boss are low.
   const total = Math.ceil(LANE.length * TILE / MODULE.wide), hall = Math.floor((LANE.stop * TILE - 480) / MODULE.wide), room = (a, b) => { const p = reach(art, 'top', a), q = reach(art, 'bottom', b); return 2 * HALF - Math.max(...p.map((v, i) => v + Math.max(...q.slice(Math.max(0, i - 4), i + 5)))); };
   const low = side => [...Array(12).keys()].filter(n => Math.max(...reach(art, side, n)) <= MODULE.quiet), calm = [low('top'), low('bottom')];
@@ -45,7 +45,12 @@ export function buildLane(w, region, seed = 1) {
   put(has.gates, 70, (x, up, down) => w.gates.push({ x, y: (up + down) / 2 }), 200); put(has.cores, 34, (x, up, down) => w.cores.push({ x, y: up + (down - up) * (.3 + r() * .4) }), 150);
   // The edges that burn: only where the ground is not steep.
   if (has.heat) { const flat = []; for (let i = 4; i < hall - 2; i++) for (const side of [-1, 1]) { const line = Array.from({ length: 21 }, (_, k) => ground(w, X0 + i * MODULE.wide + k * 10 - (k === 20 ? 1 : 0), side)); if (Math.max(...line) - Math.min(...line) < 75) flat.push([i, side]); } while (flat.length && w.heat.length < has.heat) w.heat.push(...flat.splice(pick(flat.length), 1)); }
-  w.posts = w.machines.filter(m => m.role === 'saw' || m.role === 'piston' || m.role === 'tooth').map(m => m.x); w.machines.sort((a, b) => a.x - b.x); w.machines.filter(m => m.role === 'stalk').forEach((m, i) => { const all = STALK.habits[theme.art]; m.habit = all[(i + (i >> 1)) % all.length]; }); w.decor[region] = []; w.version++;
+  w.posts = w.machines.filter(m => m.role === 'saw' || m.role === 'piston' || m.role === 'tooth').map(m => m.x); w.machines.sort((a, b) => a.x - b.x); w.machines.filter(m => m.role === 'stalk').forEach((m, i) => { const all = STALK.habits[theme.art]; m.habit = all[(i + (i >> 1)) % all.length]; }); if (!theme.deep) lull(w, rng(seed * 3301 + region * 7 + 5)); w.decor[region] = []; w.version++;
+}
+// Which tentacles do nothing: only among the loose ones. Where there are several together, all of them act. Its dice are its own, so that nothing else moves.
+function lull(w, r) {
+  const W = SNARE.wake, all = w.machines.filter(m => m.role === 'stalk'), groups = []; for (const m of all) { const last = groups.at(-1)?.at(-1); if (last && m.x - last.x < W.near) groups.at(-1).push(m); else groups.push([m]); }
+  const loose = groups.filter(q => q.length < W.many).flat(), bag = shuffle(loose.map((_, i) => i < Math.round(loose.length * W.share)), r); loose.forEach((m, i) => { m.calm = !bag[i]; });
 }
 // The surface of the floor (side 1) or of the ceiling (-1) at a point, whatever floats between them.
 export function ground(w, x, side) { const { CY, HALF } = span(); let y = CY + side * (HALF - 3); while (Math.abs(y - CY) < HALF && solidAt(w, x, y)) { y -= side * 4; if (y * side < CY * side) break; } return y; }

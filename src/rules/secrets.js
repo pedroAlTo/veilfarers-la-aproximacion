@@ -1,7 +1,7 @@
 // The secret rooms of a region, dug in the solid ground over and under its arena. They are planned with the map and stay whole rock until the
 // wall that leads to them is broken: that way nothing gives them away, neither the map, nor the view through the walls, nor an arrow.
 // Each room opens the way to the next one the same way. What is in them is in data/secrets.js.
-import { SECRET, LURKERS, HIDDEN, STAGES } from '../data/index.js';
+import { SECRET, LURKERS, HIDDEN, STAGES, STAGE } from '../data/index.js';
 import { TILE, MAP_W, REGION_W, SOLID, EMPTY, CRACKED, LEGS, arena, rng, sizeOf } from './world.js';
 
 import { LEFT } from './burrows.js';
@@ -14,8 +14,8 @@ function uncover(g, s, n) {
   furnish(w, s, q, r); emit(g, 'uncover', { x: (q.plug[0] % MAP_W + .5) * TILE, y: q.plug.reduce((t, i) => t + Math.floor(i / MAP_W) + .5, 0) / q.plug.length * TILE });
   if (s.gate) { w.doors.push(s.gate); s.who = pick(LURKERS.filter(k => !STAGES[g.route[s.region]].boss.includes(k)), r); return; }
   if (!last) { hoard(5); put('core', 0, 0, { value: SECRET.cores }); return; }
-  g.secretTotal++; const ship = Object.keys(HIDDEN).filter(id => !g.found.includes(id)), rooms = STAGES.map((t, i) => i).filter(i => STAGES[i].room && !g.route.includes(i));
-  if (s.holds === 'ship' && ship.length) put('hulk', 0, 0, { ship: pick(ship, r), secret: true }); else if (s.holds === 'portal' && rooms.length && g.route.length < LEGS - 3) g.portals.push({ to: pick(rooms, r), secret: true, hid: true, ...mid, leg: s.region, t: 0 });
+  g.secretTotal++; const ship = Object.keys(HIDDEN).filter(id => !g.found.includes(id)), rooms = STAGES.map((t, i) => i).filter(i => STAGES[i].room && !STAGES[i].tunnel && !g.route.includes(i)), way = to => g.portals.push({ to, secret: true, hid: true, ...mid, leg: s.region, t: 0 });
+  if (s.holds === 'throat') way(STAGE.throat); else if (s.holds === 'ship' && ship.length) put('hulk', 0, 0, { ship: pick(ship, r), secret: true }); else if (s.holds === 'portal' && rooms.length && g.route.length < LEGS - 3) way(pick(rooms, r));
   else { const list = SECRET.prize[s.rooms.length - 1]; list.forEach((kind, i) => put(kind, (i - (list.length - 1) / 2) * 4, 0, i ? {} : { secret: true })); hoard(6); }
 }
 const pick = (list, r) => list[Math.floor(r() * list.length)];

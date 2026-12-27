@@ -8,7 +8,8 @@ import { touchesTooth, tipOf, poseOf } from '../src/rules/lane-teeth.js';
 import { columnAt, scorches } from '../src/rules/lane-columns.js';
 import { surface, apart, fang } from '../src/rules/lane-map.js';
 import { MID, TILE, solidAt } from '../src/rules/world.js';
-const enter = (theme, seed = 5) => { const g = newGame({ seed, theme, route: [0, STAGE.slipstream] }); g.pending = []; g.lane.next = SCRIPT.length; return g; };
+// With a fast ship: for a slow one everything here goes slower (tests/snares.test.js).
+const enter = (theme, seed = 5, ship = 'racer') => { const g = newGame({ seed, theme, ship, route: [0, STAGE.slipstream] }); g.pending = []; g.lane.next = SCRIPT.length; return g; };
 const run = (g, secs, each) => { for (let i = 0; i < secs * 60; i++) { g.player.inv = 9; g.lane.x -= g.lane.scroll / 60; g.state = 'play'; step(g, {}); each?.(g); } };
 function alone(side = 1) { const g = enter('03'); Object.assign(g.world, { machines: [], growths: [], gates: [], cores: [] }); step(g, {}); const x = g.lane.x + 160, f = add(g, 'tooth', x, 0, { x0: x, out: MID * TILE + 110 * side, side, high: 150, k: .25, shape: 0, flip: 1 }); return [g, f]; }
 const drift = (g, vx, secs, each) => { for (let i = 0; i < secs * 60; i++) { g.state = 'play'; g.lane.x -= g.lane.scroll / 60; g.player.x += vx / 60; g.player.vx = 0; g.player.inv = 9; step(g, {}); each?.(g); } };
@@ -34,8 +35,8 @@ test('las columnas de energía salen del suelo y del techo del templo, avisan an
   let hit = false; g.world.columns = [{ ...v, x: g.player.x, y: g.player.y + 60, side: 1, high: 120, phase: 0 }]; g.world.machines = []; for (let i = 0; i < 300 && !hit; i++) { g.lane.x -= g.lane.scroll / 60; g.world.columns[0].x = g.player.x; step(g, {}); hit = g.events.some(e => e.type === 'hull' || e.type === 'plate'); } assert.ok(hit);
 });
 test('chocar con el terreno, un diente o una estalactita quita todo el escudo, y sin escudo se pierde la nave', () => {
-  for (const what of ['wall', 'tooth', 'icicle']) { const g = enter('03'), p = g.player, L = g.lane; step(g, {}); p.hull = 100; p.inv = 0; L.guard = 3; assert.ok(smash(g, what)); assert.equal(L.guard, 0); assert.equal(L.lives, LANE.lives); assert.equal(smash(g, what), false, 'un respiro para salir'); p.inv = 0; assert.ok(smash(g, what)); assert.equal(L.lives, LANE.lives - 1); assert.ok(L.down > 0); }
-  const g = enter('02'), p = g.player; g.world.machines = []; p.inv = 0; g.lane.guard = 1; let out = 0; for (let i = 0; i < 400 && g.lane.lives === LANE.lives; i++) { g.state = 'play'; step(g, { x: 0, y: 1 }); out += g.events.filter(e => e.type === 'shield').length; } assert.equal(out, 1); assert.equal(g.lane.lives, LANE.lives - 1);
+  for (const what of ['wall', 'tooth', 'icicle']) { const g = enter('03', 5, 'vanguard'), p = g.player, L = g.lane; step(g, {}); p.hull = 100; p.inv = 0; L.guard = 3; assert.ok(smash(g, what)); assert.equal(L.guard, 0); assert.equal(L.lives, LANE.lives); assert.equal(smash(g, what), false, 'un respiro para salir'); p.inv = 0; assert.ok(smash(g, what)); assert.equal(L.lives, LANE.lives - 1); assert.ok(L.down > 0); }
+  const g = enter('02', 5, 'vanguard'), p = g.player; g.world.machines = []; p.inv = 0; g.lane.guard = 1; let out = 0; for (let i = 0; i < 400 && g.lane.lives === LANE.lives; i++) { g.state = 'play'; step(g, { x: 0, y: 1 }); out += g.events.filter(e => e.type === 'shield').length; } assert.equal(out, 1); assert.equal(g.lane.lives, LANE.lives - 1);
 });
 test('las estalactitas de hielo y las de lava aguantan el doble', () => assert.equal(FLIERS.icicle.hp, 180));
 test('las raíces del bosque salen en hileras, de pie sobre el terreno, sin tocarse y sin ampliar su dibujo', () => {

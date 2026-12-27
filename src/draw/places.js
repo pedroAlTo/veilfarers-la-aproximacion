@@ -18,6 +18,7 @@ const SETS = {
   reef: { art: '11', rim: '#5affea', fog: '#0c4a5c', neb: ['#021018', '#083a4c', '#1a8a90'], amb: [.46, .60, .70], key: [.72, 1, .96] },
   temple: { art: '08', rim: '#ffd98a', fog: '#4a3a50', neb: ['#0c0a18', '#30264a', '#c08a3a'], amb: [.56, .52, .62], key: [1, .88, .68] },
   datavault: { art: '10', rim: '#5affc8', fog: '#2a1f4c', neb: ['#070614', '#1c1636', '#7a2a7a'], amb: [.56, .56, .78], key: [.84, .90, 1] },
+  throat: { art: '03', rim: '#ff4a5a', fog: '#2a0c14', neb: ['#0c0306', '#22080f', '#5a1620'], amb: [.60, .46, .50], key: [1, .74, .66] },
   maw: { art: '03', rim: '#8dff5a', fog: '#1f4014', neb: ['#040b04', '#112a0e', '#44821c'], amb: [.50, .60, .50], key: [.86, 1, .72], tone: ['#a8d070', .62], wash: ['#4c8a20', .8] },
   slipstream: { art: '02', rim: '#ff8a3c', fog: '#1a2348', neb: ['#05060f', '#141c44', '#8a3a4a'], amb: [.52, .52, .70], key: [1, .88, .76], wash: ['#3a4a9a', .55] },
   vault: { art: '10', rim: '#ffe17c', fog: '#2a1f4c', neb: ['#070614', '#1c1636', '#7a2a7a'], amb: [.60, .56, .76], key: [1, .84, .96] },

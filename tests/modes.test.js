@@ -13,13 +13,13 @@ const run = (g, secs, ask = {}, each) => { for (let i = 0; i < secs * 60; i++) {
 const REGIONS = STAGES.map((_, i) => i).filter(i => !STAGES[i].room && !STAGES[i].lane);
 
 test('Hard y Extreme: los enemigos aguantan y pegan más, los muros hacen daño y la amenaza sube más rápido', () => {
-  assert.deepEqual(DARES.map(d => [d.foes, d.threat, d.walls]), [[1, 1, false], [1.5, 1.5, true], [2, 2, true]]);
+  assert.deepEqual(DARES.map(d => [d.foes, d.hold, d.threat, d.walls]), [[1, .85, 1, false], [1.5, 1.5, 1.5, true], [2, 2, 2, true]]);
   const life = (dare, kind) => { const g = quiet({ dare }); return spawn(g, kind, g.player.x + 200, g.player.y, { plain: true }).maxHp; }, blow = dare => { const g = quiet({ dare }), p = g.player; p.charges = 0; p.inv = 0; const was = p.hull; hurt(g, 8, 'test'); return was - p.hull; }, bite = dare => { const g = quiet({ dare }), f = spawn(g, 'walker', g.player.x, g.player.y); return f.maxHp; };
-  for (const [i, d] of DARES.entries()) { for (const kind of ['scout', 'walker', 'bastion', 'devourer']) assert.ok(Math.abs(life(i, kind) / life(0, kind) - d.foes) < 1e-9, `${kind} ${d.id}`); const armour = stats(quiet({})).armour || 0; assert.ok(Math.abs((blow(i) + armour) / (blow(0) + armour) - d.foes) < .05, `${blow(i)} ${blow(0)}`); assert.ok(bite(i) > 0); const g = quiet({ dare: i }); assert.equal(g.hard, d.walls); g.time = 600; g.head = 0; const n = quiet({}); n.time = 600; n.head = 0; assert.ok(Math.abs(clock(g) / clock(n) - d.threat) < 1e-9); assert.ok(clock(n) > THREAT * 3); }
+  for (const [i, d] of DARES.entries()) { for (const kind of ['scout', 'walker', 'bastion', 'devourer']) assert.ok(Math.abs(life(i, kind) / life(0, kind) - d.hold / DARES[0].hold) < 1e-9, `${kind} ${d.id}`); const armour = stats(quiet({})).armour || 0; assert.ok(Math.abs((blow(i) + armour) / (blow(0) + armour) - d.foes) < .05, `${blow(i)} ${blow(0)}`); assert.ok(bite(i) > 0); const g = quiet({ dare: i }); assert.equal(g.hard, d.walls); g.time = 600; g.head = 0; const n = quiet({}); n.time = 600; n.head = 0; assert.ok(Math.abs(clock(g) / clock(n) - d.threat) < 1e-9); assert.ok(clock(n) > THREAT * 3); }
 });
 test('en las fases laterales la dificultad también cuenta', () => {
   const lane = dare => { const g = newGame({ seed: 3, route: [0, STAGE.slipstream], theme: '01', dare }); g.pending = []; step(g, {}); return g; }, life = dare => { const g = lane(dare); return add(g, 'scout', g.lane.x + 100, g.player.y).maxHp; }, blow = dare => { const g = lane(dare), p = g.player; p.inv = 0; g.lane.guard = 0; g.lane.back = 99; const was = p.hull; strikeShip(g, .2, ''); return was - p.hull; };
-  assert.ok(Math.abs(life(1) / life(0) - 1.5) < .01 && Math.abs(life(2) / life(0) - 2) < .01); assert.ok(Math.abs(blow(1) / blow(0) - 1.5) < .01 && Math.abs(blow(2) / blow(0) - 2) < .01);
+  assert.ok(Math.abs(life(1) / life(0) - 1.5 / .85) < .01 && Math.abs(life(2) / life(0) - 2 / .85) < .01); assert.ok(Math.abs(blow(1) / blow(0) - 1.5) < .01 && Math.abs(blow(2) / blow(0) - 2) < .01);
 });
 test('solo se empieza donde ya se ganó, y cada dificultad pide haber ganado la anterior', () => {
   let kept = '{}'; const log = createLog(() => kept, v => { kept = v; }); assert.ok(log.starts(0, 0) && !log.starts(0, 1)); for (const i of REGIONS.slice(1)) assert.ok(!log.starts(i, 0));

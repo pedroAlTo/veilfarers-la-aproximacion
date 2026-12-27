@@ -1,4 +1,4 @@
-# Veilfarers Survivors: The Approach (0.46)
+# Veilfarers Survivors: The Approach (0.47)
 
 Juego de naves en 2D con exploración y mejoras al estilo de *Vampire Survivors*. Se juega en local. **Los textos del juego están en inglés**; esta documentación, en español.
 
@@ -23,14 +23,15 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 ## Cómo funciona
 
 - **La nave nunca se para.** Al pulsar hacia atrás da la vuelta.
-- **Once regiones y tres salas secretas.** Dos misiones en cada región; después, el jefe y los portales.
+- **Once regiones, tres salas secretas y una fase secreta.** Dos misiones en cada región; después, el jefe y los portales.
 - **Mapas en vertical, con puertas.** Pasillos, pozos y cruces. La puerta ámbar pide el pase de acceso, la verde su consola, la roja vencer a su guardián, y la azul, la del jefe, las dos misiones.
-- **Salas ocultas.** Algunas paredes se rompen y descubren salas que no están en el mapa: cofres especiales, tres naves que solo están ahí, un portal o un jefe secreto. Nunca hacen falta para seguir.
+- **Salas ocultas.** Algunas paredes se rompen y descubren salas que no están en el mapa: cofres especiales, tres naves que solo están ahí, un portal o un jefe secreto. Unas paredes enseñan sus grietas y otras parecen normales hasta el primer disparo. Nunca hacen falta para seguir.
+- ***The Long Throat*.** La fase secreta, escondida tras una pared de *Inside the Star-Eater*: un pasillo largo con hileras de dientes que se cierran detrás de la nave y no se vuelven a abrir. Al final espera *The Under-Gullet*, una fase lateral mucho más difícil, con el mejor premio.
 - **Siempre dos caminos.** Tras cada jefe se elige entre dos caminos, y no se vuelve atrás. Desde la cuarta región uno de los dos acaba la partida y el otro sigue. Ciertas combinaciones de regiones abren un portal a una sala secreta.
 - ***The Slipstream*.** Tras la primera región, y luego cada tres, se abre un tercer portal en el centro: una fase lateral clásica, con objetos que suben de nivel 1 a 15, disparo cargado (más fuerte cuanto mayor es el nivel del arma) y jefe propio. Es opcional; la nave entra con su arma principal, su poder y sus mejoras pasivas, y el resto del arsenal vuelve al salir. Hay doce escenarios, con torretas, sierras, pistones, serpientes y compuertas, y un jefe distinto en cada uno. Hay tres naves; el escudo aguanta un golpe y vuelve a los 2 minutos, y cada golpe más quita entre un cuarto y la mitad del casco. Cada nave tiene su disparo cargado; quien la supera elige un arma élite, y sin perder ninguna gana una nave.
 - **Jefes.** Cada uno llama a sus propias oleadas y tiene sus ataques y defensas; dos duermen hasta que te acercas y tres cambian de forma.
 - **Empezar.** *Start game*: eliges nave, después región y después dificultad. Al principio solo está abierta la primera región; cada una se abre al vencer a su jefe.
-- **Dificultades.** *Hard* se abre en cada región al superarla en Normal: los muros hacen daño, los enemigos pegan y aguantan un 50 % más y la amenaza sube un 50 % más rápido. *Extreme* se abre al superarla en Hard, y es todo un 100 %.
+- **Dificultades.** *Hard* se abre en cada región al superarla en Normal: los muros hacen daño, los enemigos pegan un 50 % más y aguantan un 75 % más, y la amenaza sube un 50 % más rápido. *Extreme* se abre al superarla en Hard: pegan el doble, aguantan más del doble y la amenaza sube el doble de rápido.
 - **Modo *Classic*.** Las doce fases laterales seguidas, con tres naves. Un impacto sin escudo destruye la nave, las mejoras se conservan hasta el final y hay insignias propias: *options* que vuelan y disparan contigo, barreras, condensadores y naves extra. Se juega por puntos, con un ranking de diez puestos.
 - **Dientes y raíces.** El jefe de la fase de carne los hace salir del suelo y del techo, y el del bosque hace lo mismo con raíces.
 - **Jefes con mecánica.** Cada uno se protege a su manera, y hay que descubrirlo jugando: solo hay pistas en la imagen y en el sonido, nunca un texto. *The Trench*, por ejemplo, solo se vence desde su estómago, y *The Hive Queen* cruza la pantalla entera a la carga.
@@ -39,7 +40,7 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 - **El Devorador (*The Devourer*).** Llega a los 15 minutos y persigue a la nave. Cada región superada lo retrasa 10 minutos, o más con *Cold Trail* en el taller. Matarlo es casi imposible sin la combinación adecuada; quien lo logra abre su nave y una región nueva.
 - **Trece sucesos y once misiones.** Balizas, sabotaje, rescate, transmisión, caza de ases, escolta, repetidores, sondas, carga explosiva, mensajeros y grietas.
 - **49 armas y 92 naves**, cada una con su velocidad, escudo, blindaje, arma inicial, ventaja y poder. Se coleccionan haciendo cosas especiales. Cada jefe de región da la suya al vencerlo por primera vez; otras piden hazañas o misiones, y once están perdidas en el mapa, tras un muro que se rompe: solo se ve su silueta hasta que se tocan. Al conseguir una, la partida se para y la presenta.
-- **Casas, ancestros y facciones.** Veinte naves, una por cada uno, con ilustración propia. Como el resto de la flota, giran de verdad al volar: al subir enseñan el lomo y al bajar, el vientre. Las 50 primeras naves llevan ya el arte mejorado del autor.
+- **Casas, ancestros y facciones.** Veinte naves, una por cada uno, con ilustración propia. Como el resto de la flota, giran de verdad al volar: al subir enseñan el lomo y al bajar, el vientre. Las 72 primeras naves llevan ya el arte mejorado del autor.
 - **Mejoras.** Al subir de nivel o abrir un cofre gira la ruleta y se elige una. Azul da 1 nivel y se acabó. Morado, dorado y diamante vuelven a girar la ruleta solo para esa pieza: del diamante puede salir dorado (50 %) o azul; del dorado, morado (50 %) o azul; del morado, siempre azul. Con mucha suerte, un diamante vale 5 niveles. Armas y módulos llegan al nivel 10. Se llevan hasta 6 módulos.
 - **Arma propia.** El arma con la que sale cada nave llega al nivel 20. Desde el 10 suma un efecto que depende del arma y del color de la nave, cada vez más fuerte.
 - **Evoluciones.** Dos piezas a nivel 10 (módulos o armas) dan una evolución, que se suma a ellas y llega al nivel 20; desde el 10 sirve para otra. Un arma a nivel 10 evoluciona si llevas su módulo. Hay más armas al superar más de 3, 6 y 10 pantallas sin morir.
@@ -48,7 +49,7 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 - **Cofre diamante.** Un 0,5 % de los cofres: cinco opciones y el doble de probabilidad de calidad alta.
 - **Taller (*Workshop*).** Los núcleos que sueltan élites, jefes y misiones se cambian por mejoras permanentes.
 - ***Upgrades*.** Desde el título: todo lo que has llevado alguna vez. Lo que falta sale tapado.
-- **Trampas de las zonas.** Los elementos de las fases laterales también están en ocho de los mapas normales: bocas de dientes, raíces, tentáculos, estalactitas y columnas de energía, según la zona. Que te atrapen es un golpe fuerte; se rompen o se bajan a disparos.
+- **Trampas de las zonas.** Los elementos de las fases laterales también están en ocho de los mapas normales: bocas de dientes, raíces, tentáculos, estalactitas y columnas de energía, según la zona. No siempre actúan, y avisan con más tiempo a las naves lentas. Que te atrapen es un golpe fuerte; se rompen o se bajan a disparos.
 - **Amenaza.** Los enemigos crecen con el reloj, y desde el minuto 15 cada vez más deprisa: hacia el minuto 54 van por 70. En el Slipstream ese reloj se para.
 - **Obstáculos propios de cada fase lateral.** Bocas de dientes en la carne, abiertas o cerradas; hileras de raíces en el bosque, que funcionan igual; columnas de energía en el templo; tentáculos que crecen y persiguen (carne y lava), y en el panal unos atacan como un aguijón y otros escupen miel; estalactitas de hielo y espinas de lava. Chocar con el terreno quita todo el escudo, o la nave si no queda.
 - **Modo desarrollador.** Botón *Developer* de la portada: eliges jefe (los 30, y el Devorador) o fase (lateral o normal, pestaña *Stages*, cada una con su captura), nave, armas, mejoras, nivel, minuto y el reloj del Devorador, y empiezas delante de él. Nada de eso cuenta para los récords ni desbloquea naves.

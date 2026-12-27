@@ -3,7 +3,7 @@
 export let MENU = 'alien-abduction', HUNT = 'unimatrix-zero', CLOCK = 'clock';
 export const PLACES = {
   threshold: 'robot-invasion', belt: 'flight-risk', eater: 'cybernetic-organism', storm: 'critical-conditions', graveyard: 'assault-and-battery', hollow: 'alien-ice', forge: 'android-army', maw: 'cybernetic-organism',
-  garden: 'flight-risk', hive: 'red-alert', reef: 'alien-ice', temple: 'gridwalker', datavault: 'gridwalker', vault: 'gridwalker', hour: 'alien-ice', cradle: 'cybernetic-organism',
+  garden: 'flight-risk', hive: 'red-alert', reef: 'alien-ice', temple: 'gridwalker', datavault: 'gridwalker', vault: 'gridwalker', hour: 'alien-ice', cradle: 'cybernetic-organism', throat: 'red-alert',
 };
 // The side-scrolling stages, each one by its boss.
 export const CURRENTS = {

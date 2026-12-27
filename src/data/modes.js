@@ -1,9 +1,9 @@
 // The ways to play: how hard a run is, and the Classic mode.
-// Hard and Extreme open for each region once it has been beaten one step below. `foes`: how much harder the enemies hit and how much more they hold. `threat`: how much faster the threat rises. `walls`: whether touching a wall hurts.
+// Hard and Extreme open for each region once it has been beaten one step below. `foes`: how much harder the enemies hit. `hold`: how much more they hold. `threat`: how much faster the threat rises. `walls`: whether touching a wall hurts.
 export const DARES = [
-  { id: 'normal', name: 'Normal', text: 'Walls only push you back.', foes: 1, threat: 1, walls: false },
-  { id: 'hard', name: 'Hard', text: 'Walls hurt. Enemies hit 50% harder and hold 50% more. The threat rises 50% faster.', foes: 1.5, threat: 1.5, walls: true },
-  { id: 'extreme', name: 'Extreme', text: 'Walls hurt. Enemies hit twice as hard and hold twice as much. The threat rises twice as fast.', foes: 2, threat: 2, walls: true },
+  { id: 'normal', name: 'Normal', text: 'Walls only push you back.', foes: 1, hold: .85, threat: 1, walls: false },
+  { id: 'hard', name: 'Hard', text: 'Walls hurt. Enemies hit 50% harder and hold 75% more. The threat rises 50% faster.', foes: 1.5, hold: 1.5, threat: 1.5, walls: true },
+  { id: 'extreme', name: 'Extreme', text: 'Walls hurt. Enemies hit twice as hard and hold more than twice as much. The threat rises twice as fast.', foes: 2, hold: 2, threat: 2, walls: true },
 ];
 // The Classic mode: the twelve side-scrolling stages in a row, one hit for each ship, and points.
 export const CLASSIC = {

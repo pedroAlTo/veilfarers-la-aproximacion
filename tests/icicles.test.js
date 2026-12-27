@@ -5,7 +5,7 @@ import { newGame, step } from '../src/rules/game.js';
 import { STAGE, THEMES, ICICLE, HANG } from '../src/data/index.js';
 import { surface } from '../src/rules/lane-map.js';
 import { touchesIce, bodyOf, bitsOf, cracksOf, hitIce } from '../src/rules/lane-ice.js';
-const enter = (seed, art = '05') => { const g = newGame({ seed, theme: art, route: [0, STAGE.slipstream] }); g.pending = []; g.state = 'play'; return g; };
+const enter = (seed, art = '05') => { const g = newGame({ seed, theme: art, ship: 'racer', route: [0, STAGE.slipstream] }); g.pending = []; g.state = 'play'; return g; };
 // Up to an icicle, with nothing else about.
 const upTo = (seed, pick = m => m.role === 'icicle' && m.fate === 'fall', art = '05') => { const g = enter(seed, art), m = g.world.machines.find(pick), L = g.lane; g.world.machines = [m]; g.world.jaws = []; g.lane.next = 999; L.x = m.x - 300; g.player.x = m.x - 420; g.player.y = m.y + 200; g.player.inv = 99; step(g, {}); step(g, {}); g.foes = g.foes.filter(f => f.role === 'icicle'); return { g, m, f: g.foes[0] }; };
 test('cuelgan en el hielo y en la lava, muchos, a alturas bien distintas, del techo y con sitio debajo para pasar', () => {

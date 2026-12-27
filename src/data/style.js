@@ -19,6 +19,7 @@ export const STYLE = {
   vault: DATA,
   hour: MARBLE,
   cradle: { ...AMBER, wall: 1 },
+  throat: { ...FLESH, wall: .82, paint: .9 },
   garden: { body: '#7d9c42', light: '#ff5c9a', dye: .8, wall: .82, paint: .9, foes: list(BEASTS + ' brooder'), props: [] },
   hive: AMBER,
   reef: { body: '#3f98a0', light: '#ffa03c', dye: .8, wall: .85, foes: list(BEASTS + ' spinner2 fang cruiser'), props: [] },

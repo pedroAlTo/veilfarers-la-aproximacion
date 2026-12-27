@@ -7,7 +7,7 @@ import { add, wound, touches } from '../src/rules/lane.js';
 import { limbs, joints, grazes, tipOf } from '../src/rules/lane-stalks.js';
 import { surface } from '../src/rules/lane-map.js';
 import { MID, TILE } from '../src/rules/world.js';
-const enter = (seed = 5) => { const g = newGame({ seed, theme: '09', route: [0, STAGE.slipstream] }); g.pending = []; g.lane.next = SCRIPT.length; return g; };
+const enter = (seed = 5) => { const g = newGame({ seed, theme: '09', ship: 'racer', route: [0, STAGE.slipstream] }); g.pending = []; g.lane.next = SCRIPT.length; return g; };
 // One alone, with the ship in front of it, away from the walls.
 function alone(o = {}) { const g = enter(); Object.assign(g.world, { machines: [], growths: [], gates: [], cores: [], jaws: [] }); g.world.lane.isles.length = 0; step(g, {}); const x = g.lane.x + 160, f = add(g, 'stalk', x, 0, { x0: x, y0: MID * TILE + 110, side: 1, k: .25, most: 4, phase: 0, ...o }); return [g, f]; }
 const run = (g, secs, each) => { for (let i = 0; i < secs * 60; i++) { g.player.inv = 9; g.lane.x -= g.lane.scroll / 60; g.state = 'play'; each?.(g); step(g, {}); } };

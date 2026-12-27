@@ -4,8 +4,8 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.46.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
-- Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 92 naves (una por cada jefe, y una por cada casa, ancestro y facción), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
+- **Versión 0.47.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 92 naves (una por cada jefe, y una por cada casa, ancestro y facción), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
 ## Decisiones del autor
@@ -59,7 +59,10 @@ No se cambian sin que lo pida.
 - **Lo orgánico se mueve (0.19.0):** alas, garras, mandíbulas y colas de los bichos (`src/draw/rig.js`). Las naves pueden quedarse rígidas.
 - **Nada se amplía (0.19.0):** «no amplies usa en la resolucion correcta». Ninguna pieza se dibuja por encima de sus píxeles reales; si algo queda pequeño, se busca otra pieza, no se estira.
 - **Mapas en vertical y con bifurcaciones (0.19.0):** pasillos, pozos y cruces, con zonas que se abren al hacer algo o al encontrar el pase de acceso. Ver «Mapa de una región».
-- **Región de salida y dificultad (0.46.0):** la partida empieza por la nave, luego la región y luego la dificultad. Solo se eligen regiones normales ya superadas, y cada dificultad pide haber superado esa región en la anterior. Sustituye a la opción Hard de la portada (0.17.0). Ver «Región, dificultad y modo Classic».
+- **Región de salida y dificultad (0.46.0):** la partida empieza por la nave, luego la región y luego la dificultad. Solo se eligen regiones normales ya superadas, y cada dificultad pide haber superado esa región en la anterior. Sustituye a la opción Hard de la portada (0.17.0). Ver «Región, dificultad y modo Classic». Desde la 0.47.0, cada elección tiene su pantalla: «el workflow es Nave-Fase-dificultad-empieza partida».
+- **Las trampas no actúan siempre (0.47.0):** «los dientes y trampas deberían activarse de vez en cuando no siempre, salvo las partes que por diseño son así»; muchas hileras juntas, todas; un par sueltas, a veces no. Y avisan según la velocidad de la nave: «si es muy lenta da algo más de margen».
+- **Muros secretos que no se ven (0.47.0):** «las paredes secretas a veces no se verán los bloques destruibles y parecerán paredes normales».
+- **Normal, un 15 % menos de resistencia (0.47.0),** solo en Normal.
 - **Modo Classic (0.46.0):** solo fases laterales, las mejoras se conservan hasta el final, un impacto sin escudo destruye la nave y hay puntos con ranking.
 - **Los jefes no son esponjas (0.16.0):** cada uno tiene su mecánica y más vida, y ninguna fase se puede saltar. Ver «Jefes».
 - La ruleta no enseña el color ni la mejora hasta que para.
@@ -197,6 +200,39 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - Las naves que salen con el arma evolucionada tienen el efecto desde el principio.
 - Se explica en el hangar, al desbloquear la nave y en la carta de mejora. Primeros números: el autor los afinará.
 
+## Trampas, muros ciegos y The Long Throat (0.47.0)
+
+Pedido por el autor: las naves 51 a 72, que dientes y trampas no actúen siempre y avisen según la velocidad de la nave, la pantalla de dificultad que faltaba, muros secretos que parezcan normales, una fase secreta con hileras de dientes en la fase del Devorador, y un 15 % menos de resistencia de los enemigos en Normal.
+
+**Naves 51 a 72:** las 22, del paquete `VeilFarers-Sprites-51-72`, con los motores recolocados (`src/draw/ships.js`). Incluye la mandíbula rehecha de Systole y la nueva Boreal, con alas de hielo. Con ellas, las 72 de esa serie llevan ya el arte mejorado.
+
+**Dificultad**
+- **Pantalla:** *Start game* → nave → región → **dificultad** → despegar. Cada cosa en su propia pantalla (`src/screens/stages.js`); antes, elegir la región ya empezaba en Normal. Las dificultades cerradas dicen qué falta.
+- **Resistencia:** `hold` de Normal es .85 (`DARES`, `src/data/modes.js`). Vale para todos: enemigos, jefes, guardianes, el Slipstream y el Devorador. **Hard, Extreme y Classic siguen como estaban**, porque el autor dijo «en modo normal»; así que Hard aguanta ahora un 75 % más que Normal, y Extreme, algo más del doble.
+
+**Trampas: no siempre, y al paso de la nave** (`SNARE.wake` y `SNARE.pace`, `src/data/snares.js`)
+- **En las regiones** actúan la mitad de las veces: una boca que se queda abierta, un tentáculo que no persigue o una zona de columnas apagada. Se decide por turnos que no se pueden adivinar, y otra vez cuando la nave se aleja 4 s. Las bocas que empiezan cerradas están siempre.
+- **En las fases laterales,** los tentáculos en grupo (tres o más seguidos) actúan siempre; los sueltos, la mitad de las veces. Las bocas de dientes y raíces, que son hileras, siempre. También los jefes y todo lo que va por ritmo. Las estalactitas ya tenían sus propias suertes.
+- **Aviso:** el reloj de las trampas va a la velocidad de la nave (`tempo`), con un mínimo del 40 %. Quien cruza una boca sin pararse no recibe el mordisco, por lenta que sea la nave. La miel no cuenta: sigue la decisión de la 0.31.3.
+
+**Muros secretos que no se ven** (`SECRET.blind`, `src/data/secrets.js`)
+- El 40 % de los muros de entrada parecen pared normal. Al primer disparo salen las grietas de todo el muro, con esquirlas y un sonido propio (`fissure`, también en la mesa de sonidos); luego se rompe como siempre. Los muros entre dos salas enseñan siempre sus grietas, y el mapa no delata ninguno.
+- Reglas en `src/rules/burrows.js` (`blind`, `reveal`, `w.blind`); el dibujo pregunta en `tileSource` de `view.js`.
+
+**The Long Throat** (`src/data/throat.js`, `src/rules/throat.js`, región `throat`)
+- **Dónde:** siempre detrás de un muro secreto de *Inside the Star-Eater* (`hides: 'throat'`). Muro → sala → portal → pasillo. Como con los demás portales secretos, quien entra deja atrás esa región sin luchar con su jefe.
+- **Cómo es:** un solo camino de unas 2.500 unidades que serpentea, con 42 dientes en hileras arriba y abajo. Se van cerrando detrás de la nave, no se vuelven a abrir y los disparos no les hacen nada (`firm`). El cierre va al 92 % de la velocidad de la nave y **nunca la adelanta**: lo de delante está siempre abierto. Quien se para o vuelve atrás recibe un golpe fuerte tras otro, pero puede seguir.
+- **Al final,** un solo portal, a la fase lateral difícil.
+
+**The Under-Gullet** (`DEEP`, `src/data/lane.js`): la fase lateral de carne, mucho más dura. Enemigos y jefe con 1,8 veces la vida, escuadrones un 50 % mayores, naves y disparos un 30 % más rápidos, más bocas, tentáculos, sierras y muros, y todas las trampas actúan. Premio: cofre diamante, arma élite, reliquia, el triple de núcleos y 200 créditos. Al salir, la partida sigue.
+
+**Para probarlo** (*Developer*): en *Boss*, *Secret rooms: The Long Throat* (delante de su muro) y *Secret rooms: a wall that looks whole*; en *Stages*, *The Long Throat* y *The Under-Gullet* desde el comienzo.
+
+**Decisiones mías, por confirmar:** las proporciones (la mitad de las trampas, el 40 % de los muros), el 92 % del cierre, los números y el premio de The Under-Gullet, los dos nombres, y que Hard y Extreme no bajen.
+
+**Comprobado:** 286 pruebas en 42 archivos (`tests/throat.test.js` es nuevo). En navegador, el recorrido entero: muro, sala, pasillo y fase difícil; las 22 naves en vuelo; los muros ciegos en tres regiones; y el menú con teclado. Las naves de 59 a 142 de velocidad cruzan el pasillo sin un roce si no se paran, en 23 a 57 s; un piloto que se entretiene muere en 15 a 24 s. En `tests/ends-*.js` el piloto usa ahora `bold`: como allí no se le puede hacer daño, no se aparta de los enemigos de camino al jefe (antes daba vueltas por azar, también con la 0.46.0).
+**Sin comprobar:** cómo suena el muro y la dificultad jugada por una persona.
+
 ## Región, dificultad y modo Classic (0.46.0)
 
 Pedido por el autor: «empezar juego → seleccionas nave → seleccionas fase (solo normales, no laterales) → seleccionar dificultad», armas laterales hasta el nivel 15 y un modo clásico.
@@ -208,7 +244,7 @@ Pedido por el autor: «empezar juego → seleccionas nave → seleccionas fase (
 
 | | Vida y daño de los enemigos | Amenaza | Muros |
 | --- | --- | --- | --- |
-| Normal | como siempre | como siempre | empujan (0,5 %) |
+| Normal | daño, como siempre; vida, −15 % (0.47.0) | como siempre | empujan (0,5 %) |
 | Hard | +50 % | sube un 50 % más rápido | quitan el 10 % |
 | Extreme | +100 % | sube un 100 % más rápido | quitan el 10 % |
 
@@ -260,7 +296,7 @@ Pedido por el autor. Sustituye a los topes 5 y 10 y a las ganancias 1/2/3/5 de v
 - **Paquete `VeilFarers-Flota-01-50`** del autor, que corrige los giros: 39 naves aprobadas (Vanguard a Nacre) y 11 que él marca «en revisión» (40 a 50: Arsenal, Icebreaker, Corsair, Biodome, Dynamo, Obsidian, Ribbon, Comet, Triplane, Raven y Grappler). Puestas las 50; las ilustraciones del menú no han cambiado.
 - **Motores** recolocados sobre las popas nuevas en `src/draw/ships.js` (40 naves). Bastion, Eclipse y Diamond echan ahora llama azul, y Prism y Dynamo violeta, como la luz de sus toberas.
 - `scripts/wings.py` solo cambia sus propias naves en `pieces.json`, así que se puede partir en varios a la vez. El paquete viene en dos carpetas: hay que juntar `vuelo`, `menu` y las listas `flota.json` antes de usarlo.
-- **Pendiente:** el arte corregido del resto de la flota. En Arsenal, Comet y Raven el giro a +60° sale más ancho que a +90°, para que el autor lo mire.
+- **Hecho en la 0.47.0:** las naves 51 a 72. **Pendiente:** en Arsenal, Comet y Raven el giro a +60° sale más ancho que a +90°, para que el autor lo mire.
 
 ## Los elementos laterales en las zonas normales (0.43.0)
 
@@ -272,6 +308,7 @@ El autor: «podemos usar estos elementos en las zonas normales también?», «Po
 - **Daño:** que te atrape una (boca al cerrarse, tentáculo que te persigue, lo que cae, columna encendida) es un golpe fuerte como los de los jefes (`maul`, `SNARE.grab` .25 del casco antes del multiplicador: un 37 % sin escudo, menos con él). Luego hay 2,5 s sin otro. Rozar una quieta hace el daño de los rayos del mapa. La miel frena igual que en la lateral.
 - **Dibujo:** dientes, raíces y estalactitas se pintan sobre el mapa y encima se repinta solo el suelo de alrededor (`snares` y `fronts` en `src/draw/view.js`), así que la base nunca se ve.
 - **Dientes también en el jefe (0.43.1):** «estas cosas que suben con el jefe ahora no tiene sentido si tenemos los dientes que quedan mucho mejor». Lo que The Gorger hace salir del suelo y del techo, y lo que le tapa la boca, son ahora dientes; en The Nightbloom, raíces. Mismos tiempos, alcance y daño (`fang` en `lane-map.js`, `grow` en `lane-bosses.js`, `fangNow` en `lane.js`). Las demás fases siguen con sus púas.
+- **Desde la 0.47.0** actúan solo la mitad de las veces y avisan según la velocidad de la nave. Ver «Trampas, muros ciegos y The Long Throat».
 - **Probado:** `tests/snares.test.js`, fotos de las ocho zonas y capturas del modo desarrollador rehechas. Coste de dibujo: 0 a 7 ms sobre unos 70 en una máquina sin gráfica. El piloto de pruebas ya las esquiva: aguanta parecido en casi todas; The Maw y The Shed Skin son las más duras. **Pendiente:** que el autor diga si la dificultad es justa.
 
 ## Raíces del bosque y columna de energía del autor (0.42.0)
@@ -379,12 +416,12 @@ El autor: «podemos usar estos elementos en las zonas normales también?», «Po
 
 Petición del autor: paredes que se rompen y descubren una o varias salas; dentro, jefe secreto, acceso a una fase especial, cofres especiales o naves que solo se consiguen así. **Nunca contienen nada que haga falta para pasar la fase, y no salen en el mapa hasta que se descubren.**
 
-- **Dónde están:** en la roca de encima y de debajo de la sala del jefe. Se planean con el mapa (`hide`, `rules/burrows.js`, con dados propios: el resto del mapa no cambia) y **siguen siendo roca maciza hasta que se rompe el muro** (`uncover`, `rules/secrets.js`). Por eso no las delatan ni el mapa, ni la cámara, ni la flecha del tesoro, ni el radar. La única pista es el muro agrietado.
+- **Dónde están:** en la roca de encima y de debajo de la sala del jefe. Se planean con el mapa (`hide`, `rules/burrows.js`, con dados propios: el resto del mapa no cambia) y **siguen siendo roca maciza hasta que se rompe el muro** (`uncover`, `rules/secrets.js`). Por eso no las delatan ni el mapa, ni la cámara, ni la flecha del tesoro, ni el radar. La única pista es el muro agrietado, y desde la 0.47.0 el 40 % de ellos no la da hasta el primer disparo.
 - **Cuántas:** unas cuatro de cada cinco regiones tienen al menos una (`SECRET.sides`, `data/secrets.js`). De una a tres salas seguidas, cada una con su propio muro.
 - **Qué hay al final** (`SECRET.holds`): cofres 50 %, nave 17 %, portal 15 %, jefe 18 % (no en la primera región).
   - **Cofres:** reliquia con una sala, reliquia y cofre con dos, cofre diamante y cofre con tres.
   - **Naves (`HIDDEN`):** Phantom, Palimpsest y Dynamo. Antes se abrían contando secretos (8, 20 y 40); ahora solo están ahí. Quien ya las tenía las conserva (`rules/hangar.js`). Si no queda ninguna por encontrar, hay cofres.
-  - **Portal:** a una de las tres salas especiales que no se haya visitado. Funciona en el acto, así que quien entra se salta el jefe de esa región, igual que con el portal del Devorador.
+  - **Portal:** a una de las tres salas especiales que no se haya visitado; en *Inside the Star-Eater*, además, uno fijo a *The Long Throat* (0.47.0). Funciona en el acto, así que quien entra se salta el jefe de esa región, igual que con el portal del Devorador.
   - **Jefe:** uno de otra región (`LURKERS`, los siete sin despiece), sin cambiar nada de su pelea. Se cierran las compuertas, no llegan oleadas, y al caer deja un cofre diamante. No cuenta como el jefe de la región ni abre portales.
 - **Sala de un jefe secreto:** `arena(región + 0,25)` encima y `+ 0,75` debajo. El `region` de ese jefe lleva la fracción; donde haga falta la región entera, `Math.floor`.
 - **Para probarlas:** en *Developer*, al final de la lista de jefes, *Secret rooms: chests / a ship / a portal / a boss* deja la nave delante del muro.

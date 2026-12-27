@@ -5,15 +5,15 @@ import { RIVALS, PHASES, STARTS, PLAN, trial, draft, threatAt, summon } from '..
 import { step, boss, stats, newGame, clock } from '../src/rules/game.js';
 import { levelOf } from '../src/rules/fusions.js';
 import { createLog } from '../src/rules/hangar.js';
-import { FOES, FUSIONS, WEAPONS, SHIPS, STAGES, THEMES, SCRIPT, LANE } from '../src/data/index.js';
+import { FOES, FUSIONS, WEAPONS, SHIPS, STAGES, THEMES, DEEP, SCRIPT, LANE } from '../src/data/index.js';
 const run = (g, n) => { for (let i = 0; i < n; i++) { g.pending = []; step(g, {}); } };
 test('están todos los jefes, y cada uno aparece enseguida', () => {
   assert.deepEqual(RIVALS.filter(r => r.kind && !r.holds).map(r => r.kind).sort(), Object.keys(FOES).filter(k => FOES[k].boss).concat('devourer').sort());
   for (const [i, { kind, holds }] of RIVALS.entries()) { const g = trial({ ...PLAN(), boss: kind, safe: 1, depth: i % 4 }, { seed: i + 3 }); run(g, 120); assert.equal(g.state, 'play', kind); if (kind === 'devourer') assert.ok(g.beast); else if (holds) assert.ok(g.world.secrets.some(s => s.holds === holds) && !boss(g), kind); else if (kind) assert.equal(boss(g)?.kind, kind); else assert.ok(!boss(g) && g.beacons[g.here] === 0); }
 });
 test('están todas las fases, laterales y normales, y cada una empieza por donde se le pide', () => {
-  assert.deepEqual(PHASES.filter(r => r.theme).map(r => r.theme), THEMES.map(t => t.art)); assert.equal(PHASES.filter(r => !r.theme).length, STAGES.filter(s => !s.lane).length); assert.equal(new Set([...PHASES, ...RIVALS].map(r => r.kind)).size, PHASES.length + RIVALS.length);
-  for (const [i, r] of PHASES.entries()) { const g = trial({ ...PLAN(), boss: r.kind, safe: 1, depth: i % 3 }, { seed: i + 2 }); assert.equal(g.route[g.here], r.stage); run(g, 120); assert.equal(g.state, 'play', r.kind); assert.ok(!boss(g), r.kind); assert.equal(!!g.lane, !!r.theme); if (g.lane) { assert.equal(g.lane.theme.art, r.theme); assert.ok(g.lane.scroll > 0); } }
+  assert.deepEqual(PHASES.filter(r => r.theme).map(r => r.theme), [...THEMES.map(t => t.art), DEEP.id]); assert.equal(PHASES.filter(r => !r.theme).length, STAGES.filter(s => !s.lane).length); assert.equal(new Set([...PHASES, ...RIVALS].map(r => r.kind)).size, PHASES.length + RIVALS.length);
+  for (const [i, r] of PHASES.entries()) { const g = trial({ ...PLAN(), boss: r.kind, safe: 1, depth: i % 3 }, { seed: i + 2 }); assert.equal(g.route[g.here], r.stage); run(g, 120); assert.equal(g.state, 'play', r.kind); assert.ok(!boss(g), r.kind); assert.equal(!!g.lane, !!r.theme); if (g.lane) { assert.equal(g.lane.theme.id || g.lane.theme.art, r.theme); assert.ok(g.lane.scroll > 0); } }
   const at = start => { const g = trial({ ...PLAN(), boss: 'lane-05', start, safe: 1 }); const x = g.lane.x, next = g.lane.next; run(g, 60); assert.ok(g.lane.x > x && !g.lane.boss && !g.items.length); if (start) assert.ok(g.foes.length < 12, `${start}: ${g.foes.length}`); return [x, next]; }, all = STARTS.map((_, i) => at(i)); for (let i = 1; i < 4; i++) assert.ok(all[i][0] > all[i - 1][0] + 2000 && all[i][1] > all[i - 1][1]);
 });
 test('lleva lo que se le pide, con las piezas de cada evolución', () => {

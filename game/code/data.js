@@ -59,11 +59,11 @@ define(['exports'], (function (exports) { 'use strict';
   }
 
   // The ways to play: how hard a run is, and the Classic mode.
-  // Hard and Extreme open for each region once it has been beaten one step below. `foes`: how much harder the enemies hit and how much more they hold. `threat`: how much faster the threat rises. `walls`: whether touching a wall hurts.
+  // Hard and Extreme open for each region once it has been beaten one step below. `foes`: how much harder the enemies hit. `hold`: how much more they hold. `threat`: how much faster the threat rises. `walls`: whether touching a wall hurts.
   const DARES = [
-    { id: 'normal', name: 'Normal', text: 'Walls only push you back.', foes: 1, threat: 1, walls: false },
-    { id: 'hard', name: 'Hard', text: 'Walls hurt. Enemies hit 50% harder and hold 50% more. The threat rises 50% faster.', foes: 1.5, threat: 1.5, walls: true },
-    { id: 'extreme', name: 'Extreme', text: 'Walls hurt. Enemies hit twice as hard and hold twice as much. The threat rises twice as fast.', foes: 2, threat: 2, walls: true },
+    { id: 'normal', name: 'Normal', text: 'Walls only push you back.', foes: 1, hold: .85, threat: 1, walls: false },
+    { id: 'hard', name: 'Hard', text: 'Walls hurt. Enemies hit 50% harder and hold 75% more. The threat rises 50% faster.', foes: 1.5, hold: 1.5, threat: 1.5, walls: true },
+    { id: 'extreme', name: 'Extreme', text: 'Walls hurt. Enemies hit twice as hard and hold more than twice as much. The threat rises twice as fast.', foes: 2, hold: 2, threat: 2, walls: true },
   ];
   // The Classic mode: the twelve side-scrolling stages in a row, one hit for each ship, and points.
   const CLASSIC = {
@@ -499,12 +499,13 @@ define(['exports'], (function (exports) { 'use strict';
   //   `stuff`: material (0 steel, 1 rock, 2 rusty wreck, 3 Veil crystal, 4 living flesh, 5 ice, 6 lava rock, 7 moss, 8 marble, 9 hive,
   //   10 data, 11 reef). `passages`: some of its rocks are winding passages (passages.js). `built`: made of rooms, not of caves.
   //   `wrecks`: how many of its structures are wrecks. `float`: scenery adrift. `veil`: creatures, not machines.
+  //   `hides`: what one of its secret walls always leads to (burrows.js). `tunnel`: a secret room that is a single long way (throat.js). `late`: seconds until something comes to throw the ship out of a secret room, if it is not the usual.
   //   `sky`: which of the first four lends its events. `room`: a secret room, with what is in it: [what, columns, rows] from its centre (and who, if it sleeps there).
   //   How it looks (sky, colours, what is far away) is in src/draw/places.js.
   const STAGES = [
     { id: 'threshold', at: [0], name: 'Threshold Station', text: 'The locks are rigged with lasers. Pass when they go dark.', stuff: 0, built: true, sky: 0, float: ['debris'], rush: 'blade', beam: 'red', boss: ['bastion', 'kryx'], elites: ['walker'], guns: ['flak', 'laserturret', 'emp', 'barrel'], mix: { scout: [6, 0], redeye: [1.8, 1], fork: [1.6, 2], rampart: [.7, 4], blade: [1.2, 0], ironclad: [.32, 2], wasp: [1.1, 3], layer: [.36, 3], dart: [.72, 4], disk: [.9, 5], stalker: [.54, 6], barrier: [.45, 7] } },
     { id: 'belt', at: [1], name: 'Asteroid Belt', text: 'A rock canyon splits the belt in two.', stuff: 1, sky: 1, float: ['rockbig', 'rockmid', 'rockmid'], large: ['dishrock', 'drillrock', 'gemmine'], rush: 'dart', beam: 'gold', boss: ['quebranta', 'goliath'], elites: ['dread', 'walker'], guns: [['rail', 'artillery'], 'laserturret', 'emp', 'barrel'], mix: { scout: [4, 0], crusher: [2.6, 0], auger: [1.6, 0], quarry: [.8, 0], wasp: [1.1, 0], rock: [1.4, 0], dart: [1.1, 0], ironclad: [.54, 0], boulder: [.23, 0], disk: [.72, 0], mechabug: [.99, 4], sentry: [.45, 4], layer: [.27, 4], bomber: [.36, 5], skimmer: [.59, 5], strike: [.59, 7] } },
-    { id: 'eater', at: [2], name: 'Inside the Star-Eater', text: 'The walls breathe. The acid rises in bursts.', stuff: 4, sky: 2, wrecks: .42, alive: true, heart: true, veil: true, float: ['cellgold', 'cellviolet', 'bone1', 'bone2', 'bone3', 'isle', 'isle2'], rush: 'parasite', beam: 'acid', boss: ['sistole', 'titan', 'titan', 'kraken'], elites: ['behemoth', 'brooder'], guns: ['cannon', 'bioturret', 'spike', 'sac'], mix: { swarmer: [6, 0], rasp: [3.4, 0], bonemaw: [2, 0], hatchery: [.8, 0], virus: [1.4, 0], parasite: [1.2, 0], finned: [1.1, 5], beetle: [.72, 0], mosquito: [.72, 5], carapace: [.32, 6], reaper: [.54, 6], spikeball: [.27, 0], weaver: [.45, 7], carrier: [.36, 8] } },
+    { id: 'eater', at: [2], hides: 'throat', name: 'Inside the Star-Eater', text: 'The walls breathe. The acid rises in bursts.', stuff: 4, sky: 2, wrecks: .42, alive: true, heart: true, veil: true, float: ['cellgold', 'cellviolet', 'bone1', 'bone2', 'bone3', 'isle', 'isle2'], rush: 'parasite', beam: 'acid', boss: ['sistole', 'titan', 'titan', 'kraken'], elites: ['behemoth', 'brooder'], guns: ['cannon', 'bioturret', 'spike', 'sac'], mix: { swarmer: [6, 0], rasp: [3.4, 0], bonemaw: [2, 0], hatchery: [.8, 0], virus: [1.4, 0], parasite: [1.2, 0], finned: [1.1, 5], beetle: [.72, 0], mosquito: [.72, 5], carapace: [.32, 6], reaper: [.54, 6], spikeball: [.27, 0], weaver: [.45, 7], carrier: [.36, 8] } },
     { id: 'storm', at: [3], name: 'Veil Storm', text: 'The crystal discharges. Something huge moves inside.', stuff: 3, sky: 3, wall: 0, veil: true, float: ['gemrock', 'islemid', 'islebig', 'gemfloat'], large: ['ruinisle'], rush: 'parasite', beam: 'rose', boss: ['vespera', 'sentinel'], elites: ['frigate', 'cruiser', 'leviathan', 'golem'], guns: [['cannon', 'pillarlaser'], 'bioturret', 'crystalmine', 'sac'], mix: { swarmer: [5, 0], shardling: [3, 0], iris: [2, 0], geode: [1, 0], finned: [1.8, 0], brood: [1.4, 0], parasite: [1.1, 0], spinner2: [.9, 0], fang: [.45, 0], xiphos: [.63, 0], reaper: [.63, 0], krill: [.36, 0], weaver: [.45, 9], carrier: [.45, 9], plasma: [.72, 10] } },
     { id: 'graveyard', at: [1], name: 'Ship Graveyard', text: 'Hundreds of hulls, and something that builds with them.', stuff: 2, sky: 0, wrecks: .78, float: ['debris', 'debris', 'debris', 'rockmid', 'cube'], rush: 'blade', beam: 'gold', boss: ['almirante', 'colossus'], elites: ['walker', 'dread'], guns: [['flak', 'rail'], 'laserturret', 'emp', 'barrel'], mix: { blade: [4, 0], mauler: [3, 0], hook: [2, 0], mutiny: [.8, 0], scout: [1.4, 0], disk: [1.1, 0], mechabug: [1.1, 0], ironclad: [.54, 0], layer: [.41, 0], boulder: [.18, 0], barrier: [.5, 4], stalker: [.59, 4], bomber: [.45, 5], sentry: [.45, 5] } },
     { id: 'hollow', at: [2], name: 'Crystal Hollow', text: 'The crystal hears you. It answers with light.', stuff: 5, sky: 3, veil: true, float: ['islemid', 'gemfloat', 'gemfloat', 'islebig', 'gemrock'], rush: 'parasite', beam: 'rose', boss: ['boreal', 'quartz'], elites: ['golem', 'leviathan'], guns: [['pillarlaser', 'cannon'], 'bioturret', 'crystalmine', 'sac'], mix: { brood: [5, 0], shears: [3, 0], glider: [2.2, 0], iceberg: [.9, 0], spinner2: [1.2, 0], hunter: [.72, 0], fang: [.63, 0], mosquito: [.63, 5], xiphos: [.54, 5], krill: [.32, 6], beetle: [.54, 0], plasma: [.41, 8], parasite: [1.2, 0] } },
@@ -522,6 +523,7 @@ define(['exports'], (function (exports) { 'use strict';
     { id: 'datavault', at: [3], name: 'Data Vault', text: 'Everything they knew is stored here. You are being indexed.', stuff: 10, built: true, sky: 0, float: ['cube', 'cube', 'debris'], rush: 'blade', beam: 'rose', boss: ['engine', 'sentinel'], elites: ['walker', 'dread'], guns: [['laserturret', 'rail'], 'laserturret', 'emp', 'barrel'], mix: { blade: [4, 0], checksum: [3.2, 0], vector: [1.4, 0], stack: [.8, 0], disk: [1.6, 0], mechabug: [1.4, 0], wasp: [1.2, 0], stalker: [.68, 0], barrier: [.6, 0], sentry: [.54, 0], skimmer: [.6, 0], strike: [.54, 0] } },
     // The stage of the old school (lane.js). `lane`: the screen moves on its own. Its map, its enemies and its boss are other than those of a region.
     { id: 'slipstream', lane: true, name: 'The Slipstream', text: 'The current carries you. Your arsenal sleeps: build another one with badges.', stuff: 1, sky: 1, beam: 'red', boss: 'harvester', mix: Object.fromEntries(['scout', 'dart', 'wasp', 'blade', 'redeye', 'disk', 'ironclad', 'barrier'].map(k => [k, [1, 0]])) },
+    { id: 'throat', name: 'The Long Throat', text: 'It has been holding its breath.', stuff: 4, sky: 2, alive: true, veil: true, float: [], beam: 'acid', elites: [], tunnel: true, late: 150, room: [] },
   ];
   const STAGE = Object.fromEntries(STAGES.map((s, i) => [s.id, i]));
 
@@ -545,6 +547,7 @@ define(['exports'], (function (exports) { 'use strict';
     vault: DATA,
     hour: MARBLE,
     cradle: { ...AMBER, wall: 1 },
+    throat: { ...FLESH, wall: .82, paint: .9 },
     garden: { body: '#7d9c42', light: '#ff5c9a', dye: .8, wall: .82, paint: .9, foes: list(BEASTS + ' brooder'), props: [] },
     hive: AMBER,
     reef: { body: '#3f98a0', light: '#ffa03c', dye: .8, wall: .85, foes: list(BEASTS + ' spinner2 fang cruiser'), props: [] },
@@ -593,6 +596,9 @@ define(['exports'], (function (exports) { 'use strict';
     { art: '11', place: 'reef', name: 'Slipstream: Abyssal Trench', text: 'The coral opens as you pass. It is not for you.', boss: 'shellback', tusk: ['prop6'], has: { jaws: 3, serpents: 3, walls: 2, pistons: 0, presses: 0 }, cast: { scout: 'finned', dart: 'urchin', wasp: 'finned', blade: 'lure', redeye: 'urchin', disk: 'iris', ironclad: 'helix', barrier: 'lure', flak: 'bioturret', rock: 'spikeball', boulder: 'virus', gunner: 'leviathan' } },
     { art: '12', place: 'graveyard', name: 'Slipstream: Red Wake', text: 'The crew left. The engines did not.', boss: 'turbine', tusk: ['prop5'], has: { jaws: 1, saws: 3, pistons: 3, presses: 2, beams: 1 }, cast: { scout: 'mauler', dart: 'hook', blade: 'mauler', redeye: 'sentry', ironclad: 'mutiny' } },
   ];
+  // The other Gullet, at the end of the long throat (throat.js), and much harder. `deep`: how many times more life has all of it (`hold`), how much larger its squadrons are (`more`) and how much faster its ships and its shots go (`haste`); what stands on the way keeps to the pace of the ship, as everywhere.
+  // Its tentacles are never at rest. What it leaves when its boss falls: `prize`, `cores` (times those of any other) and `credits`.
+  const DEEP = { ...THEMES.find(t => t.art === '03'), id: 'deep', name: 'Slipstream: The Under-Gullet', text: 'What gets this far is not chewed any more.', has: { ...THEMES.find(t => t.art === '03').has, teeth: 8, stalks: 13, saws: 3, walls: 3 }, deep: { hold: 1.8, more: .5, haste: 1.3, prize: ['jewel', 'elite', 'relic'], cores: 3, credits: 200 } };
   // What moves in a stage, unless its place says otherwise. `walls`: blocks that shut the way until they are shot. `isles`: loose ground in the middle.
   // `presses`: two columns with a saw at each end; they never break, and the way between them moves. `heat`: modules whose edges burn. `stalks`: tentacles that look for the ship (stalks.js). `icicles`: they hang and fall, of ice or of lava rock (icicles.js). `teeth`: mouths, open or closed, of teeth or of roots; `columns`: of energy, from the ground (teeth.js).
   const MACHINES = { saws: 2, pistons: 2, serpents: 1, presses: 1, isles: 4, walls: 2, jaws: 2, cores: 5, gates: 1, beams: 0, tongues: 0, heat: 0, stalks: 0, icicles: 0, teeth: 0, columns: 0 };
@@ -887,15 +893,18 @@ define(['exports'], (function (exports) { 'use strict';
   const COLUMN = { period: 4.6, warn: 1.15, rise: .14, hold: 1.05, fall: .35, gap: 118, share: [.55, .74], free: 92, half: 13 };
 
   // The obstacles of the Slipstream in the normal maps (rules/snares.js): how many of each has a region, by its name, and the stage whose look and habits they take (`look`, art of THEMES).
-  // `teeth`: mouths of teeth or of roots; `stalks`: tentacles; `icicles`: of ice or of lava rock; `columns`: places with three columns of energy.
+  // `row`: a single row of teeth along the whole way (data/throat.js). `teeth`: mouths of teeth or of roots; `stalks`: tentacles; `icicles`: of ice or of lava rock; `columns`: places with three columns of energy.
   const SNARES = {
     eater: { look: '03', teeth: 5, stalks: 7 }, maw: { look: '03', teeth: 6, stalks: 9 }, garden: { look: '07', teeth: 6 }, hive: { look: '09', stalks: 10 }, cradle: { look: '09', stalks: 4 },
-    forge: { look: '06', icicles: 12, stalks: 6 }, hollow: { look: '05', icicles: 20 }, temple: { look: '08', columns: 8 },
+    forge: { look: '06', icicles: 12, stalks: 6 }, hollow: { look: '05', icicles: 20 }, temple: { look: '08', columns: 8 }, throat: { look: '03', row: true },
   };
   // `mouth`: teeth and roots in each one, how far apart, and the least and the most room between the floor and the ceiling, in units. `clip`: how deep in the ground they are still drawn, so that they do not come out on the other side of a thin wall.
   // `reopen`: seconds that a mouth that shut on the ship stays so, and `away`, how far the ship has to be for it to open again: nobody is left inside. `far`: from where they move. `heal`: seconds until what fell hangs again, out of sight.
   // `grab`: the part of the hull that goes when one of them catches the ship (the shield stops some of it): a heavy blow, as those of the bosses. `rest`: seconds until one can catch it again, time to get out. `shut`: for how long after it closes a tooth still counts as closing. `dmg`: touching one that is still, as a beam. `clear`: tiles left free round the start, the doors, the turrets and the prizes. `turn`: how far past its root the ship goes before a tentacle turns round.
-  const SNARE = { mouth: { n: [6, 4], tooth: 62, root: 88, room: [165, 420] }, clip: 30, reopen: 4, away: 150, far: 260, heal: 30, grab: .25, rest: 2.5, shut: .3, dmg: [15, 4], clear: 7, stalkRoom: 190, iceRoom: 170, columnRoom: 190 };
+  // `pace`: the clock of all of them goes at that of the ship, so that whoever goes through an open mouth without stopping is not bitten, however slow the ship is: a tooth lets it go `full` units from the moment it trembles. `least`: the least pace they are held back to. Honey does not count.
+  // `wake`: they do not always act. What `share` of the times, by turns that nobody can guess (a bag with `bag` of them), a mouth shuts, a tentacle goes for the ship or a place lights its columns; it is decided again when the ship has been farther than `away` for `secs`. Icicles have their own fates (data/icicles.js), and a mouth that begins shut is always there.
+  // In the Slipstream, tentacles nearer than `near` to the next one make a group, and a group of `many` always acts; a loose one, only that share of the times. The mouths, rows of teeth together, always do, and so do those of the bosses and all that goes by a rhythm.
+  const SNARE = { pace: { full: 112, least: .4 }, wake: { share: .5, bag: 4, away: { tooth: 240, stalk: 430 }, secs: 4, near: 520, many: 3 }, mouth: { n: [6, 4], tooth: 62, root: 88, room: [165, 420] }, clip: 30, reopen: 4, away: 150, far: 260, heal: 30, grab: .25, rest: 2.5, shut: .3, dmg: [15, 4], clear: 7, stalkRoom: 190, iceRoom: 170, columnRoom: 190 };
 
   // The charged shot of each ship in the Slipstream: hold the fire button, let go, and it leaves. None is the same as another.
   // Each one is a list of parts, that rules/lane-shots.js fires:
@@ -1870,12 +1879,20 @@ define(['exports'], (function (exports) { 'use strict';
 
   // The secret rooms: what no map shows until a wall that breaks has been broken. Nothing of what the region asks for is ever in them.
   // `sides`: chances that there is one over the arena, and one under it. `holds`: how often each thing is at the end. `rooms`: chances of a second room and of a third.
+  // `blind`: how many of the walls that lead in look like any other wall until something hits them; the rest show their cracks. Those between two rooms always show them.
   // `boss`: only from this leg on. `prize`: what waits at the end of one, two and three rooms.
-  const SECRET = { sides: [.6, .45], holds: { chest: .5, ship: .17, portal: .15, boss: .18 }, rooms: [.65, .5], boss: 1, prize: [['relic'], ['relic', 'chest'], ['jewel', 'chest']], spoils: 'jewel', cores: 3 };
+  const SECRET = { sides: [.6, .45], holds: { chest: .5, ship: .17, portal: .15, boss: .18 }, rooms: [.65, .5], blind: .4, boss: 1, prize: [['relic'], ['relic', 'chest'], ['jewel', 'chest']], spoils: 'jewel', cores: 3 };
   // Who may be waiting in one: the bosses of other regions whose body needs no hall of its own.
   const LURKERS = ['goliath', 'colossus', 'kraken', 'titan', 'quartz', 'sentinel', 'engine'];
   // The ships that are only there, and what opened them before: whoever had them keeps them.
   const HIDDEN = { phantom: 8, amaranth: 20, dynamo: 40 };
+
+  // The long throat: the secret stage behind one of the walls of the Star-Eater (rules/throat.js). A single way, longer than any other passage, with a row of teeth along its floor and another along its ceiling.
+  // `from`, `to`: tiles where the rows begin and end; before them the ship comes in, and after them there is a chamber with the way out, `out` tiles further on. `half`: half of its height. `wide`: the same before and after the rows.
+  // `sway`: how it winds, in waves of [tiles up and down, radians for each tile]. `calm`: tiles that it takes to begin and to stop winding.
+  // Once the ship is in, the teeth shut one after another behind it, from the first one on, and they stay shut: shots do nothing to them. `share`: how fast that goes, in parts of the speed of the ship, so that it is the same race for all of them. `lead`: units behind the entrance where it begins.
+  // It never goes past the ship: what is ahead is always open, so that nobody is locked in. Whoever stops or turns back is bitten, again and again.
+  const THROAT = { from: 26, to: 186, out: 18, half: 7.5, wide: 12, sway: [[7, .055], [2, .15]], calm: 22, share: .92, lead: 90 };
 
   // The amplifiers: they take no place on board, and each level multiplies the one before, so two of them come to about twice as much: from 1 % up to 512 %.
   const AMP_TOP = 20, ampGain = n => n > 0 ? 2 ** ((n - 1) * 9 / (AMP_TOP - 1)) / 100 : 0;
@@ -1896,7 +1913,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.MENU = 'alien-abduction'; exports.HUNT = 'unimatrix-zero'; exports.CLOCK = 'clock';
   const PLACES = {
     threshold: 'robot-invasion', belt: 'flight-risk', eater: 'cybernetic-organism', storm: 'critical-conditions', graveyard: 'assault-and-battery', hollow: 'alien-ice', forge: 'android-army', maw: 'cybernetic-organism',
-    garden: 'flight-risk', hive: 'red-alert', reef: 'alien-ice', temple: 'gridwalker', datavault: 'gridwalker', vault: 'gridwalker', hour: 'alien-ice', cradle: 'cybernetic-organism',
+    garden: 'flight-risk', hive: 'red-alert', reef: 'alien-ice', temple: 'gridwalker', datavault: 'gridwalker', vault: 'gridwalker', hour: 'alien-ice', cradle: 'cybernetic-organism', throat: 'red-alert',
   };
   // The side-scrolling stages, each one by its boss.
   const CURRENTS = {
@@ -2077,6 +2094,7 @@ define(['exports'], (function (exports) { 'use strict';
   "slain": [["boom",0.9,0.6],["boom",0.5,1,0,0,0.55],["over",0.5,0.7,0,0,0.3]],
   "uncover": [["boom",0.6,0.35],["open_002",0.35,0.4,0.15]],
   "crumble": [["scratch_001",0.26,0.5,0,0.15],["drop_003",0.2,0.4]],
+  "fissure": [["golpe_roca",0.34,0.7,0,0.1],["scratch_001",0.24,0.4,0,0.2]],
   "severed": [["slime",0.3,0.8,0,0.15],["scratch_001",0.24,0.4,0,0.2]],
   "stalk": [["scratch_001",0.14,0.26,0,0.4]],
   "icecrack": [["glass_002",0.2,0.6],["scratch_001",0.16,0.5,0,0.2]],
@@ -2175,6 +2193,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.CORES = CORES;
   exports.CURRENTS = CURRENTS;
   exports.DARES = DARES;
+  exports.DEEP = DEEP;
   exports.DEN = DEN;
   exports.DEVOURER = DEVOURER;
   exports.DOME = DOME;
@@ -2273,6 +2292,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.TEETH = TEETH;
   exports.THEMES = THEMES;
   exports.THREAT = THREAT;
+  exports.THROAT = THROAT;
   exports.TIERS = TIERS;
   exports.TONGUE = TONGUE;
   exports.TOOTH = TOOTH;

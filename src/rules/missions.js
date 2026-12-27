@@ -1,7 +1,7 @@
 // What has to be done in each region before its boss shows up. Three steps in all of them: `g.beacons[region]` counts them.
 import { REGION_TIME, MISSIONS, ACES, RISE, FOES, CORES } from '../data/index.js';
 import { flow, downhill, slide, MID, TILE, REGION_W, MAP_H, LEGS } from './world.js';
-import { spawn, shard, clock, rough, emit, one, earn, hurt, blast } from './game.js';
+import { spawn, shard, clock, sturdy, emit, one, earn, hurt, blast } from './game.js';
 import { home, depth, grade } from './routes.js';
 import { lockOf } from './doors.js';
 export const STEPS = 3, RELAY = { reach: 120, time: 9 }, MAST = { reach: 170, time: 13 }, PROBE = { reach: 200, need: r => 7 + r * 8 };
@@ -24,7 +24,7 @@ export function setMission(g, region) {
       if (id === 'defend') { const hp = 150 * Math.sqrt(RISE.hp(since)); g.items.push({ ...at, kind: 'mast', charge: 0, hp, maxHp: hp, lost: 0, flash: 0 }); } if (id === 'harvest') g.items.push({ ...at, kind: 'probe', charge: 0 }); if (id === 'charge') g.items.push({ ...at, kind: 'bomb' });
       if (id === 'courier') spawn(g, 'courier', m.x, m.y, { region, goal: true, plain: true }); if (id === 'rifts') spawn(g, 'rift', m.x, m.y, { region, goal: true, shut: true });
       if (id === 'sabotage') spawn(g, 'generator', m.x, m.y, { region, goal: true });
-      if (id === 'hunt') { const f = spawn(g, one(g, home(g, region).elites), m.x, m.y, { region, goal: true, asleep: true }); f.name = names.splice(Math.floor(g.rng() * names.length), 1)[0] || 'As'; f.hp = f.maxHp = FOES[f.kind].hp * RISE.hp(since + 45) * 1.15 * rough(g); }
+      if (id === 'hunt') { const f = spawn(g, one(g, home(g, region).elites), m.x, m.y, { region, goal: true, asleep: true }); f.name = names.splice(Math.floor(g.rng() * names.length), 1)[0] || 'As'; f.hp = f.maxHp = FOES[f.kind].hp * RISE.hp(since + 45) * 1.15 * sturdy(g); }
     }
     // The shuttle waits by the gate; for the unstable charges, in the empty place that is nearest to all of them.
     if (id === 'charge') { const free = g.world.marks.filter(m => m.kind === 'beacon' && m.region === region && m.turn !== g.round[region] && !lockOf(g, m)), far = m => sites.reduce((n, q) => n + away(m, q), 0); g.depot = free.length ? free.reduce((a, b) => far(b) < far(a) ? b : a) : dock(region); for (const o of g.items) if (o.lit && away(o, g.depot) < 20) o.gone = true; }

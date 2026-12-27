@@ -56,7 +56,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     return { html: () => `<div class="deck">${bar('Hangar', `${FLEET.filter(log.open).length} / ${FLEET.length} ships available`, 'home', log.totals.cores)}<div class="split"><div class="grid bays" data-scroll role="group" aria-label="Ship">${FLEET.map(tile).join('')}</div><aside class="glass dossier">${sheet(ui.shown)}</aside></div></div>` };
   }
 
-  const version = "0.46.0";
+  const version = "0.47.0";
 
   // The first screen, over the hangar, and how to play.
   function createTitle(ui) {
@@ -159,7 +159,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
   function createArrival() {
     let run = null; const end = () => { const { done, root } = run; root.style.opacity = ''; run = null; done(); };
     return {
-      start(root, kind, done, g) { const s = data.STAGES[kind], c = g.classic, t = c && g.lane.theme; run = { t: 0, done, root }; root.style.opacity = ''; root.innerHTML = `${scene(c ? data.STAGE[t.place] : kind)}<div class="where" role="status"><small>${c ? `Stage ${c.stage + 1} of ${rules.LAST}` : s.lane ? 'Extra stage' : s.room ? 'Secret room' : 'Entering'}</small><h1>${c ? t.name.split(': ')[1] : s.name}</h1><p>${c ? t.text : s.text}</p></div>`; },
+      start(root, kind, done, g) { const s = data.STAGES[kind], c = g.classic, way = g.lane?.theme, t = (c || way?.deep) && way; run = { t: 0, done, root }; root.style.opacity = ''; root.innerHTML = `${scene(t ? data.STAGE[t.place] : kind)}<div class="where" role="status"><small>${c ? `Stage ${c.stage + 1} of ${rules.LAST}` : t ? 'Secret stage' : s.lane ? 'Extra stage' : s.room ? 'Secret room' : 'Entering'}</small><h1>${t ? t.name.split(': ')[1] : s.name}</h1><p>${t ? t.text : s.text}</p></div>`; },
       frame(dt) { if (!run) return; run.t += dt; const left = data.ARRIVAL.secs + data.ARRIVAL.melt - run.t; if (left <= 0) end(); else if (left < data.ARRIVAL.melt) run.root.style.opacity = left / data.ARRIVAL.melt; }, skip() { if (run?.t > data.ARRIVAL.wait) run.t = Math.max(run.t, data.ARRIVAL.secs); }, stop() { if (run) run.root.style.opacity = ''; run = null; },
     };
   }
@@ -280,7 +280,7 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
         $('xp').firstChild.style.width = (C ? 0 : g.xp / rules.needFor(g.level) * 100) + '%'; put('level', C ? `Stage ${C.stage + 1}` : `Lv ${g.level}`); const ships = C && (g.lane?.lives ?? C.ships); $('hull').style.width = (C ? Math.min(1, ships / data.CLASSIC.ships) : p.hull / s.hull) * 100 + '%'; put('hulltext', C ? ships === 1 ? 'Last ship' : `${ships} ships` : `${Math.ceil(p.hull)}/${s.hull}`); $('fear').style.width = g.fear + '%'; $('hud').classList.toggle('classic', !!C); put('money', C ? `Best ${Math.max(ui.ranking.best(), C.score).toLocaleString('en-US')}` : g.credits === 1 ? '1 credit' : `${g.credits} credits`); put('corenum', String(g.cores)); put('clock', time(g.time)); put('threat', String(g.threat)); $('hud').classList.toggle('drift', !!g.lane); $('hud').classList.toggle('fight', !!b); if (C) put('place', `${C.score.toLocaleString('en-US')} · ×${C.chain}`); else if (!g.lane || g.lane.done) put('place', g.lane ? g.lane.theme.name : rules.home(g).name);
         const Q = g.lane && !g.lane.done ? g.lane : null, W = Q && rules.worth(g), wait = Q && Q.guard < W.hits ? Math.ceil(Q.back) : 0, share = Q ? (Q.guard + (wait ? 1 - wait / W.mend : 0)) / W.hits : p.charges / s.charges, points = n => Math.round(n * rules.cell(g));
         $('shield').innerHTML = `<i><b style="width:${share * 100}%" class="${Q ? Q.guard ? 'full' : '' : share > .05 ? 'full' : ''}"></b></i><em>${Q ? Q.guard ? `Takes ${Q.guard} hit${Q.guard > 1 ? 's' : ''}${wait ? ` · +1 in ${time(wait)}` : ''}` : `Back in ${time(wait)}` : `${points(p.charges)}/${points(s.charges)}`}</em>`; if (Q && !C) put('place', `${Q.lives === 1 ? 'Last ship' : Q.lives + ' ships left'} · ${Q.theme.name.split(': ')[1]}`);
-        const limit = rules.home(g).room ? 80 : data.LATE, hunt = g.woken && !g.beast && !g.slain && g.time < g.doom, ev = hunt ? null : g.event, late = !hunt && !b && !g.beast && (rules.home(g).room || g.bossOf[g.here] < 2) && g.stay > limit - 30 && g.time > 5; $('event').hidden = !ev && !late; if (ev || late) { put('eventname', ev ? data.EVENTS[ev.id].name : g.stay < limit ? `The Reaper arrives in ${Math.ceil(limit - g.stay)} s` : 'The Reaper is after you'); $('event').className = ev && data.EVENTS[ev.id].good ? 'good' : ''; $('eventtime').style.width = (ev ? 1 - ev.t / ev.life : g.stay < limit ? (limit - g.stay) / 30 : 1) * 100 + '%'; }
+        const limit = rules.home(g).room ? rules.home(g).late || 80 : data.LATE, hunt = g.woken && !g.beast && !g.slain && g.time < g.doom, ev = hunt ? null : g.event, late = !hunt && !b && !g.beast && (rules.home(g).room || g.bossOf[g.here] < 2) && g.stay > limit - 30 && g.time > 5; $('event').hidden = !ev && !late; if (ev || late) { put('eventname', ev ? data.EVENTS[ev.id].name : g.stay < limit ? `The Reaper arrives in ${Math.ceil(limit - g.stay)} s` : 'The Reaper is after you'); $('event').className = ev && data.EVENTS[ev.id].good ? 'good' : ''; $('eventtime').style.width = (ev ? 1 - ev.t / ev.life : g.stay < limit ? (limit - g.stay) / 30 : 1) * 100 + '%'; }
         const left = rules.dread(g); $('doom').hidden = left == null; if (left != null) { put('doomleft', String(Math.ceil(left))); $('doom').className = left <= data.DREAD.theme ? 'now' : left <= data.DREAD.clock ? 'near' : ''; $('doomleft').style.transform = left <= data.DREAD.clock ? `scale(${1 + .28 * Math.max(0, left % 1 - .6) / .4})` : ''; }
         put('goal', goal(g, b)); $('goal').className = g.load && g.load.life - g.load.t < 8 ? 'hot' : ''; const q = g.beast; $('beastbar').hidden = !q; if (q) { $('beasthp').style.width = Math.max(0, q.hp / q.maxHp * 100) + '%'; $('beastbar').className = q.open > 0 ? 'open' : ''; $('beastcrack').style.width = (q.open > 0 ? q.open / data.DEVOURER.open : q.crack) * 100 + '%'; put('beaststate', q.open > 0 ? 'Open' : 'Hide'); } $('bossbar').hidden = !b; if (b) { put('bossname', I && I.s !== 'gulp' ? `Inside ${data.FOES[b.kind].boss}` : data.FOES[b.kind].boss); $('bosshp').style.width = Math.max(0, I && I.s !== 'gulp' ? I.life : b.hp / b.maxHp) * 100 + '%'; }
         const L = g.lane && !g.lane.done ? g.lane : null; put('novaname', L ? data.CHARGED[g.ship].name : data.SHIPS[g.ship].power.name); $('nova').className = (L ? L.charge === 1 : g.hope >= 100) ? 'ready' : ''; $('nova').firstChild.style.width = (L ? L.charge * 100 : g.special ? (1 - g.special.t / g.special.life) * 100 : g.hope) * .9 + '%';
@@ -544,22 +544,28 @@ define(['exports', './data', './rules', './draw'], (function (exports, data, rul
     };
   }
 
-  // After the ship: where the run starts, and how hard it is. Only what has been beaten can be chosen (rules/hangar.js).
+  // After the ship: first where the run starts, and then, on a screen of its own, how hard it is. Only what has been beaten can be chosen (rules/hangar.js).
   const REGIONS = data.STAGES.map((_, i) => i).filter(i => !data.STAGES[i].room && !data.STAGES[i].lane);
   function createStages(ui) {
-    const { log } = ui; let stage = load('stage'), wish = load('dare'); const fits = (i, n) => log.beaten(i) >= n, open = i => log.starts(i, 0);
-    // The one that was asked for, or the hardest that this region allows.
+    const { log } = ui; let stage = load('stage'), wish = load('dare'), level = 0; const fits = (i, n) => log.beaten(i) >= n, open = i => log.starts(i, 0);
+    // The one that was asked for, or the hardest that this region allows. `level`: the one that is shown, which may be locked.
     const dare = () => { let n = Math.min(wish, data.DARES.length - 1); while (n && !log.starts(stage, n)) n--; return n; }, shot = i => `<img class="shot" src="${ui.preview('region-' + data.STAGES[i].id)}" alt="">`, unknown = i => data.STAGES[i].needs && !open(i);
     const tile = i => `<button data-stage="${i}" class="tile unit${open(i) ? '' : ' shut'}" aria-pressed="${i === stage}">${shot(i)}<span><b>${unknown(i) ? 'Unknown region' : data.STAGES[i].name}</b>${open(i) ? ticks(log.beaten(i), data.DARES.length) : '<small>Locked</small>'}</span></button>`;
-    const level = (d, n) => { const on = log.starts(stage, n); return `<button data-dare="${n}" class="tile" aria-pressed="${on && n === dare()}"${on ? '' : ' disabled'}>${d.name}${fits(stage, n + 1) ? '<em>Beaten</em>' : on ? '' : '<em>Locked</em>'}</button>`; };
     function sheet() {
-      const s = data.STAGES[stage], on = open(stage), next = data.DARES.findIndex((_, n) => n && !log.starts(stage, n));
-      return `<small>${on ? 'Starting region' : 'Locked'}</small><h2>${unknown(stage) ? 'Unknown region' : s.name}</h2><div class="${on ? '' : 'shut'}">${shot(stage)}</div><div class="facts"><p>${unknown(stage) ? 'Nobody has come back from it.' : s.text}</p>${on ? `<div class="dares" role="group" aria-label="Difficulty">${data.DARES.map(level).join('')}</div><p class="told">${data.DARES[dare()].text}</p>${next > 0 ? `<p class="need">${data.DARES[next].name} opens when you beat this region on ${data.DARES[next - 1].name}.</p>` : ''}` : '<p class="lock">Beat it in a run to start from here.</p>'}</div><div class="go">${on ? '<button data-go="start">Launch</button>' : '<button disabled>Locked</button>'}</div>`;
+      const s = data.STAGES[stage], on = open(stage);
+      return `<small>${on ? 'Starting region' : 'Locked'}</small><h2>${unknown(stage) ? 'Unknown region' : s.name}</h2><div class="${on ? '' : 'shut'}">${shot(stage)}</div><div class="facts"><p>${unknown(stage) ? 'Nobody has come back from it.' : s.text}</p>${on ? `${ticks(log.beaten(stage), data.DARES.length)}<p class="need">${log.beaten(stage) ? `Beaten on ${data.DARES[log.beaten(stage) - 1].name}` : 'Not beaten yet'}</p>` : '<p class="lock">Beat it in a run to start from here.</p>'}</div><div class="go">${on ? '<button data-go="dares">Choose difficulty</button>' : '<button disabled>Locked</button>'}</div>`;
+    }
+    // How much of each thing a difficulty has, as rows of lights.
+    const gauge = (name, v) => `<li>${name}${ticks(Math.round((v - .4) * 3.6), 6)}</li>`, step = (d, n) => `<button data-dare="${n}" class="tile unit${log.starts(stage, n) ? '' : ' shut'}" aria-pressed="${n === level}">${shot(stage)}<span><b>${d.name}</b><em>${fits(stage, n + 1) ? 'Beaten' : log.starts(stage, n) ? 'Open' : 'Locked'}</em></span><ul class="meters">${gauge('Enemy fire', d.foes)}${gauge('Enemy hull', d.hold)}${gauge('Threat', d.threat)}<li>Walls <em>${d.walls ? 'They hurt' : 'They push back'}</em></li></ul></button>`;
+    function orders() {
+      const d = data.DARES[level], on = log.starts(stage, level), ship = ui.view.ship;
+      return `<small>${on ? 'Difficulty' : 'Locked'}</small><h2>${d.name}</h2><div class="model"><img src="${ui.picture(ui.view.S.portrait(ship))}" alt=""></div><div class="facts"><p><b>${data.SHIPS[ship].name}</b> · ${data.STAGES[stage].name}</p><p class="told">${d.text}</p>${on ? '' : `<p class="lock">Beat this region on ${data.DARES[level - 1].name} first.</p>`}</div><div class="go">${on ? '<button data-go="start">Launch</button>' : '<button disabled>Locked</button>'}</div>`;
     }
     return {
-      get stage() { return open(stage) ? stage : 0; }, get shown() { return stage; }, get dare() { return open(stage) ? dare() : 0; }, reset() { stage = wish = 0; },
-      choose(d) { if (d.stage) { stage = +d.stage; if (open(stage)) save('stage', stage); } else { wish = +d.dare; save('dare', wish); } },
+      get stage() { return open(stage) ? stage : 0; }, get shown() { return stage; }, get level() { return level; }, get dare() { return open(stage) ? dare() : 0; }, reset() { stage = wish = level = 0; }, aim() { level = dare(); },
+      choose(d) { if (d.stage) { stage = +d.stage; if (open(stage)) save('stage', stage); } else { level = +d.dare; if (log.starts(stage, level)) { wish = level; save('dare', wish); } } },
       html() { if (!REGIONS.includes(stage)) stage = 0; return `<div class="deck">${bar('Starting region', `${REGIONS.filter(open).length} / ${REGIONS.length} open`, 'fleet', log.totals.cores)}<div class="split"><div class="grid scenes regions" data-scroll role="group" aria-label="Region">${REGIONS.map(tile).join('')}</div><aside class="glass launch">${sheet()}</aside></div></div>`; },
+      levels: () => `<div class="deck">${bar('Difficulty', data.STAGES[stage].name, 'stages', log.totals.cores)}<div class="split"><div class="grid levels" role="group" aria-label="Difficulty">${data.DARES.map(step).join('')}</div><aside class="glass launch dossier">${orders()}</aside></div></div>`,
     };
   }
 

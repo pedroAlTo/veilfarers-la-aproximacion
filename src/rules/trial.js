@@ -1,11 +1,12 @@
 // The trials of the author: a run that starts where and how it is asked to, in front of a boss or with the Devourer already here.
 // Nothing of it counts for the records (rules/hangar.js, `trial`). Its screen is screens/developer.js.
-import { STAGES, THEMES, FOES, SHIPS, WEAPONS, FUSIONS, PERKS, STAGE, SCRIPT, LANE, DEVOURER, THREAT, MAX_LEVEL, tierOf } from '../data/index.js';
+import { STAGES, THEMES, DEEP, FOES, SHIPS, WEAPONS, FUSIONS, PERKS, STAGE, SCRIPT, LANE, DEVOURER, THREAT, MAX_LEVEL, tierOf } from '../data/index.js';
 import { settle, newGame, stats, clock, openShop, buy, BEACONS, HOPE_MAX } from './game.js';
 import { arena, TILE, MID, MAP_W, buildRegion, wipe } from './world.js';
 import { arrive } from './routes.js';
 import { X0, CY, worth } from './lane.js';
 import { levelOf, spend, raise } from './fusions.js';
+import { blind } from './burrows.js';
 
 // Every boss once, in the first region that has it; those of the Slipstream, each with its stage.
 export const RIVALS = [];
@@ -13,11 +14,11 @@ STAGES.forEach((s, stage) => { if (!s.lane) for (const kind of [s.boss || []].fl
 for (const t of THEMES) RIVALS.push({ kind: t.boss, stage: STAGE.slipstream, theme: t.art, name: FOES[t.boss].boss, place: 'Slipstream' });
 RIVALS.push({ kind: 'devourer', stage: STAGE.belt, name: 'The Devourer', place: 'It comes at once' }, { kind: '', stage: STAGE.belt, name: 'No boss', place: 'The start of a region' });
 
-// A secret room of each kind, in front of the wall that hides it.
-for (const [holds, name] of [['chest', 'Secret rooms: chests'], ['ship', 'Secret rooms: a ship'], ['portal', 'Secret rooms: a portal'], ['boss', 'Secret rooms: a boss']]) RIVALS.push({ kind: 'secret-' + holds, holds, stage: STAGE.belt, name, place: 'In front of the wall' });
+// A secret room of each kind, in front of the wall that hides it; that wall shows its cracks, but for the last one.
+for (const [holds, name, more] of [['chest', 'Secret rooms: chests'], ['ship', 'Secret rooms: a ship'], ['portal', 'Secret rooms: a portal'], ['boss', 'Secret rooms: a boss'], ['throat', 'Secret rooms: The Long Throat', { stage: STAGE.eater }], ['chest', 'Secret rooms: a wall that looks whole', { kind: 'secret-blind', blind: true }]]) RIVALS.push({ kind: 'secret-' + holds, holds, stage: STAGE.belt, name, place: 'In front of the wall', ...more });
 
 // Every stage, from its start: the side-scrolling ones, each with its look, and the regions of the map. `kind` is only its name in a plan.
-export const PHASES = [...THEMES.map(t => ({ kind: 'lane-' + t.art, phase: true, face: t.boss, stage: STAGE.slipstream, theme: t.art, name: t.name.replace('Slipstream: ', ''), place: FOES[t.boss].boss })), ...STAGES.flatMap((s, stage) => s.lane ? [] : [{ kind: 'region-' + s.id, phase: true, face: [s.boss || []].flat()[0], stage, name: s.name, place: s.room ? 'Secret region' : 'Region' }])];
+export const PHASES = [...[...THEMES, DEEP].map(t => ({ kind: 'lane-' + (t.id || t.art), phase: true, face: t.boss, stage: STAGE.slipstream, theme: t.id || t.art, name: t.name.replace('Slipstream: ', ''), place: FOES[t.boss].boss })), ...STAGES.flatMap((s, stage) => s.lane ? [] : [{ kind: 'region-' + s.id, phase: true, face: [s.boss || []].flat()[0], stage, name: s.name, place: s.room ? 'Secret region' : 'Region' }])];
 // Where a side-scrolling stage begins, in parts of the way to its boss.
 export const STARTS = [['The start', 0], ['A quarter in', .25], ['Halfway', .5], ['Three quarters in', .75]];
 
@@ -45,14 +46,14 @@ export function trial(plan, { seed = 7, perks = {}, found = [] } = {}) {
     const L = g.lane, w = g.world, x = r.phase ? L.x + (X0 + LANE.stop * TILE - L.x) * (STARTS[plan.start] || STARTS[0])[1] : X0 + LANE.stop * TILE, edge = x + g.view.w; if (!r.phase) w.growths.length = 0; else if (plan.start) { w.machines = w.machines.filter(m => m.x > edge); w.growths = w.growths.filter(at => at > edge); }
     Object.assign(L, { x, ...(r.phase ? { next: plan.start ? SCRIPT.findIndex(s => X0 + s.at * TILE > edge) : 0 } : { next: SCRIPT.length, scroll: 0 }), guard: worth(g).hits, gun: plan.gun, arms: { [plan.gun]: plan.guns, ...(plan.missile ? { [plan.missile]: plan.missiles } : {}) } }); p.x = L.x - g.view.w * .55; p.y = CY;
   }
-  else if (r.holds) { buried(g, r.holds); }
+  else if (r.holds) buried(g, r);
   else if (r.kind && r.kind !== 'devourer' && !r.phase) { const a = arena(g.here); g.want = r.kind; g.round[g.here] = 1; g.beacons[g.here] = BEACONS; p.x = a.x0 + 72; p.y = MID * TILE; }
   return g;
 }
 // Builds the region again until it has that room, and leaves the ship before its wall.
-function buried(g, holds) {
+function buried(g, { holds, blind: whole }) {
   const w = g.world, leg = g.here; for (let i = 0; i < 40; i++) { wipe(w, leg); w.seed = g.seed + i * 101; w.want = holds; buildRegion(w, leg, g.route[leg]); if (w.secrets.some(s => s.region === leg)) break; } w.want = null; g.foes.length = g.items.length = 0; settle(g, leg); arrive(g, leg);
-  const s = w.secrets.find(s => s.region === leg), i = s.rooms[0].plug[9]; Object.assign(g.player, { x: (i % MAP_W - 6) * TILE, y: (Math.floor(i / MAP_W) + .5) * TILE }); for (const f of g.foes) if (Math.hypot(f.x - g.player.x, f.y - g.player.y) < 260) f.gone = true;
+  const s = w.secrets.find(s => s.region === leg && s.holds === holds); w.blind.clear(); if (whole) blind(w, s.rooms[0].plug); const i = s.rooms[0].plug[9]; Object.assign(g.player, { x: (i % MAP_W - 6) * TILE, y: (Math.floor(i / MAP_W) + .5) * TILE }); for (const f of g.foes) if (Math.hypot(f.x - g.player.x, f.y - g.player.y) < 260) f.gone = true;
 }
 export const threatOf = g => 1 + Math.floor(clock(g) / THREAT);
 // The threat that a plan gives, to show it before starting.

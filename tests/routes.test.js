@@ -26,7 +26,7 @@ test('un portal pide quedarse dentro un momento, y no hay vuelta atrás', () => 
 });
 test('cada paso es más duro que el anterior', () => { for (const k of ['kryx', 'colossus', 'quartz', 'heart']) for (let d = 1; d < 14; d++) assert.ok(bossLife(k, d) > bossLife(k, d - 1), k); const g = quiet({ route: [0, 1, 2, 3, 4, 5, 6] }); let last = -1; for (let i = 0; i < 7; i++) { g.here = i; assert.ok(grade(g) > last); last = grade(g); } });
 test('en cada sala secreta se llega al premio y a los dos portales', () => {
-  for (const s of STAGES.filter(q => q.room)) for (let seed = 1; seed < 12; seed++) { const g = quiet({ seed, route: [0, STAGE[s.id]] }), f = flow(g.world, Math.floor(g.player.x / TILE), MID, REGION_W, MAP_H), ok = o => f.dist[(Math.floor(o.y / TILE) - f.y0) * f.W + Math.floor(o.x / TILE) - f.x0] >= 0; assert.ok(g.portals.length === 2 && g.portals.every(ok), s.name); assert.ok(g.items.length > 0 && g.items.some(ok), s.name); }
+  for (const s of STAGES.filter(q => q.room && !q.tunnel)) for (let seed = 1; seed < 12; seed++) { const g = quiet({ seed, route: [0, STAGE[s.id]] }), f = flow(g.world, Math.floor(g.player.x / TILE), MID, REGION_W, MAP_H), ok = o => f.dist[(Math.floor(o.y / TILE) - f.y0) * f.W + Math.floor(o.x / TILE) - f.x0] >= 0; assert.ok(g.portals.length === 2 && g.portals.every(ok), s.name); assert.ok(g.items.length > 0 && g.items.some(ok), s.name); }
 });
 test('el Devorador llega a los 15 minutos, y 10 más por cada región pasada', () => {
   const g = quiet(); assert.equal(g.doom, 900); cross(g, { to: STAGE.belt }); assert.equal(g.doom, 1500); cross(g, { to: STAGE.vault, secret: true }); assert.equal(g.doom, 2100); cross(g, { to: STAGE.eater }); assert.equal(g.doom, 2100, 'salir de una sala secreta no suma');

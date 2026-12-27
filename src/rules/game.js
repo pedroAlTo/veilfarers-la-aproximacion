@@ -9,6 +9,7 @@ import { did, scar, clean } from './deeds.js';
 import { QUEEN, SECRET, LEAK, PLATED, DRAG, STRIDE, SURGE, WALL, BLOW, CELL, TRAPPED, paceOf, BOSSES, FAIR, FIGHT, WEAPONS, MODULES, FUSIONS, FOES, STAGES, ITEMS, TIERS, POWER, LOGS, SHIPS, CORES, RICH, DEVOURER, UNVEIL, MAX_LEVEL, topOf, TOP_RANK, AMPS, AMP_TOP, AMP_REPAIR, SWEEP, RAISE, same, WEAPON_SLOTS, MODULE_SLOTS, THREAT, RISE, DARES, CLASSIC, STAGE, LATE, LENGTH, REGION_TIME, tierOf } from '../data/index.js';
 import { guarded, HABITS } from './bestiary.js';
 import { createWorld, arena, solidAt, slide, sight, rayLength, clearTile, flow, arrives, downhill, boxHits, within, LEGS, TILE, MAP_W, MAP_H, REGION_W, WORLD_H, PANEL, MID } from './world.js';
+import { reveal } from './burrows.js';
 import { MAIN, home, depth, grade, crowdOf, bossLife, levelLife, levelBlow, depthsOf, openPortals, stepPortals, arrive, nextPortal } from './routes.js';
 import { stepHunt, crack, slay, THINK as BEASTS } from './devourer.js';
 import { pickMissions, setMission, advance, missionItem, dropCapsule, stepLoad, stepHauler, hitHauler, goalOf, dock, ward, hitMast, reap } from './missions.js';
@@ -55,7 +56,7 @@ export function newGame({ seed = 7, stage = 0, ship = 'vanguard', missions, perk
     lane: null, foes: [], shots: [], bullets: [], shards: [], items: [], lines: [], beams: [], lashes: [], rays: [], cover: null, pearls: [], options: [], zones: [], allies: [],
     plan: missions || pickMissions(mulberry(seed * 31 + 5)), missions: [], round: none(), names: [], event: null, eventWait: 24, recent: [], dark: 0, fever: 0, heat: 1, cargo: 0, load: null, hauler: null, cores: 0, dust: 0, free: perks.reroll || 0, revived: false, steam: 0, steps: 0, special: null, decoy: null, mark: null, meal: 0,
     level: 1, xp: 0, pending: ['level'], credits: 0, hope: 0, fear: 0, kills: 0, spawnWait: 1, crateWait: 16, pull: 0, offers: null, shop: null, rerolls: 0, extras: 0, taken: false, beast: null, scent: null, woken: false, doom: DEVOURER.at, slain: false, scale: false,
-    fx: [], snares: { near: [], drops: [] }, kit: kit(), from: step, tier: Math.max(1, tierOf(known.reach || 0)), beacons: none(), bossOf: none(), pass: null, secrets: 0, secretTotal: 0, note: 0, flow: null, flowWait: 0,
+    fx: [], snares: { near: [], drops: [], t: 0, moods: {}, bags: {} }, kit: kit(), from: step, tier: Math.max(1, tierOf(known.reach || 0)), beacons: none(), bossOf: none(), pass: null, secrets: 0, secretTotal: 0, note: 0, flow: null, flowWait: 0,
   };
   if (classic) g.pending = []; const born = SHIPS[ship].evolved; if (born) { g.weapons[born] = MAX_LEVEL; g.evolved[born] = 1; g.spent[born] = 'evo_' + born; }
   for (let i = 0; i < stage; i++) { g.bossOf[i] = 2; g.beacons[i] = BEACONS; } for (let i = 0; i < step * 7; i++) g.pending.push('level'); g.level += step * 7; settle(g, stage); arrive(g, stage);
@@ -67,7 +68,7 @@ export function settle(g, leg) {
   for (const m of world.marks) {
     if (m.region !== leg || m.kind === 'beacon') continue; if (m.secret) g.secretTotal++;
     if (m.kind === 'turret') { if (!guns || g.foes.some(f => Math.abs(f.x - m.x) < 40 && Math.abs(f.y - m.y) < 24)) continue; if (solidAt(world, m.x, m.y + TILE)) seat(one(g, guns[0]), m.x, m.y + TILE / 2, 1); else if (solidAt(world, m.x, m.y - TILE)) seat(guns[1], m.x, m.y - TILE / 2, -1); else spawn(g, 'turret', m.x, m.y); }
-    else if (m.kind in GUN) seat(one(g, guns[GUN[m.kind]]), m.x, m.y, m.side || 0); else if (m.kind === 'nest') seat('spores', m.x, m.y, 1); else if (m.kind === 'sleeper') spawn(g, m.who, m.x, m.y, { asleep: true, region: leg, plain: true }); else if (m.kind === 'guard') { const f = spawn(g, one(g, elites), m.x, m.y, { asleep: true, region: leg, door: m.door }); f.hp = f.maxHp = FOES[f.kind].hp * RISE.hp(depth(g, leg) * REGION_TIME) * 1.2 * rough(g); }
+    else if (m.kind in GUN) seat(one(g, guns[GUN[m.kind]]), m.x, m.y, m.side || 0); else if (m.kind === 'nest') seat('spores', m.x, m.y, 1); else if (m.kind === 'sleeper') spawn(g, m.who, m.x, m.y, { asleep: true, region: leg, plain: true }); else if (m.kind === 'guard') { const f = spawn(g, one(g, elites), m.x, m.y, { asleep: true, region: leg, door: m.door }); f.hp = f.maxHp = FOES[f.kind].hp * RISE.hp(depth(g, leg) * REGION_TIME) * 1.2 * sturdy(g); }
     else if (m.kind === 'hulk') { const id = Object.keys(SHIPS).find(k => SHIPS[k].found === g.route[leg] && !g.found.includes(k)); g.items.push(id ? { ...m, t: 0, still: true, ship: id } : { ...m, kind: 'core', t: 0, still: true, value: CORES.wreck }); } else g.items.push({ ...m, t: 0, still: true, value: 5 });
   }
 }
@@ -150,11 +151,11 @@ export function leaveShop(g) { if (!g.taken || g.chain) return; g.offers = null;
 
 // ── Damage ─────────────────────────────────────────────────────────────────────────────────
 export const clock = g => { const t = g.time - g.away; return (t * DRAG + SURGE.k * Math.max(0, t - SURGE.from) ** 2) * DARES[g.dare].threat + depth(g) * STRIDE + g.head; }; // `away`: seconds in the Slipstream, which do not count. // A region tried again keeps the strength its enemies had.
-// How much harder the enemies are for the difficulty of the run.
-export const rough = g => DARES[g.dare].foes;
+// How much harder the enemies hit, and how much they hold, for the difficulty of the run. The Classic mode has a ladder of its own.
+export const rough = g => DARES[g.dare].foes, sturdy = g => g.classic ? 1 : DARES[g.dare].hold;
 export function spawn(g, kind, x, y, extra = {}) {
   // Fixed ones are born with the map, so they grow by step. A boss is stronger the later the ship reaches it.
-  const f = FOES[kind], late = depth(g), champ = !f.boss && !f.elite && !f.fixed && f.dmg > 0 && f.xp > 0 && !f.lone && !extra.plain && g.rng() < Math.min(RISE.most, RISE.champion * (g.threat - 2)), hp = (f.boss ? levelLife(kind, bossLife(kind, late) * (1 + RISE.boss * late) * (1 + clamp((clock(g) - REGION_TIME * (late + 1)) / 400, -.15, 1.2)), g.level) : f.lone ? f.hp : f.hp * (f.fixed ? f.blast ? 1 : RISE.hp(late * REGION_TIME) : RISE.hp(clock(g)))) * (champ ? 3 : 1) * (f.dmg > 0 && !f.blast ? rough(g) : 1);
+  const f = FOES[kind], late = depth(g), champ = !f.boss && !f.elite && !f.fixed && f.dmg > 0 && f.xp > 0 && !f.lone && !extra.plain && g.rng() < Math.min(RISE.most, RISE.champion * (g.threat - 2)), hp = (f.boss ? levelLife(kind, bossLife(kind, late) * (1 + RISE.boss * late) * (1 + clamp((clock(g) - REGION_TIME * (late + 1)) / 400, -.15, 1.2)), g.level) : f.lone ? f.hp : f.hp * (f.fixed ? f.blast ? 1 : RISE.hp(late * REGION_TIME) : RISE.hp(clock(g)))) * (champ ? 3 : 1) * (f.dmg > 0 && !f.blast ? sturdy(g) : 1);
   const foe = { id: ++g.ids, kind, x, y, hp, maxHp: hp, t: 0, dir: x > (g.player?.x || 0) ? -1 : 1, wait: 1 + g.rng() * 1.5, flash: 0, seed: g.rng() * 6.28, slow: 0, pearl: 0, champ, ...extra }; if (f.boss) foe.since = g.time; g.foes.push(foe); return foe;
 }
 // How much faster a weapon is because of an evolution of its own.
@@ -180,7 +181,7 @@ function destroy(g, f, id) {
 }
 function pickItem(g) { const list = Object.entries(ITEMS); let n = g.rng() * list.reduce((s, [, i]) => s + i.weight, 0); for (const [id, i] of list) if ((n -= i.weight) <= 0) return id; return 'repair'; }
 export const drop = (g, x, y, kind, value = 1) => g.items.push({ x, y, kind, value, t: 0 });
-export function hitTile(g, x, y, dmg) { if (g.den) return; if (g.lane) return chip(g, x, y, dmg); const i = Math.floor(y / TILE) * MAP_W + Math.floor(x / TILE), hp = g.world.hp.get(i); if (hp == null) return; if (hp > dmg) { g.world.hp.set(i, hp - dmg); g.world.changed.push(i); return; } const panel = g.world.tiles[i] === PANEL; clearTile(g.world, i); emit(g, 'crumble', { x: (i % MAP_W + .5) * TILE, y: (Math.floor(i / MAP_W) + .5) * TILE, panel }); if (panel && g.rng() < .12) drop(g, (i % MAP_W + .5) * TILE, (Math.floor(i / MAP_W) + .5) * TILE, 'credit'); }
+export function hitTile(g, x, y, dmg) { if (g.den) return; if (g.lane) return chip(g, x, y, dmg); const i = Math.floor(y / TILE) * MAP_W + Math.floor(x / TILE), hp = g.world.hp.get(i); if (hp == null) return; if (reveal(g.world, i)) emit(g, 'fissure', { x: (i % MAP_W + .5) * TILE, y: (Math.floor(i / MAP_W) + .5) * TILE }); if (hp > dmg) { g.world.hp.set(i, hp - dmg); g.world.changed.push(i); return; } const panel = g.world.tiles[i] === PANEL; clearTile(g.world, i); emit(g, 'crumble', { x: (i % MAP_W + .5) * TILE, y: (Math.floor(i / MAP_W) + .5) * TILE, panel }); if (panel && g.rng() < .12) drop(g, (i % MAP_W + .5) * TILE, (Math.floor(i / MAP_W) + .5) * TILE, 'credit'); }
 export function hurt(g, amount, why = '') {
   const p = g.player; if (p.inv > 0 || g.state !== 'play' || dodge(g) || slips(g) || house.phased(g)) return false; g.fear = Math.min(FEAR_MAX, g.fear + 4 * g.kit.mul.fear); dropCapsule(g);
   if (why !== 'wall') amount *= BLOW * rough(g) * fury(g) / stats(g).resist; if (p.charges > 0) { const left = wear(g, amount * (why.startsWith('bullet') ? 1 - SHIPS[g.ship].screen : 1)); if (left <= 1) { const n = amount * LEAK * Math.max(1 - PLATED, 1 - stats(g).armour / amount); p.hull = Math.max(1, p.hull - n); emit(g, 'number', { x: p.x, y: p.y - 22, value: Math.max(1, Math.round(n)), hurt: true }); p.inv = stats(g).safe + .2; wounded(g, amount, true); return true; } amount = left; }
@@ -361,7 +362,7 @@ export function awake(g, kind, a, region) {
 function direct(g, dt) {
   const fight = boss(g), p = g.player, here = g.here, s = home(g), a = arena(here), inside = p.x > a.x0 + 60 && p.x < a.x1 && p.y > a.y0 && p.y < a.y1; g.stay += dt; g.note -= dt;
   if (inside && !g.bossOf[here]) { if (g.beacons[here] >= BEACONS) { g.bossOf[here] = 1; awake(g, g.want || (FOES[s.boss[0]]?.rig && g.rng() < .7 ? s.boss[0] : one(g, s.boss)), a, here); } else if (g.note <= 0) { g.note = 9; emit(g, 'locked', { left: BEACONS - g.beacons[here], mission: g.missions[here] }); } }
-  stepPortals(g, dt); if (g.state !== 'play' || g.here !== here) return; stepDoors(g, dt); stepSecrets(g); stepHunt(g, dt); if (s.room) { reaper(g, 80); return; }
+  stepPortals(g, dt); if (g.state !== 'play' || g.here !== here) return; stepDoors(g, dt); stepSecrets(g); stepHunt(g, dt); if (s.room) { reaper(g, s.late || 80); return; }
   if ((g.spawnWait -= dt) <= 0 && fight) g.spawnWait = .45; // During the fight only the waves of the boss come.
   if (g.spawnWait <= 0) {
     g.spawnWait = .45; const alive = g.foes.reduce((n, f) => n + (!FOES[f.kind].fixed && !f.asleep), 0), want = quota(g) * (g.beast ? .4 : 1) * (g.bossOf[here] === 2 ? .7 : 1); let n = alive < want ? Math.min(13, Math.ceil((want - alive) * .2)) : g.rng() < .3 && alive < want * 1.35 ? 1 : 0;
