@@ -9,6 +9,7 @@ import { STARTS, lv, nextCapsule, inside, roam, swaps, take, lose, volley, paceO
 import { did } from './deeds.js';
 import { ground, shapeOf, seat as stand } from './lane-map.js';
 import { touchesIce, hitIce } from './lane-ice.js';
+import { touchesTooth, hitTooth } from './lane-teeth.js';
 import { grazes, sever } from './lane-stalks.js';
 import { MACHINE, place, pressed, burning, stepThings } from './lane-machines.js';
 import { TILE, MID, MAP_W, LANE_X, CRACKED, slide, solidAt, boxHits, clearTile } from './world.js';
@@ -65,7 +66,7 @@ export function chip(g, x, y, dmg) {
 // ── Its enemies ────────────────────────────────────────────────────────────────────────────
 const tough = f => FOES[f.kind].r + 3;
 export function touches(g, f, q) {
-  if (f === g.lane.boss) return LANE_BOSS[f.kind].meets(g, f, q); if (f.role === 'stalk') return !!f.bend && grazes(f, q.x, q.y, q.r, q.r); if (f.role === 'icicle') return !!f.s && touchesIce(f, q.x, q.y, q.r, q.r); const d = FOES[f.kind], R = tough(f) + q.r; return d.parts ? Math.abs(f.y - q.y) < R && d.parts.some(p => Math.abs(f.x + p * f.dir - q.x) < R) : (f.x - q.x) ** 2 + (f.y - q.y) ** 2 < R * R;
+  if (f === g.lane.boss) return LANE_BOSS[f.kind].meets(g, f, q); if (f.role === 'stalk') return !!f.bend && grazes(f, q.x, q.y, q.r, q.r); if (f.role === 'icicle') return !!f.s && touchesIce(f, q.x, q.y, q.r, q.r); if (f.role === 'tooth') return f.s === 'up' && touchesTooth(f, q.x, q.y, q.r, q.r); const d = FOES[f.kind], R = tough(f) + q.r; return d.parts ? Math.abs(f.y - q.y) < R && d.parts.some(p => Math.abs(f.x + p * f.dir - q.x) < R) : (f.x - q.x) ** 2 + (f.y - q.y) ** 2 < R * R;
 }
 // A blow of the ship power. What nobody aims, such as a burst or a spark, looks for the open spot of a boss, and does less.
 export function struck(g, f, amount, id) {
@@ -74,7 +75,7 @@ export function struck(g, f, amount, id) {
 }
 // False when the blow does nothing.
 export function wound(g, f, dmg, q) {
-  if (f.gone) return false; if (f === g.lane.boss) return f.t > 1 && LANE_BOSS[f.kind].wound(g, f, dmg, q); if (f.role === 'stalk') return sever(g, f, q); if (f.role === 'icicle') return hitIce(g, f, dmg, q); if (f.x > right(g) + 6) return false; const spot = FLIERS[f.role].spot; if (spot && q !== f && q.r != null && Math.abs(q.y - f.y) > spot + q.r) return false; f.hp -= dmg; f.flash = .08; if (f.hp <= 0) fell(g, f); return true;
+  if (f.gone) return false; if (f === g.lane.boss) return f.t > 1 && LANE_BOSS[f.kind].wound(g, f, dmg, q); if (f.role === 'stalk') return sever(g, f, q); if (f.role === 'icicle') return hitIce(g, f, dmg, q); if (f.role === 'tooth') return hitTooth(g, f, dmg); if (f.x > right(g) + 6) return false; const spot = FLIERS[f.role].spot; if (spot && q !== f && q.r != null && Math.abs(q.y - f.y) > spot + q.r) return false; f.hp -= dmg; f.flash = .08; if (f.hp <= 0) fell(g, f); return true;
 }
 function fell(g, f) {
   f.gone = true; g.kills++; g.lane.downed++; g.hope = Math.min(HOPE_MAX, g.hope + (f.role === 'gunner' ? 22 : LANE.aboard.hope) * stats(g).hope); emit(g, 'boom', { x: f.x, y: f.y, r: f.role === 'gunner' ? 30 : FOES[f.kind].r, kind: f.kind }); const s = f.squad && g.lane.groups[f.squad]; if (s) { s.down++; if (s.down === Math.ceil(s.n * LANE.gives) && s.gives || f.red) leave(g, f, 'capsule'); else if (g.rng() < .16) leave(g, f, 'credit'); }

@@ -5,6 +5,8 @@ import { TILE, LANE_X, solidAt } from './world.js';
 import { emit, clamp } from './game.js';
 import { ground, seat } from './lane-map.js';
 import { moveIce, touchesIce } from './lane-ice.js';
+import { moveTooth, touchesTooth } from './lane-teeth.js';
+import { stepColumns } from './lane-columns.js';
 import { moveStalk, grazes } from './lane-stalks.js';
 import { add, right, left, strikeShip } from './lane.js';
 const X0 = LANE_X * TILE, A = AIMER, near = (x, y, p, r) => Math.abs(x - p.x) < r + 13 && Math.abs(y - p.y) < r + 5;
@@ -45,6 +47,7 @@ export const MACHINE = {
   },
   // The connector of the honeycomb stage (lane-stalks.js).
   icicle: { think: moveIce, bumps: (f, p) => touchesIce(f, p.x, p.y, 13, 5) },
+  tooth: { think: moveTooth, bumps: (f, p) => !!f.s && touchesTooth(f, p.x, p.y, 12, 4) },
   stalk: { think: moveStalk, bumps: (f, p) => grazes(f, p.x, p.y, 13, 5) },
 };
 export const pressAt = (g, o) => o.y + Math.sin(g.lane.t * 1.25 + o.phase) * PRESS.swing;
@@ -53,7 +56,7 @@ export const pressed = (g, x, y, w = 0, h = 0) => g.world.presses.some(o => Math
 export const flame = (x, t) => 15 + 6 * Math.sin(x * .088 + t * 4) + 4 * Math.cos(x * .226 - t * 8) + 4 * Math.sin(x * .458 + t * 11);
 export const burning = (g, x, y) => g.world.heat.some(([i, side]) => i === Math.floor((x - X0) / MODULE.wide) && (ground(g.world, x, side) - y) * side < flame(x, g.lane.t) + 5);
 export function stepThings(g) {
-  const L = g.lane, p = g.player, w = g.world; while (w.machines.length && w.machines[0].x < right(g) + (w.machines[0].role === 'stalk' ? 260 : 90)) { const m = w.machines.shift(); add(g, m.role, m.x, (m.up + m.down) / 2, { ...m, x0: m.x, ...(FLIERS[m.role].shaped ? { y0: m.y } : {}) }); } for (const o of w.cores) if (!o.out && o.x < right(g) + 40) { o.out = true; g.items.push({ x: o.x, y: o.y, kind: 'core', value: 1, t: 0, lane: true, still: true }); }
-  if (pressed(g, p.x, p.y, 15, 7)) strikeShip(g, LANE.hit.normal, 'press'); if (w.heat.length && burning(g, p.x, p.y)) strikeShip(g, LANE.hit.minor, 'heat');
+  const L = g.lane, p = g.player, w = g.world; while (w.machines.length && w.machines[0].x < right(g) + (w.machines[0].role === 'stalk' ? 260 : 90)) { const m = w.machines.shift(); add(g, m.role, m.x, m.up == null ? m.y : (m.up + m.down) / 2, { ...m, x0: m.x, ...(FLIERS[m.role].shaped ? { y0: m.y } : {}) }); } for (const o of w.cores) if (!o.out && o.x < right(g) + 40) { o.out = true; g.items.push({ x: o.x, y: o.y, kind: 'core', value: 1, t: 0, lane: true, still: true }); }
+  stepColumns(g); if (pressed(g, p.x, p.y, 15, 7)) strikeShip(g, LANE.hit.normal, 'press'); if (w.heat.length && burning(g, p.x, p.y)) strikeShip(g, LANE.hit.minor, 'heat');
   for (const o of w.gates) if (!o.used && Math.hypot(o.x - p.x, o.y - p.y) < 40) { o.used = true; L.ward = 3.5; p.inv = Math.max(p.inv, 3.5); L.charge = 1; g.credits += 10; emit(g, 'jump', { x: o.x, y: o.y }); }
 }

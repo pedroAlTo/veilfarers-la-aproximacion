@@ -99,7 +99,7 @@ function dig(w, region, home, r, plan, set) {
 }
 // An empty map: everything is solid until a region is built.
 export function createWorld(seed = 7, kinds = [0], from = 0, theme = null) {
-  const w = { seed, theme, lane: null, tongues: [], jaws: [], growths: [], kinds: [], tiles: new Uint8Array(MAP_W * MAP_H).fill(SOLID), back: new Uint8Array(MAP_W * MAP_H), mat: new Uint8Array(MAP_W * MAP_H), hp: new Map(), marks: [], decor: [], traps: [], doors: [], secrets: [], want: null, version: 0, changed: [] };
+  const w = { seed, theme, lane: null, columns: [], tongues: [], jaws: [], growths: [], kinds: [], tiles: new Uint8Array(MAP_W * MAP_H).fill(SOLID), back: new Uint8Array(MAP_W * MAP_H), mat: new Uint8Array(MAP_W * MAP_H), hp: new Map(), marks: [], decor: [], traps: [], doors: [], secrets: [], want: null, version: 0, changed: [] };
   kinds.forEach((kind, leg) => { w.kinds[leg] = kind; if (leg >= from) buildRegion(w, leg, kind); }); return w;
 }
 export function buildRegion(w, region, kind) {

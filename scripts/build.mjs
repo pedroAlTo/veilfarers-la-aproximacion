@@ -34,6 +34,7 @@ for (const f of await readdir(at('src/art/giants'))) { const name = 'giants/' + 
 // The sections of the side-scrolling stages: one file for each place, that the game asks for when it goes there.
 for (const n of await readdir(at('src/art/stages'))) { let text = 'window.ART ??= {};\n'; for (const f of (await readdir(at('src/art/stages', n))).sort()) text += `ART['stages/${n}/${f.replace('.webp', '')}'] = 'data:image/webp;base64,${(await readFile(at('src/art/stages', n, f))).toString('base64')}';\n`; await put(`art/stages/${n}.js`, text); }
 await mkdir(resolve(OUT, 'art/interface'), { recursive: true }); for (const f of await readdir(at('src/art/interface'))) await copyFile(at('src/art/interface', f), resolve(OUT, 'art/interface', f));
+await mkdir(resolve(OUT, 'art/previews'), { recursive: true }); for (const f of await readdir(at('src/art/previews'))) await copyFile(at('src/art/previews', f), resolve(OUT, 'art/previews', f)); // of the Developer screen
 
 // ── Sound: the effects inside a script, as the drawings; the music as loose files, which a page opened with a double click can play ──
 { let text = 'window.SOUNDS = {};\n'; const list = JSON.parse(await readFile(at('src/data/sounds.json'), 'utf8')); for (const f of [...new Set(Object.values(list).flatMap(l => l.flatMap(q => q[0])))].sort()) text += `SOUNDS['${f}'] = '${(await readFile(at('art/sonidos', f + '.ogg'))).toString('base64')}';\n`; await put('art/sounds.js', text); art.push('art/sounds.js'); }

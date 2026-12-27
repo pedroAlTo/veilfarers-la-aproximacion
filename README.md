@@ -44,7 +44,8 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 - **Taller (*Workshop*).** Los núcleos que sueltan élites, jefes y misiones se cambian por mejoras permanentes.
 - ***Upgrades*.** Desde el título: todo lo que has llevado alguna vez. Lo que falta sale tapado.
 - **Amenaza.** Los enemigos crecen con el reloj, y desde el minuto 15 cada vez más deprisa: hacia el minuto 54 van por 70. En el Slipstream ese reloj se para.
-- **Modo desarrollador.** Botón *Developer* de la portada: eliges jefe (los 30, y el Devorador) o fase (lateral o normal, pestaña *Stages*), nave, armas, mejoras, nivel, minuto y el reloj del Devorador, y empiezas delante de él. Nada de eso cuenta para los récords ni desbloquea naves.
+- **Obstáculos propios de cada fase lateral.** Dientes que cierran el paso y se esconden al dispararles en la carne, columnas de energía en el templo, tentáculos que buscan la nave, estalactitas de hielo y espinas de lava.
+- **Modo desarrollador.** Botón *Developer* de la portada: eliges jefe (los 30, y el Devorador) o fase (lateral o normal, pestaña *Stages*, cada una con su captura), nave, armas, mejoras, nivel, minuto y el reloj del Devorador, y empiezas delante de él. Nada de eso cuenta para los récords ni desbloquea naves.
 - **Segador.** A los 18 minutos en una región aparece el Reaper, que no muere.
 
 ## Carpetas

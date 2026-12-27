@@ -374,7 +374,7 @@ def home(n):
     if s in SHIPS and not (n == 'weaver'): return 'ships/' + s
     return 'sheets/' + ('bosses' if n in BOSSES else 'scenery' if n in SCENERY else 'items' if n in CUTS or n in ('chestgold', 'chestdiamond', 'coins') else 'enemies')
 def pack(file, names, art):
-    W = max(max(art[n].shape[1] for n in names), 1100 if file.startswith(('sheets', 'giants/icicle', 'giants/spine')) else 240); x = y = row = right = 0; where = {}
+    W = max(max(art[n].shape[1] for n in names), 1100 if file.startswith(('sheets', 'giants/icicle', 'giants/spine', 'giants/tooth')) else 240); x = y = row = right = 0; where = {}
     for n in sorted(names, key=lambda n: -art[n].shape[0]):
         h, w = art[n].shape[:2]
         if x + w > W: x = 0; y += row + 4; row = 0

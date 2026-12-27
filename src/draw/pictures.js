@@ -5,6 +5,8 @@ const loose = globalThis.ART; export const load = async name => { const i = new 
 // One that may not be needed: it comes, but it is not opened until it is drawn. There are ninety-two ships.
 const closed = name => new Promise((done, fail) => { const i = new Image(); i.onload = () => done(i); i.onerror = fail; i.src = loose ? loose[name] : `/src/art/${name}.webp`; });
 export const frame = file => (loose ? 'art/interface/' : '/src/art/interface/') + file;
+// The picture of a stage, for the Developer screen (scripts/previews.mjs).
+export const preview = kind => (loose ? 'art/previews/' : '/src/art/previews/') + kind + '.webp';
 // The painted backdrop of a region, for a screen outside the action.
 export const backdrop = n => loose ? loose['backdrops/' + n] : `/src/art/backdrops/${n}.webp`;
 export const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };

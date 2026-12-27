@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.39.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.40.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 92 naves (una por cada jefe, y una por cada casa, ancestro y facción), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -194,6 +194,16 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - El efecto no actúa en el Slipstream, como las evoluciones; el daño extra sí.
 - Las naves que salen con el arma evolucionada tienen el efecto desde el principio.
 - Se explica en el hangar, al desbloquear la nave y en la carta de mejora. Primeros números: el autor los afinará.
+
+## Dientes, columnas de energía y tentáculos más vivos (0.40.0)
+
+- **Petición del autor:** «las columnas de energía salen del suelo y el techo, hay que esquivarlas. Las estalactitas deberían ser mas resistentes duplica el aguante de las de hielo y las de lava, respecto a stage en developer saca una captura de la pantalla (…) Los tentaculos de las fases laterales han de ser más moviles, e intentar alcanzarte, que se recuperen un poco más rápido. también te paso para las fases de carne, en esos casos el diente se tiene que ver desde abajo, no se ve la base, colpearlo hace que baje temporalmente pero luego tiembla y se cierra de golpe. Puede aparecer del suelo y del techo.»
+- **Dientes (fase 03):** arte del autor en `art/diente/`, cortado por `scripts/tooth.py` (solo el hueso: la carne de la base no se usa, la tapa el terreno). Números en `src/data/teeth.js` (`TOOTH`), reglas en `src/rules/lane-teeth.js`, colocación en `lane-map.js` (`socket`, `root`, `bite`), dibujo en `src/draw/tooth-show.js`, por detrás del terreno. Hay tres sitios por fase con dos dientes que se tocan y cierran el paso; los demás van sueltos. Al agotar su aguante bajan (.28 s), quedan escondidos 1,9 s, tiemblan .8 s y se cierran en .08 s con el aguante entero. No se rompen nunca y escondidos no reciben daño. Pasan de 9 a 7 los tentáculos de esa fase, para hacerles sitio.
+- **Columnas de energía (fase 08):** `COLUMN` en `teeth.js`, reglas en `src/rules/lane-columns.js`, dibujo en `lane-show.js` (`fire`) con los efectos del juego. Van de tres en tres, alternando suelo y techo: el pie brilla 1,15 s, sale de golpe, dura 1 s y se apaga. Siempre queda hueco (`free`). No se rompen. A cambio hay un juego de púas, una sierra y un pistón menos. **El archivo del autor (`61.webp`) llegó con un solo fotograma casi vacío**, sin columna; si lo reenvía, usar el suyo.
+- **Tentáculos:** `STALK` en `src/data/stalks.js`: punta a 96 (antes 58), descanso .7 s (antes 1,5), más alcance y más giro, balanceo en reposo (`sway`), y un eslabón cada 1,5 s (antes 2).
+- **Estalactitas de hielo y espinas de lava:** `FLIERS.icicle.hp` de 90 a 180, incluidas las que cierran el paso.
+- **Developer › Stages:** cada fase con su captura real (`src/art/previews/`, sacadas del juego por `node scripts/previews.mjs [fase] [parte/de]`; compilar antes y después). Repetirlas si cambia el aspecto de una fase.
+- **Probado:** 241 pruebas en 37 archivos (nuevo `tests/teeth.test.js`); fotos en el navegador de dientes, columnas, tentáculos y la pantalla; piloto automático: 03 y 08 completas en 7 de 8 partidas (la otra, por límite de tiempo en el jefe), y 05, 06 y 09 hasta el jefe. **Pendiente:** que el autor lo juegue y oiga los sonidos nuevos (`toothdown`, `toothwarn`, `toothsnap`, `columnwarn`, `column`).
 
 ## Espinas de roca de lava (0.39.0)
 - **Petición del autor:** «te paso algunos parecidos a los de hielo pero para las fases de lava», con tres láminas (`art/espina-lava/`): enteras, en trozos y sus tres estados.

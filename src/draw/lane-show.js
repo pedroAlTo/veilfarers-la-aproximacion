@@ -1,6 +1,7 @@
 // What only exists in the Slipstream: capsules, the wave cannon, the Force and the core of the Harvester.
-import { CAPSULE, HARVESTER, GROWTH, LANE, AIMER, SERPENT, PRESS, MODULE, RING } from '../data/index.js';
+import { COLUMN, CAPSULE, HARVESTER, GROWTH, LANE, AIMER, SERPENT, PRESS, MODULE, RING } from '../data/index.js';
 import { eyeOf, gapOf } from '../rules/lane-ring.js';
+import { columnAt } from '../rules/lane-columns.js';
 import { tongue, arch, biting, CY, worth } from '../rules/lane.js';
 import { inside } from '../rules/lane-arsenal.js';
 import { chargedOf, rowsOf, reach } from '../rules/lane-shots.js';
@@ -100,6 +101,11 @@ export function createLaneShow({ A, Nn, E, S, energy, ring, line, box, block, la
     },
     // Tongues of fire: a glow on the ground, then the head goes along the arch and leaves a body of flames.
     fire(g, time, moving) {
+      // The columns of energy: their foot shines and sparks, and then they come out at once, with a burst at each end.
+      for (const v of g.world.columns) {
+        if (!on(v.x, CY, 330)) continue; const s = columnAt(g, v); if (!s) continue; const x = X(v.x), y = Y(v.y), up = -v.side; if (s.warn != null) { energy.burst('gold', x, y, 9 + s.warn * 24 + Math.random() * 6, time * 6, .4 + s.warn * .6); lamp(v.x, v.y, 60 + s.warn * 120, [1.9, 1.3, .5], .4 + s.warn * .7); if (moving && Math.random() < .35 + s.warn * .5) puff({ look: 'spark', x: v.x + (Math.random() - .5) * 26, y: v.y, vx: (Math.random() - .5) * 60, vy: up * (60 + Math.random() * 170 * (.4 + s.warn)), life: .5, c: '#ffd76a' }); continue; }
+        const end = v.y + up * v.high * s.out, h = COLUMN.half * 1.9 * s.thick; energy.column('gold', x, Math.min(y, Y(end)), Math.max(y, Y(end)), h, time); energy.burst('gold', x, y, 30 * s.thick + 10, time * 7, .9); energy.burst('gold', x, Y(end), 24 * s.thick + 8, -time * 9, .95); for (let q = 0; q <= 3; q++) lamp(v.x, v.y + up * v.high * s.out * q / 3, 130, [2, 1.35, .5], s.thick); if (moving && Math.random() < .5) puff({ look: 'spark', x: v.x, y: end, vx: (Math.random() - .5) * 190, vy: -up * Math.random() * 90, life: .4, c: '#ffe9a8' });
+      }
       for (const v of g.world.tongues) {
         if (!on(v.x, 512, v.span + 60)) continue; const t = tongue(g, v); if (!t) continue; const [fx, fy] = arch(v, 0); if (t.warn != null) { for (const [q, r] of [[fx, 26], [arch(v, 1)[0], 15]]) { energy.burst('orange', X(q), Y(fy), r * (.5 + t.warn * 1.3) + Math.random() * 5, time * 5, .5 + t.warn * .5); lamp(q, fy, 60 + t.warn * 110, [2, .9, .25]); } if (moving) for (let i = 0; i < 2; i++) puff({ look: 'spark', x: fx + (Math.random() - .5) * 34, y: fy, vx: (Math.random() - .5) * 50, vy: -v.side * (70 + Math.random() * 130), life: .6, c: '#ffb347' }); continue; }
         // One body of fire, from red outside to white inside, thicker at its foot, with an edge that boils.

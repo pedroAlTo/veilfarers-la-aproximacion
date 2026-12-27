@@ -32,3 +32,4 @@ test('la amenaza no retrocede en el Slipstream, y al final de una partida larga 
   const threat = min => threatAt({ minute: min, depth: 8 }); assert.ok(threat(54) >= 68 && threat(54) <= 80); assert.equal(threatAt({ minute: 12, depth: 2 }), 1 + Math.floor((720 * .45 + 144) / 45));
   const g = newGame({ seed: 3, route: [0, 16] }); g.pending = []; const was = clock(g); for (let i = 0; i < 1200; i++) { g.pending = []; step(g, {}); } assert.ok(g.lane && Math.abs(clock(g) - was) < 1e-6);
 });
+test('cada fase tiene su captura en la pantalla de Developer', async () => { const { existsSync } = await import('node:fs'); for (const r of PHASES) assert.ok(existsSync(new URL(`../src/art/previews/${r.kind}.webp`, import.meta.url)), r.kind); });

@@ -417,6 +417,7 @@ define(['exports'], (function (exports) { 'use strict';
     buzz: { hp: 60, at: 0, r: 30, dmg: 16, speed: 0, xp: 0, fixed: true, lane: true, machine: true },
     piston: { hp: 60, at: 0, r: 28, dmg: 16, speed: 0, xp: 0, fixed: true, lane: true, machine: true },
     serpent: { hp: 60, at: 0, r: 19, dmg: 16, speed: 0, xp: 0, fixed: true, lane: true, machine: true },
+    tooth: { hp: 60, at: 0, r: 16, dmg: 16, speed: 0, xp: 0, fixed: true, lane: true, machine: true },
     icicle: { hp: 60, at: 0, r: 16, dmg: 16, speed: 0, xp: 0, fixed: true, lane: true, machine: true },
     stalk: { hp: 60, at: 0, r: 16, dmg: 16, speed: 0, xp: 0, fixed: true, lane: true, machine: true },
     // Bosses: all of them large, between 340 and 445 units long (their pictures, in draw/giants.js). `at`: the step of the run their life is meant for; found at another, it changes (routes.js).
@@ -494,20 +495,20 @@ define(['exports'], (function (exports) { 'use strict';
   const THEMES = [
     { art: '01', place: 'threshold', name: 'Slipstream: Drowned Docks', text: 'A shipyard that kept growing after its builders died.', boss: 'harvester', tusk: [], has: { beams: 2, saws: 3, pistons: 3, presses: 2, jaws: 0 }, cast: {} },
     { art: '02', place: 'belt', name: 'Slipstream: The Undermine', text: 'Somebody dug here for too long. The digging goes on.', boss: 'oldshaft', tusk: ['prop4'], has: { saws: 3, pistons: 2, walls: 3 }, cast: { scout: 'crusher', dart: 'auger', blade: 'crusher', redeye: 'sentry', ironclad: 'quarry' } },
-    { art: '03', place: 'eater', name: 'Slipstream: The Gullet', text: 'Everything here is alive, and all of it is hungry.', boss: 'gorger', tusk: ['prop3', 'prop5'], has: { stalks: 9, jaws: 0, serpents: 0, saws: 1, pistons: 0, walls: 3, presses: 0 }, cast: { scout: 'rasp', dart: 'parasite', wasp: 'mosquito', blade: 'bonemaw', redeye: 'iris', disk: 'carapace', ironclad: 'hatchery', barrier: 'bonemaw', flak: 'bioturret', rock: 'spikeball', boulder: 'virus', gunner: 'brooder' } },
+    { art: '03', place: 'eater', name: 'Slipstream: The Gullet', text: 'Everything here is alive, and all of it is hungry.', boss: 'gorger', tusk: ['prop3', 'prop5'], has: { teeth: 6, stalks: 7, jaws: 0, serpents: 0, saws: 1, pistons: 0, walls: 3, presses: 0 }, cast: { scout: 'rasp', dart: 'parasite', wasp: 'mosquito', blade: 'bonemaw', redeye: 'iris', disk: 'carapace', ironclad: 'hatchery', barrier: 'bonemaw', flak: 'bioturret', rock: 'spikeball', boulder: 'virus', gunner: 'brooder' } },
     { art: '04', place: 'storm', name: 'Slipstream: The Hollow Choir', text: 'The stones remember a song. Do not listen.', boss: 'oracle', tusk: ['prop3'], has: { jaws: 2, saws: 2, serpents: 2 }, cast: { scout: 'shardling', dart: 'brood', wasp: 'finned', blade: 'fang', redeye: 'umbra', disk: 'iris', ironclad: 'geode', barrier: 'fang', rock: 'spikeball', gunner: 'leviathan' } },
     { art: '05', place: 'hollow', name: 'Slipstream: Glacier Throat', text: 'It is not the cold that moves the ice.', boss: 'observatory', tusk: ['prop3'], has: { icicles: 14, jaws: 0, saws: 2, pistons: 1 }, cast: { scout: 'glider', dart: 'shears', wasp: 'finned', blade: 'shears', redeye: 'glider', ironclad: 'iceberg' } },
     { art: '06', place: 'forge', name: 'Slipstream: Solar Forge', text: 'The star is awake. Fly through its flares, or under them.', boss: 'crucible', tusk: ['prop6'], has: { icicles: 9, stalks: 7, tongues: 7, heat: 9, jaws: 0, saws: 2, pistons: 1, serpents: 0 }, cast: { scout: 'saw', dart: 'lancet', blade: 'lancet', redeye: 'kiln', disk: 'kiln', ironclad: 'smelter', gunner: 'dread' } },
     { art: '07', place: 'garden', name: 'Slipstream: The Overgrowth', text: 'Nobody has pruned it in a thousand years.', boss: 'nightbloom', tusk: ['prop3'], has: { jaws: 3, serpents: 3, walls: 3, pistons: 0 }, cast: { scout: 'briar', dart: 'beetle', wasp: 'mosquito', blade: 'briar', redeye: 'flytrap', disk: 'flytrap', ironclad: 'orchard', barrier: 'flytrap', gunner: 'behemoth' } },
-    { art: '08', place: 'temple', name: 'Slipstream: Sunken Procession', text: 'They built it to keep the sun inside.', boss: 'orrery', tusk: ['prop3'], has: { jaws: 2, saws: 3, presses: 2, pistons: 2 }, cast: { scout: 'horus', dart: 'brood', wasp: 'horus', blade: 'fang', redeye: 'umbra', disk: 'umbra', ironclad: 'ziggurat', barrier: 'fang', gunner: 'dread' } },
+    { art: '08', place: 'temple', name: 'Slipstream: Sunken Procession', text: 'They built it to keep the sun inside.', boss: 'orrery', tusk: ['prop3'], has: { columns: 7, jaws: 1, saws: 2, presses: 2, pistons: 1 }, cast: { scout: 'horus', dart: 'brood', wasp: 'horus', blade: 'fang', redeye: 'umbra', disk: 'umbra', ironclad: 'ziggurat', barrier: 'fang', gunner: 'dread' } },
     { art: '09', place: 'hive', name: 'Slipstream: Amber Combs', text: 'They have heard you. All of them.', boss: 'mandible', tusk: [], has: { stalks: 12, jaws: 0, serpents: 0, walls: 3, pistons: 0, presses: 0 }, cast: { scout: 'lancet', dart: 'beetle', wasp: 'mosquito', blade: 'sickle', redeye: 'beetle', disk: 'carapace', ironclad: 'horn', barrier: 'sickle', flak: 'bioturret', rock: 'spikeball', boulder: 'virus', gunner: 'behemoth' } },
     { art: '10', place: 'datavault', name: 'Slipstream: Cold Storage', text: 'Every light here is somebody it has already read.', boss: 'archivist', tusk: ['prop3'], has: { beams: 4, jaws: 1, saws: 2, pistons: 3, presses: 2 }, cast: { scout: 'checksum', dart: 'vector', wasp: 'vector', blade: 'checksum', redeye: 'vector', ironclad: 'stack', gunner: 'dread' } },
     { art: '11', place: 'reef', name: 'Slipstream: Abyssal Trench', text: 'The coral opens as you pass. It is not for you.', boss: 'shellback', tusk: ['prop6'], has: { jaws: 3, serpents: 3, walls: 2, pistons: 0, presses: 0 }, cast: { scout: 'finned', dart: 'urchin', wasp: 'finned', blade: 'lure', redeye: 'urchin', disk: 'iris', ironclad: 'helix', barrier: 'lure', flak: 'bioturret', rock: 'spikeball', boulder: 'virus', gunner: 'leviathan' } },
     { art: '12', place: 'graveyard', name: 'Slipstream: Red Wake', text: 'The crew left. The engines did not.', boss: 'turbine', tusk: ['prop5'], has: { jaws: 1, saws: 3, pistons: 3, presses: 2, beams: 1 }, cast: { scout: 'mauler', dart: 'hook', blade: 'mauler', redeye: 'sentry', ironclad: 'mutiny' } },
   ];
   // What moves in a stage, unless its place says otherwise. `walls`: blocks that shut the way until they are shot. `isles`: loose ground in the middle.
-  // `presses`: two columns with a saw at each end; they never break, and the way between them moves. `heat`: modules whose edges burn. `stalks`: tentacles that look for the ship (stalks.js). `icicles`: they hang and fall, of ice or of lava rock (icicles.js).
-  const MACHINES = { saws: 2, pistons: 2, serpents: 1, presses: 1, isles: 4, walls: 2, jaws: 2, cores: 5, gates: 1, beams: 0, tongues: 0, heat: 0, stalks: 0, icicles: 0 };
+  // `presses`: two columns with a saw at each end; they never break, and the way between them moves. `heat`: modules whose edges burn. `stalks`: tentacles that look for the ship (stalks.js). `icicles`: they hang and fall, of ice or of lava rock (icicles.js). `teeth`: they shut the way until they are shot; `columns`: of energy, from the ground (teeth.js).
+  const MACHINES = { saws: 2, pistons: 2, serpents: 1, presses: 1, isles: 4, walls: 2, jaws: 2, cores: 5, gates: 1, beams: 0, tongues: 0, heat: 0, stalks: 0, icicles: 0, teeth: 0, columns: 0 };
   // A module of the author, of floor or of ceiling, is 200 units long. `room`: least height left between the two. Pieces are drawn at `scale` units for each pixel.
   const MODULE = { wide: 200, room: 165, quiet: 128, scale: .5 };
   // The cannons that aim: seconds of each part of their cycle. From `lock` on it does not turn any more: the ship can leave its line.
@@ -521,7 +522,7 @@ define(['exports'], (function (exports) { 'use strict';
   const FLIERS = {
     scout: { hp: 9, way: 'sine', v: 150 }, dart: { hp: 9, way: 'loop', v: 210 }, wasp: { hp: 18, way: 'dive', v: 230 }, blade: { hp: 22, way: 'chase', v: 130 }, redeye: { hp: 48, way: 'sine', v: 90, fire: 1.8 },
     disk: { hp: 90, way: 'hold', v: 150, fire: 1.3 }, ironclad: { hp: 130, way: 'hold', v: 110, fire: 1.6, fan: 3, spot: 9 }, rock: { hp: 26, way: 'drift', v: 95 }, boulder: { hp: 130, way: 'drift', v: 62, splits: 'rock' }, barrier: { hp: 120, way: 'chase', v: 60 },
-    flak: { hp: 62, way: 'ground', fire: 1.9 }, aimer: { hp: 74, way: 'aimer', still: true }, saw: { kind: 'buzz', hp: 70, way: 'saw', still: true }, piston: { hp: 110, way: 'piston', still: true }, serpent: { hp: 170, way: 'serpent', still: true }, stalk: { hp: 1, way: 'stalk', still: true, shaped: true }, icicle: { hp: 90, way: 'icicle', still: true, shaped: true }, disc: { kind: 'buzz', hp: 44, way: 'disc' }, spores: { hp: 110, way: 'hatch', fire: 1.1 }, bee: { kind: 'mosquito', hp: 26, way: 'bee', v: 92 }, gunner: { hp: 2600, way: 'mid', v: 70, fire: 1.5 },
+    flak: { hp: 62, way: 'ground', fire: 1.9 }, aimer: { hp: 74, way: 'aimer', still: true }, saw: { kind: 'buzz', hp: 70, way: 'saw', still: true }, piston: { hp: 110, way: 'piston', still: true }, serpent: { hp: 170, way: 'serpent', still: true }, stalk: { hp: 1, way: 'stalk', still: true, shaped: true }, tooth: { hp: 26, way: 'tooth', still: true, shaped: true }, icicle: { hp: 180, way: 'icicle', still: true, shaped: true }, disc: { kind: 'buzz', hp: 44, way: 'disc' }, spores: { hp: 110, way: 'hatch', fire: 1.1 }, bee: { kind: 'mosquito', hp: 26, way: 'bee', v: 92 }, gunner: { hp: 2600, way: 'mid', v: 70, fire: 1.5 },
   };
   // [tile where it enters, who, height, how many, more]. `red`: leaves a capsule, wherever it is alone. One squadron of four or more out of two leaves one when all of it falls.
   const W = (at, who, y, n = 1, more = {}) => ({ at, who, y, n, ...more });
@@ -616,12 +617,12 @@ define(['exports'], (function (exports) { 'use strict';
   // `sizes`: units for each pixel of its picture, never enlarged, and the most and the least links of each size: how many, the room of the place says. `free`: units left open when it stands straight.
   // `bury`: how much higher than its first joint the ground may be, at the edge of the screen. On a slope: `sole`, where the ground is in the picture of its root; `flat`, how uneven the slope may be, in its pixels; `steep`, how much, in radians;
   // `hollow`, the part of what is `under` it, at those depths, that may be empty. `grow`: seconds until it gets a link back; `wait`: while a blow cannot take another one.
-  // `v`: speed of its tip, in units a second: less than that of the ship. `rest`, `reach`: seconds of each part of its cycle; `far`: how much further than its own length it notices the ship.
+  // `v`: speed of its tip, in units a second: a little more than that of a slow ship while it looks for it, but its cycle lets go. `rest`, `reach`: seconds of each part of its cycle; `far`: how much further than its own length it notices the ship. `sway`: how much and how fast it moves about at rest.
   // `bend`: how far each joint turns, back and forth, in radians: the first one, the others and the spike. `pose`: how it stands at rest, as the author mounted it.
   // `skins`: the stages where it is drawn in other colours.
   const STALK = { skins: { '03': 'flesh', '06': 'lava' },
-    sizes: [[.19, 7, 3], [.25, 6, 2], [.31, 5, 1]], free: 62, bury: 24, sole: 245, flat: 150, steep: .35, hollow: .1, under: [8, 22, 36, 50, 66, 84], grow: 2, wait: .22, out: .4,
-    v: 58, rest: 1.5, reach: 3.6, far: 130, bend: { root: [-0.4, .5], link: [-0.3, .72], spike: [-0.4, .95] }, pose: { root: .08, link: .4, spike: .6 },
+    sizes: [[.19, 7, 3], [.25, 6, 2], [.31, 5, 1]], free: 62, bury: 24, sole: 245, flat: 150, steep: .35, hollow: .1, under: [8, 22, 36, 50, 66, 84], grow: 1.5, wait: .22, out: .4,
+    v: 96, rest: .7, reach: 5.2, far: 210, sway: [.2, 2.2], bend: { root: [-0.55, .7], link: [-0.5, .8], spike: [-0.6, 1] }, pose: { root: .08, link: .4, spike: .6 },
     // What can be touched, in pixels from the joint of each piece: x, y and radius. The spike follows its curve down to the tip.
     body: { link: [[-20, -45, 72], [-8, -100, 62]], spike: [[-22, -45, 74], [-45, -130, 58], [-72, -225, 44], [-88, -320, 32], [-82, -400, 20], [-70, -460, 9]], root: [[-30, 30, 78], [-30, 105, 120]] },
   };
@@ -719,6 +720,20 @@ define(['exports'], (function (exports) { 'use strict';
   // `cracks`: the parts of its strength at which its drawing breaks a little more; with none left, each piece falls on its own. `lag`: seconds between one piece and the next, from the tip up.
   const HANG = { ice: ICE, lava: SPINE };
   const ICICLE = { skins: { '05': 'ice', '06': 'lava' }, share: [.36, .62, .47, .72, .3, .55], k: [.146, .35], free: 78, bury: .12, holes: .04, walls: { ice: 5, lava: 3 }, shut: -6, wide: .46, near: [80, 210], fates: ['fall', 'fall', 'scare', 'stay'], warn: 1, g: 620, top: 470, cracks: [.8, .5, .25], lag: .07 };
+
+  // Written by scripts/tooth.py from the author's teeth, in pixels: size, tip, length and solid strips from the tip down.
+  const TEETH = {
+    tooth0: {"w":140,"h":812,"at":[48,0],"long":812,"rows":[[80,89],[64,81],[50,73],[38,66],[28,59],[18,53],[12,48],[1,43],[-5,40],[-12,36],[-18,32],[-23,30],[-27,28],[-29,27],[-35,26],[-37,25],[-41,25],[-43,25],[-45,27],[-44,28],[-45,31],[-45,34],[-45,38],[-47,44]]},
+    tooth1: {"w":190,"h":649,"at":[89,0],"long":649,"rows":[[83,100],[62,93],[46,87],[33,80],[15,75],[2,71],[-9,67],[-21,61],[-31,59],[-40,58],[-44,55],[-48,54],[-63,55],[-68,51],[-71,56],[-76,56],[-80,56],[-83,58],[-85,60],[-81,63],[-89,67],[-88,71],[-87,77],[-87,88]]},
+  };
+
+  // The teeth of the flesh stage (rules/lane-teeth.js, draw/tooth-show.js): they come out of the floor and of the ceiling, from behind the ground, that hides where they begin.
+  // `jaws`: how many places have one from each side, whose tips meet and shut the way; the other teeth are alone, as high as `share` of the room, by turns. `cross`: how far the tips of two go past each other. `k`: most units for each pixel of its picture; `free`: least room left past the tip of one alone.
+  // A blow makes it shake; when it has taken as much as it holds (FLIERS, in lane.js) it goes down in `sink` seconds, to a part `left` of its height; it stays there `low`, trembles `warn`, and shuts at once, in `snap`. The way stays open long enough to go through from where it was shot.
+  const TOOTH = { jaws: 3, share: [.5, .66, .42, .6], cross: 8, k: .46, free: 88, holes: .05, sink: .28, low: 1.9, warn: .8, snap: .08, left: .1 };
+  // The columns of energy of the temple (rules/lane-columns.js): three in each place, one after the other, from the floor and from the ceiling. The ground shines during `warn`, the column comes out at once (`rise`), stays (`hold`) and goes out (`fall`).
+  // `share`: how much of the way it takes, least and most; `free`: room that it always leaves; `half`: half its width.
+  const COLUMN = { period: 4.6, warn: 1.15, rise: .14, hold: 1.05, fall: .35, gap: 118, share: [.55, .74], free: 92, half: 13 };
 
   // The charged shot of each ship in the Slipstream: hold the fire button, let go, and it leaves. None is the same as another.
   // Each one is a list of parts, that rules/lane-shots.js fires:
@@ -1901,6 +1916,11 @@ define(['exports'], (function (exports) { 'use strict';
   "icecrack:lava": [["golpe_roca",0.3,0.8,0,0.12]],
   "loose:lava": [["golpe_roca",0.4,0.55]],
   "shatter:lava": [["exp_escombros",0.35,1.1,1.2,0.12],["golpe_roca",0.3,0.7,0,0.15]],
+  "toothdown": [["golpe_viscoso",0.4,0.8,0,0.12]],
+  "toothwarn": [["scratch_003",0.2,0.45,0,0.15]],
+  "toothsnap": [["golpe_roca",0.45,1.25,0,0.1],["clank",0.25,0.7,0.4]],
+  "columnwarn": [["thruster",0.12,1.7,0.6,0.1]],
+  "column": [["laser4",0.3,0.5,0,0.1],["thruster",0.25,1.1,0.9]],
   "door": [["open_002",0.28,0.5],["open_004",0.16,0.6]],
   "shut": [["close_002",0.24,0.6]],
   "locked": [["error_004",0.22,0.8]],
@@ -1978,6 +1998,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.CAPSULE = CAPSULE;
   exports.CELL = CELL;
   exports.CHARGED = CHARGED;
+  exports.COLUMN = COLUMN;
   exports.CORES = CORES;
   exports.CURRENTS = CURRENTS;
   exports.DEN = DEN;
@@ -2067,10 +2088,12 @@ define(['exports'], (function (exports) { 'use strict';
   exports.STRIDE = STRIDE;
   exports.STYLES = STYLES;
   exports.SURGE = SURGE;
+  exports.TEETH = TEETH;
   exports.THEMES = THEMES;
   exports.THREAT = THREAT;
   exports.TIERS = TIERS;
   exports.TONGUE = TONGUE;
+  exports.TOOTH = TOOTH;
   exports.TOP_RANK = TOP_RANK;
   exports.TRAPPED = TRAPPED;
   exports.UNVEIL = UNVEIL;
