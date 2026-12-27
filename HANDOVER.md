@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.43.1**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.44.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 92 naves (una por cada jefe, y una por cada casa, ancestro y facción), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -195,6 +195,13 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - Las naves que salen con el arma evolucionada tienen el efecto desde el principio.
 - Se explica en el hangar, al desbloquear la nave y en la carta de mejora. Primeros números: el autor los afinará.
 
+## Arte mejorado de las naves 1 a 50 (0.44.0)
+
+- **Paquete `VeilFarers-Flota-01-50`** del autor, que corrige los giros: 39 naves aprobadas (Vanguard a Nacre) y 11 que él marca «en revisión» (40 a 50: Arsenal, Icebreaker, Corsair, Biodome, Dynamo, Obsidian, Ribbon, Comet, Triplane, Raven y Grappler). Puestas las 50; las ilustraciones del menú no han cambiado.
+- **Motores** recolocados sobre las popas nuevas en `src/draw/ships.js` (40 naves). Bastion, Eclipse y Diamond echan ahora llama azul, y Prism y Dynamo violeta, como la luz de sus toberas.
+- `scripts/wings.py` solo cambia sus propias naves en `pieces.json`, así que se puede partir en varios a la vez. El paquete viene en dos carpetas: hay que juntar `vuelo`, `menu` y las listas `flota.json` antes de usarlo.
+- **Pendiente:** el arte corregido del resto de la flota. En Arsenal, Comet y Raven el giro a +60° sale más ancho que a +90°, para que el autor lo mire.
+
 ## Los elementos laterales en las zonas normales (0.43.0)
 
 El autor: «podemos usar estos elementos en las zonas normales también?», «Ponlos en las zonas» y «en zonas normales si te atrapan deberían hacer mas daño que 1hp (…) deberian hacer el daño de un impacto fuerte».
@@ -341,8 +348,7 @@ Todo pedido por el autor. **Los jefes los diseña él: no añadir ni cambiar mec
 ## La flota entera, rehecha (0.34.0)
 
 - **Las 72 naves antiguas llevan ya el arte nuevo del autor** (paquete `VeilFarers-Flota-72`): siete posturas de vuelo e ilustración. Las 92 vuelan igual, y solo hay una forma de dibujarlas. Poder, progreso, condiciones y choques no cambian.
-- **En camino:** el autor ha anunciado el arte mejorado de las naves 1 a 39, en el mismo formato (HTML y zip); al recibirlo, `wings.py` con esos ids.
-- **Es provisional:** el autor avisa de que **algunas animaciones están mal y mandará otra vez esas naves**. Para cambiarlas: `python3 -I scripts/wings.py <carpeta> <ids>` y repasar sus motores en `src/draw/ships.js`. Para muchas a la vez, partir la lista y juntar después `pieces.json`, que se escribe entero.
+- **Es provisional (las 50 primeras, ya cambiadas en la 0.44.0):** el autor avisa de que **algunas animaciones están mal y mandará otra vez esas naves**. Para cambiarlas: `python3 -I scripts/wings.py <carpeta> <ids>` y repasar sus motores en `src/draw/ships.js`. Para muchas a la vez, partir la lista y juntar después `pieces.json`, que se escribe entero.
 - **No se usó el instalador del paquete:** es para la 0.27.3 y tocaría archivos que han cambiado mucho.
 - **Motores:** colocados uno a uno sobre la postura de 90° (`fire`, `back`). Las criaturas sin toberas no llevan llama (*weaver*, *boreal*, *dionaea*, *wasp*, *trench*, *titan*, *sentinel*).
 - **Se pierde lo que era del dibujo viejo:** el dibujo averiado de la Vanguard, el ondular de los animales y las piezas sueltas de Legion y Breaker. Las siete posturas lo sustituyen.

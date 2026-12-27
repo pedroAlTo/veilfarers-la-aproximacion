@@ -30,20 +30,21 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 - ***The Slipstream*.** Tras la primera región, y luego cada tres, se abre un tercer portal en el centro: una fase lateral clásica, con objetos que suben de nivel 1 a 10, disparo cargado y jefe propio. Es opcional; la nave entra con su arma principal, su poder y sus mejoras pasivas, y el resto del arsenal vuelve al salir. Hay doce escenarios, con torretas, sierras, pistones, serpientes y compuertas, y un jefe distinto en cada uno. Hay tres naves; el escudo aguanta un golpe y vuelve a los 2 minutos, y cada golpe más quita entre un cuarto y la mitad del casco. Cada nave tiene su disparo cargado; quien la supera elige un arma élite, y sin perder ninguna gana una nave.
 - **Jefes.** Cada uno llama a sus propias oleadas y tiene sus ataques y defensas; dos duermen hasta que te acercas y tres cambian de forma.
 - **Hard.** Opción en la portada: chocar con las paredes quita el 10 % del casco; en Normal, un 0,5 %.
+- **Dientes y raíces.** El jefe de la fase de carne los hace salir del suelo y del techo, y el del bosque hace lo mismo con raíces.
 - **Jefes con mecánica.** Cada uno se protege a su manera, y hay que descubrirlo jugando: solo hay pistas en la imagen y en el sonido, nunca un texto. *The Trench*, por ejemplo, solo se vence desde su estómago, y *The Hive Queen* cruza la pantalla entera a la carga.
 - **Mueren a lo grande.** El cuerpo de un jefe se desmonta, cae y estalla durante diez segundos antes de la explosión final.
 - **Duro pero justo.** El combate con un jefe va a la velocidad de tu nave: con una lenta, sus avisos, cargas y disparos se frenan en la misma medida.
 - **El Devorador (*The Devourer*).** Llega a los 15 minutos y persigue a la nave. Cada región superada lo retrasa 10 minutos, o más con *Cold Trail* en el taller. Matarlo es casi imposible sin la combinación adecuada; quien lo logra abre su nave y una región nueva.
 - **Trece sucesos y once misiones.** Balizas, sabotaje, rescate, transmisión, caza de ases, escolta, repetidores, sondas, carga explosiva, mensajeros y grietas.
 - **49 armas y 92 naves**, cada una con su velocidad, escudo, blindaje, arma inicial, ventaja y poder. Se coleccionan haciendo cosas especiales. Cada jefe de región da la suya al vencerlo por primera vez; otras piden hazañas o misiones, y once están perdidas en el mapa, tras un muro que se rompe: solo se ve su silueta hasta que se tocan. Al conseguir una, la partida se para y la presenta.
-- **Casas, ancestros y facciones.** Veinte naves, una por cada uno, con ilustración propia. Giran de verdad al volar: al subir enseñan el lomo y al bajar, el vientre.
+- **Casas, ancestros y facciones.** Veinte naves, una por cada uno, con ilustración propia. Como el resto de la flota, giran de verdad al volar: al subir enseñan el lomo y al bajar, el vientre. Las 50 primeras naves llevan ya el arte mejorado del autor.
 - **Mejoras.** Al subir de nivel o abrir un cofre gira la ruleta y se elige una. Azul da 1 nivel, morado 2, dorado 3 y diamante 5. Se llevan hasta 6 módulos.
 - **Arma propia.** El arma con la que sale cada nave llega al nivel 10. Desde el 5 suma un efecto que depende del arma y del color de la nave, cada vez más fuerte.
 - **Evoluciones.** Dos piezas a nivel 5 (módulos o armas) dan una evolución, que se suma a ellas y llega al nivel 10; desde el 5 sirve para otra. Un arma a nivel 5 evoluciona si llevas su módulo. Hay más armas al superar más de 3, 6 y 10 pantallas sin morir.
 - **Cofre diamante.** Un 0,5 % de los cofres: cinco opciones y el doble de probabilidad de calidad alta.
 - **Taller (*Workshop*).** Los núcleos que sueltan élites, jefes y misiones se cambian por mejoras permanentes.
 - ***Upgrades*.** Desde el título: todo lo que has llevado alguna vez. Lo que falta sale tapado.
-- **Trampas de las zonas.** Los elementos de las fases laterales también están en los mapas normales: bocas de dientes, raíces, tentáculos, estalactitas y columnas de energía, según la zona. Que te atrapen es un golpe fuerte; se rompen o se bajan a disparos.
+- **Trampas de las zonas.** Los elementos de las fases laterales también están en ocho de los mapas normales: bocas de dientes, raíces, tentáculos, estalactitas y columnas de energía, según la zona. Que te atrapen es un golpe fuerte; se rompen o se bajan a disparos.
 - **Amenaza.** Los enemigos crecen con el reloj, y desde el minuto 15 cada vez más deprisa: hacia el minuto 54 van por 70. En el Slipstream ese reloj se para.
 - **Obstáculos propios de cada fase lateral.** Bocas de dientes en la carne, abiertas o cerradas; hileras de raíces en el bosque, que funcionan igual; columnas de energía en el templo; tentáculos que crecen y persiguen (carne y lava), y en el panal unos atacan como un aguijón y otros escupen miel; estalactitas de hielo y espinas de lava. Chocar con el terreno quita todo el escudo, o la nave si no queda.
 - **Modo desarrollador.** Botón *Developer* de la portada: eliges jefe (los 30, y el Devorador) o fase (lateral o normal, pestaña *Stages*, cada una con su captura), nave, armas, mejoras, nivel, minuto y el reloj del Devorador, y empiezas delante de él. Nada de eso cuenta para los récords ni desbloquea naves.
@@ -74,7 +75,7 @@ Decisiones, estado y pendientes: [HANDOVER.md](HANDOVER.md).
 
 `npm install`, `npm run dev`, `npm test`, `npm run build`. Para volver a recortar las láminas: `python3 scripts/cut.py` (Pillow y numpy, alrededor de un minuto) y `python3 scripts/kit.py` para el metal de los menús.
 
-Naves del autor con alabeo, nuevas o para cambiar el dibujo de una: `python3 -I scripts/wings.py <carpeta del paquete> [ids]`. Los pasos están en [HANDOVER.md](HANDOVER.md), en *Naves que alabean*.
+Naves del autor con alabeo, nuevas o para cambiar el dibujo de una: `python3 -I scripts/wings.py <carpeta del paquete> [ids]` (se puede partir en varios a la vez, cada uno con sus ids). Los pasos están en [HANDOVER.md](HANDOVER.md), en *Naves que alabean*.
 
 `node tests/bot.js 1 8 1 1 vanguard`: el piloto automático juega las semillas 1 a 8. Con el cuarto número a 0 elige las mejoras al azar; el último dato es la nave.
 
