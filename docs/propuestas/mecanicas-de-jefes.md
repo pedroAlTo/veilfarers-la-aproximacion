@@ -146,7 +146,7 @@ Regla común que propongo, sacada de tu ejemplo: *para hacer daño hay que meter
 - *Propuesta:* se abre solo en la oscuridad. **Disparar da luz y la cierra**: hay que acercarse sin disparar y soltar el disparo cargado dentro de la flor.
 - *Castigo:* el polen te frena y las raíces cierran el paso.
 
-**28. The Ouroboros** (Sunken Procession) ✔
+**28. The Ouroboros** (The Eclipse Way) ✔
 - *Hoy:* lanza sierras.
 - *Propuesta:* gira en anillo con un solo hueco. **Hay que cruzar el hueco y atacar desde el centro**, girando con él.
 - *Castigo:* se muerde la cola y el anillo se cierra: medio casco.

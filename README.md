@@ -1,4 +1,4 @@
-# Veilfarers Survivors: The Approach (0.49)
+# Veilfarers Survivors: The Approach (0.50)
 
 Juego de naves en 2D con exploración y mejoras al estilo de *Vampire Survivors*. Se juega en local. **Los textos del juego están en inglés**; esta documentación, en español.
 
@@ -55,6 +55,7 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 - **Trampas de las zonas.** Los elementos de las fases laterales también están en ocho de los mapas normales: bocas de dientes, raíces, tentáculos, estalactitas y columnas de energía, según la zona. No siempre actúan, y avisan con más tiempo a las naves lentas. Que te atrapen es un golpe fuerte; se rompen o se bajan a disparos.
 - **Amenaza.** Los enemigos crecen con el reloj, y desde el minuto 15 cada vez más deprisa: hacia el minuto 54 van por 70. En el Slipstream ese reloj se para.
 - **Obstáculos propios de cada fase lateral.** Bocas de dientes en la carne, abiertas o cerradas; hileras de raíces en el bosque, que funcionan igual; columnas de energía en el templo; tentáculos que crecen y persiguen (carne y lava), y en el panal unos atacan como un aguijón y otros escupen miel; estalactitas de hielo y espinas de lava. Chocar con el terreno quita todo el escudo, o la nave si no queda.
+- **The Eclipse Way.** La fase lateral del templo es una avenida al aire libre sobre una ciudad en ruinas, con ocho distritos que cambian de orden en cada partida, monumentos de mármol que hay que sobrevolar y, al final, las puertas del templo donde espera *The Ouroboros*.
 - **Modo desarrollador.** Botón *Developer* de la portada: eliges jefe (los 30, y el Devorador) o fase (lateral o normal, pestaña *Stages*, cada una con su captura), nave, armas, mejoras, nivel, minuto y el reloj del Devorador, y empiezas delante de él. Nada de eso cuenta para los récords ni desbloquea naves.
 - **Segador.** A los 18 minutos en una región aparece el Reaper, que no muere.
 
@@ -69,7 +70,7 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 | `src/draw/` | Dibujo con WebGL2: naves, enemigos, energía, fuego, paredes, luces e iconos |
 | `src/screens/` | Título, taller, colección, mejoras, marcador, avisos, pausa y mando |
 | `src/controls/`, `src/sound/`, `src/styles/` | Mando y teclado, sonido, estilos |
-| `src/art/` | Dibujos ya recortados. Los escriben `scripts/cut.py` y, los de la fase lateral, `scripts/modules.py`, y, los jefes por piezas, `scripts/rigs.py`, y los adornos de los muros, `scripts/walls.py`; la miel y las abejas, `scripts/honey.py`; los tentáculos (panal, carne y lava), `scripts/stalk.py`; los carámbanos, `scripts/icicle.py`; las espinas de lava, `scripts/spine.py`; las naves que alabean, `scripts/wings.py`; los retratos del visor, `scripts/comms.py` |
+| `src/art/` | Dibujos ya recortados. Los escriben `scripts/cut.py` y, los de la fase lateral, `scripts/modules.py`, y, los jefes por piezas, `scripts/rigs.py`, y los adornos de los muros, `scripts/walls.py`; la miel y las abejas, `scripts/honey.py`; los tentáculos (panal, carne y lava), `scripts/stalk.py`; los carámbanos, `scripts/icicle.py`; la avenida del eclipse y su templo, `scripts/avenue.py`; las espinas de lava, `scripts/spine.py`; las naves que alabean, `scripts/wings.py`; los retratos del visor, `scripts/comms.py` |
 | `art/` | Láminas, naves, entornos e iconos originales |
 | `docs/propuestas/` | Ideas por aprobar y guiones. De ahí, en el juego solo están los capítulos 1 y 2 y las frases en vuelo. `guion-historia.md` es el borrador del modo historia, para que lo edite el autor, `guion-capitulo-1.md` y `guion-capitulo-2.md` sus dos primeros capítulos con todos los diálogos, `guion-personajes.md` las fichas de los personajes y `guion-en-vuelo.md` lo que dice cada uno durante la partida |
 | `docs/evoluciones/` | Kit para diseñar armas, módulos y evoluciones (abrir `index.html`). No forma parte del juego |

@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.49.1**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.50.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 95 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), los dos primeros capítulos del modo historia, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -199,6 +199,27 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - El efecto no actúa en el Slipstream, como las evoluciones; el daño extra sí.
 - Las naves que salen con el arma evolucionada tienen el efecto desde el principio.
 - Se explica en el hangar, al desbloquear la nave y en la carta de mejora. Primeros números: el autor los afinará.
+
+## The Eclipse Way: la avenida y el templo (0.50.0)
+
+El autor rehízo la fase lateral del templo y mandó dos paquetes: *VeilFarers-Templo-Modular* («Templo del Eclipse») y *VeilFarers-Avenida-Vuelo* («La vía del eclipse»). «Esto es mucho mejor para las fases laterales.» Y después: «en realidad la vía del eclipse es la mejor, pero algo de la anterior creo que se puede usar».
+
+- **La avenida es la fase** (tres cuartos del camino, 52 de los módulos). Cielo con el eclipse, dos planos de ciudad en ruinas, las torres y la calle, cada uno a su ritmo y con la sombra del visor del autor. No hay techo; el suelo es la línea ámbar.
+- **Del templo se usan dos cosas:** seis piezas sueltas, como monumentos sólidos sobre la calle, y su sala con techo para el último tramo, tras las puertas. Allí espera The Ouroboros, **sin ningún cambio en su mecánica**.
+- **Qué es sólido se distingue por la luz:** a plena luz, lo que choca (calle, escaleras, monumentos); en sombra, el decorado, también el arco de las puertas.
+- **Ocho distritos** en distinto orden en cada partida: los seis del autor y dos más hechos con sus mismas piezas (idea mía).
+- **Al aire libre nada cuelga:** las torretas que el guion pone en el techo pasan a la calle, separadas al menos 100 unidades entre sí. Nadie vuela ni cae por debajo de la calle; pistones y serpientes salen de ella.
+- **Misma cantidad de obstáculos que antes** (unos 13, más 21 columnas de energía): cambia el sitio, no la dificultad. Con el piloto de pruebas, que aprendió a ver los monumentos, se llega al jefe tantas veces como antes.
+- Decisiones mías, por comentar: el nombre *The Eclipse Way*, el reparto avenida/templo y los dos distritos añadidos. La región normal *Eclipse Temple* no cambia.
+
+**Dónde está**
+
+- `scripts/avenue.py`: importa los dos paquetes (`python3 -I scripts/avenue.py <avenida> <templo>`, 2 s). Escribe `src/art/stages/08/`, `src/data/avenue-map.js` y lo sólido de la 08 en `lane-masks.js` y `lane-solid.js`. No pinta nada: recorta y reduce.
+- `src/data/avenue.js`: medidas (en píxeles del visor del autor, dos por unidad), distritos y monumentos. `src/rules/avenue.js`: el mapa y la altura de la calle. `src/draw/avenue.js`: el dibujo. En `src/data/lane.js`, `open` dice qué hay al aire libre y `has` qué hay bajo techo.
+- La calle se pinta una vez por tramos de 1024 píxeles a la resolución de la pantalla.
+- El mármol claro va algo más oscuro y sin brillo propio, salvo sus lámparas (`PALE` en `src/draw/pictures.js`): si no, se quemaba y perdía el detalle.
+- Las compuertas de todas las fases laterales llegan ya hasta el borde: antes su columna se cortaba a 15 unidades.
+- Pruebas: `tests/avenue.test.js`.
 
 ## Modo historia, capítulos 1 y 2 (0.48.0)
 
@@ -740,7 +761,7 @@ Datos en `src/data/lane.js` (números, guion, `THEMES`, jefes), siluetas en `lan
 | Glacier Throat | 05 | Carámbanos que cuelgan, caen y cierran el paso (0.38.0) | The Glacier Lance (saca torretas) |
 | Solar Forge | 06 | Tentáculos de lava (0.38.0), lenguas de fuego y bordes que arden | The Crucible (llamaradas) |
 | The Overgrowth | 07 | Helechos, serpientes, muros | The Nightbloom (aspira) |
-| Sunken Procession | 08 | Columnas, sierras, compuertas | The Ouroboros (cruzar el hueco del anillo) |
+| The Eclipse Way (antes *Sunken Procession*) | 08 | Avenida al aire libre y sala del templo (0.50.0, sección propia): columnas, monumentos, sierras | The Ouroboros (cruzar el hueco del anillo) |
 | Amber Combs | 09 | Tentáculos (0.37.0), muros | The Hive Queen (rayos, abejas y miel) |
 | Cold Storage | 10 | Láseres, pistones | The Archivist (saca torretas) |
 | Abyssal Trench | 11 | Coral, serpientes | The Lurker (espiral de luz) |
@@ -934,6 +955,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - En la 0.20.3: hojas de piezas comparadas una a una con las anteriores (solo cambian las del recorte arreglado), 16 regiones en navegador, y la página de revisión: decidir, aceptar propuestas, deshacer, recargar, guardar, abrir y copiar.
 - En la 0.21.0: 10 regiones vistas en navegador con sus colores nuevos; la página de dirección de arte (vista del juego, controles, deshacer, copiar); teñir cuesta unos 3 ms por enemigo y hasta 15 los más grandes, una vez por región. Sin comprobar: partida larga jugada a mano y tarjeta gráfica real.
 - En la 0.23.0: los 21 grupos de pruebas; en navegador, los rayos, las abejas, la cúpula, la miel cayendo, en el suelo y sobre la nave, varios disparos cargados, el hangar, y el botón de borrar. Las reglas de los 57 disparos cargados se prueban en Node; en imagen solo se vieron seis. Sin comprobar: partida larga a mano, tarjeta gráfica real y sonidos nuevos de oído.
+- En la 0.50.0: la avenida entera en navegador a 1366, 1600 y 2560 de ancho, las puertas, la sala, una compuerta y el jefe; dibujarla tarda lo mismo que otra fase lateral. Los 47 grupos de pruebas. Sin comprobar: partida a mano y tarjeta gráfica real.
 
 ## Pendiente
 - **Plan del autor antes de Godot (24-12).** Hecho en la 0.20: fase lateral y jefes. Las oleadas están bien como están: no añadir más. **Arte (0.21):** revisión aplicada. La dirección de arte está cerrada desde la 0.22.1; ahora el autor rehace las naves con ese estilo.

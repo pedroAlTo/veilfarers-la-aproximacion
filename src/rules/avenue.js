@@ -1,0 +1,13 @@
+// The avenue of the eclipse: its districts, one after the other, and the line of its ground. Numbers in data/avenue.js; how it looks, in draw/avenue.js.
+import { AVENUE as V, MODULE } from '../data/index.js';
+import { rng, shuffle } from './world.js';
+const CELL = 5;
+// Where each part of a district begins, in pixels: street, arches, stairs, square, stairs down, and its end.
+export const partsOf = (o, u) => { const v = u + V.run, w = v + o.n * V.bay, q = w + V.stairs, r = q + V.plaza; return [u, v, w, q, r, r + V.stairs]; };
+export function avenue(seed) {
+  const all = shuffle(V.districts, rng(seed * 6151 + 23)), end = V.gate * MODULE.wide * 2, zones = []; let u = 0; for (const o of all) { const at = partsOf(o, u); zones.push({ ...o, at, high: V.street - V.rise[o.level] }); u = at[5]; }
+  // `line`: the points where the ground turns; it comes from behind the edge of the screen, and its last stretch is the street that leads to the gates.
+  const line = [[-V.before, V.street], ...zones.flatMap(({ at: [, , w, q, r, e], high }) => high === V.street ? [] : [[w, V.street], [q, high], [r, high], [e, V.street]]), [end, V.street], [end + V.steps, V.floor]];
+  const street = new Float32Array(Math.ceil((end + V.steps) / 2 / CELL)); let k = 0; for (let i = 0; i < street.length; i++) { const x = (i + .5) * CELL * 2; while (k < line.length - 2 && x > line[k + 1][0]) k++; const [x0, y0] = line[k], [x1, y1] = line[k + 1]; street[i] = (y0 + (y1 - y0) * Math.min(1, Math.max(0, (x - x0) / (x1 - x0)))) / 2; }
+  return { zones, line, end, last: u, street, gate: V.gate };
+}
