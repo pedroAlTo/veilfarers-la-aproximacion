@@ -332,7 +332,7 @@ Los que aparecen y desaparecen. Para ellos tu libro pide tres cosas más: qué l
 
 ### Lisa Park (`lisa-park`) · mecánica · PE 103
 *Sobrevivir; si aprieta, saldar cuentas.*
-- **Se ve.** Cansada, divertida, siempre un paso por delante. **No encaja:** se ríe de los chistes antes de que acaben, y pregunta cosas que ya sabe.
+- **Se ve.** Cansada, divertida, siempre un paso por delante. **No encaja:** se ríe de los chistes antes de que acaben. **Se sabe de memoria cómo eres tú, no los sitios:** fuera del bucle, todo es nuevo.
 - **Quiere** escribir una línea en su cuaderno: *Day 179.* Lema: *There is only this.*
 - **Herida.** Aceptó una caja que no estaba en la lista de carga, porque pagaban por adelantado. **Lo mismo que los Marrow.** El bucle le ha quitado a dos compañeros, y a esos ya no los devuelve.
 - **Voz.** Coloquial, de taller, sin terminar las frases. **Tic:** dice la hora exacta de lo que va a pasar.
@@ -341,7 +341,7 @@ Los que aparecen y desaparecen. Para ellos tu libro pide tres cosas más: qué l
 - **Trama.** Ha dejado a otra Lisa en el bucle, y piensa volver a por ella.
 - **Con los demás.** Se lleva bien con todos, porque ya sabe cómo. Con Setsu no, y no sabe por qué.
 - **Cambia.** Pasa algo que no conocía, y se echa a reír.
-- **Ante una puerta cerrada:** *Left side sticks. Kick it. Lower. …You always ask how I know.*
+- **Ante una puerta cerrada:** *You're about to kick it. …There it is.*
 
 ### Vashti (`amaranth`) · archivo · PE 97
 *Creer; si aprieta, mandar.*

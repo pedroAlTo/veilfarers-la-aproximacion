@@ -467,7 +467,7 @@ Para que juzgues el tono. Aquí se juega con Juno.
 ## 14. Cómo se contaría en el juego
 
 - **Antes y después de cada región:** la consola grande, de dos a seis frases, y se puede saltar.
-- **En vuelo:** frases sueltas por radio, con la consola pequeña y sin parar la acción. Cada personaje tiene tres versiones por suceso, sacadas de su ficha. Nunca durante un aviso de jefe.
+- **En vuelo:** frases sueltas por radio, con la consola pequeña y sin parar la acción. Cada personaje tiene tres versiones por suceso, sacadas de su ficha (`guion-en-vuelo.md`). Nunca durante un aviso de jefe.
 - **Los diálogos no explican mecánicas de los jefes.** Se siguen descubriendo jugando.
 - **Al morir:** vuelta a las 14:27 y una frase distinta cada vez, pero se sigue desde el capítulo en curso.
 - **La mayoría de las decisiones se toman volando:** el portal por el que entras, lo que destruyes, a quién escoltas, lo que entregas. Las de diálogo enseñan la frase exacta que se va a decir, dos opuestas, y siempre se puede callar.
