@@ -157,6 +157,8 @@ Escrito entero, con sus diálogos, en `guion-capitulo-1.md`.
 
 ### Capítulo 2. *Dead Reckoning* — dos llamadas
 
+Escrito entero, con sus diálogos, en `guion-capitulo-2.md`.
+
 - **A. Asteroid Belt · Quebranta.** Un carguero minero partido en dos: Tikka y Hask.
 - **B. Ship Graveyard · The Red Admiral.** Una baliza de carreras entre cientos de cascos: Ivo y Seventh Thread.
 - **Hask no es un desconocido.** Es el amigo que llamó en el capítulo 1. En A lo encuentran junto a la radio, con dos platos puestos. En B, es el prisionero que ofrece Corvane.
@@ -166,8 +168,9 @@ Escrito entero, con sus diálogos, en `guion-capitulo-1.md`.
 - **Se aprende.** No son los únicos, y no todos son de su tiempo.
 - **Decisiones**
   - *Ruta.* A quién rescatas. A los otros dos los recoge Corvane.
-  - *Sistema. La baliza falsa.* Corvane atrae con ella a los perdidos para desguazarlos. También es la única luz que hay ahí fuera. *Destruirla* evita más víctimas y dispersa a los que esperaban junto a ella. *Dejarla* los mantiene juntos, y a su alcance.
-  - *Revelar. ¿Cómo cruza vuestra nave?* Corvane ofrece un prisionero a cambio de saberlo. *Decírselo* salva a alguien hoy, y en el capítulo 7 viene a por la caja. *Callar* o *mentir* lo deja sin su prisionero, y a vosotros con esa cara en la memoria.
+  - *Sistema. La baliza falsa.* Repite *all clear* con la voz de Ivo, que lo transmitió para no perder una apuesta. Corvane la copió y atrae con ella a los perdidos para desguazarlos. También es la única luz que hay ahí fuera. *Destruirla* evita más víctimas y dispersa a los que esperaban junto a ella. *Dejarla* los mantiene juntos, y a su alcance.
+  - *Revelar. ¿Cómo cruza vuestra nave?* Corvane ofrece un prisionero a cambio de saberlo. *Decírselo* salva a alguien hoy, y en el capítulo 7 viene a por la caja. *Mentir* también lo salva, y parece gratis: Corvane prueba la mentira en un casco que no está vacío, y se sabe en el 7. *Callar* lo deja sin rescate, y a vosotros con esa cara en la memoria.
+  - *Acto. El eco.* La cara nueva espera respuesta, igual que esperó la llamada de Hask. *Contestar* hace ruido y descubre que no es un eco. *No contestar* conserva la ventaja, y la explicación cómoda.
 
 ### Capítulo 3. *A Name for It* — dos llamadas
 
@@ -280,6 +283,7 @@ Escrito entero, con sus diálogos, en `guion-capitulo-1.md`.
 | Lanzadera o repetidor | Cap. 2: el casco de la lanzadera, o alguien que oyó la alarma | Cuántos supieron qué pasaba |
 | Rutas | Quién hay a bordo, y qué sabéis | Quién ayuda en el cap. 8 |
 | Baliza falsa | Cap. 7: con cuántas naves viene Corvane | Los que esperaban junto a ella |
+| El eco | Cap. 3: el Devorador llega antes. Cap. 6: Celestia lo nota | La última página, si es Juno quien contestó siempre |
 | Los cien años | Cap. 6: el Devorador lo repite | Quién contesta a la llamada |
 | Colmena o cristal | Cap. 4: el Devorador llega antes o después | Los dormidos, o sus voces |
 | El artefacto | Cap. 4: Lisa os habla de otra manera | La tripulación del *Prosperity* |

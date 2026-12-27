@@ -69,7 +69,7 @@ Tu referencia: *Farscape* y *Guardians of the Galaxy*. Tomo cómo se tratan, no 
 
 | Capítulo | Según quién vaya a bordo |
 | --- | --- |
-| 4 | **Tikka** borra el choque del registro de la nave, y sin ese dato os perdéis. **Ivo** roba la lanzadera para ir a su baliza |
+| 4 | **Tikka** borra el choque del registro de la nave, y sin ese dato os perdéis. **Ivo** roba la lanzadera para ir a por quien saltó detrás |
 | 5 | **Odile** ofrece la caja al mejor postor, y contesta Corvane. **Caelis** encierra a la tripulación hasta saber quién apagó la red |
 | 6 | **Setsu** abre la caja de noche. **Vashti** encuentra la firma y se la calla. **Imani** ha escrito un informe sobre todos. **Eventide** ha cambiado el rumbo para evitar un final |
 | 6 | **Varga** va a por Leandro. **Nyx** aparece dentro de la bodega cerrada |
@@ -255,8 +255,8 @@ Los que aparecen y desaparecen. Para ellos tu libro pide tres cosas más: qué l
 ### Ivo (`pilot`) · piloto · PE 1
 *Saldar cuentas con el Velo; si aprieta, sobrevivir.*
 - **Se ve.** Presume de todas sus carreras. **No encaja:** de la única que ganó no habla.
-- **Quiere** volver a la baliza siete y apagarla. Lema: *Race you.*
-- **Herida.** Saltó el primero, vio que el paso no era bueno y transmitió *all clear* para no perder la apuesta. Quien saltó detrás lo creyó. Una flota entera, también.
+- **Quiere** apagar todas las luces que repiten su voz, y encontrar a quien saltó detrás. Lema: *Race you.*
+- **Herida.** Saltó el primero, vio que el paso no era bueno y transmitió *all clear* para no perder la apuesta. Quien saltó detrás lo creyó. Una flota entera, también: la de Corvane, que copió su voz y hoy la usa de cebo (capítulo 2).
 - **Voz.** Deprisa, en segunda persona, provocando. **Tic:** se atasca justo antes de la palabra *clear*.
 - **Cede si** lo tratas como a un piloto y no como a un chaval.
 - **A bordo.** Apuesta por todo. Debe dinero a media nave, en una moneda que ya no existe.
