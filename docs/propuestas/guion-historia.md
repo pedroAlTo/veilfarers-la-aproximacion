@@ -14,6 +14,7 @@ Borrador para que lo edites: tacha, cambia y añade donde quieras. Nada de esto 
 - Los demás son **viajeros perdidos**: de antes de las perlas, o atrapados por algún suceso del Velo. Se les va **rescatando del estasis** y sirven para contar el mundo.
 - Un **informante ailuran** investiga lo que pasa y oculta quién es. Habla con gente de antes de que se descubriera su raza y teme lo que ocurra si los descubren antes de tiempo. **Sigue a los hermanos escondido en su propia nave** (aprobado).
 - **El Devorador es una criatura colosal.** El personaje del visor es la **versión antropomórfica** que usa para establecer contacto. **Habla solo con frases robadas a los demás** (aprobado).
+- **El corsario del abrigo rojo es *The Red Admiral*,** el jefe de Ship Graveyard (aprobado).
 - **El visor dice quién está a bordo:** en color quien va en la misma nave, en holograma quien habla desde otra. No depende de la distancia en el mapa: es como funcionan las comunicaciones en tus libros.
 - Hasta un jefe final, con **uno o dos finales** según lo que hagas y decidas.
 
@@ -65,7 +66,7 @@ Kai y Juno Marrow llevan una caja sin destinatario a Threshold Station. A las 14
 
 Ninguno es malo porque sí. Cada uno empuja hacia un final.
 
-**Commander Corvane** (`corsair`), *The Red Admiral*. Intentó cruzar sin perla el primer año tras el Silencio y perdió su flota entera. Lleva una eternidad en Ship Graveyard construyendo naves con los restos de las demás. No despierta a los dormidos: los usa de piezas. **Quiere la puerta abierta a cualquier precio.** Educado, fúnebre, casi simpático.
+**Commander Corvane** (`corsair`), *The Red Admiral*. Intentó cruzar sin perla el primer año tras el Silencio y perdió su flota entera. Lleva una eternidad en Ship Graveyard construyendo naves con los restos de las demás. No despierta a los dormidos: los usa de piezas. **Quiere la puerta abierta a cualquier precio.** Educado, fúnebre, casi simpático. Su pelea se queda como está, y explica que vuelva: vencerlo en el capítulo 2 le cuesta la nave, no la vida, y se construye otra con restos.
 > `corsair` (*complicity*): Every hull here was somebody's last mistake. I merely tidy up.
 
 **Matriarch Sorrel** (`thornbind`), de la Alianza Thornbind, los que protegen los jardines de lo que los devoraría. Es muy anterior a la red. Su arboleda recuerda la última vez que el Devorador oyó a una civilización hablar tan alto. **Quiere la puerta cerrada a cualquier precio.** Tiene razón en casi todo, y eso la hace peor.
@@ -178,6 +179,7 @@ Ocho capítulos sobre regiones y jefes que ya existen. Cada uno: entrada del dia
 - **Qué pasa.** Despiertan a Okoro, que estaba en la sala de emergencias a las 14:26. Encaja las dos mitades: alguien dio la orden de apagar desde una nave con una caja precursora. La nave roja que recuerda es la suya.
 - **La pelea.** Kai quiere usar la caja para volver a casa. Juno entiende que, si vuelven, llevan al Devorador detrás. Es la única vez que se hacen daño.
 - **Suceso de guion.** Corvane ataca en ese momento. Si callasteis en el capítulo 3, él lo cuenta por radio y parte de la tripulación deja de ayudar. Persecución por *Red Wake*, con Ivo o Varga en el segundo asiento si están.
+- **Con quien ya lo venció** en el capítulo 2, Corvane lo recuerda y se lo toma como algo personal. Con quien fue por el otro camino, es la primera vez que se ven las caras.
 - **Decisión 4: Corvane cae.** ¿Se le deja en su cementerio o se le sube a bordo?
 - **Atajo secreto.** *The Long Throat* y *The Under-Gullet* salen de esta región, y pueden llevar al capítulo 8 con ventaja.
 
@@ -278,4 +280,3 @@ Para que juzgues el tono. Aquí se juega con Juno.
 1. **¿El jugador puede ver que Contact es un gato?** La silueta lo dice desde el primer minuto. Mi propuesta: sí, y que los únicos que no lo pillan sean los hermanos.
 2. **Nombres** de los hermanos y de los demás.
 3. **¿Dos vueltas para rescatar a todos,** o que quepan en una?
-4. **¿Corvane es el jefe *The Red Admiral*?** Coinciden el abrigo y el ancla.
