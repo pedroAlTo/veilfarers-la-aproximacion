@@ -20,7 +20,7 @@ const rangeOf = (f, i) => i === f.links ? S.bend.spike : i ? S.bend.link : S.ben
 const poseOf = (f, i, P = S.pose) => i === f.links ? P.spike : i ? P.link ?? (i <= f.links / 2 ? P.low : P.high) : P.root;
 export const tipOf = f => { const [x, y, a] = joints(f).at(-1), t = S.body.spike.at(-1); return [x + (t[0] * Math.cos(a) - t[1] * Math.sin(a)) * f.k, y + (t[0] * Math.sin(a) + t[1] * Math.cos(a)) * f.k]; };
 export function moveStalk(g, f, dt) {
-  if (!f.bend) { f.habit = S.habits[g.lane.theme.art] || 'chase'; f.links = f.habit === 'sting' ? f.most : Math.min(S.least, f.most); f.young = f.links < f.most; f.fresh = 1; f.bend = Array.from({ length: f.links + 1 }, (_, i) => poseOf(f, i)); f.lack = f.sore = f.wind = 0; f.load = 0; f.s = 'rest'; }
+  if (!f.bend) { f.habit ||= S.habits[g.lane.theme.art]?.[0] || 'chase'; f.links = f.habit === 'sting' ? f.most : Math.min(S.least, f.most); f.young = f.links < f.most; f.fresh = 1; f.bend = Array.from({ length: f.links + 1 }, (_, i) => poseOf(f, i)); f.lack = f.sore = f.wind = 0; f.load = 0; f.s = 'rest'; }
   f.sore = Math.max(0, f.sore - dt); f.fresh = Math.min(1, f.fresh + dt / S.out);
   const p = g.player, tx = f.x0 - p.x, ty = (p.y - f.y0) * f.side, away = Math.hypot(tx, ty), whole = (f.most * STEP + TIP) * f.k, seen = f.x0 < right(g) + 40 && !(g.lane.down > 0) && tx > -120, near = seen && away < whole + S.far;
   // The first time it only grows when the ship is near. What is cut off comes back always.

@@ -60,7 +60,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
     put(has.gates, 70, (x, up, down) => w.gates.push({ x, y: (up + down) / 2 }), 200); put(has.cores, 34, (x, up, down) => w.cores.push({ x, y: up + (down - up) * (.3 + r() * .4) }), 150);
     // The edges that burn: only where the ground is not steep.
     if (has.heat) { const flat = []; for (let i = 4; i < hall - 2; i++) for (const side of [-1, 1]) { const line = Array.from({ length: 21 }, (_, k) => ground(w, X0 + i * data.MODULE.wide + k * 10 - (k === 20 ? 1 : 0), side)); if (Math.max(...line) - Math.min(...line) < 75) flat.push([i, side]); } while (flat.length && w.heat.length < has.heat) w.heat.push(...flat.splice(pick(flat.length), 1)); }
-    w.posts = w.machines.filter(m => m.role === 'saw' || m.role === 'piston' || m.role === 'tooth').map(m => m.x); w.machines.sort((a, b) => a.x - b.x); w.decor[region] = []; w.version++;
+    w.posts = w.machines.filter(m => m.role === 'saw' || m.role === 'piston' || m.role === 'tooth').map(m => m.x); w.machines.sort((a, b) => a.x - b.x); w.machines.filter(m => m.role === 'stalk').forEach((m, i) => { const all = data.STALK.habits[theme.art]; m.habit = all[(i + (i >> 1)) % all.length]; }); w.decor[region] = []; w.version++;
   }
   // The surface of the floor (side 1) or of the ceiling (-1) at a point, whatever floats between them.
   function ground(w, x, side) { const { CY, HALF } = span$2(); let y = CY + side * (HALF - 3); while (Math.abs(y - CY) < HALF && solidAt(w, x, y)) { y -= side * 4; if (y * side < CY * side) break; } return y; }
@@ -624,7 +624,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   const poseOf = (f, i, P = data.STALK.pose) => i === f.links ? P.spike : i ? P.link ?? (i <= f.links / 2 ? P.low : P.high) : P.root;
   const tipOf = f => { const [x, y, a] = joints(f).at(-1), t = data.STALK.body.spike.at(-1); return [x + (t[0] * Math.cos(a) - t[1] * Math.sin(a)) * f.k, y + (t[0] * Math.sin(a) + t[1] * Math.cos(a)) * f.k]; };
   function moveStalk(g, f, dt) {
-    if (!f.bend) { f.habit = data.STALK.habits[g.lane.theme.art] || 'chase'; f.links = f.habit === 'sting' ? f.most : Math.min(data.STALK.least, f.most); f.young = f.links < f.most; f.fresh = 1; f.bend = Array.from({ length: f.links + 1 }, (_, i) => poseOf(f, i)); f.lack = f.sore = f.wind = 0; f.load = 0; f.s = 'rest'; }
+    if (!f.bend) { f.habit ||= data.STALK.habits[g.lane.theme.art]?.[0] || 'chase'; f.links = f.habit === 'sting' ? f.most : Math.min(data.STALK.least, f.most); f.young = f.links < f.most; f.fresh = 1; f.bend = Array.from({ length: f.links + 1 }, (_, i) => poseOf(f, i)); f.lack = f.sore = f.wind = 0; f.load = 0; f.s = 'rest'; }
     f.sore = Math.max(0, f.sore - dt); f.fresh = Math.min(1, f.fresh + dt / data.STALK.out);
     const p = g.player, tx = f.x0 - p.x, ty = (p.y - f.y0) * f.side, away = Math.hypot(tx, ty), whole = (f.most * STEP$1 + TIP) * f.k, seen = f.x0 < right(g) + 40 && !(g.lane.down > 0) && tx > -120, near = seen && away < whole + data.STALK.far;
     // The first time it only grows when the ship is near. What is cut off comes back always.

@@ -22,18 +22,18 @@ test('su base está en el borde de la pantalla, o en una ladera y girada como el
     let far = -1e9; for (let u = -190; u <= 60; u += 10) far = Math.max(far, surface(w, o.x + u, -o.side) * o.side); const f = { ...o, x0: o.x, y0: o.y, links: o.most, fresh: 1, bend: Array.from({ length: o.most + 1 }, (_, i) => i ? 0 : -o.tilt) }, top = Math.min(...limbs(f).map(([, y, r]) => y * o.side - r)); assert.ok(top - far > 45, `${seed} ${Math.round(top - far)}`); } }
   assert.ok(slopes > 16 && edges > 16, `${slopes} ${edges}`);
 });
-const as = (habit, o) => { const [g, f] = alone(o), art = Object.keys(STALK.habits).find(k => STALK.habits[k] === habit); g.lane.theme = THEMES.find(t => t.art === art); return [g, f]; };
+const as = (habit, o) => alone({ habit, ...o });
 const watch = f => { let last = null; return () => { if (!f.limbs) return 0; const t = f.limbs.at(-1), v = last && last.n === f.links && f.fresh === 1 ? Math.hypot(t[0] - last.x, t[1] - last.y) * 60 : 0; last = { x: t[0], y: t[1], n: f.links }; return v; }; };
 test('las articulaciones no pasan de su tope', () => { for (const habit of ['chase', 'sting', 'spit']) { const [g, f] = as(habit); run(g, 12, g => { g.player.x = f.x0 - 150; g.player.y = f.y0 - 60 - 90 * (Math.sin(g.lane.t * 2) + 1); f.bend?.forEach((a, i) => { const [lo, hi] = i === f.links ? STALK.bend.spike : i ? STALK.bend.link : STALK.bend.root; assert.ok(a >= lo - 1e-9 && a <= hi + 1e-9); }); }); } });
-test('en la carne crecen al acercarse la nave y la persiguen; la que ya pasó no les interesa', () => {
+test('en la carne y la lava crecen al acercarse la nave y la persiguen; la que ya pasó no les interesa', () => {
   const [g, f] = as('chase'); run(g, 2, g => { g.player.x = f.x0 - 700; }); assert.equal(f.links, STALK.least); let hit = false, most = 0; const v = watch(f); run(g, 7, g => { g.player.x = f.x0 - 130; g.player.y = f.y0 - 110; most = Math.max(most, v()); hit ||= grazes(f, g.player.x, g.player.y, 13, 5); }); assert.equal(f.links, f.most); assert.ok(hit); assert.ok(most > 20 && most < LANE.speed * 1.35, String(most));
   const [, q] = as('chase'); const [h, r] = as('chase'); run(h, 6, g => { g.player.x = r.x0 + 150; g.player.y = r.y0 - 60; assert.ok(!r.hunt); }); assert.ok(q);
 });
-test('en la lava se encogen hacia atrás, y luego atacan de golpe donde estaba la nave: quieta la alcanza, y moviéndose se libra', () => {
+test('en la miel, unos se encogen hacia atrás, y luego atacan de golpe donde estaba la nave: quieta la alcanza, y moviéndose se libra', () => {
   const go = moves => { const [g, f] = as('sting'); let hit = false, back = 0, fast = 0, coil = 0; const v = watch(f), at = [f.x0 - 120, f.y0 - 90]; let x = 0; run(g, 2.6, g => { if (moves && (f.s === 'coil' && f.mark || f.s === 'dash' || f.s === 'stay')) x -= LANE.speed / 60; else if (f.s === 'rest') x = 0; g.player.x = at[0] + x; g.player.y = at[1]; const s = v(); if (f.s === 'coil') { coil += 1 / 60; back = Math.max(back, tipOf(f)[0] * -1); } if (f.s === 'dash') fast = Math.max(fast, s); if (f.s === 'dash' || f.s === 'stay') hit ||= grazes(f, g.player.x, g.player.y, 13, 5); }); return { hit, fast, coil }; };
   const still = go(false), quick = go(true); assert.ok(still.hit); assert.ok(still.fast > 300, String(still.fast)); assert.ok(still.coil > .7, 'avisa'); assert.equal(quick.hit, false); const [h, q] = as('sting'); run(h, 5, g => { g.player.x = q.x0 - 420; g.player.y = q.y0 - 100; assert.equal(q.s || 'rest', 'rest', 'fuera de su zona'); });
 });
-test('en la miel persiguen más despacio y escupen gotas que frenan sin herir', () => {
+test('en la miel, otros persiguen más despacio y escupen gotas que frenan sin herir', () => {
   assert.ok(STALK.v.spit < STALK.v.chase); const [g, f] = as('spit'); let drops = 0, slow = 0; const hull = g.player.hull; run(g, 7, g => { g.player.x = f.x0 - 300; g.player.y = f.y0 - 150; drops += g.events.filter(e => e.type === 'spit').length; if (g.player.mire > 0) slow++; }); assert.ok(drops >= 2, String(drops)); assert.ok(slow > 40); assert.equal(g.player.hull, hull);
 });
 test('cada golpe quita un eslabón, da igual su fuerza; vuelven de uno en uno, cada segundo y medio, hasta su máximo', () => {
@@ -44,4 +44,8 @@ test('cada golpe quita un eslabón, da igual su fuerza; vuelven de uno en uno, c
 test('un disparo de la nave lo corta de verdad, y su raíz para los tiros sin perder nada', () => {
   const shoot = (g, f, i) => { const [x, y] = limbs(f).at(i); g.shots.push({ id: 'lane', kind: 'pulse', x: x - 60, y, vx: 600, vy: 0, r: 4, dmg: 5, pierce: 0 }); let snapped = 0; run(g, .3, g => { g.player.x = f.x0 - 330; snapped += g.events.filter(e => e.type === 'severed').length; }); return snapped; };
   const [g, f] = as('sting'); run(g, .2, g => { g.player.x = f.x0 - 330; }); shoot(g, f, -4); assert.equal(f.links, 3); assert.equal(g.shots.filter(q => q.kind === 'pulse').length, 0); const [x, y] = limbs(f)[1]; assert.ok(touches(g, f, { x, y, r: 4 })); run(g, .3); const n = f.links; assert.equal(wound(g, f, 50, { x: f.x0, y: f.y0 + 40, r: 4 }), false); assert.equal(f.links, n);
+});
+test('en la miel se turnan los dos: el que pica y el que escupe; en la carne y la lava, solo los que persiguen', () => {
+  const sides = new Set();
+  for (const [theme, kinds] of [['03', ['chase']], ['06', ['chase']], ['09', ['sting', 'spit']]]) for (let seed = 1; seed < 6; seed++) { const all = newGame({ seed, theme, route: [0, STAGE.slipstream] }).world.machines.filter(m => m.role === 'stalk'); for (const m of all) sides.add(m.habit + m.side); assert.deepEqual([...new Set(all.map(m => m.habit))].sort(), [...kinds].sort()); } for (const h of ['sting', 'spit', 'chase']) for (const side of [1, -1]) assert.ok(sides.has(h + side), h + side);
 });
