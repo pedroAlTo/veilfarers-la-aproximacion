@@ -13,7 +13,7 @@ Borrador para que lo edites: tacha, cambia y añade donde quieras. Nada de esto 
 - Los protagonistas son **dos hermanos, chica y chico**. Eliges con cuál juegas. Se llevan bien, se pinchan, y los dos quieren ser el capitán.
 - Los demás son **viajeros perdidos**: de antes de las perlas, o atrapados por algún suceso del Velo. Se les va **rescatando del estasis** y sirven para contar el mundo.
 - Un **informante ailuran** investiga lo que pasa y oculta quién es. Habla con gente de antes de que se descubriera su raza y teme lo que ocurra si los descubren antes de tiempo. **Sigue a los hermanos escondido en su propia nave** (aprobado).
-- **El Devorador es una criatura colosal.** El personaje del visor es la **versión antropomórfica** que usa para establecer contacto.
+- **El Devorador es una criatura colosal.** El personaje del visor es la **versión antropomórfica** que usa para establecer contacto. **Habla solo con frases robadas a los demás** (aprobado).
 - **El visor dice quién está a bordo:** en color quien va en la misma nave, en holograma quien habla desde otra. No depende de la distancia en el mapa: es como funcionan las comunicaciones en tus libros.
 - Hasta un jefe final, con **uno o dos finales** según lo que hagas y decidas.
 
@@ -75,7 +75,7 @@ Ninguno es malo porque sí. Cada uno empuja hacia un final.
 
 **The Devourer** (`devourer`). La cara del visor es una máscara, hecha a medida para hablar con nosotros. Lo que hay detrás no cabe en la pantalla: *The Maw*, la última región, es su interior.
 
-- **Habla solo con palabras de otros.** Repite por la línea frases que ha oído antes, muchas de los hermanos. Nunca dice una suya. *(En el juego: guarda diálogos ya vistos y los devuelve fuera de sitio.)*
+- **Habla solo con palabras de otros.** Repite por la línea frases que ha oído antes, muchas de los hermanos. Nunca dice una suya. *(En el juego: solo puede usar frases que ya hayan salido en esa partida. Única excepción, la pregunta de Aurelius en el capítulo 8, que dice antes de tiempo.)*
 - **Copia también el gesto** que llevaba quien la dijo. Por eso un Devorador puede ruborizarse o coquetear: repite a Kai sin saber qué significa. Los diez gestos sirven, y todos dan mal cuerpo.
 - **Va aprendiendo.** Al principio repite al azar. Después elige bien la frase, y eso es peor.
 - **Nadie sabe qué quiere.** Puede ser una amenaza, un ruego o un eco. El guion no lo aclara nunca. Tus libros tampoco: los Devoradores «no negocian en términos reconocibles».
@@ -275,8 +275,7 @@ Para que juzgues el tono. Aquí se juega con Juno.
 
 ## 14. Lo que necesito que decidas
 
-1. **¿El Devorador habla solo con frases robadas?** Mi propuesta: sí. La alternativa es que hable con voz propia, más villano clásico.
-2. **¿El jugador puede ver que Contact es un gato?** La silueta lo dice desde el primer minuto. Mi propuesta: sí, y que los únicos que no lo pillan sean los hermanos.
-3. **Nombres** de los hermanos y de los demás.
-4. **¿Dos vueltas para rescatar a todos,** o que quepan en una?
-5. **¿Corvane es el jefe *The Red Admiral*?** Coinciden el abrigo y el ancla.
+1. **¿El jugador puede ver que Contact es un gato?** La silueta lo dice desde el primer minuto. Mi propuesta: sí, y que los únicos que no lo pillan sean los hermanos.
+2. **Nombres** de los hermanos y de los demás.
+3. **¿Dos vueltas para rescatar a todos,** o que quepan en una?
+4. **¿Corvane es el jefe *The Red Admiral*?** Coinciden el abrigo y el ancla.
