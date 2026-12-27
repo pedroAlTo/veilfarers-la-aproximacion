@@ -79,7 +79,7 @@ test('whoever goes through an open mouth without stopping is not bitten, with an
 
 test('in the Slipstream the warnings also last what the ship needs, the groups always act, and a loose tentacle only sometimes', () => {
   const warned = ship => { const g = newGame({ seed: 5, ship, theme: '03', route: [0, STAGE.slipstream] }); g.pending = []; step(g, {}); const was = g.lane.t; for (let i = 0; i < 60; i++) { g.player.inv = 9; step(g, {}); } return g.lane.t - was; };
-  assert.ok(Math.abs(warned('racer') - 1) < 1e-6); assert.ok(warned('vanguard') < .95); assert.ok(warned('bulwark') < .65 && warned('bulwark') >= .6 - 1e-6);
+  assert.ok(Math.abs(warned('racer') - 1) < 1e-6); assert.ok(Math.abs(warned('vanguard') - 1) < 1e-6); assert.ok(warned('bastion') < .85); assert.ok(warned('bulwark') < warned('bastion') && warned('bulwark') >= .6 - 1e-6);
   let calm = 0, loose = 0; for (const theme of ['03', '06', '09']) for (let seed = 1; seed < 9; seed++) { const w = createWorld(seed, [0, STAGE.slipstream], 1, theme), all = w.machines.filter(m => m.role === 'stalk'), near = SNARE.wake.near; assert.ok(!w.machines.some(m => m.role === 'tooth' && m.calm), 'the mouths always');
     all.forEach((m, i) => { let a = i, b = i; while (a && all[a].x - all[a - 1].x < near) a--; while (b < all.length - 1 && all[b + 1].x - all[b].x < near) b++; if (b - a + 1 >= SNARE.wake.many) assert.ok(!m.calm, 'a group'); else { loose++; if (m.calm) calm++; } }); } assert.ok(calm / loose > .4 && calm / loose < .6, `${calm} / ${loose}`);
 });

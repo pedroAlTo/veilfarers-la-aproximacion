@@ -563,7 +563,7 @@ define(['exports'], (function (exports) { 'use strict';
   const LANE = {
     pace: { fly: .78, shot: .72, boss: .85, wind: .6 }, // how fast everything else goes there: what flies, its shots, the bosses, and what they drag with
     length: 864, scroll: 48, half: 17, stop: 810, // tiles of the way; units a second; half its height; where the screen stops for the boss
-    speed: 89, faster: 14, option: { most: 4, share: .5, gap: 15 }, burst: 3, press: .42, // what one press of the button lasts, at least `burst` rounds
+    speed: 116, faster: 14, option: { most: 4, share: .5, gap: 15 }, burst: 3, press: .42, // what one press of the button lasts, at least `burst` rounds
     // How much harder everything there is at the start and at the end of the way, over FLIERS; `bulk`: part of it for the gunship in the middle; `boss`: the same for the bosses.
     tough: [1.4, 4.2], bulk: .4, boss: 1.6, gives: .6, // and the part of a squadron that has to fall for it to leave its capsule
     // The fire button: each press is a `burst` of rounds, and holding it fills the charged shot of the ship (lane-shots.js), that leaves when it is let go. `least`: how full it has to be.
@@ -1536,7 +1536,7 @@ define(['exports'], (function (exports) { 'use strict';
     engine: { acts: [['volley', 'squeeze'], ['cross', 'flare'], ['cross', 'flare', 'squeeze']], wave: { who: ['escort', 'saw'], how: 'wall', n: 4, every: 16.9 }, sleeps: true, form: 2, name: 'Celestial Engine: Supernova' },
     heart: { acts: [['walls', 'squeeze'], ['walls', 'squeeze', 'coil'], ['walls', 'squeeze', 'coil']], wave: { who: ['parasite', 'brood'], how: 'ring', n: 6, every: 15.6 } },
   };
-  // Hard but fair: the speed of the ship from which the bosses go at their full pace, on the map and in the Slipstream (a middling ship with a couple of engine upgrades), and the least pace they are held back to. See rules/tempo.js.
+  // Hard but fair: the speed of the ship from which the bosses go at their full pace, on the map and in the Slipstream (a middling ship, as it comes: 108 and 116), and the least pace they are held back to. See rules/tempo.js.
   const FAIR = { map: 100, lane: 110, least: .6 };
   const FIGHT = {
     enter: 1.4, wake: 2.2, morph: 2.8, near: 330, patience: 6, // seconds, and how near the ship wakes the ones that sleep

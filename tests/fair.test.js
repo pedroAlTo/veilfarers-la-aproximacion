@@ -21,8 +21,9 @@ test('la miel no da más tiempo: quien se deja cubrir paga su error', () => { co
 test('el reloj del jefe va a la velocidad de la nave, y solo el del jefe', () => {
   assert.equal(tempo(FAIR.map, FAIR.map), 1); assert.equal(tempo(300, 100), 1, 'nunca va más deprisa'); assert.equal(tempo(1, 100), FAIR.least);
   const time = ship => { const g = newGame({ seed: 4, ship }); g.pending = []; const p = g.player; step(g, {}); assert.equal(g.tempo, 1, 'sin jefe no cambia nada'); const f = spawn(g, 'colossus', p.x + 300, p.y, { plain: true }); f.enter = 0; begin(g, f, 'ram'); g.zones.push({ x: p.x + 900, y: p.y, r: 9, warn: 1, t: 0, life: 9, look: 'bolt', dmg: 1 }); const z = g.zones.at(-1); let n = 0; while (!z.hit && n < 400) { p.inv = 1; step(g, {}); n++; } return [n / 60, g.tempo, stats(g).speed]; };
-  const slow = time('bulwark'), fast = time('racer'); assert.ok(slow[0] > 1.5 && fast[0] < 1.05, `${slow} ${fast}`); assert.ok(Math.abs(slow[1] - Math.max(FAIR.least, slow[2] / FAIR.map)) < 1e-9);
+  const slow = time('bulwark'), fast = time('racer'); assert.ok(slow[0] > fast[0] * 1.4 && fast[0] < 1.05, `${slow} ${fast}`); assert.ok(Math.abs(slow[1] - Math.max(FAIR.least, slow[2] / FAIR.map)) < 1e-9);
 });
+test('la nave corriente, sin mejoras, vuela a 108 en el mapa y a 116 en la fase lateral, y los jefes van a su ritmo entero', () => { assert.equal(stats(newGame({ seed: 4 })).speed, 108); assert.equal(LANE.speed, 116); assert.equal(tempo(108, FAIR.map), 1); assert.equal(tempo(LANE.speed, FAIR.lane), 1); });
 test('la vida y los golpes de un jefe crecen con el nivel de la nave', () => {
   const at = (level, step = 0) => { const g = newGame({ seed: 4, route: [...Array(step).fill(0), STAGE.belt] }); g.level = level; g.pending = []; g.foes = []; return g; };
   for (const kind of ['kryx', 'bastion']) { const life = (l, d) => spawn(at(l, d), kind, 0, 0).maxHp; let last = life(5); for (const l of [15, 20, 30, 45, 77]) { const now = life(l); assert.ok(now > last * 1.4, `${kind} ${l}`); last = now; } assert.ok(life(77, 7) > life(30, 7) * 1.2, 'también lejos'); }

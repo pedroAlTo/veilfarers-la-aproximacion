@@ -4,7 +4,7 @@
 export const LANE = {
   pace: { fly: .78, shot: .72, boss: .85, wind: .6 }, // how fast everything else goes there: what flies, its shots, the bosses, and what they drag with
   length: 864, scroll: 48, half: 17, stop: 810, // tiles of the way; units a second; half its height; where the screen stops for the boss
-  speed: 89, faster: 14, option: { most: 4, share: .5, gap: 15 }, burst: 3, press: .42, // what one press of the button lasts, at least `burst` rounds
+  speed: 116, faster: 14, option: { most: 4, share: .5, gap: 15 }, burst: 3, press: .42, // what one press of the button lasts, at least `burst` rounds
   // How much harder everything there is at the start and at the end of the way, over FLIERS; `bulk`: part of it for the gunship in the middle; `boss`: the same for the bosses.
   tough: [1.4, 4.2], bulk: .4, boss: 1.6, gives: .6, // and the part of a squadron that has to fall for it to leave its capsule
   // The fire button: each press is a `burst` of rounds, and holding it fills the charged shot of the ship (lane-shots.js), that leaves when it is let go. `least`: how full it has to be.

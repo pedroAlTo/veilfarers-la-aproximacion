@@ -3410,7 +3410,7 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
 
   // The rules, without drawing or sound, so tests and the balance pilot run them in Node.
   // World units are pixels; y grows downwards. The ship always moves forward, in the direction `player.dir`.
-  const STEP = 1 / 60, HOPE_MAX = 100, FEAR_MAX = 100, BEACONS = 3, PULL = .5, CALM = 3, CRUISE = 27, SPEED = 83, PACE = 1.14, TRAP = 4.4;
+  const STEP = 1 / 60, HOPE_MAX = 100, FEAR_MAX = 100, BEACONS = 3, PULL = .5, CALM = 3, CRUISE = 27, SPEED = 108, PACE = 1.14, TRAP = 4.4;
 
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
   const mulberry = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };

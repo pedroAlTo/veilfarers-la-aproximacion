@@ -39,7 +39,7 @@ import { stepSounder } from './sounder.js';
 import { stepTale } from './tale.js';
 import { lift, stepOwn } from './own.js';
 import { onFire, swell, inBlast, lastBranch, onPower, onCrystal, onPearl, crown, runOver, stepEvolutions } from './evolutions.js';
-export const STEP = 1 / 60, HOPE_MAX = 100, FEAR_MAX = 100, BEACONS = 3, PULL = .5, CALM = 3, CRUISE = 27, SPEED = 83, PACE = 1.14, TRAP = 4.4;
+export const STEP = 1 / 60, HOPE_MAX = 100, FEAR_MAX = 100, BEACONS = 3, PULL = .5, CALM = 3, CRUISE = 27, SPEED = 108, PACE = 1.14, TRAP = 4.4;
 
 export const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const mulberry = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
