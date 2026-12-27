@@ -318,7 +318,7 @@ Cada personaje lleva un número de −5 a +5, como en el sistema: las etapas de 
 - **El Devorador repite tu declaración** delante de toda la tripulación, con tu misma cara de vergüenza.
 - **Si tú no te decides,** puede que lo intente tu hermano o tu hermana.
 - **El tono:** adultos todos, tierno y con humor. Un beso, y corte.
-- **Ama cada uno como dicen tus libros.** Empezaría por ocho, repartidos para que en cada partida haya cinco posibles:
+- **Ama cada uno como dicen tus libros.** Se empieza por estos ocho (aprobado), repartidos para que en cada partida haya cinco posibles:
 
 | Quién | Cómo quiere | Lo que no perdona |
 | --- | --- | --- |
@@ -454,4 +454,3 @@ Para que juzgues el tono. Aquí se juega con Juno.
 ## 16. Lo que necesito que decidas
 
 - **Los nombres** de los hermanos y de los demás. Los que hay son provisionales.
-- **¿Qué ocho personajes** admiten romance? Los de la tabla son una propuesta.
