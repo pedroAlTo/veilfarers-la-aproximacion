@@ -86,7 +86,7 @@ Ninguno es malo porque sí. Cada uno empuja hacia un final.
 
 ## 8. El reparto: 19 dormidos
 
-En cada partida llegan **dos llamadas de auxilio y solo da tiempo a una**: son los dos portales que ya tiene el juego. A los demás se los puede despertar en otra vuelta, porque los despiertos no se vuelven a dormir. En una vuelta se rescata a 11 o 12; a todos, en dos.
+En cada partida llegan **dos llamadas de auxilio y solo da tiempo a una**: son los dos portales que ya tiene el juego. A los demás se los puede despertar en otra vuelta, porque los despiertos no se vuelven a dormir. En una vuelta se rescata a 11 o 12; a todos, en dos (aprobado).
 
 *Época:* «PE» son los años desde el Silencio. El presente de tus libros es PE 103.
 
@@ -170,7 +170,7 @@ Ocho capítulos sobre regiones y jefes que ya existen. Cada uno: entrada del dia
 
 - **A. Eclipse Temple · Meridian:** Leandro y Varga. Dos vidas.
 - **B. Abyssal Reef · The Trench:** una cápsula sellada. Contact, que nunca pide nada, pide esto: que la recojan y no la abran.
-- **Decisión 3 (solo en B): ¿la abrís?** Dentro duerme Nyx. *Abrirla* da un tripulante y destapa a los ailuran. *Respetarla* deja la cápsula cerrada hasta el final.
+- **Decisión 3 (solo en B): ¿la abrís?** Dentro duerme Nyx. *Abrirla* da un tripulante y destapa a los ailuran. *Respetarla* deja la cápsula cerrada, y al final la abre Contact. **Las dos cuentan como rescate:** para despertar a todos no hace falta traicionarlo.
 - **Celestia.** Con cualquiera de los dos caminos, la fase lateral de salida pasa junto a su lanzadera. Al subir oye al Devorador por la línea y dice lo que nadie quería oír: que no se burla, que está intentando contestar.
 - **En esa misma fase,** Contact y el hermano que no pilota hablan a solas por primera vez.
 
@@ -279,4 +279,3 @@ Para que juzgues el tono. Aquí se juega con Juno.
 
 1. **¿El jugador puede ver que Contact es un gato?** La silueta lo dice desde el primer minuto. Mi propuesta: sí, y que los únicos que no lo pillan sean los hermanos.
 2. **Nombres** de los hermanos y de los demás.
-3. **¿Dos vueltas para rescatar a todos,** o que quepan en una?
