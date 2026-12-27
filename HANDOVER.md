@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.45.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.45.1**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 92 naves (una por cada jefe, y una por cada casa, ancestro y facción), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -196,6 +196,14 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - Las naves que salen con el arma evolucionada tienen el efecto desde el principio.
 - Se explica en el hangar, al desbloquear la nave y en la carta de mejora. Primeros números: el autor los afinará.
 
+## Cuelgue con The Devourer y torreta a ráfagas (0.45.1)
+
+- **El cuelgue:** al abrirse la piel de The Devourer, la barra de su vida (`screens/hud.js`) usaba `DEVOURER` sin importarlo desde la 0.26.0. El fallo saltaba en cada fotograma, justo antes de contar el final de la partida: por eso la imagen se quedaba parada y *Ship lost* no salía nunca. Corregido.
+- **Para que no se repita:** `tests/names.test.js` lee todo `src/` y falla si un archivo usa un nombre que no ha traído (solo había este). Y en `main.js`, `safely` rodea lo que solo enseña la partida (dibujo, HUD, avisos, registro): si una parte falla, el resto sigue y el error sale una vez en la consola.
+- **Turret Fire, más baja y a ráfagas** (pedido del autor: «es muy molesto, que no suene todo el rato pero que vaya a ráfagas, acorde con la cadencia de disparo»). Volumen de 0,35 a 0,13. Suenan de 4 a 7 tiros, uno por disparo real y a su mismo ritmo, y luego 0,9 a 1,5 s de silencio (`BURSTS` y `burstOf` en `sound/samples.js`; `rattle` lleva `every`, los segundos entre los dos últimos disparos). El arma sigue disparando sin parar: solo cambia el sonido. Hunter Protocol, igual. La mesa de sonidos lo reproduce también a ráfagas. Las torretas de la Mantis (`battery`) no cambian.
+- **El autor sobre la dificultad de la 0.45:** «es más justo ahora».
+- **Probado:** todas las pruebas; en navegador, morir con la piel abierta, con partida normal y desde el modo desarrollador, y las ráfagas medidas (4 a 7 tiros cada 0,1 s, un silencio de más o menos un segundo). Sin escuchar con altavoces: el volumen lo ajusta el autor desde la mesa si hace falta.
+
 ## Subida escalonada, avisos de jefe y The Trench (0.45.0)
 
 Pedido por el autor. Sustituye a los topes 5 y 10 y a las ganancias 1/2/3/5 de versiones anteriores: donde otras secciones de este documento hablen de esos niveles, valen el doble.
@@ -327,9 +335,9 @@ El autor: «podemos usar estos elementos en las zonas normales también?», «Po
 ## Trece sonidos nuevos (0.36.1)
 
 - **Entregados por el autor**, convertidos a `art/sonidos` sin el silencio de los extremos: cinco explosiones (`exp_*`), tres golpes (`golpe_*`), tres armas (`arma_*`) y dos premios (`premio_*`). En la mesa (`docs/sonidos`) tienen grupo propio: *Explosiones*, *Golpes*, *Armas* y *Premios*. Las explosiones no están asignadas a nada: las reparte el autor desde la mesa.
-- **Turret Fire** (`rattle`) usa la ráfaga de ametralladora entera. Mientras el arma dispara, una ráfaga empieza justo donde acaba la anterior (`HELD`, `src/sound/samples.js`), sin cortes ni montones de copias encima. Vale para cualquier sonido que se ponga ahí.
+- **Turret Fire** (`rattle`) usa la ráfaga de ametralladora. Desde la 0.45.1 suena a ráfagas cortas con silencios (ver su sección); antes, entera y sin parar.
 - **Ruleta:** `spin` (subida de nivel, cofre corriente y volver a tirar) usa el tragaperras 1 y `spin:rare` (cofre de reliquia y cofre diamante) el 3. Se repite mientras gira y se apaga al abrirse o al saltarla (`spun`). Sustituyen al chasquido de cada icono (`tick`) y a la fanfarria del cofre diamante (`rich`), que siguen en la mesa, sin sonido. Los avisos de cada marco y el jingle final siguen.
-- **Turret Fire no cambiaba (0.36.3):** el autor no oía la ametralladora nueva porque su navegador conservaba la elección antigua de la mesa, que tenía preferencia. Resuelto con lo de arriba. La ráfaga suena además más alta (0,35).
+- **Turret Fire no cambiaba (0.36.3):** el autor no oía la ametralladora nueva porque su navegador conservaba la elección antigua de la mesa, que tenía preferencia. Resuelto con lo de arriba. En esa versión se subió a 0,35; en la 0.45.1, el autor pidió bajarla (0,13).
 - **Torretas de la Mantis** (`battery`, suceso nuevo; antes eran mudas): tres tiros de la misma ráfaga, algo más graves.
 - **Licencia:** son de Pixabay. Permite usarlos en un juego de pago sin citar al autor, pero no repartirlos sueltos: **la versión que se venda no debe llevar la mesa de sonidos** (`sonidos/`). Falta mirar la página de cada sonido por si su autor pone condiciones propias (`docs/licencias/sonidos-sueltos.txt`).
 
@@ -403,7 +411,7 @@ El autor: «va terriblemente mal, la cortinilla vuelve a cargar 2 veces».
 - **Pantalla de nave desbloqueada** (`src/screens/unlock.js`): para la partida, enseña la nave y sus características, y sigue con cualquier tecla, clic o botón del mando (con 0,6 s de guarda). Sale también con las naves perdidas, cuando ya se han ido volando. Espera 1,7 s tras un jefe para que se vea caer. Si hay varias, una detrás de otra.
 - En la región 2 y la 15 ya no queda ninguna nave perdida: en su sitio hay núcleos.
 - **Todos los efectos son grabaciones entregadas por el autor.** `src/data/sounds.json` dice qué suena en cada suceso, por capas: archivo o tomas, volumen, tono, corte, variación y espera. Encargos literales: HIT10 subida de nivel, HIT15 fin de partida, STEEL00 monedas. El resto es una propuesta hecha midiendo los archivos, sin oírlos. `art/sonidos/` guarda los 164; al juego solo van los usados.
-- **Asignados por el autor (0.27.1), no cambiarlos:** `shot`, `rattle`, `charged`, `crash`, `blast` y `block`. El cañón suena sin espera (la quitó en la 0.27.2). La ametralladora usa un sonido largo que se solapa consigo mismo, y por eso el límite de voces a la vez subió de 40 a 64 (`sound/samples.js`).
+- **Asignados por el autor (0.27.1), no cambiarlos:** `shot`, `rattle`, `charged`, `crash`, `blast` y `block`. El cañón suena sin espera (la quitó en la 0.27.2). El límite de voces a la vez es 64 (`sound/samples.js`). El volumen y las ráfagas de `rattle` los cambió él en la 0.45.1.
 - **Mesa de sonidos** (`docs/sonidos/index.html`, con doble clic): cada suceso con sus sonidos, selector, deslizadores, repetidor y pestaña de música; guarda sola y copia la lista. Enseña también los sucesos que hoy no suenan. Tras cambiar la lista, ejecutar `node scripts/sounds.mjs`. En el zip va en `sonidos/`, y el juego de esa carpeta usa lo que se esté probando (`vf-sonidos`) al recargar. Quitarlo antes de vender el juego. **Desde la 0.36.3 guarda en un archivo que el juego lee:** ver «La mesa de sonidos escribe en el juego».
 - **Pruebas:** `tests/ships.test.js`, `tests/music.test.js`.
 

@@ -19,11 +19,13 @@ const choose = t => { if (!Array.isArray(t)) return t; const left = t.length > 1
 // Lo mismo que hace el juego (src/sound/samples.js) con lo que depende del tamaño o del momento.
 const SCALE = [1, 1.122, 1.26, 1.498]; let turn = 0;
 const SHAPE = { boom: () => { const s = Math.min(1, [8, 12, 9, 24, 40][turn++ % 5] / 40); return [.206 + .794 * s, 2.556 - 1.556 * s, .158 + .842 * s]; }, xp: () => [1, SCALE[turn++ % 4], 1], tick: () => [1, .7 + .6 * (turn++ % 20) / 20, 1] };
-async function layer(l, [loud, high, long] = [1, 1, 1]) {
-  const [file, volume, pitch = 1, secs = 0, loose = 0, late = 0] = l, b = await bufferOf(choose(file)); if (!b) return; const s = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime + late, stop = secs * long; s.buffer = b; s.playbackRate.value = pitch * high * (1 + (Math.random() * 2 - 1) * loose); g.gain.setValueAtTime(volume * loud, t);
-  if (stop) { g.gain.setValueAtTime(volume * loud, t + stop * .4); g.gain.linearRampToValueAtTime(.0001, t + stop); } s.connect(g).connect(out); s.start(t); if (stop) s.stop(t + stop + .02); live.add(s); s.onended = () => { live.delete(s); g.disconnect(); };
+// Una ráfaga de la torreta: cinco tiros sueltos de la grabación. Otro sonido suena seguido lo que dura la ráfaga.
+const burst = l => l[0] === 'arma_ametralladora' ? [0, 1, 2, 3, 4].map(i => [i * .1, i * .1, i < 4 ? .1 : .22]) : [[0, 0, .5]];
+async function layer(l, [loud, high, long] = [1, 1, 1], [at, from, cut] = [0, 0, 0]) {
+  const [file, volume, pitch = 1, secs = 0, loose = 0, late = 0] = l, b = await bufferOf(choose(file)); if (!b) return; const s = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime + late + at, stop = cut || secs * long; s.buffer = b; s.playbackRate.value = pitch * high * (1 + (Math.random() * 2 - 1) * loose); g.gain.setValueAtTime(volume * loud, t);
+  if (stop) { g.gain.setValueAtTime(volume * loud, t + stop * .4); g.gain.linearRampToValueAtTime(.0001, t + stop); } s.connect(g).connect(out); s.start(t, from); if (stop) s.stop(t + stop + .02); live.add(s); s.onended = () => { live.delete(s); g.disconnect(); };
 }
-async function play(k) { await wake(); const shape = SHAPE[k]?.(); for (const l of now[k]) layer(l, shape); }
+async function play(k) { await wake(); const shape = SHAPE[k]?.(); for (const l of now[k]) if (k === 'rattle') for (const q of burst(l)) layer(l, shape, q); else layer(l, shape); }
 function halt(k) { clearTimeout(loops.get(k)?.timer); loops.delete(k); row(k)?.querySelector('.loop').setAttribute('aria-pressed', 'false'); $('hush').hidden = !loops.size; }
 function loop(k) { if (loops.has(k)) { halt(k); return; } const me = { timer: 0 }; loops.set(k, me); row(k).querySelector('.loop').setAttribute('aria-pressed', 'true'); $('hush').hidden = false; const go = () => { if (loops.get(k) !== me) return; play(k); me.timer = setTimeout(go, paceOf(k) * 1000); }; go(); }
 const pace = {}, paceOf = k => pace[k] ?? infoOf[k][3] ?? 1;

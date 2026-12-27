@@ -1978,7 +1978,7 @@ define(['exports'], (function (exports) { 'use strict';
 
   const LIST = {
   "shot": [["scratch_001",0.13,0.26,0.1,0.33]],
-  "rattle": [["arma_ametralladora",0.35]],
+  "rattle": [["arma_ametralladora",0.13]],
   "battery": [["arma_ametralladora",0.4,0.8,0.42,0.04]],
   "laser": [[["laser2","laser3"],0.3,1.1,0,0.06]],
   "missile": [["thruster",0.22,1.5,0.5,0.12]],

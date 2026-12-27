@@ -1,5 +1,5 @@
 // What is on the glass while playing.
-import { MISSIONS, EVENTS, SHIPS, FOES, LATE, DREAD } from '../data/index.js';
+import { MISSIONS, EVENTS, SHIPS, FOES, LATE, DREAD, DEVOURER } from '../data/index.js';
 import { target, stats, needFor, boss, home, cell, BEACONS } from '../rules/game.js';
 import { levelOf, armed, fitted } from '../rules/fusions.js';
 import { dread } from '../rules/score.js';

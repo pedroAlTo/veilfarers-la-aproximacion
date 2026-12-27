@@ -8,8 +8,14 @@ export const keyOf = e => { const k = KIND[e.type]?.(e); return k ? `${e.type}:$
 // And some change with a number of theirs: the smaller the blast, the higher and the shorter; crystals go up a scale; the roulette rises. [volume, pitch, seconds]
 const SCALE = [1, 1.122, 1.26, 1.498]; let note = 0;
 const SHAPE = { boom: e => { const s = Math.min(1, e.r / 40); return [.206 + .794 * s, 2.556 - 1.556 * s, .158 + .842 * s]; }, xp: () => [1, SCALE[note++ % 4], 1], tick: e => [1, .7 + .6 * e.u, 1], beat: e => [.55 + .45 * (e.k || 0), 1, 1] };
-// A continuous fire: its sound goes on to the end, and the next one starts right there while it keeps firing.
-const HELD = new Set(['rattle']), SOON = .2;
+// A gun that never stops firing is heard in bursts, and then it is quiet for a while. In a burst there is a shot for each one it fires, at its own pace (`every`, in the event).
+// `rounds` and `rest`: from how many shots to how many, and seconds of quiet. `least`: as fast as it is heard. `PULSE`: seconds from one shot to the next in a recording, to take them one by one; any other sound plays on for as long as the burst.
+export const BURSTS = { rattle: { rounds: [4, 7], rest: [.9, 1.5], least: .06 } }, PULSE = { arma_ametralladora: .1 };
+// The shots of a burst: when each one starts, and where it is in the recording.
+export function burstOf(b, every, name, length, random = Math.random) {
+  const pace = Math.max(b.least, every), n = b.rounds[0] + Math.floor(random() * (b.rounds[1] - b.rounds[0] + 1)), one = PULSE[name], first = one ? Math.floor(random() * Math.max(1, Math.floor(length / one) - n)) : 0;
+  return { shots: one ? Array.from({ length: n }, (_, i) => ({ at: i * pace, from: (first + i) * one, secs: i < n - 1 ? Math.min(one, pace) : one * 2.2 })) : [{ at: 0, from: 0, secs: Math.min(length, n * pace) }], secs: n * pace, rest: b.rest[0] + random() * (b.rest[1] - b.rest[0]) };
+}
 const names = list => [...new Set(Object.values(list).flatMap(layers => layers.flatMap(l => l[0])))].sort(); export const FILES = names(LIST);
 export { LIST };
 // What the author chooses with the page of the sounds (docs/sonidos, `sonidos/` next to the game): that page writes sonidos/config.js, with the changes and with the sounds that the game does not carry, and the game reads it.
@@ -33,10 +39,17 @@ export function createSampler(ctx, out, only) {
   const play = e => {
     // The draw has ended: its sound goes away.
     if (e.type === 'spun') { const t = ctx.currentTime; for (const g of ringing) { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .16); } ringing.clear(); return; }
-    const parts = list[keyOf(e)]; if (!parts || voices > 64) return; const [loud, high, long] = SHAPE[e.type]?.(e) || [1, 1, 1], held = HELD.has(e.type), now = ctx.currentTime, at = held ? Math.max(now, busy[e.type] || 0) : now; if (at > now + SOON) return;
+    const parts = list[keyOf(e)]; if (!parts || voices > 64) return; const [loud, high, long] = SHAPE[e.type]?.(e) || [1, 1, 1], now = ctx.currentTime, gun = BURSTS[e.type];
+    if (gun) {
+      if (now < (busy[e.type] || 0)) return;
+      for (const [file, volume, pitch = 1, , , late = 0] of parts) {
+        const name = choose(file), buffer = all[name]; if (!buffer) continue; const b = burstOf(gun, e.every || PULSE[name] || .1, name, buffer.duration); busy[e.type] = Math.max(busy[e.type] || 0, now + b.secs + b.rest);
+        for (const q of b.shots) { const s = ctx.createBufferSource(), g = ctx.createGain(), t = now + late + q.at; s.buffer = buffer; s.playbackRate.value = pitch; g.gain.setValueAtTime(volume, t); g.gain.setValueAtTime(volume, t + q.secs * .6); g.gain.linearRampToValueAtTime(.0001, t + q.secs); s.connect(g).connect(out); s.start(t, q.from); s.stop(t + q.secs + .02); voices++; s.onended = () => { voices--; g.disconnect(); }; }
+      } return;
+    }
     for (const [file, volume, pitch = 1, secs = 0, loose = 0, late = 0] of parts) {
-      const buffer = all[choose(file)]; if (!buffer) continue; const s = ctx.createBufferSource(), g = ctx.createGain(), t = at + late, rate = pitch * high * (1 + (Math.random() * 2 - 1) * loose), stop = secs * long; s.buffer = buffer; s.playbackRate.value = rate; g.gain.setValueAtTime(volume * loud, t);
-      if (stop) { g.gain.setValueAtTime(volume * loud, t + stop * .4); g.gain.linearRampToValueAtTime(.0001, t + stop); } s.connect(g).connect(out); s.start(t); if (stop) s.stop(t + stop + .02); if (held) busy[e.type] = Math.max(busy[e.type] || 0, t + (stop || buffer.duration / rate)); voices++; if (e.type === 'spin') ringing.add(g); s.onended = () => { voices--; ringing.delete(g); g.disconnect(); };
+      const buffer = all[choose(file)]; if (!buffer) continue; const s = ctx.createBufferSource(), g = ctx.createGain(), t = now + late, rate = pitch * high * (1 + (Math.random() * 2 - 1) * loose), stop = secs * long; s.buffer = buffer; s.playbackRate.value = rate; g.gain.setValueAtTime(volume * loud, t);
+      if (stop) { g.gain.setValueAtTime(volume * loud, t + stop * .4); g.gain.linearRampToValueAtTime(.0001, t + stop); } s.connect(g).connect(out); s.start(t); if (stop) s.stop(t + stop + .02); voices++; if (e.type === 'spin') ringing.add(g); s.onended = () => { voices--; ringing.delete(g); g.disconnect(); };
     }
   };
   play.read = read; return play;

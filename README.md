@@ -1,4 +1,4 @@
-# Veilfarers Survivors: The Approach (0.36)
+# Veilfarers Survivors: The Approach (0.45)
 
 Juego de naves en 2D con exploración y mejoras al estilo de *Vampire Survivors*. Se juega en local. **Los textos del juego están en inglés**; esta documentación, en español.
 
@@ -66,7 +66,7 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 | `art/` | Láminas, naves, entornos e iconos originales |
 | `docs/propuestas/` | Ideas por aprobar. Nada de lo que hay ahí está en el juego |
 | `docs/evoluciones/` | Kit para diseñar armas, módulos y evoluciones (abrir `index.html`). No forma parte del juego |
-| `docs/sonidos/` | Mesa de sonidos: qué suena en cada suceso, para escucharlo y cambiarlo (abrir `index.html`). En el juego está en `sonidos/index.html`: guarda en `sonidos/config.js`, que el juego lee. Para dejarlo fijo, `node scripts/sounds.mjs config.js` |
+| `docs/sonidos/` | Mesa de sonidos: qué suena en cada suceso, para escucharlo y cambiarlo (abrir `index.html`). *Turret Fire* suena a ráfagas, al ritmo del arma. En el juego está en `sonidos/index.html`: guarda en `sonidos/config.js`, que el juego lee. Para dejarlo fijo, `node scripts/sounds.mjs config.js` |
 | `docs/revision-arte/` | Revisión de arte: cada pieza por región, a su tamaño real, para decidir si encaja (abrir `index.html`). No forma parte del juego |
 | `docs/direccion-arte/` | Dirección de arte: el texto (`DIRECCION.md`) y la página para configurarla sobre el propio juego (`index.html`) |
 | `tests/` | Pruebas y piloto automático |

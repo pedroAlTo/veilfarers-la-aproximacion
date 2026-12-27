@@ -46,3 +46,15 @@ test('lo elegido en la mesa vale hasta que el juego cambia ese sonido', () => {
 test('la mesa puede cambiar los temas, y sin cambios vuelven los de siempre', async () => {
   const M = await import('../src/data/music.js'), was = [M.MENU, M.DUELS.kryx]; M.retune({ MENU: 'brawler', 'duels/kryx': 'clock' }); assert.deepEqual([M.MENU, M.DUELS.kryx], ['brawler', 'clock']); M.retune(); assert.deepEqual([M.MENU, M.DUELS.kryx], was);
 });
+test('la torreta suena a ráfagas, al ritmo al que dispara, y se calla entre ellas', async () => {
+  const { BURSTS, PULSE, burstOf } = await import('../src/sound/samples.js'), b = BURSTS.rattle; assert.ok(LIST.rattle[0][1] <= .15, 'bajito');
+  for (const every of [.1, 5 / 60, 4 / 60]) for (const luck of [0, .5, .999]) {
+    const r = burstOf(b, every, 'arma_ametralladora', 1.32, () => luck); assert.ok(r.shots.length >= b.rounds[0] && r.shots.length <= b.rounds[1]); r.shots.forEach((q, i) => { assert.ok(Math.abs(q.at - i * every) < 1e-9); assert.ok(q.from >= 0 && q.from + PULSE.arma_ametralladora <= 1.32 + 1e-9); });
+    assert.ok(r.rest > r.secs, 'más silencio que ruido');
+  }
+  assert.equal(burstOf(b, .02, 'arma_ametralladora', 1.32).shots[1].at, b.least); const other = burstOf(b, .1, 'otro', 9, () => 0); assert.equal(other.shots.length, 1); assert.ok(Math.abs(other.shots[0].secs - .4) < 1e-9);
+});
+test('la torreta dice a qué ritmo dispara', async () => {
+  const { newGame, step } = await import('../src/rules/game.js'), g = newGame({ seed: 3 }); g.pending = []; g.weapons = { turret: 1 }; const at = []; let every = 0; for (let i = 0; i < 90; i++) { step(g, {}); g.player.inv = 9; if (g.state === 'shop') g.state = 'play'; for (const e of g.events) if (e.type === 'rattle') { at.push(i); every = e.every; } }
+  assert.ok(at.length > 5); assert.ok(Math.abs((at[3] - at[2]) / 60 - every) < 1e-6, `${at} ${every}`);
+});
