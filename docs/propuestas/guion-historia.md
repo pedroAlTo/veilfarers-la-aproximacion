@@ -139,6 +139,8 @@ Ocho capítulos sobre regiones y jefes que ya existen. Cada uno: entrada del dia
 
 ### Capítulo 1. *One Box* — Threshold Station · Bastion IX
 
+Escrito entero, con sus diálogos, en `guion-capitulo-1.md`.
+
 - **Qué pasa.** Entrega rutinaria a las 14:02. El formulario tiene una sola casilla para el capitán, y los dos la quieren. El robot de seguridad no reconoce la autorización de la caja y cierra la estación. Tras vencerlo entran en la puerta, y a mitad de camino son las 14:27.
 - **Suceso de guion.** El apagón. Primera vez que toda la pantalla se queda en silencio: música, disparos y radio.
 - **Despierta** Fourteen, el sintético del muelle.
