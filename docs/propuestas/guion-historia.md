@@ -13,6 +13,7 @@ Borrador para que lo edites: tacha, cambia y añade donde quieras. Nada de esto 
 - Los protagonistas son **dos hermanos, chica y chico**. Eliges con cuál juegas. Se llevan bien, se pinchan, y los dos quieren ser el capitán.
 - Los demás son **viajeros perdidos**: de antes de las perlas, o atrapados por algún suceso del Velo. Se les va **rescatando del estasis** y sirven para contar el mundo.
 - Un **informante ailuran** investiga lo que pasa y oculta quién es. Habla con gente de antes de que se descubriera su raza y teme lo que ocurra si los descubren antes de tiempo. **Sigue a los hermanos escondido en su propia nave** (aprobado).
+- **El Devorador es una criatura colosal.** El personaje del visor es la **versión antropomórfica** que usa para establecer contacto.
 - **El visor dice quién está a bordo:** en color quien va en la misma nave, en holograma quien habla desde otra. No depende de la distancia en el mapa: es como funcionan las comunicaciones en tus libros.
 - Hasta un jefe final, con **uno o dos finales** según lo que hagas y decidas.
 
@@ -70,11 +71,21 @@ Ninguno es malo porque sí. Cada uno empuja hacia un final.
 **Matriarch Sorrel** (`thornbind`), de la Alianza Thornbind, los que protegen los jardines de lo que los devoraría. Es muy anterior a la red. Su arboleda recuerda la última vez que el Devorador oyó a una civilización hablar tan alto. **Quiere la puerta cerrada a cualquier precio.** Tiene razón en casi todo, y eso la hace peor.
 > `thornbind` (*neutral*): You call it a network. We call it a scream. Something heard.
 
-El **Devorador** no habla nunca. Escucha.
+## 7. El Devorador
 
-## 7. El reparto: 18 dormidos
+**The Devourer** (`devourer`). La cara del visor es una máscara, hecha a medida para hablar con nosotros. Lo que hay detrás no cabe en la pantalla: *The Maw*, la última región, es su interior.
 
-En cada partida llegan **dos llamadas de auxilio y solo da tiempo a una**: son los dos portales que ya tiene el juego. A los demás se los puede despertar en otra vuelta, porque los despiertos no se vuelven a dormir. En una vuelta se rescata a 10 u 11; a todos, en dos.
+- **Habla solo con palabras de otros.** Repite por la línea frases que ha oído antes, muchas de los hermanos. Nunca dice una suya. *(En el juego: guarda diálogos ya vistos y los devuelve fuera de sitio.)*
+- **Copia también el gesto** que llevaba quien la dijo. Por eso un Devorador puede ruborizarse o coquetear: repite a Kai sin saber qué significa. Los diez gestos sirven, y todos dan mal cuerpo.
+- **Va aprendiendo.** Al principio repite al azar. Después elige bien la frase, y eso es peor.
+- **Nadie sabe qué quiere.** Puede ser una amenaza, un ruego o un eco. El guion no lo aclara nunca. Tus libros tampoco: los Devoradores «no negocian en términos reconocibles».
+- **Usa la regla del visor.** Toda la historia sale en holograma: está ahí fuera. En el capítulo 8 sale **en color**. Nadie lo comenta. El jugador ya sabe lo que significa: esa forma está a bordo.
+> `devourer` (*neutral*): The form has one box.
+> `synthetic` (*fear*): That was not me.
+
+## 8. El reparto: 19 dormidos
+
+En cada partida llegan **dos llamadas de auxilio y solo da tiempo a una**: son los dos portales que ya tiene el juego. A los demás se los puede despertar en otra vuelta, porque los despiertos no se vuelven a dormir. En una vuelta se rescata a 11 o 12; a todos, en dos.
 
 *Época:* «PE» son los años desde el Silencio. El presente de tus libros es PE 103.
 
@@ -97,17 +108,21 @@ En cada partida llegan **dos llamadas de auxilio y solo da tiempo a una**: son l
 | **Leandro** (`solari`), diplomacia | PE 40 | Cap. 6 A | La nostalgia del viejo orden | Venera la época de los hermanos. Conocerlos es una decepción |
 | **Varga** (`volkov`), guardia | PE 75 | Cap. 6 A | La Casa Volkov y el honor | Kryx sin manada. Hask le pone un plato |
 | **Nyx of the Closed Hand** (`ailuran`), mensajería | El mismo día | Cap. 6 B | Los ailuran, a la vista | Va en una cápsula sellada que *Hat* ruega no abrir |
+| **Celestia** (`celestia`), diplomacia | PE 103 | Cap. 6, en los dos caminos | El siglo entero: los celestiari viven mucho, y es la única que lo ha vivido de principio a fin. La perla de su broche | Hermana de Caelis. Siente lo que hay detrás de las palabras robadas del Devorador |
 | **Captain Okoro** (`captain`), mando | El mismo día | Cap. 7 | Los últimos minutos de la red | Manda naves de verdad. Se niega a mandar esta |
+
+**Celestia y Caelis, el espejo de los protagonistas.** Dos hermanos a los que separó el Silencio. Para Caelis fue ayer; para Celestia, hace ciento tres años. Son lo que les espera a Kai y Juno si uno vuelve a casa y el otro no. Si no despertaste a Caelis, Celestia pregunta, y ahí queda el motivo para la segunda vuelta.
 
 **En el visor:** quien va en la misma nave sale en **color**, porque habla por el intercomunicador; quien está en otra, en **holograma**, porque llega por haz directo. Aplicado a este guion:
 
 - **Los hermanos,** siempre en color.
 - **Las llamadas de auxilio,** sin retrato: las mandan balizas automáticas, porque los dormidos no hablan. Pulsos y dos o tres palabras.
 - **Los rescatados,** en holograma al despertar, todavía en su nave o su cápsula; en color desde que suben a bordo, y ya para el resto de la historia.
+- **El Devorador,** en holograma hasta el capítulo 8.
 - **Corvane y Sorrel,** en holograma, también durante su pelea. Corvane pasa a color solo si lo subís a bordo (decisión 4).
 - **Contact,** siempre en holograma, hasta la última escena, donde por fin están en el mismo sitio.
 
-## 8. Los capítulos
+## 9. Los capítulos
 
 Ocho capítulos sobre regiones y jefes que ya existen. Cada uno: entrada del diario, conversación, región con un suceso de guion, jefe, y charla al salir.
 
@@ -125,6 +140,7 @@ Ocho capítulos sobre regiones y jefes que ya existen. Cada uno: entrada del dia
 - **B. Ship Graveyard · The Red Admiral.** Una baliza de carreras entre cientos de cascos: Ivo y Seventh Thread.
 - **Qué pasa.** Primeros dormidos. Fourteen sabe despertarlos. Los relojes de naves muy distintas marcan la misma hora.
 - **Suceso de guion.** Corvane se presenta por radio y reclama la nave como chatarra suya. En B, desde su nave insignia; en A no puede llegar su voz, así que sus hombres traen el mensaje grabado.
+- **Primer contacto.** Por la línea sale una cara nueva que repite una frase de Fourteen. Lo toman por una avería.
 - **Se aprende.** No son los únicos, y no todos son de su tiempo.
 
 ### Capítulo 3. *A Name for It* — dos llamadas
@@ -154,7 +170,8 @@ Ocho capítulos sobre regiones y jefes que ya existen. Cada uno: entrada del dia
 - **A. Eclipse Temple · Meridian:** Leandro y Varga. Dos vidas.
 - **B. Abyssal Reef · The Trench:** una cápsula sellada. Contact, que nunca pide nada, pide esto: que la recojan y no la abran.
 - **Decisión 3 (solo en B): ¿la abrís?** Dentro duerme Nyx. *Abrirla* da un tripulante y destapa a los ailuran. *Respetarla* deja la cápsula cerrada hasta el final.
-- **En la fase lateral** de camino al 7, Contact y el hermano que no pilota hablan a solas por primera vez.
+- **Celestia.** Con cualquiera de los dos caminos, la fase lateral de salida pasa junto a su lanzadera. Al subir oye al Devorador por la línea y dice lo que nadie quería oír: que no se burla, que está intentando contestar.
+- **En esa misma fase,** Contact y el hermano que no pilota hablan a solas por primera vez.
 
 ### Capítulo 7. *Two Chairs* — Inside the Star-Eater · Systole
 
@@ -166,12 +183,13 @@ Ocho capítulos sobre regiones y jefes que ya existen. Cada uno: entrada del dia
 
 ### Capítulo 8. *14:26* — The Maw · Heart of the Devourer
 
-- **Qué pasa.** La última puerta da al minuto anterior. El Devorador los alcanza allí, con la red entera sonando al otro lado. Hay que callar su corazón el tiempo justo para decidir.
+- **Qué pasa.** El Devorador es tan grande que la única ruta a casa lo atraviesa. La última puerta, dentro de él, da al minuto anterior. El Devorador los alcanza allí, con la red entera sonando al otro lado. Hay que callar su corazón el tiempo justo para decidir.
 - **Los rescatados ayudan.** Cada uno aporta una frase y algo concreto durante el combate. Con pocos, la pelea es más dura y más callada.
+- **En color.** Antes de la decisión, el visor se enciende solo y el Devorador sale en color. Dice: *Can it be interrupted safely?* Un momento después Aurelius hace la misma pregunta, con las mismas palabras. Oyó la frase antes de que se dijera.
 - **La voz sin imagen.** Por el canal de emergencia habla Aurelius Magnus. No sabe quiénes son. Pregunta si se puede interrumpir sin peligro. A las 14:26 la red aún funciona: es la única conversación a larga distancia de toda la historia, y la última que tendrá la galaxia.
 - **Decisión final: dos portales.** Como siempre en este juego, pero ahora los dos son para siempre.
 
-## 9. Los dos finales
+## 10. Los dos finales
 
 El Silencio ocurre en ambos. Lo que cambia es cómo, y quiénes son los hermanos cuando ocurre. Eso explica por qué en tus libros unos nodos muestran una sobrecarga y otros un apagado ordenado.
 
@@ -181,13 +199,14 @@ Cruzan. Sujetan la puerta para que cada rescatado vuelva a su año. La red arde 
 **Final 2. *The Captain's Order*: la puerta cerrada.**
 Se quedan. Firman los dos en la misma casilla. La red se apaga en orden: puertas selladas, archivos a salvo y, para todos los que en ese instante estaban en el Velo, **estasis en lugar de muerte**. Era eso. Los dormidos que han ido despertando los durmieron ellos, para que alguien pudiera encontrarlos. La galaxia calla y el Devorador pasa de largo. Mueren millones igualmente, y ellos lo saben. No pueden volver.
 
-- **Escena extra del Final 2,** si has despertado a los 18: PE 103. La nave roja sale del Velo delante de una estación, los relojes echan a andar, y alguien los espera en el muelle. Por primera vez Contact sale en color. Sin sombrero.
+- **Celestia y Caelis,** si están los dos: en el Final 1, uno renuncia a su año para no volver a separarse. En el Final 2 se quedan con la tripulación.
+- **Escena extra del Final 2,** si has despertado a los 19: PE 103. La nave roja sale del Velo delante de una estación, los relojes echan a andar, y alguien los espera en el muelle. Por primera vez Contact sale en color. Sin sombrero.
 - **Lo que decide tu manera de jugar,** además del final:
   - **El diario.** Si guardasteis su secreto, la última entrada dice: *Informant: unknown. Tall. Wears a hat.* Si no, dice lo que es, y un archivo de la época lo leerá.
   - **Corvane.** Si lo subisteis a bordo, en el Final 1 es él quien sujeta la puerta para que pasen los demás.
   - **Los que no despertaste** siguen dormidos ahí fuera. Son ganchos para tus partidas de mesa.
 
-## 10. Escenas de muestra
+## 11. Escenas de muestra
 
 Para que juzgues el tono. Aquí se juega con Juno.
 
@@ -222,6 +241,11 @@ Para que juzgues el tono. Aquí se juega con Juno.
 > `heroine` (*surprise*): Then you're close.
 > `contact` (*embarrassment*): …That one was free as well.
 
+**Lo que siente Celestia** *(capítulo 6)*
+> `devourer` (*flirtation*): Nice hat.
+> `hero` (*fear*): That's… that's mine. I said that.
+> `celestia` (*sadness*): It kept the best thing it heard. It wants you to answer.
+
 **La pelea** *(capítulo 7)*
 > `heroine` (*fury*): You never wanted to go home. You wanted a ship with one chair!
 > `hero` (*sadness*): There are two chairs.
@@ -234,7 +258,7 @@ Para que juzgues el tono. Aquí se juega con Juno.
 > *(sin imagen)*: On whose authority?
 > `heroine` (*complicity*): The captain's.
 
-## 11. Cómo se contaría en el juego
+## 12. Cómo se contaría en el juego
 
 - **Antes y después de cada región:** la consola grande, de dos a seis frases, y se puede saltar.
 - **En vuelo:** frases sueltas por radio, con la consola pequeña y sin parar la acción. Nunca durante un aviso de jefe.
@@ -244,14 +268,15 @@ Para que juzgues el tono. Aquí se juega con Juno.
 - **La barra del poder se llama *Hope*.** Tus libros dicen que el Velo responde a las tripulaciones unidas. Con más gente despierta y sin secretos entre ellos, se cargaría antes.
 - **Es un modo aparte.** El modo libre y Classic se quedan como están.
 
-## 12. Qué respeta de tus libros y qué no
+## 13. Qué respeta de tus libros y qué no
 
 - **Respeta:** las 14:27, las comunicaciones (sin red no hay conversación entre estrellas, y transmitir de más se oye), los registros contradictorios, la autorización sin dueño, la pregunta de Aurelius, los sintéticos que despiertan, la aventura del *Prosperity*, los nombres y el secreto de los ailuran, y que el Devorador busque señales y se marche cuando callan.
 - **Se arriesga en una cosa.** El *Keeper's Companion* pide no dar nunca por resuelta la causa del Silencio. Aquí se da una, por decisión tuya. En el mundo sigue siendo un misterio, porque nadie puede comprobarla: los testigos vuelven a épocas distintas y nadie los creería.
 
-## 13. Lo que necesito que decidas
+## 14. Lo que necesito que decidas
 
-1. **¿El jugador puede ver que Contact es un gato?** La silueta lo dice desde el primer minuto. Mi propuesta: sí, y que los únicos que no lo pillan sean los hermanos.
-2. **Nombres** de los hermanos y de los demás.
-3. **¿Dos vueltas para rescatar a todos,** o que quepan en una?
-4. **¿Corvane es el jefe *The Red Admiral*?** Coinciden el abrigo y el ancla.
+1. **¿El Devorador habla solo con frases robadas?** Mi propuesta: sí. La alternativa es que hable con voz propia, más villano clásico.
+2. **¿El jugador puede ver que Contact es un gato?** La silueta lo dice desde el primer minuto. Mi propuesta: sí, y que los únicos que no lo pillan sean los hermanos.
+3. **Nombres** de los hermanos y de los demás.
+4. **¿Dos vueltas para rescatar a todos,** o que quepan en una?
+5. **¿Corvane es el jefe *The Red Admiral*?** Coinciden el abrigo y el ancla.
