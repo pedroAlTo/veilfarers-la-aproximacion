@@ -18,7 +18,7 @@ Borrador para que lo edites: tacha, cambia y añade donde quieras. Nada de esto 
 - **El corsario del abrigo rojo es *The Red Admiral*,** el jefe de Ship Graveyard (aprobado).
 - **El visor dice quién está a bordo:** en color quien va en la misma nave, en holograma quien habla desde otra. No depende de la distancia en el mapa: es como funcionan las comunicaciones en tus libros.
 - **Las decisiones importan.** Nada de opciones que dicen lo mismo con otras palabras. Unas se toman hablando y otras con lo que haces: la ruta, a quién rescatas, qué misiones aceptas y cuáles no, y si destruyes un sistema que ayuda a unos y perjudica a otros, según lo que te han ido contando. También si revelas información, si ayudas a alguien, si calmas una situación que se está calentando, o si **sacrificas la mejora más avanzada que tengas** cuando alguien la necesita.
-- **Relaciones de −5 a +5** con cada personaje, según cómo te llevas con él. A partir de +4 puedes intentar una relación con alguno.
+- **Relaciones de −5 a +5** con cada personaje, según cómo te llevas con él. A partir de +4 puedes intentar una relación con alguno. Es como el sistema, igual que las relaciones políticas con las Casas. **Se enseña con un icono, no con el número:** once caras de robot, una por nivel, del rojo furioso al rosa con corazones (`relacion-iconos.webp`, en esta misma carpeta).
 - Hasta un jefe final, con **dos finales** según lo que hagas y decidas, **y un tercero si los hermanos se rompen por el camino** (aprobado).
 
 Todo lo que sigue es propuesta mía.
@@ -249,7 +249,7 @@ Ocho capítulos sobre regiones y jefes que ya existen. Cada uno: entrada del dia
 4. **Decides con lo que te han contado.** Lo que sabes depende de a quién llevas a bordo. Cada sistema tiene a alguien que lo defiende y a alguien que quiere romperlo, y los dos tienen razón. Con otra tripulación, la misma decisión se ve distinta.
 5. **El otro hermano opina lo contrario.** Kai piensa en la gente que tiene delante; Juno, en la que no se ve. Hacerle caso o no es lo que decide si al final sigue a tu lado.
 6. **Decir que no a una misión sirve de algo.** Ganas ventaja sobre el Devorador, y quien os la pidió se queda sin ayuda.
-7. **Nada de avisos** del estilo «Kai recordará esto». Se nota porque vuelve.
+7. **Nada de avisos** del estilo «Kai recordará esto». Cambia el icono de relación (apartado 11), y se nota porque vuelve.
 8. **Todo vuelve dos veces:** una pronto, en una escena, y otra en el epílogo.
 9. **Tus palabras vuelven en boca del Devorador.** Cada frase que eliges es una que él puede repetir.
 
@@ -288,18 +288,18 @@ Ocho capítulos sobre regiones y jefes que ya existen. Cada uno: entrada del dia
 
 ## 11. Las relaciones
 
-Cada personaje lleva un número de −5 a +5. El lado positivo ya existe en tu *Alien Species* (etapas de relación, de 0 a 5), así que uso sus nombres. El negativo usa los de reputación del *Corebook*.
+Cada personaje lleva un número de −5 a +5, como en el sistema: las etapas de relación de *Alien Species* en el lado positivo y los nombres de la reputación con las Casas en el negativo. **El jugador ve el icono;** el número y la etapa son para nosotros.
 
-| Número | Etapa | Qué cambia |
-| --- | --- | --- |
-| −5 | *Hated* | Se va, o te vende. No está en el capítulo 8 |
-| −4 y −3 | *Scorned* | Hace su trabajo y no te avisa de lo que sabe: **decides a ciegas** |
-| −2 y −1 | *Distrusted* | Te contesta lo justo. Te lleva la contraria en las broncas |
-| 0 y +1 | *Stranger*, *Acquaintance* | Cumple |
-| +2 | *Associate* | Te cuenta su versión antes de una decisión |
-| +3 | *Companion* | Te cuenta también lo que le da vergüenza. Se ofrece para el segundo asiento |
-| +4 | *Friend* | Te defiende delante de los demás. **Puedes intentar algo más** |
-| +5 | *Bonded* | Renuncia a algo suyo por ti en el final. Se llega por amor o por amistad, y valen lo mismo |
+| Número | Icono | Etapa | Qué cambia |
+| --- | --- | --- | --- |
+| −5 | Rojo, gritando | *Hated* | Se va, o te vende. No está en el capítulo 8 |
+| −4 y −3 | Naranja, enfadado | *Scorned* | Hace su trabajo y no te avisa de lo que sabe: **decides a ciegas** |
+| −2 y −1 | Ámbar y lima, ceño y desconfianza | *Distrusted* | Te contesta lo justo. Te lleva la contraria en las broncas |
+| 0 y +1 | Cian y celeste, serio y media sonrisa | *Stranger*, *Acquaintance* | Cumple |
+| +2 | Azul, contento | *Associate* | Te cuenta su versión antes de una decisión |
+| +3 | Añil, sonriente | *Companion* | Te cuenta también lo que le da vergüenza. Se ofrece para el segundo asiento |
+| +4 | Violeta, encantado | *Friend* | Te defiende delante de los demás y acude en el capítulo 8 sin que lo llames. **Puedes intentar algo más** |
+| +5 | Rosa, con corazones | *Bonded* | **Salió bien.** Renuncia a su época por ti en el final |
 
 **Cómo se mueve**
 
@@ -332,7 +332,7 @@ Cada personaje lleva un número de −5 a +5. El lado positivo ya existe en tu *
 | **Imani** | Los Arbiters no pueden quedarse con nadie, y se saltaría la norma | Que abrieras la cápsula de Contact |
 
 - **Fourteen, solo amistad:** acaba de despertar hoy. Corvane y Sorrel tienen número, sin romance: el suyo decide de qué lado están en la última puerta.
-- **Los demás llegan a +5 como amigos.** Si gusta, se amplía.
+- **La amistad llega hasta +4** y no es un premio menor. El +5 lleva corazones, así que se reserva para las parejas; tu hermano o hermana tampoco pasa de +4.
 
 **Lo que cuesta.** Casi nadie es de tu año. En el Final 1 cada uno vuelve al suyo, así que alguien tiene que renunciar a su época. En el Final 2 os dormís juntos y os despertáis cien años después.
 
@@ -341,7 +341,12 @@ Cada personaje lleva un número de −5 a +5. El lado positivo ya existe en tu *
 > `heroine` (*complicity*): I've decided not to ask it.
 > `contact` (*embarrassment*): …
 
-**En pantalla.** Sin números durante el vuelo. En el diario, una página con los retratos: el gesto de cada uno dice cómo está contigo (*fury, boredom, neutral, complicity, laughter*), con el nombre de la etapa debajo. Si hay algo más, *embarrassment*.
+**En pantalla**
+
+- **En el diario,** una página con los retratos y el icono de cada uno.
+- **En el visor,** el icono pequeño junto al nombre de quien habla.
+- **Cuando cambia,** el icono da un salto de color justo después de la decisión, sin cifras ni texto. Si la decisión tiene efecto más tarde, cambia más tarde.
+- **Contact también lo lleva,** y es el único sitio donde se le ve la cara a alguien que no la enseña.
 
 ## 12. Los finales
 
@@ -449,5 +454,4 @@ Para que juzgues el tono. Aquí se juega con Juno.
 ## 16. Lo que necesito que decidas
 
 - **Los nombres** de los hermanos y de los demás. Los que hay son provisionales.
-- **¿Se ve el número de la relación,** o solo el gesto del retrato? Mi propuesta: solo el gesto y el nombre de la etapa.
 - **¿Qué ocho personajes** admiten romance? Los de la tabla son una propuesta.
