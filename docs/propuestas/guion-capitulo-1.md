@@ -11,7 +11,7 @@ Muestra para juzgar el tono, el largo de las charlas y cómo funcionan las decis
 - Las cifras de relación son para nosotros. El jugador solo ve cambiar el icono.
 - *Nuevo* marca lo que no estaba en el brief.
 
-**Dónde pasa:** Threshold Station, con Bastion IX. **Quién sale:** Kai, Juno, Fourteen, Okoro y Contact.
+**Dónde pasa:** Threshold Station, con Bastion IX. **Quién sale:** Kai, Juno, Fourteen, Hask, Okoro y Contact.
 
 ---
 
@@ -124,22 +124,24 @@ Fourteen, una sola vez, tras la primera sala despejada:
 
 ---
 
-## 3. La llamada de casa, 14:11 *(acto)* · *Nuevo*
+## 3. La llamada de Hask, 14:11 *(acto)* · *Nuevo*
 
-En pleno vuelo, el visor se enciende: **HOME — calling**. Suena veinte segundos. Un botón contesta. No hay retrato, solo la voz, y **no da ninguna recompensa**. La red aún existe, y llamar a casa es lo más normal del mundo.
+En pleno vuelo, el visor se enciende: **HASK — calling**. Suena veinte segundos. Un botón contesta, y **el juego no dice para qué sirve**. La red aún existe, y que un amigo llame para comer es lo más normal del mundo.
 
 **Si contestas**
 
-> 🔇 HOME: You're late for lunch. Both of you.
-> 🟧 `hero` (*embarrassment*): We're working, Mom.
-> 🔇 HOME: I can hear the working. Who's flying?
+> ⬛ `kryx` (*complicity*): You're late for lunch. Both of you.
+> 🟧 `hero` (*embarrassment*): We're working, Hask.
+> ⬛ `kryx` (*neutral*): I can hear the working. Who's flying?
 > 🟧 `heroine` (*complicity*): The captain.
-> 🔇 HOME: That's not an answer and you know it. Call me after the gate.
+> ⬛ `kryx` (*laughter*): That is not an answer and you know it.
+> ⬛ `kryx` (*neutral*): Belt run today, with the miners. Two plates out. Call me after the gate.
 
 **Si no contestas,** deja de sonar. Nadie dice nada. En la esquina del visor queda un aviso pequeño: **1 missed call**.
 
-- **Vuelve pronto:** en la escena 6, y en el capítulo 5, cuando Juno pregunta «*Is anyone waiting for you?*».
-- **Vuelve siempre:** si no contestaste, ese aviso **se queda en la esquina del visor durante toda la historia.** La red ha muerto y no hay forma de borrarlo.
+- **Vuelve en la escena 8.** Contestar parecía no dar nada, y era información: quien contestó sabe dónde estaba Hask.
+- **Vuelve en el capítulo 2.** Lo encuentran dormido junto a la radio, con la mano en el auricular. Hay dos platos puestos.
+- **Vuelve siempre.** Si no contestaste, el aviso **se queda en la esquina del visor hasta que despiertes a Hask.** La red ha muerto y no hay otra forma de borrarlo.
 
 ---
 
@@ -157,7 +159,7 @@ El mapa marca los dos sitios, uno a cada lado. Nadie explica que hay que elegir.
 > 🟧 `hero` (*fear*): Those people are right there. I can see the windows.
 > 🟧 `heroine` (*fear*): If that repeater dies, six hundred ships don't hear her.
 
-**Las dos son misiones que ya existen:** *Escort* con la lanzadera y *Defense* con el repetidor. Al terminar una, la otra se pierde. Cualquiera de las dos abre la sala del jefe. Quien no quiera ninguna puede abrirla con un pase de acceso escondido en la estación.
+**Dos misiones escritas para esta fase:** escoltar la lanzadera o defender el repetidor. Al terminar una, la otra se pierde. Cualquiera de las dos abre la sala del jefe. Quien no quiera ninguna puede abrirla con un pase escondido en la estación.
 
 **Eliges la lanzadera**
 
@@ -241,9 +243,9 @@ La nave entra. **El reloj pasa a 14:27 y ya no se mueve.**
 > 🟧 `heroine` (*fear*): No stations. No gates. There's nobody on the network.
 > 🟧 `heroine` (*sadness*): There's no network.
 
-*Si contestaste a casa:*
+*Si contestaste a Hask:*
 
-> 🟧 `hero` (*sadness*): She said to call after the gate.
+> 🟧 `hero` (*sadness*): Hask said to call after the gate.
 
 *Si no contestaste:*
 
@@ -281,7 +283,9 @@ La señal se corta.
 
 ## 8. Dos portales *(ruta)*
 
-Las llamadas son balizas: pulsos y unas palabras, sin retrato.
+Las llamadas son balizas: pulsos y unas palabras, sin retrato. **Solo si contestaste a Hask,** antes de elegir:
+
+> 🟧 `hero` (*fear*): Miners. Hask was on a belt run today.
 
 | Portal A · Asteroid Belt | Portal B · Ship Graveyard |
 | --- | --- |
@@ -300,7 +304,7 @@ Entras por uno. Corte. Capítulo 2.
 | --- | --- | --- |
 | Tu nombre | El que escribas, o Kai o Juno | Siempre. Firma en el cap. 5, y lo roba el Devorador |
 | La casilla | Kai, Juno o «the captain» | Cap. 5, 7 y 8 |
-| La llamada de casa | Contestada o perdida | Cap. 1 y 5, y el visor para siempre |
+| La llamada de Hask | Contestada o perdida | Cap. 1 y 2, y el visor hasta que despierte |
 | El muelle | Lanzadera, repetidor o ninguna | Cap. 2, y el epílogo |
 | La ruta | Mineros o baliza | Cap. 2 y 7 |
 | El otro hermano | De −2 a +2 al salir | Toda la historia, y el final |
@@ -310,13 +314,14 @@ Entras por uno. Corte. Capítulo 2.
 
 ## Lo que haría falta
 
-- **Arte:** ninguno nuevo. El visor sin retrato para STATION, HOME y las balizas usa tu consola vacía.
-- **Una regla distinta:** hoy la puerta del jefe pide las dos misiones de la región. Aquí la abre una sola, o el pase.
+- **Arte:** ninguno nuevo. El visor sin retrato para STATION y las balizas usa tu consola vacía.
+- **La fase, escrita a mano:** Threshold con un trazado fijo, los sucesos en su sitio y a su hora, y dos misiones de las que solo se puede hacer una. Nada de esto toca el modo libre.
 - **Sonido:** el timbre de la llamada y el zumbido de la caja. El resto es quitar, no poner.
 - **Largo:** ninguna charla pasa de seis frases seguidas, y todas se pueden saltar.
 
 ## Lo que me gustaría que miraras
 
-1. **El tono de los hermanos.** ¿Se pican así, o más?
-2. **La llamada de casa.** No estaba en el brief y les da una madre. ¿Se queda?
-3. **El largo.** ¿Sobra charla antes de la primera pelea?
+1. **La llamada de Hask.** Sustituye a la de la madre: tiene retrato, es del mismo día y volvéis a encontrarlo.
+2. **El largo.** ¿Sobra charla antes de la primera pelea?
+
+El tono de los hermanos está aprobado. Las fichas de todos están en `guion-personajes.md`.

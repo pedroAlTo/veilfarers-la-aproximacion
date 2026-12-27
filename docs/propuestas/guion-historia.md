@@ -19,6 +19,8 @@ Borrador para que lo edites: tacha, cambia y añade donde quieras. Nada de esto 
 - **El visor dice quién está a bordo:** en color quien va en la misma nave, en holograma quien habla desde otra. No depende de la distancia en el mapa: es como funcionan las comunicaciones en tus libros.
 - **Las decisiones importan.** Nada de opciones que dicen lo mismo con otras palabras. Unas se toman hablando y otras con lo que haces: la ruta, a quién rescatas, qué misiones aceptas y cuáles no, y si destruyes un sistema que ayuda a unos y perjudica a otros, según lo que te han ido contando. También si revelas información, si ayudas a alguien, si calmas una situación que se está calentando, o si **sacrificas la mejora más avanzada que tengas** cuando alguien la necesita.
 - **Relaciones de −5 a +5** con cada personaje, según cómo te llevas con él. A partir de +4 puedes intentar una relación con alguno. Es como el sistema, igual que las relaciones políticas con las Casas. **Se enseña con un icono, no con el número:** once caras de robot, una por nivel, del rojo furioso al rosa con corazones (`relacion-iconos.webp`, en esta misma carpeta).
+- **Es un modo especial,** aparte del juego libre. Las fases y las misiones están escritas a mano, y la historia avanza según lo que decidas.
+- **Todos los personajes son importantes,** y se comportan como en *Farscape* o *Guardians of the Galaxy*: una familia que nadie eligió. Sus fichas están en `guion-personajes.md`.
 - Hasta un jefe final, con **dos finales** según lo que hagas y decidas, **y un tercero si los hermanos se rompen por el camino** (aprobado).
 
 Todo lo que sigue es propuesta mía.
@@ -50,6 +52,7 @@ Kai y Juno Marrow llevan una caja sin destinatario a Threshold Station. A las 14
 - **La broma de la nave:** el diario de a bordo. Cada capítulo empieza con una entrada firmada por el capitán, con el nombre tachado y corregido por el otro.
 - **Se quieren y se nota.** Se ríen del otro, nunca de lo que le duele. Solo una vez cruzan esa línea, en el capítulo 7, y por eso pesa.
 - **Detalle interno, solo para quien escribe:** a Juno le gustan los malotes. **Ningún personaje lo dice y ningún texto lo explica.** Se escapa en cosas pequeñas, dos o tres en toda la historia: lo comprueba todo dos veces, menos lo que le cuentan ellos; tarda un segundo de más en cortarle la llamada a Corvane; dice de él que «al menos saluda». Kai la mira y no comenta nada.
+- **Lo que hay debajo de la broma:** la noche en que murió su padre, cada uno hizo algo que el otro no sabe. Los dos quieren ser el capitán para que la culpa no vuelva a ser del otro. La ficha entera, en `guion-personajes.md`.
 - **La broma es la trama.** La orden que apaga la red pide una firma: *Authorized by: the captain.* Toda la historia discutiendo quién lo es, y al final hay que serlo.
 
 ## 5. El informante
@@ -98,7 +101,7 @@ Ninguno es malo porque sí. Cada uno empuja hacia un final.
 
 ## 8. El reparto: 19 dormidos
 
-En cada partida llegan **dos llamadas de auxilio y solo da tiempo a una**: son los dos portales que ya tiene el juego. A los demás se los puede despertar en otra vuelta, porque los despiertos no se vuelven a dormir. En una vuelta se rescata a entre 11 y 14; a todos, en dos (aprobado).
+En cada partida llegan **dos llamadas de auxilio y solo da tiempo a una**: son los dos portales que ya tiene el juego. Cada uno tiene su ficha entera en `guion-personajes.md`. A los demás se los puede despertar en otra vuelta, porque los despiertos no se vuelven a dormir. En una vuelta se rescata a entre 11 y 14; a todos, en dos (aprobado).
 
 *Época:* «PE» son los años desde el Silencio. El presente de tus libros es PE 103.
 
@@ -156,6 +159,7 @@ Escrito entero, con sus diálogos, en `guion-capitulo-1.md`.
 
 - **A. Asteroid Belt · Quebranta.** Un carguero minero partido en dos: Tikka y Hask.
 - **B. Ship Graveyard · The Red Admiral.** Una baliza de carreras entre cientos de cascos: Ivo y Seventh Thread.
+- **Hask no es un desconocido.** Es el amigo que llamó en el capítulo 1. En A lo encuentran junto a la radio, con dos platos puestos. En B, es el prisionero que ofrece Corvane.
 - **Qué pasa.** Primeros dormidos. Fourteen sabe despertarlos. Los relojes de naves muy distintas marcan la misma hora.
 - **Suceso de guion.** Corvane se presenta por radio y reclama la nave como chatarra suya. En B, desde su nave insignia; en A no puede llegar su voz, así que sus hombres traen el mensaje grabado.
 - **Primer contacto.** Por la línea sale una cara nueva que repite una frase de Fourteen. Lo toman por una avería.
@@ -207,7 +211,7 @@ Escrito entero, con sus diálogos, en `guion-capitulo-1.md`.
   - *Sacrificio, en A. La cápsula de Varga.* Leandro ya está a salvo. La de Varga se apaga, y lo único que puede mantenerla viva es **vuestra mejora más avanzada**. *Entregarla* lo salva, y la perdéis para el resto de la partida. *Guardarla* lo deja ahí.
   - *Sistema, en A. El faro del templo.* Guía a las naves perdidas, y guía al Devorador. *Apagarlo* le quita ventaja a él y el rumbo a ellas.
   - *Sacrificio, en B. La cápsula de Contact.* Pierde energía. *Mantenerla cerrada* cuesta **vuestra mejora más avanzada**; *abrirla* no cuesta nada. El botón está encendido durante todo el viaje, y Contact no insiste. Dentro duerme Nyx. *Abrirla* da un tripulante y enseña, por primera vez y en color, unas orejas que no son un sombrero. *Respetarla* la deja cerrada, y al final la abre Contact. **Las dos cuentan como rescate:** para despertar a todos no hace falta traicionarlo.
-  - *Calmar. La bronca a bordo.* Estalla por el intercomunicador mientras voláis, entre alguien del pasado y alguien del futuro que sabe lo que su Casa le hará. Con Linden y Setsu: la Casa Kurogane usó a los bloomstrider como material. Con Bram y Vashti: una orden de la Casa Joric de disparar contra refugiados, como la de *Hearts in the Void*. Podéis tomar partido, dejar que siga o calmarlo. *Calmarlo bien* exige decir la verdad en voz alta; *taparlo* funciona hoy, y en el capítulo 8 uno de los dos no está en su puesto.
+  - *Calmar. La bronca a bordo.* Estalla por el intercomunicador mientras voláis, entre alguien del pasado y alguien del futuro que sabe lo que su Casa le hará. Con Linden y Setsu: la Casa Kurogane usó a los bloomstrider como material. Con Bram y Vashti: una orden de la Casa Joric de disparar contra refugiados, como la de *Hearts in the Void*. Si fuisteis al jardín, con Odile y Eventide: una nave que dejó de contestar; o con Bram e Imani: una orden de protección a la que la Casa Joric llegó tarde. Podéis tomar partido, dejar que siga o calmarlo. *Calmarlo bien* exige decir la verdad en voz alta; *taparlo* funciona hoy, y en el capítulo 8 uno de los dos no está en su puesto.
 - **Celestia.** Con cualquiera de los dos caminos, la fase lateral de salida pasa junto a su lanzadera. Al subir oye al Devorador por la línea y dice lo que nadie quería oír: que no se burla, que está intentando contestar.
 - **En esa misma fase,** Contact y el hermano que no pilota hablan a solas por primera vez.
 
@@ -271,6 +275,7 @@ Escrito entero, con sus diálogos, en `guion-capitulo-1.md`.
 
 | Decisión | Vuelve pronto | Vuelve al final |
 | --- | --- | --- |
+| La llamada de Hask | Cap. 1: saber quién va en el carguero | La mesa del epílogo: si se sienta |
 | La casilla | Cap. 5 y 7: a quién se culpa | La firma de la orden, con el nombre que escribiste |
 | Lanzadera o repetidor | Cap. 2: el casco de la lanzadera, o alguien que oyó la alarma | Cuántos supieron qué pasaba |
 | Rutas | Quién hay a bordo, y qué sabéis | Quién ayuda en el cap. 8 |
@@ -466,9 +471,10 @@ Para que juzgues el tono. Aquí se juega con Juno.
 - **Los diálogos no explican mecánicas de los jefes.** Se siguen descubriendo jugando.
 - **Al morir:** vuelta a las 14:27 y una frase distinta cada vez, pero se sigue desde el capítulo en curso.
 - **La mayoría de las decisiones se toman volando:** el portal por el que entras, lo que destruyes, a quién escoltas, lo que entregas. Las de diálogo enseñan la frase exacta que se va a decir, dos opuestas, y siempre se puede callar.
-- **Los sistemas y las misiones ya existen** en el juego: Sabotage, Rescue, Escort, Defense, Convoy. Lo nuevo es que alguien los pide, alguien los sufre y se puede decir que no.
+- **Cada fase está escrita:** el trazado, los enemigos, las misiones y los sucesos, en su sitio y a su hora. Cuando una decisión cambia algo, la fase siguiente tiene otra versión. Las piezas salen del juego (escoltar, defender, rescatar, sabotear), con quien las pide y quien las sufre, y se puede decir que no.
+- **Lo que propongo dejar al azar:** las mejoras y la ruleta. Son lo que hace que siga siendo este juego.
 - **La barra del poder se llama *Hope*.** Tus libros dicen que el Velo responde a las tripulaciones unidas. Con más gente despierta y sin secretos entre ellos, se cargaría antes.
-- **Es un modo aparte.** El modo libre y Classic se quedan como están.
+- **Es un modo especial.** El modo libre y Classic se quedan como están.
 
 ## 15. Qué respeta de tus libros y qué no
 
