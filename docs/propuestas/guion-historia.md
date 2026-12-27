@@ -12,7 +12,7 @@ Borrador para que lo edites: tacha, cambia y añade donde quieras. Nada de esto 
 - Los portales fallan y hay que atravesar **universos inexplorados** para volver a casa. Un **artefacto precursor** hace la función de la perla.
 - Los protagonistas son **dos hermanos, chica y chico**. Eliges con cuál juegas. Se llevan bien, se pinchan, y los dos quieren ser el capitán.
 - Los demás son **viajeros perdidos**: de antes de las perlas, o atrapados por algún suceso del Velo. Se les va **rescatando del estasis** y sirven para contar el mundo.
-- Un **informante ailuran** investiga lo que pasa y oculta quién es. Habla con gente de antes de que se descubriera su raza y teme lo que ocurra si los descubren antes de tiempo.
+- Un **informante ailuran** investiga lo que pasa y oculta quién es. Habla con gente de antes de que se descubriera su raza y teme lo que ocurra si los descubren antes de tiempo. **Sigue a los hermanos escondido en su propia nave** (aprobado).
 - **El visor dice quién está a bordo:** en color quien va en la misma nave, en holograma quien habla desde otra. No depende de la distancia en el mapa: es como funcionan las comunicaciones en tus libros.
 - Hasta un jefe final, con **uno o dos finales** según lo que hagas y decidas.
 
@@ -49,8 +49,7 @@ Kai y Juno Marrow llevan una caja sin destinatario a Threshold Station. A las 14
 
 **Contact** (`contact`). Su nombre real es **Kel of the Stopped Clock**: raíz y foco, como los nombres de su raza. Viene de cien años después, meses después del *Veil Rip* que descubrió a los suyos.
 
-- **Está mucho más cerca de lo que dice.** Por la regla 6 no puede llamar desde su casa: también cayó al Velo, y sigue a los hermanos con la nave oculta desde el primer día. No lo confiesa. La pista es que en su línea no hay retraso, y la que se da cuenta es Juno.
-
+- **Está mucho más cerca de lo que dice.** Por la regla 6 no puede llamar desde su casa: también cayó al Velo, y sigue a los hermanos con la nave oculta desde el primer día. No lo confiesa. La pista es que en su línea no hay retraso, y la que se da cuenta es Juno, en el capítulo 5.
 - **Habla como un contrato:** frases exactas, una respuesta por cada pregunta, nada gratis. Paga siempre lo que debe.
 - **«Hat».** Solo se le ve la silueta, y los hermanos no han visto un ailuran en su vida, así que las orejas les parecen un sombrero. Lo llaman *Hat* toda la historia. El jugador se da cuenta mucho antes que ellos, y ese es el chiste.
 - **Las pistas,** para quien conozca tus libros:
@@ -257,4 +256,3 @@ Para que juzgues el tono. Aquí se juega con Juno.
 3. **Nombres** de los hermanos y de los demás.
 4. **¿Dos vueltas para rescatar a todos,** o que quepan en una?
 5. **¿Corvane es el jefe *The Red Admiral*?** Coinciden el abrigo y el ancla.
-6. **¿Contact los sigue escondido en su propia nave?** Es lo que hace posible que hablen, según tus libros. Mi propuesta: sí, y que se descubra en el capítulo 5.
