@@ -17,6 +17,7 @@ Borrador para que lo edites: tacha, cambia y añade donde quieras. Nada de esto 
 - **El Devorador es una criatura colosal.** El personaje del visor es la **versión antropomórfica** que usa para establecer contacto. **Habla solo con frases robadas a los demás** (aprobado).
 - **El corsario del abrigo rojo es *The Red Admiral*,** el jefe de Ship Graveyard (aprobado).
 - **El visor dice quién está a bordo:** en color quien va en la misma nave, en holograma quien habla desde otra. No depende de la distancia en el mapa: es como funcionan las comunicaciones en tus libros.
+- **Las decisiones importan.** Nada de opciones que dicen lo mismo con otras palabras. Unas se toman hablando y otras con lo que haces: la ruta, a quién rescatas, qué misiones aceptas y cuáles no, y si destruyes un sistema que ayuda a unos y perjudica a otros, según lo que te han ido contando. También si revelas información, si ayudas a alguien, si calmas una situación que se está calentando, o si **sacrificas la mejora más avanzada que tengas** cuando alguien la necesita.
 - Hasta un jefe final, con **uno o dos finales** según lo que hagas y decidas.
 
 Todo lo que sigue es propuesta mía.
@@ -59,7 +60,7 @@ Kai y Juno Marrow llevan una caja sin destinatario a Threshold Station. A las 14
   - *Capítulo 3, el disfraz.* Kai apuesta a que es cosplay. Juno no apuesta.
   - *Capítulo 4, se mueven.* Juno lo ve: las orejas giran hacia un ruido. Kai dice que llevan motor.
   - *Capítulo 5, la sospecha.* Le hacen una pregunta que duele y las orejas se caen. Los sombreros no se ponen tristes. Dejan de hacer bromas y nadie lo dice en voz alta.
-  - *El descubrimiento.* Lo confirma preguntárselo (decisión 2) o abrir la cápsula (decisión 3). Si no hacéis ninguna de las dos, la duda dura hasta la escena extra, o para siempre.
+  - *El descubrimiento.* Lo confirma preguntárselo (capítulo 5) o abrir la cápsula (capítulo 6). Si no hacéis ninguna de las dos, la duda dura hasta la escena extra, o para siempre.
   - Los diez gestos de `contact` ya cambian la postura de las orejas: basta con usarlos poco al principio y más desde el capítulo 4.
 - **Las pistas,** para quien conozca tus libros:
   - No distingue colores: dice «la luz de la izquierda», nunca «la roja». En Data Vault, donde el registro está escrito en la luz de un cristal, pide que le lean el color.
@@ -93,7 +94,7 @@ Ninguno es malo porque sí. Cada uno empuja hacia un final.
 
 ## 8. El reparto: 19 dormidos
 
-En cada partida llegan **dos llamadas de auxilio y solo da tiempo a una**: son los dos portales que ya tiene el juego. A los demás se los puede despertar en otra vuelta, porque los despiertos no se vuelven a dormir. En una vuelta se rescata a 11 o 12; a todos, en dos (aprobado).
+En cada partida llegan **dos llamadas de auxilio y solo da tiempo a una**: son los dos portales que ya tiene el juego. A los demás se los puede despertar en otra vuelta, porque los despiertos no se vuelven a dormir. En una vuelta se rescata a entre 11 y 14; a todos, en dos (aprobado).
 
 *Época:* «PE» son los años desde el Silencio. El presente de tus libros es PE 103.
 
@@ -127,20 +128,23 @@ En cada partida llegan **dos llamadas de auxilio y solo da tiempo a una**: son l
 - **Las llamadas de auxilio,** sin retrato: las mandan balizas automáticas, porque los dormidos no hablan. Pulsos y dos o tres palabras.
 - **Los rescatados,** en holograma al despertar, todavía en su nave o su cápsula; en color desde que suben a bordo, y ya para el resto de la historia.
 - **El Devorador,** en holograma hasta el capítulo 8.
-- **Corvane y Sorrel,** en holograma, también durante su pelea. Corvane pasa a color solo si lo subís a bordo (decisión 4).
+- **Corvane y Sorrel,** en holograma, también durante su pelea. Corvane pasa a color solo si lo subís a bordo en el capítulo 7.
 - **Contact,** siempre en holograma, hasta la última escena, donde por fin están en el mismo sitio.
 
 ## 9. Los capítulos
 
-Ocho capítulos sobre regiones y jefes que ya existen. Cada uno: entrada del diario, conversación, región con un suceso de guion, jefe, y charla al salir.
+Ocho capítulos sobre regiones y jefes que ya existen. Cada uno: entrada del diario, conversación, región con un suceso de guion, jefe, y charla al salir. Las decisiones llevan delante cómo se toman: *ruta, misión, sistema, acto* o *diálogo*. Las reglas están en el apartado 10.
 
 ### Capítulo 1. *One Box* — Threshold Station · Bastion IX
 
-- **Qué pasa.** Entrega rutinaria a las 14:02. El formulario tiene una sola casilla para el capitán y los dos firman encima del otro. El robot de seguridad no reconoce la autorización de la caja y cierra la estación. Tras vencerlo entran en la puerta, y a mitad de camino son las 14:27.
+- **Qué pasa.** Entrega rutinaria a las 14:02. El formulario tiene una sola casilla para el capitán, y los dos la quieren. El robot de seguridad no reconoce la autorización de la caja y cierra la estación. Tras vencerlo entran en la puerta, y a mitad de camino son las 14:27.
 - **Suceso de guion.** El apagón. Primera vez que toda la pantalla se queda en silencio: música, disparos y radio.
 - **Despierta** Fourteen, el sintético del muelle.
 - **Se aprende.** La red ha caído. La caja los mantiene vivos.
 - **Entra Contact,** con una sola instrucción gratis: que no la apaguen.
+- **Decisiones**
+  - *Diálogo. La casilla.* ¿Qué nombre das: el tuyo o el del otro? Si callas, Fourteen escribe «the captain» y nada más. Parece un chiste, y es **la firma que aparecerá en el registro del Silencio**.
+  - *Misión. Dos avisos a la vez.* Escoltar una lanzadera de evacuados o defender el repetidor que da la alarma. Solo hay tiempo para uno. A unos los ves; a los otros, miles, no los verás nunca.
 
 ### Capítulo 2. *Dead Reckoning* — dos llamadas
 
@@ -150,13 +154,21 @@ Ocho capítulos sobre regiones y jefes que ya existen. Cada uno: entrada del dia
 - **Suceso de guion.** Corvane se presenta por radio y reclama la nave como chatarra suya. En B, desde su nave insignia; en A no puede llegar su voz, así que sus hombres traen el mensaje grabado.
 - **Primer contacto.** Por la línea sale una cara nueva que repite una frase de Fourteen. Lo toman por una avería.
 - **Se aprende.** No son los únicos, y no todos son de su tiempo.
+- **Decisiones**
+  - *Ruta.* A quién rescatas. A los otros dos los recoge Corvane.
+  - *Sistema. La baliza falsa.* Corvane atrae con ella a los perdidos para desguazarlos. También es la única luz que hay ahí fuera. *Destruirla* evita más víctimas y dispersa a los que esperaban junto a ella. *Dejarla* los mantiene juntos, y a su alcance.
+  - *Revelar. ¿Cómo cruza vuestra nave?* Corvane ofrece un prisionero a cambio de saberlo. *Decírselo* salva a alguien hoy, y en el capítulo 7 viene a por la caja. *Callar* o *mentir* lo deja sin su prisionero, y a vosotros con esa cara en la memoria.
 
 ### Capítulo 3. *A Name for It* — dos llamadas
 
 - **A. Amber Hive · The Wasp Queen:** Linden y Odile.
 - **B. Crystal Hollow · Boreal:** Caelis y Bram.
 - **Qué pasa.** Quien venga del futuro (Odile o Bram) nombra el Silencio como quien habla de historia antigua. Los hermanos descubren que en casa han pasado cien años, y qué ocurrió en ellos.
-- **Decisión 1: ¿se lo decís a los demás?** Los que son del mismo día creen que aún les esperan. *Contarlo* cuesta ahora. *Callarlo* cuesta en el capítulo 7.
+- **Decisiones**
+  - *Ruta.* A quién rescatas.
+  - *Diálogo. Los cien años.* Los que son del mismo día creen que aún les esperan. *Contarlo* a todos hunde a la tripulación ahora: uno deja su puesto durante un capítulo. *Callarlo* la mantiene entera, hasta que el Devorador repite vuestra conversación delante de todos en el capítulo 6.
+  - *Sistema, en A. La colmena.* La cera mantiene con vida a cientos de dormidos, y la reina se come a uno de vez en cuando. *Romperla* los libera sin nadie que los cuide. *Dejarla* los conserva, menos a algunos.
+  - *Sistema, en B. El cristal.* Guarda las últimas voces de los perdidos, y es un altavoz para el Devorador. *Romperlo* os esconde y borra lo único que queda de ellos.
 - **Tono.** El primer golpe serio. Los hermanos no bromean durante la escena entera, y se nota.
 
 ### Capítulo 4. *Day One* — Veil Storm · Temporal Sentinel
@@ -165,19 +177,31 @@ Ocho capítulos sobre regiones y jefes que ya existen. Cada uno: entrada del dia
 - **Suceso de guion.** La región se repite. A mitad de camino la nave vuelve al principio, y la segunda vez los diálogos responden a lo que hiciste en la primera.
 - **Se aprende.** El bucle, y que los diarios del juego («*do not rescue us twice*») iban dirigidos a ellos.
 - **Sin romper tu aventura de mesa:** solo sube la Lisa de una de las vueltas. En el *Prosperity* sigue otra, con su cuaderno, esperando a tus jugadores.
+- **Decisiones**
+  - *Misión. Una petición.* Alguien de a bordo pide un desvío, según a quién llevéis: Hask, para buscar a los suyos; Ivo, la baliza de quien saltó con él. *Ayudar* le da al Devorador la ventaja que habíais ganado. *Negarse* la conserva, y esa persona no vuelve a pedir nada.
+  - *Acto. El artefacto del «Prosperity».* Podéis atracar y recargar la caja con él: es la mejor recompensa de toda la partida. Lisa explica el precio, si le preguntáis: su tripulación seguirá en el bucle mucho más tiempo. Nadie os para. Si no preguntáis, os enteráis después.
 
 ### Capítulo 5. *The Signature* — dos llamadas
 
 - **A. Data Vault · Celestial Engine:** Vashti y Setsu. Encuentran la **prueba**: el registro del apagado, con una autorización que no corresponde a ningún cargo.
 - **B. Orbital Garden · Dionaea:** Eventide e Imani. Encuentran el **motivo**: Sorrel cuenta qué oye la red y qué viene detrás.
 - **Qué pasa.** Quien elige A tiene el qué sin el porqué; quien elige B, al revés. La otra mitad llega en el capítulo 7.
-- **Decisión 2: ¿preguntáis a *Hat* quién es?** Imani podría decirlo, y él lo sabe. Ya sospechan, y por eso pesa. Preguntar da una respuesta y rompe algo. No preguntar no da nada, y él lo agradece el resto de la historia.
+- **Decisiones**
+  - *Ruta.* Qué mitad de la verdad os lleváis.
+  - *Sistema, en A. El índice.* Todo lo que sabía la galaxia. Vashti jura que sus cartas de navegación salvarían a miles en los años malos. Contact pide que lo queméis y no puede decir por qué; solo se le ven las orejas hacia atrás. *Quemarlo* protege a todos los que se esconden. *Dejarlo* protege a todos los que se pierden.
+  - *Diálogo, en B. La promesa.* Sorrel os abre paso si prometéis cerrar la puerta. Podéis prometerlo, negaros o callar. Se puede mentir. Ella estará al final.
+  - *Diálogo. ¿Quién eres?* Podéis preguntárselo a *Hat*. Imani podría decirlo, y él lo sabe. Ya sospechan, y por eso pesa. Preguntar da una respuesta y rompe algo. No preguntar no da nada, y él lo agradece el resto de la historia.
 
 ### Capítulo 6. *A Favour* — dos llamadas
 
 - **A. Eclipse Temple · Meridian:** Leandro y Varga. Dos vidas.
 - **B. Abyssal Reef · The Trench:** una cápsula sellada. Contact, que nunca pide nada, pide esto: que la recojan y no la abran.
-- **Decisión 3 (solo en B): ¿la abrís?** Dentro duerme Nyx. *Abrirla* da un tripulante y enseña, por primera vez y en color, unas orejas que no son un sombrero. *Respetarla* deja la cápsula cerrada, y al final la abre Contact. **Las dos cuentan como rescate:** para despertar a todos no hace falta traicionarlo.
+- **Decisiones**
+  - *Ruta.* A quién rescatas.
+  - *Sacrificio, en A. La cápsula de Varga.* Leandro ya está a salvo. La de Varga se apaga, y lo único que puede mantenerla viva es **vuestra mejora más avanzada**. *Entregarla* lo salva, y la perdéis para el resto de la partida. *Guardarla* lo deja ahí.
+  - *Sistema, en A. El faro del templo.* Guía a las naves perdidas, y guía al Devorador. *Apagarlo* le quita ventaja a él y el rumbo a ellas.
+  - *Sacrificio, en B. La cápsula de Contact.* Pierde energía. *Mantenerla cerrada* cuesta **vuestra mejora más avanzada**; *abrirla* no cuesta nada. El botón está encendido durante todo el viaje, y Contact no insiste. Dentro duerme Nyx. *Abrirla* da un tripulante y enseña, por primera vez y en color, unas orejas que no son un sombrero. *Respetarla* la deja cerrada, y al final la abre Contact. **Las dos cuentan como rescate:** para despertar a todos no hace falta traicionarlo.
+  - *Calmar. La bronca a bordo.* Estalla por el intercomunicador mientras voláis, entre alguien del pasado y alguien del futuro que sabe lo que su Casa le hará. Con Linden y Setsu: la Casa Kurogane usó a los bloomstrider como material. Con Bram y Vashti: una orden de la Casa Joric de disparar contra refugiados, como la de *Hearts in the Void*. Podéis tomar partido, dejar que siga o calmarlo. *Calmarlo bien* exige decir la verdad en voz alta; *taparlo* funciona hoy, y en el capítulo 8 uno de los dos no está en su puesto.
 - **Celestia.** Con cualquiera de los dos caminos, la fase lateral de salida pasa junto a su lanzadera. Al subir oye al Devorador por la línea y dice lo que nadie quería oír: que no se burla, que está intentando contestar.
 - **En esa misma fase,** Contact y el hermano que no pilota hablan a solas por primera vez.
 
@@ -185,20 +209,83 @@ Ocho capítulos sobre regiones y jefes que ya existen. Cada uno: entrada del dia
 
 - **Qué pasa.** Despiertan a Okoro, que estaba en la sala de emergencias a las 14:26. Encaja las dos mitades: alguien dio la orden de apagar desde una nave con una caja precursora. La nave roja que recuerda es la suya.
 - **La pelea.** Kai quiere usar la caja para volver a casa. Juno entiende que, si vuelven, llevan al Devorador detrás. Es la única vez que se hacen daño.
-- **Suceso de guion.** Corvane ataca en ese momento. Si callasteis en el capítulo 3, él lo cuenta por radio y parte de la tripulación deja de ayudar. Persecución por *Red Wake*, con Ivo o Varga en el segundo asiento si están.
+- **Suceso de guion.** Corvane ataca en ese momento. Persecución por *Red Wake*, con Ivo o Varga en el segundo asiento si están.
 - **Con quien ya lo venció** en el capítulo 2, Corvane lo recuerda y se lo toma como algo personal. Con quien fue por el otro camino, es la primera vez que se ven las caras.
-- **Decisión 4: Corvane cae.** ¿Se le deja en su cementerio o se le sube a bordo?
+- **Decisiones**
+  - *Diálogo. La pelea.* El otro ha dicho algo cruel. Podéis devolver el golpe con algo que es verdad, cederle el mando o callar. Ninguna arregla nada en el momento.
+  - *Acto. Corvane o las cápsulas.* Huye soltando a los dormidos que recogió en el capítulo 2. *Perseguirlo* termina con él y los pierde a ellos. *Recogerlos* suma dos rescatados y lo deja libre: estará en el capítulo 8.
+  - *Diálogo, si lo alcanzáis.* ¿Se le deja en su cementerio o se le sube a bordo? Hay gente a bordo que perdió a los suyos por él.
 - **Atajo secreto.** *The Long Throat* y *The Under-Gullet* salen de esta región, y pueden llevar al capítulo 8 con ventaja.
 
 ### Capítulo 8. *14:26* — The Maw · Heart of the Devourer
 
 - **Qué pasa.** El Devorador es tan grande que la única ruta a casa lo atraviesa. La última puerta, dentro de él, da al minuto anterior. El Devorador los alcanza allí, con la red entera sonando al otro lado. Hay que callar su corazón el tiempo justo para decidir.
-- **Los rescatados ayudan.** Cada uno aporta una frase y algo concreto durante el combate. Con pocos, la pelea es más dura y más callada.
+- **Los rescatados ayudan.** Cada uno aporta una frase y algo concreto durante el combate. Los que se sienten engañados no contestan a la llamada. Con pocos, la pelea es más dura y más callada.
 - **En color.** Antes de la decisión, el visor se enciende solo y el Devorador sale en color. Dice: *Can it be interrupted safely?* Un momento después Aurelius hace la misma pregunta, con las mismas palabras. Oyó la frase antes de que se dijera.
 - **La voz sin imagen.** Por el canal de emergencia habla Aurelius Magnus. No sabe quiénes son. Pregunta si se puede interrumpir sin peligro. A las 14:26 la red aún funciona: es la única conversación a larga distancia de toda la historia, y la última que tendrá la galaxia.
-- **Decisión final: dos portales.** Como siempre en este juego, pero ahora los dos son para siempre.
+- **La puerta tiene visitas.** Sorrel, si prometisteis. Corvane, si lo dejasteis huir. Cada uno quiere una cosa distinta, y os ayuda o se pone en medio según la que elijáis.
+- **Decisión final: dos portales.** Como siempre en este juego, pero ahora los dos son para siempre. Tú eliges por cuál entras. **Quién entra contigo lo ha decidido todo lo anterior.**
 
-## 10. Los dos finales
+## 10. Cómo funcionan las decisiones
+
+**Los tipos**
+
+| Tipo | Cómo se toma | Dónde sale |
+| --- | --- | --- |
+| **Ruta y rescate** | El portal por el que entras | Cap. 2, 3, 5 y 6 |
+| **Misión o petición** | Vas o no vas. Negarse es una respuesta | Cap. 1 y 4 |
+| **Sistema** | Lo destruyes o pasas de largo | Cap. 2, 3, 5 y 6 |
+| **Hablar** | Lo que revelas, firmas, prometes o callas, y ante quién | Cap. 1, 2, 3 y 5 |
+| **Calmar** | Contestas por el intercomunicador mientras vuelas | Cap. 6 y 7 |
+| **Sacrificar** | Entregas la mejora más avanzada que tengas | Cap. 6, en los dos caminos |
+| **Final** | El portal por el que entras | Cap. 8 |
+
+**Las reglas**
+
+1. **Cada opción hace algo distinto.** La prueba: si al quitar una decisión las escenas de después quedan igual, esa decisión sobra.
+2. **No hay opción correcta.** Todas ganan algo y pierden algo. El juego nunca dice cuál era la buena.
+3. **Callar y no hacer nada también cuentan.** En una historia sobre el Silencio, callar es siempre una respuesta, y a veces la peor.
+4. **Decides con lo que te han contado.** Lo que sabes depende de a quién llevas a bordo. Cada sistema tiene a alguien que lo defiende y a alguien que quiere romperlo, y los dos tienen razón. Con otra tripulación, la misma decisión se ve distinta.
+5. **El otro hermano opina lo contrario.** Kai piensa en la gente que tiene delante; Juno, en la que no se ve. Hacerle caso o no es lo que decide si al final sigue a tu lado.
+6. **Decir que no a una misión sirve de algo.** Ganas ventaja sobre el Devorador, y quien os la pidió se queda sin ayuda.
+7. **Nada de avisos** del estilo «Kai recordará esto». Se nota porque vuelve.
+8. **Todo vuelve dos veces:** una pronto, en una escena, y otra en el epílogo.
+9. **Tus palabras vuelven en boca del Devorador.** Cada frase que eliges es una que él puede repetir.
+
+**Un ejemplo de lo que no y de lo que sí**
+
+- *No:* «¿Nos ayudas?» → «Sí» / «Claro» / «Por supuesto».
+- *Sí:* el índice de Data Vault, en pleno vuelo y sin menú. Disparas o pasas de largo.
+> `amaranth` (*fear*): Those charts will save thousands. I know. I buried the ones who didn't have them.
+> `contact` (*fear*): Burn it.
+> `heroine` (*surprise*): Why?
+> `contact` (*sadness*): That one I cannot sell you.
+
+**Cuándo vuelve cada una**
+
+| Decisión | Vuelve pronto | Vuelve al final |
+| --- | --- | --- |
+| La casilla | Cap. 5 y 7: a quién se culpa | La firma de la orden |
+| Lanzadera o repetidor | Cap. 2: el casco de la lanzadera, o alguien que oyó la alarma | Cuántos supieron qué pasaba |
+| Rutas | Quién hay a bordo, y qué sabéis | Quién ayuda en el cap. 8 |
+| Baliza falsa | Cap. 7: con cuántas naves viene Corvane | Los que esperaban junto a ella |
+| Los cien años | Cap. 6: el Devorador lo repite | Quién contesta a la llamada |
+| Colmena o cristal | Cap. 4: el Devorador llega antes o después | Los dormidos, o sus voces |
+| El artefacto | Cap. 4: Lisa os habla de otra manera | La tripulación del *Prosperity* |
+| El índice | Cap. 6: *Hat* paga su deuda, o Vashti deja de hablaros | Los años malos, con cartas o sin ellas |
+| La promesa a Sorrel | Cap. 7: el paso abierto o cerrado | Aliada o enemiga en la puerta |
+| ¿Quién eres? y la cápsula | *Hat* cambia el tono | El diario, y lo que será de su pueblo |
+| La mejora entregada | Desde ese momento: se nota en cada pelea | Varga, o Nyx |
+| Lo que supo Corvane | Cap. 7: viene a por la caja, o a por vosotros | El prisionero |
+| La petición | Cap. 6: quién os apoya en la bronca | Los que fuisteis a buscar, o no |
+| La bronca | Cap. 8: quién falta en su puesto | Si esas dos personas acaban juntas |
+| El faro | Cap. 7: con cuánta ventaja llegáis | Las naves que buscaban esa luz |
+| La pelea | Cap. 8: cómo os habláis | Si el otro entra contigo |
+| Corvane o las cápsulas | Cap. 8: quién espera en la puerta | Dos vidas, o la suya |
+
+**El epílogo.** Después del final, el diario sigue solo unos años: una entrada corta por cada decisión, con la fecha y lo que pasó con esa gente. Es donde se ve que importaba, y se monta con los fondos y retratos que ya hay.
+
+## 11. Los dos finales
 
 El Silencio ocurre en ambos. Lo que cambia es cómo, y quiénes son los hermanos cuando ocurre. Eso explica por qué en tus libros unos nodos muestran una sobrecarga y otros un apagado ordenado.
 
@@ -208,14 +295,16 @@ Cruzan. Sujetan la puerta para que cada rescatado vuelva a su año. La red arde 
 **Final 2. *The Captain's Order*: la puerta cerrada.**
 Se quedan. Firman los dos en la misma casilla. La red se apaga en orden: puertas selladas, archivos a salvo y, para todos los que en ese instante estaban en el Velo, **estasis en lugar de muerte**. Era eso. Los dormidos que han ido despertando los durmieron ellos, para que alguien pudiera encontrarlos. La galaxia calla y el Devorador pasa de largo. Mueren millones igualmente, y ellos lo saben. No pueden volver.
 
+**Si os habéis roto por el camino: los dos a la vez.** Elijas lo que elijas, el otro entra por la otra puerta. Uno cruza a casa y el otro se queda a firmar solo: el formulario tenía una sola casilla. Unos nodos arden y otros se apagan en orden, en el mismo instante. **Es lo que cuentan los registros de tus libros,** y repite la historia de Celestia y Caelis.
+
 - **Celestia y Caelis,** si están los dos: en el Final 1, uno renuncia a su año para no volver a separarse. En el Final 2 se quedan con la tripulación.
 - **Escena extra del Final 2,** si has despertado a los 19: PE 103. La nave roja sale del Velo delante de una estación, los relojes echan a andar, y alguien los espera en el muelle. Por primera vez Contact sale en color. Nunca hubo sombrero.
 - **Lo que decide tu manera de jugar,** además del final:
   - **El diario.** Si guardasteis su secreto, la última entrada dice: *Informant: unknown. Tall. Wears a hat.* Los dos saben ya que no es un sombrero, y lo escriben igual. Si no, dice lo que es, y un archivo de la época lo leerá.
-  - **Corvane.** Si lo subisteis a bordo, en el Final 1 es él quien sujeta la puerta para que pasen los demás.
+  - **Corvane.** Si va a bordo, o si lo dejasteis huir, en el Final 1 es él quien sujeta la puerta para que pasen los demás.
   - **Los que no despertaste** siguen dormidos ahí fuera. Son ganchos para tus partidas de mesa.
 
-## 11. Escenas de muestra
+## 12. Escenas de muestra
 
 Para que juzgues el tono. Aquí se juega con Juno.
 
@@ -278,21 +367,23 @@ Para que juzgues el tono. Aquí se juega con Juno.
 > *(sin imagen)*: On whose authority?
 > `heroine` (*complicity*): The captain's.
 
-## 12. Cómo se contaría en el juego
+## 13. Cómo se contaría en el juego
 
 - **Antes y después de cada región:** la consola grande, de dos a seis frases, y se puede saltar.
 - **En vuelo:** frases sueltas por radio, con la consola pequeña y sin parar la acción. Nunca durante un aviso de jefe.
 - **Los diálogos no explican mecánicas de los jefes.** Se siguen descubriendo jugando.
 - **Al morir:** vuelta a las 14:27 y una frase distinta cada vez, pero se sigue desde el capítulo en curso.
-- **Las decisiones se toman volando,** entrando por un portal o por otro. Solo las de «decirlo o callarlo» usan dos botones.
+- **La mayoría de las decisiones se toman volando:** el portal por el que entras, lo que destruyes, a quién escoltas, lo que entregas. Las de diálogo enseñan la frase exacta que se va a decir, dos opuestas, y siempre se puede callar.
+- **Los sistemas y las misiones ya existen** en el juego: Sabotage, Rescue, Escort, Defense, Convoy. Lo nuevo es que alguien los pide, alguien los sufre y se puede decir que no.
 - **La barra del poder se llama *Hope*.** Tus libros dicen que el Velo responde a las tripulaciones unidas. Con más gente despierta y sin secretos entre ellos, se cargaría antes.
 - **Es un modo aparte.** El modo libre y Classic se quedan como están.
 
-## 13. Qué respeta de tus libros y qué no
+## 14. Qué respeta de tus libros y qué no
 
 - **Respeta:** las 14:27, las comunicaciones (sin red no hay conversación entre estrellas, y transmitir de más se oye), los registros contradictorios, la autorización sin dueño, la pregunta de Aurelius, los sintéticos que despiertan, la aventura del *Prosperity*, los nombres y el secreto de los ailuran, y que el Devorador busque señales y se marche cuando callan.
 - **Se arriesga en una cosa.** El *Keeper's Companion* pide no dar nunca por resuelta la causa del Silencio. Aquí se da una, por decisión tuya. En el mundo sigue siendo un misterio, porque nadie puede comprobarla: los testigos vuelven a épocas distintas y nadie los creería.
 
-## 14. Lo que necesito que decidas
+## 15. Lo que necesito que decidas
 
 - **Los nombres** de los hermanos y de los demás. Los que hay son provisionales.
+- **¿Existe el final de los hermanos separados?** Mi propuesta: sí, como castigo por romper con el otro, y no como tercera opción que se elige.
