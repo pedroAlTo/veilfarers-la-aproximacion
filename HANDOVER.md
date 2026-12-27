@@ -881,6 +881,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - Personajes que hablan, sucesos con guion y una historia detrás del juego, que avanza hasta el jefe final. **Uno o dos finales,** según cómo se juegue y las decisiones que se tomen.
 - Trata del **Silencio**: cómo se llega a activar, y la nave del jugador tiene que ver con ello. Cuando los portales fallan, hay que atravesar **universos inexplorados** para volver a casa.
 - La nave lleva un **artefacto precursor que hace la función de la perla**.
+- **La historia ocurre el día del Silencio** (decidido por el autor el 27-12), no en la época de las perlas.
 - De un brief anterior: se cuenta a medida que se avanza, con los sprites de personajes 2D. La nave ha entrado en una distorsión del Velo y no se puede morir: al morir se vuelve al principio, como en el día de la marmota, pero se conservan recuerdos y experiencias. Se puede rescatar a otros navíos y tripulaciones atrapados en el mismo bucle.
 
 **Muestras que ha enseñado** (capturas; para el juego hacen falta los originales con fondo transparente)
@@ -892,7 +893,10 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - La causa «es desconocida, el misterio más profundo». *Alien Species*, historia de la Q-Net: «un proceso automático, una intervención deliberada, o ambas»; nadie dejó un relato que se pueda comprobar. Encaja con dos finales sin romper el canon.
 - *Alien Species*: tras el Silencio, algunas naves volvieron con tiempos imposibles o recuerdos incompatibles. *The Silence Engine*, artefacto precursor que algunos creen la causa.
 - *Keeper's Companion*, aventura del *Prosperity*: un artefacto precursor sin declarar se activó en una tormenta del Velo y encerró la nave en un bucle de 24 horas. La primera escena se llama *The Approach*, como el juego. Se rompe de cuatro maneras: destruirlo, reprogramarlo, sacarlo de la nave o comunicarse con él.
-- **Por resolver con el autor:** el *Prosperity* se pierde unos 103 años después del Silencio. Si la historia ocurre el día del Silencio, hay que decidir cómo se cruzan (el tiempo en el Velo no va igual) o si el destino es otro. Lo mismo con las Grandes Casas, que son posteriores.
+- *Alien Species*, partes IV y V, ese día y los años de antes: gobierna el emperador Aurelius Magnus, en la llamada Paz Dorada, con la red uniendo a todos. Los ingenieros avisan de fallos de sincronía y de «sucesos que aparecen en los registros antes que sus causas», y casi nadie hace caso. En los últimos registros, unos nodos muestran una sobrecarga y otros un apagado ordenado; varios guardan **una autorización que no corresponde a ningún cargo conocido**, y otros sitúan a Aurelius hablando con los equipos de emergencia. Después, tres años en los que las naves se pierden o vuelven con tiempos imposibles.
+- **Ideas mías, sin aprobar:** la autorización desconocida es la del artefacto de la nave del jugador; la sobrecarga y el apagado ordenado son los dos finales; los sucesos anteriores a su causa son el bucle.
+- **Consecuencia de la fecha:** no hay perlas, ni las seis Grandes Casas, ni el Gremio de Exploradores, que son posteriores. Las naves de las Casas y los textos que las nombran no pueden salir tal cual en la historia; en el modo libre se quedan.
+- **Por resolver con el autor:** el *Prosperity*, hoy destino del juego, se pierde unos 103 años después. Hay que decidir si la nave lo encuentra a través del tiempo (en el Velo no va igual) o si la historia tiene otro destino.
 
 **Lo que el juego ya tiene y sirve:** el portal final al *Prosperity* y sus diarios (`src/data/items.js`: «day 1» repetido, el artefacto, Lisa Park), el Devorador que persigue la nave, las naves perdidas en el mapa, los portales con dos caminos y las regiones secretas.
 
