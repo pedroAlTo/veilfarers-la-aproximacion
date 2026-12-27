@@ -82,7 +82,7 @@ export function createLaneShow({ A, Nn, E, S, energy, ring, line, box, block, la
     // Behind the floor and the ceiling: whatever comes out of them.
     under(g, P, time, moving) {
       const w = g.world, L = g.lane; for (const o of w.lane.isles) if (on(o.x, o.y, 160)) turned(P[o.art], X(o.x), Y(o.y), o.wide, o.high, 0, o.flip);
-      for (const o of w.jaws) { if (!on(o.x, CY, 200)) continue; const u = biting(g, o), shake = o.from != null && u < .12 ? (Math.random() - .5) * 3 : 0; turned(P[o.piece], X(o.x) + shake, Y(o.y) + o.side * o.high * (.5 - u), o.wide, o.high, 0, o.lean < 0, o.side < 0); }
+      for (const o of w.jaws) { if (o.fang || !on(o.x, CY, 200)) continue; const u = biting(g, o), shake = o.from != null && u < .12 ? (Math.random() - .5) * 3 : 0; turned(P[o.piece], X(o.x) + shake, Y(o.y) + o.side * o.high * (.5 - u), o.wide, o.high, 0, o.lean < 0, o.side < 0); }
       blocks(g, P);
       for (const f of g.foes) { if (f.gone) continue;
         if (f.way === 'piston' && on(f.x, CY, 300)) { if (f.warn != null) { root(f.x, f.root, f.side, f.warn, time, moving); continue; } if (f.out > .02) { const step = 26; for (let y = f.root + f.side * 62; (y - f.y) * f.side > 0; y -= f.side * step) cell(P, 6, f.x, y, step); rotor(P, f.x, f.y, 80, -time * 5, f); } }

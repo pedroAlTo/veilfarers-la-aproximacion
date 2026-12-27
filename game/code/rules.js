@@ -113,6 +113,13 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
     const high = Math.min(...[-30, 0, 30, 60].map(u => Math.abs(surface(w, s.x + u, -side) - s.y))) - data.ROOT.gap + data.ROOT.sunk, k = high / data.ROOTS.root4.tall; return k < data.ROOT.k[0] || k > data.ROOT.k[1] ? null : { x: s.x, y: s.y, side, out: s.y + side * data.ROOT.sunk, high, k, skin: 'root', shape: 0, tilt: s.tilt, flip: 1, rough: s.rough };
   }
   // Two that follow each other do not touch, neither at their feet nor at their tips.
+  // A tooth or a root that a boss makes come out (lane-bosses.js), near `x`: as far as `share` of the room, always with its base behind the ground.
+  function fang(w, skin, x, side, share, n) {
+    if (skin === 'root') { const s = seat$1(w, x, side, 25, 25, data.ROOT.half * .5), tilt = clampTo(s.tilt, data.ROOT.tilt * .4), high = Math.abs(surface(w, s.x, -side) - s.y) * share + data.ROOT.sunk; return { fang: true, x: s.x, x0: s.x, side, out: s.y + side * data.ROOT.sunk, high, k: Math.min(data.ROOT.k[1], high / data.ROOTS.root4.tall), skin, shape: 0, tilt, flip: n % 2 ? -1 : 1 }; }
+    const whole = q => { const out = surface(w, q, side); for (let v = 8; v < 50; v += 6) if (!solidAt(w, q, out + v * side)) return null; return { out, deep: 40, low: 20 }; };
+    let s = null, q = x; for (const look of [q => socket(w, q, side, 20), whole]) for (let d = 0; d <= 90 && !s; d += 10) for (const e of d ? [d, -d] : [0]) if ((s = look(x + e))) { q = x + e; break; } s ||= { out: surface(w, x, side), deep: 40, low: 20 };
+    const shape = n % 3 === 1 ? 1 : 0, long = data.TEETH['tooth' + shape].long, bury = Math.min(s.deep - 6, s.low + 26), high = Math.min(Math.abs(surface(w, q, -side) - s.out) * share, long * data.TOOTH.k - bury); return { fang: true, x: q, x0: q, side, out: s.out, high, k: (high + bury) / long, shape, flip: 1 };
+  }
   const end = o => o.x + Math.sin(o.tilt) * data.ROOTS.root4.tall * o.k;
   const apart = (a, b) => !a || Math.min(b.x, end(b)) - Math.max(a.x, end(a)) > data.ROOT.apart;
   // Three modules from `c` on, with two roots each, of the pairs on which two fit (ROOT_PAIRS). None is there twice, so that the wood does not repeat.
@@ -950,7 +957,8 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   const M = data.GUARDIAN, mouth = f => [f.x + f.own.core[0], f.y + f.own.core[1]], hidden = f => f.sunk > .5;
   // It floats at its height, and leaves through the right edge.
   const seat = (g, f, dt) => { const y = CY + (f.high ?? 0) + Math.sin(f.t * 1.1) * 9; f.y = f.sunk > .5 ? y : f.y + (y - f.y) * Math.min(1, dt * 2); };
-  const grow = (g, x, side, more, share, n) => { const o = tusk(g.world, g.lane.theme, x, side, ground(g.world, x, -1), ground(g.world, x, 1), more, n, share); g.world.jaws.push(o); return o; };
+  // In the stages with teeth or roots (data/teeth.js), it is one of them.
+  const grow = (g, x, side, more, share, n) => { const row = data.ROWS[g.lane.theme.art]; if (row) { const o = { ...fang(g.world, row, x, side, share, n), ...more }; g.world.jaws.push(o); return o; } const o = tusk(g.world, g.lane.theme, x, side, ground(g.world, x, -1), ground(g.world, x, 1), more, n, share); g.world.jaws.push(o); return o; };
   // What comes out under the ship and round it, by turns from the floor and from the ceiling.
   const strike$1 = (g, f) => { for (let i = -1; i < 2; i++) grow(g, g.player.x + 24 + i * 165, i ? -f.side : f.side, { from: g.lane.t + Math.abs(i) * .35 }, .56, i + 1); emit(g, 'warn'); };
   // One more in front of it for each phase, that goes up and down across its mouth.
@@ -1283,7 +1291,10 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   }
   // How far out a tusk is, from 0 to 1, and whether it touches something of this size.
   function biting(g, o) { if (o.from != null) { const t = g.lane.t - o.from; return t < 1 ? .1 * Math.min(1, t * 3) : .1 + .9 * Math.max(0, Math.sin(Math.min(1, (t - 1) / 1.5) * Math.PI)) ** .6; } if (o.still != null) return o.still; const u = .5 - .5 * Math.cos((g.lane.t / data.JAWS.period + o.phase) * 6.2832); return .16 + .84 * u * u * (3 - 2 * u); }
+  // A tooth of a boss, as it is now: it trembles before it comes out.
+  function fangNow(g, o) { const t = o.from == null ? 9 : g.lane.t - o.from; o.up = biting(g, o); o.s = t < 1 ? 'warn' : 'snap'; o.wind = Math.max(0, Math.min(1, t)) * .8; o.y = tipOf$1(o) + o.side * o.high * o.up * .4; return o; }
   function pricks(g, o, x, y, w = 0, h = 0) {
+    if (o.fang) return touchesTooth(fangNow(g, o), x, y, w, h);
     const top = o.y - o.side * o.high * biting(g, o), bits = shapeOf(o.art), hit = (x, y) => { const u = Math.floor(((x - o.x) * o.lean / o.wide + .5) * 48), v = Math.floor((y - top) * o.side / o.high * 48); return u >= 0 && u < 48 && v >= 0 && v < 48 && bits[v * 6 + (u >> 3)] >> (7 - (u & 7)) & 1; };
     return !!(hit(x, y) || w && (hit(x - w, y) || hit(x + w, y) || hit(x, y - h) || hit(x, y + h)));
   }
@@ -3417,6 +3428,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   exports.drifts = drifts$1;
   exports.extraCost = extraCost;
   exports.eyeOf = eyeOf;
+  exports.fangNow = fangNow;
   exports.fitted = fitted;
   exports.flame = flame;
   exports.floorAt = floorAt;

@@ -3,11 +3,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, step } from '../src/rules/game.js';
 import { STAGE, TOOTH, TEETH, ROOT, ROOTS, ROWS, COLUMN, LANE, SCRIPT, THEMES, FLIERS } from '../src/data/index.js';
-import { add, wound, touches, smash } from '../src/rules/lane.js';
+import { add, wound, touches, smash, pricks } from '../src/rules/lane.js';
 import { touchesTooth, tipOf, poseOf } from '../src/rules/lane-teeth.js';
 import { columnAt, scorches } from '../src/rules/lane-columns.js';
-import { surface, apart } from '../src/rules/lane-map.js';
-import { MID, TILE } from '../src/rules/world.js';
+import { surface, apart, fang } from '../src/rules/lane-map.js';
+import { MID, TILE, solidAt } from '../src/rules/world.js';
 const enter = (theme, seed = 5) => { const g = newGame({ seed, theme, route: [0, STAGE.slipstream] }); g.pending = []; g.lane.next = SCRIPT.length; return g; };
 const run = (g, secs, each) => { for (let i = 0; i < secs * 60; i++) { g.player.inv = 9; g.lane.x -= g.lane.scroll / 60; g.state = 'play'; step(g, {}); each?.(g); } };
 function alone(side = 1) { const g = enter('03'); Object.assign(g.world, { machines: [], growths: [], gates: [], cores: [] }); step(g, {}); const x = g.lane.x + 160, f = add(g, 'tooth', x, 0, { x0: x, out: MID * TILE + 110 * side, side, high: 150, k: .25, shape: 0, flip: 1 }); return [g, f]; }
@@ -46,4 +46,15 @@ test('una raíz crece por sus dibujos, echa enredaderas, y a tiros se recoge en 
   for (const side of [1, -1]) for (const tilt of [0, .25, -.25]) { const [g, f] = alone(side); const k = .6, high = ROOTS.root4.tall * k; Object.assign(f, { skin: 'root', tilt, k, high, trap: true, out: MID * TILE + 160 * side }); delete f.s; f.up = undefined; g.player.x = f.x0 - 300; run(g, .2); assert.equal(f.s, 'open'); assert.equal(poseOf(f), 0);
     const mid = [f.x0 + Math.sin(tilt) * high * .6, f.out - side * Math.cos(tilt) * high * .6]; assert.ok(!touchesTooth(f, ...mid, 12, 4)); f.s = 'warn'; f.wind = 9; f.from = ROOT.rest; const poses = []; run(g, 2, () => { const n = poseOf(f); if (poses.at(-1) !== n) poses.push(n); }); assert.deepEqual(poses, [...poses].sort((a, b) => a - b)); assert.equal(poses.at(-1), 4 + ROOT.vines); assert.ok(touchesTooth(f, ...mid, 2, 2)); assert.ok(!touchesTooth(f, mid[0] + 60, mid[1], 2, 2));
     f.hp = 1; assert.ok(wound(g, f, 5, { x: mid[0], y: mid[1], r: 4 })); run(g, TOOTH.sink + .1); assert.equal(f.s, 'low'); assert.equal(poseOf(f), 0); assert.ok(!f.gone); }
+});
+
+test('lo que hace salir el jefe donde hay dientes o raíces es uno de ellos, con la base tapada', () => {
+  for (const [art, skin] of [['03', undefined], ['07', 'root']]) for (let seed = 1; seed < 4; seed++) {
+    const g = enter(art, seed), w = g.world; let sum = 0, n = 0; for (let x = g.lane.x; x < g.lane.x + 1500; x += 110) for (const side of [-1, 1]) { const o = fang(w, ROWS[art], x, side, .56, n++), room = surface(w, o.x, 1) - surface(w, o.x, -1); assert.equal(o.skin, skin === 'root' ? 'root' : undefined); assert.ok(skin || [12, 24, 36, 44].filter(v => solidAt(w, o.x, o.out + side * v)).length > 1, `${art} ${x}`); assert.ok(Math.abs(o.x - x) <= 90); if (room < 200) { n--; continue; } sum += o.high / room; } assert.ok(sum / n > .4 && sum / n < .7, `${art}: ${sum / n}`);
+    const o = { ...fang(w, ROWS[art], g.lane.x + 100, 1, .56, 0), from: g.lane.t }; const y = o.out - o.high * .5; assert.ok(!pricks(g, o, o.x, y), 'antes avisa'); g.lane.t += 1.75; assert.ok(pricks(g, o, o.x, y, 30, 10), 'y luego sube');
+  }
+});
+
+test('las raíces que hace salir el jefe no se juntan: queda sitio entre ellas', () => {
+  for (let seed = 1; seed < 5; seed++) { const g = enter('07', seed); for (let x = g.lane.x; x < g.lane.x + 1200; x += 90) { const [a, b] = [fang(g.world, 'root', x, 1, .56, 0), fang(g.world, 'root', x + 165, -1, .56, 1)], tip = o => o.x + Math.sin(o.tilt) * o.high; assert.ok(tip(b) - tip(a) > 60 && b.x - a.x > 100, `${seed} ${x} ${tip(b) - tip(a)}`); } }
 });

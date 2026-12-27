@@ -98,6 +98,13 @@ export function rootAt(w, at, side, reach) {
   const high = Math.min(...[-30, 0, 30, 60].map(u => Math.abs(surface(w, s.x + u, -side) - s.y))) - ROOT.gap + ROOT.sunk, k = high / ROOTS.root4.tall; return k < ROOT.k[0] || k > ROOT.k[1] ? null : { x: s.x, y: s.y, side, out: s.y + side * ROOT.sunk, high, k, skin: 'root', shape: 0, tilt: s.tilt, flip: 1, rough: s.rough };
 }
 // Two that follow each other do not touch, neither at their feet nor at their tips.
+// A tooth or a root that a boss makes come out (lane-bosses.js), near `x`: as far as `share` of the room, always with its base behind the ground.
+export function fang(w, skin, x, side, share, n) {
+  if (skin === 'root') { const s = seat(w, x, side, 25, 25, ROOT.half * .5), tilt = clampTo(s.tilt, ROOT.tilt * .4), high = Math.abs(surface(w, s.x, -side) - s.y) * share + ROOT.sunk; return { fang: true, x: s.x, x0: s.x, side, out: s.y + side * ROOT.sunk, high, k: Math.min(ROOT.k[1], high / ROOTS.root4.tall), skin, shape: 0, tilt, flip: n % 2 ? -1 : 1 }; }
+  const whole = q => { const out = surface(w, q, side); for (let v = 8; v < 50; v += 6) if (!solidAt(w, q, out + v * side)) return null; return { out, deep: 40, low: 20 }; };
+  let s = null, q = x; for (const look of [q => socket(w, q, side, 20), whole]) for (let d = 0; d <= 90 && !s; d += 10) for (const e of d ? [d, -d] : [0]) if ((s = look(x + e))) { q = x + e; break; } s ||= { out: surface(w, x, side), deep: 40, low: 20 };
+  const shape = n % 3 === 1 ? 1 : 0, long = TEETH['tooth' + shape].long, bury = Math.min(s.deep - 6, s.low + 26), high = Math.min(Math.abs(surface(w, q, -side) - s.out) * share, long * TOOTH.k - bury); return { fang: true, x: q, x0: q, side, out: s.out, high, k: (high + bury) / long, shape, flip: 1 };
+}
 const end = o => o.x + Math.sin(o.tilt) * ROOTS.root4.tall * o.k;
 export const apart = (a, b) => !a || Math.min(b.x, end(b)) - Math.max(a.x, end(a)) > ROOT.apart;
 // Three modules from `c` on, with two roots each, of the pairs on which two fit (ROOT_PAIRS). None is there twice, so that the wood does not repeat.

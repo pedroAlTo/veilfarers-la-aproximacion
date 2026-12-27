@@ -9,7 +9,7 @@ import { STARTS, lv, nextCapsule, inside, roam, swaps, take, lose, volley, paceO
 import { did } from './deeds.js';
 import { ground, shapeOf, seat as stand } from './lane-map.js';
 import { touchesIce, hitIce } from './lane-ice.js';
-import { touchesTooth, hitTooth } from './lane-teeth.js';
+import { touchesTooth, hitTooth, tipOf } from './lane-teeth.js';
 import { stepDrops } from './lane-drops.js';
 import { grazes, sever } from './lane-stalks.js';
 import { MACHINE, place, pressed, burning, stepThings } from './lane-machines.js';
@@ -178,7 +178,10 @@ export function tongue(g, v) {
 }
 // How far out a tusk is, from 0 to 1, and whether it touches something of this size.
 export function biting(g, o) { if (o.from != null) { const t = g.lane.t - o.from; return t < 1 ? .1 * Math.min(1, t * 3) : .1 + .9 * Math.max(0, Math.sin(Math.min(1, (t - 1) / 1.5) * Math.PI)) ** .6; } if (o.still != null) return o.still; const u = .5 - .5 * Math.cos((g.lane.t / JAWS.period + o.phase) * 6.2832); return .16 + .84 * u * u * (3 - 2 * u); }
+// A tooth of a boss, as it is now: it trembles before it comes out.
+export function fangNow(g, o) { const t = o.from == null ? 9 : g.lane.t - o.from; o.up = biting(g, o); o.s = t < 1 ? 'warn' : 'snap'; o.wind = Math.max(0, Math.min(1, t)) * .8; o.y = tipOf(o) + o.side * o.high * o.up * .4; return o; }
 export function pricks(g, o, x, y, w = 0, h = 0) {
+  if (o.fang) return touchesTooth(fangNow(g, o), x, y, w, h);
   const top = o.y - o.side * o.high * biting(g, o), bits = shapeOf(o.art), hit = (x, y) => { const u = Math.floor(((x - o.x) * o.lean / o.wide + .5) * 48), v = Math.floor((y - top) * o.side / o.high * 48); return u >= 0 && u < 48 && v >= 0 && v < 48 && bits[v * 6 + (u >> 3)] >> (7 - (u & 7)) & 1; };
   return !!(hit(x, y) || w && (hit(x - w, y) || hit(x + w, y) || hit(x, y - h) || hit(x, y + h)));
 }

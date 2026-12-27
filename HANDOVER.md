@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.43.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.43.1**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 92 naves (una por cada jefe, y una por cada casa, ancestro y facción), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -204,6 +204,7 @@ El autor: «podemos usar estos elementos en las zonas normales también?», «Po
 - **Reglas** (`src/rules/snares.js`): son las mismas funciones de las laterales (`lane-teeth`, `lane-stalks`, `lane-ice`, `lane-columns`, `lane-drops`) con `f.free`. Los tentáculos se giran (`f.face`) y solo persiguen a la nave que ven; las estalactitas tiemblan desde ambos lados y vuelven a colgar a los 30 s fuera de la pantalla; una boca cerrada se reabre cuando la nave se aleja. No son enemigos: no cuentan ni las buscan las armas, pero disparos, explosiones, láser y perlas les afectan. Los rayos y las armas que solo saltan entre enemigos, no.
 - **Daño:** que te atrape una (boca al cerrarse, tentáculo que te persigue, lo que cae, columna encendida) es un golpe fuerte como los de los jefes (`maul`, `SNARE.grab` .25 del casco antes del multiplicador: un 37 % sin escudo, menos con él). Luego hay 2,5 s sin otro. Rozar una quieta hace el daño de los rayos del mapa. La miel frena igual que en la lateral.
 - **Dibujo:** dientes, raíces y estalactitas se pintan sobre el mapa y encima se repinta solo el suelo de alrededor (`snares` y `fronts` en `src/draw/view.js`), así que la base nunca se ve.
+- **Dientes también en el jefe (0.43.1):** «estas cosas que suben con el jefe ahora no tiene sentido si tenemos los dientes que quedan mucho mejor». Lo que The Gorger hace salir del suelo y del techo, y lo que le tapa la boca, son ahora dientes; en The Nightbloom, raíces. Mismos tiempos, alcance y daño (`fang` en `lane-map.js`, `grow` en `lane-bosses.js`, `fangNow` en `lane.js`). Las demás fases siguen con sus púas.
 - **Probado:** `tests/snares.test.js`, fotos de las ocho zonas y capturas del modo desarrollador rehechas. Coste de dibujo: 0 a 7 ms sobre unos 70 en una máquina sin gráfica. El piloto de pruebas ya las esquiva: aguanta parecido en casi todas; The Maw y The Shed Skin son las más duras. **Pendiente:** que el autor diga si la dificultad es justa.
 
 ## Raíces del bosque y columna de energía del autor (0.42.0)
@@ -340,6 +341,7 @@ Todo pedido por el autor. **Los jefes los diseña él: no añadir ni cambiar mec
 ## La flota entera, rehecha (0.34.0)
 
 - **Las 72 naves antiguas llevan ya el arte nuevo del autor** (paquete `VeilFarers-Flota-72`): siete posturas de vuelo e ilustración. Las 92 vuelan igual, y solo hay una forma de dibujarlas. Poder, progreso, condiciones y choques no cambian.
+- **En camino:** el autor ha anunciado el arte mejorado de las naves 1 a 39, en el mismo formato (HTML y zip); al recibirlo, `wings.py` con esos ids.
 - **Es provisional:** el autor avisa de que **algunas animaciones están mal y mandará otra vez esas naves**. Para cambiarlas: `python3 -I scripts/wings.py <carpeta> <ids>` y repasar sus motores en `src/draw/ships.js`. Para muchas a la vez, partir la lista y juntar después `pieces.json`, que se escribe entero.
 - **No se usó el instalador del paquete:** es para la 0.27.3 y tocaría archivos que han cambiado mucho.
 - **Motores:** colocados uno a uno sobre la postura de 90° (`fire`, `back`). Las criaturas sin toberas no llevan llama (*weaver*, *boreal*, *dionaea*, *wasp*, *trench*, *titan*, *sentinel*).
