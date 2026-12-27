@@ -353,7 +353,7 @@ El que llevas al lado se adelanta:
 | | Hoy | Capítulo 7 |
 | --- | --- | --- |
 | **La verdad** | Uno más a bordo. Kai +1, Juno −1 | Viene a por la caja, y sabe lo que hace |
-| **La mentira** · *Nuevo* | Uno más a bordo. No se mueve ningún icono | Lo probó en un casco que no estaba vacío. Corvane −3, y a bordo lo saben todos |
+| **La mentira** *(aprobada)* | Uno más a bordo. No se mueve ningún icono | Lo probó en un casco que no estaba vacío. Corvane −3, y a bordo lo saben todos |
 | **Callar** | Se queda con él. Juno +1, Kai −1; por A, Hask −1 | Trae otro motivo: vosotros |
 
 - **La mentira parece la mejor salida, y hoy lo es.** Es lo mismo que hizo Ivo: decir que el paso es bueno para salir del apuro. Lo paga otro, y no lo ves hasta cinco capítulos después.
@@ -587,5 +587,4 @@ Vuelta a las 14:27, con una distinta cada vez. Los que ya han despertado se acue
 ## Lo que me gustaría que miraras
 
 1. **La voz de la luz.** En el brief era una baliza cualquiera. Ahora es la mentira de Ivo, y une a Ivo, a Corvane y a los perdidos.
-2. **La mentira.** ¿Te gusta que salga gratis hoy y se pague en el capítulo 7?
-3. **La sopa.** Seventh Thread da las gracias por ella antes de que exista. Si dejáis a Hask con Corvane, no llega nunca.
+2. **La sopa.** Seventh Thread da las gracias por ella antes de que exista. Si dejáis a Hask con Corvane, no llega nunca.

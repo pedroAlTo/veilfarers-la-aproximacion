@@ -169,7 +169,7 @@ Escrito entero, con sus diálogos, en `guion-capitulo-2.md`.
 - **Decisiones**
   - *Ruta.* A quién rescatas. A los otros dos los recoge Corvane.
   - *Sistema. La baliza falsa.* Repite *all clear* con la voz de Ivo, que lo transmitió para no perder una apuesta. Corvane la copió y atrae con ella a los perdidos para desguazarlos. También es la única luz que hay ahí fuera. *Destruirla* evita más víctimas y dispersa a los que esperaban junto a ella. *Dejarla* los mantiene juntos, y a su alcance.
-  - *Revelar. ¿Cómo cruza vuestra nave?* Corvane ofrece un prisionero a cambio de saberlo. *Decírselo* salva a alguien hoy, y en el capítulo 7 viene a por la caja. *Mentir* también lo salva, y parece gratis: Corvane prueba la mentira en un casco que no está vacío, y se sabe en el 7. *Callar* lo deja sin rescate, y a vosotros con esa cara en la memoria.
+  - *Revelar. ¿Cómo cruza vuestra nave?* Corvane ofrece un prisionero a cambio de saberlo. *Decírselo* salva a alguien hoy, y en el capítulo 7 viene a por la caja. *Mentir* también lo salva, y parece gratis (aprobado): Corvane prueba la mentira en un casco que no está vacío, y se sabe en el 7. *Callar* lo deja sin rescate, y a vosotros con esa cara en la memoria.
   - *Acto. El eco.* La cara nueva espera respuesta, igual que esperó la llamada de Hask. *Contestar* hace ruido y descubre que no es un eco. *No contestar* conserva la ventaja, y la explicación cómoda.
 
 ### Capítulo 3. *A Name for It* — dos llamadas
