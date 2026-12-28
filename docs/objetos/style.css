@@ -1,0 +1,28 @@
+/* The look of the art direction: old gold on night blue. Cinzel for titles, Smooch Sans for the rest. */
+:root { --ink: #03060a; --panel: #07121d; --line: #e1bd6d38; --text: #f5f2e9; --soft: #b4bec7; --gold: #e1bd6d; --bright: #f4ddb0; color-scheme: dark; scroll-padding-top: 74px; }
+* { box-sizing: border-box; } [hidden] { display: none !important; }
+body { margin: 0; background: var(--ink); color: var(--text); font: 600 20px/1.32 'Smooch Sans', system-ui, sans-serif; }
+h1, h2, h3 { font-family: Cinzel, Georgia, serif; font-weight: 600; color: var(--bright); margin: 0; line-height: 1.2; } h1 { font-size: 40px; } h2 { font-size: 30px; } h3 { font-size: 20px; margin: 34px 0 6px; } h4 { font-size: 23px; font-weight: 800; margin: 0; line-height: 1.15; } p, dl, dd { margin: 0; }
+small { font-size: 18px; font-weight: 600; color: var(--soft); } h3 small { font-family: 'Smooch Sans', sans-serif; margin-left: 6px; } a { color: inherit; } :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+header, main { max-width: 1180px; margin: 0 auto; padding: 0 28px; } header { padding-top: 44px; padding-bottom: 22px; } header p { color: var(--soft); margin-top: 6px; }
+nav { position: sticky; top: 0; z-index: 2; display: flex; gap: 4px 18px; align-items: center; padding: 10px max(28px, calc(50vw - 562px)); background: var(--panel); border-block: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; } nav a { white-space: nowrap; text-decoration: none; color: var(--soft); } nav a:hover { color: var(--bright); }
+#find { flex: none; width: 170px; font: inherit; color: inherit; background: #03090f; border: 1px solid var(--line); border-radius: 2px; padding: 5px 10px; } #find::placeholder { color: var(--soft); }
+section { padding-top: 52px; } main { padding-bottom: 90px; } .lead { color: var(--soft); max-width: 92ch; margin: 8px 0 16px; } #none { padding-top: 40px; color: var(--soft); }
+
+.list > article { display: grid; grid-template-columns: 84px minmax(0, 1fr) minmax(0, 340px); gap: 4px 22px; align-items: start; padding: 15px 0; border-top: 1px solid var(--line); } .list > article:target { background: #e1bd6d14; box-shadow: -14px 0 #e1bd6d14, 14px 0 #e1bd6d14; }
+h2 + .list { margin-top: 14px; }
+.pic { width: 84px; min-height: 60px; display: grid; place-items: center; } article > .icon { justify-self: center; } h4 + p { margin-top: 3px; max-width: 74ch; }
+.icon { display: block; flex: none; width: var(--px); height: var(--px); background: var(--icons) calc(var(--x) * var(--px) * -1) calc(var(--y) * var(--px) * -1) / calc(var(--px) * 10); }
+.badge { display: block; width: 84px; height: 70px; background: var(--badges) calc(var(--x) * -84px) calc(var(--y) * -70px) / 252px; } .sprite { display: block; background-image: var(--sprites); background-repeat: no-repeat; }
+.hoop { width: 34px; height: 60px; border: 3px solid #5fdcff; border-radius: 50%; box-shadow: 0 0 14px #5fdcff90, inset 0 0 10px #5fdcff70; }
+.notes, .side { font-size: 18px; color: var(--soft); display: grid; gap: 3px; } .notes b { color: var(--gold); font-weight: 600; margin-right: 4px; } .idle, .idle b { color: #ffb59c; }
+.side span b { color: var(--text); font-weight: 800; } .to { line-height: 1.9; } .part { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; color: var(--text); text-decoration-color: var(--line); text-underline-offset: 4px; line-height: 1.1; } .part:hover { color: var(--bright); }
+.mark { display: inline-block; font-size: 16px; font-weight: 600; margin-left: 10px; padding: 1px 7px; border: 1px solid; border-radius: 2px; vertical-align: 2px; line-height: 1.2; } .m1 { color: #a9bfce; } .m2 { color: #83ffcf; } .m3 { color: #d3a8ff; } .m4 { color: #ffcf6a; }
+details { margin-top: 6px; } summary { cursor: pointer; color: var(--gold); font-size: 18px; width: max-content; } ol { margin: 6px 0 4px; padding-left: 30px; columns: 2; column-gap: 34px; font-size: 18px; color: var(--soft); } li { break-inside: avoid; } li::marker { color: var(--gold); }
+
+.doubts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 22px 40px; } .doubt { display: grid; grid-template-columns: 84px 1fr; gap: 18px; align-items: start; }
+.spend dl { margin-top: 4px; } .list > .spend { grid-template-columns: 84px minmax(0, 1fr); } .spend dl { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 4px 22px; } .spend dd { color: var(--soft); }
+.tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 24px; } .tier { border-top: 4px solid var(--c); padding-top: 12px; } .tier > b { display: block; font-size: 30px; font-weight: 800; margin: 2px 0 4px; color: var(--c); } .tier p { color: var(--soft); }
+.blue { --c: #6db4ff; } .purple { --c: #c493ff; } .gold { --c: #ffc94d; } .diamond { --c: #d9f4ff; }
+
+@media (max-width: 820px) { header, main { padding-inline: 18px; } nav { padding-inline: 18px; } h1 { font-size: 32px; } .list > article { grid-template-columns: 64px minmax(0, 1fr); gap: 4px 14px; } .list > article > .notes, .list > article > .side { grid-column: 2; margin-top: 6px; } .pic { width: 64px; } .badge { zoom: .76; } .doubt { grid-template-columns: 64px 1fr; } .spend dl { grid-template-columns: 1fr; gap: 0; } .spend dd { margin-bottom: 8px; } ol { columns: 1; } }

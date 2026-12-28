@@ -235,6 +235,17 @@ El autor mandó cuatro archivos sin texto: *VeilFarers-Colmena* («Colmena de á
 - Ocho sucesos de sonido nuevos (`claw*`, `magnetdown`, `bale`), con sonidos que ya estaban; se cambian en la mesa.
 - Pruebas: `tests/strip.test.js`. El piloto (`tests/lane-bot.js`) aprendió a esquivar el gancho y a resistirse.
 
+## Lista de objetos y mejoras (`docs/objetos`, sobre la 0.51.0)
+
+El autor preguntó por qué los créditos y algunos objetos parecen no tener efecto, y pidió una lista en HTML. **El juego no se ha tocado.**
+
+- **Resultado de probarlos uno a uno:** todos hacen algo. Lo que pasa es que casi ninguno lo enseña desde que se quitaron los letreros (0.35.0): solo suenan.
+- **Los que pasan desapercibidos:** créditos (solo se gastan en la pantalla de mejoras: *Reroll* 5, otra carta 25; con menos de 25 la pantalla se cierra sin enseñar esa opción), *Module* (sube un nivel de algo, sin decir de qué), *Overdrive* (solo la llama naranja), *Magnetic Pulse* (nada si no hay cristales sueltos), *Repair*, vida y escudo (nada si están llenos) y la insignia azul o roja de otro tipo (cambia el arma por una de nivel 1).
+- **Ritmo de los créditos:** en cuatro partidas del piloto con el casco sin límite, unos 7 a 19 en los tres primeros minutos y la primera carta de pago entre el minuto 3 y el 9. Es un piloto, no un jugador.
+- **La página:** `docs/objetos/index.html`, un solo archivo. La escribe `npm run objetos` (`scripts/items.mjs`) con las cifras de `src/data`, los textos en español de `docs/objetos/textos.mjs` y los del kit de evoluciones. Los dibujos salen del propio juego con `node scripts/items-art.mjs`.
+- **`tests/items.test.js`** comprueba que la página está al día y que los objetos del mapa hacen lo que dice. Si se cambia un arma, un módulo o un precio y falla, basta `npm run objetos`.
+- **Sin decidir:** si al coger algo debe verse un efecto de luz, sin letreros ni dibujos nuevos.
+
 ## Imagen congelada en una sala secreta (arreglado en 0.50.1)
 
 El autor, en el capítulo 1: «el mapa no avanza pero oigo los disparos y los enemigos muriendo». Pasaba en la segunda sala secreta de Threshold Station (debajo de la sala del jefe), desde la 0.48.0.
