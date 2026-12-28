@@ -202,7 +202,7 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 
 ## Amber Combs y Red Wake: colmena, desguace y gancho (0.51.0)
 
-El autor mandó cuatro archivos sin texto: *VeilFarers-Colmena* («Colmena de ámbar»), *VeilFarers-Scrap-V5* («Desguace orbital») y *VeilFarers-Gancho* («Gancho articulado»). Rehacen las fases laterales 09 y 12, como la avenida rehízo la 08. **Que el desguace sea la 12 (Red Wake) es una suposición mía**; el nombre no cambia, su frase de entrada sí («Everything that comes in is taken apart. You came in.»).
+El autor mandó cuatro archivos sin texto: *VeilFarers-Colmena* («Colmena de ámbar»), *VeilFarers-Scrap-V5* («Desguace orbital») y *VeilFarers-Gancho* («Gancho articulado»). Rehacen las fases laterales 09 y 12, como la avenida rehízo la 08. El desguace va en la 12 (Red Wake): lo propuse yo y **el autor lo confirmó** («Dejarlo en Red Wake»). El nombre no cambia; su frase de entrada, sí («Everything that comes in is taken apart. You came in.»).
 
 **Lo que dijo el autor**
 
@@ -1002,7 +1002,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - En la 0.51.0: las dos fases en navegador a 1100, 1600 y 2560 de ancho, el gancho de suelo y de techo en todos sus pasos, los muros y las dos salas de jefe; dibujarlas tarda lo mismo que otra fase lateral. Los 48 grupos de pruebas. El piloto llega al jefe tantas veces como antes. Sin comprobar: partida a mano, tarjeta gráfica real y sonidos de oído.
 
 ## Pendiente
-- **Evaluar la 0.51.0 con el autor:** si el desguace va en Red Wake, la fuerza del gancho (`CLAW`), y el electroimán.
+- **Evaluar la 0.51.0 con el autor:** la fuerza del gancho (`CLAW`) y el electroimán.
 - **Plan del autor antes de Godot (24-12).** Hecho en la 0.20: fase lateral y jefes. Las oleadas están bien como están: no añadir más. **Arte (0.21):** revisión aplicada. La dirección de arte está cerrada desde la 0.22.1; ahora el autor rehace las naves con ese estilo.
 - **Evaluar la 0.23.0 con el autor:** si el arranque sin taller es demasiado duro, si los once jefes por piezas agobian lo justo. Quitar *Reset progress* cuando lo diga.
 - Los textos de desbloqueo de naves que nombran a un jefe cuentan por región, así que valen con cualquiera de los dos.
