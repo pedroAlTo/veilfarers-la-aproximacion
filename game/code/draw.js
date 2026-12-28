@@ -81,9 +81,9 @@ define(['exports', './data', './rules', './story'], (function (exports, data, ru
   // As the author wants them: a white core, a dark red body and a bright ring round it, and behind only its own light, that
   // thins out softly. Never the ragged yellow tail they used to have. `orb`: those that wait or float leave no light behind.
   const PLASMA = { ember: { deep: '#a80a08', ring: '#ff7a3a', hot: '#fff8e4', halo: '255,58,16' }, veil: { deep: '#7a0a8c', ring: '#ff7cf4', hot: '#ffffff', halo: '222,48,255' } };
-  const D = 22, FRAMES$2 = 10, FRONT$1 = 1.9, BACK = 4.6; // pixels for a radius; how far the light goes, in radii
+  const D = 22, FRAMES$2 = 10, FRONT = 1.9, BACK = 4.6; // pixels for a radius; how far the light goes, in radii
   function plasma(look, orb, frame) {
-    const T = PLASMA[look], u = frame / FRAMES$2, beat = Math.sin(u * TAU$3), back = orb ? FRONT$1 : BACK, [a, p] = canvas$2((back + FRONT$1) * D, FRONT$1 * 2 * D), [e, k] = canvas$2((back + FRONT$1) * D, FRONT$1 * 2 * D); for (const q of [p, k]) { q.scale(D, D); q.translate(back, FRONT$1); }
+    const T = PLASMA[look], u = frame / FRAMES$2, beat = Math.sin(u * TAU$3), back = orb ? FRONT : BACK, [a, p] = canvas$2((back + FRONT) * D, FRONT * 2 * D), [e, k] = canvas$2((back + FRONT) * D, FRONT * 2 * D); for (const q of [p, k]) { q.scale(D, D); q.translate(back, FRONT); }
     const disc = (q, r, c) => { q.fillStyle = c; q.beginPath(); q.arc(0, 0, r, 0, TAU$3); q.fill(); }, haze = (x, r, al) => { const g = k.createRadialGradient(x, 0, 0, x, 0, r); g.addColorStop(0, `rgba(${T.halo},${al})`); g.addColorStop(.5, `rgba(${T.halo},${al * .55})`); g.addColorStop(1, `rgba(${T.halo},0)`); k.fillStyle = g; k.beginPath(); k.arc(x, 0, r, 0, TAU$3); k.fill(); };
     if (!orb) for (let i = 26; i > 0; i--) { const d = i / 26; haze(-d * 3.5, 1.32 - d * .72, .3 * (1 - d) ** 1.25 * (1 + .12 * Math.sin((u - d) * TAU$3))); }
     haze(0, 1.75 + beat * .08, .95); disc(p, 1.05, INK);
@@ -91,7 +91,7 @@ define(['exports', './data', './rules', './story'], (function (exports, data, ru
   }
   function createPlasma(A, E) {
     const all = {}; for (const look of Object.keys(PLASMA)) for (const orb of [0, 1]) all[look + orb] = Array.from({ length: FRAMES$2 }, (_, i) => plasma(look, orb, i));
-    return (look, orb, x, y, r, a, time) => { const list = all[(PLASMA[look] ? look : 'ember') + (orb ? 1 : 0)], f = list[(Math.floor(time * 18) % FRAMES$2 + FRAMES$2) % FRAMES$2], b = (orb ? FRONT$1 : BACK) * r, h = FRONT$1 * r, c = Math.cos(a), s = Math.sin(a); turned$1(A, x, y, c, s, k => k.drawImage(f.a, -b, -h, b + h, h * 2)); turned$1(E, x, y, c, s, k => k.drawImage(f.e, -b, -h, b + h, h * 2)); };
+    return (look, orb, x, y, r, a, time) => { const list = all[(PLASMA[look] ? look : 'ember') + (orb ? 1 : 0)], f = list[(Math.floor(time * 18) % FRAMES$2 + FRAMES$2) % FRAMES$2], b = (orb ? FRONT : BACK) * r, h = FRONT * r, c = Math.cos(a), s = Math.sin(a); turned$1(A, x, y, c, s, k => k.drawImage(f.a, -b, -h, b + h, h * 2)); turned$1(E, x, y, c, s, k => k.drawImage(f.e, -b, -h, b + h, h * 2)); };
   }
 
   // ── Sharp shapes ───────────────────────────────────────────────────────────────────────────
@@ -7079,224 +7079,176 @@ define(['exports', './data', './rules', './story'], (function (exports, data, ru
   "body0":[
   0,
   0,
-  167,
-  668
-  ],
-  "crack0_2":[
-  171,
-  0,
-  177,
-  667
-  ],
-  "crack0_1":[
-  352,
-  0,
-  169,
-  666
-  ],
-  "crack0_3":[
-  525,
-  0,
-  169,
-  666
-  ],
-  "crack2_1":[
-  698,
-  0,
-  173,
-  642
-  ],
-  "crack2_2":[
-  875,
-  0,
-  185,
-  642
-  ],
-  "crack2_3":[
-  0,
-  672,
-  173,
-  642
-  ],
-  "body2":[
-  177,
-  672,
-  171,
-  640
-  ],
-  "crack1_2":[
-  352,
-  672,
-  163,
-  634
-  ],
-  "crack1_1":[
-  519,
-  672,
-  152,
-  633
-  ],
-  "crack1_3":[
-  675,
-  672,
-  152,
-  633
+  112,
+  647
   ],
   "body1":[
-  831,
-  672,
-  151,
-  632
-  ],
-  "bit2_0":[
+  116,
   0,
-  1318,
-  185,
-  304
+  230,
+  646
   ],
-  "bit0_0":[
-  189,
-  1318,
-  177,
-  291
+  "body2":[
+  350,
+  0,
+  181,
+  644
   ],
-  "bit0_1":[
-  370,
-  1318,
-  91,
-  208
-  ],
-  "bit2_1":[
-  465,
-  1318,
-  110,
-  204
+  "bit0_3":[
+  535,
+  0,
+  17,
+  263
   ],
   "bit1_0":[
-  579,
-  1318,
-  163,
-  190
-  ],
-  "bit0_2":[
-  746,
-  1318,
-  42,
-  167
-  ],
-  "bit2_2":[
-  792,
-  1318,
-  35,
-  142
-  ],
-  "bit1_4":[
-  831,
-  1318,
-  50,
-  129
-  ],
-  "bit1_2":[
-  885,
-  1318,
-  109,
-  124
-  ],
-  "bit1_3":[
-  998,
-  1318,
-  87,
-  112
-  ],
-  "bit2_3":[
+  556,
   0,
-  1626,
-  36,
-  112
+  230,
+  196
+  ],
+  "bit2_0":[
+  790,
+  0,
+  181,
+  192
   ],
   "bit1_1":[
-  40,
-  1626,
+  0,
+  651,
+  161,
+  179
+  ],
+  "bit1_2":[
+  165,
+  651,
+  92,
+  177
+  ],
+  "bit2_1":[
+  261,
+  651,
   132,
-  107
+  175
   ],
-  "chunk0":[
-  176,
-  1626,
-  54,
-  53
+  "bit1_3":[
+  397,
+  651,
+  43,
+  173
   ],
-  "chunk1":[
-  234,
-  1626,
-  50,
-  50
+  "bit2_3":[
+  444,
+  651,
+  21,
+  169
   ],
-  "chunk3":[
-  288,
-  1626,
-  37,
-  46
+  "bit2_2":[
+  469,
+  651,
+  44,
+  161
+  ],
+  "bit0_2":[
+  517,
+  651,
+  29,
+  160
+  ],
+  "bit2_4":[
+  550,
+  651,
+  31,
+  146
+  ],
+  "bit0_1":[
+  585,
+  651,
+  57,
+  142
+  ],
+  "bit0_0":[
+  646,
+  651,
+  112,
+  112
   ],
   "chunk2":[
-  329,
-  1626,
-  54,
-  37
+  762,
+  651,
+  36,
+  48
   ],
-  "shard4":[
-  387,
-  1626,
-  30,
-  23
+  "chunk0":[
+  802,
+  651,
+  37,
+  44
+  ],
+  "chunk3":[
+  843,
+  651,
+  32,
+  44
+  ],
+  "chunk1":[
+  879,
+  651,
+  34,
+  36
   ],
   "shard5":[
-  421,
-  1626,
-  25,
-  23
-  ],
-  "shard0":[
-  450,
-  1626,
-  23,
-  22
-  ],
-  "shard7":[
-  477,
-  1626,
-  16,
-  22
+  917,
+  651,
+  18,
+  25
   ],
   "shard2":[
-  497,
-  1626,
-  16,
-  20
-  ],
-  "shard6":[
-  517,
-  1626,
-  24,
-  20
-  ],
-  "shard1":[
-  545,
-  1626,
-  24,
-  19
-  ],
-  "shard3":[
-  573,
-  1626,
-  14,
-  14
+  939,
+  651,
+  12,
+  21
   ],
   "shard8":[
-  591,
-  1626,
+  955,
+  651,
   14,
-  14
+  21
+  ],
+  "shard3":[
+  973,
+  651,
+  11,
+  20
+  ],
+  "shard7":[
+  988,
+  651,
+  15,
+  20
+  ],
+  "shard0":[
+  1007,
+  651,
+  11,
+  19
+  ],
+  "shard4":[
+  1022,
+  651,
+  13,
+  19
+  ],
+  "shard6":[
+  1039,
+  651,
+  11,
+  19
+  ],
+  "shard1":[
+  1054,
+  651,
+  13,
+  18
   ]
   },
   "giants/stalk-flesh":{
@@ -8076,20 +8028,20 @@ define(['exports', './data', './rules', './story'], (function (exports, data, ru
   // The pieces of a side-scrolling stage weigh a lot, so they come when they are needed and only one place stays. Null until they are ready.
   const NAMES = [...['top', 'bottom'].flatMap(s => Array.from({ length: 12 }, (_, i) => s + i)), ...Array.from({ length: 7 }, (_, i) => 'prop' + i), 'base', 'barrel', 'core', 'rotor', 'gate', 'tiles'], EYE = ['iris', 'pupil', 'lid'];
   // The avenue of the temple (avenue.js): only its colour is used.
-  const CITY = ['sky', 'inner', 'portal', ...[4, 'torre', 4, 'templo', 3, 'hito', 4, 'ruina', 3, 'distrito'].flatMap((n, i, all) => typeof n === 'number' ? Array.from({ length: n }, (_, k) => all[i + 1] + k) : []), 'transito', 'muro', 'vano', 'inicio', 'fin', 'escalera', 'cornisa', 'base0', 'base2'];
-  // The hive and the scrapyard (strip.js): their floor and their ceiling are not modules. Of the walls and the backdrop only the colour is used.
-  const LOOSE = NAMES.filter(n => !/^(top|bottom)/.test(n)), STRETCH = ['cielo', ...[0, 1, 2].flatMap(i => ['techo' + i, 'suelo' + i])], YARD = ['iman', 'cuchilla', 'bala', 'recurso', 'eslabon', 'rodillo', ...['soporte', 'cabezal', 'izquierda', 'derecha', 'eslabon', 'canto', 'frontal'].map(n => 'gancho-' + n)];
+  const CITY$1 = ['sky', 'inner', 'portal', ...[4, 'torre', 4, 'templo', 3, 'hito', 4, 'ruina', 3, 'distrito'].flatMap((n, i, all) => typeof n === 'number' ? Array.from({ length: n }, (_, k) => all[i + 1] + k) : []), 'transito', 'muro', 'vano', 'inicio', 'fin', 'escalera', 'cornisa', 'base0', 'base2'];
+  // The stages that are one drawing (strip.js): their floor and their ceiling are not modules. Of the walls and the backdrop only the colour is used. `OWN`: what moves in each one, by the same author; `BARE`: the same, only its colour.
+  const FEW = ['base', 'barrel', 'core', 'rotor', 'gate'], YARD = ['iman', 'cuchilla', 'bala', 'recurso', 'eslabon', 'rodillo', ...['soporte', 'cabezal', 'izquierda', 'derecha', 'eslabon', 'canto', 'frontal'].map(n => 'gancho-' + n)], OWN$1 = { '05': ['sierra', 'soporte', 'colmillo-jefe'], '06': ['boca', 'colmillo-jefe'], '09': [], '12': [...YARD, 'prop5'] }, BARE = { '06': ['ciudad', 'aspas', 'plasma0', 'plasma1', 'plasma2', 'plasma3'] };
   let held = null; const PALE = '#c4c2ca';
   function stages(art) {
-    if (held?.art === art) return held.list; const now = held = { art, list: null }, names = art === '03' ? [...NAMES, ...EYE] : art === '09' ? LOOSE : art === '12' ? [...LOOSE, ...YARD] : NAMES, bare = art === '08' ? CITY : art === '09' || art === '12' ? STRETCH : [], path = n => `stages/${art}/${n}`;
+    if (held?.art === art) return held.list; const now = held = { art, list: null }, names = art === '03' ? [...NAMES, ...EYE] : data.STRIPS[art] ? [...FEW, ...OWN$1[art]] : NAMES, bare = art === '08' ? CITY$1 : data.STRIPS[art] ? ['cielo', ...Object.keys(data.STRIPS[art].parts), ...BARE[art] || []] : [], path = n => `stages/${art}/${n}`;
     const bring = !loose || loose[path('core')] ? Promise.resolve() : script('stages/' + art);
-    bring.then(() => Promise.all([...names, ...bare].map(n => load(path(n))))).then(list => { if (loose) for (const n of [...names, ...bare]) delete loose[path(n)]; now.list = Object.fromEntries(names.map((n, i) => [n, threefold(list[i], art === '08' && /^(top|bottom|prop|tiles)/.test(n), art, !YARD.includes(n))])); now.list.bare = Object.fromEntries(bare.map((n, i) => [n, list[names.length + i]])); }, () => { if (held === now) held = null; }); return null;
+    bring.then(() => Promise.all([...names, ...bare].map(n => load(path(n))))).then(list => { if (loose) for (const n of [...names, ...bare]) delete loose[path(n)]; now.list = Object.fromEntries(names.map((n, i) => [n, threefold(list[i], art === '08' && /^(top|bottom|prop|tiles)/.test(n), art, !!data.STRIPS[art] && !OWN$1[art].includes(n) || n === 'prop5')])); now.list.bare = Object.fromEntries(bare.map((n, i) => [n, list[names.length + i]])); }, () => { if (held === now) held = null; }); return null;
   }
   // A flat surface, because the drawing already has its light, and the glow of what is brightest in it. Of `pale` marble, only its lamps shine, and it is a little darker, so that it keeps its detail.
-  // How much what is brightest shines in the hive and in the scrapyard: with more, their amber would turn red.
+  // How much what is brightest shines in the stages of strip.js: with more, their amber would turn red.
   // What is left there of the old set has the tint of the new pieces (TINT, in scripts/yards.py).
   const TINT$1 = { '09': [.84, 1, 1], '12': [.88, .92, .96] }, calm = art => k => { const d = k.getImageData(0, 0, k.canvas.width, k.canvas.height), q = d.data; for (let n = 0; n < q.length; n += 4) for (let c = 0; c < 3; c++) q[n + c] *= TINT$1[art][c]; k.putImageData(d, 0, 0); };
-  const GLOWS = { '09': '#465458', '12': '#566468' };
+  const GLOWS = { '05': '#303234', '06': '#3a3634', '09': '#363636', '12': '#3c4040' };
   function threefold(i, pale, art, old) { const make = paint => { const c = canvas(i.width, i.height), k = c.getContext('2d'); k.drawImage(i, 0, 0); paint?.(k); return c; }; return { a: make(pale ? k => { k.globalCompositeOperation = 'multiply'; k.fillStyle = PALE; k.fillRect(0, 0, i.width, i.height); k.globalCompositeOperation = 'destination-in'; k.drawImage(i, 0, 0); } : TINT$1[art] && old ? calm(art) : null), n: make(k => { k.globalCompositeOperation = 'source-in'; k.fillStyle = '#8080ff'; k.fillRect(0, 0, i.width, i.height); }), e: make(pale ? k => { const d = k.getImageData(0, 0, i.width, i.height), q = d.data; for (let n = 0; n < q.length; n += 4) { const u = Math.max(0, (q[n] * .3 + q[n + 1] * .59 + q[n + 2] * .11 - 228) / 27) * .6; q[n] *= u; q[n + 1] *= u; q[n + 2] *= u; } k.putImageData(d, 0, 0); } : k => { k.globalCompositeOperation = 'multiply'; for (let n = 0; n < 3; n++) k.drawImage(i, 0, 0); k.fillStyle = GLOWS[art] || '#a0a0a0'; k.fillRect(0, 0, i.width, i.height); k.globalCompositeOperation = 'destination-in'; k.drawImage(i, 0, 0); }) }; }
 
   // Movement for the scenery: fire that burns, energy that runs, crystals with a light inside, and flesh that breathes.
@@ -8303,13 +8255,13 @@ void main(){
   }
 
   // Fire and smoke, computed as noise that eats a ball from the inside out. Each frame has the three pictures.
-  const HOT = { fire: [[255, 252, 224], [255, 226, 122], [255, 150, 46], [214, 66, 30], [120, 34, 40]], veil: [[255, 240, 255], [255, 160, 226], [198, 84, 226], [112, 48, 184], [58, 28, 110]] }, SMOKE = { fire: [92, 84, 100], veil: [80, 56, 128] };
+  const HOT$1 = { fire: [[255, 252, 224], [255, 226, 122], [255, 150, 46], [214, 66, 30], [120, 34, 40]], veil: [[255, 240, 255], [255, 160, 226], [198, 84, 226], [112, 48, 184], [58, 28, 110]] }, SMOKE = { fire: [92, 84, 100], veil: [80, 56, 128] };
   const FRAMES = 12;
   function createFire() {
     const out = {};
     for (const look of ['fire', 'veil']) out[look] = [12, 22, 40].map((R, big) => [0, 1].map(v => Array.from({ length: FRAMES }, (_, f) => {
       const u = f / (FRAMES - 1), S = R * 2 + 4, s = sheet$2(S, S), grow = .5 + .5 * Math.sqrt(u); const heat = (x, y) => { const d = Math.hypot(x - S / 2, y - S / 2) / (R * grow), k = 96 / R; const n = at(soft, x * k * .5 + v * 90, y * k * .5 + v * 50 - f * 3) * .75 + at(rough, x * k * .4 + v * 31, y * k * .4 - f * 2) * .35; return 1.25 - d * .85 + (n - .55) * 1.7 - u * .75; };
-      for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const h = heat(x, y), p = (y * S + x) * 4; if (h < .28 || Math.hypot(x - S / 2, y - S / 2) > R) continue; const temp = h * 1.25 - u * 1.15, i = temp > .92 ? 0 : temp > .7 ? 1 : temp > .47 ? 2 : temp > .3 ? 3 : temp > .2 ? 4 : -1, nx = heat(x - 2, y) - heat(x + 2, y), ny = heat(x, y - 2) - heat(x, y + 2), l = Math.hypot(nx, ny, .35), q = SMOKE[look], g = .55 + h * .5 * (1 - u * .4); for (let k = 0; k < 3; k++) { s.a[p + k] = i < 0 ? q[k] * g : HOT[look][i][k] * .5; if (i >= 0) s.e[p + k] = HOT[look][i][k]; } s.a[p + 3] = s.e[p + 3] = s.n[p + 3] = 255; s.n[p] = 128 + nx / l * -127; s.n[p + 1] = 128 + ny / l * -127; }
+      for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const h = heat(x, y), p = (y * S + x) * 4; if (h < .28 || Math.hypot(x - S / 2, y - S / 2) > R) continue; const temp = h * 1.25 - u * 1.15, i = temp > .92 ? 0 : temp > .7 ? 1 : temp > .47 ? 2 : temp > .3 ? 3 : temp > .2 ? 4 : -1, nx = heat(x - 2, y) - heat(x + 2, y), ny = heat(x, y - 2) - heat(x, y + 2), l = Math.hypot(nx, ny, .35), q = SMOKE[look], g = .55 + h * .5 * (1 - u * .4); for (let k = 0; k < 3; k++) { s.a[p + k] = i < 0 ? q[k] * g : HOT$1[look][i][k] * .5; if (i >= 0) s.e[p + k] = HOT$1[look][i][k]; } s.a[p + 3] = s.e[p + 3] = s.n[p + 3] = 255; s.n[p] = 128 + nx / l * -127; s.n[p + 1] = 128 + ny / l * -127; }
       return toCanvases(s);
     }))); return out;
   }
@@ -8465,8 +8417,8 @@ void main(){
 
   // The inside of The Trench. From back to front: the hollow, what holds the organ and the organ, the glands and their drops; then the ship and its shots, drawn by view.js; then the walls, which hide where everything hangs from.
   // The acid is light and lens, not a picture: it is made in draw/acid.js over the finished scene. The pictures are the author's, at their own size.
-  const K$1 = data.BELLY.k, W$2 = data.BELLY.size[0] * K$1, H$2 = data.BELLY.size[1] * K$1, AT = [50 * K$1, 15 * K$1]; // where the hollow goes in the picture (scripts/belly.py)
-  const INSIDE = [W$2, H$2, 1 / K$1];
+  const K$2 = data.BELLY.k, W$2 = data.BELLY.size[0] * K$2, H$2 = data.BELLY.size[1] * K$2, AT = [50 * K$2, 15 * K$2]; // where the hollow goes in the picture (scripts/belly.py)
+  const INSIDE = [W$2, H$2, 1 / K$2];
   // Past its edges the picture goes on, mirrored: a wide screen sees more of it, not a larger one.
   function mirrored(layers, pic, x, y, w, h, wide, tall) { for (const [c, l] of layers) for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const u = x + i * w, v = y + j * h; if (u > wide || v > tall || u + w < 0 || v + h < 0) continue; c.save(); c.translate(i ? 2 * (i > 0 ? x + w : x) : 0, j ? 2 * (j > 0 ? y + h : y) : 0); c.scale(i ? -1 : 1, j ? -1 : 1); c.drawImage(pic[l], x, y, w, h); c.restore(); } }
   function createBellyShow({ A, Nn, E, energy, line, lamp, puff, X, Y }) {
@@ -8488,8 +8440,8 @@ void main(){
     return {
       warm: get, get ready() { return !!get(); }, get mask() { return glass; },
       back(b, time, moving) {
-        const x = X(b.x), y = Y(b.y), q = pics.cavity; A.fillStyle = '#08030b'; A.fillRect(0, 0, A.canvas.width, A.canvas.height); A.drawImage(deep, x + AT[0], y + AT[1], q.a.width * K$1, q.a.height * K$1);
-        const [ax, ay] = b.at.map(v => v * K$1), out = b.s === 'spit' ? Math.min(1, b.out / 1.2) : 0, hot = Math.max(0, b.foe.flash) / .08, beat = 1 + .025 * Math.sin(time * 5) + .035 * Math.min(1, hot), far = b.len - out * 52, wane = b.size * beat, slack = wane * (1 + (1 - b.size) * .22), cord = far - 96.3 * slack, wide = 19 * b.size; // empty, it hangs longer than wide
+        const x = X(b.x), y = Y(b.y), q = pics.cavity; A.fillStyle = '#08030b'; A.fillRect(0, 0, A.canvas.width, A.canvas.height); A.drawImage(deep, x + AT[0], y + AT[1], q.a.width * K$2, q.a.height * K$2);
+        const [ax, ay] = b.at.map(v => v * K$2), out = b.s === 'spit' ? Math.min(1, b.out / 1.2) : 0, hot = Math.max(0, b.foe.flash) / .08, beat = 1 + .025 * Math.sin(time * 5) + .035 * Math.min(1, hot), far = b.len - out * 52, wane = b.size * beat, slack = wane * (1 + (1 - b.size) * .22), cord = far - 96.3 * slack, wide = 19 * b.size; // empty, it hangs longer than wide
         // Its organ hangs from a cord, and the cord from a support that the wall hides.
         const ox = x + ax + far * Math.sin(b.a), oy = y + ay + far * Math.cos(b.a);
         if (!(b.won && b.out > .5)) put('organo', ox, oy, 112 * wane, .5, .642, -b.a, { h: 112 * slack * pics.organo.a.height / pics.organo.a.width, glow: hot > 0 ? .3 * Math.min(1, hot) : 0 }); else energy.burst('gold', ox, oy, 120 * (1.5 - b.out), time * 6, Math.max(0, 1.5 - b.out));
@@ -8506,7 +8458,7 @@ void main(){
         const step = 150; for (let i = 60; i < W$2; i += step) lamp(b.x + i, b.y + rules.acidAt(b, i) + 6, 150, [.16, .62, .16]);
         mirrored(LAYERS, pics.walls, x, y, W$2, H$2, W_, H_);
         // The way out opens.
-        if (b.s === 'spit') { const u = Math.min(1, b.out / 1.2), ex = x + data.BELLY.exit[0] * K$1, ey = y + data.BELLY.exit[1] * K$1; energy.burst('gold', ex, ey, 30 + 150 * u, time * 2, u); energy.burst('orange', ex, ey, 60 + 210 * u, -time, u * .6); lamp(b.x + data.BELLY.exit[0] * K$1, b.y + data.BELLY.exit[1] * K$1, 330 * u, [2, 1.4, .7]); }
+        if (b.s === 'spit') { const u = Math.min(1, b.out / 1.2), ex = x + data.BELLY.exit[0] * K$2, ey = y + data.BELLY.exit[1] * K$2; energy.burst('gold', ex, ey, 30 + 150 * u, time * 2, u); energy.burst('orange', ex, ey, 60 + 210 * u, -time, u * .6); lamp(b.x + data.BELLY.exit[0] * K$2, b.y + data.BELLY.exit[1] * K$2, 330 * u, [2, 1.4, .7]); }
       },
       // What the pass of the acid needs. `X0`, `Y0`: corner of the screen in the world.
       acid(b, X0, Y0, wide, tall) {
@@ -8518,10 +8470,10 @@ void main(){
 
   // The inside of the hangar of the Iron Goliath. From back to front: its far wall, the doors, the reactor on its mount; then the ship, the fighters and the shots, drawn by view.js; then its ceiling and its floor.
   // All of it is the author's, put together by scripts/hangar.py; here there is only light.
-  const [W$1, H$1] = data.DEN.size, K = .5;
+  const [W$1, H$1] = data.DEN.size, K$1 = .5;
   function createHangarShow({ A, Nn, E, energy, lamp, puff, X, Y }) {
     let pics = null, asked = false; const LAYERS = [[A, 'a'], [Nn, 'n'], [E, 'e']], get = () => { if (!asked) { asked = true; bringAll('giants/hangar').then(p => { pics = p; }, e => { console.error(e); asked = false; }); } return pics; };
-    const put = (key, x, y, { a = 0, z = 1, flip = 1, glow = 0 } = {}) => { const q = pics[key], w = q.a.width * K * z, h = q.a.height * K * z; for (const [c, l] of LAYERS) { c.save(); c.translate(x, y); c.rotate(a); c.scale(1, flip); c.imageSmoothingQuality = 'high'; c.drawImage(q[l], -w / 2, -h / 2, w, h); if (glow && l === 'e') { c.globalCompositeOperation = 'lighter'; c.globalAlpha = glow; c.drawImage(q.a, -w / 2, -h / 2, w, h); } c.restore(); } };
+    const put = (key, x, y, { a = 0, z = 1, flip = 1, glow = 0 } = {}) => { const q = pics[key], w = q.a.width * K$1 * z, h = q.a.height * K$1 * z; for (const [c, l] of LAYERS) { c.save(); c.translate(x, y); c.rotate(a); c.scale(1, flip); c.imageSmoothingQuality = 'high'; c.drawImage(q[l], -w / 2, -h / 2, w, h); if (glow && l === 'e') { c.globalCompositeOperation = 'lighter'; c.globalAlpha = glow; c.drawImage(q.a, -w / 2, -h / 2, w, h); } c.restore(); } };
     return {
       warm: get, get ready() { return !!get(); },
       back(b, W_, H_, time, moving) {
@@ -8937,15 +8889,15 @@ void main(){
     };
   }
 
-  // The avenue of the eclipse, put together as in the viewer of the author (VeilFarers-Avenida-Vuelo): the sky, two planes of ruined city, what stands out over them and what is
+  // The avenue of the eclipse, put together as in the viewer of the author, in its second version: the sky, two planes of ruined city, what stands out over them and what is
   // built on the street, each at its own pace and in its own shade; and in full light only what is solid: the street, its arches and its stairs, under the amber line.
   // At its end, the gates of the temple (VeilFarers-Templo-Modular): behind them there is a roof, and the light of its hall. Everything in the pixels of that viewer, two for each unit.
   const L0$1 = rules.LANE_X * rules.TILE, TOP$1 = (rules.MID - data.LANE.half) * rules.TILE, HIGH$1 = data.LANE.half * rules.TILE * 4, LOW = data.AVENUE.street, rgb$1 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
   const CODES = [...[0, 1, 2, 3].map(i => 'torre' + i), ...[0, 1, 2, 3].map(i => 'templo' + i), 'distrito0', 'distrito1', 'distrito2', ...[0, 1, 2, 3].map(i => 'ruina' + i), 'hito0', 'hito1', 'hito2'];
   // The shade of each plane, and the air between one and the next.
-  const SHADE = [null, '#07172a97', '#0613269c', '#061225ad', '#0a203d94'], AIR = ['#1923333b', '#4a637f72', '#233a5240', '#15283b48'], GATE = { wide: 966, leg: 26, shade: '#0a203d6b' }, HALL = { pace: .139, wide: 2000, from: 1053 }, SLAB = { wide: 1024, from: 600, more: 4, shade: '#10131f30' };
+  const SHADE = [null, '#1b2b47c4', '#061631b1', '#07172bbd', '#091939a7'], AIR = ['#0a16352f', '#405a7628', '#14264c29', '#0c203438'], GATE = { wide: 966, leg: 26, shade: '#0a203d6b' }, HALL = { pace: .139, wide: 2000, from: 1053 }, SLAB = { wide: 1024, from: 600, more: 4, shade: '#10131f30' };
   // The light of the open air and of the temple: what they have painted already has its own.
-  const LOOK = { out: { fog: rgb$1('#24384f'), amb: [.72, .73, .78], keyc: [.98, .90, .78] }, in: { fog: rgb$1('#2a2a3a'), amb: [.72, .72, .76], keyc: [1, .92, .78] } };
+  const LOOK = { out: { fog: rgb$1('#24384f'), amb: [.65, .70, .78], keyc: [.86, .85, .78] }, in: { fog: rgb$1('#2a2a3a'), amb: [.72, .72, .76], keyc: [1, .92, .78] } };
   const lookOf = (look, x, city) => { const u = Math.max(0, Math.min(1, (x - L0$1 - city.end / 2 + 480) / 420)), mix = (a, b) => a.map((v, i) => v + (b[i] - v) * u); return { ...look, ...Object.fromEntries(Object.keys(LOOK.out).map(k => [k, mix(LOOK.out[k], LOOK.in[k])])) }; };
   function createAvenue({ A, Nn, E, lamp, window: window_, scale }) {
     let shaded = new Map(), slabs = new Map(), of = null, sharp = 0, cam = 0, wide = 0;
@@ -8958,11 +8910,11 @@ void main(){
     // Everything is drawn in the pixels of the author, from the beginning of the way.
     const enter = k => { const { X0, Y0 } = window_(); k.save(); k.translate(L0$1 - X0, TOP$1 - Y0); k.scale(.5, .5); k.imageSmoothingQuality = 'high'; };
     function vista(P, city) {
-      const sky = dim(P, 'sky', 0), w = Math.min(wide, sky.width); A.drawImage(sky, Math.min(sky.width - w, Math.max(0, cam * .03 * 2048 / 1363)), 0, w, HIGH$1, cam, -10, wide, HIGH$1 + 20);
+      const sky = dim(P, 'sky', 0), w = Math.min(wide, sky.width); A.drawImage(sky, Math.max(0, Math.min(1, cam / (city.end - wide))) * (sky.width - w), 0, w, HIGH$1, cam, -10, wide, HIGH$1 + 20);
       for (let j = Math.floor((cam * .23 - 380) / 530); j * 530 < cam * .23 + wide + 820; j++) if (j >= 0) tower(P, [0, 2, 3, 1, 7, 2, 1, 0, 3][j % 9], 1, cam * .77 + j * 530 - 420, 921, 340 + j * 179 % 454, 700);
-      for (let j = Math.floor((cam * .44 - 420) / 871); j * 871 < cam * .44 + wide + 850; j++) if (j >= 0) { const u = cam * .56 + j * 871 - 845; if (seen(u, 1260)) A.drawImage(dim(P, 'distrito' + j % 3, 2), u, 545 - j * 93 % 175, 1260, 590); }
-      for (const { at: [u, v, w], parts, sizes, n } of city.zones) { const sx = v + (w - v) * .6 + (cam - u) * .13; if (!seen(sx - 1300, 2700)) continue; tower(P, parts[2], 3, sx, 1030, 676, 670, sizes[2]); if (n > 8) { tower(P, 2, 3, sx - 840, 930, 530, 600); tower(P, 1, 3, sx + 760, 930, 620, 600); } if (seen(sx - 935, 1710)) A.drawImage(dim(P, 'transito', 3), sx - 935, 698, 1710, 475); }
-      for (const { at: [u, , , q], parts, sizes, high } of city.zones) { if (!seen(u, q + 700 - u)) continue; tower(P, parts[0], 4, u + 200, LOW + 13, 426, 529, sizes[0]); tower(P, parts[1], 4, q + 326, high + 9, 494, 656, sizes[1]); if (parts[3] >= 0 && parts[3] < 13) tower(P, parts[3], 4, u + 359, LOW + 6, 65, 141, sizes[3]); }
+      for (let j = Math.floor((cam * .44 - 420) / 871); j * 871 < cam * .44 + wide + 850; j++) if (j >= 0) { const u = cam * .56 + j * 871 - 845; if (seen(u, 1450)) A.drawImage(dim(P, 'distrito' + j % 3, 2), u, 545 - j * 93 % 175, 1450, 483); }
+      for (const { at: [u, v, w], parts, sizes, n } of city.zones) { const sx = v + (w - v) * .6 + (cam - u) * .13; if (!seen(sx - 1300, 2700)) continue; tower(P, parts[2], 3, sx, 1030, 676, 670, sizes[2]); if (n > 8) { tower(P, 2, 3, sx - 840, 930, 530, 600); tower(P, 1, 3, sx + 760, 930, 620, 600); } if (seen(sx - 935, 1581)) A.drawImage(dim(P, 'transito', 3), sx - 935, 690, 1581, 527); }
+      for (const { at: [u, , , q, r], parts, sizes, high } of city.zones) { if (!seen(u, q + 700 - u)) continue; tower(P, parts[0], 4, u + 200, LOW + 13, 426, 529, sizes[0]); tower(P, parts[1], 4, q + 326, high + 9, 494, 656, sizes[1]); if (parts[3] > 12) tower(P, parts[3], 4, r - 105, high - 2, 90, 218, sizes[3]); else tower(P, parts[3], 4, u + 355, LOW - 1, 78, 157, sizes[3]); }
     }
     // The hall of the temple, mirrored one time out of two, and the light that falls in it.
     function hall(P, city, from, time) {
@@ -8972,21 +8924,21 @@ void main(){
     let beam = null, spot = null; const ray = () => beam ||= (() => { const c = canvas(2, 128), k = c.getContext('2d'), l = k.createLinearGradient(0, 0, 0, 128); l.addColorStop(0, '#ffde8d'); l.addColorStop(1, '#ffde8d00'); k.fillStyle = l; k.fillRect(0, 0, 2, 128); return c; })();
     const glow = () => spot ||= (() => { const c = canvas(64, 64), k = c.getContext('2d'), l = k.createRadialGradient(32, 32, 0, 32, 32, 32); l.addColorStop(0, '#ffdf99'); l.addColorStop(1, '#ffc88700'); k.fillStyle = l; k.fillRect(0, 0, 64, 64); return c; })();
     // ── The street ──
-    const facade = (k, P, x, y, w, h, a, b) => { if (x > b || x + w < a) return; k.save(); k.beginPath(); k.rect(x, y, w, h); k.clip(); for (let j = Math.floor(Math.max(x, a) / 932); j * 932 < Math.min(x + w, b); j++) put(k, P.bare.muro, j * 932, 635, 932, 456, j % 2 !== 0); k.restore(); };
-    const deck = (k, P, x, y, w) => { k.save(); k.beginPath(); k.rect(x, y, w, 25); k.clip(); for (let j = 0; j < w; j += 280) k.drawImage(P.bare.cornisa, x + j, y, 281, 18); k.fillStyle = '#59442a'; k.fillRect(x, y + 15, w, 3); k.fillStyle = '#d9b677'; k.fillRect(x, y + 18, w, 2); k.restore(); };
-    const posts = (k, x, y, n, step) => { for (let j = 0; j < n; j++) { const u = x + j * step; for (const [c, ...r] of [['#374053', u - 2, y - 31, 4, 32], ['#857967', u, y - 30, 1, 28], ['#857967', u - 6, y - 32, 12, 4], ['#857967', u - 5, y - 6, 10, 7]]) { k.fillStyle = c; k.fillRect(...r); } if (j % 5 === 1) { k.shadowColor = '#ffd77c'; k.shadowBlur = 10; k.fillStyle = '#ffe3a0'; k.fillRect(u - 4, y - 34, 8, 3); k.shadowBlur = 0; } } };
+    const facade = (k, P, x, y, w, h, a, b) => { if (x > b || x + w < a) return; k.save(); k.beginPath(); k.rect(x, y, w, h); k.clip(); for (let j = Math.floor(Math.max(x, a) / 900); j * 900 < Math.min(x + w, b); j++) put(k, P.bare.muro, j * 900, 642, 900, 450, j % 2 !== 0); const l = k.createLinearGradient(0, y, 0, Math.max(y + 65, 1090)); for (const [u, c] of [[0, '#1d162446'], [.14, '#29182513'], [1, '#19152c9e']]) l.addColorStop(u, c); k.fillStyle = l; k.fillRect(x - 1, y - 1, w + 3, h + 3); k.restore(); };
+    const deck = (k, P, x, y, w) => { k.save(); k.beginPath(); k.rect(x, y, w, 25); k.clip(); for (let j = 0; j < w; j += 280) k.drawImage(P.bare.cornisa, x + j, y, 281, 18.6); k.fillStyle = '#59442a'; k.fillRect(x, y + 15, w, 3); k.fillStyle = '#d9b677'; k.fillRect(x, y + 18, w, 2); k.restore(); };
+    const posts = (k, x, y, n, step) => { for (let j = 0; j < n; j++) { const u = x + j * step; for (const [c, ...r] of [['#374053', u - 2, y - 31, 4, 32], ['#857967', u, y - 30, 1, 28], ['#857967', u - 6, y - 32, 12, 4], ['#857967', u - 5, y - 6, 10, 7]]) { k.fillStyle = c; k.fillRect(...r); } if (j % 5 === 1) { k.shadowColor = '#ffd77c'; k.shadowBlur = 10; k.fillStyle = '#d9bf85'; k.fillRect(u - 4, y - 34, 8, 3); k.shadowBlur = 0; } } };
     const lit = city => city.lit ||= [...city.zones.flatMap(({ at: [, v, , q], n, high }) => [...Array.from({ length: n + 1 }, (_, j) => j % 5 === 1 && [v + j * data.AVENUE.bay, LOW]), [q + 172, high]].filter(Boolean)), [city.last + 253, LOW]];
     const trace = (k, line) => { k.beginPath(); k.moveTo(line[0][0], line[0][1] + 1); for (const [x, y] of line.slice(1)) k.lineTo(x, y + 1); }, amber = (k, line, tones) => { k.lineJoin = 'round'; trace(k, line); for (const [w, c] of tones) { k.lineWidth = w; k.strokeStyle = c; k.stroke(); } };
     // One piece of it, `SLAB.wide` long, painted once and for the detail of this screen.
     function slab(P, city, n) {
       const a = n * SLAB.wide, b = a + SLAB.wide + SLAB.more, c = canvas((b - a) * sharp, (HIGH$1 + 8 - SLAB.from) * sharp), k = c.getContext('2d'); k.imageSmoothingQuality = 'high'; k.scale(sharp, sharp); k.translate(-a, -600);
-      for (const { at: [u, v, w, q, r, e], n: bays, level, parts, sizes, high } of city.zones) {
-        if (e < a - 40 || u > b + 40) continue; const dh = data.AVENUE.rise[level], arch = 132;
+      for (const { at: [u, v, w, q, r, e], n: bays, level, high } of city.zones) {
+        if (e < a - 40 || u > b + 40) continue; const dh = data.AVENUE.rise[level], arch = 132, flight = data.AVENUE.stairs[level] + 5, step = flight * 724 / 1740;
         facade(k, P, v - 5, LOW + arch - 8, w - v + 10, 134, a, b); deck(k, P, v - 4, LOW + arch - 10, w - v + 8); facade(k, P, u, LOW, data.AVENUE.run, 260, a, b); facade(k, P, w, LOW, e - w, 270, a, b); facade(k, P, q - 1, high, data.AVENUE.plaza + 2, dh + 4, a, b);
         for (let j = 0; j < bays; j++) if (v + j * data.AVENUE.bay < b && v + (j + 1) * data.AVENUE.bay > a) k.drawImage(P.bare.vano, v + j * data.AVENUE.bay, LOW, data.AVENUE.bay, arch); k.drawImage(P.bare.inicio, v - 11, LOW, 11, arch); k.drawImage(P.bare.fin, w, LOW, 11, arch);
-        if (dh) { put(k, P.bare.escalera, w - 2, high - 1, data.AVENUE.stairs + 5, dh + 5); put(k, P.bare.escalera, r - 3, high - 1, data.AVENUE.stairs + 5, dh + 5, true); } else { deck(k, P, w - 1, LOW, e - w + 2); posts(k, w + 55, LOW, 2, 143); posts(k, r + 84, LOW, 2, 150); }
+        if (dh) { put(k, P.bare.escalera, w - 2, high - 1, flight, step); put(k, P.bare.escalera, r - 3, high - 1, flight, step, true); } else { deck(k, P, w - 1, LOW, e - w + 2); posts(k, w + 55, LOW, 2, 143); posts(k, r + 84, LOW, 2, 150); }
         deck(k, P, u, LOW, w - u + 4); deck(k, P, q - 3, high, data.AVENUE.plaza + 6); posts(k, v, LOW, bays + 1, data.AVENUE.bay); posts(k, q + 21, high, 5, 151);
-        if (parts[3] > 12) { const i = P.bare[CODES[parts[3]]], z = Math.min(1, 332 / i.width, 160 * sizes[3] / i.height); k.drawImage(i, q + 150 - i.width * z / 2, 1014 - i.height * z, i.width * z, i.height * z); }
+        for (const [c, ...z] of [['#223441', 182, 34, 36, 35], ['#928066', 178, 38, 44, 4], ...[180, 199, 218].map(x => ['#928066', x, 34, 3, 34])]) { k.fillStyle = c; k.fillRect(u + z[0], LOW - z[1], z[2], z[3]); }
       }
       if (a < 0) { facade(k, P, a, LOW, b - a, 270, a, 0); deck(k, P, a, LOW, 2 - a); }
       // The street up to the gates, and the stairs behind them.
@@ -9011,7 +8963,7 @@ void main(){
         for (const [k, c] of [[Nn, '#8080ff'], [E, '#000000']]) { enter(k); trace(k, city.line); k.lineTo(city.end + data.AVENUE.steps, data.AVENUE.floor + 1); k.lineTo(city.end, data.AVENUE.floor + 1); k.lineTo(city.end, HIGH$1); k.lineTo(-1024, HIGH$1); k.closePath(); k.fillStyle = c; k.fill(); if (k === E) { k.globalAlpha = .5 + .06 * Math.sin(time * 1.7); amber(k, city.line, [[5, '#c26a12'], [2, '#ffdf9a']]); k.globalAlpha = 1; } k.restore(); }
         for (const [x, y] of lit(city)) if (seen(x - 60, 120)) lamp(L0$1 + x / 2, TOP$1 + y / 2 - 17, 62, [1.1, .8, .38], .8);
         // The rubble in front of all, at the foot of the screen.
-        enter(A); for (let j = Math.floor(cam / 810) - 1; j * 810 < cam + wide; j++) { const x = j * 810 - 80; if (x + 1020 > city.end + 6) break; put(A, P.bare[j % 3 ? 'base0' : 'base2'], x, 970 + (j % 3 + 3) % 3 * 9, 1020, 195, j % 2 === 0); } A.restore();
+        enter(A); for (let j = Math.floor(cam / 810) - 1; j * 810 < cam + wide; j++) { const x = j * 810 - 80; if (x + 915 > city.end + 6) break; put(A, P.bare[j % 3 ? 'base0' : 'base2'], x, 882 + (j % 3 + 3) % 3 * 17, 915, 305, j % 2 === 0); } A.restore();
       },
       // The floor at the foot of the stairs, that has no piece on it, and the lights of the inlays, that breathe.
       inlays(g, time) { const { X0, W } = window_(), w = g.world.lane; enter(E); for (let i = Math.max(w.city.gate, Math.floor((X0 - L0$1) / data.MODULE.wide)); i <= Math.min(w.wide - 1, (X0 + W - L0$1) / data.MODULE.wide); i++) for (const side of [0, 1]) { const r = 15 + 6 * Math.sin(time * 1.6 + i * 2 + side * 3), x = i * 400 + (side ? 150 : 250), y = side ? data.AVENUE.floor + 38 : 36; E.globalAlpha = .75; E.drawImage(glow(), x - r, y - r, r * 2, r * 2); } E.globalAlpha = 1; E.restore(); },
@@ -9019,65 +8971,68 @@ void main(){
     return api;
   }
 
-  // The hive and the scrapyard, put together as in the viewers of the author (data/strip.js, rules/strip.js): the backdrop, the floor and the ceiling in one drawing,
-  // painted in slabs for the detail of this screen, and what moves on them: the crusher and its belt, the magnets and the hooks. Everything in the pixels of those viewers, two for each unit.
-  // The pieces of the old set are what is far away among the docks, and what goes by in front of all, in the dark.
-  const L0 = rules.LANE_X * rules.TILE, TOP = (rules.MID - data.LANE.half) * rules.TILE, P0 = data.STRIP.step, HIGH = data.STRIP.high, BAND = data.STRIP.band, rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
-  // The light of each one: its pictures have their own already. `glow`: the rim of light round the walls of the hive. `front`: which old pieces go by in front, at the foot and at the top, and their shade.
+  // The four side stages that are one drawing, put together as in the viewers of their author (data/strip.js, rules/strip.js): the backdrop, the floor and the ceiling, painted in slabs for the detail of this screen,
+  // and what moves on them: the crusher and its belt, the magnets, the hooks, the nozzles and the wheels of the forge and the saws of the ice. Everything in the pixels of those viewers.
+  const L0 = rules.LANE_X * rules.TILE, TOP = (rules.MID - data.LANE.half) * rules.TILE, K = data.STRIP.k, HIGH = data.STRIP.high, rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), mod = (v, n) => (v % n + n) % n;
+  // The light of each one: its pictures have their own already. `motes`: what floats in the air: how many, their colours, their size, and how fast they go up (less than 0: down) and across.
   const LOOKS$1 = {
-    '09': { fog: rgb('#140e1c'), amb: [.66, .66, .66], keyc: [.92, .90, .86], glow: '#ffb23fc9', front: { low: ['prop4', 'prop5', 'prop3', 'prop6'], high: ['prop4', 'prop5'], tone: '#0c0610d8' } },
-    '12': { fog: rgb('#16303c'), amb: [.68, .69, .71], keyc: [.94, .92, .86], front: { low: ['prop5', 'prop3', 'prop6', 'prop4'], high: [], tone: '#04101cd8' }, wrecks: ['prop0', 'prop2', 'prop1'] },
+    '05': { fog: rgb('#16324a'), amb: [.66, .62, .57], keyc: [.88, .81, .74], motes: { n: 82, tones: ['#dff4ffa6', '#9fd2f49c'], r: [1, 2.6], up: -34, side: 40, pace: [.3, .9] } },
+    '06': { fog: rgb('#1c1420'), amb: [.63, .70, .73], keyc: [.84, .94, .95], motes: { n: 54, tones: ['#ec8048a8', '#ffbc82b8'], r: [.9, 2.3], up: 46, side: 8, pace: [.32, .86] } },
+    '09': { fog: rgb('#140e1c'), amb: [.59, .68, .67], keyc: [.82, .93, .88], motes: { n: 56, tones: ['#ffcb734a', '#ffcb7370'], r: [.8, 2.1], up: 16, side: 9, pace: [.25, .76] } },
+    '12': { fog: rgb('#16303c'), amb: [.65, .69, .72], keyc: [.89, .92, .88], motes: { n: 60, tones: ['#efb46769', '#efb46746'], r: [.8, 1.9], up: 9, side: 12, pace: [.3, .7] } },
   };
   const stripLook = (look, art) => { const { fog, amb, keyc } = LOOKS$1[art]; return { ...look, fog, amb, keyc }; };
-  const SPECK = '#efb46769', FAR = { pace: .3, every: 1500, tone: '#0b2431c6' }, FRONT = { pace: 1.55, every: 1650, show: 124 };
+  // The refineries, far behind the forge: where each one begins, how wide it is and how much of its foot is out of sight; and then the same ones again.
+  const CITY = { pace: .41, every: 10130, list: [[-1170, 2800, 52], [1390, 2750, 13], [3830, 3150, 89], [6680, 2380, 42]] };
+  // Where each piece of the forge shines, and the wheel that turns in its ring: across, down and how large, in parts of its width.
+  const HOT = { horno: [.385, .676, .16], inyector: [.5, .722, .116], crisol: [.283, .498, .087], anillo: [.5, .501, .116] }, WHEEL = { piece: 'anillo', at: [.5, .501], d: .31, turn: .72 };
   // The mouth of the crusher, its two wheels and the belt, in the pixels of its picture (Scrap.json, anclajes.json).
+  const SPARKS = { destructor: [.61, .66], trituradora: [.66, .63], propulsor: [.58, .42], despiece: [.34, .48] };
   const MOUTH = [[96, 228], [176, 150], [314, 150], [330, 168], [365, 168], [385, 150], [515, 150], [596, 227], [596, 258], [544, 317], [446, 317], [399, 367], [299, 367], [252, 317], [152, 317], [96, 263]], ROLLERS = [[615, 555, 32], [708, 528, 20], [1170, 347, 26]];
   // The hook: where the pin of each piece is and its scale (gancho.js), in the size at which scripts/yards.py leaves them.
   const PIN = Object.fromEntries(Object.entries({ soporte: [271, 19, .226, .5], cabezal: [210, 70, .255, .5], izquierda: [206, 93, .25, .5], derecha: [100, 93, .25, .5], eslabon: [155, 248, .131, .3], canto: [97, 560, .051, .2], frontal: [154, 165, .113, .3] }).map(([id, [x, y, k, cut]]) => [id, [x * cut, y * cut, k / cut]]));
   function createStrip({ A, Nn, E, lamp, puff, energy, window: window_, scale, on }) {
-    const slabs = new Map(); let of = null, sharp = 0, cam = 0, wide = 0, art = '', D = null, rows = null, shaded = {};
-    const enter = k => { const { X0, Y0 } = window_(); k.save(); k.translate(L0 - X0, TOP - Y0); k.scale(.5, .5); k.imageSmoothingQuality = 'high'; };
-    // One of the old pieces, in the shade of its plane.
-    const dim = (P, name, tone) => shaded[name + tone] ||= (() => { const i = P[name].a, c = canvas(i.width, i.height), k = c.getContext('2d'); k.drawImage(i, 0, 0); k.globalCompositeOperation = 'source-atop'; k.fillStyle = tone; k.fillRect(0, 0, c.width, c.height); return c; })();
+    const slabs = new Map(); let of = null, sharp = 0, cam = 0, wide = 0, art = '', D = null, parts = null;
+    const enter = k => { const { X0, Y0 } = window_(); k.save(); k.translate(L0 - X0, TOP - Y0); k.scale(K, K); k.imageSmoothingQuality = 'high'; };
+    const seen = (p, more = 0) => p.u - more < cam + wide && p.u + p.w + more > cam;
+    // Where a point of a piece is, in parts of its width and of its height.
+    const spot = (p, u, v, side) => { const q = data.STRIPS[art].parts[p.n], h = p.w * q.h / q.w; return [p.u + p.w * (p.rev ? 1 - u : u), (side ? HIGH - p.d : p.d - h) + h * v]; };
     // ── The walls ──
-    const drawn = (P, id, side) => P.bare[(side ? 'suelo' : 'techo') + id];
-    function piece(k, P, o, side) {
-      const id = o.ids[side], h = o.h[side], entire = rules.whole(D, id, side), top = side ? HIGH - BAND : 0; k.save(); k.translate(o.u[side], top); k.beginPath(); const edge = y => entire && y < BAND - h + 365 ? 0 : rules.taper(D, (side ? BAND - y : y) / BAND);
-      for (let y = 0; y <= BAND; y += 3) k.lineTo(edge(y), y); k.lineTo(edge(BAND), BAND); for (let y = BAND; y >= 0; y -= 3) k.lineTo(D.wide - edge(y), y); k.closePath(); k.clip();
-      if (o.rev[side]) { k.translate(D.wide, 0); k.scale(-1, 1); } const y = D.whole ? side ? BAND - h : h - D.tall - D.sunk[id] : side ? BAND - h + D.out : -D.out; k.drawImage(drawn(P, id, side), 0, y, D.wide, D.whole ? D.tall : h); k.restore();
+    function piece(k, P, p, side) {
+      const q = data.STRIPS[art].parts[p.n], h = p.w * q.h / q.w, y = side ? HIGH - p.d : p.d - h; if (!p.rev && !p.flip) { k.drawImage(P.bare[p.n], p.u, y, p.w, h); return; }
+      k.save(); k.translate(p.u + (p.rev ? p.w : 0), y + (p.flip ? h : 0)); k.scale(p.rev ? -1 : 1, p.flip ? -1 : 1); k.drawImage(P.bare[p.n], 0, 0, p.w, h); k.restore();
     }
     // One stretch of the way, in three pictures. It is made in two turns, so that no image waits for all of it.
     const SLAB = 1024, MORE = 4, PAD = 10;
     function begin(P, n) {
       const a = n * SLAB - PAD, b = a + SLAB + MORE + PAD * 2, c = canvas((b - a) * sharp, HIGH * sharp), k = c.getContext('2d'); k.imageSmoothingQuality = 'high'; k.scale(sharp, sharp); k.translate(-a, 0);
-      if (D.lip) for (const side of [0, 1]) for (let p = Math.floor(a / 648) * 648; p < b; p += 648) k.drawImage(P.bare.suelo1, 0, 662, 2172, 62, p, side ? HIGH - D.lip : 0, 648, D.lip);
-      for (const side of [0, 1]) for (const last of [false, true]) for (const o of rows) if (rules.whole(D, o.ids[side], side) === last && o.u[side] < b && o.u[side] + D.wide > a) piece(k, P, o, side);
+      for (const side of [0, 1]) { k.fillStyle = D.fill[0]; k.fillRect(a, side ? HIGH - D.fill[1] : 0, b - a, D.fill[1]); for (const p of parts[side]) if (p.u < b && p.u + p.w > a) piece(k, P, p, side); }
       return { raw: c, x: n * SLAB };
     }
     function finish(q) {
-      const w = (SLAB + MORE) * sharp, h = HIGH * sharp, make = (f, z = 1) => { const c = canvas(w * z, h * z), k = c.getContext('2d'); k.scale(z, z); f(k, () => k.drawImage(q.raw, -PAD * sharp, 0)); return c; }, glow = LOOKS$1[art].glow;
-      q.a = make((k, put) => { if (glow) { k.shadowColor = glow; k.shadowBlur = 6 * sharp; } put(); }); q.n = make((k, put) => { put(); k.globalCompositeOperation = 'source-in'; k.fillStyle = '#8080ff'; k.fillRect(0, 0, w, h); }, .5);
+      const w = (SLAB + MORE) * sharp, h = HIGH * sharp, make = (f, z = 1) => { const c = canvas(w * z, h * z), k = c.getContext('2d'); k.scale(z, z); f(k, () => k.drawImage(q.raw, -PAD * sharp, 0)); return c; };
+      q.a = make((k, put) => put()); q.n = make((k, put) => { put(); k.globalCompositeOperation = 'source-in'; k.fillStyle = '#8080ff'; k.fillRect(0, 0, w, h); }, .5);
       q.e = make((k, put) => { put(); k.globalCompositeOperation = 'multiply'; for (let i = 0; i < 3; i++) put(); k.fillStyle = GLOWS[art]; k.fillRect(0, 0, w, h); k.globalCompositeOperation = 'destination-in'; put(); }, .5); q.raw.width = q.raw.height = 0; q.raw = null;
     }
     const drop = n => { const q = slabs.get(n); for (const c of [q.raw, q.a, q.n, q.e]) if (c) c.width = c.height = 0; slabs.delete(n); };
     function walls(P) {
-      const { X0, Y0 } = window_(), first = Math.floor(cam / SLAB), last = Math.floor((cam + wide) / SLAB), R = sharp * 2, at = v => Math.round(v * R) / R; for (const n of [...slabs.keys()]) if (n < first - 1 || n > last + 1) drop(n);
-      let made = 0; for (let n = first; n <= last; n++) { let q = slabs.get(n); if (!q) slabs.set(n, q = begin(P, n)), made++; if (!q.a) finish(q), made++; for (const [k, c] of [[A, q.a], [Nn, q.n], [E, q.e]]) k.drawImage(c, at(q.x / 2 + L0 - X0), at(TOP - Y0), q.a.width / R, q.a.height / R); }
-      if (!made && (last + 1) * SLAB < P0 * 27) { const q = slabs.get(last + 1); if (!q) slabs.set(last + 1, begin(P, last + 1)); else if (!q.a) finish(q); } // the next one, a little before it is needed
+      const { X0, Y0 } = window_(), first = Math.floor(cam / SLAB), last = Math.floor((cam + wide) / SLAB), R = sharp / K, at = v => Math.round(v * R) / R; for (const n of [...slabs.keys()]) if (n < first - 1 || n > last + 1) drop(n);
+      let made = 0; for (let n = first; n <= last; n++) { let q = slabs.get(n); if (!q) slabs.set(n, q = begin(P, n)), made++; if (!q.a) finish(q), made++; for (const [k, c] of [[A, q.a], [Nn, q.n], [E, q.e]]) k.drawImage(c, at(q.x * K + L0 - X0), at(TOP - Y0), q.a.width / R, q.a.height / R); }
+      if (!made && (last + 1) * SLAB < data.LANE.length * rules.TILE / K) { const q = slabs.get(last + 1); if (!q) slabs.set(last + 1, begin(P, last + 1)); else if (!q.a) finish(q); } // the next one, a little before it is needed
     }
     // ── The crusher ──
     function crusher(P, o, time) {
-      const k = A, z = D.wide / 2172, saw = P.cuchilla.a; k.save(); k.translate(o.u[1] + (o.rev[1] ? D.wide : 0), HIGH - o.h[1]); k.scale(o.rev[1] ? -z : z, z);
+      const k = A, z = o.w / 2172, saw = P.cuchilla.a; k.save(); k.translate(o.u + (o.rev ? o.w : 0), HIGH - o.d); k.scale(o.rev ? -z : z, z);
       k.save(); k.translate(1100, 300); k.beginPath(); for (const [x, y] of MOUTH) k.lineTo(x, y); k.closePath(); k.clip(); for (const i of [0, 1]) { k.save(); k.translate(i ? 477 : 220, 290); if (i) k.scale(-1, 1); k.rotate(time * 1.35 + (i ? Math.PI / 16 : 0)); k.drawImage(saw, -132.3, -133.2, 266, 266); k.restore(); }
       const sh = k.createLinearGradient(0, 149, 0, 368); for (const [u, v] of [[0, '#10050035'], [.18, '#ffb13c12'], [.39, '#230a0000'], [.76, '#0e060532'], [1, '#080204cb']]) sh.addColorStop(u, v); k.fillStyle = sh; k.fillRect(0, 0, 700, 424); k.restore();
-      const run = time * 123 + (o.j + 24) * 97; for (const [x, y, r] of ROLLERS) { k.save(); k.translate(x, y); k.rotate(run / r); k.drawImage(P.rodillo.a, -r, -r, r * 2, r * 2); k.restore(); }
+      const run = time * 123 + (o.o.j + 24) * 97; for (const [x, y, r] of ROLLERS) { k.save(); k.translate(x, y); k.rotate(run / r); k.drawImage(P.rodillo.a, -r, -r, r * 2, r * 2); k.restore(); }
       k.translate(588, 502); k.rotate(Math.atan2(-214, 552)); k.save(); k.beginPath(); k.rect(-12, -19, 619, 39); k.clip(); k.fillStyle = '#181518'; k.fillRect(-12, -19, 619, 39); for (let i = -2; i < 18; i++) k.drawImage(P.eslabon.a, i * 38 + run % 38, -18, 38, 35); k.restore();
       for (let i = 0; i < 3; i++) { const d = (run + 222 * i) % 666 - 30, f = Math.max(0, Math.min(1, d / 65, (600 - d) / 65)); if (!f) continue; k.save(); k.translate(d, -15); k.globalAlpha = f; k.scale(1, .74 + .26 * f); if (i === 1) k.drawImage(P.bala.a, -80, -88, 160, 107); else k.drawImage(P.recurso.a, -120, -100, 240, 120); k.restore(); } k.restore();
     }
     // ── The magnets ──
     const LAYERS = [[A, 'a'], [Nn, 'n'], [E, 'e']], CABLE = [[-25, 8, '#0c1016'], [25, 8, '#0c1016'], [0, 26, '#10151d'], [0, 18, '#706156'], [-4, 5, '#edd3aa'], [5, 3, '#291e16']];
     function magnet(g, P, o, time, moving) {
-      const x = (o.x - L0) * 2, top = (o.y - TOP) * 2 - 15, bot = (rules.magnetAt(g, o) - TOP) * 2, q = (g.lane.t + o.phase) % data.MAGNET.cycle, lit = q > data.MAGNET.light[0] && q < data.MAGNET.light[1];
+      const x = (o.x - L0) / K, top = (o.y - TOP) / K - 15, bot = (rules.magnetAt(g, o) - TOP) / K, q = (g.lane.t + o.phase) % data.MAGNET.cycle, lit = q > data.MAGNET.light[0] && q < data.MAGNET.light[1];
       for (const [k, l] of LAYERS) { enter(k); for (const [dx, w, c] of CABLE) { k.fillStyle = l === 'a' ? c : l === 'n' ? '#8080ff' : '#000'; k.fillRect(x + dx - w / 2, top, w, bot - top + 22); } for (let j = 0; j < 3; j++) { k.fillStyle = l === 'a' ? ['#090e13', '#aa6837', '#322720'][j] : l === 'n' ? '#8080ff' : '#000'; k.fillRect(x - 45 + j * 6, top + j * 6, 90 - j * 12, 7); } k.drawImage(P.iman[l], x - 95, bot - 14, 190, 122); k.restore(); }
       const y = o.y + rules.lowered(g, o) * o.low; if (lit) { lamp(o.x, y + 21, 130, [2, 1.25, .5], .55 + .25 * Math.sin(time * 23)); energy.burst('orange', ...at_(o.x, y + 26), 15 + Math.sin(time * 23) * 3, time * 3, .55); } else lamp(o.x, y + 10, 70, [1.1, .8, .6], .5);
       if (moving && q > 2.65 && q < 3.9) for (let i = 0; i < 2; i++) puff({ look: 'spark', x: o.x + (Math.random() - .5) * 60, y: y + 47, vx: (Math.random() - .5) * 150, vy: 20 + Math.random() * 70, life: .5, c: Math.random() < .3 ? '#ffeea1' : '#ffa23b' });
@@ -9097,7 +9052,24 @@ void main(){
       claw(P, o, time); const [x, y] = rules.jaw(o), [u, v] = rules.along(o, 0); if (o.s === 'aim') { const w = Math.min(1, o.t / data.CLAW.aim), blink = Math.floor(o.t * (6 + w * 14)) % 2; energy.burst('red', ...at_(u, v), 9 + w * 12, time * 6, blink ? 1 : .35); lamp(u, v, 90 + w * 60, [2.2, .5, .3], blink ? 1 : .4); lamp(x, y, 70, [1.4, .8, .5], w); }
       else if (o.s === 'hold') { lamp(x, y, 110, [2, 1, .4], .6 + .4 * Math.sin(time * 30)); if (moving && Math.random() < .3 + o.strain * .7) puff({ look: 'spark', x: x + (Math.random() - .5) * 34, y: y + (Math.random() - .5) * 26, vx: (Math.random() - .5) * 200, vy: (Math.random() - .5) * 200, life: .35, c: '#ffcf6a' }); if (moving && Math.random() < .4) puff({ look: 'spark', x: u, y: v, vx: (Math.random() - .5) * 90, vy: -o.side * 60, life: .3, c: '#ffa23b' }); } else lamp(u, v, 60, [1.2, .8, .5], .5);
     }
+    // ── The nozzles and the saws ── A light that grows from a point, in the pixels of the viewer: only of what shines.
+    const lights = {}, bulb = c => lights[c] ||= (() => { const q = canvas(64, 64), k = q.getContext('2d'), z = k.createRadialGradient(32, 32, 0, 32, 32, 32); z.addColorStop(0, c); z.addColorStop(1, c + '00'); k.fillStyle = z; k.fillRect(0, 0, 64, 64); return q; })();
+    const shine = (x, y, r, a, c = '#ff690e', flat = 1) => { if (a < .01) return; E.save(); E.globalCompositeOperation = 'lighter'; E.globalAlpha = Math.min(1, a); E.drawImage(bulb(c), x - r, y - r * flat, r * 2, r * 2 * flat); E.restore(); };
+    // The flame: the four drawings of the author and their reflections, one melting into the next. It always begins in the same point.
+    function flame(P, time, long) { const u = mod(time * 14, 8), n = Math.floor(u); for (const [k, way] of [[A, 'source-over'], [E, 'lighter']]) for (const f of [0, 1]) { const i = (n + f) % 8, a = f ? u - n : 1 - u + n, w = long * 443 / 887; if (a < .01) continue; k.save(); if (i > 3) k.scale(-1, 1); k.globalAlpha = a * (k === E ? .62 : 1); k.globalCompositeOperation = f ? 'lighter' : way; k.drawImage(P.bare['plasma' + i % 4], -w / 2, -long * .982, w, long); k.restore(); } }
+    function jet(g, P, o, time, moving) {
+      const s = rules.jetAt(g, o), w = o.wide / K, x = (o.x - L0) / K, y = (o.y - TOP) / K, long = o.long / K * s.out * (.987 + .013 * Math.sin(21 * time)); for (const [k] of LAYERS) { k.save(); k.translate(x, y); k.scale(1, o.side); } LAYERS.forEach(([k, l]) => k.drawImage(P.boca[l], -w / 2, -w * .053, w, w / 2));
+      shine(0, 0, w * .79, s.hot * .55, '#ff440b'); if (s.warn && long < 3) { shine(0, -6, 32, s.hot * .8, '#ff9b37'); flame(P, time + o.phase, 15 + s.warn * (31 + 13 * s.hot)); } if (long > 2) { shine(0, -0.17 * long, long * .34, .2, '#ff530c', 2.1); shine(0, -long * .19, w * .76, .37); flame(P, time + o.phase, long); shine(0, -7, w * .34, .86, '#fff2a1'); }
+      for (const [k] of LAYERS) k.restore(); if (s.hot) lamp(o.x, o.y - o.side * 14, 60 + s.hot * 50, [1.9, .8, .25], s.hot * .7); if (s.out > .1) for (const u of [.3, .7]) lamp(o.x, o.y - o.side * o.long * s.out * u, 120, [2.1, .95, .35], s.out);
+      if (moving && s.hot > .2 && Math.random() < s.hot * (s.out ? .9 : .25)) puff({ look: 'spark', x: o.x + (Math.random() - .5) * o.wide * .4, y: o.y - o.side * Math.random() * (10 + o.long * s.out * .8), vx: (Math.random() - .5) * 70, vy: -o.side * (30 + Math.random() * 90), life: .35 + Math.random() * .4, c: Math.random() < .3 ? '#ffce87' : '#ff8b38' });
+    }
+    function saw(P, o, time) { const x = (o.x - L0) / K, y = (o.y - TOP) / K, r = data.SAW.r, b = data.SAW.base * r; for (const [k, l] of LAYERS) { k.save(); k.translate(x, y); k.drawImage(P.soporte[l], -b / 2, -b * 375 / 1774, b, b / 2); k.rotate(o.turn * data.SAW.turn * time); k.drawImage(P.sierra[l], -r, -r * 1240 / 1254, r * 2, r * 2); k.restore(); } shine(0 + x, y, r * .42, .23 + .08 * Math.sin(time * 5), '#49e4ff'); lamp(o.x, o.y, 90, [.5, .95, 1.2], .6); }
     const spray = (x, y, n, v, side = 0, c = '#ffcf6a') => { for (let i = 0; i < n; i++) puff({ look: 'spark', x: x + (Math.random() - .5) * 26, y: y + (Math.random() - .5) * 12, vx: (Math.random() - .5) * v * 2, vy: side ? -side * Math.random() * v : (Math.random() - .5) * v * 2, life: .25 + Math.random() * .35, c: i % 3 ? c : '#fff1c4' }); };
+    // What is behind the walls of the forge: its refineries, and the wheels that turn in the rings.
+    function forge(P, time) {
+      const far = cam * CITY.pace, i = P.bare.ciudad; A.save(); A.globalAlpha = .6; for (let n = Math.floor((far - 2000) / CITY.every); n * CITY.every < far + wide + 1200; n++) for (const [x, w, low] of CITY.list) { const at = x + n * CITY.every - far; if (at < wide && at + w > 0) A.drawImage(i, cam + at, HIGH - w * i.height / i.width + low, w, w * i.height / i.width); } A.restore();
+      for (const p of parts[1]) if (p.n === WHEEL.piece && seen(p)) { const [x, y] = spot(p, ...WHEEL.at, 1), d = p.w * WHEEL.d; A.save(); A.translate(x, y); A.beginPath(); A.arc(0, 0, d * .464, 0, 7); A.clip(); A.rotate((p.rev ? -1 : 1) * time * WHEEL.turn); A.drawImage(P.bare.aspas, -d * .486, -d * .497, d, d); A.restore(); }
+    }
     const api = {
       // What the hooks and the bales do, with its sparks. It says how much the screen shakes.
       event(e) {
@@ -9106,30 +9078,24 @@ void main(){
         if (e.type !== 'bale') return 0; spray(e.x, e.y, 9, 170); for (let i = 0; i < 16; i++) puff({ look: 'chip', x: e.x + (Math.random() - .5) * 58, y: e.y + (Math.random() - .5) * 26, vx: (Math.random() - .5) * 130, vy: (Math.random() - .7) * 110, g: 260, life: .9, r: 1.2 + Math.random() * 2.4, c: ['#8d2f24', '#6d6a68', '#c0562f', '#3b3a3d'][i % 4] }); for (let i = 0; i < 3; i++) puff({ look: 'smoke', x: e.x + (i - 1) * 20, y: e.y, r: 9 + Math.random() * 6, vx: -20, life: .6 }); return 2;
       },
       
-      // Behind everything: the backdrop, that goes once from end to end in the whole way, what floats among the docks and the motes of dust.
+      // Behind everything: the backdrop, that goes once from end to end in the whole way, what is between it and the walls, and what floats in the air.
       back(g, P, time) {
-        const { X0, W } = window_(), L = g.world.lane, z = scale(); art = L.theme.art; D = data.STRIP[art]; rows = L.rows; if (of !== L || sharp !== z / 2) { for (const n of [...slabs.keys()]) drop(n); of = L; sharp = z / 2; } if (P !== api.of) { shaded = {}; for (const n of [...slabs.keys()]) drop(n); api.of = P; } cam = (X0 - L0) * 2; wide = W * 2;
-        enter(A); const sky = P.bare.cielo, k = HIGH / sky.height * (art === '09' ? 3128 / 2062 * 530 / HIGH : 1), long = sky.width * k, u = Math.max(0, Math.min(1, cam / (P0 * 27 - wide))), seen = Math.min(wide, long); A.drawImage(sky, u * (long - seen) / k, 0, seen / k, sky.height, cam - 20, -20, wide + 40, HIGH + 40);
-        const { wrecks } = LOOKS$1[art]; if (wrecks) for (let j = Math.floor((cam * FAR.pace - 700) / FAR.every); j * FAR.every < cam * FAR.pace + wide + 700; j++) { const n = (j % 3 + 3) % 3, i = dim(P, wrecks[n], FAR.tone), x = cam * (1 - FAR.pace) + j * FAR.every + 300 + n * 170, y = 330 + (j * 277 % 380 + 380) % 380 + Math.sin(time * .3 + j) * 9; A.save(); A.translate(x, y); A.rotate(Math.sin(time * .11 + j * 2) * .09 + (n - 1) * .16); A.drawImage(i, -i.width * .36, -i.height * .36, i.width * .72, i.height * .72); A.restore(); }
-        A.fillStyle = SPECK; const span = Math.max(8192, wide * 2); for (let j = 0; j < 78; j++) { const x = ((j * 533 - cam * .38 + 12 * Math.sin(time + j)) % span + span) % span, y = ((j * 87 - time * 9) % HIGH + HIGH) % HIGH; if (x < wide) A.fillRect(cam + x, y, 2 + j % 3, 2 + j % 3); } A.restore();
+        const { X0, W } = window_(), L = g.world.lane, z = scale(); art = L.theme.art; D = data.STRIP[art]; parts = L.parts; if (of !== L || sharp !== z * K || P !== api.of) { for (const n of [...slabs.keys()]) drop(n); of = L; sharp = z * K; api.of = P; } cam = (X0 - L0) / K; wide = W / K;
+        enter(A); const sky = P.bare.cielo, k = HIGH / sky.height, long = sky.width * k, u = Math.max(0, Math.min(1, cam / (data.LANE.length * rules.TILE / K - wide))), part = Math.min(wide, long); A.drawImage(sky, u * (long - part) / k, 0, part / k, sky.height, cam - 20, -20, wide + 40, HIGH + 40);
+        if (art === '06') forge(P, time);
+        const q = LOOKS$1[art].motes, span = wide + 60; for (let j = 0; j < q.n; j++) { const f = mod(j * 3.754, 1), x = mod(j * 743.39 - cam * (q.pace[0] + (q.pace[1] - q.pace[0]) * f) + q.side * time * (.5 + f) + 17 * Math.sin(time * 1.1 + j), span) - 30, y = mod(j * 138.13 - q.up * (.45 + f) * time, HIGH + 20) - 10, r = q.r[0] + (q.r[1] - q.r[0]) * f; A.fillStyle = q.tones[j % 2]; A.beginPath(); A.arc(cam + x, y, r, 0, 7); A.fill(); } A.restore();
       },
       walls(g, P, time, moving) {
-        walls(P); if (D.crusher != null) { enter(A); for (const o of rows) if (o.ids[1] === D.crusher && o.u[1] < cam + wide && o.u[1] + D.wide > cam) crusher(P, o, time); A.restore(); }
-        if (art === '12' && moving) for (const o of rows) { const q = (time + o.j * 2.35 + 40) % 4, x = L0 + (o.j + .56) * P0 / 2, c = Math.floor((x - L0) / 5), h = of.line[1][c]; if (q < .3 && on(x, TOP + HIGH / 2 - 60, 60)) for (let i = 0; i < 3; i++) puff({ look: 'spark', x, y: TOP + HIGH / 2 - h - 3, vx: (Math.random() - .5) * 170, vy: -40 - Math.random() * 120, life: .3 + Math.random() * .4, c: i % 3 ? '#ffa23b' : '#ffeea1' }); }
-        const near = o => Math.abs(o.x - g.lane.x) < g.view.w + 120; for (const o of g.world.magnets) if (near(o)) magnet(g, P, o, time, moving); for (const o of g.world.claws) if (Math.abs(o.x - g.lane.x) < g.view.w + 420) hook(g, P, o, time, moving);
+        walls(P); if (art === '12') { enter(A); for (const p of parts[1]) if (p.n === 'trituradora' && seen(p)) crusher(P, p, time); A.restore(); }
+        if (art === '12' && moving) for (const p of parts[1]) { if (!p.o || !SPARKS[p.n]) continue; const q = (time + p.o.j * 2.35 + 40) % 4, [x, y] = spot(p, ...SPARKS[p.n], 1), X = L0 + x * K, Y = TOP + y * K; if (q < .3 && on(X, Y, 60)) for (let i = 0; i < 3; i++) puff({ look: 'spark', x: X, y: Y, vx: (Math.random() - .5) * 170, vy: -40 - Math.random() * 120, life: .3 + Math.random() * .4, c: i % 3 ? '#ffa23b' : '#ffeea1' }); }
+        if (art === '06') { enter(E); for (const side of [0, 1]) for (const p of parts[side]) { const h = !p.back && HOT[p.n]; if (!h || !seen(p)) continue; const [x, y] = spot(p, h[0], h[1], side), r = h[2] * p.w, a = .44 + .16 * Math.sin(3 * time + x) + .09 * Math.sin(7 * time + y); if (p.n === 'horno' || p.n === 'anillo') shine(x, y, r, a, '#fb360b'); else shine(x, y, r * 1.38, a, '#fb360b', .26); if (p.n === 'anillo') shine(x, y, r * .39, a * .87, '#ff8d48'); lamp(L0 + x * K, TOP + y * K, 90, [1.7, .6, .25], a); } E.restore(); }
+        const near = (o, more) => Math.abs(o.x - g.lane.x) < g.view.w + more, w = g.world; for (const [list, show] of [[w.jets, jet], [w.wheels, (g, P, o, time) => saw(P, o, time)]]) { const all = list.filter(o => near(o, 120)); if (!all.length) continue; for (const [k] of LAYERS) enter(k); for (const o of all) show(g, P, o, time, moving); for (const [k] of LAYERS) k.restore(); }
+        for (const o of w.magnets) if (near(o, 120)) magnet(g, P, o, time, moving); for (const o of w.claws) if (near(o, 420)) hook(g, P, o, time, moving);
       },
       // The bales that shut the way.
       bales(g, P) { const { X0, Y0, W } = window_(), w = g.world; for (const [i, first] of w.bales) { if (i !== first) continue; const x = (i % rules.MAP_W) * rules.TILE, y = Math.floor(i / rules.MAP_W) * rules.TILE; if (x + 64 < X0 || x > X0 + W) continue; const flip = i * 7 % 3 ? 1 : -1, sway = (i * 13 % 7 - 3) * .5; for (const [k, l] of LAYERS) { k.save(); k.translate(x + 32 + sway - X0, y + 16 - Y0); k.scale(flip, 1); k.drawImage(P.bala[l], 15, 40, 289, 136, -34.5, -17, 69, 34); k.restore(); } } },
       // In front of the ship: the claws that hold it.
       grip(g, P, time) { const o = g.lane.caught; if (o) claw(P, o, time, true); },
-      // What goes by between the ship and us: only its tips are seen, over the edges, and it lets see through itself when the ship is behind.
-      front(g, P) {
-        const { X0, Y0 } = window_(), F = LOOKS$1[art].front, p = g.player, run = cam * FRONT.pace; for (const k of [A, Nn, E]) enter(k);
-        for (const [side, list] of [[1, F.low], [0, F.high]]) if (list.length) for (let j = Math.floor((run - 700) / FRONT.every); j * FRONT.every < run + wide + 400; j++) {
-          const n = (j % list.length + list.length) % list.length, i = dim(P, list[n], F.tone), x = cam + j * FRONT.every - run + (side ? 0 : 860) + (j * 331 % 400), show = Math.min(FRONT.show - (side ? 0 : 26), i.height * .8), y = side ? HIGH - show : show, near = Math.max(0, 1 - Math.abs((p.x - L0) * 2 - x - i.width / 2) / (i.width / 2 + 110)) * Math.max(0, 1 - Math.max(0, side ? y - 40 - (p.y - TOP) * 2 : (p.y - TOP) * 2 - y - 40) / 90), alpha = 1 - .8 * Math.min(1, near * 2.5);
-          for (const [k, c] of [[A, i], [E, i]]) { k.save(); k.globalAlpha = alpha; k.translate(x, y); if (!side) k.scale(1, -1); if (k === E) k.filter = 'brightness(0)'; k.drawImage(c, 0, 0); k.restore(); }
-        } for (const k of [A, Nn, E]) k.restore();
-      },
     };
     return api;
   }
@@ -9260,12 +9226,17 @@ void main(){
     };
   }
 
-  // The icicles of the ice stage and the spines of rock of the lava stage, with the author's pieces: whole, in its three states of breaking, in pieces that fall, and the loose crystals or stones of his pictures. They are drawn behind the ground, that hides where they begin. Rules in rules/lane-ice.js.
+  // The icicles of the ice stage and the spines of rock of the lava stage, with the author's pieces: whole, in three states of breaking (the ice, whole with its cracks shining), in pieces that fall, and the loose crystals or stones of his pictures. They are drawn behind the ground, that hides where they begin. Rules in rules/lane-ice.js.
   // Each one: its pictures, the colours of its dust and its light.
   const LOOKS = { ice: { file: 'giants/icicle', dust: ['#d8f4ff', '#8fd0ff'], light: [.5, .85, 1.15] }, lava: { file: 'giants/spine', dust: ['#ffb04a', '#ff5a1c'], light: [1.3, .55, .2] } }, names = way => Object.fromEntries(Object.keys(data.HANG).map(k => [k, Object.keys(data.HANG[k]).filter(id => id.startsWith(way))])), SHARDS = names('shard'), CHUNKS = names('chunk');
   function createIceShow({ A, Nn, E, lamp, puff, X, Y }) {
     let pics = null, asked = '', skin = 'ice', bits = [], was = 0; const LAYERS = [[A, 'a'], [Nn, 'n'], [E, 'e']], one = list => list[Math.floor(Math.random() * list.length)];
     const piece = (id, x, y, k, flip = 1, a = 0, lit = 0, alpha = 1) => { const q = data.HANG[skin][id]; for (const [c, l] of LAYERS) { c.save(); c.globalAlpha = alpha; c.imageSmoothingQuality = 'high'; c.translate(x, y); if (a) c.rotate(a); c.scale(k * flip, k); c.drawImage(pics[id][l], -q.at[0], -q.at[1]); if (lit && l === 'e') { c.globalAlpha = lit; c.globalCompositeOperation = 'lighter'; c.drawImage(pics[id].a, -q.at[0], -q.at[1]); } c.restore(); } };
+    // The clean ice has no drawings of its cracks: they are lines of light along which it will break, one more each time, with a branch up and another one down.
+    const veins = (f, n, x, y, time) => {
+      const { cuts } = data.HANG[skin]['body' + f.shape]; E.save(); E.translate(x, y); E.scale(f.k * f.flip, f.k); E.globalCompositeOperation = 'lighter'; E.lineCap = E.lineJoin = 'round';
+      for (const [i, q] of cuts.slice(0, n).entries()) for (const [w, c] of [[4.6, 'rgba(99,212,255,.22)'], [1.5, '#eaffff']]) { E.strokeStyle = c; E.globalAlpha = .72 + .28 * Math.sin(time * 21 + i * 2); E.beginPath(); q.forEach(([u, v]) => E.lineTo(u, v)); const a = q[1 + i % 2], b = q[q.length - 2 - i % 2], d = q.at(-1)[0] - q[0][0]; E.moveTo(...a); E.lineTo(a[0] + d * .09, a[1] - d * .16); E.lineTo(a[0] + d * .05, a[1] - d * .36); E.moveTo(...b); E.lineTo(b[0] - d * .07, b[1] + d * .2); E.lineTo(b[0] - d * .16, b[1] + d * .33); E.lineWidth = w / f.k * .62; E.stroke(); } E.restore();
+    };
     const dust = (x, y, n, wide) => { for (let i = 0; i < n; i++) puff({ look: i % 3 ? 'spark' : 'chip', x: x + (Math.random() - .5) * wide, y: y + Math.random() * 10, vx: (Math.random() - .5) * 40, vy: 30 + Math.random() * 90, r: 1 + Math.random() * 1.6, life: .5 + Math.random() * .3, c: LOOKS[skin].dust[i % 2] }); };
     const crystals = (e, n) => { for (let i = 0; i < n; i++) { const u = i / n, side = Math.random() - .5, big = i % 5 === 0; bits.push({ id: big ? one(CHUNKS[skin]) : SHARDS[skin][i % SHARDS[skin].length], x: e.x + side * 100 * e.k * (1.2 - u), y: e.y + u * e.long, vx: side * 260, vy: -50 - Math.random() * 170, a: Math.random() * 6.28, w: (Math.random() - .5) * 14, k: Math.min(.6, e.k * (1 + Math.random() * (big ? .3 : 1.3))), t: 0, life: .55 + Math.random() * .5 }); } if (bits.length > 90) bits = bits.slice(-90); };
     // What comes off the rock before it falls: splinters and grains, small. They touch nothing.
@@ -9275,7 +9246,7 @@ void main(){
       draw(f, time, moving) {
         if (!pics || !f.s || f.skin !== skin) return; const x = X(f.x0), y = Y(f.y0), shake = f.s === 'shake' ? Math.sin(time * 62) * (.5 + f.wind * 1.6) : 0, lit = f.flash > 0 ? .4 : 0;
         if (f.s === 'apart') for (const b of f.bits) { if (!b.gone) piece(b.id, X(b.x), Y(b.y), f.k, f.flip, b.a, lit); }
-        else if (f.s !== 'bare') { const n = rules.cracksOf(f); piece(n ? `crack${f.shape}_${n}` : 'body' + f.shape, x + shake, y + f.drop, f.k, f.flip, 0, lit); lamp(f.x, f.y, 90 + f.k * 160, LOOKS[skin].light, .55); }
+        else if (f.s !== 'bare') { const n = rules.cracksOf(f); const id = n ? `crack${f.shape}_${n}` : 'body' + f.shape; piece(data.HANG[skin][id] ? id : 'body' + f.shape, x + shake, y + f.drop, f.k, f.flip, 0, lit); if (n && !data.HANG[skin][id]) veins(f, n, x + shake, y + f.drop, time); lamp(f.x, f.y, 90 + f.k * 160, LOOKS[skin].light, .55); }
         if (moving && f.s === 'shake' && Math.random() < .3) rubble(f); if (moving && f.s === 'fall' && Math.random() < .5) dust(f.x0, Math.max(f.out, f.y0 + f.drop) + 4, 1, 150 * f.k);
       },
       // What is left of the broken ones: it flies, turns and fades.
@@ -9766,7 +9737,7 @@ void main(){
           const whole = Math.floor(p.charges + .02), part = p.charges - whole, thick = p.charges / (st.charges || 1); if (L) ; else if (p.charges > .02) { const t = E.createRadialGradient(px, py, 12, px, py, 35); t.addColorStop(0, '#5fdcff00'); t.addColorStop(.75, '#5fdcff10'); t.addColorStop(1, thick > .5 ? '#5fdcff66' : '#5fdcff2e'); E.save(); E.translate(px, py); E.scale(1, .66); E.translate(-px, -py); E.fillStyle = t; E.beginPath(); E.arc(px, py, 35, 0, 6.2832); E.fill(); E.restore(); for (let i = 0; i < whole; i++) ring(px, py, 35 + i * 4, i % 2 ? '#7da7ff' : '#5fdcff', 1.5, 0, 1, .66); const a = time * .35 % 1; ring(px, py, 35, '#ffffff', 2, a, a + .1, .66); lamp(p.x, p.y, 74, [.2, .7, 1]); } if (!L && part > .02) ring(px, py, 35 + whole * 4, '#5f8bff', 1.5, 0, part, .66); if (broken > 0) ring(px, py, 35 + (.45 - broken) * 80, '#bff4ff', 3, 0, 1, .66, broken / .45); if (g.over > 0) lamp(p.x, p.y, 120, [1.2, .9, .2]);
         }
         if (alive) gains.draw(g, { px, py, time, dt, moving, aim: id => { const q = view.glass?.(id); return q && [q[0] / innerWidth * W, q[1] / innerHeight * H]; } });
-        if (alive && !L && !I) queen.coat(g, time); if (alive && L) { queen.coat(g, time); lane.ship(g, time, moving); } const near = L?.theme.strip && S.stage(L.theme.art); if (near) { if (alive) strip.grip(g, near, time); strip.front(g, near); }
+        if (alive && !L && !I) queen.coat(g, time); if (alive && L) { queen.coat(g, time); lane.ship(g, time, moving); } const near = L?.theme.strip && S.stage(L.theme.art); if (near) { if (alive) strip.grip(g, near, time); }
         if (alive) evolved.over(g, dt, time, W, H);
         for (const q of g.pearls) { const x = X(q.x), y = Y(q.y); sprite(S.orbs[view.ship] || S.pearl, time * 12, x, y, 1); lamp(q.x, q.y, 56, [.5, .9, 1.4]); }
         let sparks = 0; for (const b of g.bullets) { if (!on(b.x, b.y, 8)) continue; const l = Math.hypot(b.vx, b.vy), orb = b.brake || l < 40; plasma(b.look, orb, X(b.x), Y(b.y), b.r * 1.35 + .9, orb ? 0 : Math.atan2(b.vy, b.vx), time + b.x * .013); if (sparks++ < 10) lamp(b.x, b.y, 44, BULLET[b.look] || BULLET.ember, 1.3); }

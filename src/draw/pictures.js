@@ -1,6 +1,7 @@
 // Where the pictures are. In development they are read from src/art. The finished game brings them in art/*.js,
 // because a page opened with a double click cannot read the pixels of a loose picture.
 import where from '../art/pieces.json';
+import { STRIPS } from '../data/strip-map.js';
 const loose = globalThis.ART; export const load = async name => { const i = new Image(); i.src = loose ? loose[name] : `/src/art/${name}.webp`; await i.decode(); return i; };
 // One that may not be needed: it comes, but it is not opened until it is drawn. There are ninety-two ships.
 const closed = name => new Promise((done, fail) => { const i = new Image(); i.onload = () => done(i); i.onerror = fail; i.src = loose ? loose[name] : `/src/art/${name}.webp`; });
@@ -37,17 +38,17 @@ function solid(e, a) { const k = e.getContext('2d'), d = k.getImageData(0, 0, e.
 const NAMES = [...['top', 'bottom'].flatMap(s => Array.from({ length: 12 }, (_, i) => s + i)), ...Array.from({ length: 7 }, (_, i) => 'prop' + i), 'base', 'barrel', 'core', 'rotor', 'gate', 'tiles'], EYE = ['iris', 'pupil', 'lid'];
 // The avenue of the temple (avenue.js): only its colour is used.
 const CITY = ['sky', 'inner', 'portal', ...[4, 'torre', 4, 'templo', 3, 'hito', 4, 'ruina', 3, 'distrito'].flatMap((n, i, all) => typeof n === 'number' ? Array.from({ length: n }, (_, k) => all[i + 1] + k) : []), 'transito', 'muro', 'vano', 'inicio', 'fin', 'escalera', 'cornisa', 'base0', 'base2'];
-// The hive and the scrapyard (strip.js): their floor and their ceiling are not modules. Of the walls and the backdrop only the colour is used.
-const LOOSE = NAMES.filter(n => !/^(top|bottom)/.test(n)), STRETCH = ['cielo', ...[0, 1, 2].flatMap(i => ['techo' + i, 'suelo' + i])], YARD = ['iman', 'cuchilla', 'bala', 'recurso', 'eslabon', 'rodillo', ...['soporte', 'cabezal', 'izquierda', 'derecha', 'eslabon', 'canto', 'frontal'].map(n => 'gancho-' + n)];
+// The stages that are one drawing (strip.js): their floor and their ceiling are not modules. Of the walls and the backdrop only the colour is used. `OWN`: what moves in each one, by the same author; `BARE`: the same, only its colour.
+const FEW = ['base', 'barrel', 'core', 'rotor', 'gate'], YARD = ['iman', 'cuchilla', 'bala', 'recurso', 'eslabon', 'rodillo', ...['soporte', 'cabezal', 'izquierda', 'derecha', 'eslabon', 'canto', 'frontal'].map(n => 'gancho-' + n)], OWN = { '05': ['sierra', 'soporte', 'colmillo-jefe'], '06': ['boca', 'colmillo-jefe'], '09': [], '12': [...YARD, 'prop5'] }, BARE = { '06': ['ciudad', 'aspas', 'plasma0', 'plasma1', 'plasma2', 'plasma3'] };
 let held = null; const PALE = '#c4c2ca';
 export function stages(art) {
-  if (held?.art === art) return held.list; const now = held = { art, list: null }, names = art === '03' ? [...NAMES, ...EYE] : art === '09' ? LOOSE : art === '12' ? [...LOOSE, ...YARD] : NAMES, bare = art === '08' ? CITY : art === '09' || art === '12' ? STRETCH : [], path = n => `stages/${art}/${n}`;
+  if (held?.art === art) return held.list; const now = held = { art, list: null }, names = art === '03' ? [...NAMES, ...EYE] : STRIPS[art] ? [...FEW, ...OWN[art]] : NAMES, bare = art === '08' ? CITY : STRIPS[art] ? ['cielo', ...Object.keys(STRIPS[art].parts), ...BARE[art] || []] : [], path = n => `stages/${art}/${n}`;
   const bring = !loose || loose[path('core')] ? Promise.resolve() : script('stages/' + art);
-  bring.then(() => Promise.all([...names, ...bare].map(n => load(path(n))))).then(list => { if (loose) for (const n of [...names, ...bare]) delete loose[path(n)]; now.list = Object.fromEntries(names.map((n, i) => [n, threefold(list[i], art === '08' && /^(top|bottom|prop|tiles)/.test(n), art, !YARD.includes(n))])); now.list.bare = Object.fromEntries(bare.map((n, i) => [n, list[names.length + i]])); }, () => { if (held === now) held = null; }); return null;
+  bring.then(() => Promise.all([...names, ...bare].map(n => load(path(n))))).then(list => { if (loose) for (const n of [...names, ...bare]) delete loose[path(n)]; now.list = Object.fromEntries(names.map((n, i) => [n, threefold(list[i], art === '08' && /^(top|bottom|prop|tiles)/.test(n), art, !!STRIPS[art] && !OWN[art].includes(n) || n === 'prop5')])); now.list.bare = Object.fromEntries(bare.map((n, i) => [n, list[names.length + i]])); }, () => { if (held === now) held = null; }); return null;
 }
 // A flat surface, because the drawing already has its light, and the glow of what is brightest in it. Of `pale` marble, only its lamps shine, and it is a little darker, so that it keeps its detail.
-// How much what is brightest shines in the hive and in the scrapyard: with more, their amber would turn red.
+// How much what is brightest shines in the stages of strip.js: with more, their amber would turn red.
 // What is left there of the old set has the tint of the new pieces (TINT, in scripts/yards.py).
 const TINT = { '09': [.84, 1, 1], '12': [.88, .92, .96] }, calm = art => k => { const d = k.getImageData(0, 0, k.canvas.width, k.canvas.height), q = d.data; for (let n = 0; n < q.length; n += 4) for (let c = 0; c < 3; c++) q[n + c] *= TINT[art][c]; k.putImageData(d, 0, 0); };
-export const GLOWS = { '09': '#465458', '12': '#566468' };
+export const GLOWS = { '05': '#303234', '06': '#3a3634', '09': '#363636', '12': '#3c4040' };
 function threefold(i, pale, art, old) { const make = paint => { const c = canvas(i.width, i.height), k = c.getContext('2d'); k.drawImage(i, 0, 0); paint?.(k); return c; }; return { a: make(pale ? k => { k.globalCompositeOperation = 'multiply'; k.fillStyle = PALE; k.fillRect(0, 0, i.width, i.height); k.globalCompositeOperation = 'destination-in'; k.drawImage(i, 0, 0); } : TINT[art] && old ? calm(art) : null), n: make(k => { k.globalCompositeOperation = 'source-in'; k.fillStyle = '#8080ff'; k.fillRect(0, 0, i.width, i.height); }), e: make(pale ? k => { const d = k.getImageData(0, 0, i.width, i.height), q = d.data; for (let n = 0; n < q.length; n += 4) { const u = Math.max(0, (q[n] * .3 + q[n + 1] * .59 + q[n + 2] * .11 - 228) / 27) * .6; q[n] *= u; q[n + 1] *= u; q[n + 2] *= u; } k.putImageData(d, 0, 0); } : k => { k.globalCompositeOperation = 'multiply'; for (let n = 0; n < 3; n++) k.drawImage(i, 0, 0); k.fillStyle = GLOWS[art] || '#a0a0a0'; k.fillRect(0, 0, i.width, i.height); k.globalCompositeOperation = 'destination-in'; k.drawImage(i, 0, 0); }) }; }

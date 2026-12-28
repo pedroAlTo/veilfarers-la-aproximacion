@@ -101,7 +101,7 @@ function dig(w, region, home, r, plan, set) {
 }
 // An empty map: everything is solid until a region is built.
 export function createWorld(seed = 7, kinds = [0], from = 0, theme = null) {
-  const w = { seed, theme, lane: null, columns: [], tongues: [], jaws: [], growths: [], claws: [], magnets: [], kinds: [], tiles: new Uint8Array(MAP_W * MAP_H).fill(SOLID), back: new Uint8Array(MAP_W * MAP_H), mat: new Uint8Array(MAP_W * MAP_H), hp: new Map(), blind: new Map(), marks: [], decor: [], traps: [], snares: [], doors: [], secrets: [], want: null, version: 0, changed: [] };
+  const w = { seed, theme, lane: null, columns: [], tongues: [], jaws: [], growths: [], claws: [], magnets: [], jets: [], wheels: [], kinds: [], tiles: new Uint8Array(MAP_W * MAP_H).fill(SOLID), back: new Uint8Array(MAP_W * MAP_H), mat: new Uint8Array(MAP_W * MAP_H), hp: new Map(), blind: new Map(), marks: [], decor: [], traps: [], snares: [], doors: [], secrets: [], want: null, version: 0, changed: [] };
   kinds.forEach((kind, leg) => { w.kinds[leg] = kind; if (leg >= from) buildRegion(w, leg, kind); }); return w;
 }
 export function buildRegion(w, region, kind) {
@@ -146,7 +146,7 @@ const LANE_AT = LANE_X * TILE, rough = (w, x, y) => {
   const L = w.lane, u = Math.floor((x - LANE_AT) / CELL), v = Math.floor((y - L.top) / CELL), n = Math.floor(u / 40); if (v < 0 || v >= L.high || n >= L.wide) return true;
   if (w.tiles[Math.floor(y / TILE) * MAP_W + Math.floor(x / TILE)] === CRACKED) return true; for (const o of L.isles) if (Math.abs(x - o.x) < o.wide / 2 && Math.abs(y - o.y) < o.high / 2) { const a = Math.floor(((o.flip ? o.x - x : x - o.x) / o.wide + .5) * 48), b = Math.floor(((y - o.y) / o.high + .5) * 48); if (o.bits[b * 6 + (a >> 3)] >> (7 - (a & 7)) & 1) return true; }
   if (L.street && y - L.top >= L.street[u]) return true; // the avenue (rules/avenue.js)
-  if (L.line) return y - L.top < L.line[0][u] || L.high * CELL - y + L.top < L.line[1][u]; // the hive and the scrapyard (rules/strip.js)
+  if (L.line) return y - L.top < L.line[0][u] || L.high * CELL - y + L.top < L.line[1][u]; // the stages that are one drawing (rules/strip.js)
   // `low`, whole: the height of the way is no exact number of cells.
   const low = Math.floor((y - L.top) / CELL - L.high + 42), m = v < 42 ? L.tops[L.cols[n].top] : low >= 0 ? L.bottoms[L.cols[n].bottom] : null; if (!m) return false; const i = (v < 42 ? v : Math.min(41, low)) * 40 + u % 40; return m[i >> 3] >> (7 - (i & 7)) & 1;
 };

@@ -1,12 +1,20 @@
-// The two side stages that are one single drawing from end to end, as in the viewers of the author: «Colmena de ámbar» (VeilFarers-Colmena), place 09, and «Desguace orbital»
-// (VeilFarers-Scrap-V5) with its «Gancho articulado» (VeilFarers-Gancho), place 12. Their stretches and the outline of their pieces are in strip-map.js (scripts/yards.py).
-// Measured as in those viewers: pixels, two for each unit. A stretch is `step` long, and its pieces, `wide`, go over those of its neighbours.
+// The four side stages that are one single drawing from end to end, as in the viewers of the author, in their second version: «Falla Glacial» (place 05), «Forja solar» (06),
+// «Colmena de ámbar» (09) and «Desguace orbital» (12), this one with its «Gancho articulado». Their stretches, their pieces and how far each one comes out are in strip-map.js (scripts/yards.py).
+// Measured as in those viewers, in pixels: the way is `high` of them, that is, `k` units for each. A stretch is `step` long. Every picture has one scale for its two axes: a piece that comes out less is only deeper in the ground.
 export const STRIP = {
-  step: 1024, high: 1088, band: 430, room: 340, quiet: [1, 24], // `room`: least height left between floor and ceiling. The first stretch and those of the hall of the boss are low
-  // `at`: where a piece begins; `shift`: how much further its floor does. `sizes`: what is seen of it, by its size, and in the `hall`. `out`: how much of it stays beyond the edge. `cut`: how its two ends are cut, to fit in the next ones. `lip`: the rim that is always there.
-  '09': { wide: 1420, tall: 399, whole: false, at: -198, shift: 205, out: 25, sizes: [280, 343, 399], hall: [225, 215], cut: [34, 201], lip: 0 },
-  '12': { wide: 1296, tall: 432, whole: true, at: -136, shift: 120, out: 0, sizes: [368, 398, 430], hall: [290, 270], cut: [12, 122], lip: 38, sunk: [0, 40, 0], ship: 0, crusher: 1, calm: 2 },
+  step: 1024, high: 1152, k: 544 / 1152, room: 360, quiet: [1, 25], // `room`: least height left between floor and ceiling. The first stretch and those of the hall of the boss are low
+  // `shift`: how much further its ceiling and its floor begin; `lean`: the same for one piece, towards where it looks. `rank`: which pieces of the floor go under the others (less than 0) and over them.
+  // `hall`: what is seen there of the ceiling and of the floor. `fill`: the rock of the very edge. `every`, `base`: what goes behind the joints of the ceiling and of the floor, all along: [picture, wide, from, how much is seen, mirrored, upside down].
+  '05': { shift: [0, 32], hall: [215, 215], fill: ['#13344c', 30], every: [205, 205], base: [q => ['boveda', 560 + 150 * Math.cos(q * 2.1), q * 205 - 162, 122 + 24 * Math.cos(q * 1.9), q % 2 !== 0], q => ['enlace2', 492, q * 205 - 162, 94 - 5 * Math.cos(q * 2.7)]] },
+  '06': { rank: { colada: -1, cuchilla: 1 }, lean: { cuchilla: 58 }, hall: [215, 215], fill: ['#191321', 8], every: [637, 637], base: [0, 1].map(floor => q => { const w = 960 + Math.round(63 * Math.cos(q * 2.37)); return ['fallas', w, q * 637 - 155, w / 2 - 18 + 13 * Math.sin(q * 2.24), q % 2 !== 0, floor === 1]; }) },
+  '09': { hall: [215, 215], fill: ['#341328', 23], every: [318, 318], base: ['celdas', 'cascada'].map(n => q => [n, 544, q * 318 - 50, 116 + 9 * Math.cos(q * 2.35)]) },
+  '12': { rank: { destructor: 1, trituradora: -1 }, hall: [215, 215], calm: 'propulsor', fill: ['#2c1c22', 35], every: [1024, 887], base: [q => ['viga', 1024, q * 1024, 54], q => ['muelle', 887, q * 887, 48]] },
 };
+// The nozzles of the forge (rules/lane-jets.js), with the seconds of each part of their cycle, as their author left them: nothing, a pilot flame that grows, it lights, it burns, it goes out and its mouth cools down.
+// In pixels of the viewer. `wide`: least and most, `part` of the room over `less`; `free`: always left before its tip; `most`: its longest flame. `half`: half of what burns, and how much more for each pixel of flame. `lag`: seconds between one and the next.
+export const JET = { cycle: { wait: 1.35, warn: 1.05, light: .28, burn: 1.47, out: .46, cool: .79 }, period: 5.4, wide: [72, 142], part: .239, less: 100, free: 135, most: 623, half: [9, .048], lag: 1.41, room: 250 };
+// The saws of the ice (rules/lane-jets.js), on their support, half in the ground. `r`: their radius; `base`: the width of the support for each pixel of it; `sunk`: how much over the ground their middle is; `turn`: how fast they turn. `least`: units left over them.
+export const SAW = { r: 104, base: 2.64, sunk: 46, turn: 1.64, least: 165, hurt: .9 };
 // The hook of the scrapyard, in the pixels of its author (gancho.js), drawn at `k` units for each. It aims, locks, is shot in a straight line and, if it catches the ship, takes it to the wall it came from.
 // The blow does nothing. While it holds, the ship goes at `slow` of its speed and is dragged at `pull` units a second, more with each second (`more`, up to `most`); pushing against it leaves only `grip`, and after `free` seconds of that it lets go.
 export const CLAW = {

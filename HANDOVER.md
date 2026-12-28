@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.52.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.53.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 95 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), los dos primeros capítulos del modo historia, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -200,7 +200,31 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - Las naves que salen con el arma evolucionada tienen el efecto desde el principio.
 - Se explica en el hangar, al desbloquear la nave y en la carta de mejora. Primeros números: el autor los afinará.
 
+## Cinco fases laterales, segunda versión (0.53.0)
+
+El autor rehízo cinco fases laterales: «he mejorado algo más las fases. No me gustaba el arte, era muy sucio y caótico». Paquetes: *Colmena-V2* (09), *Falla-Glacial-V2* (05), *Forja-Solar-V2* (06), *Avenida* en su segunda versión (08) y *Scrap-V6* (12). **Sustituyen al arte que había; no se mezclan con piezas antiguas ni se llenan de adornos.**
+
+- **Glacier Throat, Solar Forge, Amber Combs y Red Wake son un solo dibujo seguido** de suelo y otro de techo, montados como en los visores del autor: sus doce tramos, sus tamaños, sus uniones (ventisqueros en el hielo, postes y borde de muelle en el desguace) y su cielo. Lo sólido es su perfil. Siempre quedan al menos 170 unidades de paso.
+- **Hielo:** carámbanos limpios (*aguja*, *bloque* y *punta doble*), sin láminas de grietas: al romperse, unas líneas de luz marcan por dónde se parten. Doce sierras en su soporte, medio metidas en el suelo; no se destruyen y siempre dejan sitio por encima.
+- **Forja:** catorce **boquillas** en el suelo y el techo. Avisan un segundo con una llama pequeña que crece y luego echan una llamarada de segundo y medio. La punta siempre deja paso. Al fondo, refinerías con ruedas que giran.
+- **Desguace y colmena:** mismas mecánicas de la 0.51.0 (gancho, imanes, balas, tentáculos, panal, abejas), con el arte nuevo.
+- **The Eclipse Way:** cielo y fachadas nuevos, vanos más anchos (150 píxeles), escalera larga en las plazas altas, y los edificios y ruinas donde los pone ahora el autor. Las piezas del templo siguen como monumentos. Son siete distritos: los seis del autor y uno añadido (antes dos; con los vanos anchos no cabía el otro).
+- **Nada cuelga de lo hueco** ni se posa en ello (puentes, vigas caladas): `thin` dice dónde no hay nada detrás del borde.
+- **La dificultad es la de antes:** cambia el decorado, no la dureza. Con el piloto, en ocho partidas por fase: hielo 47 golpes (antes 54), forja 70 (70), desguace 34 (38). El hielo quedaba más fácil y por eso lleva 18 carámbanos sueltos (más los que cierran el paso), doce sierras en el suelo y cuatro flotando.
+- **Los jefes no cambian;** solo sus salas, y los colmillos que salen en las del hielo y la forja (`colmillo-jefe`), hechos con piezas del paquete.
+
+**Dónde está**
+
+- `scripts/yards.py`: `python3 -I scripts/yards.py <falla> <forja> <colmena> <desguace>` (16 s) → `src/art/stages/05`, `06`, `09` y `12`, `src/data/strip-map.js` y los colmillos en `lane-solid.js`. Aplica los recortes y fundidos del autor; solo el cielo lleva un ajuste de color (`SKY`).
+- `scripts/icicle.py <falla>` → `icicle.webp` e `icicle-frames.js`. Las láminas de `art/carambano/` ya no se usan. `scripts/avenue.py <avenida> <templo>` → la 08.
+- `src/data/strip.js` (medidas, `JET`, `SAW`), `src/rules/strip.js` (el terreno y dónde va cada cosa), `src/rules/lane-jets.js` (boquillas y sierras), `src/draw/strip.js` (el dibujo; `LOOKS`, la luz de cada fase, igualada con la de los visores).
+- Borrados 91 dibujos antiguos (módulos y piezas sueltas de 05, 06, 09 y 12) y sus máscaras. **No pasar `scripts/modules.py` para esas cuatro:** los volvería a escribir. Ahí no valen `presses`, `isles` ni `heat`, que se dibujan con los módulos.
+- Sonidos nuevos: `jetwarn` y `jet`, con grabaciones que ya estaban; se cambian en la mesa.
+- Pruebas: `tests/strip.test.js` y `tests/jets.test.js`. El piloto aprendió a esquivar llamas y sierras.
+
 ## Amber Combs y Red Wake: colmena, desguace y gancho (0.51.0)
+
+**El arte y el terreno son ahora los de la 0.53.0** (sección anterior); de aquí siguen valiendo el gancho, los imanes, los muros y los enemigos.
 
 El autor mandó cuatro archivos sin texto: *VeilFarers-Colmena* («Colmena de ámbar»), *VeilFarers-Scrap-V5* («Desguace orbital») y *VeilFarers-Gancho* («Gancho articulado»). Rehacen las fases laterales 09 y 12, como la avenida rehízo la 08. El desguace va en la 12 (Red Wake): lo propuse yo y **el autor lo confirmó** («Dejarlo en Red Wake»). El nombre no cambia; su frase de entrada, sí («Everything that comes in is taken apart. You came in.»).
 
@@ -212,8 +236,8 @@ El autor mandó cuatro archivos sin texto: *VeilFarers-Colmena* («Colmena de á
 
 **Cómo es el terreno**
 
-- Cada fase es **un solo dibujo seguido** de suelo y otro de techo: tres piezas grandes de cada uno, encadenadas como en los visores del autor (tramos de 1024 píxeles, dos por unidad). Lo sólido es su perfil. Siempre quedan al menos 170 unidades de paso, y la sala del jefe es más alta.
-- **Piezas antiguas:** asentadas en el suelo o el techo como elementos sueltos (`stand`), y otras en sombra por delante, más rápidas que el terreno. En el desguace las de delante solo salen de abajo: colgadas del techo no tenían sentido.
+- Cada fase es **un solo dibujo seguido** de suelo y otro de techo. Lo sólido es su perfil.
+- Las piezas antiguas, sueltas o en sombra por delante, se quitaron en la 0.53.0.
 - **Muros:** en la colmena, de panal del autor (el mismo de la reina); en el desguace, balas de chatarra apiladas, que caen enteras.
 - **Enemigos de la colmena:** los voladores normales son ahora las cuatro abejas del autor, con la vida y el movimiento de los que sustituyen. Los tentáculos del panal siguen.
 - **Los jefes no cambian** (The Hive Queen y The Last Engine), solo su sala.
@@ -229,9 +253,7 @@ El autor mandó cuatro archivos sin texto: *VeilFarers-Colmena* («Colmena de á
 
 **Dónde está**
 
-- `scripts/yards.py`: importa los paquetes (`python3 -I scripts/yards.py <colmena> <desguace>`, 8 s). Escribe `src/art/stages/09` y `12` y `src/data/strip-map.js`. Recorta, reduce y ajusta el color a la luz del juego (`TINT`) para que se vea como en los visores; no pinta nada.
-- `src/data/strip.js` (`STRIP`, `CLAW`, `MAGNET`), `src/rules/strip.js` (el terreno y dónde van ganchos e imanes), `src/rules/lane-claws.js` (gancho e imán), `src/draw/strip.js` (el dibujo). En `src/data/lane.js`, `strip` marca las dos fases.
-- Los módulos antiguos de techo y suelo de la 09 y la 12 se han borrado. `scripts/modules.py` los volvería a escribir: no pasarlo para esas dos.
+- `src/data/strip.js` (`CLAW`, `MAGNET`), `src/rules/lane-claws.js` (gancho e imán) y `src/draw/strip.js` (el dibujo).
 - Ocho sucesos de sonido nuevos (`claw*`, `magnetdown`, `bale`), con sonidos que ya estaban; se cambian en la mesa.
 - Pruebas: `tests/strip.test.js`. El piloto (`tests/lane-bot.js`) aprendió a esquivar el gancho y a resistirse.
 
@@ -271,10 +293,10 @@ El autor rehízo la fase lateral del templo y mandó dos paquetes: *VeilFarers-T
 - **La avenida es la fase** (tres cuartos del camino, 52 de los módulos). Cielo con el eclipse, dos planos de ciudad en ruinas, las torres y la calle, cada uno a su ritmo y con la sombra del visor del autor. No hay techo; el suelo es la línea ámbar.
 - **Del templo se usan dos cosas:** seis piezas sueltas, como monumentos sólidos sobre la calle, y su sala con techo para el último tramo, tras las puertas. Allí espera The Ouroboros, **sin ningún cambio en su mecánica**.
 - **Qué es sólido se distingue por la luz:** a plena luz, lo que choca (calle, escaleras, monumentos); en sombra, el decorado, también el arco de las puertas.
-- **Ocho distritos** en distinto orden en cada partida: los seis del autor y dos más hechos con sus mismas piezas (idea mía).
+- **Siete distritos** en distinto orden en cada partida: los seis del autor y otro hecho con sus mismas piezas (idea mía; hasta la 0.53.0 eran ocho).
 - **Al aire libre nada cuelga:** las torretas que el guion pone en el techo pasan a la calle, separadas al menos 100 unidades entre sí. Nadie vuela ni cae por debajo de la calle; pistones y serpientes salen de ella.
 - **Misma cantidad de obstáculos que antes** (unos 13, más 21 columnas de energía): cambia el sitio, no la dificultad. Con el piloto de pruebas, que aprendió a ver los monumentos, se llega al jefe tantas veces como antes.
-- Decisiones mías, por comentar: el nombre *The Eclipse Way*, el reparto avenida/templo y los dos distritos añadidos. La región normal *Eclipse Temple* no cambia.
+- Decisiones mías, por comentar: el nombre *The Eclipse Way*, el reparto avenida/templo y el distrito añadido. La región normal *Eclipse Temple* no cambia.
 
 **Dónde está**
 
@@ -522,7 +544,7 @@ El autor: «podemos usar estos elementos en las zonas normales también?», «Po
 - **Peticiones del autor:** (1) sus carámbanos en la fase de hielo, «aparecerá a distintas alturas»; (2) sus cuatro láminas de destrucción: «el último se puede separar los pedazos y hacer que caigan de forma independiente. esto permitiría abrirse paso por zonas bloqueadas»; (3) los cañones mal apoyados, «en general para todas las fases»; (4) «el tentáculo con secciones puede usarse recoloreado para la fase de carne y la de lava».
 - **Fallo de raíz, desde el principio de la fase lateral:** la altura del pasillo no es múltiplo de 5 y ese decimal corría la máscara sólida del suelo **40 unidades a la izquierda** del dibujo (el techo iba bien). Por eso colgaban cañones y torretas, y la nave podía chocar con suelo invisible. Corregido en `rough` (`src/rules/world.js`); lo vigila «lo sólido está donde se ve» en `tests/lane.test.js`.
 - **Apoyo** (`seat`, `src/rules/lane-map.js`): además, busca roca maciza bajo toda la base, la gira con la pendiente (hasta 20°) y evita sierras y pistones. Lo usan cañones, torretas y nidos de los doce escenarios. En 1920 sitios medidos, sobre un borde: 621 antes, unos 50 ahora; en el aire: 267 antes, 0 ahora.
-- **Arte del hielo:** `art/carambano/` (originales), `scripts/icicle.py` (necesita scipy) → `src/art/giants/icicle.webp` y `src/data/icicle-frames.js`: tres formas sueltas (el entero con su nieve no se usa), tres estados de grietas de cada una, los pedazos del último estado por separado (3, 5 y 4) y los cristales sueltos. Azulado hacia el tono de la fase. Nunca se amplía.
+- **Arte del hielo** (rehecho en la 0.53.0 con los carámbanos de *Falla Glacial*; esto describe el anterior): `art/carambano/` (originales), `scripts/icicle.py` (necesita scipy) → `src/art/giants/icicle.webp` y `src/data/icicle-frames.js`: tres formas sueltas (el entero con su nieve no se usa), tres estados de grietas de cada una, los pedazos del último estado por separado (3, 5 y 4) y los cristales sueltos. Azulado hacia el tono de la fase. Nunca se amplía.
 - **Detrás del escenario (0.38.1):** «los icicles en este caso si que han de estar detras del escenario, la base no debería verse». Se dibujan antes que los módulos y su extremo de arriba (`bury`) queda siempre tras roca maciza (`hangIce`). No volver a ponerles base ni anclaje. Es una excepción: el resto va delante y sobre el terreno.
 - **Reglas** (`src/rules/lane-ice.js`, números en `src/data/icicles.js`): 14 por fase, a alturas distintas; al acercarse la nave, dos de cada cuatro tiemblan 1 s dejando caer escombros y esquirlas pequeñas (decorativas, no dañan) y luego caen; uno tiembla y suelta escombros pero no cae; otro no hace nada (`fates`, en orden al azar). Pedido por el autor: «algunas veces caerán […] pero no siempre. golpearlos les hace caer en pedazos». Además, 4 o 5 **cierran el paso**: hay que romperlos. En esos puntos `buildLane` elige una pareja de techo y suelo entre la que caben (`walls`). A tiros se agrietan en tres pasos y luego cada pedazo cae por su cuenta, girando, y se deshace en el suelo; los pedazos también golpean y se pueden romper. Sustituyen al hielo que subía del suelo.
 - **Tentáculos de carne y lava:** `scripts/stalk.py` escribe `stalk-flesh.webp` y `stalk-lava.webp` con las mismas piezas; `STALK.skins`. En *The Gullet* hay 9 y en *Solar Forge* 7; sustituyen allí a los colmillos y serpientes que salían del terreno. En la forja, las lenguas de fuego pasan de 9 a 7.
@@ -822,8 +844,8 @@ Datos en `src/data/lane.js` (números, guion, `THEMES`, jefes), siluetas en `lan
 | The Undermine | 02 | Minas, sierras, muros de roca | The Old Shaft (escupe rocas) |
 | The Gullet | 03 | Tentáculos de carne (0.38.0); su torreta tiene un ojo que mira y parpadea | The Gorger (aspira) |
 | The Hollow Choir | 04 | Cristales, serpientes | The Oracle (espiral de luz) |
-| Glacier Throat | 05 | Carámbanos que cuelgan, caen y cierran el paso (0.38.0) | The Glacier Lance (saca torretas) |
-| Solar Forge | 06 | Tentáculos de lava (0.38.0), lenguas de fuego y bordes que arden | The Crucible (llamaradas) |
+| Glacier Throat | 05 | Falla glacial (0.53.0, sección propia): carámbanos que cuelgan, caen y cierran el paso, sierras | The Glacier Lance (saca torretas) |
+| Solar Forge | 06 | Forja solar (0.53.0, sección propia): boquillas de fuego, espinas y tentáculos de lava, lenguas de fuego | The Crucible (llamaradas) |
 | The Overgrowth | 07 | Helechos, serpientes, muros | The Nightbloom (aspira) |
 | The Eclipse Way (antes *Sunken Procession*) | 08 | Avenida al aire libre y sala del templo (0.50.0, sección propia): columnas, monumentos, sierras | The Ouroboros (cruzar el hueco del anillo) |
 | Amber Combs | 09 | Colmena de ámbar (0.51.0, sección propia): tentáculos (0.37.0), muros de panal, abejas | The Hive Queen (rayos, abejas y miel) |
@@ -1022,7 +1044,10 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - En la 0.50.0: la avenida entera en navegador a 1366, 1600 y 2560 de ancho, las puertas, la sala, una compuerta y el jefe; dibujarla tarda lo mismo que otra fase lateral. Los 47 grupos de pruebas. Sin comprobar: partida a mano y tarjeta gráfica real.
 - En la 0.51.0: las dos fases en navegador a 1100, 1600 y 2560 de ancho, el gancho de suelo y de techo en todos sus pasos, los muros y las dos salas de jefe; dibujarlas tarda lo mismo que otra fase lateral. Los 48 grupos de pruebas. El piloto llega al jefe tantas veces como antes. Sin comprobar: partida a mano, tarjeta gráfica real y sonidos de oído.
 
+- En la 0.53.0: las cinco fases en navegador comparadas con los visores del autor (forma y color), sus salas de jefe, la rotura de un carámbano, las llamas, y el juego terminado abierto con doble clic; dibujarlas cuesta menos que *The Gullet*, que no ha cambiado. Los 51 grupos de pruebas. Sin comprobar: partida a mano, tarjeta gráfica real y sonidos de oído.
+
 ## Pendiente
+- **Evaluar la 0.53.0 con el autor:** si las fases se ven como él quería, y el ritmo de las boquillas (`JET`).
 - **Evaluar la 0.51.0 con el autor:** la fuerza del gancho (`CLAW`) y el electroimán.
 - **Plan del autor antes de Godot (24-12).** Hecho en la 0.20: fase lateral y jefes. Las oleadas están bien como están: no añadir más. **Arte (0.21):** revisión aplicada. La dirección de arte está cerrada desde la 0.22.1; ahora el autor rehace las naves con ese estilo.
 - **Evaluar la 0.23.0 con el autor:** si el arranque sin taller es demasiado duro, si los once jefes por piezas agobian lo justo. Quitar *Reset progress* cuando lo diga.

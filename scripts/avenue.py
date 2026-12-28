@@ -1,4 +1,4 @@
-"""Brings the author's two packages for the side-scrolling stage of the temple: «La vía del eclipse» (VeilFarers-Avenida-Vuelo) and
+"""Brings the author's two packages for the side-scrolling stage of the temple: «La vía del eclipse», in its second version, and
 «Templo del Eclipse» (VeilFarers-Templo-Modular), both already extracted. Nothing is painted here: pictures are only cut and reduced.
 Writes src/art/stages/08, the districts of the avenue in src/data/avenue-map.js and, in src/data, what is solid at place 08.
 python3 -I scripts/avenue.py <folder of the avenue> <folder of the temple>"""
@@ -16,11 +16,11 @@ PROPS = [0, 1, 5, 11, 6, 10, 4]
 jobs = [(f'{s}{i}', lambda s=s, i=i: save(read(temple / f'modulos/{s}{i}.png'), f'{s}{i}')) for s in ('top', 'bottom') for i in range(12)]
 jobs += [(f'prop{k}', lambda k=k, i=i: save(read(temple / f'piezas/bottom{i}.png'), f'prop{k}')) for k, i in enumerate(PROPS)]
 jobs += [('inner', lambda: save(Image.open(temple / 'fondo/eclipse.png').convert('RGB'), 'inner', 84))]
-# The viewer of the author shows 1363 × 724 pixels of the sky in 2048 × 1088, and it goes by at 3 %: only what is ever seen of it, once enlarged with care.
-def sky(): im = Image.open(way / 'png/cielo.png').convert('RGB'); k = 2048 / 1363; save(im.resize((round(im.width * k), 1088), Image.LANCZOS), 'sky', 80)
+# The viewer of the author shows the sky 1.53 times its size, from 164 pixels of the screen down: only what is ever seen of it, once enlarged with care.
+def sky(): im = Image.open(way / 'png/cielo.png').convert('RGB'); k = 1.53; save(im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS).crop((0, 164, round(im.width * k), 164 + 1088)), 'sky', 82)
 jobs += [('sky', sky)]
-# Whatever is always drawn much smaller is kept at the size it needs on a screen of twice the detail.
-SIZE = {'distrito0': (1680, 724), 'distrito1': (1680, 724), 'distrito2': (1680, 724), 'transito': (2172, 603), 'muro': (1398, 684), 'vano': (339, 396), 'inicio': (33, 396), 'fin': (33, 396), 'escalera': (1000, 416), 'base0': (1360, 260), 'base2': (1360, 260), 'ruina0': (300, 144), 'ruina1': (300, 144)}
+# Whatever is always drawn much smaller is kept at the size it needs on a screen of twice the detail, with its proportion.
+SIZE = {'muro': (1350, 675), 'vano': (450, 396), 'inicio': (34, 396), 'fin': (34, 396), 'escalera': (1000, 416), 'base0': (1360, 453), 'base2': (1360, 453), 'ruina0': (300, 144), 'ruina1': (300, 144)}
 CITY = [*(f'torre{i}' for i in range(4)), *(f'templo{i}' for i in range(4)), *(f'hito{i}' for i in range(3)), *(f'ruina{i}' for i in range(4)), *(f'distrito{i}' for i in range(3)), 'transito', 'muro', 'vano', 'inicio', 'fin', 'escalera', 'base0', 'base2']
 def city(n):
     im = read(way / f'png/{n}.png')

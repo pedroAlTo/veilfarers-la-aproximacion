@@ -19,7 +19,7 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
   // The avenue of the eclipse: its districts, one after the other, and the line of its ground. Numbers in data/avenue.js; how it looks, in draw/avenue.js.
   const CELL$1 = 5;
   // Where each part of a district begins, in pixels: street, arches, stairs, square, stairs down, and its end.
-  const partsOf$2 = (o, u) => { const v = u + data.AVENUE.run, w = v + o.n * data.AVENUE.bay, q = w + data.AVENUE.stairs, r = q + data.AVENUE.plaza; return [u, v, w, q, r, r + data.AVENUE.stairs]; };
+  const partsOf$2 = (o, u) => { const v = u + data.AVENUE.run, w = v + o.n * data.AVENUE.bay, s = data.AVENUE.stairs[o.level], q = w + s, r = q + data.AVENUE.plaza; return [u, v, w, q, r, r + s]; };
   function avenue(seed) {
     const all = shuffle(data.AVENUE.districts, rng(seed * 6151 + 23)), end = data.AVENUE.gate * data.MODULE.wide * 2, zones = []; let u = 0; for (const o of all) { const at = partsOf$2(o, u); zones.push({ ...o, at, high: data.AVENUE.street - data.AVENUE.rise[o.level] }); u = at[5]; }
     // `line`: the points where the ground turns; it comes from behind the edge of the screen, and its last stretch is the street that leads to the gates.
@@ -28,32 +28,49 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
     return { zones, line, end, last: u, street, gate: data.AVENUE.gate };
   }
 
-  // The way of the two side stages that are one drawing from end to end (data/strip.js): which stretches it has, and where its floor and its ceiling are. No drawing here.
-  const read$1 = {}, outline = (art, side, n) => read$1[art + side + n] ||= Uint8Array.from(atob(data.STRIPS[art][side ? 'suelo' : 'techo'][n]), c => c.charCodeAt(0));
-  // How a piece is cut near its two ends: how far in, at a height `v` from the edge of the screen (from 0 to 1 of the band).
-  const taper = (D, v) => D.cut[0] + D.cut[1] * v + 12 * Math.sin(13 * v) + 5 * Math.sin(53 * v);
-  const reach$3 = D => D.reach_ ||= (() => { const out = []; let v = 0; for (let e = 0; e < D.cut[0] + D.cut[1] + 20; e++) { while (v < 1 && taper(D, v) <= e) v += .004; out.push(v * data.STRIP.band); } return out; })();
-  // The great wreck of the scrapyard keeps its prow and its stern: only the dock under it is cut.
-  const whole = (D, n, side) => side === 1 && n === D.ship;
-  const placeOf$1 = (D, o, side, last) => { const n = o.ids[side]; return data.STRIP.step * o.j + D.at + (side ? D.shift : 0) + (whole(D, n, side) ? last?.ids[1] === D.crusher ? 54 : -44 : 0); };
-  // How far a piece comes out of its edge at a pixel of the way, or 0.
-  function height$1(D, art, o, side, X) {
-    const q = X - o.u[side]; if (q < 0 || q >= D.wide) return 0; const n = o.ids[side], e = Math.min(q, D.wide - q), p = outline(art, side, n)[Math.floor((o.rev[side] ? D.wide - .01 - q : q) / 4)] * 2, h = D.whole ? p - (D.tall - o.h[side]) - (side ? 0 : D.sunk[n]) : p * o.h[side] / D.tall - D.out;
-    return Math.max(0, whole(D, n, side) && h > o.h[side] - 365 ? h : Math.min(h, reach$3(D)[Math.floor(e)] ?? data.STRIP.band));
-  }
+  // The way of the side stages that are one drawing from end to end (data/strip.js): which pieces it has, where each one is, and where that leaves the floor and the ceiling. No drawing here: draw/strip.js puts the same list on the screen.
+  const K$2 = data.STRIP.k, clamp$2 = (v, a, b) => Math.max(a, Math.min(b, v));
+  const read$1 = {}, bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), blank = (art, n) => read$1[art + n] ||= bytes(data.STRIPS[art].parts[n].out), thinOf = (art, n) => read$1['t' + art + n] ||= bytes(data.STRIPS[art].parts[n].thin);
+  const column$1 = (art, o, q) => Math.floor((o.rev ? o.w - .01 - q : q) / o.w * data.STRIPS[art].parts[o.n].w / 4);
+  // How far a picture comes out of its edge at a pixel of the way, or 0. `u`: where it begins; `w`: how wide it is; `d`: how much of it is seen.
+  function height$1(art, o, X) { const q = X - o.u; if (q < 0 || q >= o.w) return 0; const p = data.STRIPS[art].parts[o.n], b = blank(art, o.n)[column$1(art, o, q)]; return b === 255 ? 0 : Math.max(0, o.d - b * 2 * o.w / p.w); }
   // The twelve stretches of the author, beginning at another one each time, and then the same ones back, as in a mirror. `count`: how many are needed.
+  // It gives, for the ceiling and for the floor, the `parts` in the order in which they are drawn, and the `line`: how far the rock comes out, in units, every 5 of them; `thin`: in which of those there is nothing behind its edge.
   function strip(art, seed, count) {
-    const D = data.STRIP[art], r = rng(seed * 613 + 29), all = data.STRIPS[art].rows, turn = Math.floor(r() * all.length), rows = [];
-    for (let j = -1; j <= count; j++) { const i = j + 1, round = Math.floor(i / all.length), n = i % all.length, [a, b, ra, rb, sa, sb] = all[(round % 2 ? all.length * 2 - 1 - n + turn : n + turn) % all.length], q = round % 2, hall = j >= data.STRIP.quiet[1], low = j < data.STRIP.quiet[0]; rows.push({ j, ids: [a, hall && D.calm != null ? D.calm : b], rev: [!!(ra ^ q), !!(rb ^ q)], size: low ? [0, 0] : [sa, sb], hall }); }
-    const settle = () => rows.forEach((o, i) => { o.h = o.hall ? [...D.hall] : o.size.map(n => D.sizes[n]); o.u = [placeOf$1(D, o, 0, rows[i - 1]), placeOf$1(D, o, 1, rows[i - 1])]; }); settle();
-    const n = Math.ceil(count * data.STRIP.step / 10), at = (side, c) => { const X = c * 10 + 5, j = Math.floor(X / data.STRIP.step); let best = D.lip, by = null; for (const o of rows.slice(Math.max(0, j - 1), j + 3)) { const h = height$1(D, art, o, side, X); if (h > best) { best = h; by = o; } } return [best, by]; };
-    // Where the two are too near each other, the one that comes out most goes back a size.
-    for (let k = 0; k < 40; k++) { let worst = data.STRIP.room, who = null; for (let c = 0; c < n; c += 2) { const [a, x] = at(0, c), [b, y] = at(1, c), free = data.STRIP.high - a - b; if (free < worst) { const pick = [[a, x, 0], [b, y, 1]].filter(q => q[1] && !q[1].hall && q[1].size[q[2]]).sort((p, q) => q[0] - p[0])[0]; if (pick) { worst = free; who = pick; } } } if (!who) break; who[1].size[who[2]]--; settle(); }
-    return { rows, line: [0, 1].map(side => Float32Array.from({ length: n }, (_, c) => at(side, c)[0] / 2)) };
+    const D = data.STRIP[art], T = data.STRIPS[art], r = rng(seed * 613 + 29), all = T.rows, turn = Math.floor(r() * all.length), rows = [], sides = [T.techo, T.suelo], n = Math.ceil(count * data.STRIP.step * data.STRIP.k / 5), X = c => (c + .5) * 5 / data.STRIP.k;
+    for (let j = -1; j <= count; j++) { const i = j + 1, round = Math.floor(i / all.length), n = i % all.length, [a, b, ra, rb, sa, sb] = all[(round % 2 ? all.length * 2 - 1 - n + turn : n + turn) % all.length], q = round % 2, hall = j >= data.STRIP.quiet[1], low = j < data.STRIP.quiet[0]; rows.push({ j, ids: [T.techo[a][0], hall && D.calm || T.suelo[b][0]], rev: [!!(ra ^ q), !!(rb ^ q)], size: low ? [0, 0] : [sa, sb], hall }); }
+    const piece = (o, s) => { const n = o.ids[s], w = T.parts[n].w; return { n, w, u: o.j * data.STRIP.step + (data.STRIP.step - w) / 2 + (D.shift?.[s] || 0) + (D.lean?.[n] || 0) * (o.rev[s] ? 1 : -1), d: o.hall ? D.hall[s] : sides[s].find(p => p[0] === n)[1 + Math.max(0, o.size[s])] + 40 * Math.min(0, o.size[s]), rev: o.rev[s], o }; };
+    const line = [new Float32Array(n), new Float32Array(n)], thin = [new Uint8Array(n), new Uint8Array(n)], raise = (to, p, bare) => { for (let c = Math.max(0, Math.floor(p.u * data.STRIP.k / 5)); c < n && X(c) < p.u + p.w; c++) { const h = height$1(art, p, X(c)); if (h <= to[c]) continue; to[c] = h; if (bare) { const i = column$1(art, p, X(c) - p.u); bare[c] = thinOf(art, p.n)[i >> 3] >> (7 - (i & 7)) & 1; } } };
+    const base = [0, 1].map(s => { const out = []; for (let q = -6; q * D.every[s] < count * data.STRIP.step + 600; q++) { const [n, w, u, d, rev, flip] = D.base[s](q); if (u + w > -40) out.push({ n, w, u, d, rev, flip, back: true }); } return out; }), floor_ = base.map(list => { const to = new Float32Array(n).fill(D.fill[1]); for (const p of list) raise(to, p); return to; });
+    const at = c => Math.max(0, Math.min(n - 1, Math.floor(c * data.STRIP.k / 5))); let parts, over;
+    const lay = () => { parts = [0, 1].map(s => rows.map(o => piece(o, s))); for (const s of [0, 1]) { line[s].set(floor_[s]); thin[s].fill(0); for (const p of parts[s]) raise(line[s], p, thin[s]); } over = joints$1(art, D, rows, line, at); over.forEach((list, s) => { for (const p of list) raise(line[s], p, thin[s]); }); }; lay();
+    // Where the two are too near each other, the one that comes out most goes back a size, or, from the smallest one, 40 pixels at a time.
+    for (let k = 0; k < 40; k++) { let worst = data.STRIP.room, who = null; for (let c = 0; c < n; c++) { const free = data.STRIP.high - line[0][c] - line[1][c]; if (free >= worst) continue; const near = [0, 1].map(s => parts[s].filter(p => !p.o.hall && p.o.size[s] > -2 && X(c) > p.u - 60 && X(c) < p.u + p.w + 60).map(p => [height$1(art, p, X(c)), p.o, s]).sort((a, b) => b[0] - a[0])[0]).filter(q => q).sort((a, b) => b[0] - a[0])[0]; if (near) { worst = free; who = near; } } if (!who) break; who[1].size[who[2]]--; lay(); }
+    const rank = p => D.rank?.[p.n] || 0; parts = parts.map((list, s) => [...base[s], ...(s ? [...list].sort((a, b) => rank(a) - rank(b)) : list), ...over[s]]);
+    return { rows, parts, thin, line: line.map(l => l.map(v => v * data.STRIP.k)) };
+  }
+  // What goes in front of the joints: the snowdrifts of the ice, that go up the step between two pieces, and the posts of the ceiling and the edge of the dock in the scrapyard.
+  function joints$1(art, D, rows, line, at) {
+    const out = [[], []]; if (art === '12') { for (const [i, o] of rows.entries()) { if (!i) continue; const x = o.j * data.STRIP.step, rail = [rows[i - 1], o].find(q => q.ids[0] === 'carril'), h = rail ? (rail.hall ? D.hall[0] : data.STRIPS[art].techo.find(p => p[0] === 'carril')[1 + Math.max(0, rail.size[0])]) - 223 : 0; if (h > 70) out[0].push({ n: 'poste', w: h * 105 / 365, u: x - h * 105 / 730, d: h - 8 }); else out[0].push({ n: 'taco', w: 91, u: x - 45, d: 50 }); } for (const o of rows) out[1].push({ n: 'muelle', w: 1024, u: o.j * data.STRIP.step, d: 21 }); }
+    if (art === '05') for (let i = 1; i < rows.length; i++) {
+      const o = rows[i], x = o.j * data.STRIP.step, prev = rows[i - 1].ids[1], cur = o.ids[1], e = line[1][at(x - 34)], d = line[1][at(x + 95)], span = Math.abs(e - d), large = Math.max(e, d), is = (a, b) => prev === a && cur === b; let rise = d > e, type = i % 2 ? 1 : 3, h = Math.min(222, large + 24), cx = (rise ? x - 8 : x + 66) + (rise ? -1 : 1) * .065 * h;
+      if (span < 48 || Math.min(e, d) > 225 || large > 335 || is('sondeo', 'cornisa') && e >= d || is('serac', 'fosil') && e > d) { type = 2; h = 83 + i % 3 * 17; cx = x + 45; } else if (large < 126) { type = 2; h = Math.max(83, large + 16); cx = x + 36; } else if (cur === 'sondeo' || prev === 'sondeo') { h = Math.min(h, 190); type = 1; }
+      if (is('fosil', 'serac') && large < 255) { h = Math.min(201, large + 15); type = 1; } if (is('serac', 'cornisa') && e > d && large > 245) { h = 123; type = 2; } if (type === 1) rise = !rise; let up = 0; for (let u = -130; u <= 130; u += 13) up = Math.max(up, line[0][at(cx + u)]); h = Math.min(h, data.STRIP.high - data.STRIP.room - up + 9); if (h < 70) continue; const n = 'enlace' + type, p = data.STRIPS[art].parts[n], w = h * p.w / p.h; out[1].push({ n, w, u: cx - w / 2, d: h - 9, rev: rise });
+    }
+    return out;
   }
   // Where the hooks and the magnets of the scrapyard go (lane-claws.js), near `x`: on an even spot, with their mounting a little inside the wall. Null when there is none.
   function mountClaw(w, x, side, phase) { const s = seat$2(w, x, side, 120, 120, 19); if (!s || s.rough > 26 || Math.abs(surface(w, s.x, -side) - s.y) < 250) return null; return { x: s.x, y: s.y + side * 5, side, tilt: s.tilt, a: 0, s: 'rest', t: 0, open: .2, phase, ready: 1 + phase % 1, len: data.CLAW.rest[side > 0 ? 1 : 0] * data.CLAW.link * data.CLAW.k }; }
   function mountMagnet(w, x, phase) { let best = null; for (let d = -130; d <= 130; d += 10) { const up = surface(w, x + d, -1), wide = Math.min(...[-40, -20, 0, 20, 40].map(u => surface(w, x + d + u, 1))), low = Math.min(data.MAGNET.low, wide - up - data.MAGNET.high - data.MAGNET.free), cost = -up + Math.abs(d) * .3 + (low < 90 ? 999 : 0); if (!best || cost < best.cost) best = { cost, x: x + d, y: up - 4, low }; } return best.cost > 500 ? null : { x: best.x, y: best.y, low: best.low, phase }; }
+  // Where a nozzle goes, near `x`: on an even spot, with room for its flame. Its author's rule: the more room there is, near it and to its sides, the larger it is; and its tip always leaves a way. The ground goes up to its lip. Null when there is no place.
+  function mountJet(w, x, side, phase) {
+    const s = seat$2(w, x, side, 170, 170, 27); if (!s || s.rough > 46) return null; const base = surface(w, s.x, side); let room = 999; for (let u = -300; u <= 300; u += 10) room = Math.min(room, ground$1(w, s.x + u, 1) - ground$1(w, s.x + u, -1) + Math.max(0, Math.abs(u) - 95) * 1.82); room /= K$2; if (room < data.JET.room) return null;
+    const wide = clamp$2((room - data.JET.less) * data.JET.part, ...data.JET.wide), pad = wide * .405 * K$2; let low = 0; for (let u = -pad; u <= pad; u += 4) low = Math.max(low, (surface(w, s.x + u, side) - base) * side / K$2); const lift = clamp$2(.391 * wide - low, .17 * wide, .32 * wide), long = Math.max(10, Math.min(data.JET.most, room * .76 - lift, room - data.JET.free - lift));
+    const { line, top } = w.lane, l = line[side > 0 ? 1 : 0], edge = side > 0 ? top + data.LANE.half * 32 : top, x0 = w.lane.x0, mouth = base - side * lift * K$2; for (let c = Math.ceil((s.x - pad * .8 - x0) / 5); c * 5 + x0 < s.x + pad * .8; c++) l[c] = Math.max(l[c], (edge - mouth) * side);
+    return { x: s.x, y: mouth, side, wide: wide * K$2, long: long * K$2, phase };
+  }
+  // Where a saw goes: on the floor, with room over it. `y`: its middle.
+  function mountSaw(w, x, i) { const s = seat$2(w, x, 1, 150, 150, 52); if (!s) return null; const y = surface(w, s.x, 1) - data.SAW.sunk * K$2, r = data.SAW.r * K$2; let up = -1e9; for (let u = -90; u <= 90; u += 10) up = Math.max(up, surface(w, s.x + u, -1)); if (y - r - up < data.SAW.least) return null; return { x: s.x, y: y + clamp$2((Math.max(...[-60, -30, 30, 60].map(u => surface(w, s.x + u, 1))) - y - data.SAW.sunk * K$2) * .5, 0, 9), r, turn: i % 2 ? -1 : 1 }; }
 
   // The way of the Slipstream, after the last region of the map: the author's modules of floor and ceiling, all of the same place.
   // What is solid follows the drawing (data/lane-masks.js). No drawing here.
@@ -68,19 +85,20 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
   const reach$2 = (art, side, n) => read[art + side + n] ||= Array.from({ length: WIDE$1 }, (_, u) => { const m = masksOf(art)[side][n]; let far = 0; for (let v = 0; v < HIGH; v++) if (bit(m, u, v)) far = Math.max(far, side === 'top' ? v + 1 : HIGH - v); return far * 5; });
   function buildLane(w, region, seed = 1) {
     const { X0, CY, HALF } = span$2();
-    const theme = w.theme ? [...data.THEMES, data.DEEP].find(t => (t.id || t.art) === w.theme) : themeFor(seed, drifts$1(w.kinds.slice(0, region))), art = theme.art, r = rng(seed * 977 + region * 13 + 1), city = theme.open ? avenue(seed + region * 7) : null, whole = theme.strip ? strip(art, seed + region * 7, data.LANE.length * TILE * 2 / 1024) : null, first = city?.gate || 0, cols = [], pick = n => Math.floor(r() * n); let has = { ...data.MACHINES, ...theme.has };
+    const theme = w.theme ? [...data.THEMES, data.DEEP].find(t => (t.id || t.art) === w.theme) : themeFor(seed, drifts$1(w.kinds.slice(0, region))), art = theme.art, r = rng(seed * 977 + region * 13 + 1), city = theme.open ? avenue(seed + region * 7) : null, whole = theme.strip ? strip(art, seed + region * 7, Math.ceil(data.LANE.length * TILE / data.STRIP.step / data.STRIP.k)) : null, first = city?.gate || 0, cols = [], pick = n => Math.floor(r() * n); let has = { ...data.MACHINES, ...theme.has };
     // Floor and ceiling go each on its own, and the room between them is always enough. The first ones and the hall of the boss are low.
     const total = Math.ceil(data.LANE.length * TILE / data.MODULE.wide), hall = Math.floor((data.LANE.stop * TILE - 480) / data.MODULE.wide), room = (a, b) => { const p = reach$2(art, 'top', a), q = reach$2(art, 'bottom', b); return 2 * HALF - Math.max(...p.map((v, i) => v + Math.max(...q.slice(Math.max(0, i - 4), i + 5)))); };
     const low = side => whole ? [] : [...Array(12).keys()].filter(n => Math.max(...reach$2(art, side, n)) <= data.MODULE.quiet), calm = [low('top'), low('bottom')];
     for (let i = 0; i < total; i++) { if (i < first || whole) { cols.push({ top: -1, bottom: -1 }); continue; } const quiet = i < first + 3 || i >= hall, old = cols.slice(-3); let c; for (let k = 0; k < 60; k++) { c = quiet ? { top: calm[0][pick(calm[0].length)], bottom: calm[1][pick(calm[1].length)] } : { top: pick(12), bottom: pick(12) }; if ((quiet && !city || !old.some(o => o.top === c.top || o.bottom === c.bottom)) && room(c.top, c.bottom) >= data.MODULE.room) break; } cols.push(c); }
     if (city) cols[first].bottom = -1; // the stairs go down over it
-    w.lane = { theme, cols, ...whole ? { tops: [], bottoms: [], line: whole.line, rows: whole.rows } : { tops: masksOf(art).top, bottoms: masksOf(art).bottom }, wide: total, high: HALF * 2 / 5, top: CY - HALF, isles: [], city, street: city?.street };
+    w.lane = { theme, x0: X0, cols, ...whole ? { tops: [], bottoms: [], line: whole.line, rows: whole.rows, parts: whole.parts, thin: whole.thin } : { tops: masksOf(art).top, bottoms: masksOf(art).bottom }, wide: total, high: HALF * 2 / 5, top: CY - HALF, isles: [], city, street: city?.street };
     for (let y = 0; y < MAP_H; y++) for (let x = 0; x < data.LANE.length; x++) { const i = y * MAP_W + LANE_X + x; w.tiles[i] = Math.abs(y + .5 - MID) > data.LANE.half ? SOLID : EMPTY; w.back[i] = 0; w.hp.delete(i); }
-    Object.assign(w, { columns: [], tongues: [], jaws: [], growths: [], machines: [], presses: [], gates: [], cores: [], heat: [], claws: [], magnets: [], bales: new Map() }); const mix = ([a, b]) => a + (b - a) * r(), used = []; let from = X0 + 620, to = X0 + hall * data.MODULE.wide - 200, open = false;
-    // `n` places along the way, none of them on another, where there is room between the floor and the ceiling.
-    const put = (n, wide, make, least = 230) => { for (let i = 0; i < n; i++) for (let k = 0; k < 30; k++) { const x = from + (k < 15 ? (i + .1 + r() * .8) / n : r()) * (to - from), up = ground$1(w, x, -1), down = ground$1(w, x, 1); if (down - up < least || used.some(([q, d]) => Math.abs(q - x) < d + wide)) continue; if (make(x, up, down, i) === false) continue; used.push([x, wide]); break; } };
-    // The icicles that shut the way go first: there, the ceiling and the floor are a pair of modules between which one fits.
-    const skin = data.ICICLE.skins[w.lane.theme.art]; w.icicles = []; for (let i = 0, n = has.icicles ? data.ICICLE.walls[skin] : 0; i < n; i++) { const c = Math.floor((from + (i + .25 + r() * .5) * (to - from) / n - X0) / data.MODULE.wide), was = cols[c], x = X0 + (c + .5) * data.MODULE.wide; let o = null; for (let k = 0; k < 60 && !o; k++) { const q = { top: pick(12), bottom: pick(12) }; if (room(q.top, q.bottom) < data.MODULE.room) continue; cols[c] = q; o = hangIce(w, x, 1, (i + k + seed) % 3, true); }
+    Object.assign(w, { columns: [], tongues: [], jaws: [], growths: [], machines: [], presses: [], gates: [], cores: [], heat: [], claws: [], magnets: [], jets: [], wheels: [], bales: new Map() }); const mix = ([a, b]) => a + (b - a) * r(), used = []; let from = X0 + 620, to = X0 + hall * data.MODULE.wide - 200, open = false;
+    // `n` places along the way, none of them on another, where there is room between the floor and the ceiling. What looks for its own spot nearby gives it back, or false.
+    const put = (n, wide, make, least = 230) => { for (let i = 0; i < n; i++) for (let k = 0; k < 30; k++) { const x = from + (k < 15 ? (i + .1 + r() * .8) / n : r()) * (to - from), up = ground$1(w, x, -1), down = ground$1(w, x, 1); if (down - up < least || used.some(([q, d]) => Math.abs(q - x) < d + wide)) continue; const o = make(x, up, down, i); if (o === false) continue; used.push([o?.x ?? x, wide]); break; } };
+    // The icicles that shut the way go first: there, the ceiling and the floor are a pair of modules between which one fits. Where they are a drawing, a place is looked for that is narrow enough.
+    const skin = data.ICICLE.skins[w.lane.theme.art]; w.icicles = []; for (let i = 0, n = has.icicles ? data.ICICLE.walls[skin] : 0; i < n; i++) { if (whole) { for (let k = 0; k < 40; k++) { const o = hangIce(w, from + (i + .15 + r() * .7) * (to - from) / n, 1, (i + k + seed) % 3, true); if (!o || used.some(([q, d]) => Math.abs(q - o.x) < d + 100)) continue; used.push([o.x, 100]); w.icicles.push({ ...o, shut: true }); w.machines.push({ role: 'icicle', ...o, up: o.y, down: o.y, flip: 1, near: 0, stay: true, shut: true }); break; } continue; }
+      const c = Math.floor((from + (i + .25 + r() * .5) * (to - from) / n - X0) / data.MODULE.wide), was = cols[c], x = X0 + (c + .5) * data.MODULE.wide; let o = null; for (let k = 0; k < 60 && !o; k++) { const q = { top: pick(12), bottom: pick(12) }; if (room(q.top, q.bottom) < data.MODULE.room) continue; cols[c] = q; o = hangIce(w, x, 1, (i + k + seed) % 3, true); }
       if (!o) { cols[c] = was; continue; } used.push([o.x, 100]); w.icicles.push({ ...o, shut: true }); w.machines.push({ role: 'icicle', ...o, up: o.y, down: o.y, flip: 1, near: 0, stay: true, shut: true }); }
     // The mouths, over three pairs of modules on which every tooth has its place.
     w.teeth = []; for (let i = 0; i < has.teeth; i++) { const c = Math.floor((from + (i + .3 + r() * .4) * (to - from) / has.teeth - X0) / data.MODULE.wide), was = cols.slice(c, c + 3); let row = null; if (data.ROWS[theme.art] === 'root') { for (let k = 0; k < 12 && !row; k++) row = thicket(w, X0, c, i, pick); } else for (let k = 0; k < 400 && !row; k++) { for (let q = 0; q < 3; q++) do cols[c + q] = { top: pick(12), bottom: pick(12) }; while (room(cols[c + q].top, cols[c + q].bottom) < data.MODULE.room); row = mouth$1(w, X0 + (c + 1.5) * data.MODULE.wide, i); }
@@ -88,15 +106,17 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
     // The way in the open air comes first, and then what is under a roof.
     w.stalks = []; for (const leg of city ? [[{ ...data.MACHINES, ...theme.open }, X0 + 620, X0 + first * data.MODULE.wide - 420, true], [has, X0 + (first + 1) * data.MODULE.wide + 60, to, false]] : [[has, from, to, false]]) { [has, from, to, open] = leg;
     if (open) put(has.isles, 150, (x, up, down, i) => monument(w, art, x, up, down, data.MONUMENT.pieces[(i + seed) % data.MONUMENT.pieces.length], mix(data.MONUMENT.wide), r() < .5));
-    else if (theme.stand) put(has.isles, 120, (x, up, down, i) => stood(w, theme, x, (i + seed) % theme.stand.length, r() < .5), 250);
     else put(has.isles, 150, (x, up, down, i) => { const piece = 'prop' + (i + pick(2)) % 3, art3 = `${art}/${piece}`, S = data.SHAPES[art3], wide = Math.min(150 + r() * 30, S.w * data.MODULE.scale), high = wide * S.h / S.w, flip = r() < .5, at = rooted(w, art3, x, 1, wide, high, flip, 90); if (at.y - high - up < 150) return; w.lane.isles.push({ art: piece, x: at.x, y: at.y - high / 2, wide, high, flip, bits: shapeOf(art3) }); }, 260);
     // Blocks of 2 × 2 tiles, from the floor to the ceiling.
     if (theme.bales) put(has.walls, 120, x => bales(w, x)); else put(has.walls, 120, x => { const thick = Math.round(mix(data.GROWTH.thick)), bx = Math.floor(x / TILE / 2) * 2; w.growths.push(x); for (let y = MID - data.LANE.half; y < MID + data.LANE.half; y += 2) for (let q = 0; q < thick; q++) { const tx = bx + (q + (Math.sin(y * .5 + seed) > .3 ? 1 : 0)) * 2; if ([0, 1, 2, 3].some(k => !solidAt(w, (tx + (k & 1) + .5) * TILE, (y + (k >> 1) + .5) * TILE))) for (let k = 0; k < 4; k++) { const at = (y + (k >> 1)) * MAP_W + tx + (k & 1); w.tiles[at] = CRACKED; w.hp.set(at, data.GROWTH.hp); } } });
     put(theme.tusk.length ? has.jaws : 0, 190, (x, up, down, n) => { for (let i = 0; i < data.JAWS.rows; i++) for (const side of [-1, 1]) { const at = x + (i - (data.JAWS.rows - 1) / 2) * data.JAWS.gap + side * 14, a = ground$1(w, at, -1), b = ground$1(w, at, 1); if (b - a > 200) w.jaws.push(tusk(w, theme, at, side, a, b, { phase: n * .3 + i * .16 + (side > 0 ? 0 : .5) }, i)); } });
     for (let i = 0, step = (to - from) / Math.max(1, has.stalks); i < has.stalks; i++) for (let k = 0, size = [2, 1, 0][i % 3]; k < 40; k++) { const o = plant(w, from + (k > 11 ? r() * has.stalks : i + .1 + r() * .8) * step, (i + (k > 11 ? 1 : 0)) % 2 ? -1 : 1, size, (i >> 1) % 2 === 1 && k < 18); if (!o || used.some(([q, d]) => Math.abs(q - o.x) < d + 60)) continue; used.push([o.x, 60]); w.stalks.push(o); w.machines.push({ role: 'stalk', ...o, up: o.y, down: o.y, phase: r() * 5 }); break; }
     const bag = []; for (let i = 0, step = (to - from) / Math.max(1, has.icicles), fate; i < has.icicles; i++) { if (!bag.length) bag.push(...data.ICICLE.fates); fate = bag.splice(pick(bag.length), 1)[0]; for (let k = 0; k < 24; k++) { const o = hangIce(w, from + (i + .1 + r() * .8) * step, data.ICICLE.share[(i + (k >> 3)) % data.ICICLE.share.length], (i + seed) % 3); if (!o || used.some(([q, d]) => Math.abs(q - o.x) < d + 45)) continue; used.push([o.x, 45]); w.icicles.push(o); w.machines.push({ role: 'icicle', ...o, up: o.y, down: o.y, flip: r() < .5 ? -1 : 1, near: mix(data.ICICLE.near), fate, stay: fate === 'stay' }); break; } }
-    put(has.claws, 165, (x, up, down, i) => { const o = mountClaw(w, x, i % 2 ? 1 : -1, r() * 6); if (!o) return false; w.claws.push(o); }, 270);
-    put(has.magnets, 100, x => { const o = mountMagnet(w, x, r() * 6); if (!o) return false; w.magnets.push(o); }, 270);
+    put(has.claws, 165, (x, up, down, i) => { const o = mountClaw(w, x, i % 2 ? 1 : -1, r() * 6); if (!o || used.some(([q, d]) => Math.abs(q - o.x) < d + 120)) return false; w.claws.push(o); return o; }, 270);
+    put(has.magnets, 100, x => { const o = mountMagnet(w, x, r() * 6); if (!o || used.some(([q, d]) => Math.abs(q - o.x) < d + 70)) return false; w.magnets.push(o); return o; }, 270);
+    // The nozzles of the forge light up one after another; the saws of the ice stand on the floor.
+    put(has.jets, 85, (x, up, down, i) => { const o = mountJet(w, x, (i + (i >> 2)) % 2 ? -1 : 1, i * data.JET.lag); if (!o || used.some(([q, d]) => Math.abs(q - o.x) < d + 45)) return false; w.jets.push(o); return o; });
+    put(has.wheels, 95, (x, up, down, i) => { const o = mountSaw(w, x, i); if (!o || used.some(([q, d]) => Math.abs(q - o.x) < d + 45)) return false; w.wheels.push(o); return o; });
     put(has.presses, 90, (x, up, down, i) => w.presses.push({ x, y: (up + down) / 2, up, down, phase: i * 1.7 + r() * 3 }));
     put(has.beams, 60, (x, y0, y1, i) => w.traps.push({ x, y0, y1, region, phase: (seed * .37 + i * .29) % 1 }));
     put(has.columns, 170, (x, up, down, n) => { const way = r() < .5 ? 1 : -1; for (let i = -1; i <= 1; i++) { const q = x + i * data.COLUMN.gap, side = !open && (i + n) % 2 ? -1 : 1, a = surface(w, q, -1), b = surface(w, q, 1); if (b - a < 190) continue; w.columns.push({ x: q, side, y: side > 0 ? b : a, high: Math.min((b - a) * mix(data.COLUMN.share), b - a - data.COLUMN.free), phase: (n * .37 + (i * way + 1) * .3) % 1 }); } });
@@ -108,19 +128,13 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
     }
     // The edges that burn: only where the ground is not steep.
     if (has.heat) { const flat = []; for (let i = 4; i < hall - 2; i++) for (const side of [-1, 1]) { const line = Array.from({ length: 21 }, (_, k) => ground$1(w, X0 + i * data.MODULE.wide + k * 10 - (k === 20 ? 1 : 0), side)); if (Math.max(...line) - Math.min(...line) < 75) flat.push([i, side]); } while (flat.length && w.heat.length < has.heat) w.heat.push(...flat.splice(pick(flat.length), 1)); }
-    w.posts = w.machines.filter(m => m.role === 'saw' || m.role === 'piston' || m.role === 'tooth').map(m => m.x); w.machines.sort((a, b) => a.x - b.x); w.machines.filter(m => m.role === 'stalk').forEach((m, i) => { const all = data.STALK.habits[theme.art]; m.habit = all[(i + (i >> 1)) % all.length]; }); if (!theme.deep) lull(w, rng(seed * 3301 + region * 7 + 5)); w.decor[region] = []; w.version++;
+    w.posts = w.machines.filter(m => m.role === 'saw' || m.role === 'piston' || m.role === 'tooth').map(m => m.x).concat(w.jets.map(o => o.x), w.wheels.map(o => o.x)); w.machines.sort((a, b) => a.x - b.x); w.machines.filter(m => m.role === 'stalk').forEach((m, i) => { const all = data.STALK.habits[theme.art]; m.habit = all[(i + (i >> 1)) % all.length]; }); if (!theme.deep) lull(w, rng(seed * 3301 + region * 7 + 5)); w.decor[region] = []; w.version++;
   }
   // A piece of the temple that stands on the avenue: only where the ground is even under the whole of its base, and as high as the room over it allows.
   function monument(w, art, x, up, down, n, wide, flip) {
     const piece = 'prop' + n, name = `${art}/${piece}`, S = data.SHAPES[name], high = Math.min(wide * S.h / S.w, down - up - data.MONUMENT.free); wide = high * S.w / S.h; if ([-1, -0.5, .5, 1].some(q => Math.abs(ground$1(w, x + q * (wide / 2 + 14), 1) - down) > 4)) return false;
     w.lane.isles.push({ art: piece, x, y: down + 7 - high / 2, wide, high, flip, bits: shapeOf(name) });
   }
-  // A loose piece that has its own foot, on the ground of a strip: near `x`, where it has to sink least, never on a slope, and with room over it.
-  function stood(w, theme, x, n, flip) {
-    const [piece, most] = theme.stand[n], name = `${theme.art}/${piece}`, S = data.SHAPES[name], wide = S.w * data.MODULE.scale * most, high = S.h * data.MODULE.scale * most, at = rooted(w, name, x, 1, wide, high, flip, 130), top = at.y - high; if (at.sunk > STAND || top - Math.max(...[-0.4, -0.2, 0, .2, .4].map(u => surface(w, at.x + u * wide, -1))) < 150) return false;
-    w.lane.isles.push({ art: piece, x: at.x, y: at.y - high / 2, wide, high, flip, bits: shapeOf(name) });
-  }
-  const STAND = 34;
   // A wall of bales of scrap, one on another from the floor to the ceiling. Each one takes two blocks, that fall together: `w.bales` says which is its first one.
   function bales(w, x) { const bx = Math.floor(x / TILE / 2) * 2; w.growths.push(x); for (let y = MID - data.LANE.half; y < MID + data.LANE.half; y += 2) { const from = bx, all = [bx, bx + 2]; if (all.every(tx => [0, 1, 2, 3].every(k => solidAt(w, (tx + (k & 1) + .5) * TILE, (y + (k >> 1) + .5) * TILE)))) continue; for (const tx of all) { const at = y * MAP_W + tx; for (let k = 0; k < 4; k++) { const i = at + (k >> 1) * MAP_W + (k & 1); w.tiles[i] = CRACKED; w.hp.set(i, data.GROWTH.hp * 1.5); } w.bales.set(at, y * MAP_W + from); } } }
   // Where the avenue is at a point of the way, or null under a roof.
@@ -152,16 +166,17 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
   function seat$2(w, x, side, back = 220, on = 220, half = 32) {
     const us = Array.from({ length: 13 }, (_, i) => (i - 6) / 6 * half * 1.15); let best = null; for (let d = 0; d <= Math.max(back, on); d += 10) for (const q of d ? [x + d, x - d] : [x]) {
       if (q > x + on || q < x - back) continue; const line = us.map(u => surface(w, q + u, side) * side), mid = line.reduce((a, b) => a + b) / 13, fit = us.reduce((n, u, i) => n + u * line[i], 0) / us.reduce((n, u) => n + u * u, 0), slope = clampTo(fit, Math.tan(STEEP)), off = line.map((v, i) => v - mid - slope * us[i]), low = mid + Math.max(...off), high = Math.min(...line);
-      let bare = 0; for (const u of us) for (const v of UNDER) if (!solidAt(w, q + u, (low + slope * u + v) * side)) bare++;
+      let bare = 0; for (const u of us) for (const v of UNDER) if (!solidAt(w, q + u, (low + slope * u + v) * side) || w.lane?.thin && hollow(w, q + u, side)) bare++;
       const deep = Math.max(...off) - Math.min(...off), rough = deep + Math.max(0, deep - 20) * 2 + bare / 39 * 260 + Math.abs(slope) * 30 + d * .04 + (high < (MID * TILE) * side + 50 ? 999 : 0) + (w.stalks?.some(o => o.side === side && Math.abs(o.x - q) < 330 * o.k + half) || side < 0 && w.icicles?.some(o => Math.abs(o.x - q) < 100 * o.k + half) || w.posts?.some(o => Math.abs(o - q) < half + 24) || w.claws?.some(o => o.side === side && Math.abs(o.x - q) < half + 46) || w.guests?.some(o => o.side === side && Math.abs(o.x - q) < half + 26) || side < 0 && w.magnets?.some(o => Math.abs(o.x - q) < half + 50) ? 60 : 0); if (!best || rough < best.rough) best = { rough, x: q, y: low * side, tilt: Math.atan(slope) }; } return best;
   }
+  const hollow = (w, x, side) => !!w.lane?.thin?.[side > 0 ? 1 : 0][Math.floor((x - w.lane.x0) / 5)]; // where a stage that is one drawing has nothing behind its edge
   const clampTo = (v, m) => Math.max(-m, Math.min(m, v));
   // An icicle (lane-ice.js) near `x`. It comes out from behind the rock, that hides its upper end (ICICLE.bury), and its tip is as far down as `share` of the room says. `out`: where it begins to be seen. Null when there is no place.
   // With `shut`, it comes down to the ground, where it is narrow, and closes the way.
   function hangIce(w, x, share, shape, shut) {
     let best = null; const skin = data.ICICLE.skins[w.lane.theme.art], long = data.HANG[skin]['body' + shape].long, [least, top] = shut ? [data.ICICLE.k[0], data.ICICLE.wide] : data.ICICLE.k, seen = 1 - data.ICICLE.bury; for (let d = 0; d <= (shut ? 60 : 200); d += 10) for (const q of d ? [x + d, x - d] : [x]) {
       if (w.lane.isles.some(o => Math.abs(o.x - q) < o.wide / 2 + 20)) continue; const floor = Math.min(...(shut ? [-6, 0, 6] : [-24, -12, 0, 12, 24]).map(u => surface(w, q + u, 1))), room = floor - surface(w, q, -1); let k = Math.min(top, Math.max(least, (shut ? room - data.ICICLE.shut : room * share) / long / seen));
-      const us = Array.from({ length: 13 }, (_, i) => (i - 6) / 6 * 80 * k), line = us.map(u => surface(w, q + u, -1)), out = Math.min(...line); if (shut) k = (floor - out - data.ICICLE.shut) / long / seen; if (k < least || k > top || !shut && out + long * k * seen > floor - data.ICICLE.free) continue;
+      let us, line, out; const rock = () => { us = Array.from({ length: 13 }, (_, i) => (i - 6) / 6 * 80 * k); line = us.map(u => surface(w, q + u, -1)); out = Math.min(...line); }; rock(); if (shut) { k = (floor - out - data.ICICLE.shut) / long / seen; rock(); } if (w.lane.thin && us.filter(u => hollow(w, q + u, -1)).length > 1) continue; if (k < least || k > top || !shut && out + long * k * seen > floor - data.ICICLE.free) continue;
       const y = out - long * k * data.ICICLE.bury; let bare = 0, all = 0; for (const [i, u] of us.entries()) for (let v = y; v < line[i] - 4; v += 5) { all++; if (!solidAt(w, q + u, v)) bare++; } if (bare > all * data.ICICLE.holes) continue; const cost = bare / Math.max(1, all) * 200 + (Math.max(...line) - out) * .3 + d * (shut ? .02 : .06); if (!best || cost < best.cost) best = { cost, x: q, y, out, k, shape, skin };
     } return best;
   }
@@ -208,7 +223,7 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
         const line = us.map(u => deep(at + u)); let cost, tilt = 0, from = at, y;
         if (lean) {
           const mid = line.reduce((a, b) => a + b) / 21, slope = us.reduce((n, u, i) => n + u * line[i], 0) / us.reduce((n, u) => n + u * u, 0), off = line.map((v, i) => v - mid - slope * us[i]), low = mid + Math.max(...off), rough = Math.max(...off) - Math.min(...off); tilt = Math.atan(-slope); if (rough > S.flat * k || Math.abs(tilt) > S.steep) continue;
-          let bare = 0; for (const u of us) for (const v of S.under) if (!solidAt(w, at + u, (low + slope * u + v) * side)) bare++; if ((bare /= 21 * S.under.length) > S.hollow) continue;
+          let bare = 0; for (const u of us) for (const v of S.under) if (hollow(w, at + u, side) || !solidAt(w, at + u, (low + slope * u + v) * side)) bare++; if ((bare /= 21 * S.under.length) > S.hollow) continue;
           const h = (S.sole - P.base.at[1]) * k; cost = rough + bare * 120; from = at - h * Math.sin(tilt); y = low - h * Math.cos(tilt);
         } else { cost = edge - Math.min(...line); y = edge - (P.base.h - P.base.at[1]) * k; if (Math.min(...line) < y - S.bury) continue; }
         if (best && cost + d * .1 >= best.cost) continue; let far = -1e9; for (let u = -190; u <= 60; u += 10) far = Math.max(far, surface(w, from + u, -side) * side);
@@ -443,7 +458,7 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
   }
   // An empty map: everything is solid until a region is built.
   function createWorld(seed = 7, kinds = [0], from = 0, theme = null) {
-    const w = { seed, theme, lane: null, columns: [], tongues: [], jaws: [], growths: [], claws: [], magnets: [], kinds: [], tiles: new Uint8Array(MAP_W * MAP_H).fill(SOLID), back: new Uint8Array(MAP_W * MAP_H), mat: new Uint8Array(MAP_W * MAP_H), hp: new Map(), blind: new Map(), marks: [], decor: [], traps: [], snares: [], doors: [], secrets: [], want: null, version: 0, changed: [] };
+    const w = { seed, theme, lane: null, columns: [], tongues: [], jaws: [], growths: [], claws: [], magnets: [], jets: [], wheels: [], kinds: [], tiles: new Uint8Array(MAP_W * MAP_H).fill(SOLID), back: new Uint8Array(MAP_W * MAP_H), mat: new Uint8Array(MAP_W * MAP_H), hp: new Map(), blind: new Map(), marks: [], decor: [], traps: [], snares: [], doors: [], secrets: [], want: null, version: 0, changed: [] };
     kinds.forEach((kind, leg) => { w.kinds[leg] = kind; if (leg >= from) buildRegion(w, leg, kind); }); return w;
   }
   function buildRegion(w, region, kind) {
@@ -488,7 +503,7 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
     const L = w.lane, u = Math.floor((x - LANE_AT) / CELL), v = Math.floor((y - L.top) / CELL), n = Math.floor(u / 40); if (v < 0 || v >= L.high || n >= L.wide) return true;
     if (w.tiles[Math.floor(y / TILE) * MAP_W + Math.floor(x / TILE)] === CRACKED) return true; for (const o of L.isles) if (Math.abs(x - o.x) < o.wide / 2 && Math.abs(y - o.y) < o.high / 2) { const a = Math.floor(((o.flip ? o.x - x : x - o.x) / o.wide + .5) * 48), b = Math.floor(((y - o.y) / o.high + .5) * 48); if (o.bits[b * 6 + (a >> 3)] >> (7 - (a & 7)) & 1) return true; }
     if (L.street && y - L.top >= L.street[u]) return true; // the avenue (rules/avenue.js)
-    if (L.line) return y - L.top < L.line[0][u] || L.high * CELL - y + L.top < L.line[1][u]; // the hive and the scrapyard (rules/strip.js)
+    if (L.line) return y - L.top < L.line[0][u] || L.high * CELL - y + L.top < L.line[1][u]; // the stages that are one drawing (rules/strip.js)
     // `low`, whole: the height of the way is no exact number of cells.
     const low = Math.floor((y - L.top) / CELL - L.high + 42), m = v < 42 ? L.tops[L.cols[n].top] : low >= 0 ? L.bottoms[L.cols[n].bottom] : null; if (!m) return false; const i = (v < 42 ? v : Math.min(41, low)) * 40 + u % 40; return m[i >> 3] >> (7 - (i & 7)) & 1;
   };
@@ -666,6 +681,20 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
     const L = g.lane, p = g.player; L.spare = Math.max(0, (L.spare || 0) - real); if (L.caught && !g.world.claws.includes(L.caught)) L.caught = null; for (const o of g.world.claws) stepClaw(g, o, dt, real); for (const o of g.world.magnets) { const q = (L.t + o.phase) % data.MAGNET.cycle - data.MAGNET.down[0]; if (q >= 0 && q < dt && Math.abs(o.x - L.x) < g.view.w) emit(g, 'magnetdown', { x: o.x, y: o.y }); } if (magnetic(g, p.x, p.y, 14, 5)) strikeShip(g, data.LANE.hit.normal, 'magnet');
   }
 
+  // The nozzles of the forge, that throw a flame from the floor or the ceiling, and the saws of the ice, that turn on their support, half in the ground (data/strip.js). Nothing breaks them. No drawing here.
+  const K$1 = data.STRIP.k, C = data.JET.cycle, smooth = z => { const v = clamp(z, 0, 1); return v * v * (3 - 2 * v); };
+  // How it is now, as in the viewer: `out`, the part of its flame; `hot`, how much its mouth shines; `warn`, from 0 to 1 while its pilot flame grows.
+  function jetAt(g, o) {
+    let q = (g.lane.t + o.phase) % data.JET.period; if (q < C.wait) return { out: 0, hot: 0, warn: 0 }; q -= C.wait; if (q < C.warn) { const v = q / C.warn; return { out: 0, hot: (.22 + .78 * v) * (.64 - .36 * Math.cos(v * 6 * Math.PI)), warn: v }; } q -= C.warn; if (q < C.light) return { out: smooth(q / C.light), hot: 1, warn: 0 }; q -= C.light; if (q < C.burn) return { out: 1, hot: .87 + .11 * Math.cos(23 * q), warn: 0 }; q -= C.burn;
+    if (q < C.out) { const h = 1 - smooth(q / C.out); return { out: h, hot: .23 + .77 * h, warn: 0, going: true }; } return { out: 0, hot: Math.max(0, .23 * (1 - (q - C.out) / C.cool)), warn: 0 };
+  }
+  function burns(g, o, x, y, w = 0, h = 0) { const s = jetAt(g, o); if (s.out < .12) return false; const far = o.long * s.out, d = (o.y - y) * o.side; return d > -h && d < far + h && Math.abs(x - o.x) < (data.JET.half[0] + data.JET.half[1] * o.long / K$1) * K$1 * (d > far * .8 ? .5 : 1) + w; }
+  const sawn = (g, x, y, w = 0, h = 0) => g.world.wheels.some(o => Math.abs(o.x - x) < 90 && Math.max(0, Math.abs(x - o.x) - w) ** 2 + Math.max(0, Math.abs(y - o.y) - h) ** 2 < (o.r * data.SAW.hurt) ** 2);
+  function stepJets(g) {
+    const p = g.player; for (const o of g.world.jets) { if (o.x > right(g) + 40 || o.x < p.x - 700) continue; const s = jetAt(g, o), now = s.warn ? 1 : s.out && !s.going ? 2 : 0; if (now !== o.was && o.x < right(g)) { if (now === 1) emit(g, 'jetwarn', { x: o.x, y: o.y }); if (now === 2) emit(g, 'jet', { x: o.x, y: o.y, side: o.side }); } o.was = now; if (burns(g, o, p.x, p.y, 12, 4)) strikeShip(g, data.LANE.hit.normal, 'jet'); }
+    if (g.world.wheels.length && sawn(g, p.x, p.y, 13, 5)) strikeShip(g, data.LANE.hit.normal, 'saw');
+  }
+
   // The drops of honey that the tentacles of the honeycomb stage spit: they take no life, they leave the ship covered in honey, slow for a while. Numbers in data/stalks.js (`spit`).
   const Q$1 = data.STALK.spit;
   function spit(g, x, y) { const p = g.player, a = Math.atan2(p.y - y, p.x - x); ((g.lane || g.snares).drops ||= []).push({ x, y, vx: Math.cos(a) * Q$1.v, vy: Math.sin(a) * Q$1.v, r: Q$1.r, t: 0 }); emit(g, 'spit', { x, y }); }
@@ -769,7 +798,7 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
   const burning = (g, x, y) => g.world.heat.some(([i, side]) => i === Math.floor((x - X0$1) / data.MODULE.wide) && (ground$1(g.world, x, side) - y) * side < flame(x, g.lane.t) + 5);
   function stepThings(g, dt = 0, pace = 1) {
     const L = g.lane, p = g.player, w = g.world; while (w.machines.length && w.machines[0].x < right(g) + (w.machines[0].role === 'stalk' ? 260 : 90)) { const m = w.machines.shift(); add(g, m.role, m.x, m.up == null ? m.y : (m.up + m.down) / 2, { ...m, x0: m.x, ...(data.FLIERS[m.role].shaped ? { y0: m.y } : {}) }); } for (const o of w.cores) if (!o.out && o.x < right(g) + 40) { o.out = true; g.items.push({ x: o.x, y: o.y, kind: 'core', value: 1, t: 0, lane: true, still: true }); }
-    stepColumns(g); if (w.claws.length || w.magnets.length) stepClaws(g, dt * pace, dt); if (pressed(g, p.x, p.y, 15, 7)) strikeShip(g, data.LANE.hit.normal, 'press'); if (w.heat.length && burning(g, p.x, p.y)) strikeShip(g, data.LANE.hit.minor, 'heat');
+    stepColumns(g); if (w.jets.length || w.wheels.length) stepJets(g); if (w.claws.length || w.magnets.length) stepClaws(g, dt * pace, dt); if (pressed(g, p.x, p.y, 15, 7)) strikeShip(g, data.LANE.hit.normal, 'press'); if (w.heat.length && burning(g, p.x, p.y)) strikeShip(g, data.LANE.hit.minor, 'heat');
     for (const o of w.gates) if (!o.used && Math.hypot(o.x - p.x, o.y - p.y) < 40) { o.used = true; L.ward = 3.5; p.inv = Math.max(p.inv, 3.5); L.charge = 1; g.credits += 10; emit(g, 'jump', { x: o.x, y: o.y }); }
   }
 
@@ -1195,7 +1224,7 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
       if (q.kind === 'charge' && !guide(g, q, dt)) { q.gone = true; burst$1(g, q); continue; } q.x += q.vx * dt + drift; q.y += q.vy * dt; if (q.x > right(g) + 40 || q.x < left(g) - 40 || Math.abs(q.y - CY) > HALF$1 + 40) { q.gone = true; continue; }
       const wide = q.wide ? q.r : 0; let wall = false; for (let y = -wide; y <= wide; y += TILE / 2) if (solidAt(g.world, q.x, q.y + y)) { chip(g, q.x, q.y + y, q.dmg); if (!y) wall = solidAt(g.world, q.x, q.y); }
       if (wall && q.k?.bounce) { q.vy *= -1; q.vx *= -0.6; q.x += q.vx * dt * 2; q.y += q.vy * dt * 2; continue; } if (wall) { q.gone = true; if (q.area) explode$1(g, q); burst$1(g, q); emit(g, 'spark', { x: q.x - 4, y: q.y, wall: true }); continue; }
-      if (!wide && q.way !== 'ground' && (pressed(g, q.x, q.y) || g.world.claws.length && clawed(g, q.x, q.y) || g.world.magnets.length && magnetic(g, q.x, q.y) || g.world.jaws.some(o => Math.abs(o.x - q.x) < 120 && pricks(g, o, q.x, q.y)))) { q.gone = true; emit(g, 'block', { x: q.x, y: q.y }); continue; }
+      if (!wide && q.way !== 'ground' && (pressed(g, q.x, q.y) || g.world.claws.length && clawed(g, q.x, q.y) || g.world.magnets.length && magnetic(g, q.x, q.y) || g.world.wheels.length && sawn(g, q.x, q.y) || g.world.jaws.some(o => Math.abs(o.x - q.x) < 120 && pricks(g, o, q.x, q.y)))) { q.gone = true; emit(g, 'block', { x: q.x, y: q.y }); continue; }
       if (wide) for (const b of g.bullets) if (Math.abs(b.x - q.x) < wide + 14 && Math.abs(b.y - q.y) < wide + 8) b.gone = true;
       for (const f of g.foes) if (!f.gone && !q.hit?.has(f.id) && touches(g, f, q)) { if (q.area) { explode$1(g, q); q.gone = true; break; } (q.hit ||= new Set()).add(f.id); const got = wound(g, f, q.dmg, q); emit(g, got ? 'spark' : 'block', { x: q.x, y: q.y }); if (!got && !wide || q.pierce-- <= 0) { q.gone = true; burst$1(g, q); break; } }
     }
@@ -4030,6 +4059,7 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
   exports.isPart = isPart;
   exports.isRig = isRig;
   exports.jaw = jaw;
+  exports.jetAt = jetAt;
   exports.joints = joints;
   exports.leaveShop = leaveShop;
   exports.levelOf = levelOf;
@@ -4070,7 +4100,6 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
   exports.stepTalk = stepTalk;
   exports.story = story;
   exports.summon = summon;
-  exports.taper = taper;
   exports.target = target;
   exports.themeFor = themeFor;
   exports.threatAt = threatAt;
@@ -4085,7 +4114,6 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
   exports.wallOf = wallOf;
   exports.walls = walls;
   exports.weaponStats = weaponStats;
-  exports.whole = whole;
   exports.worth = worth;
 
 }));

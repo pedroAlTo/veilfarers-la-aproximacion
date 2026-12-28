@@ -3,7 +3,7 @@ import { AVENUE as V, MODULE } from '../data/index.js';
 import { rng, shuffle } from './world.js';
 const CELL = 5;
 // Where each part of a district begins, in pixels: street, arches, stairs, square, stairs down, and its end.
-export const partsOf = (o, u) => { const v = u + V.run, w = v + o.n * V.bay, q = w + V.stairs, r = q + V.plaza; return [u, v, w, q, r, r + V.stairs]; };
+export const partsOf = (o, u) => { const v = u + V.run, w = v + o.n * V.bay, s = V.stairs[o.level], q = w + s, r = q + V.plaza; return [u, v, w, q, r, r + s]; };
 export function avenue(seed) {
   const all = shuffle(V.districts, rng(seed * 6151 + 23)), end = V.gate * MODULE.wide * 2, zones = []; let u = 0; for (const o of all) { const at = partsOf(o, u); zones.push({ ...o, at, high: V.street - V.rise[o.level] }); u = at[5]; }
   // `line`: the points where the ground turns; it comes from behind the edge of the screen, and its last stretch is the street that leads to the gates.
