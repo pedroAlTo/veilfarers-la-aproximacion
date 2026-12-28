@@ -13,6 +13,7 @@ import { touchesTooth, hitTooth, tipOf } from './lane-teeth.js';
 import { stepDrops } from './lane-drops.js';
 import { grazes, sever } from './lane-stalks.js';
 import { MACHINE, place, pressed, stepThings } from './lane-machines.js';
+import { clawed, crashed, dragged, magnetic } from './lane-claws.js';
 import { TILE, MID, MAP_W, LANE_X, CRACKED, slide, solidAt, boxHits, clearTile } from './world.js';
 import { emit, clamp, stats, earn, trapState, openShop, rough, stepAboard, HOPE_MAX, SPEED, mend, sturdy } from './game.js';
 import { depth, choices, stepPortals, cross } from './routes.js';
@@ -58,14 +59,14 @@ function stepShots(g, dt) {
     if (q.kind === 'charge' && !guide(g, q, dt)) { q.gone = true; burst(g, q); continue; } q.x += q.vx * dt + drift; q.y += q.vy * dt; if (q.x > right(g) + 40 || q.x < left(g) - 40 || Math.abs(q.y - CY) > HALF + 40) { q.gone = true; continue; }
     const wide = q.wide ? q.r : 0; let wall = false; for (let y = -wide; y <= wide; y += TILE / 2) if (solidAt(g.world, q.x, q.y + y)) { chip(g, q.x, q.y + y, q.dmg); if (!y) wall = solidAt(g.world, q.x, q.y); }
     if (wall && q.k?.bounce) { q.vy *= -1; q.vx *= -.6; q.x += q.vx * dt * 2; q.y += q.vy * dt * 2; continue; } if (wall) { q.gone = true; if (q.area) explode(g, q); burst(g, q); emit(g, 'spark', { x: q.x - 4, y: q.y, wall: true }); continue; }
-    if (!wide && q.way !== 'ground' && (pressed(g, q.x, q.y) || g.world.jaws.some(o => Math.abs(o.x - q.x) < 120 && pricks(g, o, q.x, q.y)))) { q.gone = true; emit(g, 'block', { x: q.x, y: q.y }); continue; }
+    if (!wide && q.way !== 'ground' && (pressed(g, q.x, q.y) || g.world.claws.length && clawed(g, q.x, q.y) || g.world.magnets.length && magnetic(g, q.x, q.y) || g.world.jaws.some(o => Math.abs(o.x - q.x) < 120 && pricks(g, o, q.x, q.y)))) { q.gone = true; emit(g, 'block', { x: q.x, y: q.y }); continue; }
     if (wide) for (const b of g.bullets) if (Math.abs(b.x - q.x) < wide + 14 && Math.abs(b.y - q.y) < wide + 8) b.gone = true;
     for (const f of g.foes) if (!f.gone && !q.hit?.has(f.id) && touches(g, f, q)) { if (q.area) { explode(g, q); q.gone = true; break; } (q.hit ||= new Set()).add(f.id); const got = wound(g, f, q.dmg, q); emit(g, got ? 'spark' : 'block', { x: q.x, y: q.y }); if (!got && !wide || q.pierce-- <= 0) { q.gone = true; burst(g, q); break; } }
   }
 }
 // A block has 2 × 2 tiles and falls whole.
 export function chip(g, x, y, dmg) {
-  const tx = Math.floor(x / TILE) & ~1, ty = Math.floor((y - CY + HALF) / TILE / 2) * 2 + MID - LANE.half, i = ty * MAP_W + tx, hp = g.world.hp.get(i); if (hp == null) return; if (hp > dmg) { g.world.hp.set(i, hp - dmg); return; } for (const k of [0, 1, MAP_W, MAP_W + 1]) clearTile(g.world, i + k);
+  const tx = Math.floor(x / TILE) & ~1, ty = Math.floor((y - CY + HALF) / TILE / 2) * 2 + MID - LANE.half, i = ty * MAP_W + tx, hp = g.world.hp.get(i); if (hp == null) return; if (hp > dmg) { g.world.hp.set(i, hp - dmg); return; } const to = g.world.bales?.get(i), all = to == null ? [i] : [to, to + 2]; for (const n of all) for (const k of [0, 1, MAP_W, MAP_W + 1]) clearTile(g.world, n + k); if (to != null) { for (const n of all) g.world.bales.delete(n); emit(g, 'bale', { x: ((to % MAP_W) + 2) * TILE, y: (Math.floor(to / MAP_W) + 1) * TILE }); return; }
   x = (tx + .5) * TILE + 8; y = (ty + .5) * TILE + 8; emit(g, 'crumble', { x: (Math.floor(x / TILE) + .5) * TILE, y: (Math.floor(y / TILE) + .5) * TILE }); }
 
 // ── Its enemies ────────────────────────────────────────────────────────────────────────────
@@ -89,12 +90,13 @@ function fell(g, f) {
 const leave = (g, f, what) => { if (g.classic && what !== 'credit') what = thrifty(g) ? 'credit' : 'capsule'; g.items.push({ x: f.x, y: clamp(f.y, CY - HALF + 60, CY + HALF - 60), kind: what === 'capsule' ? 'power' : what, ...(what === 'capsule' ? nextCapsule(g) : {}), value: 1, t: 0, lane: true }); };
 // Everything holds more the further it comes out.
 export const toughness = g => g.classic ? holds(g, progress(g)) : LANE.tough[0] + (LANE.tough[1] - LANE.tough[0]) * progress(g);
-export function add(g, role, x, y, more = {}) { const s = FLIERS[role], kind = g.lane.theme.cast[role] || FLIERS[role].kind || role, hp = s.hp * g.lane.hard * toughness(g) * (role === 'gunner' ? LANE.bulk : 1), f = { id: ++g.ids, kind, role, x, y, y0: y, hp, maxHp: hp, t: 0, dir: -1, wait: .8 + g.rng() * (s.fire || 1), flash: 0, seed: g.rng() * 6.28, slow: 0, way: s.way, region: g.here, ...more }; g.foes.push(f); return f; }
+export function add(g, role, x, y, more = {}) { const s = FLIERS[role], kind = g.lane.theme.cast[role] || FLIERS[role].kind || role, hp = s.hp * g.lane.hard * toughness(g) * (role === 'gunner' ? LANE.bulk : 1), f = { id: ++g.ids, kind, role, x, y, y0: y, hp, maxHp: hp, t: 0, dir: -1, wait: .8 + g.rng() * (s.fire || 1), flash: 0, seed: g.rng() * 6.28, slow: 0, way: s.way, region: g.here, ...(g.lane.theme.swarm?.[role] ? { breed: g.lane.theme.swarm[role] } : {}), ...more }; g.foes.push(f); return f; }
+const STANDS = ['aimer', 'ground', 'hatch']; // what stands on the floor or hangs from the ceiling
 function enter(g, w) {
   const id = ++g.lane.ids, s = FLIERS[w.who]; let x = X0 + (w.at + .5) * TILE, side = w.y; if (side < 0 && streetAt(g.world, x)) { side = 1; x += OPEN.aside; } // In the open air there is no ceiling to hang from: it stands on the street, and never on another's place. A whole squadron leaves a capsule.
-  if (['aimer', 'ground', 'hatch'].includes(s.way) && streetAt(g.world, x)) for (let k = 0; k < 20 && g.foes.some(f => ['aimer', 'ground', 'hatch'].includes(f.way) && Math.abs(f.x - x) < OPEN.apart); k++) x += 20;
+  if (STANDS.includes(s.way) && streetAt(g.world, x)) for (let k = 0; k < 20 && g.foes.some(f => STANDS.includes(f.way) && Math.abs(f.x - x) < OPEN.apart); k++) x += 20;
   const n = w.n > 2 ? Math.ceil(w.n * (1 + (g.lane.theme.deep?.more || 0))) : w.n; g.lane.groups[id] = { n, down: 0, gives: n > 3 };
-  for (let i = 0; i < n; i++) { const more = { squad: id, red: w.red && i === n - 1, i }; if (s.way === 'aimer') { place(g, w.who, x, side, more, [40, 220]); continue; } if (s.way === 'ground' || s.way === 'hatch') { const seat = FOES[g.lane.theme.cast[w.who] || w.who].seat || 10; const at = stand(g.world, x + i * 70, side, 40, 340, seat * 1.6); more.side = side; more.tilt = at.tilt; add(g, w.who, at.x + Math.sin(at.tilt) * seat, at.y - side * Math.cos(at.tilt) * seat, more); } else { const y = CY + w.y * (HALF - 60) + (s.way === 'drift' ? i * 90 * (w.y > 0 ? -1 : 1) : 0); add(g, w.who, right(g) + 30 + i * (s.way === 'hold' ? 60 : 34), y, more); } }
+  for (let i = 0; i < n; i++) { const more = { squad: id, red: w.red && i === n - 1, i }; if (STANDS.includes(s.way)) g.world.guests = g.foes.filter(f => !f.gone && STANDS.includes(f.way)); if (s.way === 'aimer') { place(g, w.who, x, side, more, [40, 220]); continue; } if (s.way === 'ground' || s.way === 'hatch') { const seat = FOES[g.lane.theme.cast[w.who] || w.who].seat || 10; const at = stand(g.world, x + i * 70, side, 40, 340, seat * 1.6); more.side = side; more.tilt = at.tilt; add(g, w.who, at.x + Math.sin(at.tilt) * seat, at.y - side * Math.cos(at.tilt) * seat, more); } else { const y = CY + w.y * (HALF - 60) + (s.way === 'drift' ? i * 90 * (w.y > 0 ? -1 : 1) : 0); add(g, w.who, right(g) + 30 + i * (s.way === 'hold' ? 60 : 34), y, more); } }
 }
 export const fire = (g, x, y, a, v = 150, r = 4) => { v *= LANE.pace.shot * swift(g) * deep(g, 'haste'); if (g.bullets.length < 60) g.bullets.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r, look: 'ember', t: 0, from: g.shooter, big: g.shooter === g.lane.boss?.kind || (FOES[g.shooter]?.r || 0) > 15 }); };
 export const to = (g, f) => Math.atan2(g.player.y - f.y, g.player.x - f.x); const seen = (g, f) => f.x < right(g) - 10 && f.x > left(g) + 10;
@@ -136,7 +138,7 @@ export function strikeShip(g, share, why) {
 }
 // Against the ground, a rock, a wall or what stands on them, as the author asked: the whole shield is gone, or the ship is lost if it has none. It is thrown back, so that it can leave.
 export function smash(g, why = 'wall') { const p = g.player, L = g.lane; if (p.inv > 0 || L.down > 0 || L.done) return false; if (L.guard > 0) { if (L.guard >= worth(g).hits) L.back = worth(g).mend; L.guard = 1; } return strikeShip(g, 1, why); }
-function scrape(g, back, side) { const p = g.player; if (!smash(g)) return; if (g.lane.down > 0) return; p.kx = -back * WALL.back; p.ky = -side * WALL.side; emit(g, 'crash', { x: p.x + back * 18, y: p.y + side * 8, soft: true }); }
+function scrape(g, back, side) { const p = g.player; if (!smash(g)) return; crashed(g); if (g.lane.down > 0) return; p.kx = -back * WALL.back; p.ky = -side * WALL.side; emit(g, 'crash', { x: p.x + back * 18, y: p.y + side * 8, soft: true }); }
 // Between two ships. The next one comes in from the left, by the nearest free row; with none left, the stream lets the run go.
 function reborn(g, dt) {
   const L = g.lane, p = g.player; p.x = left(g) + 60; if ((L.down -= dt) > 0) return; L.down = 0;
@@ -147,9 +149,9 @@ function reborn(g, dt) {
 // What the ship runs into breaks, if it is one of those that shots break.
 function plough(g, x, y) { let n = 0; for (const u of [-12, 0, 12]) for (const v of [-8, 0, 8]) if (g.world.tiles[Math.floor((y + v) / TILE) * MAP_W + Math.floor((x + u) / TILE)] === CRACKED) { chip(g, x + u, y + v, 1e9); n++; } return n; }
 function fly(g, ask, dt) {
-  const L = g.lane, p = g.player, W = worth(g); let x = ask.x || 0, y = ask.y || 0; const len = Math.hypot(x, y), v = (LANE.speed + LANE.faster * lv(g, 'speed')) * W.speed * ((p.mire = Math.max(0, (p.mire || 0) - dt)) > 0 ? QUEEN.honey.slow : 1), k = 1 - Math.exp(-18 * dt); if (len > 1) { x /= len; y /= len; } p.dir = 1; p.turn = 0; p.vx += (x * v - p.vx) * k; p.vy += (y * v - p.vy) * k; const fade = Math.exp(-7 * dt); p.kx *= fade; p.ky *= fade; p.inv = Math.max(0, p.inv - dt); L.ward = Math.max(0, (L.ward || 0) - dt);
+  const L = g.lane, p = g.player, W = worth(g); let x = ask.x || 0, y = ask.y || 0; const len = Math.hypot(x, y), v = (LANE.speed + LANE.faster * lv(g, 'speed')) * W.speed * ((p.mire = Math.max(0, (p.mire || 0) - dt)) > 0 ? QUEEN.honey.slow : 1), k = 1 - Math.exp(-18 * dt); if (len > 1) { x /= len; y /= len; } p.dir = 1; p.turn = 0; const held = L.caught ? dragged(g, x, y, dt) : null, z = held ? v * held.slow : v; p.vx += (x * z - p.vx) * k; p.vy += (y * z - p.vy) * k; const fade = Math.exp(-7 * dt); p.kx *= fade; p.ky *= fade; p.inv = Math.max(0, p.inv - dt); L.ward = Math.max(0, (L.ward || 0) - dt);
   // The ground has slopes: a graze pushes the ship aside, and it is a crash, like a wall in front.
-  const dx = (p.vx + p.kx + L.scroll + (L.wind || 0) * LANE.pace.wind) * dt, dy = p.vy + p.ky, hit = slide(g.world, p, dx, dy * dt, 17, 6); if (hit & 1 && dx > 0) { const by = [2, -2, 4, -4, 6, -6, 9, -9, 12, -12].find(d => !boxHits(g.world, p.x + dx, p.y + d, 17, 6)); if (by != null) { p.x += dx; p.y += by; scrape(g, 0, -Math.sign(by)); } else if (plough(g, p.x + 20, p.y)) smash(g); else scrape(g, 1, 0); } if (hit & 2) scrape(g, 0, Math.sign(dy) || 1); p.x = Math.min(p.x, right(g) - 40); p.y = clamp(p.y, CY - height(g), CY + height(g));
+  const dx = (p.vx + p.kx + L.scroll + (L.wind || 0) * LANE.pace.wind + (held?.x || 0)) * dt, dy = p.vy + p.ky + (held?.y || 0), hit = slide(g.world, p, dx, dy * dt, 17, 6); if (hit & 1 && dx > 0) { const by = [2, -2, 4, -4, 6, -6, 9, -9, 12, -12].find(d => !boxHits(g.world, p.x + dx, p.y + d, 17, 6)); if (by != null) { p.x += dx; p.y += by; scrape(g, 0, -Math.sign(by)); } else if (plough(g, p.x + 20, p.y)) smash(g); else scrape(g, 1, 0); } if (hit & 2) scrape(g, 0, Math.sign(dy) || 1); p.x = Math.min(p.x, right(g) - 40); p.y = clamp(p.y, CY - height(g), CY + height(g));
   // Caught between a wall and the edge of the screen: it goes to the nearest free place.
   if (p.x < left(g) + 34) { p.x = left(g) + 34; if (boxHits(g.world, p.x, p.y, 17, 6)) { plough(g, p.x, p.y); smash(g); for (let d = 0; d < HALF * 2; d += 4) { const at = [p.y - d, p.y + d].find(q => Math.abs(q - CY) < HALF && !boxHits(g.world, p.x, q, 19, 8)); if (at != null) { p.y = at; p.inv = Math.max(p.inv, 1.2); break; } } } }
   if (Math.hypot(p.vx, p.vy) > 20 || !L.trail.length) { L.trail.unshift([p.x - L.x, p.y]); L.trail.length = Math.min(L.trail.length, (LANE.option.most + 1) * LANE.option.gap + 2); }
@@ -171,7 +173,7 @@ export function stepLane(g, ask, dt) {
   for (const l of g.lashes) { l.t += dt * beat; if (l.tied) { l.x = l.by.x - (l.by.tip || 60); l.y = l.by.y + (l.off || 0); } else l.x += L.scroll * dt; if (l.by?.gone) { l.gone = true; continue; } if (!l.hit && l.t > l.warn) { l.hit = true; emit(g, 'lash'); } if (l.t > l.warn && p.x < l.x && Math.abs(p.y - l.y) < l.h + 4 && strikeShip(g, LANE.hit.strong, 'lash')) p.inv = Math.max(p.inv, 1.8); if (l.t > l.life) l.gone = true; }
   for (const t of g.world.traps) if (Math.abs(p.x - t.x) < 15 && p.y > t.y0 - 4 && p.y < t.y1 + 4 && trapState(g, t)[0] === 2) strikeShip(g, LANE.hit.strong, 'trap');
   for (const v of g.world.tongues) if (Math.abs(v.x - p.x) < v.span + 40 && tongue(g, v)?.path.some(([x, y]) => (x - p.x) ** 2 + ((y - p.y) * 1.3) ** 2 < (TONGUE.r + 8) ** 2)) strikeShip(g, LANE.hit.normal, 'flare');
-  for (const o of g.world.jaws) if (Math.abs(o.x - p.x) < 140 && pricks(g, o, p.x, p.y, 13, 5)) smash(g, 'jaws'); stepThings(g, dt); stepDrops(g, dt); if (g.world.jaws.some(o => o.from != null && L.t - o.from > 2.6)) g.world.jaws = g.world.jaws.filter(o => o.from == null || L.t - o.from < 2.6);
+  for (const o of g.world.jaws) if (Math.abs(o.x - p.x) < 140 && pricks(g, o, p.x, p.y, 13, 5)) smash(g, 'jaws'); stepThings(g, dt, pace); stepDrops(g, dt); if (g.world.jaws.some(o => o.from != null && L.t - o.from > 2.6)) g.world.jaws = g.world.jaws.filter(o => o.from == null || L.t - o.from < 2.6);
   gather(g, dt); if (g.state !== 'play') wake(g); tidy(g); return g;
 }
 // What is there to pick up.

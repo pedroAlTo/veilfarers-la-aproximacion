@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.50.1**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.51.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 95 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), los dos primeros capítulos del modo historia, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -199,6 +199,41 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - El efecto no actúa en el Slipstream, como las evoluciones; el daño extra sí.
 - Las naves que salen con el arma evolucionada tienen el efecto desde el principio.
 - Se explica en el hangar, al desbloquear la nave y en la carta de mejora. Primeros números: el autor los afinará.
+
+## Amber Combs y Red Wake: colmena, desguace y gancho (0.51.0)
+
+El autor mandó cuatro archivos sin texto: *VeilFarers-Colmena* («Colmena de ámbar»), *VeilFarers-Scrap-V5* («Desguace orbital») y *VeilFarers-Gancho* («Gancho articulado»). Rehacen las fases laterales 09 y 12, como la avenida rehízo la 08. **Que el desguace sea la 12 (Red Wake) es una suposición mía**; el nombre no cambia, su frase de entrada sí («Everything that comes in is taken apart. You came in.»).
+
+**Lo que dijo el autor**
+
+- «Las gotas de miel, no hagas mucho caso»: no hay goteo de miel en el decorado.
+- «El gancho lo vamos a usar para mecánicas»: «sale disparado y si te agarra intentará llevarte al suelo o techo (depende de dónde sale disparado). El impacto en sí no hace daño pero librarte de él es problemático. Puedes resistirte moviéndote en sentido contrario, y al poco tiempo se suelta, pero la nave tiene el movimiento restringido y es poco a poco arrastrada (si no haces esfuerzo por evitarlo la llevará a estrellarse)».
+- «Algunos elementos antiguos de ambas fases se pueden usar como decoración de foreground (paralax) o elementos individuales mientras tengan lógica en la colocación.»
+
+**Cómo es el terreno**
+
+- Cada fase es **un solo dibujo seguido** de suelo y otro de techo: tres piezas grandes de cada uno, encadenadas como en los visores del autor (tramos de 1024 píxeles, dos por unidad). Lo sólido es su perfil. Siempre quedan al menos 170 unidades de paso, y la sala del jefe es más alta.
+- **Piezas antiguas:** asentadas en el suelo o el techo como elementos sueltos (`stand`), y otras en sombra por delante, más rápidas que el terreno. En el desguace las de delante solo salen de abajo: colgadas del techo no tenían sentido.
+- **Muros:** en la colmena, de panal del autor (el mismo de la reina); en el desguace, balas de chatarra apiladas, que caen enteras.
+- **Enemigos de la colmena:** los voladores normales son ahora las cuatro abejas del autor, con la vida y el movimiento de los que sustituyen. Los tentáculos del panal siguen.
+- **Los jefes no cambian** (The Hive Queen y The Last Engine), solo su sala.
+
+**El gancho** (siete, alternando suelo y techo; números en `CLAW`)
+
+- Se abre y apunta 0,85 s. El último 0,3 deja de girar y sale recto: quien se mueve lo esquiva. Los disparos no lo rompen ni lo atraviesan.
+- **Atrapar no quita ni vida ni escudo.** La nave queda al 34 % de velocidad y el gancho recoge cadena, cada segundo más deprisa. Si llega a su pared, choca, y eso cuenta como cualquier choque con el terreno (el escudo, o la nave).
+- **Empujar en sentido contrario** lo frena casi del todo; a los 1,3 s de esfuerzo suelta. Soltar el mando deshace el esfuerzo. Después, 1,4 s sin que otro pueda atrapar.
+- *Electroimán* (cinco): baja y sube cada 6 s, golpea a quien toca y siempre deja paso por debajo. *Trituradora:* sus cuchillas y rodillos giran, sin más daño que el del suelo. Estas dos son propuestas mías a partir de su visor.
+
+**Torretas de todas las fases laterales:** las del techo se dibujan boca abajo, y las dos que el autor pintó colgando (`bioturret`, `laserturret`; lista `HUNG` en `view.js`) se dan la vuelta en el suelo. Ya no se amontonan unas sobre otras.
+
+**Dónde está**
+
+- `scripts/yards.py`: importa los paquetes (`python3 -I scripts/yards.py <colmena> <desguace>`, 8 s). Escribe `src/art/stages/09` y `12` y `src/data/strip-map.js`. Recorta, reduce y ajusta el color a la luz del juego (`TINT`) para que se vea como en los visores; no pinta nada.
+- `src/data/strip.js` (`STRIP`, `CLAW`, `MAGNET`), `src/rules/strip.js` (el terreno y dónde van ganchos e imanes), `src/rules/lane-claws.js` (gancho e imán), `src/draw/strip.js` (el dibujo). En `src/data/lane.js`, `strip` marca las dos fases.
+- Los módulos antiguos de techo y suelo de la 09 y la 12 se han borrado. `scripts/modules.py` los volvería a escribir: no pasarlo para esas dos.
+- Ocho sucesos de sonido nuevos (`claw*`, `magnetdown`, `bale`), con sonidos que ya estaban; se cambian en la mesa.
+- Pruebas: `tests/strip.test.js`. El piloto (`tests/lane-bot.js`) aprendió a esquivar el gancho y a resistirse.
 
 ## Imagen congelada en una sala secreta (arreglado en 0.50.1)
 
@@ -770,10 +805,10 @@ Datos en `src/data/lane.js` (números, guion, `THEMES`, jefes), siluetas en `lan
 | Solar Forge | 06 | Tentáculos de lava (0.38.0), lenguas de fuego y bordes que arden | The Crucible (llamaradas) |
 | The Overgrowth | 07 | Helechos, serpientes, muros | The Nightbloom (aspira) |
 | The Eclipse Way (antes *Sunken Procession*) | 08 | Avenida al aire libre y sala del templo (0.50.0, sección propia): columnas, monumentos, sierras | The Ouroboros (cruzar el hueco del anillo) |
-| Amber Combs | 09 | Tentáculos (0.37.0), muros | The Hive Queen (rayos, abejas y miel) |
+| Amber Combs | 09 | Colmena de ámbar (0.51.0, sección propia): tentáculos (0.37.0), muros de panal, abejas | The Hive Queen (rayos, abejas y miel) |
 | Cold Storage | 10 | Láseres, pistones | The Archivist (saca torretas) |
 | Abyssal Trench | 11 | Coral, serpientes | The Lurker (espiral de luz) |
-| Red Wake | 12 | Alas rotas, sierras, pistones | The Last Engine (aspira) |
+| Red Wake | 12 | Desguace orbital (0.51.0, sección propia): ganchos, electroimanes, balas de chatarra | The Last Engine (aspira) |
 
 - **Máquinas** (`src/rules/lane-machines.js`; números en `AIMER`, `PISTON`, `SERPENT`, `PRESS`; cuántas, en `MACHINES` y en `has` de cada escenario):
   - *Torreta articulada:* sigue a la nave, marca su línea, **deja de girar** y dispara. Se destruye. Su haz es `energy.beam`, el del juego: el autor dijo que la animación por partículas del ejemplo era orientativa, no copiarla.
@@ -964,8 +999,10 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - En la 0.21.0: 10 regiones vistas en navegador con sus colores nuevos; la página de dirección de arte (vista del juego, controles, deshacer, copiar); teñir cuesta unos 3 ms por enemigo y hasta 15 los más grandes, una vez por región. Sin comprobar: partida larga jugada a mano y tarjeta gráfica real.
 - En la 0.23.0: los 21 grupos de pruebas; en navegador, los rayos, las abejas, la cúpula, la miel cayendo, en el suelo y sobre la nave, varios disparos cargados, el hangar, y el botón de borrar. Las reglas de los 57 disparos cargados se prueban en Node; en imagen solo se vieron seis. Sin comprobar: partida larga a mano, tarjeta gráfica real y sonidos nuevos de oído.
 - En la 0.50.0: la avenida entera en navegador a 1366, 1600 y 2560 de ancho, las puertas, la sala, una compuerta y el jefe; dibujarla tarda lo mismo que otra fase lateral. Los 47 grupos de pruebas. Sin comprobar: partida a mano y tarjeta gráfica real.
+- En la 0.51.0: las dos fases en navegador a 1100, 1600 y 2560 de ancho, el gancho de suelo y de techo en todos sus pasos, los muros y las dos salas de jefe; dibujarlas tarda lo mismo que otra fase lateral. Los 48 grupos de pruebas. El piloto llega al jefe tantas veces como antes. Sin comprobar: partida a mano, tarjeta gráfica real y sonidos de oído.
 
 ## Pendiente
+- **Evaluar la 0.51.0 con el autor:** si el desguace va en Red Wake, la fuerza del gancho (`CLAW`), y el electroimán.
 - **Plan del autor antes de Godot (24-12).** Hecho en la 0.20: fase lateral y jefes. Las oleadas están bien como están: no añadir más. **Arte (0.21):** revisión aplicada. La dirección de arte está cerrada desde la 0.22.1; ahora el autor rehace las naves con ese estilo.
 - **Evaluar la 0.23.0 con el autor:** si el arranque sin taller es demasiado duro, si los once jefes por piezas agobian lo justo. Quitar *Reset progress* cuando lo diga.
 - Los textos de desbloqueo de naves que nombran a un jefe cuentan por región, así que valen con cualquiera de los dos.

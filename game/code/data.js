@@ -582,6 +582,7 @@ define(['exports'], (function (exports) { 'use strict';
   // The twelve places it can go through: one for the whole stage, with its own creatures, its own machines and its own boss.
   //   `art`: its modules and pieces (art/stages, lane-masks.js, lane-solid.js, lane-rigs.js). `place`: region whose sky and light it uses.
   //   `tusk`: what comes out of its floor and ceiling. `has`: how many of each thing, over MACHINES. `cast`: who plays each part of SCRIPT there.
+  //   `strip`: its floor and its ceiling are one drawing from end to end (strip.js), and on it stand pieces of the old set (`stand`: which ones and how large, 1 at most); `swarm`: which bee plays each part of SCRIPT; `bales`: its walls are bales of scrap.
   //   `open`: it begins in the open air, over an avenue (avenue.js), with these things; `has` is then for what is left, under a roof.
   const THEMES = [
     { art: '01', place: 'threshold', name: 'Slipstream: Drowned Docks', text: 'A shipyard that kept growing after its builders died.', boss: 'harvester', tusk: [], has: { beams: 2, saws: 3, pistons: 3, presses: 2, jaws: 0 }, cast: {} },
@@ -592,17 +593,18 @@ define(['exports'], (function (exports) { 'use strict';
     { art: '06', place: 'forge', name: 'Slipstream: Solar Forge', text: 'The star is awake. Fly through its flares, or under them.', boss: 'crucible', tusk: ['prop6'], has: { icicles: 9, stalks: 7, tongues: 7, heat: 9, jaws: 0, saws: 2, pistons: 1, serpents: 0 }, cast: { scout: 'saw', dart: 'lancet', blade: 'lancet', redeye: 'kiln', disk: 'kiln', ironclad: 'smelter', gunner: 'dread' } },
     { art: '07', place: 'garden', name: 'Slipstream: The Overgrowth', text: 'Nobody has pruned it in a thousand years.', boss: 'nightbloom', tusk: ['prop3'], has: { teeth: 5, jaws: 0, serpents: 3, walls: 3, pistons: 0 }, cast: { scout: 'briar', dart: 'beetle', wasp: 'mosquito', blade: 'briar', redeye: 'flytrap', disk: 'flytrap', ironclad: 'orchard', barrier: 'flytrap', gunner: 'behemoth' } },
     { art: '08', place: 'temple', name: 'Slipstream: The Eclipse Way', text: 'They built it to keep the sun inside.', boss: 'orrery', tusk: ['prop3'], open: { isles: 8, columns: 6, saws: 2, pistons: 1, serpents: 1, presses: 0, walls: 0, jaws: 0, cores: 4 }, has: { columns: 1, saws: 1, presses: 1, pistons: 0, serpents: 0, isles: 0, walls: 0, jaws: 0, cores: 1, gates: 0 }, cast: { scout: 'horus', dart: 'brood', wasp: 'horus', blade: 'fang', redeye: 'umbra', disk: 'umbra', ironclad: 'ziggurat', barrier: 'fang', gunner: 'dread' } },
-    { art: '09', place: 'hive', name: 'Slipstream: Amber Combs', text: 'They have heard you. All of them.', boss: 'mandible', tusk: [], has: { stalks: 12, jaws: 0, serpents: 0, walls: 3, pistons: 0, presses: 0 }, cast: { scout: 'lancet', dart: 'beetle', wasp: 'mosquito', blade: 'sickle', redeye: 'beetle', disk: 'carapace', ironclad: 'horn', barrier: 'sickle', flak: 'bioturret', rock: 'spikeball', boulder: 'virus', gunner: 'behemoth' } },
+    { art: '09', place: 'hive', name: 'Slipstream: Amber Combs', text: 'They have heard you. All of them.', boss: 'mandible', tusk: [], strip: true, stand: [['prop3', .9], ['prop5', .85], ['prop4', .9], ['prop6', .8]], swarm: { scout: 'exploradora', dart: 'obrera', wasp: 'recolectora', blade: 'guardiana' }, has: { stalks: 12, isles: 6, saws: 0, jaws: 0, serpents: 0, walls: 3, pistons: 0, presses: 0 }, cast: { scout: 'lancet', dart: 'beetle', wasp: 'mosquito', blade: 'sickle', redeye: 'beetle', disk: 'carapace', ironclad: 'horn', barrier: 'sickle', flak: 'bioturret', rock: 'spikeball', boulder: 'virus', gunner: 'behemoth' } },
     { art: '10', place: 'datavault', name: 'Slipstream: Cold Storage', text: 'Every light here is somebody it has already read.', boss: 'archivist', tusk: ['prop3'], has: { beams: 4, jaws: 1, saws: 2, pistons: 3, presses: 2 }, cast: { scout: 'checksum', dart: 'vector', wasp: 'vector', blade: 'checksum', redeye: 'vector', ironclad: 'stack', gunner: 'dread' } },
     { art: '11', place: 'reef', name: 'Slipstream: Abyssal Trench', text: 'The coral opens as you pass. It is not for you.', boss: 'shellback', tusk: ['prop6'], has: { jaws: 3, serpents: 3, walls: 2, pistons: 0, presses: 0 }, cast: { scout: 'finned', dart: 'urchin', wasp: 'finned', blade: 'lure', redeye: 'urchin', disk: 'iris', ironclad: 'helix', barrier: 'lure', flak: 'bioturret', rock: 'spikeball', boulder: 'virus', gunner: 'leviathan' } },
-    { art: '12', place: 'graveyard', name: 'Slipstream: Red Wake', text: 'The crew left. The engines did not.', boss: 'turbine', tusk: ['prop5'], has: { jaws: 1, saws: 3, pistons: 3, presses: 2, beams: 1 }, cast: { scout: 'mauler', dart: 'hook', blade: 'mauler', redeye: 'sentry', ironclad: 'mutiny' } },
+    { art: '12', place: 'graveyard', name: 'Slipstream: Red Wake', text: 'Everything that comes in is taken apart. You came in.', boss: 'turbine', tusk: ['prop5'], strip: true, bales: true, stand: [['prop6', 1], ['prop5', 1], ['prop3', .9]], has: { claws: 7, magnets: 5, isles: 4, walls: 2, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0 }, cast: { scout: 'mauler', dart: 'hook', blade: 'mauler', redeye: 'sentry', ironclad: 'mutiny' } },
   ];
   // The other Gullet, at the end of the long throat (throat.js), and much harder. `deep`: how many times more life has all of it (`hold`), how much larger its squadrons are (`more`) and how much faster its ships and its shots go (`haste`); what stands on the way keeps to the pace of the ship, as everywhere.
   // Its tentacles are never at rest. What it leaves when its boss falls: `prize`, `cores` (times those of any other) and `credits`.
   const DEEP = { ...THEMES.find(t => t.art === '03'), id: 'deep', name: 'Slipstream: The Under-Gullet', text: 'What gets this far is not chewed any more.', has: { ...THEMES.find(t => t.art === '03').has, teeth: 8, stalks: 13, saws: 3, walls: 3 }, deep: { hold: 1.8, more: .5, haste: 1.3, prize: ['jewel', 'elite', 'relic'], cores: 3, credits: 200 } };
   // What moves in a stage, unless its place says otherwise. `walls`: blocks that shut the way until they are shot. `isles`: loose ground in the middle.
+  // `claws`: hooks that are shot from the floor or the ceiling and drag the ship; `magnets`: they come down and go back (strip.js, lane-claws.js).
   // `presses`: two columns with a saw at each end; they never break, and the way between them moves. `heat`: modules whose edges burn. `stalks`: tentacles that look for the ship (stalks.js). `icicles`: they hang and fall, of ice or of lava rock (icicles.js). `teeth`: mouths, open or closed, of teeth or of roots; `columns`: of energy, from the ground (teeth.js).
-  const MACHINES = { saws: 2, pistons: 2, serpents: 1, presses: 1, isles: 4, walls: 2, jaws: 2, cores: 5, gates: 1, beams: 0, tongues: 0, heat: 0, stalks: 0, icicles: 0, teeth: 0, columns: 0 };
+  const MACHINES = { saws: 2, pistons: 2, serpents: 1, presses: 1, isles: 4, walls: 2, jaws: 2, cores: 5, gates: 1, beams: 0, tongues: 0, heat: 0, stalks: 0, icicles: 0, teeth: 0, columns: 0, claws: 0, magnets: 0 };
   // A module of the author, of floor or of ceiling, is 200 units long. `room`: least height left between the two. Pieces are drawn at `scale` units for each pixel.
   const MODULE = { wide: 200, room: 165, quiet: 128, scale: .5 };
   // The cannons that aim: seconds of each part of their cycle. From `lock` on it does not turn any more: the ship can leave its line.
@@ -682,6 +684,56 @@ define(['exports'], (function (exports) { 'use strict';
   };
   // What stands in front of the action there: how wide the monuments of the temple are, in units, what is always left free over them, and which of its loose pieces they are.
   const MONUMENT = { wide: [170, 235], free: 172, pieces: [0, 1, 2, 4, 5, 6] };
+
+  // The stretches of «Colmena de ámbar» (09) and «Desguace orbital» (12), as the author left them: [ceiling, floor, mirrored, mirrored, size, size],
+  // and how far each piece comes out of its edge: a byte every 4 pixels of the viewer, in steps of 2. Written by scripts/yards.py.
+  const STRIPS = {
+    '09': {
+      rows: [[2, 2, 0, 0, 2, 2], [0, 0, 1, 0, 1, 1], [1, 1, 0, 1, 0, 1], [2, 0, 0, 1, 1, 0], [1, 2, 1, 0, 2, 2], [0, 1, 0, 0, 2, 1], [2, 1, 0, 1, 1, 1], [0, 2, 1, 1, 0, 0], [1, 0, 0, 0, 1, 2], [0, 0, 0, 0, 2, 1], [2, 2, 1, 1, 2, 1], [1, 1, 0, 1, 1, 0]],
+      techo: [
+        'NTY3PEREREZKTk5SUlJSUlBRVFlmbHJycnJycGxqaGdnaGtra2xucXp/f39/f4CChIiSmJqoqKioqKWhnpmWkIyIhYB8enh2dnZ0dXZ5fn5+gIOKi4uLi4qBenZ0cnJraGVkZGBeXFpaWVlZVlJOSUpMTlB0dHR0cm9ta2poZmRiYmBcWlhXVlZWVlZYWFhYWFRSUFBNSklIRkRERENCQkRGRkhISEhIREJBQT47Ojo6NjU0NDMzMjAuLi4uLi4uLi4tLC0uMDBDQ0NDQ0A9OjY0MjAuLCwrKioqKissLS8vMDEzMzMzMzIxLisoJiYkIyIiIiIiIiQkJigpKSoqKioqKCUjIiEgICAgICAgICAiIiIjJCYmJiYmJSMiISAfHh4cHBwaGhoaGhkZGhoaGhobHBweHh4eHh4dHBoaGBgXFhYWFRQUFBQUFBQUFBQUExIQDw4ODg4ODg4MDAoKCAgGBA==',
+        'AAA3UlJSUlJQUFBGPjs8PDw8PDwsKiopKSoqKiooJCQkISIjJSg6Ojo8QENERkhMUlJUVldXV1dVVFJGQkA+Pj4+Pj47Ojo6OTY1NDEwMDA0NDU2Ojo6Ojo5ODg4Ojs9QUFBQUFBWVlZWVlYNisoJSQkIyAeHBwcS0tLS0tLS0pIRkRCQkJCQkJCQkJAPDo4ODc2Nzg6Ojo6OjgyMDI6Ojo6PD5AREpKSktOTlBQUFBQUExJRkRDQz46OTg4NzcsKiooKCYkIiMkJigoKCguLi4uLiwsLDBDQ0NDQ0JDRERGTExMTE5TU1RYW1tcXF5iaGhoaGhmYmBgYF9gYGBgYGBgYGBgbGxsbW9xcXR6gICAgICAgIGDhoqkpKSkpJuXlJGOjo6OiISBgH5+foKDg4aLi4uLjZKSkpKSkY2KiIaGhoaGhoOAfHh2dXR0dHRxbmxqaGhqa2tra2piVlJSUjYAAA==',
+        'AgSzs7Ozs6+qqKSgnpuamJeJhoSAfoWJioqKiomGYmJiYoCGiYyPlJWVlZWUkI2KhoA4OFxgZGdqampqamhmZGJgWykpKSkpKywsLC0uMjQ0NDQ1NjhAQUFBQUFAQEJMUFBQUFBNSklDPTw8OTg3ODk6PT09PT03MzAuLCsqKigoKCgoKCgoKCgqKy0wNkxNTU1NTEtHREFAPz4+Pj4/QURISEhISENEREZIS05WVlZYXGRoaGhoZmBcR0RBQD4+Pjw4NjQyMTAwMTQ4Ozs7Ozo2MjAwMDI0NTY3Nzc3NzY0NDIyLiwsLS4xMjQ2O0JISEpMUlRUVFRUVFNSUE1IRUNCQiwrKi0yNDc3ODo6Ojo5NjU1NTU1NTFEREREREJCQD4+PDw6ODY2Njg5Ojw/QkZHR0hMT09PT05JRkNBQD48Ojg2NTY3Oj5ERUVFRT42MzQ4Pj5AREZJTVZaXFxcXFU6Ag==',
+      ],
+      suelo: [
+        'Dg4ODxAQERITExMTExIRERAQEBAQERESEhISExQUFBYWFxgYGBgYGBcWFxgaGx0fISMkJSYmJiYmIiIjJCYmJiYmJiYmJiYmKCgqLC0uMDEyNDQ0NDQwMDI1Njg6PD0/QEJDREVGSEpMTE5PUFJSVFRWVlZWVkJBQD8+Pz8/Pz9AQEJCREZGRkZGQ0JBQkJCREZHSUpLS0tLSklISEhJSkpLTExOTlBSU1RXWmZpa25wcnR2dnZ2dmhmZmZgXl5eXl5cWlpZWFhZWlxcXl5eXl5TUVBRUlJUVlhYWFhYWFhYWlpcYGJiYmJiYF9gYmRoa294enx+gICAgIB2dXZ2eHp8fn5+foCBg4aIi46TlpaWlpaYmJiYmHh6f39/f39/fn18fX6AhYaIjIyMjIyLioiIipKUuLm5ubm5uLe2tbS0srKwsK6urKysrKytsLCyv7+/v7++vLu5t7WysK6mop6cmQ==',
+        'KCgoKCgpKiorLC0uMDIzNTY4ODg5Oz5AREdKTVBSVFZYWFhYWE5OUFFTVVdZWlxcXFxeYGFiZGZqb3J0dnh5e36BhIeKjI2PkJKSkpKEhIaIiYuNj5CRkpSWlpiYmJiYmZueoKSnqqyusLK1uLq8vb6+vr6goJKKhoJ+fHp6enp5dnRycnJxcG9veHh4eHh3c25lYF5eXl1cWlhWVFJQTU1MSkdEQ0JBQEBAQEBAQUJDREVGRkhISEhISEhIR0ZGRURERFBQUFBQT01LSEZDQD4+Ozk3NjU1NTU0MjIwLy4uLCwsLC00NDQ0NDQyLywqKCYmJiYmJiYmJSQjIiIhICAfHh4eHh4gICEiIiIiIiEgICAiJiYmJiUjIR8eHBwcGxoaGBgYGBgYGBgYGRoaGhoaGhkYGBYWFhQUFRUVFRUUExISEhEQEBAQEBESEhISEhISERAQEBAPDg4ODg4ODg4ODg==',
+        'FxgYGBgYGRkaGhobHB4eHx8fHx4dHR4eHyAgISIiIiMjIyMjIyMjIiIiIiEgICAhISIiIyQlJigqLC8yNDU1NTUzMTAwMDEyMjQ2ODg4ODk6PkRGSElLTE5QUFBQUFBISEhISUpMTk5OTk5OTk5QUFJUVVhcYGVoaGhoaGBeXFpaWVpaXF5iZGRkZGRkZGZoa3R2eHp8fX6AgoOEhoaGhoZ2dXR0dHR0dHNycnN0dnZ4eXp6enp6cnBvbm5tbGxrbGxtbm5wcHBwcHBvbm5sa2hmYFxaWlpaWlhWVFRTU1RUVFRUVFZWWFhYWFJNSkpISEhIRkREQ0RERklJSUlKTFVWWFpcX2BiYmJiYlRSUkpGQ0JAPz4+Ozo4ODs7Ozs6Ojg4NzY2ODhAQEBAQD49Ozo4NjIwLSsqKCgmJiYlJCIiJCYmJiYkIyIgIB8fHh4eHBwbGhoaGhsbGxsbGxoaGBgYFw==',
+      ],
+    },
+    '12': {
+      rows: [[0, 1, 0, 0, 1, 1], [1, 0, 1, 0, 0, 2], [2, 2, 0, 0, 1, 0], [0, 1, 0, 1, 1, 1], [1, 2, 1, 0, 2, 1], [0, 1, 0, 0, 1, 2], [2, 0, 0, 1, 0, 0], [1, 2, 1, 1, 1, 1], [0, 1, 0, 0, 1, 1], [2, 0, 0, 0, 2, 2], [0, 1, 1, 0, 1, 0], [1, 2, 0, 1, 0, 1]],
+      techo: [
+        'DAwMDQ4OEBIUFBQVFRYWFhYWFxgYGBgcHBwcHBwcHigqKlVWVlZWVlQrKywsLCwsLCwtLS0tLS4vMDM+PkBCRE5PUFFSUlJSU1ZWV1pqamxubm5ubm5tampcXl5eXl5eXl5eXl5eXl5dXFxaVk5OSUZGRkZcXFxcXEZGRkZGfoCKjI6QkpSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSVlZWVlZKQjoqAfkJCQkJDQ0NDQ0J1dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnRDSEtMTE1OUVJTVmBjaGlsb3BwcHBwcG5ramhnZmZlZGNgXltYTkxMTExMTExMTEpJSEhIRkNCQiIiIiIeHBsbGxsbGBcWFhkZGRkZFhQUFBQTEg4ODQwM',
+        'ABwhIiIjJygoKiorLCwsLDEyMzw8PDw8PD4+QEBAQUJCQkVOTk5OT1FSUlJSUlBQUlRYWFhYXGBiYmJiZWVlZWViYmJkbHR2d3d4eHh4eHZ2dXRxcXJ4foKFhYWFhIRubm5ubm5ubm5ubm5ubm5ubm5ubm5ubnBycnJydHR0dHR0gICAgICFhYaGhoaHiIiIiIiGhoaGhoWCgH57mJiYmJiUlJSUlJKQjo6Ogn98eHR0dHR0c3JycnJyco+Pj4+Pjo6LiYmJiYiEfnx2dnd6e3t7e3t4eXl5eXh+goSGhoiKioqLjIyMjIuKioiIiIeGhoaGhYWFhYSEgn13eHuKioqKiop4dnRsaWhoaGhoaGVkZGNjYmJiYlZWVlZWVlZVVVRPRkREREFAQD4+PDw8PDw8MjIsLCwsLCoqKSgoIyIiIRwA',
+        'JSYoKSoqKioqKioqKisrKysrKiotLS0tLCwsLCwqNTg4ODg4QkJCQkROTlBSUlJSUlFPTkJAQUNERkhKSktMTFZWVlZWSkpMTk5OkpOUlJWWlpaWlpaWlZWVlZWVlZWVlZWVlZWVlZWVlZWWlpaWlpaWlpSSkZB4cFNTXmVtfH6Ah4iIi4yXm5ubm5uajIx8enl5eXl5eHh4eHh4eHiCiIiIiIiIh4iIio2Ojo6Ojo6Ojo6Ojo6KiIiHhYWFhIB+fn5+fnx4eHh4eHh6enp6ent7e3t5eXl4dmpqamphX15eXl5eXluAnp6enqCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgn56dnJyagH5IREREPjw6Ojw8RkxOTk5OTks2LiwsLCsrNTU1NTU1KSkpKSkpKSkpKSkpKCgm',
+      ],
+      suelo: [
+        'HBwcHFdYWFhYWVpaXWxtbW9weHh4eHh6enp6eXh4eHd2dnZ2dnZ3eHh4gICAgICAgHh4eHh4eHh4enx8fH2EhISEhISEfXx8fHx+gYSHjo6OjpCQlpyenp6enp+fn6CgoKCgoLCwsbGysrO2tra2sbCwrq6urq6urq6ura2tra2tpaWko6Ojo6OioaCghoWEgoKCgoKCgomKioqKioqJgoGAgIB/fnx6eHd2dnZ2dnZ2dnZ2dXV2dn1+fn5+fn52dXR0dHRzcnBwbm5ubm5ubWxsa2pqamtycnJycnJycmpqamppaWhoaGdmZmVlZWVlZWVlZGRlbG1tbW1tbGxlZGRkY2JiYmJiYmJhYWFhYGBgYGBgYF9eXl5eXl5eXl5eXl5eXl5eXl5eXl5dXV1cXFxcXFxcXFxbW1taWlpaWlocHBwe',
+        'GxsbGxsbGxsbGxsbGxsbGxsbGxwcHBwgJCYqKioqKioqKioqKioqKy4xMTExMTg4ODo7QklKS0tLS0pKSUhISEpKS0tLS0pKSEZaWlpaWlpaW19gZGZoaGhrbGxsbGxsa2ppaWlpaWloZ2dqbG9yc3R0dHR0cm5ubGtqaGhqampqampqamiCgoKCg4OIiImMjI+SkpKSkpCQkJCSkpKSkpKQkKanyMjIysrKysrKyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIztDQ0dLS0tTW19jY2NjX1tXSzMzKysrKysnIxr6+vr6+vr6+vr61tbW1tLSysKyamZeWlpaWlnR2e3t7e3t6enp6cGRjYlZWVlZWVVRUVVZWVlZSSUNCQkEsKigoKCgoKCgoKCgmIyAeHBwcHBwcHBwcHBwc',
+        'AAAhIiIiIiIiIiIiIiIiJCcpLC0uLi4wNDg6PD0+Pj4+P0BAQEBCRUZISkxOUFBQUFBQUVJUVFRUVFRVVVZWVlZYW1xfYmRmZ2hqamxub3BydHR0dHR1dXV1dXVqZ2ZmZmZmZmZmZmZnaGpsbXBxdHR0dHR0dHR0dXh6fH6AgoKCgoKCgoKCgoKCg4ODg4ODg4ODgYKCgoKChYiKjI6QkZKUlZaYmZqampqampqampqampqam5ycnZ6en6CgoKCgoKCRkZKUl5iYmJiZnJ6jrKysrKyssLC0tLS0tK6ur6+vr6+vr6+vrq6ur7a2tra2tra2tq+vr6+vr66urq2sqqmqqqqqqqqqqaiopqenp6enp6empqSjoqCcmpiYmJiWkJCQkI+Pj46Ojo6Ojo2LiIaCfnhxZiYlJSIiIiIiIiIiIgAA',
+      ],
+    },
+  };
+
+  // The two side stages that are one single drawing from end to end, as in the viewers of the author: «Colmena de ámbar» (VeilFarers-Colmena), place 09, and «Desguace orbital»
+  // (VeilFarers-Scrap-V5) with its «Gancho articulado» (VeilFarers-Gancho), place 12. Their stretches and the outline of their pieces are in strip-map.js (scripts/yards.py).
+  // Measured as in those viewers: pixels, two for each unit. A stretch is `step` long, and its pieces, `wide`, go over those of its neighbours.
+  const STRIP = {
+    step: 1024, high: 1088, band: 430, room: 340, quiet: [1, 24], // `room`: least height left between floor and ceiling. The first stretch and those of the hall of the boss are low
+    // `at`: where a piece begins; `shift`: how much further its floor does. `sizes`: what is seen of it, by its size, and in the `hall`. `out`: how much of it stays beyond the edge. `cut`: how its two ends are cut, to fit in the next ones. `lip`: the rim that is always there.
+    '09': { wide: 1420, tall: 399, whole: false, at: -198, shift: 205, out: 25, sizes: [280, 343, 399], hall: [225, 215], cut: [34, 201], lip: 0 },
+    '12': { wide: 1296, tall: 432, whole: true, at: -136, shift: 120, out: 0, sizes: [368, 398, 430], hall: [290, 270], cut: [12, 122], lip: 38, sunk: [0, 40, 0], ship: 0, crusher: 1, calm: 2 },
+  };
+  // The hook of the scrapyard, in the pixels of its author (gancho.js), drawn at `k` units for each. It aims, locks, is shot in a straight line and, if it catches the ship, takes it to the wall it came from.
+  // The blow does nothing. While it holds, the ship goes at `slow` of its speed and is dragged at `pull` units a second, more with each second (`more`, up to `most`); pushing against it leaves only `grip`, and after `free` seconds of that it lets go.
+  const CLAW = {
+    k: .31, base: 92, link: 39, head: 211, palm: 150, rest: [1, 0], // links that hang from it while it waits: from the ceiling, and from the floor
+    near: [-50, 215], turn: .95, aim: .85, lock: .3, v: 470, reach: 350, wait: 2.3, back: 230, r: [25, 19],
+    slow: .34, pull: 58, more: 46, most: 175, grip: 56, free: 1.3, spare: 1.4,
+  };
+  // The magnet: `cycle` seconds; it waits, comes down, holds and goes up, as in the viewer. `free`: units always left under it. Half its width, its height and half that of its cable, in units.
+  const MAGNET = { cycle: 6, down: [1.6, 2.8], up: [3.6, 5.4], low: 235, free: 118, half: 43, high: 50, cable: 6, light: [.55, 3.8] };
 
   // Written by scripts/honey.py from the author's kit: size, pivot and radius of the bulb of each piece, in pixels of its picture.
   const HONEY = {
@@ -1307,36 +1359,6 @@ define(['exports'], (function (exports) { 'use strict';
         'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAoAAAAACwAAAAALAAAAAAsAAAAACwAAAAALAAAAAAsAAAAAGwAAAABboAAAABuAAAAAG4AAAAAbgAAAABuAAAAAO8AAAAA7wAAAAHvgBgAA++AfAAH78H8AAfv//wAB+///P//////////////////////////////////////////////',
       ],
     },
-    '09': {
-      top: [
-        '//////////////////////////////////////////////////+f////9w////9iB////iAH/2/+IAf+L/ggD/wF+CAP8ATwAA4gAPAAHAAA+AAYAAAwABAAADAAEAAAMAAgAAAgAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-        '/////////////////////////////////////////////+f/////R/////5H////8gf/+//wB3/gj+AGP+CP4AQ/wAvAAB/AA4AAHgABAAAOAAEAAAwAAQAADAABAAAEAAEAAAQAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-        '///////////////////////////////////////////////j/////+H/////4H/////gf////2A////2IGf///QAY///IABD//8gAAM//gAAAj/+AAAAP/4AAAAH4AAAAAOgAAAAAwAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-        '//////////////////////////////////////////////////7H/////EP////4Af////AA/3z+EAD+KHwQAPQIYAAA8AhgAADwAEAAAOAAQAAAwABAAACAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-        '///////////////////////////////////////////////////v/+///4//5//////l////J2D///wGIP//+AQAf//wAAA//+AAAC//cAAAD/9gAAAP/kAAAAP8AAAAAHAAAAAAYAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-        '////////////////////////////////9/////9H////+gf/////x/////8H/////gf/7//+B34H//0GLAH//yQMAC//QAQAB//AAAAGf4AAAAR/gAAAAH+gAIAAf8AAgAB/gADAAf4AAHAF/AAAfAf8gAA///4AAB//4AAAD//AAAAD//AAAAA4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-        '//////////////////////////////////P/////4P/////gf////+A////34GP//+fn////52P////mIf///+QAH///gAAd///gAAj//CAAGP/8AAA5//+AAf//PwAB3/98AAOf//gABxf/8AAAH//4AAAf//gAAH//ngAAf/+PAABP/geAAHn8AAAB8fwAAACAPAAAAAAeAAAAABOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-        '///////////////////////////////////////////////////9//z///D/6H//5Pfof//+92H///zmI////MQH///+gAEL//4AAAD//AAAA//8AAAH//wAAB//+AAAf//AAAD//8AAAf//AAAD//4AAAAB8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-        '//////////////////////////////////////////////////////////////////////+P/2///4/+L///B/wX//8H+Bf//w/wF///n+Af////AB////+AD/////gP////+B/////wD////4AH////gAO///cAALP/1gAAM/8QAAAz/iAAADPwAAAAB+AAAAAX4AAAAB/wAAAAH8AAAAA8AAAAAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-        '/////////////////////////////////////////////+f/////5/////9H////+gf////yB3////AGP///4AQ////gAB///+AAH///8AAf///5AB////+AH////+AP////8A//8fAABv8xAAAEfgEAAAAYAQAAAAABAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-        '/////////////////////////////////////////////////////+P/////4f/////g/////2B////+IH////QAf///4AD////gAP///yAAZ///AABD//8AAEP//gAAA//+AAAD//4AAAP//gAAAz/8AAADf/4AAIP//gAA3//4AAB///AAAD//5AAAH//4AAAD//AAAAGDwAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-        '////////////////////////////////////////////////////////////////z//////P/37//8H+KH//6fwIfH/88Ajw///wCPn///AA////+AH////4H/////Af////8A/////4Af////AB///74ADn/+HAAGP/wQAAAP/AAAAAf8AAAAAPyAAAAAfgAAAAB+gAAAAP+AAAAAP4AAAAADwAAAAADgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-      ],
-      bottom: [
-        'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAhjwAAAHf+AAAA//wAAAT//AAAD//8AAAP//yBgz///4cHf///35//////////////////////////////////////////////////////////////',
-        'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAj4AAGAP/wAAwx//AAGH//+AA4///8AH////wIf////hn////+H////+4/////zz/////D/////8P/////gf////4B/////AH////4Af////gd/////Bn/////Pf/////////////////////////////////',
-        'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAAAAAB4AAAAAEAAAAAAgAAAAACAAAAAAwAAAAAHAAAAAA8AAAAADgAAAAB+AAAAAH4AAAAA/gAAAAD+AAAAAf4AAAAJ/gAAAD//EAAAP/4gAAB///DA4f///8f///////////////////////',
-        'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAGAAAAAA4ABwAADgA+AAB+MPwAAH4//4AA////gAH////4B/////gf/////v////////////////////////////////////////////////',
-        'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAHgAAAAAOAAAAAA/PAAAAD/oAAAw//AAABz/+AAAD//gAAAH/+AAAAf/5gAAD//8AAg+//wAGA/+YAA4D/5gADi//uABeX//4AH9///8Af////8B//8AAAP//wBgR///4cH////////////////////////////////////////////////',
-        'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAAf/8AAAH//4AAB///gAAH//4AAC//+gAAf//wAAD//4AAAP/+gAAA//4AAAH//+SAAf///8AA////wAB///+AAf///gAAj//8AAA///4AgP///wGD////A4f///+Dh////9eP//////////7//////H/////8P/////gf////4B////+AH////4Hf////wZ///////////////////////////',
-        'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAGAAAAAAwAAAAAfgAAAAB/wAAACf/4AAgZ//gAGPv/+AA5O//8ADov//8Bfj///4H8////gf3////B+f///8H4////w/j////z+Jf//+f4n/////j/////+f/////////////////////////',
-        'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAfvQAAAAf/gAAAD//gAAD///AAA3/AeAAAf0AYAAD/AAwAA/wABAAH/AAEAAn8AAAAgfxAAAGD/MAAA4f/wAADhP/6ABeB//8AH4B//8AfgH//+B+F///8H4////w////nAP////4D/////7///////////////////////////////////',
-        'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwAAAAADwAAAAAH8AAAAAf8AAAABfgAAAAB+AAAAAT8AAAAAP+AAAAA/8AAACD/8YAA4f/5wAH3///gA////+AH/////AP////+A/////4P////4A/////AH///58A////jwT///+HD/////4/////////////////////////////////////////////////////////////////////////////////',
-        'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAjAAAAAEcAAAAARwAAAADP4AAAAJ/+AAAAn/4AAAH//gAAAf//wAAD///+AAP///4AA////wAP////gD////+AP////8B/////wP/////hv////+H////84/////xz/////D/////8P/////gf////wB////+AH////4Af////gd/////Bn/////ff/////////////////////////////////',
-        'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgMAAAAP8cAAAH//4AAA//+QAAH//8AAB3//4AAGD//4AA4F//gACAA/8AAQAB/wABAAD/AAIAAP+AAgAAf4AEAAB/wAwAA//AHCAD/wA4OEf/ADgf//8B+A///gH4A//4A/gBf/AD+AAMYGf4AAAA//wAAAD/+IEDg//5hx+P////P//////////////////////////////',
-        'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4AAAAAPAAAAAP4AAAAD/gAAAAH6AAAAAfgAAAAD8gAAAB/wAAAAP/AAABj/8EAAOf/4cAB///74AH////wD/////gf////8B/////wIf////gg////+GD5///A4PP//4Dhb//8D+M//+gH5///gB/////J////////////////////////////////////////////////////////////////////',
-      ],
-    },
     '10': {
       top: [
         '/////////////////////////////////////////////////////////////////////////////////////////////37////+PH////4Yf////hg////yEB////AAH///4AAP///AAAf//4AAAm/RgAACQwEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
@@ -1395,36 +1417,6 @@ define(['exports'], (function (exports) { 'use strict';
         'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGgAAABAwAAAAOP0AAAP5/eAAA+//4gAA/////Bv////9N/////cn////f8/////+P//////r/////3D/////4X/////uP////zxv///+eP////n5////8fH////7///////////////////////////////////////////////',
         'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAA/gAAAAH/AAAAB//QAAAP//wAAA//+AAAD///AAAf//0AAD///gACfx/+AAP+D/8AA/4M/4AH/gN/gB/8A//AN+QB/8An5AH/wM/EDP/AP+Av/4Hvtr//gHef//+B55///gXvj//8Zz+///xOf///vFf//g//9///H/////+////////////////////////////////////////////',
         'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAABAAAABQtAAAAX+wAAABv7SAAAD/PQAAB//7AAAH/+YAAAP//IAAH//+AAB///gAAP//+4AD////gD////+B/////0Mf////8nf////85////+Pf/////p/////nP/////5w/////uDP///z8f///+eD/v///4f8P/////x//////////////////////////////////////////////////',
-      ],
-    },
-    '12': {
-      top: [
-        '//////////////////////////////////////////////////////////////////////////////////////8f/////x/////8H/////gPM///+A8z///+ByA///4HAB//4AaAH//gAoAOPwAAAAMeAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-        '/////////////////////////////////////////////////////////4/////+A////+QB////wAH///8AB/8b5wA/xxDGAH+AAAYAf4AABABIAAAEAAAGAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-        '//////////////////////////////////////////////////////////////+P////1wf////WA////tYD//8c0AH//wzgAf/8DOAB//ADwAH/8AGAA//2D4AH/8YAgA7cAACAHYAAAIAzAAAAAGYAAAAARgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-        '////////////////////////////////////////////////////7/4//45H+j//xgfqev8GB+pS/gIH59L4AAcHoPAABxPg8AAADwDwAAAMALAAAAABgAAGAAGAAAYAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-        '////////////////////////////////////////////////////////////////////////////////7/////8H/////wf////gAt///+AAf//+AAAH//AGAAff4AYAB9/AAAAHj4AAAD+/wAAAfx+AAAB4f4AAAAH/AAAAB/8AAAAH/AAAAAfgAAAAA4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-        '/////////////////////////////////////////////////////////////////+/xxn//x+AGF/+H4AQD/gcAAAP/xwABP//gAAA//8AAA///gAAH//8GAH///AYAH8ngAAB8AAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-        '////////////////////////////////////////////////9wf////WA////NIB///s4AH//+bgAf/38cAB//cfgAf/xwfP///gAf///+ACf///4AB////GAF///8YAB///wAAn//8AAC///gAA9v/gAAAH/8AAAAX/gAAAA/+AAAAf/wAAAB/+AAAAf/4AAAAf/AAAAF/wAAAAf+AAAAD/wAAAAP+AAAAB/AAAAAHgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-        '///////////////////////////////////////v+j//jkfqO/8GB+pS/AIH5//7/gfz////h/7///8H/f///wcD////BwP///4AA////AAH///wAAf///gGA///+AYD////AAP///4AA///+AAD//+AAAB//4AAAB//gAAAP/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-        '//////////////////////////////////////////////////////////////////////////////////////8f/////x/////8H/////gf////+A/////+D/////4H////8Af////gB////+AP////4B7////AAIf//4AAh///AAAP//4AAAf//gAAD//+AAAP//wAAB/eAAAAH44AAAA/BwAAAH4DgAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-        '////////////////////////////////////////////////////////////////x/////8D/////gH////+A/8f//wHzx//8A+AD//mf4AP//9/AA////gGD////wYP////gB/////gH//4KHAf//AIAA/vgAAAAEYAAAAAJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-        '//////////////////////////////////////////////////////////////////////////////////////8e/////wzXf//8DPcf//gE1h//8ALyA//2E+IH//YN4AH/4AfAAf/AAIAB/4AAgAf/AACAB/4AANA//AAA+n/4AAB///gAAB///AAAf//4AAAL//AAAAP/gAAAAD8AAAAAdgAAAABmAAAAAEQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-        '//////////////////////////////////////////////////////5////n+j///0fqP//mR+p//84H79//9gcH///Xxxv//7P4H////5Af////0A/////+B////84D////wAH///+AAf///4AA////8ADf//54ADD/4AAAAP/gAAAA3/AAAADf4AAAANfwAAAAd/AAAAAD+AAAAAH4AAAAAPwAAAAAfgAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-      ],
-      bottom: [
-        'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8AAAGA+AAABwPwA0Cf//8HgT///46H/////5/////////////////////////5//////n////+Gf////4Z/////hn////+Ef/////L//////////////////////////////////////////////',
-        'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/8AAAD//4AAA//8AAAH/4oAAA/8CAAAH/AAAAA/8BAAAf9wEAAB/RAgAAH5DMAAA/EAAAAD4AAACAHgAAAQBGAAACgEYAAAeAxgAADwKED4AOBbK+ABwF//8APHv//8F7/////////////////////////////',
-        'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAHAAAAA88ADAAP/gAwAB/+AHAAH/4B+AAH/APwAZ/4BeAB//gP4B//mL/gP/+Y//B//5n/////kf/////L//////////////////////////////////////////////',
-        'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAn4AAAAH/AAAAA/AAAAAfwAAAAB+AAAAD/4AAAAf/EAAAA/53AAAH/n/AA//mf+In/+Z/////5n/////kf/////L//////////////////////////////////////////////',
-        'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAD8AAAAA/gAAAAH+AAAAA/wAAAAP/AAAAA/+AAAAH/gAAAA/0AAAAD/AAAAAf6AAAgP//AAGD//gAA4f/+AAfj///j5+P//9+H5////+fP/////4j/////n/////mf////+Z/////5n////+Ef////4L/////n////////////////////////////////////////',
-        'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/gAAAP/8AAAB//8AAAD//+AAB///8AA////wAH////AA////8AAP///wAB////AAH///8AA////wAH////Ag////4GD////A4P///8fj////h+/////n//4gAAf/wAAAB5/AQAADnECAAAGEHwAAAYAAAAABgAAAQBEAAADgHIAAAeA/4eADgW//gA8Hf//gXv//////////////////////',
-        'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAD+AAAAA/8AAAAf/wAAAD/+AAAAP/gAAAB/4PgAgH9D+AGA/0/4A4D/X+AfgH4/AB+A/z4AH4H/PwAfw/++AP4H///n/gf///fmB///yeYH////5g/////kP/////L//////////////////////////////////////////////',
-        'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHgAgAAH4AGAf//8A4D//4Afg///AB+H//EAH4//8gAff/+AAB5g/4AADgH/8AHGB//8B+ZH//7L5n/////kf/////L//////////////////////////////////////////////',
-        'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAB+BgAAAD8MAAAAH7gAAAAf+AAAAA/+AAAAD//4AAAH//4AAA///wAAD///wAAX///gHn///xAP////wAX////gHf////A7////+Hv////8/////////////////////////////////5/////nn////+Gf////4Z/////hn/////Ef/////L//////////////////////////////////////////////',
-        'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAB+AAAAAP8AAAAB/4AAAAH/wAAAA+PAAAAH46AAAA+CgAAADwIAAAAeAAAAAD4EAAAAfiQAAAD+2AAAAf//AIAB//+Ch4H////+A/////gH////8A////8Af///9AB///4kAH7/7AMA/H+ABAD4HwAJAXg/gB4BGA9gPgGYDgB8Axg4APgCEHwE8BbL/g3gd///3+/v//////////////////////////////////',
-        'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAADx4AAAAv/8AAAf//4AAAf//wAAD//+AAAev/4AABQv/wAAAEH+AAAAwf+AAAHgf4AAAeB/4AwDwH/8HAXBf/84B4D///gLh//f+D+H///4P9////A/////5H/////i/////mP////+Z/////5n/////kf/////L//////////////////////////////////////////////',
-        'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAH4AAAAA/AAAAAH4AAAAA/gAAAB38AAAANfwAAAA3+AAAADf8AAAAP/gAAAw/+AAAN///ngA////8AH///+AA////4A/////wH/////I////////////////////+f/////x/////5//////n/////mf////+Z/////5n/////kf/////L//////////////////////////////////////////////',
       ],
     },
   };
@@ -2152,6 +2144,14 @@ define(['exports'], (function (exports) { 'use strict';
   "toothdown": [["golpe_viscoso",0.4,0.8,0,0.12]],
   "toothwarn": [["scratch_003",0.2,0.45,0,0.15]],
   "toothsnap": [["golpe_roca",0.45,1.25,0,0.1],["clank",0.25,0.7,0.4]],
+  "clawaim": [["clank",0.22,1.7,0.3],["scratch_003",0.2,0.6,0,0.1,0.1]],
+  "clawshot": [["thruster",0.3,1.5,0.5,0.1],["clank",0.35,1.05,0.5]],
+  "clawgrab": [["clank",0.6,0.8,0.9],["close_002",0.3,0.5]],
+  "clawmiss": [["golpe_roca",0.3,1.1,0,0.1],["clank",0.2,1.2,0.4]],
+  "clawslip": [["clank",0.4,1.35,0.5],["open_004",0.25,0.7]],
+  "clawslam": [["golpe_roca",0.5,0.7,0,0.1],["clank",0.3,0.6,0.5]],
+  "magnetdown": [["maximize_008",0.16,0.5],["thruster",0.14,0.5,1.2]],
+  "bale": [["exp_escombros",0.3,1.2,1,0.12],["scratch_001",0.24,0.5,0,0.15]],
   "sting": [["thruster",0.4,1.4,0,0.1],["golpe_viscoso",0.25,1.3,0.12]],
   "spit": [["golpe_viscoso",0.22,1.6,0,0.15]],
   "columnwarn": [["thruster",0.12,1.7,0.6,0.1]],
@@ -2248,6 +2248,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.CELL = CELL;
   exports.CHARGED = CHARGED;
   exports.CLASSIC = CLASSIC;
+  exports.CLAW = CLAW;
   exports.COLUMN = COLUMN;
   exports.COLUMNS = COLUMNS;
   exports.CORES = CORES;
@@ -2297,6 +2298,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.LOSS = LOSS;
   exports.LURKERS = LURKERS;
   exports.MACHINES = MACHINES;
+  exports.MAGNET = MAGNET;
   exports.MANTIS = MANTIS;
   exports.MASKS = MASKS;
   exports.MAX_LEVEL = MAX_LEVEL;
@@ -2348,6 +2350,8 @@ define(['exports'], (function (exports) { 'use strict';
   exports.STALK = STALK;
   exports.STALK_PIECES = STALK_PIECES;
   exports.STRIDE = STRIDE;
+  exports.STRIP = STRIP;
+  exports.STRIPS = STRIPS;
   exports.STYLES = STYLES;
   exports.SURGE = SURGE;
   exports.SWEEP = SWEEP;

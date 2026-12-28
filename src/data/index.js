@@ -9,6 +9,8 @@ export * from './regions.js';
 export * from './style.js';
 export * from './lane.js';
 export * from './avenue.js';
+export * from './strip-map.js';
+export * from './strip.js';
 export * from './honey-frames.js';
 export * from './stalk-frames.js';
 export * from './stalks.js';

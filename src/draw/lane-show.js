@@ -25,6 +25,7 @@ export function createLaneShow({ A, Nn, E, S, energy, ring, line, box, block, la
   // Which of the 47 squares each block takes: it depends on the ones round it, corners included.
   const SQUARES = [0, 1, 2, 3, 19, 4, 5, 6, 38, 7, 23, 39, 55, 8, 9, 137, 10, 11, 27, 139, 155, 12, 76, 13, 77, 141, 205, 14, 46, 78, 110, 15, 31, 47, 63, 79, 95, 111, 127, 143, 159, 175, 191, 207, 223, 239, 255], ROUND = [[0, -1], [1, 0], [0, 1], [-1, 0], [1, -1], [1, 1], [-1, 1], [-1, -1]], PAIR = [3, 6, 12, 9];
   function blocks(g, P) {
+    if (g.lane.theme.strip) return; // strip.js, queen-show.js
     const { X0, Y0, W, H } = window_(), w = g.world, y0 = MID - LANE.half, at = (tx, ty) => ty < y0 || ty >= MID + LANE.half || w.tiles[ty * MAP_W + tx] === CRACKED; for (let tx = Math.floor(X0 / TILE / 2) * 2; tx <= (X0 + W) / TILE; tx += 2) for (let ty = y0; ty < MID + LANE.half; ty += 2) { if (!at(tx, ty)) continue; const i = ty * MAP_W + tx; let m = 0; ROUND.forEach(([a, b], k) => { if (at(tx + a * 2, ty + b * 2) && (k < 4 || (m & PAIR[k - 4]) === PAIR[k - 4])) m |= 1 << k; }); const worn = w.hp.get(i) < GROWTH.hp; cell(P, worn ? 49 : SQUARES.indexOf(m), (tx + 1) * TILE, (ty + 1) * TILE, 32); if ((tx * 7 + ty * 11) % 5 === 0) lamp((tx + 1) * TILE, (ty + 1) * TILE, 60, [.9, .9, 1]); }
   }
   // A cannon: the barrel turns on the axis of its support, and the support goes over it. The one that is alive has an eye.

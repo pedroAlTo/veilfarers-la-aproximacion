@@ -1,5 +1,6 @@
 // The light of the Hive Queen: the rays of her eyes, her honeycombs open, and the honey: the author's drops, honeycombs and splashes.
-import { HONEY, QUEEN } from '../data/index.js';
+import { HONEY, QUEEN, LANE, GROWTH } from '../data/index.js';
+import { MAP_W, MID, TILE } from '../rules/world.js';
 import { bringAll } from './pictures.js';
 const MOST = .42; // units for each pixel of a piece
 export function createQueenShow({ A, Nn, E, energy, line, box, lamp, puff, X, Y }) {
@@ -49,6 +50,8 @@ export function createQueenShow({ A, Nn, E, energy, line, box, lamp, puff, X, Y 
   }, drops(g, foes, time) { // of the tentacles of the honeycomb stage: the drop that swells at the tip, and those that fly
     if (!asked) fetch(); for (const [x, y, u] of foes) { piece('esfera', X(x), Y(y), .1 * smooth(u), 0, 1); lamp(x, y, 40 + u * 60, [1.8, 1.1, .25], u); }
     for (const o of (g.lane || g.snares).drops || []) { if (o.hit) { const u = o.t / .45; piece(o.hit === 'ship' ? 'impacto' : 'suelo', X(o.x), Y(o.y), .13 * (.6 + .6 * smooth(u * 3)), 0, 1 - u * u); lamp(o.x, o.y, 80, [1.8, 1.1, .25], 1 - u); continue; } piece('hilo', X(o.x), Y(o.y), o.r / 30, Math.atan2(o.vy, o.vx) - 1.5708, 1, o.r / 30 * (.8 + Math.sin(o.t * 18) * .06)); lamp(o.x, o.y, 90, [1.8, 1.1, .25], .9); }
+  }, wall(g) { // the walls of the hive are of her honeycombs, one over another: those that are half broken have a piece less
+    if (!asked) fetch(); const w = g.world, x0 = X(0), wide = A.canvas.width; for (const [i, hp] of w.hp) { const tx = i % MAP_W, ty = Math.floor(i / MAP_W), x = x0 + (tx + 1) * TILE; if (tx & 1 || (ty - MID + LANE.half) & 1 || x < -40 || x > wide + 40) continue; const n = (tx * 7 + ty * 13) % 6; piece(hp < GROWTH.hp ? 'arco' : 'panal', x, Y((ty + 1) * TILE), .235, n * 1.047 + (ty % 5 - 2) * .06); }
   }, coat(g, time) {
     // Covered in honey: over the hull, with what is left of it under the ship.
     const p = g.player; if (!(p.mire > 0)) return; const x = X(p.x), y = Y(p.y), u = time * 2 % 1, all = Math.min(1, p.mire * 4); piece('cubierta', x - 3, y - 6, .19, 0, all, .15 + .018 * Math.sin(time * 8)); piece('perlas', x - 28 - 20 * u, y + 9, .09, 0, 1 - u); lamp(p.x, p.y, 70, [1.6, 1, .2], all * .7); box(E, x - 30, y + 25, 60, 3.4, '#1d1408'); box(E, x - 30, y + 25, 60 * p.mire / p.mired, 3.4, '#ffc24a');
