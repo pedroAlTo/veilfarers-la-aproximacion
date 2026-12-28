@@ -5,6 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { newGame, step } from '../src/rules/game.js';
 import { story, skipTo, wake, newTale, press, stepTalk, HOUR, TIES } from '../src/rules/tale.js';
 import { again, pack, unpack, SEED } from '../src/rules/tale-save.js';
+import { uncover } from '../src/rules/secrets.js';
 import { choose, voices, CHAT } from '../src/rules/chatter.js';
 import { ONE, DUOS } from '../src/story/chapter-one.js';
 import { TWO } from '../src/story/chapter-two.js';
@@ -39,3 +40,8 @@ test('el guion: todos tienen retrato, caben en el visor, siempre se puede callar
   const art = f => existsSync(new URL(`../src/art/comms/${f}.webp`, import.meta.url)); for (const who of Object.keys(CAST)) { if (!CAST[who].holo) assert.ok(art(who), who); if (!['hero', 'heroine'].includes(who)) assert.ok(art(who + '-holo'), who); } assert.ok(art('static') && art('console') && art('faces'));
 });
 test('fuera de la historia no cambia nada', () => { const g = newGame({ seed: 7 }); assert.ok(!g.tale && !g.places && !g.hold); for (let i = 0; i < 120; i++) { g.pending = []; g.state = 'play'; step(g, {}); } assert.ok(!g.talk && !g.hush); });
+test('todo lo que hay por el suelo en la historia y en sus salas secretas tiene dibujo', () => {
+  const read = f => readFileSync(new URL(`../src/draw/${f}.js`, import.meta.url), 'utf8'), art = read('art'), view = read('view'), pieces = read('mission-show').match(/const OWN = \[(.*?)\]/)[1], loop = view.slice(view.indexOf('for (const o of g.items)')), before = loop.slice(0, loop.indexOf('sprite(S[o.kind]'));
+  for (const g of [story('hero', 'Kai'), skipTo('belt', 'hero', 'Kai'), skipTo('graveyard', 'hero', 'Kai')]) { for (const s of g.world.secrets) if (s.region === g.here) s.rooms.forEach((q, i) => uncover(g, s, i)); const kinds = new Set(g.items.map(o => o.kind)); if (!g.here) assert.ok(kinds.has('clearance'));
+    for (const k of kinds) assert.ok(new RegExp(`S\\.${k} = `).test(art) || pieces.includes(`'${k}'`) || before.includes(`o.kind === '${k}'`), k); }
+});

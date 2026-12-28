@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.50.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.50.1**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 95 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), los dos primeros capítulos del modo historia, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -199,6 +199,14 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - El efecto no actúa en el Slipstream, como las evoluciones; el daño extra sí.
 - Las naves que salen con el arma evolucionada tienen el efecto desde el principio.
 - Se explica en el hangar, al desbloquear la nave y en la carta de mejora. Primeros números: el autor los afinará.
+
+## Imagen congelada en una sala secreta (arreglado en 0.50.1)
+
+El autor, en el capítulo 1: «el mapa no avanza pero oigo los disparos y los enemigos muriendo». Pasaba en la segunda sala secreta de Threshold Station (debajo de la sala del jefe), desde la 0.48.0.
+
+- **Causa:** el pase escondido de la historia (`clearance`) lo dibuja `door-show.js`, pero el bucle general de objetos de `view.js` también lo intentaba con una imagen que no existe. El error saltaba antes de enseñar el fotograma: las reglas y el sonido seguían y la imagen se quedaba quieta.
+- **Arreglo:** ese bucle se lo salta. Además, `view.draw` envuelve ahora a `view.paint`: si algo no se puede dibujar, se enseña lo que haya y el siguiente fotograma empieza limpio. **Un objeto nuevo sin dibujo ya no puede congelar la pantalla**, pero hay que darle el suyo: lo vigila `tests/story-2.test.js`.
+- **Comprobado en navegador:** el sitio exacto con el equipo de su captura, las tres salidas del muelle, y un barrido de todas las regiones con sus salas secretas abiertas (72 a 144 puntos en cada una), sin más casos.
 
 ## The Eclipse Way: la avenida y el templo (0.50.0)
 

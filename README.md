@@ -89,6 +89,8 @@ Naves del autor con alabeo, nuevas o para cambiar el dibujo de una: `python3 -I 
 
 `node tests/bot.js 1 8 1 1 vanguard`: el piloto automático juega las semillas 1 a 8. Con el cuarto número a 0 elige las mejoras al azar; el último dato es la nave.
 
+Un objeto nuevo necesita su dibujo en `src/draw/`. Si le falta, la partida sigue y el error sale en la consola del navegador; la imagen ya no se congela.
+
 ## Origen
 
 - Los dibujos salen de las láminas aportadas por el autor (carpeta `art/`). Las piezas de la interfaz, también del autor, las prepara `scripts/kit.py`.
