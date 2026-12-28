@@ -9173,6 +9173,40 @@ void main(){
     };
   }
 
+  // What is seen when something is picked up: light that closes on the ship, of the colour of the thing, and a spark that flies to what it has improved. Only light, by code.
+  const LAMP$1 = Object.fromEntries(Object.entries(TONES$1).map(([id, [, mid]]) => [id, [1, 3, 5].map(i => parseInt(mid.slice(i, i + 2), 16) / 255 * 1.7)])), ease$1 = u => 1 - (1 - u) ** 3, DULL = '#93a5b5';
+  function createGainShow({ E, energy, ring, line, lamp, puff }) {
+    const now = [];
+    const mote = (px, py, a, r, long, col, w) => line(E, px + Math.cos(a) * r, py + Math.sin(a) * r * .7, px + Math.cos(a) * (r + long), py + Math.sin(a) * (r + long) * .7, col, w);
+    // `aim`: where something of the glass is, in units of the picture, or null.
+    function spark(o, px, py, aim) {
+      const v = (o.t - data.GLEAM.wait) / data.GLEAM.fly; if (v < 0 || v > 1) return; o.at ||= aim(o.to); if (!o.at) return; o.from ||= [px, py];
+      const [x1, y1] = o.at, [x0, y0] = o.from, far = Math.hypot(x1 - x0, y1 - y0) || 1, spot = v => { const u = v * v * (1.6 - .6 * v), side = Math.sin(u * 3.1416) * Math.min(60, far * .16); return [x0 + (x1 - x0) * u + (y1 - y0) / far * side, y0 + (y1 - y0) * u - (x1 - x0) / far * side]; };
+      const [x, y] = spot(v), [bx, by] = spot(Math.max(0, v - .03)), d = Math.hypot(x - bx, y - by) || 1; E.globalAlpha = Math.min(1, v * 8); energy.comet(o.tone, x, y, (x - bx) / d, (y - by) / d, 1.25); E.globalAlpha = 1;
+    }
+    return {
+      clear() { now.length = 0; },
+      react(e, g) { const o = data.gleamOf(e, g); if (!o) return; const twin = now.find(q => q.tone === o.tone && !q.fly && !o.fly && !q.dull === !o.dull && q.t < .15); if (twin) { twin.size = Math.max(twin.size, o.size); return; } now.push({ ...o, t: 0, turn: now.length * 1.3 + (g.time * 7) % 6.283 }); if (now.length > 6) now.shift(); },
+      draw(g, { px, py, time, dt, moving, aim }) {
+        const p = g.player;
+        // While the weapons fire twice as fast the ship is warm, and in the last two seconds it flickers.
+        if (g.over > 0) { const end = g.over < 2 ? .5 + .5 * Math.sin(time * 16) : 1; energy.burst('orange', px, py, 34 + Math.sin(time * 9) * 3, time * .7, (.16 + .05 * Math.sin(time * 7)) * end * Math.min(1, g.over * 2)); if (moving && Math.random() < .35) puff({ look: 'spark', x: p.x - p.dir * 20 + (Math.random() - .5) * 16, y: p.y + (Math.random() - .5) * 18, vx: -p.dir * (60 + Math.random() * 90), vy: (Math.random() - .5) * 50, life: .35, c: '#ffb347' }); }
+        for (const o of now) {
+          if (moving) o.t += dt; const life = o.dull ? data.GLEAM.dull : data.GLEAM.life, u = o.t / life, z = o.size;
+          // Nothing gained: a few grey specks that go out as they fall.
+          if (o.dull) { if (u < 1) { E.globalAlpha = .55 * (1 - u); for (let i = 0; i < 6; i++) { const x = px + Math.cos(o.turn + i * 1.05) * (20 + u * 9), y = py + Math.sin(o.turn + i * 1.05) * 13 + u * u * 22; line(E, x, y, x, y + 2.4, DULL, 1.3); } E.globalAlpha = 1; } continue; }
+          if (u < 1) {
+            const [, mid, hot] = TONES$1[o.tone], k = ease$1(u), fade = (1 - u) ** 1.5; energy.burst(o.tone, px, py, (24 + 16 * u) * z, o.turn, .5 * fade); lamp(p.x, p.y, 70 + 80 * z, LAMP$1[o.tone], fade);
+            if (z > .7) ring(px, py, (56 - 32 * k) * z, mid, 1.5, 0, 1, .66, .55 * Math.min(1, u * 6) * (1 - u)); E.globalAlpha = Math.min(1, u * 8) * (1 - u * u); const n = Math.round(12 * z); for (let i = 0; i < n; i++) mote(px, py, o.turn + i / n * 6.283 + k * .9, (62 * (1 - k) + 9) * z * (.8 + (i * 7 % 5) * .1), 7 * (1 - u) + 1, i % 3 ? mid : hot, 1.4); E.globalAlpha = 1;
+            if (o.wave) ring(px, py, 24 + (o.wave - 24) * u, mid, 2.2, 0, 1, 1, .4 * (1 - u));
+          }
+          if (o.fly) spark(o, px, py, aim);
+        }
+        for (let i = now.length - 1; i >= 0; i--) if (now[i].t > (now[i].fly ? data.GLEAM.wait + data.GLEAM.fly : now[i].dull ? data.GLEAM.dull : data.GLEAM.life)) now.splice(i, 1);
+      },
+    };
+  }
+
   // What the story mode puts in its places, with the drawings that there already are: the ships that went still, those who sleep, the light with no keeper and the launch.
   const COLD = '#7fc8ff', GREEN = '#7dffb0';
   function createTaleShow({ A, Nn, E, S, energy, ring, line, disc, lamp, sprite, puff, X, Y, on }) {
@@ -9598,7 +9632,7 @@ void main(){
       for (let i = 0; i < 4 + r * .5; i++) { const a = Math.random() * 6.3, v = 50 + Math.random() * 190; puff({ look: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: .2 + Math.random() * .45, delay: late, c: look === 'veil' ? '#ff9cf0' : i % 3 ? '#ffb347' : '#fff3c8' }); } if (r > 9) for (let i = 0; i < r / 3; i++) { const a = Math.random() * 6.3, v = 20 + Math.random() * 70; puff({ look: 'chip', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: .5 + Math.random() * 1.5, life: .6 + Math.random() * .7, c: look === 'veil' ? '#51299a' : ['#3b5262', '#6f8b9b', '#292634'][i % 3] }); }
     }
     function event(g, e) {
-      fusions.react(e); evolved.react(e); if (e.type === 'fusion' && e.rank === 1) { wave = { x: e.x, y: e.y, t: 0, k: 1.6, gold: true }; }
+      fusions.react(e); evolved.react(e); gains.react(e, g); if (e.type === 'fusion' && e.rank === 1) { wave = { x: e.x, y: e.y, t: 0, k: 1.6, gold: true }; }
       if (e.type === 'drip') for (let i = 0; i < (e.hit ? 12 : 7); i++) puff({ look: 'spark', x: e.x, y: e.y - 2, vx: (Math.random() - .5) * 170, vy: -40 - Math.random() * 130, life: .3 + Math.random() * .2, c: i % 3 ? '#a8ff4a' : '#f4ffd0' }); if (e.type === 'snap' || e.type === 'hangar') cam.shake = Math.max(cam.shake, e.type === 'snap' ? 11 : 4); if (e.type === 'snap') { wave = { x: e.x, y: e.y, t: 0, k: 1 }; } if (e.type === 'retch') cam.shake = Math.max(cam.shake, 12); if (e.type === 'spat') { cam.shake = Math.max(cam.shake, 9); wave = { x: e.x, y: e.y, t: 0, k: 1.3 }; for (let i = 0; i < 26; i++) puff({ look: 'spark', x: e.x, y: e.y, vx: (Math.random() - .5) * 420, vy: (Math.random() - .5) * 300, life: .5, c: e.kind === 'hangar' ? '#ffb347' : '#a8ff4a' }); }
       if (e.type === 'boom') { const look = data.FOES[e.kind]?.veil ? 'veil' : 'fire', big = data.FOES[e.kind]?.boss || e.kind === 'player' || e.kind === 'devourer'; if (e.kind === 'generator') for (let i = 0; i < 5; i++) explode(e.x + (Math.random() - .5) * 60, e.y + (Math.random() - .5) * 44, 12, 'fire', i * .07); explode(e.x, e.y, e.r, look); if (e.kind === 'wreck') for (let i = 1; i < 4; i++) explode(e.x + (Math.random() - .5) * e.r * 3.4, e.y + (Math.random() - .5) * e.r * 2.4, e.r * (.45 + Math.random() * .4), 'fire', i * .11); if (e.r > (e.kind === 'wreck' ? 30 : 18)) cam.shake = Math.max(cam.shake, big ? 11 : 4); if (big) { for (let i = 0; i < 22; i++) explode(e.x + (Math.random() - .5) * 190, e.y + (Math.random() - .5) * 74, 12 + Math.random() * 16, i % 3 ? look : 'fire', i * .075); wave = { x: e.x, y: e.y, t: 0, k: 1.6 }; } else if (e.r > (e.kind === 'wreck' ? 40 : 14) && !wave) wave = { x: e.x, y: e.y, t: 0, k: .5 }; }
       if (e.type === 'blast' && e.small) { puff({ look: 'flash', c: 'orange', x: e.x, y: e.y, r: e.r * 1.1, life: .16, a: Math.random() * 6 }); puff({ look: 'fire', x: e.x, y: e.y, r: e.r * .55, life: .26 }); } else if (e.type === 'blast') { flashLamp(e.x, e.y, e.r * 4, [2, 1, .4], .22); puff({ look: 'fire', x: e.x, y: e.y, r: e.r * .8, life: .38 }); for (let i = 0; i < 6; i++) puff({ look: 'spark', x: e.x, y: e.y, vx: (Math.random() - .5) * 240, vy: (Math.random() - .5) * 240, life: .3, c: '#ffb347' }); }
@@ -9638,7 +9672,7 @@ void main(){
       for (const c of CRACKS.slice(0, n)) for (const [w, col] of [[5, '#2f8a1c'], [2.2, '#b8ff6a'], [.9, '#ffffff']]) { E.globalAlpha = glow; E.strokeStyle = col; E.lineWidth = w; E.beginPath(); c.forEach(([a, b]) => E.lineTo(x + a * f.dir, y + b)); E.stroke(); } E.globalAlpha = 1; if (f.open > 0) energy.burst('green', x + f.dir * 6, y, 40 + Math.sin(time * 12) * 8, time * 3, .9);
     }
 
-    const pic3 = { a: A, n: Nn, e: E }, tools = { A, Nn, E, S, energy, ring, line, disc, box, block, lamp, sprite, puff, X, Y, on, turned, window: () => ({ X0, Y0, W, H }) }, showPower = createPowerShow(tools), showMissions = createMissionShow(tools), fusions = createFusionShow(tools), showPortals = createPortalShow(tools), showDoors = createDoorShow(tools), showWard = createWardShow(tools), queen = createQueenShow(tools), stalks = createStalkShow(tools), avenue = createAvenue({ ...tools, scale: () => R }), strip = createStrip({ ...tools, scale: () => R }), sounder = createSounderShow(tools), tales = createTaleShow(tools), ice = createIceShow(tools), teeth = createToothShow(tools), rigs = createRigShow(tools), mantis = createMantisShow(tools), wreck = createWreckShow({ ...tools, rigs: { piece: (...a) => rigs.piece(...a) } }), belly = createBellyShow(tools), hangar = createHangarShow(tools), arms = createWeaponShow(tools), arsenal = createArsenalShow(tools), evolved = createEvolutionShow(tools, arsenal.tools), showFleet = createFleetShow(tools, arsenal.tools), showPart = createBossShow(tools), lane = createLaneShow(tools), acts = createActsShow(tools);
+    const pic3 = { a: A, n: Nn, e: E }, tools = { A, Nn, E, S, energy, ring, line, disc, box, block, lamp, sprite, puff, X, Y, on, turned, window: () => ({ X0, Y0, W, H }) }, showPower = createPowerShow(tools), showMissions = createMissionShow(tools), fusions = createFusionShow(tools), showPortals = createPortalShow(tools), showDoors = createDoorShow(tools), showWard = createWardShow(tools), queen = createQueenShow(tools), stalks = createStalkShow(tools), avenue = createAvenue({ ...tools, scale: () => R }), strip = createStrip({ ...tools, scale: () => R }), sounder = createSounderShow(tools), tales = createTaleShow(tools), ice = createIceShow(tools), teeth = createToothShow(tools), rigs = createRigShow(tools), mantis = createMantisShow(tools), wreck = createWreckShow({ ...tools, rigs: { piece: (...a) => rigs.piece(...a) } }), belly = createBellyShow(tools), hangar = createHangarShow(tools), arms = createWeaponShow(tools), arsenal = createArsenalShow(tools), evolved = createEvolutionShow(tools, arsenal.tools), showFleet = createFleetShow(tools, arsenal.tools), showPart = createBossShow(tools), lane = createLaneShow(tools), acts = createActsShow(tools), gains = createGainShow(tools);
     const inSight = o => { const x = X(o.x), y = Y(o.y); return x >= 8 && y >= 8 && x <= W - 8 && y <= H - 8; };
     function pointer(t, c, gem) {
       if (inSight(t)) return; const x = X(t.x), y = Y(t.y), m = 34, a = Math.atan2(y - H / 2, x - W / 2), q = Math.min((W / 2 - m) / Math.abs(Math.cos(a) || .001), (H / 2 - m - 14) / Math.abs(Math.sin(a) || .001)) - 3 * U * (.5 + .5 * Math.sin(time * 4)), ax = W / 2 + Math.cos(a) * q, ay = H / 2 + 6 + Math.sin(a) * q;
@@ -9655,7 +9689,8 @@ void main(){
     const square = () => { for (const q of 'ANE') { const c = ctx[q]; c.setTransform(R, 0, 0, R, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = quality === BEST ? 'medium' : 'low'; } };
     for (const q of 'ANE') pic[q].addEventListener('contextrestored', empty); // the pieces of the map may have been lost with it
     const view = {
-      S, seen, ship: 'vanguard', get zoom() { return zoom; }, setZoom(n) { zoom = Math.max(0, Math.min(ZOOMS.length - 1, n)); view.resize(innerWidth, innerHeight); cam.set = false; return zoom; },
+      S, seen, ship: 'vanguard', glass: null, // where something of the glass is, in pixels of the window (main.js)
+      get zoom() { return zoom; }, setZoom(n) { zoom = Math.max(0, Math.min(ZOOMS.length - 1, n)); view.resize(innerWidth, innerHeight); cam.set = false; return zoom; },
       // The screen shape decides the picture: always about the same area, so a phone held upright also works.
       resize(w, h) { const k = narrow === 'belly' ? Math.max(INSIDE[0] / w, INSIDE[1] / h) : narrow ? data.LANE.half * 2 * rules.TILE / h : Math.min(Math.sqrt(ZOOMS[zoom][0] ** 2 * .5625 / (w * h)), (rules.WORLD_H - 8) / h), wide = narrow ? w * k : ZOOMS[zoom][0]; // the side-scrolling stage fills the screen from its ceiling to its floor
         R = Math.min(QUALITY[quality].wide, Math.max(1280, Math.round(w * (devicePixelRatio || 1)))) / wide; // at its best, a pixel of the picture is a pixel of the screen
@@ -9665,7 +9700,7 @@ void main(){
       // What has been seen of a region, as text, and back.
       chart(leg) { let out = ''; for (let y = 0; y < rules.MAP_H >> 2; y++) for (let x = leg * rules.REGION_W >> 2; x < (leg + 1) * rules.REGION_W >> 2; x++) out += seen[y * WIDE$2 + x] ? 1 : 0; return out; },
       recall(leg, text) { let n = 0; for (let y = 0; y < rules.MAP_H >> 2; y++) for (let x = leg * rules.REGION_W >> 2; x < (leg + 1) * rules.REGION_W >> 2; x++) seen[y * WIDE$2 + x] = +text[n++] || 0; },
-      reset() { fusions.reset(); evolved.reset(); mantis.clear(); parts.length = numbers.length = lamps.length = 0; cam.set = false; wave = null; hurtGlow = 0; seen.fill(0); empty(); },
+      reset() { fusions.reset(); evolved.reset(); mantis.clear(); gains.clear(); parts.length = numbers.length = lamps.length = 0; cam.set = false; wave = null; hurtGlow = 0; seen.fill(0); empty(); },
       // Whatever cannot be drawn never stops the picture: what there is of it is shown, and the next one begins clean.
       draw(g, dt, moving = true) {
         try { view.paint(g, dt, moving); } catch (e) { for (const c of [A, Nn, E]) for (let i = 0; i < 12; i++) c.restore(); square(); if (gl && shown) gl.render(pic, pic.A.width, pic.A.height, { ...shown, x: X0 * 2, y: Y0 * 2, time, lights: lights.slice(0, QUALITY[quality].lights) }); throw e; }
@@ -9730,6 +9765,7 @@ void main(){
           // The shield is a blue bubble: one ring for each cell, and the last one only as far as it is full.
           const whole = Math.floor(p.charges + .02), part = p.charges - whole, thick = p.charges / (st.charges || 1); if (L) ; else if (p.charges > .02) { const t = E.createRadialGradient(px, py, 12, px, py, 35); t.addColorStop(0, '#5fdcff00'); t.addColorStop(.75, '#5fdcff10'); t.addColorStop(1, thick > .5 ? '#5fdcff66' : '#5fdcff2e'); E.save(); E.translate(px, py); E.scale(1, .66); E.translate(-px, -py); E.fillStyle = t; E.beginPath(); E.arc(px, py, 35, 0, 6.2832); E.fill(); E.restore(); for (let i = 0; i < whole; i++) ring(px, py, 35 + i * 4, i % 2 ? '#7da7ff' : '#5fdcff', 1.5, 0, 1, .66); const a = time * .35 % 1; ring(px, py, 35, '#ffffff', 2, a, a + .1, .66); lamp(p.x, p.y, 74, [.2, .7, 1]); } if (!L && part > .02) ring(px, py, 35 + whole * 4, '#5f8bff', 1.5, 0, part, .66); if (broken > 0) ring(px, py, 35 + (.45 - broken) * 80, '#bff4ff', 3, 0, 1, .66, broken / .45); if (g.over > 0) lamp(p.x, p.y, 120, [1.2, .9, .2]);
         }
+        if (alive) gains.draw(g, { px, py, time, dt, moving, aim: id => { const q = view.glass?.(id); return q && [q[0] / innerWidth * W, q[1] / innerHeight * H]; } });
         if (alive && !L && !I) queen.coat(g, time); if (alive && L) { queen.coat(g, time); lane.ship(g, time, moving); } const near = L?.theme.strip && S.stage(L.theme.art); if (near) { if (alive) strip.grip(g, near, time); strip.front(g, near); }
         if (alive) evolved.over(g, dt, time, W, H);
         for (const q of g.pearls) { const x = X(q.x), y = Y(q.y); sprite(S.orbs[view.ship] || S.pearl, time * 12, x, y, 1); lamp(q.x, q.y, 56, [.5, .9, 1.4]); }

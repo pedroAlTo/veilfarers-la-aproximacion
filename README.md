@@ -1,4 +1,4 @@
-# Veilfarers Survivors: The Approach (0.51)
+# Veilfarers Survivors: The Approach (0.52)
 
 Juego de naves en 2D con exploración y mejoras al estilo de *Vampire Survivors*. Se juega en local. **Los textos del juego están en inglés**; esta documentación, en español.
 

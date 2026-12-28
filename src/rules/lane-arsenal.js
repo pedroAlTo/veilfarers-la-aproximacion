@@ -30,11 +30,12 @@ export const inside = o => o.set || (CAPSULE[o.what] ? CAPSULE[o.what][(Math.flo
 const rivals = id => id in GUNS ? GUNS : id in MISSILES ? MISSILES : null;
 export const swaps = (g, id) => { const all = rivals(id); return !!all && !g.lane.arms[id] && Object.keys(all).some(k => g.lane.arms[k]); };
 export function take(g, o) {
-  const L = g.lane, p = g.player, id = inside(o), s = LANE_ARMS[id], heal = part => { mend(g, stats(g).hull * part); };
+  const L = g.lane, p = g.player, id = inside(o), s = LANE_ARMS[id], heal = part => { mend(g, stats(g).hull * part); }, had = p.hull;
   let full = false; if (id === 'life') { if (g.classic) full = !another(g); else heal(HELP.life.part); } else if (id === 'shield') { full = L.guard >= worth(g).hits; L.guard = worth(g).hits; L.back = 0; } else {
     const top = s.top || ARM_TOP, kept = g.classic?.aside, was = lv(g, id) || kept?.[id] || 0; if (!lv(g, id)) for (const k in rivals(id) || {}) { if (kept && L.arms[k]) kept[k] = L.arms[k]; delete L.arms[k]; } if (id in GUNS) L.gun = id; full = was >= top; if (full && !g.classic) heal(HELP.life.part / 2); L.arms[id] = Math.min(top, was + 1); if (id in MISSILES) L.wait[id] ??= .2; if (id === 'barrier' && !full) L.guard++; }
   if (g.classic) badge(g, full);
-  emit(g, 'piece', { id, level: lv(g, id) });
+  // `full`: it was already complete, and it gives something else. `idle`: that is not needed either.
+  emit(g, 'piece', { id, level: lv(g, id), full, idle: !g.classic && (id === 'life' || full) && p.hull <= had });
 }
 // Another ship takes the place of a lost one, with less of everything. In the Classic mode it keeps it all, and so does the gun that is changed for another: it comes back as it was (`aside`).
 export function lose(g) { const L = g.lane; if (g.classic) return; for (const id in L.arms) L.arms[id] -= Math.floor(L.arms[id] * LOSS); }

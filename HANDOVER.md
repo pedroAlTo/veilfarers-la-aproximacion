@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.51.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.52.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 95 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), los dos primeros capítulos del modo historia, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -237,14 +237,24 @@ El autor mandó cuatro archivos sin texto: *VeilFarers-Colmena* («Colmena de á
 
 ## Lista de objetos y mejoras (`docs/objetos`, sobre la 0.51.0)
 
-El autor preguntó por qué los créditos y algunos objetos parecen no tener efecto, y pidió una lista en HTML. **El juego no se ha tocado.**
+El autor preguntó por qué los créditos y algunos objetos parecen no tener efecto, y pidió una lista en HTML. **Entonces el juego no se tocó.**
 
 - **Resultado de probarlos uno a uno:** todos hacen algo. Lo que pasa es que casi ninguno lo enseña desde que se quitaron los letreros (0.35.0): solo suenan.
 - **Los que pasan desapercibidos:** créditos (solo se gastan en la pantalla de mejoras: *Reroll* 5, otra carta 25; con menos de 25 la pantalla se cierra sin enseñar esa opción), *Module* (sube un nivel de algo, sin decir de qué), *Overdrive* (solo la llama naranja), *Magnetic Pulse* (nada si no hay cristales sueltos), *Repair*, vida y escudo (nada si están llenos) y la insignia azul o roja de otro tipo (cambia el arma por una de nivel 1).
 - **Ritmo de los créditos:** en cuatro partidas del piloto con el casco sin límite, unos 7 a 19 en los tres primeros minutos y la primera carta de pago entre el minuto 3 y el 9. Es un piloto, no un jugador.
 - **La página:** `docs/objetos/index.html`, un solo archivo. La escribe `npm run objetos` (`scripts/items.mjs`) con las cifras de `src/data`, los textos en español de `docs/objetos/textos.mjs` y los del kit de evoluciones. Los dibujos salen del propio juego con `node scripts/items-art.mjs`.
 - **`tests/items.test.js`** comprueba que la página está al día y que los objetos del mapa hacen lo que dice. Si se cambia un arma, un módulo o un precio y falla, basta `npm run objetos`.
-- **Sin decidir:** si al coger algo debe verse un efecto de luz, sin letreros ni dibujos nuevos.
+- **Al coger algo se ve luz desde la 0.52.0** (sección siguiente): lo pidió el autor al leer la lista («Añadir efecto de luz»).
+
+## Luz al recoger (0.52.0)
+
+Sin letreros y sin dibujos nuevos: solo luz, hecha con código.
+
+- **En la nave:** un destello corto (0,55 s) del color del objeto, con chispas que se cierran sobre ella. Verde repara, rosa *Module*, naranja *Overdrive*, azul pulso y diario, morado cofre, dorado reliquia y créditos (el de los créditos es la mitad de grande, porque se cogen muchos). En la fase lateral, azul para disparos, rojo para misiles y dorado para lo demás.
+- **En la pantalla:** se enciende lo que ha mejorado. Con *Module* y con las insignias, una chispa vuela de la nave a su icono, y al llegar el icono brilla. Reparar enciende la barra de casco, *Shield* la del escudo, *Overdrive* los iconos de las armas, y los contadores de créditos y núcleos brillan cada vez que suben.
+- ***Overdrive*** deja la nave envuelta en luz naranja mientras dura, y parpadea los dos últimos segundos.
+- **Lo que no hacía falta** (casco o escudo lleno, pulso sin cristales) no brilla: caen unas chispas grises. Las reglas lo dicen con `idle` en los sucesos `item` y `piece`.
+- **Dónde está:** `src/data/gleams.js` (colores, tamaños y qué enciende cada cosa), `src/draw/gain-show.js` (la nave), `src/screens/gleam.js` y `src/styles/gleam.css` (la pantalla). Pruebas: `tests/gleams.test.js`.
 
 ## Imagen congelada en una sala secreta (arreglado en 0.50.1)
 

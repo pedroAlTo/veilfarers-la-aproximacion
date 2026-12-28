@@ -56,7 +56,7 @@ define(['exports', './data', './rules', './draw', './story'], (function (exports
     return { html: () => `<div class="deck">${bar('Hangar', `${FLEET.filter(log.open).length} / ${FLEET.length} ships available`, 'home', log.totals.cores)}<div class="split"><div class="grid bays" data-scroll role="group" aria-label="Ship">${FLEET.map(tile).join('')}</div><aside class="glass dossier">${sheet(ui.shown)}</aside></div></div>` };
   }
 
-  const version = "0.51.0";
+  const version = "0.52.0";
 
   // The first screen, over the hangar, and how to play.
   function createTitle(ui) {
@@ -292,9 +292,31 @@ define(['exports', './data', './rules', './draw', './story'], (function (exports
     };
   }
 
+  // What lights up on the glass when something is picked up: the icon that has gone up, a bar, or a counter. The light on the ship is in draw/gain-show.js.
+  const HUE = { gold: '#ffcf4a', rose: '#ff7fdb', green: '#4dff9a', orange: '#ff9a2e', cyan: '#5fdcff', violet: '#c65cff', red: '#ff5040' };
+  // How bright, from 0 to 1: it comes at once and dies slowly.
+  const glow = t => t < 0 || t > data.GLEAM.lit ? 0 : t < .07 ? t / .07 : (1 - (t - .07) / (data.GLEAM.lit - .07)) ** 1.6;
+  function createGleam(ui) {
+    const lit = new Map(); let run = null, had = null;
+    const PLACE = { hull: () => [$('hull').parentNode], shield: () => [$('shield')], place: () => [$('place')], money: () => [$('money')], cores: () => [$('corenum'), $('corenum').nextElementSibling], guns: () => [...$('kit').querySelectorAll('.guns span')] };
+    const find = id => id.startsWith('kit:') ? [...$('kit').querySelectorAll('[data-kit]')].filter(e => e.dataset.kit === id.slice(4)) : PLACE[id](), light = (id, tone, late = 0) => { const o = lit.get(id); lit.set(id, { tone, t: o && o.t > 0 && !late ? Math.min(o.t, .07) : -late }); };
+    const dark = id => { for (const e of find(id)) { e.classList.remove('lit'); e.style.removeProperty('--lit'); e.style.removeProperty('--hue'); } };
+    return {
+      clear() { for (const id of lit.keys()) dark(id); lit.clear(); had = null; },
+      react(e) { const o = data.gleamOf(e, ui.g); if (o?.to) light(o.to, o.tone, o.fly ? data.GLEAM.wait + data.GLEAM.fly * .9 : 0); },
+      // Where something is, in pixels of the window.
+      spot(id) { const r = find(id)[0]?.getBoundingClientRect(); return r?.width ? [r.left + r.width / 2, r.top + r.height / 2] : null; },
+      frame(dt) {
+        const g = ui.g; if (run !== g) { run = g; had = null; } if (had) { if (g.credits > had[0]) light('money', 'gold'); if (g.cores > had[1]) light('cores', 'cyan'); } had = [g.credits, g.cores];
+        // The bar of icons is written again when something changes, so each one is looked for every time.
+        for (const [id, o] of lit) { o.t += dt; if (o.t > data.GLEAM.lit) { dark(id); lit.delete(id); continue; } if (o.t <= 0) continue; for (const e of find(id)) { e.classList.add('lit'); e.style.setProperty('--lit', glow(o.t).toFixed(3)); e.style.setProperty('--hue', HUE[o.tone]); } }
+      },
+    };
+  }
+
   // What is on the glass while playing.
   function createHud(ui) {
-    let mapWait = 0, lastKit = ''; const put = (id, text) => { const e = $(id); if (e.textContent !== text) e.textContent = text; };
+    const gleam = createGleam(ui); let mapWait = 0, lastKit = ''; const put = (id, text) => { const e = $(id); if (e.textContent !== text) e.textContent = text; };
     // One line with what is being done now, and what opens the door in the way.
     const SHUT = { pass: 'Find the access pass', console: 'Hold at the console to open its door', guard: 'Take down the guard of the door', door: 'The pass opens the amber door' };
     function goal(g, b) {
@@ -305,7 +327,7 @@ define(['exports', './data', './rules', './draw', './story'], (function (exports
       const now = g.load ? `The charge blows in ${Math.ceil(g.load.life - g.load.t)} s` : near ? `${{ relay: 'Transmitting', mast: 'Repeater', probe: 'Probe', console: 'Unlocking' }[near.kind]} ${pct}%` : g.cargo ? `Aboard ${g.cargo}. ${score}` : SHUT[rules.target(g)?.kind] ? `${SHUT[rules.target(g).kind]}. ${score}` : score; return `Mission ${g.round[g.here] + 1} of 2. ${now}`;
     }
     return {
-      reset() { lastKit = ''; },
+      reset() { lastKit = ''; gleam.clear(); }, react: gleam.react, spot: gleam.spot,
       frame(dt) {
         const g = ui.g, p = g.player, C = g.classic, s = rules.stats(g), I = g.den, b = I ? I.by : rules.boss(g);
         $('xp').firstChild.style.width = (C ? 0 : g.xp / rules.needFor(g.level) * 100) + '%'; put('level', C ? `Stage ${C.stage + 1}` : `Lv ${g.level}`); const ships = C && (g.lane?.lives ?? C.ships); $('hull').style.width = (C ? Math.min(1, ships / data.CLASSIC.ships) : p.hull / s.hull) * 100 + '%'; put('hulltext', C ? ships === 1 ? 'Last ship' : `${ships} ships` : `${Math.ceil(p.hull)}/${s.hull}`); $('fear').style.width = g.fear + '%'; $('hud').classList.toggle('classic', !!C); put('money', C ? `Best ${Math.max(ui.ranking.best(), C.score).toLocaleString('en-US')}` : g.credits === 1 ? '1 credit' : `${g.credits} credits`); put('corenum', String(g.cores)); put('clock', g.tale ? hour(g.tale) : time(g.time)); put('threat', String(g.threat)); $('hud').classList.toggle('drift', !!g.lane); $('hud').classList.toggle('fight', !!b); if (C) put('place', `${C.score.toLocaleString('en-US')} · ×${C.chain}`); else if (!g.lane || g.lane.done) put('place', g.lane ? g.lane.theme.name : g.tale && g.here === 1 ? 'No signal' : rules.home(g).name);
@@ -316,8 +338,8 @@ define(['exports', './data', './rules', './draw', './story'], (function (exports
         put('goal', goal(g, b)); $('goal').className = g.load && g.load.life - g.load.t < 8 ? 'hot' : ''; const q = g.beast; $('beastbar').hidden = !q; if (q) { $('beasthp').style.width = Math.max(0, q.hp / q.maxHp * 100) + '%'; $('beastbar').className = q.open > 0 ? 'open' : ''; $('beastcrack').style.width = (q.open > 0 ? q.open / data.DEVOURER.open : q.crack) * 100 + '%'; put('beaststate', q.open > 0 ? 'Open' : 'Hide'); } $('bossbar').hidden = !b; if (b) { put('bossname', I && I.s !== 'gulp' ? `Inside ${data.FOES[b.kind].boss}` : data.FOES[b.kind].boss); $('bosshp').style.width = Math.max(0, I && I.s !== 'gulp' ? I.life : b.hp / b.maxHp) * 100 + '%'; }
         const L = g.lane && !g.lane.done ? g.lane : null; put('novaname', L ? data.CHARGED[g.ship].name : data.SHIPS[g.ship].power.name); $('nova').className = (L ? L.charge === 1 : g.hope >= 100) ? 'ready' : ''; $('nova').firstChild.style.width = (L ? L.charge * 100 : g.special ? (1 - g.special.t / g.special.life) * 100 : g.hope) * .9 + '%';
         if (L) { put('powername', data.SHIPS[g.ship].power.name); $('power').className = g.hope >= 100 ? 'ready' : ''; $('power').firstChild.style.width = (g.special ? (1 - g.special.t / g.special.life) * 100 : g.hope) * .9 + '%'; }
-        const kit = L ? 'lane' + L.gun + JSON.stringify(L.arms) : JSON.stringify([g.weapons, g.modules, g.evolved, g.fused, g.amps]); if (kit !== lastKit) { lastKit = kit; if (L) { $('kit').className = 'ladder'; const px = 78 * (devicePixelRatio || 1), all = ui.view.S.badges; $('kit').innerHTML = `<div>${[...Object.keys(data.GUNS), ...Object.keys(data.MISSILES), 'speed', 'option', 'barrier', 'coil'].filter(id => L.arms[id]).map(id => { const src = all.picture(id, px); return `<span class="badge"><img src="${src}" alt=""><i style="-webkit-mask-image:url(${src});mask-image:url(${src})"></i><b>${L.arms[id]}</b><em>${data.LANE_ARMS[id].name.split(' ')[0]}</em></span>`; }).join('')}</div>`; } else { const some = (list, from) => Object.fromEntries(list.map(id => [id, from[id]])), born = { ...some(Object.keys(g.evolved).filter(id => !g.spent['evo_' + id]), g.weapons), ...some(Object.keys(g.fused).filter(id => !g.spent[id]), g.fused) }, rows = [g.amps, born, some(rules.armed(g), g.weapons), some(rules.fitted(g), g.modules)]; $('kit').className = rows.slice(1).some(o => Object.keys(o).length > 6) ? 'many' : ''; $('kit').innerHTML = rows.filter(o => Object.keys(o).length).map(group => `<div${group === g.amps ? ' class="amps"' : ''}>${Object.entries(group).map(([id, n]) => `<span class="${g.evolved[id] || g.fused[id] ? 'evolved' : ''}">${ui.icon(id, g.evolved[id] ? 'evo-' : '')}<b>${g.evolved[id] ? rules.levelOf(g, 'evo_' + id) : n}</b></span>`).join('')}</div>`).join(''); } }
-        if ((mapWait -= dt) <= 0) { mapWait = .2; ui.view.map($('minimap'), g, g.here); } const t = ui.input.stick, k = $('stick'); k.hidden = !t; if (t) { k.style.left = t.x + 'px'; k.style.top = t.y + 'px'; k.style.setProperty('--r', t.reach + 'px'); k.firstChild.style.transform = `translate(${t.dx}px,${t.dy}px)`; }
+        const kit = L ? 'lane' + L.gun + JSON.stringify(L.arms) : JSON.stringify([g.weapons, g.modules, g.evolved, g.fused, g.amps]); if (kit !== lastKit) { lastKit = kit; if (L) { $('kit').className = 'ladder'; const px = 78 * (devicePixelRatio || 1), all = ui.view.S.badges; $('kit').innerHTML = `<div>${[...Object.keys(data.GUNS), ...Object.keys(data.MISSILES), 'speed', 'option', 'barrier', 'coil'].filter(id => L.arms[id]).map(id => { const src = all.picture(id, px); return `<span class="badge" data-kit="${id}"><img src="${src}" alt=""><i style="-webkit-mask-image:url(${src});mask-image:url(${src})"></i><b>${L.arms[id]}</b><em>${data.LANE_ARMS[id].name.split(' ')[0]}</em></span>`; }).join('')}</div>`; } else { const some = (list, from) => Object.fromEntries(list.map(id => [id, from[id]])), born = { ...some(Object.keys(g.evolved).filter(id => !g.spent['evo_' + id]), g.weapons), ...some(Object.keys(g.fused).filter(id => !g.spent[id]), g.fused) }, rows = [g.amps, born, some(rules.armed(g), g.weapons), some(rules.fitted(g), g.modules)]; $('kit').className = rows.slice(1).some(o => Object.keys(o).length > 6) ? 'many' : ''; $('kit').innerHTML = rows.filter(o => Object.keys(o).length).map(group => `<div class="${group === g.amps ? 'amps' : group === rows[3] ? '' : 'guns'}">${Object.entries(group).map(([id, n]) => `<span data-kit="${id}" class="${g.evolved[id] || g.fused[id] ? 'evolved' : ''}">${ui.icon(id, g.evolved[id] ? 'evo-' : '')}<b>${g.evolved[id] ? rules.levelOf(g, 'evo_' + id) : n}</b></span>`).join('')}</div>`).join(''); } }
+        gleam.frame(dt); if ((mapWait -= dt) <= 0) { mapWait = .2; ui.view.map($('minimap'), g, g.here); } const t = ui.input.stick, k = $('stick'); k.hidden = !t; if (t) { k.style.left = t.x + 'px'; k.style.top = t.y + 'px'; k.style.setProperty('--r', t.reach + 'px'); k.firstChild.style.transform = `translate(${t.dx}px,${t.dy}px)`; }
       },
     };
   }

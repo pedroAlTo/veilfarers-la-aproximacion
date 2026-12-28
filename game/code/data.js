@@ -1995,6 +1995,26 @@ define(['exports'], (function (exports) { 'use strict';
   const ownName = ship => `${ELEMENTS[SHIPS[ship].tone].name} ${OWN[ownOf(ship)].name}`;
   const ownText = ship => `${OWN[ownOf(ship)].text}. ${ELEMENTS[SHIPS[ship].tone].text}`;
 
+  // The light of what is picked up. No signs and no words: a gleam on the ship of the colour of the thing, and what it has improved lights up on the glass.
+  // Drawn in draw/gain-show.js (the ship) and in screens/gleam.js (the glass).
+  // Seconds: the gleam on the ship, the dull one of what gave nothing, the spark that goes to the icon, and how long that icon stays lit.
+  const GLEAM = { life: .55, dull: .4, wait: .1, fly: .45, lit: .9 };
+  // `tone`: one of draw/energy.js. `size`: 1 is the usual one; the credits, that come all the time, are the smallest.
+  const GLEAMS = {
+    credit: { tone: 'gold', size: .5 }, module: { tone: 'rose', size: 1 }, repair: { tone: 'green', size: 1, to: 'hull' }, overdrive: { tone: 'orange', size: 1.25, to: 'guns' }, pulse: { tone: 'cyan', size: 1, wave: 900 },
+    chest: { tone: 'violet', size: 1.2 }, relic: { tone: 'gold', size: 1.3 }, jewel: { tone: 'cyan', size: 1.3 }, log: { tone: 'cyan', size: .9 }, scale: { tone: 'green', size: 1.3 },
+  };
+  // What there is to light for something that has happened, or null. `to`: what lights up on the glass; `fly`: a spark goes there from the ship. `dull`: it was full already, and it gave nothing.
+  // The counters of credits and cores light up by themselves whenever they go up.
+  function gleamOf(e, g) {
+    if (e.type === 'item') {
+      const s = GLEAMS[e.kind] || e.lane && e.kind === 'core' && GLEAMS.repair; if (!s) return null; if (e.idle) return { ...s, to: null, wave: 0, dull: true };
+      return e.kind === 'module' && e.gain ? { ...s, to: 'kit:' + e.gain.id, fly: true } : g.classic && e.kind === 'credit' ? { ...s, to: 'place' } : { ...s };
+    }
+    if (e.type !== 'piece') return null; const tone = e.id in GUNS ? 'cyan' : e.id in MISSILES ? 'red' : 'gold'; if (e.idle) return { tone, size: 1, dull: true };
+    if (e.full) return { tone, size: 1, to: g.classic ? 'place' : 'hull' }; return e.id === 'life' || e.id === 'shield' ? { tone, size: 1, to: e.id === 'life' ? 'hull' : 'shield' } : { tone, size: 1, to: 'kit:' + e.id, fly: true };
+  }
+
   // Passages between two walls, 20 × 12: '#' is solid. A ship fits through all of them. They come from the set of stages in art/entornos.
   const PASSAGES = [
     ['    ############    ', '   #####     #####  ', '                 ## ', '                 #  ', '         ##         ', '       #####        ', '      #### #        ', '      ###  # ##     ', '      ########      ', ' ## #############   ', '  #  ######## ####  ', '    ############    '],
@@ -2275,6 +2295,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.FOUND_WORDS = FOUND_WORDS;
   exports.FUSIONS = FUSIONS;
   exports.GEAR = GEAR;
+  exports.GLEAM = GLEAM;
   exports.GROWTH = GROWTH;
   exports.GUARDIAN = GUARDIAN;
   exports.GUNS = GUNS;
@@ -2378,6 +2399,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.crowdAt = crowdAt;
   exports.echoReach = echoReach;
   exports.fifth = fifth;
+  exports.gleamOf = gleamOf;
   exports.gradeAt = gradeAt;
   exports.ownName = ownName;
   exports.ownOf = ownOf;

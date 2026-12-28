@@ -1,0 +1,5 @@
+/* What lights up when something is picked up (screens/gleam.js): --lit goes from 1 to 0. */
+.lit{filter:brightness(calc(1 + var(--lit)*.75)) drop-shadow(0 0 calc(var(--lit)*8px) var(--hue)) drop-shadow(0 0 calc(var(--lit)*3px) var(--hue))}
+:is(#money,#corenum,#place).lit{display:inline-block}#place.lit{display:block}
+#kit span.lit{transform:scale(calc(1 + var(--lit)*.16));z-index:1}
+@media(prefers-reduced-motion:reduce){#kit span.lit{transform:none}}
