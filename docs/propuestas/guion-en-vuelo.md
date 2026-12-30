@@ -520,5 +520,5 @@ Para los ratos tranquilos. Una por fase, solo si van los dos, y se corta si pasa
 > 🟧 `solari` (*fear*): …
 
 **Nyx y Contact**
-> 🟧 `ailuran` (*laughter*): They think it's a hat?
+> 🟧 `ailuran` (*laughter*): They think it's a costume?
 > ⬛ `contact` (*boredom*): They did. It was restful.

@@ -1,6 +1,6 @@
 # Capítulo 1. *One Box* — guion en español
 
-**Escrito en español, para que lo corrijas o lo reescribas encima,** igual que el 3. No es una traducción frase a frase: las escenas, las decisiones y lo que vuelve después son los mismos; los diálogos están rehechos con el tono del 3. **El juego no ha cambiado:** lleva la versión anterior, en inglés, y se actualizará a partir de tu texto.
+**Escrito en español, para que lo corrijas o lo reescribas encima,** igual que el 3. **El juego lleva este mismo texto, en inglés** (30-12): si cambias una frase aquí, se cambia allí. Al final está la lista de lo que no se entendía y cómo ha quedado.
 
 **Cómo se lee**
 
@@ -9,7 +9,7 @@
 - **Kai y Juno son los nombres de defecto.** El de tu personaje es el que hayas escrito en el diario, y sustituye al suyo en todas las frases.
 - **Los diálogos son los mismos juegues con quien juegues.** Cambian las opciones y quién va en el segundo asiento.
 - **Debajo** dice de qué va la escena de verdad. Es para nosotros: nadie lo dice en voz alta.
-- *Nuevo* marca lo que no estaba en la versión en inglés.
+- *Nuevo* marca lo que no estaba en la primera versión.
 
 **El título.** En inglés *box* es la caja que lleváis y la casilla del formulario, y ahí está el juego. En español no hay una palabra para las dos. Yo lo llamaría *Una casilla*.
 
@@ -53,14 +53,14 @@ El reloj del visor marca **14:02**. Fourteen está en el muelle, así que sale e
 > **JUNO.** Juno Marrow.
 > **◇ FOURTEEN.** El formulario tiene una casilla.
 > **JUNO.** Pues escriba pequeño.
-> **◇ FOURTEEN.** El formulario no escribe pequeño.
-> **KAI.** ¿Y para qué es? La casilla, digo.
+> **◇ FOURTEEN.** Una casilla, un capitán.
+> **KAI.** ¿Y para qué la quieren?
 > **◇ FOURTEEN.** Para saber quién responde si pasa algo.
 
 *(Un segundo.)*
 
-> **KAI.** Kai Marrow.
-> **JUNO.** Juno Marrow.
+> **KAI.** Entonces ponga Kai Marrow.
+> **JUNO.** Entonces ponga Juno Marrow.
 
 *Nuevo: para qué sirve la casilla, y que los dos vuelvan a pedirla en cuanto lo saben.*
 
@@ -79,7 +79,7 @@ Se ven las frases exactas. Siempre se puede callar.
 
 > **KAI** *(sorpresa)*. ¿De verdad?
 > **JUNO.** Firma, antes de que me arrepienta.
-> **◇ FOURTEEN.** El barco no cabe.
+> **◇ FOURTEEN.** Ha dibujado un barco dentro de la casilla.
 > **KAI** *(vergüenza)*. Es parte de la firma.
 
 *(Callar.)*
@@ -111,8 +111,10 @@ Se ven las frases exactas. Siempre se puede callar.
 ### Sigue, igual para todos
 
 > **◇ FOURTEEN.** Carga: una caja. Remitente, en blanco. Destinatario, en blanco.
-> **KAI.** Eso dijimos nosotros cuando nos pagaron.
-> **JUNO.** Eso dije yo. Tú dijiste «qué bien».
+> **JUNO.** Eso mismo pregunté yo cuando nos la dieron.
+> **KAI.** Y yo dije «qué bien», porque ya nos habían pagado.
+> **◇ FOURTEEN.** ¿Dónde hay que entregarla?
+> **JUNO.** Al otro lado de la puerta. Dijeron que ya vendría alguien.
 > **◇ FOURTEEN.** Una caja sin nombres necesita un testigo.
 > **KAI.** ¿Testigo de qué?
 > **◇ FOURTEEN.** De que existe. Ha habido casos. Subirá esta unidad.
@@ -266,12 +268,13 @@ Okoro habla para todo el sector desde muy lejos. A esta hora todavía se puede.
 
 *Nuevo: el parte rechazado.*
 
-> **FOURTEEN.** Otro aviso. Lanzadera Nueve, a la deriva. Cuarenta y una personas a bordo.
+> **FOURTEEN.** Otros dos avisos. La Lanzadera Nueve va a la deriva, con cuarenta y una personas.
+> **FOURTEEN.** Y la seguridad de la estación está apagando el repetidor.
 
 El mapa marca los dos sitios, uno a cada lado. Nadie explica que hay que elegir.
 
 > **KAI** *(miedo)*. Esa gente está ahí mismo. Estoy viendo las ventanillas.
-> **JUNO** *(miedo)*. Si cae ese repetidor, hay seiscientas naves que no la oyen.
+> **JUNO** *(miedo)*. Por ese repetidor oyen a Okoro seiscientas naves. Si cae, no oyen nada.
 > **KAI.** A esas no las veo.
 > **JUNO.** Ya. Por eso te lo digo.
 
@@ -322,7 +325,7 @@ Durante la pelea no habla nadie. Al caer:
 > **JUNO** *(sorpresa)*. Este dolor de cabeza ya lo he tenido.
 > **KAI.** ¿Este? ¿O uno parecido?
 
-> **FOURTEEN** *(sorpresa)*. Esta unidad tiene registrada una cosa que no ha pasado. *(Pausa.)* Se archivará en «otros».
+> **FOURTEEN.** Esta unidad tiene registrada una cosa que no ha pasado. *(Pausa.)* Se archivará en «otros».
 
 **Debajo:** lo que consta y lo que pasó no son lo mismo. De ahí sale la historia entera.
 
@@ -364,6 +367,14 @@ La nave entra. **El reloj pasa a 14:27 y ya no se mueve.**
 
 **Fourteen recibe su icono de relación.** Antes no llevaba: no había nadie a quien caerle bien.
 
+> **FOURTEEN** *(miedo)*. Las otras naves se han parado. Hay gente dentro.
+> **KAI** *(miedo)*. ¿Están…?
+> **FOURTEEN.** Dormidos. Todos en el mismo segundo.
+> **JUNO.** ¿Y nosotros por qué no?
+> **FOURTEEN** *(sorpresa)*. La caja sigue haciendo el ruido.
+
+*Nuevo: qué les ha pasado a los demás, y por qué a ellos no.*
+
 > **JUNO** *(miedo)*. No hay estaciones. No hay puertas. No hay nadie en la red.
 > **JUNO** *(tristeza)*. No hay red.
 > **KAI.** ¿Y a quién se llama, cuando se cae la red?
@@ -386,33 +397,34 @@ La nave entra. **El reloj pasa a 14:27 y ya no se mueve.**
 
 ## 7. El desconocido
 
-El visor pide paso solo. Nombre: **CONTACTO DESCONOCIDO**.
+El visor pide paso solo. Nombre: **CONTACTO DESCONOCIDO**. No se le ve la cara, solo la silueta: capa, dos orejas largas y bigotes.
 
 > **◇ CONTACT.** No apaguéis la caja. Esa es gratis.
 > **JUNO.** ¿Quién eres?
 > **◇ CONTACT.** Esa no.
-> **KAI** *(coqueteo)*. Bonito sombrero.
-> **◇ CONTACT** *(sorpresa)*. …Gracias.
+> **KAI** *(sorpresa)*. ¿Eso es un disfraz?
+> **◇ CONTACT** *(sorpresa)*. …Esa tampoco.
 
 > **JUNO.** Vale. ¿A cuánto está la pregunta?
 > **◇ CONTACT.** A una respuesta de verdad. Una vuestra por una mía.
-> **KAI.** Hecho. ¿De dónde has sacado el sombrero?
+> **KAI.** Hecho. ¿Estás en una fiesta?
 > **JUNO** *(furia)*. ¡Kai!
-> **◇ CONTACT** *(vergüenza)*. …De mi madre.
-> **◇ CONTACT.** Ahora pregunto yo. *(Pausa larga.)* ¿Te gusta de verdad?
-> **KAI.** Mucho.
-> **◇ CONTACT.** Estamos en paz.
+> **◇ CONTACT** *(vergüenza)*. …No. Aquí no hay nadie más.
+> **KAI** *(sorpresa)*. ¿Y te has disfrazado igual?
+> **◇ CONTACT.** Ahora pregunto yo. *(Pausa larga.)* ¿Se nota mucho?
+> **KAI.** ¿Que es un disfraz? Qué va. Los bigotes parecen de verdad.
+> **◇ CONTACT** *(complicidad)*. …Estamos en paz.
 
-*Nuevo: en qué se gasta Contact su pregunta. (Lo de su madre es verdad, palabra por palabra. Contact nunca miente. Las orejas apenas se mueven todavía.)*
+*Nuevo: el disfraz y la fiesta, en lugar del sombrero, y en qué se gasta Contact su pregunta. Contact no miente en ninguna: no dice que sea un disfraz, solo que esa pregunta se paga. Las orejas apenas se mueven todavía.*
 
-> **◇ CONTACT.** Hay dos llamadas más adelante. Llegaréis a una.
+> **◇ CONTACT.** Más adelante hay dos llamadas. Llegaréis a una.
 > **JUNO.** ¿Por qué solo a una?
-> **◇ CONTACT** *(miedo)*. Porque os sigue a quince minutos. Esta me la debéis.
-> **KAI** *(miedo)*. Perdona. ¿Quién nos sigue?
+> **◇ CONTACT** *(miedo)*. Porque algo os sigue, a quince minutos. Esta me la debéis.
+> **KAI** *(miedo)*. Perdona. ¿Algo?
 
 La señal se corta.
 
-**Debajo:** alguien que lo cobra todo tenía una sola pregunta, y la ha gastado en saber si gustaba.
+**Debajo:** alguien que vive escondido tenía una sola pregunta, y la ha gastado en saber si se le nota. Le contestan que no, porque parece de verdad.
 
 ---
 
@@ -429,9 +441,9 @@ Las llamadas son balizas: pulsos y unas palabras, sin retrato.
 
 El que lleves al lado dice la suya; la otra no la oyes.
 
-> **KAI** *(miedo)*. A ese casco lo ha remendado alguien desde dentro.
+> **KAI** *(miedo)*. Con el casco abierto no se duerme nadie. Eso lo han remendado desde dentro.
 
-> **JUNO.** Quien dejó ahí una boya de carreras sabía por dónde se pasa.
+> **JUNO.** Una boya de carreras se deja donde hay paso. Alguien conocía el camino.
 
 **Portal A,** Asteroid Belt: los mineros. **Portal B,** Ship Graveyard: la boya. Entras por uno. Corte. Capítulo 2.
 
@@ -448,12 +460,26 @@ El que lleves al lado dice la suya; la otra no la oyes.
 | La ruta | Mineros o boya | Cap. 2 y 7 |
 | El otro hermano | De −2 a +2 al salir | Toda la historia, y el final |
 
-**Frases plantadas para el Devorador:** cualquiera de las de vuelo que se haya oído, tu presentación en el muelle, «El formulario tiene una casilla», «Pues escriba pequeño», «Bonito sombrero», «¿Está permitido?», «Contraoferta. No» y, si contestaste, «Llamadme al pasar la puerta». **Si cambias una de estas, hay que cambiarla también donde la repite:** en este capítulo y en el 2 tiene que ser la misma, palabra por palabra.
+**Frases plantadas para el Devorador:** cualquiera de las de vuelo que se haya oído, tu presentación en el muelle, «El formulario tiene una casilla», «Pues escriba pequeño», «¿Estás en una fiesta?», «¿Está permitido?», «Contraoferta. No» y, si contestaste, «Llamadme al pasar la puerta». **Si cambias una de estas, hay que cambiarla también donde la repite:** en este capítulo y en el 2 tiene que ser la misma, palabra por palabra.
 
 ## Lo que me gustaría que miraras
 
-1. **Para qué sirve la casilla.** Es la escena que más he movido: antes era una broma con el formulario, y ahora los dos hermanos piden la culpa.
-2. **El barquito de la firma,** que volvería en el capítulo 5.
-3. **La pregunta de Contact.** Antes daba la cuenta por saldada sin cobrar nada.
+1. **El disfraz y la fiesta.** Lo que has pedido. Lo que he puesto yo: que está solo, y que su pregunta sea si se le nota.
+2. **Para qué sirve la casilla.** Es la escena que más he movido: antes era una broma con el formulario, y ahora los dos hermanos piden la culpa.
+3. **El barquito de la firma,** que volvería en el capítulo 5.
 4. **El parte de Okoro, rechazado por la fecha.**
 5. **Fourteen o Catorce.** En inglés el nombre es un número y se entiende. En español la broma de «eso es un número» pierde fuerza si se queda en *Fourteen*. Lo mismo pasará en los demás idiomas.
+
+## Lo que no se entendía, y cómo ha quedado
+
+| Escena | Qué fallaba | Ahora |
+| --- | --- | --- |
+| 1 | «El formulario no escribe pequeño»: quien escribe es Fourteen | «Una casilla, un capitán» |
+| 1 | «El barco no cabe»: nadie había visto un barco | Fourteen dice que lo ha dibujado dentro de la casilla |
+| 1 | Una caja sin destinatario, y no se decía adónde iba | Al otro lado de la puerta. Por eso cruzan, y por eso Hask dice que lo llamen al pasarla |
+| 4 | No se sabía de qué había que defender el repetidor | Lo está apagando la seguridad de la estación |
+| 5 | Fourteen se sorprendía antes de las 14:27, cuando aún es una máquina | Lo dice sin cambiar de gesto |
+| 6 | Las naves se paraban y nadie decía qué les pasaba a los de dentro. En la escena 8, «dormidos» salía de la nada | Fourteen lo dice, y se entiende que a ellos los salva la caja |
+| 7 | El sombrero: en la silueta se ve una cabeza entera, con orejas y bigotes | Un disfraz, y una fiesta |
+| 7 | «Os sigue a quince minutos»: no se sabía quién | «Algo os sigue» |
+| 8 | Kai y Juno sabían cosas de unas naves que no habían visto | Las deducen de lo que dice cada baliza |

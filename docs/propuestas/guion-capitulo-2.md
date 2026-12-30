@@ -1,6 +1,6 @@
 # Capítulo 2. *Dead Reckoning* — guion en español
 
-Sigue al capítulo 1. **Escrito en español, para que lo corrijas o lo reescribas encima,** con las mismas marcas: **◇** es holograma, sin marca va a bordo, y *nuevo* es lo que no estaba en la versión en inglés. Las escenas, las decisiones y lo que vuelve después son los mismos; los diálogos están rehechos con el tono del 3. **El juego lleva todavía la versión anterior, en inglés.**
+Sigue al capítulo 1. **Escrito en español, para que lo corrijas o lo reescribas encima,** con las mismas marcas: **◇** es holograma, sin marca va a bordo, y *nuevo* es lo que no estaba en la primera versión. **El juego lleva este mismo texto, en inglés** (30-12), menos una cosa que hay que dibujar y que está marcada. Al final está la lista de lo que no se entendía y cómo ha quedado.
 
 **El título.** *Dead reckoning* es navegar a estima: calcular dónde estás sin ver nada, solo por la velocidad y el tiempo que llevas. Y dentro lleva a los muertos. En español, *A estima* es exacto y más seco. *A ciegas* se entiende mejor.
 
@@ -37,29 +37,29 @@ La última línea y el tachón de *un robot* son de una tercera letra, muy cuadr
 
 La nave sale al otro lado. El reloj del visor marca **14:27** y no se mueve.
 
-> **◇ CONTACT.** Habéis llegado. Me debéis un aviso.
+> **◇ CONTACT.** Habéis llegado. Me debéis una respuesta.
 > **KAI.** Apúntalo en la cuenta.
-> **◇ CONTACT.** No hay cuenta. ¿Qué nombre pone en el formulario?
+> **◇ CONTACT.** No hay cuenta. En el muelle había una casilla. ¿Qué nombre pusisteis?
 
 *Si en la casilla hay un nombre:*
 
-> **JUNO.** *(El nombre)* Marrow. ¿Por qué?
+> **JUNO** *(sorpresa)*. *(El nombre)* Marrow. ¿Por qué?
 
 *Si pone «el capitán»:*
 
-> **JUNO.** «El capitán». No pone nada más.
+> **JUNO** *(sorpresa)*. «El capitán». No pone nada más. ¿Por qué?
 
 > **◇ CONTACT** *(sorpresa)*. …
 > **◇ CONTACT.** Estamos en paz.
 > **KAI** *(sorpresa)*. ¿Ya? ¿Solo querías eso?
 > **◇ CONTACT** *(miedo)*. Era mucho.
 
-> **KAI.** ¿Y el sombrero lo hay en otros colores?
+> **KAI.** Oye, ¿y el disfraz de qué color es? Por aquí sale todo azul.
 > **◇ CONTACT.** No sabría decírtelo.
-> **KAI.** Secreto de la casa. Lo respeto.
+> **KAI.** Ah. Que es una sorpresa. No digo nada.
 
 - **Lo que acaba de pasar:** Contact lleva años buscando de quién es una firma. Acaban de decírselo, y nadie se ha dado cuenta. Vuelve en el capítulo 5.
-- **La broma es una pista:** no distingue los colores. Contesta la verdad, palabra por palabra.
+- **La broma es una pista:** no distingue los colores. Contesta la verdad, palabra por palabra, y Kai la vuelve a entender mal.
 
 **Debajo:** lo más caro que tenían lo han dado como quien da la hora.
 
@@ -84,14 +84,14 @@ Por el camino hay naves quietas, con la luz azul encima.
 
 **Escoltasteis la lanzadera**
 
-> **JUNO** *(tristeza)*. Esos números de casco. Estaban todos al alcance del repetidor.
+> **JUNO** *(tristeza)*. Esos cascos estaban en la lista del repetidor. Son los que no oyeron a Okoro.
 > **KAI.** ¿Cuántos son?
 > **JUNO.** He dejado de leerlos en voz alta.
 
 **No fuisteis a ninguna** *(y el Devorador sale con más retraso)*
 
-> **FOURTEEN.** La Lanzadera Nueve. Y los que no lo oyeron.
-> **FOURTEEN** *(tristeza)*. Todavía tengo el formulario. Me gustaría perderlo.
+> **FOURTEEN.** La Lanzadera Nueve. Y las naves que no oyeron a Okoro.
+> **FOURTEEN** *(tristeza)*. Todavía tengo el formulario donde puse que no ayudamos. Me gustaría perderlo.
 > **KAI.** Pues piérdelo.
 > **FOURTEEN.** Para perderlo hay que rellenar otro.
 
@@ -176,7 +176,7 @@ Y para los dos casos:
 Tikka sube la última, y saluda en su orden:
 
 > **TIKKA** *(coqueteo)*. Buenas tardes, motor. Uy, pero mírate. ¿Quién te ha hecho esto, eh?
-> **KAI** *(vergüenza)*. Hola. Soy el piloto.
+> **KAI** *(vergüenza)*. Hola. Soy el capitán.
 > **TIKKA.** Sí. Ya se le nota.
 
 **Debajo:** Tikka está pidiendo perdón y nadie le ha preguntado de qué.
@@ -243,7 +243,7 @@ Suben, y pasan a color:
 
 ### B
 
-> **IVO.** Una de estas no la pilota nadie desde que se pararon las puertas.
+> **IVO.** Una nave así no la pilota nadie desde que se pararon las puertas.
 > **KAI.** De eso hace una hora.
 > **IVO** *(risa)*. Un año. Pero ha tenido gracia. …Era una broma, ¿no?
 > **SEVENTH THREAD.** ¿Qué es una puerta?
@@ -280,9 +280,9 @@ Una torre hecha de cascos, con un foco. Alrededor esperan decenas de naves dormi
 
 ### A
 
-> **TIKKA.** Esos cascos están bien cortados. Buena sierra. Aquí viene alguien a comer.
+> **TIKKA.** Esos cascos están bien cortados. Buena sierra. Aquí viene alguien a por piezas.
 > **TIKKA** *(furia)*. Un faro sin farero es una trampa. Rómpelo.
-> **HASK.** No. Mi manada ve una luz y va hacia ella.
+> **HASK.** No. Si mi manada se ha perdido, buscará una luz.
 > **HASK** *(tristeza)*. Déjala encendida.
 
 ### B
@@ -291,7 +291,7 @@ Una torre hecha de cascos, con un foco. Alrededor esperan decenas de naves dormi
 > **IVO** *(vergüenza)*. Eso lo dice todo el mundo.
 > **JUNO.** Eso no lo dice nadie.
 > **IVO** *(furia)*. Es mentira. No está libre. Dispárale. Tú dispárale.
-> **SEVENTH THREAD** *(tristeza)*. No la cortéis. Están todos agarrados.
+> **SEVENTH THREAD** *(tristeza)*. No la rompáis. Es lo único a lo que están agarrados.
 
 ### El que lleves al lado
 
@@ -309,7 +309,7 @@ Se decide volando: disparas o pasas de largo. No hay menú.
 > **KAI** *(miedo)*. ¿Nos van a seguir?
 > **FOURTEEN.** Un rato.
 
-*Nuevo. Unas cuantas naves van detrás de la vuestra, y se quedan atrás una a una.*
+*Nuevo, y **todavía no está en el juego:** unas cuantas naves van detrás de la vuestra y se quedan atrás una a una. Hay que dibujarlo.*
 
 *Por A:*
 
@@ -317,19 +317,19 @@ Se decide volando: disparas o pasas de largo. No hay menú.
 
 *Por B:*
 
-> **SEVENTH THREAD** *(tristeza)*. Ahí van. Esta vez son más de seis.
+> **SEVENTH THREAD** *(tristeza)*. Ahí van. La otra vez fueron seis.
 
 Y al rato:
 
-> **◇ CONTACT.** Se ha apagado la luz de la izquierda. Bien.
-> **JUNO** *(sorpresa)*. ¿La ves desde ahí?
+> **◇ CONTACT.** Se ha apagado la luz de la izquierda. Bien. Se os veía desde muy lejos.
+> **JUNO** *(sorpresa)*. ¿Y tú desde dónde la ves?
 > **◇ CONTACT** *(vergüenza)*. …Eso es una pregunta.
 
 **Si la dejas.** Siguen todas juntas, mirando al foco.
 
 *Por A:*
 
-> **TIKKA** *(tristeza)*. Funciona de maravilla. Ni un parpadeo de más.
+> **TIKKA** *(tristeza)*. Funciona perfectamente. Ese es el problema.
 
 *Por B:*
 
@@ -337,7 +337,7 @@ Y al rato:
 
 Y al rato:
 
-> **◇ CONTACT.** La luz de la izquierda sigue encendida. Lo he visto.
+> **◇ CONTACT.** La luz de la izquierda sigue encendida. Se os ve desde muy lejos.
 
 **Debajo:** lo mismo que los engaña es lo que los mantiene juntos.
 
@@ -391,7 +391,7 @@ El que llevas al lado se adelanta:
 
 | | Si juegas con Juno | Si juegas con Kai |
 | --- | --- | --- |
-| **La verdad** | «Es la caja. Nos quita el tiempo de encima.» | «Es la caja. No sabemos cómo lo hace. Suéltalo.» |
+| **La verdad** | Por A: «Es la caja. Nos quita el tiempo de encima.» Por B: «Es la caja. Nos hace de abrigo.» | «Es la caja. No sabemos cómo lo hace. Ahora suéltalo.» |
 | **La mentira** | «Es el motor. Lo hicimos nosotros.» | «El motor. Te hago un dibujo.» |
 | **Callar** | *(nada)* | *(nada)* |
 
@@ -413,7 +413,7 @@ El que llevas al lado se adelanta:
 
 *Por B, además:*
 
-> **IVO** *(tristeza)*. Le habéis dicho que se puede pasar. …Le habéis dicho que está bien.
+> **IVO** *(tristeza)*. Le habéis dicho que se puede pasar. …Y no se puede.
 
 **Callar,** o disparar a la lancha. Se va, con la cápsula.
 
@@ -602,7 +602,7 @@ Las marcas del salto encienden otras dos llamadas.
 
 El que lleves al lado dice la suya:
 
-> **JUNO.** Nadie carga tantas semillas si no hay alguien pasando hambre.
+> **JUNO.** Nadie manda tantas semillas si no hay alguien pasando hambre.
 
 > **KAI.** Una nave de rescate que necesita que la rescaten. Esos somos nosotros.
 
@@ -689,3 +689,18 @@ Vuelta a las 14:27, con una distinta cada vez. Los que ya han despertado se acue
 3. **«¿Nos van a seguir?» «Un rato.»** Al romper la luz, algunas naves irían detrás de la vuestra. Eso habría que dibujarlo.
 4. **Fregar el plato.**
 5. **El título.**
+
+## Lo que no se entendía, y cómo ha quedado
+
+| Escena | Qué fallaba | Ahora |
+| --- | --- | --- |
+| 1 | Contact decía «me debéis un aviso», y lo que cobra son respuestas | «Me debéis una respuesta» |
+| 1 | Preguntaba por «el formulario», sin decir cuál | «En el muelle había una casilla» |
+| 1 | El sombrero de otros colores | De qué color es el disfraz: en holograma todo sale azul, y por eso Kai lo pregunta |
+| 2 | Los números de casco no se relacionaban con el repetidor | Son los que no oyeron a Okoro |
+| 3 | Kai decía «soy el piloto» también cuando pilota Juno | «Soy el capitán», que es lo que lleva discutiendo desde el muelle |
+| 5 | «Aquí viene alguien a comer», delante de unos cascos serrados | «A por piezas» |
+| 5 | Hask defendía la luz sin que se supiera por qué | Porque los suyos pueden estar buscándola |
+| 5 | «Esta vez son más de seis»: ¿seis qué? | «La otra vez fueron seis». Sigue sin contar cuándo |
+| 5 | Contact decía «bien» y no se sabía por qué | Porque la luz os delataba |
+| 6 | Por B, Juno repetía lo que solo dice Tikka, que va por A | Repite lo del abrigo, que es lo que ha oído |

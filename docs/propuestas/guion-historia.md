@@ -13,7 +13,7 @@ Borrador para que lo edites: tacha, cambia y añade donde quieras. Nada de esto 
 - Los protagonistas son **dos hermanos, chica y chico**. Eliges con cuál juegas y **le pones tu propio nombre, o dejas el de defecto**. Se escribe cuando toca poner quién es el capitán. Se llevan bien, se pinchan, y los dos quieren ser el capitán.
 - Los demás son **viajeros perdidos**: de antes de las perlas, o atrapados por algún suceso del Velo. Se les va **rescatando del estasis** y sirven para contar el mundo.
 - Un **informante ailuran** investiga lo que pasa y oculta quién es. Habla con gente de antes de que se descubriera su raza y teme lo que ocurra si los descubren antes de tiempo. **Sigue a los hermanos escondido en su propia nave** (aprobado).
-- **Lo que es se oculta a todos, también al jugador.** Los personajes están confundidos: primero creen que las orejas son un adorno, un sombrero con orejas de gato. Al rato ven que se mueven y empiezan a sospechar que no es un disfraz.
+- **Lo que es se oculta a todos, también al jugador.** Los personajes están confundidos: primero creen que va disfrazado y le preguntan si está en una fiesta (autor, 30-12). Al rato ven que las orejas se mueven y empiezan a sospechar que no es un disfraz.
 - **El Devorador es una criatura colosal.** El personaje del visor es la **versión antropomórfica** que usa para establecer contacto. **Habla solo con frases robadas a los demás** (aprobado).
 - **El corsario del abrigo rojo es *The Red Admiral*,** el jefe de Ship Graveyard (aprobado).
 - **El visor dice quién está a bordo:** en color quien va en la misma nave, en holograma quien habla desde otra. No depende de la distancia en el mapa: es como funcionan las comunicaciones en tus libros.
@@ -61,11 +61,11 @@ Kai y Juno Marrow llevan una caja sin destinatario a Threshold Station. A las 14
 
 - **Está mucho más cerca de lo que dice.** Por la regla 6 no puede llamar desde su casa: también cayó al Velo, y sigue a los hermanos con la nave oculta desde el primer día. No lo confiesa. La pista es que en su línea no hay retraso, y la que se da cuenta es Juno, en el capítulo 5.
 - **Habla como un contrato:** frases exactas, una respuesta por cada pregunta, nada gratis. Paga siempre lo que debe.
-- **«Hat».** Solo se le ve la silueta. El visor pone *UNKNOWN CONTACT*, y ningún texto del juego dice qué es hasta que se descubre. La confusión va por pasos:
-  - *Capítulos 1 y 2, el sombrero.* Un adorno con orejas de gato. De ahí el mote.
-  - *Capítulo 3, el disfraz.* Kai apuesta a que es cosplay. Juno no apuesta.
+- **«El del disfraz».** Solo se le ve la silueta, con orejas y bigotes. El visor pone *UNKNOWN CONTACT*, y ningún texto del juego dice qué es hasta que se descubre. La confusión va por pasos:
+  - *Capítulos 1 y 2, el disfraz.* Kai le pregunta si es un disfraz y si está en una fiesta. No: está solo.
+  - *Capítulo 3, la apuesta.* Kai apuesta a que no se lo quita ni para dormir. Juno no apuesta.
   - *Capítulo 4, se mueven.* Juno lo ve: las orejas giran hacia un ruido. Kai dice que llevan motor.
-  - *Capítulo 5, la sospecha.* Le hacen una pregunta que duele y las orejas se caen. Los sombreros no se ponen tristes. Dejan de hacer bromas y nadie lo dice en voz alta.
+  - *Capítulo 5, la sospecha.* Le hacen una pregunta que duele y las orejas se caen. Los disfraces no se ponen tristes. Dejan de hacer bromas y nadie lo dice en voz alta.
   - *El descubrimiento.* Lo confirma preguntárselo (capítulo 5) o abrir la cápsula (capítulo 6). Si no hacéis ninguna de las dos, la duda dura hasta la escena extra, o para siempre.
   - Los diez gestos de `contact` ya cambian la postura de las orejas: basta con usarlos poco al principio y más desde el capítulo 4.
 - **Las pistas,** para quien conozca tus libros:
@@ -120,10 +120,10 @@ En cada partida llegan **dos llamadas de auxilio y solo da tiempo a una**: son l
 | **Vashti** (`amaranth`), archivo | PE 97 | Cap. 5 A | La tesis de los ciclos | Tiene el registro con la firma. Adora tener razón; esta vez, no |
 | **Setsu** (`kurogane`), astillero | PE 101 | Cap. 5 A | La tecnología precursora y los Templos de la Información: cómo se habla entre estrellas después del Silencio, y quién lo cobra | Quiere abrir la caja. Mucho |
 | **Eventide** (`ethereal`), navegación | Sin fecha | Cap. 5 B | El tiempo visto desde fuera | Contesta antes de que preguntes. No quiere hablar del final |
-| **Imani** (`kaelen`), arbitraje | PE 103 | Cap. 5 B | Los ailuran, sin nombrarlos | Reconoce a *Hat* a la primera, y su oficio le obliga a callar |
+| **Imani** (`kaelen`), arbitraje | PE 103 | Cap. 5 B | Los ailuran, sin nombrarlos | Reconoce a Contact a la primera, y su oficio le obliga a callar |
 | **Leandro** (`solari`), diplomacia | PE 40 | Cap. 6 A | La nostalgia del viejo orden | Venera la época de los hermanos. Conocerlos es una decepción |
 | **Varga** (`volkov`), guardia | PE 75 | Cap. 6 A | La Casa Volkov y el honor | Kryx sin manada. Hask le pone un plato |
-| **Nyx of the Closed Hand** (`ailuran`), mensajería | El mismo día | Cap. 6 B | Los ailuran, a la vista | Va en una cápsula sellada que *Hat* ruega no abrir |
+| **Nyx of the Closed Hand** (`ailuran`), mensajería | El mismo día | Cap. 6 B | Los ailuran, a la vista | Va en una cápsula sellada que Contact ruega no abrir |
 | **Celestia** (`celestia`), diplomacia | PE 103 | Cap. 6, en los dos caminos | El siglo entero: los celestiari viven mucho, y es la única que lo ha vivido de principio a fin. La perla de su broche | Hermana de Caelis. Siente lo que hay detrás de las palabras robadas del Devorador |
 | **Captain Okoro** (`captain`), mando | El mismo día | Cap. 7 | Los últimos minutos de la red | Manda naves de verdad. Se niega a mandar esta |
 
@@ -203,7 +203,7 @@ Escrito entero, con sus diálogos, en `guion-capitulo-2.md`.
   - *Ruta.* Qué mitad de la verdad os lleváis.
   - *Sistema, en A. El índice.* Todo lo que sabía la galaxia. Vashti jura que sus cartas de navegación salvarían a miles en los años malos. Contact pide que lo queméis y no puede decir por qué; solo se le ven las orejas hacia atrás. *Quemarlo* protege a todos los que se esconden. *Dejarlo* protege a todos los que se pierden.
   - *Diálogo, en B. La promesa.* Sorrel os abre paso si prometéis cerrar la puerta. Podéis prometerlo, negaros o callar. Se puede mentir. Ella estará al final.
-  - *Diálogo. ¿Quién eres?* Podéis preguntárselo a *Hat*. Imani podría decirlo, y él lo sabe. Ya sospechan, y por eso pesa. Preguntar da una respuesta y rompe algo. No preguntar no da nada, y él lo agradece el resto de la historia.
+  - *Diálogo. ¿Quién eres?* Podéis preguntárselo a Contact. Imani podría decirlo, y él lo sabe. Ya sospechan, y por eso pesa. Preguntar da una respuesta y rompe algo. No preguntar no da nada, y él lo agradece el resto de la historia.
 
 ### Capítulo 6. *A Favour* — dos llamadas
 
@@ -213,7 +213,7 @@ Escrito entero, con sus diálogos, en `guion-capitulo-2.md`.
   - *Ruta.* A quién rescatas.
   - *Sacrificio, en A. La cápsula de Varga.* Leandro ya está a salvo. La de Varga se apaga, y lo único que puede mantenerla viva es **vuestra mejora más avanzada**. *Entregarla* lo salva, y la perdéis para el resto de la partida. *Guardarla* lo deja ahí.
   - *Sistema, en A. El faro del templo.* Guía a las naves perdidas, y guía al Devorador. *Apagarlo* le quita ventaja a él y el rumbo a ellas.
-  - *Sacrificio, en B. La cápsula de Contact.* Pierde energía. *Mantenerla cerrada* cuesta **vuestra mejora más avanzada**; *abrirla* no cuesta nada. El botón está encendido durante todo el viaje, y Contact no insiste. Dentro duerme Nyx. *Abrirla* da un tripulante y enseña, por primera vez y en color, unas orejas que no son un sombrero. *Respetarla* la deja cerrada, y al final la abre Contact. **Las dos cuentan como rescate:** para despertar a todos no hace falta traicionarlo.
+  - *Sacrificio, en B. La cápsula de Contact.* Pierde energía. *Mantenerla cerrada* cuesta **vuestra mejora más avanzada**; *abrirla* no cuesta nada. El botón está encendido durante todo el viaje, y Contact no insiste. Dentro duerme Nyx. *Abrirla* da un tripulante y enseña, por primera vez y en color, unas orejas que no son de ningún disfraz. *Respetarla* la deja cerrada, y al final la abre Contact. **Las dos cuentan como rescate:** para despertar a todos no hace falta traicionarlo.
   - *Calmar. La bronca a bordo.* Estalla por el intercomunicador mientras voláis, entre alguien del pasado y alguien del futuro que sabe lo que su Casa le hará. Con Linden y Setsu: la Casa Kurogane usó a los bloomstrider como material. Con Bram y Vashti: una orden de la Casa Joric de disparar contra refugiados, como la de *Hearts in the Void*. Si fuisteis al jardín, con Odile y Eventide: una nave que dejó de contestar; o con Bram e Imani: una orden de protección a la que la Casa Joric llegó tarde. Podéis tomar partido, dejar que siga o calmarlo. *Calmarlo bien* exige decir la verdad en voz alta; *taparlo* funciona hoy, y en el capítulo 8 uno de los dos no está en su puesto.
 - **Celestia.** Con cualquiera de los dos caminos, la fase lateral de salida pasa junto a su lanzadera. Al subir oye al Devorador por la línea y dice lo que nadie quería oír: que no se burla, que está intentando contestar.
 - **En esa misma fase,** Contact y el hermano que no pilota hablan a solas por primera vez.
@@ -377,9 +377,9 @@ Lo que habrá que decidir con él al escribirlo:
 | Los cien años | Cap. 6: el Devorador lo repite | Quién contesta a la llamada |
 | Colmena o cristal | Cap. 4: el Devorador llega antes o después | Los dormidos, o sus voces |
 | El artefacto | Cap. 4: Lisa os habla de otra manera | La tripulación del *Prosperity* |
-| El índice | Cap. 6: *Hat* paga su deuda, o Vashti deja de hablaros | Los años malos, con cartas o sin ellas |
+| El índice | Cap. 6: Contact paga su deuda, o Vashti deja de hablaros | Los años malos, con cartas o sin ellas |
 | La promesa a Sorrel | Cap. 7: el paso abierto o cerrado | Aliada o enemiga en la puerta |
-| ¿Quién eres? y la cápsula | *Hat* cambia el tono | El diario, y lo que será de su pueblo |
+| ¿Quién eres? y la cápsula | Contact cambia el tono | El diario, y lo que será de su pueblo |
 | La mejora entregada | Desde ese momento: se nota en cada pelea | Varga, o Nyx |
 | Lo que supo Corvane | Cap. 7: viene a por la caja, o a por vosotros | El prisionero |
 | La petición | Cap. 6: quién os apoya en la bronca | Los que fuisteis a buscar, o no |
@@ -489,9 +489,9 @@ Elijas la puerta que elijas, el otro entra por la otra. Uno cruza a casa y el ot
 - **La última página.** El que volvió a casa vivió y envejeció en los años malos. El que se quedó sale del Velo cien años después y encuentra el diario. La última entrada dice: *There are two chairs. I kept yours.*
 
 - **Celestia y Caelis,** si están los dos: en el Final 1, uno renuncia a su año para no volver a separarse. En el Final 2 se quedan con la tripulación.
-- **Escena extra del Final 2,** si has despertado a los 19: PE 103. La nave roja sale del Velo delante de una estación, los relojes echan a andar, y alguien los espera en el muelle. Por primera vez Contact sale en color. Nunca hubo sombrero.
+- **Escena extra del Final 2,** si has despertado a los 19: PE 103. La nave roja sale del Velo delante de una estación, los relojes echan a andar, y alguien los espera en el muelle. Por primera vez Contact sale en color. Nunca hubo disfraz.
 - **Lo que decide tu manera de jugar,** además del final:
-  - **El diario.** Si guardasteis su secreto, la última entrada dice: *Informant: unknown. Tall. Wears a hat.* Los dos saben ya que no es un sombrero, y lo escriben igual. Si no, dice lo que es, y un archivo de la época lo leerá.
+  - **El diario.** Si guardasteis su secreto, la última entrada dice: *Informant: unknown. Tall. In costume.* Los dos saben ya que no es un disfraz, y lo escriben igual. Si no, dice lo que es, y un archivo de la época lo leerá.
   - **Corvane.** Si va a bordo, o si lo dejasteis huir, en el Final 1 es él quien sujeta la puerta para que pasen los demás.
   - **Los que no despertaste** siguen dormidos ahí fuera. Son ganchos para tus partidas de mesa.
 
@@ -515,18 +515,18 @@ Para que juzgues el tono. Aquí se juega con Juno.
 > `contact` (*neutral*): Do not switch off the crate. That one is free.
 > `heroine` (*neutral*): Who is this?
 > `contact` (*neutral*): That one is not.
-> `hero` (*flirtation*): Nice hat.
-> `contact` (*surprise*): …Thank you.
+> `hero` (*surprise*): Is that a costume?
+> `contact` (*surprise*): …That one is not free either.
 
-**El sombrero** *(del capítulo 1 al 5)*
-> `hero` (*complicity*): Ten credits says it's a costume.
+**El disfraz** *(del capítulo 1 al 5)*
+> `hero` (*complicity*): Ten credits says he sleeps in that costume.
 > `contact` (*boredom*): I can hear you.
-> `heroine` (*surprise*): Kai. The hat moved.
+> `heroine` (*surprise*): Kai. The ears moved.
 > `hero` (*embarrassment*): …Motors. It has motors.
 
 > `heroine` (*neutral*): Is anyone waiting for you?
 > `contact` (*sadness*): That one is expensive.
-> `heroine` (*sadness*): *(in a low voice)* Hats don't do that.
+> `heroine` (*sadness*): *(in a low voice)* Costumes don't do that.
 > `hero` (*neutral*): No. They don't.
 
 **Cien años** *(capítulo 3, con Bram)*
@@ -542,7 +542,7 @@ Para que juzgues el tono. Aquí se juega con Juno.
 > `contact` (*embarrassment*): …That one was free as well.
 
 **Lo que siente Celestia** *(capítulo 6)*
-> `devourer` (*flirtation*): Nice hat.
+> `devourer` (*complicity*): Are you at a party?
 > `hero` (*fear*): That's… that's mine. I said that.
 > `celestia` (*sadness*): It kept the best thing it heard. It wants you to answer.
 

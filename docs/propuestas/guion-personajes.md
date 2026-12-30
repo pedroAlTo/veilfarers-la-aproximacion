@@ -163,7 +163,7 @@ Cada uno sabe lo que hizo y cree que el otro no sabe que hay un culpable. **Los 
 - **Herida.** Apagó la alarma. Lo ha contado una sola vez, en broma, y nadie se rio.
 - **Voz.** Frases cortas que se pisan. Habla de la nave como de una persona. **Tic:** cuando tiene miedo hace un chiste, y cuando está aterrado deja de hacerlos.
 - **Cede si** le enseñas una cara. Un número no le dice nada.
-- **A bordo.** Pone mote a todo el mundo en el primer minuto. *Hat* es suyo.
+- **A bordo.** Pone mote a todo el mundo en el primer minuto. A Contact lo llama *el de la fiesta*.
 - **Con los demás.** Choca con quien da órdenes, y con Ivo, porque son iguales. Se entiende con Hask y con Fourteen.
 - **Cambia.** Acepta que alguien se quede fuera, si es lo que quiere.
 - **Ante una puerta cerrada:** *Doors. Why is it always doors?*
@@ -482,7 +482,7 @@ Los que aparecen y desaparecen. Para ellos tu libro pide tres cosas más: qué l
 - **Cede si** le propones una adivinanza.
 - **A bordo.** Aparece en sitios cerrados y jura que estaban abiertos. Roba cosas pequeñas y las devuelve mejor colocadas.
 - **Trama.** Quiere llegar a la caja para ver si sigue habiendo calor dentro.
-- **Con los demás.** Acaba con las bromas del sombrero en una frase. A Contact lo trata como a un sobrino muy tieso.
+- **Con los demás.** Acaba con las bromas del disfraz en una frase. A Contact lo trata como a un sobrino muy tieso.
 - **Cambia.** Dice lo que vio.
 - **Ante una puerta cerrada:** *Look how well I'm not opening it.*
 

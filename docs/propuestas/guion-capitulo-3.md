@@ -58,7 +58,7 @@ Sigue a los capítulos 1 y 2. **Este está escrito en español, para que lo corr
 
 Se corta la línea.
 
-> **KAI.** Diez créditos a que es un disfraz.
+> **KAI.** Diez créditos a que no se quita el disfraz ni para dormir.
 > **JUNO.** No voy a apostar sobre la ropa de alguien que nos está salvando la vida.
 > **KAI.** Hay una convención, en Cygnus. Llevé unas cajas. Cuatro mil personas con orejas, y al único que miraban raro era a mí.
 > **JUNO.** ¿Y qué hiciste?
@@ -449,7 +449,7 @@ Los dos caminos. El visor se enciende solo.
 > **KAI** *(furia)*. ¿De cobrarlo?
 > **◇ CONTACT.** Si doy una mala noticia gratis, parece que me da igual. Si la cobro, parece que me alegro. Llevo todo el día con eso.
 
-Tiene las orejas gachas. Nadie dice nada del sombrero.
+Tiene las orejas gachas. Nadie dice nada del disfraz.
 
 > **JUNO.** ¿Cuántos años son? De verdad.
 > **◇ CONTACT.** El último calendario que vi decía ciento tres.
