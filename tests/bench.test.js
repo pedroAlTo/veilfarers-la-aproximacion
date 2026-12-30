@@ -10,10 +10,13 @@ import { toll, fallBack, goOn, snap } from '../src/rules/tale-save.js';
 import { BENCH, ARMS_COST, PERKS, WEAPONS, TOKENS, CORES, OPENS } from '../src/data/index.js';
 import { DREAM, AWAKE, FITTED, SHORT, OF } from '../src/story/bench.js';
 import { CAST, GESTURES } from '../src/story/cast.js';
+import { FLIGHT } from '../src/story/flight.js';
+import { TWO } from '../src/story/chapter-two.js';
 const shelf = () => { let text = null; return [() => text, v => { text = v; }]; };
 const how = (log, reach = log.totals.reach) => ({ perks: log.bench.perks(log.perks), reach, bench: { tokens: log.bench.tokens, opened: log.bench.opened, due: log.bench.due } });
 // Until the ship is on its way and the run has been written.
 const fly = g => { for (let i = 0; i < 400 && !g.saved; i++) { g.player.inv = 9; if (g.state === 'shop') { g.state = 'play'; g.pending = []; } for (let k = 0; k < 4000 && g.state === 'talk'; k++) { stepTalk(g, 1 / 30); press(g, 0); } step(g, {}); } assert.ok(g.saved); return g; };
+const alone = l => Array.isArray(l[0]) ? l : [['kryllian', ...l]];
 const lines = l => Array.isArray(l) ? [l] : l.lines.flatMap(lines), read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 
 test('las fichas solo existen en la historia, y allí ocupan el sitio de los núcleos', () => {
@@ -54,8 +57,15 @@ test('las charlas: varias de cada, gente con retrato, gestos que existen y frase
   const said = new Set(), all = [['sueño', DREAM], ['a bordo', AWAKE]]; for (const [name, book] of all) for (const k of ['lost', 'across']) { assert.ok(book[k].length >= (k === 'lost' ? 5 : 1), `${name} ${k}`); for (const talk of book[k]) for (const [who, mood, text] of talk.flatMap(lines)) { assert.ok(CAST[who], who); assert.ok(GESTURES.includes(mood), mood); assert.ok(text.length < 110, text); assert.ok(!said.has(text) || text.length < 20, 'repetida: ' + text); said.add(text); } }
   // While she dreams, nobody says her name, and only the two of them and she are there.
   for (const talk of [...DREAM.lost, ...DREAM.across]) for (const [who, , text] of talk.flatMap(lines)) { assert.ok(['kryllian', 'hero', 'heroine'].includes(who)); assert.ok(!/Tikka|Hask/.test(text), text); }
-  for (const [k, list] of Object.entries({ ...FITTED, SHORT })) { assert.ok(list.length >= 3, k); for (const [mood, text] of list) assert.ok(GESTURES.includes(mood) && text.length < 90, text); } for (const t of said) assert.ok(!/Silence|remember this/i.test(t), t);
+  for (const [k, list] of Object.entries({ ...FITTED, SHORT })) { assert.ok(list.length >= 3, k); for (const [who, mood, text] of list.flatMap(alone)) { assert.ok(CAST[who] && GESTURES.includes(mood), text); for (const id of ADVANCED) assert.ok(text.replaceAll('{W}', WEAPONS[id].name).length < 110, text); } } for (const t of said) assert.ok(!/Silence|remember this/i.test(t), t);
 });
 test('se abre al caer y al pasar de región, y no desde el menú', () => {
   const main = read('src/main.js'); assert.match(main, /stopBy\('lost', rewind\)/); assert.equal(main.match(/stopBy\('across'/g).length, 2); for (const p of ['src/screens/title.js', 'src/screens/story.js']) assert.ok(!/data-go="bench/.test(read(p)), p);
+});
+test('Tikka solo coquetea con las máquinas, y no a todas horas', () => {
+  const talks = [DREAM, AWAKE].flatMap(b => [...b.lost, ...b.across]).map(t => t.flatMap(lines)), hers = talks.flat().filter(l => l[0] === 'kryllian'), sweet = hers.filter(l => l[1] === 'flirtation'); assert.ok(sweet.length >= 8 && sweet.length <= hers.length / 2, `${sweet.length} de ${hers.length}`); assert.ok(talks.flat().every(l => l[1] !== 'flirtation' || l[0] === 'kryllian'));
+  // Whoever interrupts her gets another subject.
+  let caught = 0; for (const t of [...talks, ...Object.values(FITTED).flat().map(alone)]) t.forEach((l, i) => { if (l[1] !== 'flirtation' || !t[i + 1] || t[i + 1][0] === 'kryllian') return; const next = t.slice(i + 2).find(q => q[0] === 'kryllian'); if (next) { caught++; assert.notEqual(next[1], 'flirtation', next[2]); } }); assert.ok(caught >= 6, String(caught));
+  const air = Object.values(FLIGHT.kryllian); assert.ok(air.every(t => t.filter(l => l[0] === 'flirtation').length <= 1 && t[2][0] !== 'flirtation'), 'nunca la que se le escapa'); for (const [k, list] of Object.entries(FITTED)) { const n = list.map(alone).filter(t => t[0][1] === 'flirtation').length; assert.ok(n && n < list.length, k); } assert.ok(FITTED.arm.flatMap(alone).some(l => l[2].includes('{W}')), 'nombra lo que ha puesto');
+  assert.ok(!JSON.stringify(TWO).includes('"kryllian","flirtation"'), 'el capítulo 2 no se toca');
 });

@@ -232,6 +232,14 @@ Los que aparecen y desaparecen. Para ellos tu libro pide tres cosas más: qué l
 - **Quiere** encontrar el fallo del motor sin perla y dejarlo escrito para que nadie lo repita. Lema: *Show me where it broke.*
 - **Herida.** El motor funcionaba. Se asustó y frenó, y su nave partió en dos un carguero lleno de dormidos. Antes de dormirse cerró la mitad que pudo. Era la de Hask.
 - **Voz.** Medidas, tolerancias, pausas largas. **Tic:** saluda a las máquinas antes que a las personas.
+- **Su relación «especial» con los aparatos** (dicho por el autor el 30-12). Les habla con insinuaciones, como a un amante. **Con las personas, tres palabras; con ellas no calla:** les pregunta, se contesta sola y celebra cada ruido. El patrón es del autor: *«¿Uhh, te gusta que te instale este láser, eh? Mira qué ruido más sexy haces cuando lo conecto. Sí, sí, se nota que te gusta, ¿eh?»*. Con la gente se ruboriza si le dicen algo bonito; con una bomba de combustible, no. Reglas para escribirlo:
+  - **Lo que les hace es siempre trabajo de taller de verdad.** El doble sentido lo pone quien escucha. Como mucho, *sexy*; nada más explícito.
+  - **Solo a las máquinas.** El gesto *flirtation* es para ellas y para nadie más.
+  - **Si la interrumpen, se hace la tonta y cambia de tema** (autor): *Caliber. I said caliber.* · *Outside of what? …Have you eaten?* · *Eleven. There are eleven kinds of knot.* Sabe perfectamente lo que hace.
+  - **Los demás:** Kai cree que va por él, Hask protege la sopa, y Fourteen, que era una máquina hasta hoy, se pregunta por qué a él nunca le dio los buenos días.
+  - **En vuelo, una frase de cada tres; en el taller, más**, porque las tiene en las manos. Si lo hace siempre, deja de tener gracia.
+  - **Hay una máquina con la que no puede:** el motor que funcionaba y ella frenó. *This time I will not stop before you do.* Ahí también cambia de tema, con el mismo truco, y ya no tiene gracia: es como esconde la herida, y quien haya oído la broma lo reconoce.
+  - No está entre las ocho parejas posibles: ya está comprometida.
 - **Cede si** lo ve en los números. Le duele más, pero cede.
 - **A bordo.** Arregla cosas que no estaban rotas, de madrugada, a martillazos.
 - **Trama.** Ha borrado el choque del registro.

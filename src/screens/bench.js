@@ -7,11 +7,11 @@ import { ticks, scope } from './common.js';
 const PACE = 62, SHELVES = ['Upgrades', 'Weapons'], ROMAN = ['', 'I', 'II', 'III', 'IV'];
 export function createBenchScreen(ui) {
   const W = ui.log.bench; let S = null, how = 'lost', then = null, shelf = 0, shown = 'hull', left = [], line = null, typed = 0, time = 0, face = null, turn = 0;
-  const awake = () => S.has('kryllian'), what = id => PERKS[id] && id in BENCH ? { ...PERKS[id], icon: ui.icon(id, 'perk-') } : { ...WEAPONS[id], icon: ui.icon(id) }, ware = () => W.ware(ui.log.totals.reach), words = t => t.replaceAll('{K}', S.names.hero).replaceAll('{J}', S.names.heroine);
+  const awake = () => S.has('kryllian'), what = id => PERKS[id] && id in BENCH ? { ...PERKS[id], icon: ui.icon(id, 'perk-') } : { ...WEAPONS[id], icon: ui.icon(id) }, ware = () => W.ware(ui.log.totals.reach), words = t => t.replaceAll('{K}', S.names.hero).replaceAll('{J}', S.names.heroine).replaceAll('{W}', what(shown).name);
   const coins = n => n === 1 ? '1 gate token' : `${n} gate tokens`, price = n => `${n}${ui.icon('token')}`;
   // One after another; the last one stays there while the player looks at the shelves.
   function next() { if (line && typed < line.text.length) { typed = 1e4; return; } if (!left.length) return; const [who, mood, text] = left.shift(), holo = who === 'kryllian' && !awake(), name = holo ? who + '-holo' : who; line = { who, mood, text: words(text), holo }; typed = 0; if (face?.name !== name) face = { name, holo, t: 0, hiss: holo ? 1 : 0 }; else if (face.mood !== mood && !holo) face.t = Math.max(face.t, .37); face.mood = mood; }
-  const speak = list => { left = [...list]; line = null; next(); }, one = list => speak([['kryllian', ...list[turn++ % list.length]]]);
+  const speak = list => { left = [...list]; line = null; next(); }, one = (list, n) => { const l = list[n % list.length]; speak(Array.isArray(l[0]) ? l : [['kryllian', ...l]]); };
   // The first talk of each kind comes once in a story, and the others take turns.
   function talk() { const book = (awake() ? AWAKE : DREAM)[how], key = (awake() ? 'awake-' : 'dream-') + how, n = (S.visits ||= {})[key] || 0, c = { bought: W.bought }; S.visits[key] = n + 1; const flat = l => Array.isArray(l) ? [l] : !l.when || l.when(c) ? l.lines.flatMap(flat) : []; speak(book[n && book.length > 1 ? 1 + (n - 1) % (book.length - 1) : 0].flatMap(flat)); }
   function tile(id) {
@@ -25,9 +25,10 @@ export function createBenchScreen(ui) {
   const $ = c => document.querySelector('.bench .' + c);
   return {
     // `how`: 'lost', when the ship has been lost, or 'across', between two regions. `then`: what comes after it.
-    open(why, after) { S = ui.g.tale; how = why; then = after; shelf = 0; shown = 'hull'; face = null; turn = W.bought; warm(['kryllian', 'kryllian-holo', 'hero', 'heroine', 'kryx', 'synthetic', 'console']); talk(); },
+    open(why, after) { S = ui.g.tale; how = why; then = after; shelf = 0; shown = 'hull'; face = null; turn = 0; warm(['kryllian', 'kryllian-holo', 'hero', 'heroine', 'kryx', 'synthetic', 'console']); talk(); },
     leave() { const f = then; then = null; f?.(); }, next, get talking() { return !!left.length; }, get shelf() { return shelf; }, set shelf(n) { shelf = n; shown = ware()[n][0]; }, get shown() { return shown; }, set shown(id) { shown = id; },
-    buy(id) { const ok = W.buy(id); one(ok ? FITTED[OF[id] || 'arm'] : SHORT); ui.audio.play({ type: ok ? 'perk' : 'locked' }); return ok; },
+    // They come in order, by how many of that kind there are already.
+    buy(id) { const ok = W.buy(id), kind = OF[id] || 'arm'; if (ok) one(FITTED[kind], (kind === 'arm' ? W.opened.length : Object.keys(OF).filter(k => OF[k] === kind).reduce((n, k) => n + W.level(k), 0)) - 1); else one(SHORT, turn++); ui.audio.play({ type: ok ? 'perk' : 'locked' }); return ok; },
     html() {
       const all = ware();
       return `<div class="deck bench${awake() ? '' : ' dream'}"><header class="bar-top"><h1>Workshop</h1><p class="note">${awake() ? 'The hold' : 'Between one 14:27 and the next'}</p><i class="ribs"></i><p class="bank coins">${ui.icon('token')}<b>${W.tokens}</b> ${W.tokens === 1 ? 'gate token' : 'gate tokens'}</p></header><div class="split"><div class="stall">${all[1].length ? `<div class="tabs">${SHELVES.map((name, i) => `<button data-shelf="${i}" class="tile" aria-pressed="${i === shelf}">${name}</button>`).join('')}</div>` : ''}<div class="grid units" data-scroll>${all[shelf].map(tile).join('')}</div>

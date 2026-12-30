@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.56.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.56.1**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 95 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), los dos primeros capítulos del modo historia, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -216,7 +216,8 @@ Pedido por el autor el 30-12: que en el modo historia, **cada vez que te matan, 
 - **Las 41 armas avanzadas** (Mark II, 8 fichas; III, 12; IV, 18). Son las que en los otros modos se abren pasando regiones, y **las que ya se han abierto así también valen en la historia y no se venden**. La comprada sale en la siguiente subida de nivel, si queda hueco.
 
 **Quién habla** (`src/story/bench.js`). Tikka no sube a bordo hasta el capítulo 2, y solo por el camino del cinturón. Hasta entonces el taller es **un sueño suyo**: está dormida en medio carguero, sueña que trabaja, y las naves que se pierden pasan por su banco entre unas 14:27 y las siguientes. Nadie lo recuerda después; solo queda el metal de portal, que es lo único que no se deshace cuando el reloj vuelve. Por eso al despertar pregunta «Who did this to you?» al motor: fue ella. Se la ve como holograma y el visor la llama *Unknown mechanic*. Cuando ya está a bordo se la ve en color, lo recuerda todo, y a veces se meten Hask o Fourteen. **Aprobado por el autor el 30-12 («Dejar el sueño»): no cambiarlo, y contarlo igual en los capítulos que vengan.** Por el camino B sigue soñando.
-- Cinco charlas al caer y una o dos al pasar, en cada caso; la primera sale una vez y las demás se turnan. Tres frases por clase de compra y tres para cuando no llega.
+- **Tikka coquetea con las máquinas** (dicho por el autor el 30-12, 0.56.1): les habla con insinuaciones, les pregunta y se contesta sola, siempre haciendo trabajo de taller de verdad y sin nada más explícito que *sexy*; con las personas sigue hablando en milímetros. **Si la interrumpen, se hace la tonta y cambia de tema** (autor). Al poner un arma la nombra (`{W}`). El gesto `flirtation` es solo para ellas. Está en el taller y en vuelo (`flight.js`, casi siempre la segunda frase). El capítulo 2 no se ha tocado, porque el autor lo está leyendo. Reglas en su ficha (`guion-personajes.md`).
+- Cinco charlas al caer en el sueño y siete a bordo, y dos al pasar en cada caso; la primera sale una vez y las demás se turnan. Tres frases por clase de compra y tres para cuando no llega.
 - Las mejoras se pueden mirar y comprar mientras habla. Con mando o teclado, el primer foco está en la conversación.
 
 **Dónde está.** Reglas en `src/rules/bench.js`; se guarda en `createLog` (`tokens`, `bench_*`, `arm_*`: 1 comprada, 2 ya ofrecida), que escribe aunque la historia no cuente para los récords. Pantalla en `src/screens/bench.js`. `S.visits` (en el relato) recuerda qué charlas han salido. Pruebas en `tests/bench.test.js`.
@@ -1134,6 +1135,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 
 - En la 0.53.0: las cinco fases en navegador comparadas con los visores del autor (forma y color), sus salas de jefe, la rotura de un carámbano, las llamas, y el juego terminado abierto con doble clic; dibujarlas cuesta menos que *The Gullet*, que no ha cambiado. Los 51 grupos de pruebas. Sin comprobar: partida a mano, tarjeta gráfica real y sonidos de oído.
 - En la 0.55.0: las tres fases del Leviatán, el aliento dentro y fuera de la burbuja, el cruce, la sombra del fondo, la muerte y las corrientes del camino, en navegador; el juego terminado abierto con doble clic. 53 archivos de pruebas, 358 pruebas. El piloto automático llega al jefe en 2 de 8 partidas: las corrientes lo estrellan más que antes (el piloto no es un jugador).
+- En la 0.56.1: comprar dos armas y una mejora con el juego terminado, y leer lo que dice Tikka y cómo la interrumpen. 54 archivos de pruebas, 369 pruebas.
 - En la 0.56.0: el taller en navegador, soñado, a bordo, al pasar y al final; comprar una mejora y un arma y volver con ellas; la ficha en vuelo y su contador; el juego terminado abierto con doble clic. 54 archivos de pruebas, 368 pruebas. Sin comprobar: partida a mano y el ritmo de las fichas con un jugador de verdad.
 - En la 0.54.0: las cuatro fases y el desguace en su sitio nuevo, en navegador, comparados en forma y color con los visores del autor; cada mecanismo en tres momentos; las cinco salas de jefe; el juego terminado abierto con doble clic. Los 52 grupos de pruebas. Sin comprobar: partida a mano, tarjeta gráfica real y sonidos de oído.
 

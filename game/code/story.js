@@ -534,18 +534,18 @@ define(['exports'], (function (exports) { 'use strict';
       light: [['neutral', 'It says everything is fine. I did not ask.'], ['neutral', 'I used to say that. It was a recording then, too.'], ['fear', 'It has not counted anyone.']],
     },
     kryllian: {
-      enemy: [['neutral', 'Cheap engines. You can hear it from here.'], ['boredom', 'Nobody has oiled those in a year. Shoot them kindly.'], ['fear', 'They brake late. Everybody brakes late.']],
-      hit: [['fury', 'I just tightened that!'], ['neutral', 'Two millimeters. It will hold at two millimeters.'], ['sadness', "It isn't the metal that fails first."]],
+      enemy: [['neutral', 'Cheap engines. You can hear it from here.'], ['complicity', 'Poor things. Nobody has put a hand on those engines in a year.'], ['fear', 'They brake late. Everybody brakes late.']],
+      hit: [['fury', 'I just tightened that!'], ['flirtation', 'Shh, hull, shh. I know where it hurts. I am coming down.'], ['sadness', "It isn't the metal that fails first."]],
       wall: [['fury', 'She felt that. Apologize to her.'], ['boredom', 'You had four meters. You needed five.'], ['fear', "Don't brake. Whatever you do, don't brake."]],
-      spree: [['complicity', "Good rhythm. That's how a forge sounds."], ['neutral', 'Barrel temperature is rising. So is my opinion of you.'], ['surprise', 'For a moment I forgot to listen for the fault.']],
+      spree: [['complicity', "Good rhythm. That's how a forge sounds."], ['flirtation', "Ooh, you're glowing. You like that, eh? Don't stop on my account."], ['surprise', 'For a moment I forgot to listen for the fault.']],
       low: [['neutral', 'She has less left than you think. More than she says.'], ['fury', "Nobody dies in a ship I've repaired."], ['fear', 'I can patch half of it. Only ever half.']],
-      miss: [['surprise', 'Within tolerance. Barely.'], ['complicity', "I've fitted pistons with less room than that."], ['neutral', "You didn't flinch. How do you not flinch?"]],
-      heal: [['boredom', 'Better weld than the last one. Still ugly.'], ['complicity', 'Good morning, pump. Yes. I know. Good morning.'], ['sadness', 'If you patch it in time, nobody has to know.']],
-      gain: [['neutral', 'Let me see the seams before you say thank you.'], ['complicity', 'Now that is honest work. Who made you?'], ['sadness', 'It worked the first time. They do, sometimes.']],
-      power: [['surprise', "Who wired that? No. Don't tell me. I'll cry."], ['neutral', 'Nine seconds at full load. She can take ten.'], ['fear', "Let it run. Don't be scared of it. Let it run."]],
-      secret: [['neutral', 'Dust on the hinge. A century of it.'], ['complicity', 'Whoever hid this knew how to build.'], ['sadness', "I'd have crawled in here too."]],
-      door: [['neutral', 'Good hinge. Bad lock. Somebody was in a hurry.'], ['complicity', 'Good evening, door.'], ['sadness', 'Sealed from the inside. Neat work. Shaking hands.']],
-      idle: [['neutral', "Good. I'll tighten something."], ['boredom', 'Idle engines sulk.'], ['embarrassment', 'Quiet enough to go through the log. …No. Later.']],
+      miss: [['surprise', 'Within tolerance. Barely.'], ['flirtation', 'Ooh. A tight fit. My favorite kind.'], ['neutral', "You didn't flinch. How do you not flinch?"]],
+      heal: [['boredom', 'Better weld than the last one. Still ugly.'], ['flirtation', 'Good morning, pump. You kept me up all night, eh?'], ['sadness', 'If you patch it in time, nobody has to know.']],
+      gain: [['neutral', 'Let me see the seams before you say thank you.'], ['flirtation', "Ooh, you're new. Don't be shy. Show me your wiring."], ['sadness', 'It worked the first time. They do, sometimes.']],
+      power: [['surprise', "Who wired that? No. Don't tell me. I'll cry."], ['flirtation', "Nine seconds at full load. You can take ten, can't you? Yes, you can."], ['fear', "Let it run. Don't be scared of it. Let it run."]],
+      secret: [['neutral', 'Dust on the hinge. A century of it.'], ['flirtation', "Nobody has opened you in a century. We'll go slowly."], ['sadness', "I'd have crawled in here too."]],
+      door: [['neutral', 'Good hinge. Bad lock. Somebody was in a hurry.'], ['flirtation', 'Good evening, door. Relax. I warmed the wrench.'], ['sadness', 'Sealed from the inside. Neat work. Shaking hands.']],
+      idle: [['neutral', "Good. I'll tighten something."], ['flirtation', 'The engine and I need a minute. …Ten minutes.'], ['embarrassment', 'Quiet enough to go through the log. …No. Later.']],
     },
     kryx: {
       enemy: [['neutral', 'I smell them. Nervous. Good.'], ['complicity', 'Quick. The soup is on.'], ['fury', 'Nobody bites this pack.']],
@@ -604,12 +604,17 @@ define(['exports'], (function (exports) { 'use strict';
   // Until she wakes up in chapter two, by the belt, she is asleep in half of a freighter, and she dreams that she works. The ships that are lost go past her bench between one 14:27 and the next,
   // and nobody remembers it afterwards. That is why she asks, when she comes aboard, who did that to the engine: she did.
   // What is made of gate metal stays where it was put when the clock goes back. Nothing else does.
+  // With people she speaks in millimeters. With machines she never stops: she flirts, asks them things and answers herself.
+  // `flirtation` is her face for them and for nobody else, and all that she does to them is real work of a workshop (guion-personajes.md).
+  // If she is caught at it, she plays dumb and changes the subject. She does the same when it is about the engine that she stopped, and there it is no joke.
   // `when` gets { bought }: how many things have been bought there. The first talk of each list comes once, and the others take turns.
   const DREAM = {
     lost: [
       [
-        ['kryllian', 'neutral', 'Good evening, hull. Bring her in. Mind the lamp.'],
-        ['hero', 'fear', '{J}? Are we dead?'],
+        ['kryllian', 'flirtation', 'Good evening, hull. Ooh, look at you. Turn around for me. Slowly.'],
+        ['hero', 'embarrassment', '…Me?'],
+        ['kryllian', 'embarrassment', '…What? Nothing. Mind the lamp.'],
+        ['heroine', 'fear', '{K}? Are we dead?'],
         ['kryllian', 'boredom', 'You are between one 14:27 and the next. It is quiet. I get a lot done.'],
         ['heroine', 'neutral', 'Who are you?'],
         ['kryllian', 'embarrassment', 'Asleep, I think.'],
@@ -618,30 +623,34 @@ define(['exports'], (function (exports) { 'use strict';
         ['kryllian', 'complicity', 'All of them.'],
       ],
       [
-        ['kryllian', 'neutral', 'Good evening, hull. Again.'],
+        ['kryllian', 'flirtation', 'You came back, hull. Did you miss my hands, eh? Of course you did.'],
         ['heroine', 'surprise', "We've been here before?"],
         ['kryllian', 'boredom', 'You never remember. She does.'],
         ['hero', 'surprise', 'The ship remembers?'],
-        ['kryllian', 'complicity', 'Wherever I used the good metal.'],
+        ['kryllian', 'flirtation', 'Everywhere I put the good metal.'],
       ],
       [
         ['kryllian', 'fury', "Who flew this? No. Don't raise your hands. Both of you."],
         ['hero', 'embarrassment', 'There was a wall.'],
         ['kryllian', 'boredom', 'There is always a wall.'],
-        ['heroine', 'complicity', 'I like this one.'],
+        ['kryllian', 'flirtation', 'Shh, hull. They are leaving soon.'],
+        ['heroine', 'surprise', 'We can hear you.'],
+        ['kryllian', 'embarrassment', 'So. This wall. Was it thick?'],
       ],
       [
         ['hero', 'laughter', 'Nice place. Is that a bed?'],
         ['kryllian', 'boredom', 'It is a workbench.'],
         ['hero', 'complicity', 'It has a pillow.'],
-        ['kryllian', 'embarrassment', 'It is a soft workbench.'],
+        ['kryllian', 'embarrassment', 'That is for the drill.'],
+        ['heroine', 'surprise', 'The drill has a pillow?'],
+        ['kryllian', 'embarrassment', '…Screws. Let us talk about screws.'],
       ],
       [
-        ['kryllian', 'neutral', 'Hold the light. No, higher. Thank you.'],
-        ['heroine', 'neutral', 'What are you building?'],
-        ['kryllian', 'sadness', 'An engine that does not stop when I am afraid.'],
-        ['hero', 'surprise', '…What?'],
-        ['kryllian', 'neutral', 'A bracket. I am building a bracket.'],
+        ['kryllian', 'flirtation', 'Easy, engine. I know. This time I will not stop before you do.'],
+        ['hero', 'laughter', 'Should we come back later?'],
+        ['kryllian', 'sadness', '…I stopped once. It was doing so well.'],
+        ['heroine', 'neutral', 'Who was?'],
+        ['kryllian', 'neutral', 'Nobody. Hold the light.'],
       ],
     ],
     across: [
@@ -653,9 +662,9 @@ define(['exports'], (function (exports) { 'use strict';
         ['kryllian', 'neutral', "Give me your tokens. And don't brake."],
       ],
       [
-        ['kryllian', 'neutral', 'Good evening, hull. You have come further.'],
-        ['heroine', 'surprise', 'You can tell?'],
-        ['kryllian', 'complicity', 'New scratches. They are in order.'],
+        ['kryllian', 'flirtation', 'New scratches, hull? Somebody has been rough with you, eh? Poor thing.'],
+        ['hero', 'embarrassment', 'Several somebodies.'],
+        ['kryllian', 'complicity', 'They are in order. You have come further.'],
       ],
     ],
   };
@@ -679,14 +688,20 @@ define(['exports'], (function (exports) { 'use strict';
         ] },
       ],
       [
-        ['kryllian', 'boredom', '14:27. I had just put the tools away.'],
+        ['kryllian', 'flirtation', '14:27. And I had just got you so warm.'],
         ['hero', 'complicity', 'We missed you too.'],
-        ['kryllian', 'neutral', 'I was talking to the engine.'],
+        ['kryllian', 'embarrassment', 'The soup. I was talking about the soup.'],
       ],
       [
         ['kryx', 'neutral', 'Eat first. Then hammer.'],
         ['kryllian', 'boredom', 'There is soup in my toolbox.'],
         ['kryx', 'complicity', 'It is a good box.'],
+      ],
+      [
+        ['kryllian', 'flirtation', 'Open wide. Wider. …Ooh, there you are.'],
+        ['kryx', 'fury', 'Not in front of the soup.'],
+        ['kryllian', 'embarrassment', 'In front of what? …Is that onion?'],
+        ['kryx', 'boredom', 'You know it is onion.'],
       ],
       [
         ['kryllian', 'neutral', 'What was the last thing you heard?'],
@@ -697,25 +712,51 @@ define(['exports'], (function (exports) { 'use strict';
         ['synthetic', 'neutral', 'I have filled in the form. Cause of damage: the captain.'],
         ['kryllian', 'complicity', 'I like your forms.'],
       ],
+      [
+        ['synthetic', 'neutral', 'I was a machine until today. You said good morning to the pump. Not to me.'],
+        ['kryllian', 'embarrassment', 'Nobody had introduced us.'],
+        ['synthetic', 'embarrassment', '…Good morning.'],
+        ['kryllian', 'embarrassment', 'Good morning.'],
+      ],
     ],
     across: [
       [
-        ['kryllian', 'neutral', 'She will hold. I would like her to do more than hold.'],
+        ['kryllian', 'flirtation', 'She will hold. I would like her to do more than hold.'],
         ['hero', 'complicity', 'Is that a compliment?'],
-        ['kryllian', 'boredom', 'It was for the ship.'],
+        ['kryllian', 'embarrassment', 'It is a measurement.'],
+      ],
+      [
+        ['heroine', 'neutral', 'You have been in there with the engine for two hours.'],
+        ['kryllian', 'embarrassment', 'Eleven. There are eleven kinds of knot.'],
+        ['hero', 'laughter', 'Nobody asked about knots.'],
+        ['kryllian', 'neutral', 'People never do.'],
       ],
     ],
   };
   // What she says as she fits something, by what it is; and when there are not enough tokens.
   const OF = { hull: 'plate', armour: 'plate', shield: 'plate', regen: 'plate', damage: 'gun', haste: 'gun', crit: 'gun', area: 'gun', speed: 'engine', magnet: 'mind', learn: 'mind', luck: 'mind' };
+  // A piece of its own, or a short talk. `{W}`: what has just been bought.
   const FITTED = {
-    plate: [['neutral', 'Thicker here. Nobody will see it. You will feel it.'], ['complicity', 'Two millimeters more. That is a lot.'], ['neutral', 'Now she can be hit without apologizing.']],
-    gun: [['neutral', "Louder. You're welcome."], ['boredom', 'The barrel was lying about its size.'], ['complicity', 'Listen to that. That is a healthy gun.']],
-    engine: [['complicity', 'She wanted to run. I took off the part that said no.'], ['neutral', 'Faster. The walls are not.'], ['fear', "Don't thank me. Don't brake."]],
-    mind: [['complicity', 'I have taught her to listen. Yes, engine. You.'], ['neutral', "It won't make you lucky. It will make you early."], ['boredom', 'It was loose. Now it is clever.']],
-    arm: [['neutral', "Somebody left this with me. They won't be back for it."], ['embarrassment', 'There was a manual. I needed the paper.'], ['complicity', 'Good morning, trigger. Point it away from us.']],
+    plate: [['flirtation', 'Breathe in, hull. …Ooh. Look how well it fits you, eh? Turn around. Again.'], ['neutral', 'Thicker here. Nobody will see it. You will feel it.'], ['complicity', 'Two millimeters more. That is a lot.']],
+    gun: [
+      ['flirtation', 'Ooh. Do that again. …Did you hear that? That noise was for me.'],
+      [['kryllian', 'flirtation', 'You like that, trigger, eh? Easy. Easy. Let it come to you.'], ['heroine', 'surprise', 'Excuse me?'], ['kryllian', 'embarrassment', 'Caliber. I said caliber.']],
+      ['boredom', 'The barrel was lying about its size.'],
+    ],
+    engine: [
+      [['kryllian', 'flirtation', 'Who wants to go faster, eh? You do. Yes, you do.'], ['hero', 'laughter', 'Who are you talking to?'], ['kryllian', 'embarrassment', 'Nobody. Nice weather.'], ['hero', 'surprise', "We're in space."]],
+      ['flirtation', 'I put oil where nobody ever puts oil. Listen to her. Ooh, she is singing.'],
+      ['fear', "Don't thank me. Don't brake."],
+    ],
+    mind: [['flirtation', 'So clever now, eh? Say something smart to me. …Ooh. Naughty computer.'], ['neutral', "It won't make you lucky. It will make you early."], ['complicity', 'I have taught her to listen. Yes, engine. You.']],
+    arm: [
+      ['flirtation', 'Ooh, you like your {W}, eh? What a sexy noise when I plug you in. Yes, yes. I can tell.'],
+      [['kryllian', 'flirtation', 'Hold still, hull. It goes in with one click. …Oh, what a click.'], ['hero', 'embarrassment', 'We can wait outside.'], ['kryllian', 'embarrassment', 'Outside of what? …Have you eaten?']],
+      ['embarrassment', 'There was a manual. I needed the paper.'],
+      ['flirtation', 'Look at you with your {W}. Who is dangerous now, eh? You are. Yes, you are.'],
+    ],
   };
-  const SHORT = [['boredom', 'That is not enough metal.'], ['neutral', 'Count them again. I did.'], ['boredom', 'You are short. So is the bracket.']];
+  const SHORT = [['boredom', 'That is not enough metal.'], ['neutral', 'Count them again. I did.'], ['flirtation', "Don't cry, engine. They will be back with more. They always come back to you."]];
 
   exports.AWAKE = AWAKE;
   exports.CAST = CAST;

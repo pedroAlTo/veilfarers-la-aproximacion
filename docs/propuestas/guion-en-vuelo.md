@@ -43,22 +43,22 @@ Cada suceso tiene tres versiones:
 
 ### Tikka · ingeniería
 
-`kryllian`. Mide, compara y saluda a las máquinas antes que a la gente. Le da miedo frenar.
+`kryllian`. Mide, compara y saluda a las máquinas antes que a la gente. Le da miedo frenar. **Con las personas habla en milímetros; con las máquinas coquetea** (dicho por el autor el 30-12): la segunda frase es casi siempre para una de ellas, con el gesto *flirtation*.
 
 | Cuándo | 1. La rápida | 2. La suya | 3. La que se le escapa |
 | --- | --- | --- | --- |
-| Primer enemigo | (*neutral*) Cheap engines. You can hear it from here. | (*boredom*) Nobody has oiled those in a year. Shoot them kindly. | (*fear*) They brake late. Everybody brakes late. |
-| Te dan | (*fury*) I just tightened that! | (*neutral*) Two millimeters. It will hold at two millimeters. | (*sadness*) It isn't the metal that fails first. |
+| Primer enemigo | (*neutral*) Cheap engines. You can hear it from here. | (*complicity*) Poor things. Nobody has put a hand on those engines in a year. | (*fear*) They brake late. Everybody brakes late. |
+| Te dan | (*fury*) I just tightened that! | (*flirtation*) Shh, hull, shh. I know where it hurts. I am coming down. | (*sadness*) It isn't the metal that fails first. |
 | Chocas con una pared | (*fury*) She felt that. Apologize to her. | (*boredom*) You had four meters. You needed five. | (*fear*) Don't brake. Whatever you do, don't brake. |
-| Muchas bajas seguidas | (*complicity*) Good rhythm. That's how a forge sounds. | (*neutral*) Barrel temperature is rising. So is my opinion of you. | (*surprise*) For a moment I forgot to listen for the fault. |
+| Muchas bajas seguidas | (*complicity*) Good rhythm. That's how a forge sounds. | (*flirtation*) Ooh, you're glowing. You like that, eh? Don't stop on my account. | (*surprise*) For a moment I forgot to listen for the fault. |
 | Queda poca vida | (*neutral*) She has less left than you think. More than she says. | (*fury*) Nobody dies in a ship I've repaired. | (*fear*) I can patch half of it. Only ever half. |
-| Esquivas por muy poco | (*surprise*) Within tolerance. Barely. | (*complicity*) I've fitted pistons with less room than that. | (*neutral*) You didn't flinch. How do you not flinch? |
-| Recuperas vida | (*boredom*) Better weld than the last one. Still ugly. | (*complicity*) Good morning, pump. Yes. I know. Good morning. | (*sadness*) If you patch it in time, nobody has to know. |
-| Mejora o cofre | (*neutral*) Let me see the seams before you say thank you. | (*complicity*) Now that is honest work. Who made you? | (*sadness*) It worked the first time. They do, sometimes. |
-| Usas el poder | (*surprise*) Who wired that? No. Don't tell me. I'll cry. | (*neutral*) Nine seconds at full load. She can take ten. | (*fear*) Let it run. Don't be scared of it. Let it run. |
-| Sala secreta | (*neutral*) Dust on the hinge. A century of it. | (*complicity*) Whoever hid this knew how to build. | (*sadness*) I'd have crawled in here too. |
-| Puerta cerrada | (*neutral*) Good hinge. Bad lock. Somebody was in a hurry. | (*complicity*) Good evening, door. | (*sadness*) Sealed from the inside. Neat work. Shaking hands. |
-| Mucho rato sin moverte | (*neutral*) Good. I'll tighten something. | (*boredom*) Idle engines sulk. | (*embarrassment*) Quiet enough to go through the log. …No. Later. |
+| Esquivas por muy poco | (*surprise*) Within tolerance. Barely. | (*flirtation*) Ooh. A tight fit. My favorite kind. | (*neutral*) You didn't flinch. How do you not flinch? |
+| Recuperas vida | (*boredom*) Better weld than the last one. Still ugly. | (*flirtation*) Good morning, pump. You kept me up all night, eh? | (*sadness*) If you patch it in time, nobody has to know. |
+| Mejora o cofre | (*neutral*) Let me see the seams before you say thank you. | (*flirtation*) Ooh, you're new. Don't be shy. Show me your wiring. | (*sadness*) It worked the first time. They do, sometimes. |
+| Usas el poder | (*surprise*) Who wired that? No. Don't tell me. I'll cry. | (*flirtation*) Nine seconds at full load. You can take ten, can't you? Yes, you can. | (*fear*) Let it run. Don't be scared of it. Let it run. |
+| Sala secreta | (*neutral*) Dust on the hinge. A century of it. | (*flirtation*) Nobody has opened you in a century. We'll go slowly. | (*sadness*) I'd have crawled in here too. |
+| Puerta cerrada | (*neutral*) Good hinge. Bad lock. Somebody was in a hurry. | (*flirtation*) Good evening, door. Relax. I warmed the wrench. | (*sadness*) Sealed from the inside. Neat work. Shaking hands. |
+| Mucho rato sin moverte | (*neutral*) Good. I'll tighten something. | (*flirtation*) The engine and I need a minute. …Ten minutes. | (*embarrassment*) Quiet enough to go through the log. …No. Later. |
 
 ### Hask · cocina
 
