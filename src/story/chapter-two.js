@@ -82,7 +82,7 @@ export const TWO = {
       ['heroine', 'surprise', "You did that? From the inside? That's good work."],
       ['kryllian', 'embarrassment', 'It is not good work. It is half of it.'],
       { act: S => S.board('kryllian') },
-      ['kryllian', 'complicity', 'Good afternoon, engine. Who did this to you?'],
+      ['kryllian', 'flirtation', 'Good afternoon, engine. Ooh, look at you. Who did this to you, eh?'],
       ['hero', 'embarrassment', "Hi. I'm the pilot."],
       ['kryllian', 'neutral', 'Yes. I can see that.'],
     ] },
@@ -101,7 +101,7 @@ export const TWO = {
   ] },
   day: { lines: [
     { when: A, lines: [
-      ['kryllian', 'boredom', 'Your engine is two years out of date.'],
+      ['kryllian', 'flirtation', 'Two years out of date, eh, engine? And still so warm. Nobody would ever know.'],
       ['hero', 'boredom', "It's new. We put it in this spring."],
       ['kryllian', 'surprise', 'Which spring?'],
       ['heroine', 'fear', '…What day is it, for you?'],
@@ -129,7 +129,9 @@ export const TWO = {
       ['kryllian', 'embarrassment', 'It broke. I want to know where.'],
       ['kryllian', 'neutral', 'You need a part that keeps time off you. Nobody has one.'],
       ['synthetic', 'neutral', 'The crate is purring.'],
-      ['kryllian', 'surprise', '…What is in the crate?'],
+      ['kryllian', 'flirtation', 'Is it? …Hello, you.'],
+      ['heroine', 'boredom', "Tikka. That's cargo."],
+      ['kryllian', 'embarrassment', 'Cargo. Yes. …What is in it?'],
     ] },
     { when: B, lines: [
       ['pilot', 'neutral', 'People jump without gates now. Some come out.'],
@@ -290,7 +292,7 @@ export const TWO = {
     { when: S => S.me === 'heroine', lines: [['hero', 'complicity', "A rescue ship that needs rescuing. That's us."]] },
     // One of those who have just come aboard has something to add: whoever was given back, or whoever the lamp was left to.
     { when: S => A(S) && S.has('pilot'), lines: [['pilot', 'complicity', "Ten credits on whichever one you don't pick."]] },
-    { when: S => A(S) && !S.has('pilot') && S.flags.lamp === 'broken', lines: [['kryllian', 'neutral', 'Left hums. Right rings. I would fix the one that rings.']] },
+    { when: S => A(S) && !S.has('pilot') && S.flags.lamp === 'broken', lines: [['kryllian', 'flirtation', 'Left hums. Right rings. …Where does it hurt, eh, right one? I could fix you.']] },
     { when: S => S.has('kryx') && (B(S) || !S.has('pilot') && S.flags.lamp !== 'broken'), lines: [['kryx', 'neutral', 'The left one smells of honey. Too much honey.']] },
     { when: S => B(S) && !S.has('kryx'), lines: [['rift-spinner', 'neutral', 'Your box is not lost. It follows a thread.'], ['rift-spinner', 'complicity', 'One of you is the thread.']] },
   ] },
@@ -299,7 +301,7 @@ export const TWO = {
   back3: { lines: [['heroine', 'neutral', 'Log it.'], ['hero', 'surprise', "Log what? It hasn't happened."]] },
   // Only those who are already awake remember.
   backkryx: { lines: [['kryx', 'complicity', 'Again? Good. The soup is still hot.']] },
-  backkryllian: { lines: [['kryllian', 'surprise', 'My repair is gone. All of it. …It was crooked anyway.']] },
+  backkryllian: { lines: [['kryllian', 'flirtation', 'Good afternoon, engine. Yes, we have met. …Every time like the first time, eh?']] },
   backpilot: { lines: [['pilot', 'complicity', 'Rematch.']] },
   'backrift-spinner': { lines: [['rift-spinner', 'neutral', 'Yes, that one hurt. You will do it better before.']] },
 };

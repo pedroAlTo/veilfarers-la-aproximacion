@@ -157,7 +157,7 @@ Y para los dos casos:
 
 Tikka sube la última, y saluda en su orden:
 
-> 🟧 `kryllian` (*complicity*): Good afternoon, engine. Who did this to you?
+> 🟧 `kryllian` (*flirtation*): Good afternoon, engine. Ooh, look at you. Who did this to you, eh?
 > 🟧 `hero` (*embarrassment*): Hi. I'm the pilot.
 > 🟧 `kryllian` (*neutral*): Yes. I can see that.
 
@@ -194,7 +194,7 @@ Suben, y pasan a color:
 
 ### A
 
-> 🟧 `kryllian` (*boredom*): Your engine is two years out of date.
+> 🟧 `kryllian` (*flirtation*): Two years out of date, eh, engine? And still so warm. Nobody would ever know.
 > 🟧 `hero` (*boredom*): It's new. We put it in this spring.
 > 🟧 `kryllian` (*surprise*): Which spring?
 > 🟧 `heroine` (*fear*): …What day is it, for you?
@@ -211,9 +211,13 @@ Suben, y pasan a color:
 > 🟧 `kryllian` (*embarrassment*): It broke. I want to know where.
 > 🟧 `kryllian` (*neutral*): You need a part that keeps time off you. Nobody has one.
 > 🟧 `synthetic` (*neutral*): The crate is purring.
-> 🟧 `kryllian` (*surprise*): …What is in the crate?
+> 🟧 `kryllian` (*flirtation*): Is it? …Hello, you.
+> 🟧 `heroine` (*boredom*): Tikka. That's cargo.
+> 🟧 `kryllian` (*embarrassment*): Cargo. Yes. …What is in it?
 
 *(Tikka miente una vez, y se ruboriza: el motor funcionaba.)*
+
+**Tikka coquetea con las máquinas** (dicho por el autor el 30-12, y pedido también para este capítulo): al motor cuando sube, cuando descubre el año, a la caja, a los portales y cada vez que vuelve el reloj. Si la interrumpen, cambia de tema. En la luz, en la mesa de Hask y ante la otra mitad del carguero no hay ninguna broma.
 
 ### B
 
@@ -506,7 +510,7 @@ El que lleves al lado dice la suya. **Esta vez Juno tira hacia A y Kai hacia B.*
 | Quién | Lo que dice |
 | --- | --- |
 | Hask | 🟧 `kryx` (*neutral*): The left one smells of honey. Too much honey. |
-| Tikka | 🟧 `kryllian` (*neutral*): Left hums. Right rings. I would fix the one that rings. |
+| Tikka | 🟧 `kryllian` (*flirtation*): Left hums. Right rings. …Where does it hurt, eh, right one? I could fix you. |
 | Ivo | 🟧 `pilot` (*complicity*): Ten credits on whichever one you don't pick. |
 | Seventh Thread | 🟧 `rift-spinner` (*neutral*): Your box is not lost. It follows a thread.<br>🟧 `rift-spinner` (*complicity*): One of you is the thread. |
 
@@ -556,7 +560,7 @@ Vuelta a las 14:27, con una distinta cada vez. Los que ya han despertado se acue
 
 > *Con Hask:* 🟧 `kryx` (*complicity*): Again? Good. The soup is still hot.
 
-> *Con Tikka:* 🟧 `kryllian` (*surprise*): My repair is gone. All of it. …It was crooked anyway.
+> *Con Tikka:* 🟧 `kryllian` (*flirtation*): Good afternoon, engine. Yes, we have met. …Every time like the first time, eh?
 
 > *Con Ivo:* 🟧 `pilot` (*complicity*): Rematch.
 

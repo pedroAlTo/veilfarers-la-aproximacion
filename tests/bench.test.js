@@ -67,5 +67,5 @@ test('Tikka solo coquetea con las máquinas, y no a todas horas', () => {
   // Whoever interrupts her gets another subject.
   let caught = 0; for (const t of [...talks, ...Object.values(FITTED).flat().map(alone)]) t.forEach((l, i) => { if (l[1] !== 'flirtation' || !t[i + 1] || t[i + 1][0] === 'kryllian') return; const next = t.slice(i + 2).find(q => q[0] === 'kryllian'); if (next) { caught++; assert.notEqual(next[1], 'flirtation', next[2]); } }); assert.ok(caught >= 6, String(caught));
   const air = Object.values(FLIGHT.kryllian); assert.ok(air.every(t => t.filter(l => l[0] === 'flirtation').length <= 1 && t[2][0] !== 'flirtation'), 'nunca la que se le escapa'); for (const [k, list] of Object.entries(FITTED)) { const n = list.map(alone).filter(t => t[0][1] === 'flirtation').length; assert.ok(n && n < list.length, k); } assert.ok(FITTED.arm.flatMap(alone).some(l => l[2].includes('{W}')), 'nombra lo que ha puesto');
-  assert.ok(!JSON.stringify(TWO).includes('"kryllian","flirtation"'), 'el capítulo 2 no se toca');
+  const jokes = Object.keys(TWO).filter(k => JSON.stringify(TWO[k]).includes('"kryllian","flirtation"')); assert.deepEqual(jokes, ['awake', 'day', 'crate', 'ahead', 'backkryllian'], 'en las escenas que duelen no hay bromas');
 });
