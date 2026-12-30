@@ -1,5 +1,6 @@
 // The portraits of the visor (src/art/comms): one sheet for each voice, with its ten gestures. They come as loose files, only when somebody is about to speak.
 import { GESTURES, CAST, VOICES } from '../story/cast.js';
+import { tr } from '../lang/index.js';
 export const CELL = 384, WIDE = 2160, TALL = 496;
 export const comm = name => `${globalThis.ART ? 'art/comms/' : '/src/art/comms/'}${name}.webp`;
 const sheets = {}; export const sheet = name => sheets[name] ||= Object.assign(new Image(), { src: comm(name) });
@@ -7,7 +8,7 @@ const sheets = {}; export const sheet = name => sheets[name] ||= Object.assign(n
 export const faceOf = l => VOICES[l.who] ? 'static' : l.holo ? l.who + '-holo' : l.who;
 // Asked for on the way in, so that nobody has to wait for a face.
 export const warm = list => { for (const n of ['static', 'emitter', 'scanlines', ...list]) sheet(n); };
-export const nameOf = (l, S) => l.who === 'devourer' ? '' : S.names[l.who] || (l.who === 'synthetic' && S.chapter === 1 && !S.flags.named ? 'Station unit' : (CAST[l.who]?.name || VOICES[l.who] || ''));
+export const nameOf = (l, S) => l.who === 'devourer' ? '' : S.names[l.who] || (l.who === 'synthetic' && S.chapter === 1 && !S.flags.named ? tr('Station unit') : (CAST[l.who]?.name || VOICES[l.who] || ''));
 // The frame of the portrait in the picture of the console, and what it is cut with.
 export const SHOT = [40, 50, 420, 400], EDGE = [[106, 71], [426, 71], [444, 88], [444, 411], [425, 431], [103, 431], [62, 391], [62, 112]];
 // `q`: { name, mood, holo, t: seconds since it appeared, noise: 0 to 1 of static over it }. `z`: pixels of the canvas for each one of the console.

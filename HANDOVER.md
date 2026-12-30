@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.59.1**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.60.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con trece escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 96 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), los dos primeros capítulos del modo historia, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -15,7 +15,7 @@ No se cambian sin que lo pida.
 **Qué es**
 - Fusión de juego de naves y *Vampire Survivors*, en 2D. Es un proyecto aparte del VTT.
 - Se juega en local con doble clic, sin servidor. No se sube a Netlify.
-- **El juego está en inglés.** La documentación y el trato con el autor, en español. **Saldrá en seis idiomas:** inglés, español, polaco, alemán, francés y japonés (autor, 30-12). Sin empezar: ver «Idiomas».
+- **El juego está en inglés.** La documentación y el trato con el autor, en español. **Saldrá en seis idiomas:** inglés, español, polaco, alemán, francés y japonés (autor, 30-12). **El juego ya está preparado (0.60.0) y sin traducir:** ver «Idiomas».
 - **Ordenado en carpetas**, tanto el código como el juego terminado. Nada de meterlo todo en un HTML (sustituye al `juego.html` único de antes).
 - Quiere pasarlo a Godot y venderlo en Steam. No empezar el paso sin que lo pida.
 
@@ -1187,6 +1187,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 
 - En la 0.53.0: las cinco fases en navegador comparadas con los visores del autor (forma y color), sus salas de jefe, la rotura de un carámbano, las llamas, y el juego terminado abierto con doble clic; dibujarlas cuesta menos que *The Gullet*, que no ha cambiado. Los 51 grupos de pruebas. Sin comprobar: partida a mano, tarjeta gráfica real y sonidos de oído.
 - En la 0.55.0: las tres fases del Leviatán, el aliento dentro y fuera de la burbuja, el cruce, la sombra del fondo, la muerte y las corrientes del camino, en navegador; el juego terminado abierto con doble clic. 53 archivos de pruebas, 358 pruebas. El piloto automático llega al jefe en 2 de 8 partidas: las corrientes lo estrellan más que antes (el piloto no es un jugador).
+- En la 0.60.0: todas las pantallas del juego en la lengua de prueba (portada, mandos, hangar, taller, fases, dificultad, historia, colección, mejoras, pausa, final, modo clásico, un jefe, visor, diario, árbol y taller de Tikka), sin textos sueltos ni cortados; el juego terminado, en inglés y en la de prueba; 58 ficheros y 396 pruebas. **No probado:** ningún idioma de verdad.
 - En la 0.59.0: *Umbra* (poder, aliento corto y disparo cargado, en los dos sentidos) y las espinas del Leviatán en navegador; los tiers en el hangar, la colección, los dos talleres, la pausa, el marcador y la pantalla de nave nueva; repetir una conversación y un capítulo, con teclado; los pitidos, contados pero no escuchados; el juego terminado abierto con doble clic. 57 archivos de pruebas, 383 pruebas. Sin comprobar: los sonidos de oído y una partida a mano.
 - En la 0.58.0: las dos pantallas en navegador, con teclado, con los dos capítulos hablados; la pausa de la historia con una pieza y con dieciséis. 55 archivos de pruebas, 375 pruebas.
 - En la 0.57.0: la lista de jefes y la de fases de *Developer*, y los dos combates (Leviatán y The Lurker) empezados desde ahí, con el juego terminado. 54 archivos de pruebas, 370 pruebas.
@@ -1259,20 +1260,34 @@ Inventos míos, por mirar (cada guion acaba con su lista): para qué sirve la ca
 - Siguen solo en inglés lo que dicen los demás en vuelo (`guion-en-vuelo.md`) y las charlas del taller (`src/story/bench.js`).
 - **El autor corregirá los capítulos 1 a 3 en español;** el inglés del juego se rehace a partir de lo que devuelva.
 
-### Idiomas (30-12, decidido y sin empezar)
+### Idiomas (preparado en la 0.60.0; sin traducir)
 
-El juego irá en **inglés, español, polaco, alemán, francés y japonés**. Es viable. Lo que se ha mirado:
+El juego irá en **inglés, español, polaco, alemán, francés y japonés**. El autor pidió «Preparar los idiomas»: que el juego pueda tenerlos, **sin traducir nada todavía**. Los textos en español de los capítulos van en los documentos, no en el juego.
 
-- **Texto:** unas 14 000 palabras hoy (8 000 de datos, 5 000 de historia y el resto, menús), escritas dentro del código. Primero hay que sacarlas a un fichero por idioma, con una prueba que avise de lo que falte.
-- **Letras:** Cinzel, Michroma y Smooch Sans traen todos los signos de español, polaco, alemán y francés; para el polaco y la `Ÿ` hay que añadir sus ficheros `latin-ext` (unos 40 KB en total). **Ninguna tiene japonés:** hará falta una cuarta, solo para ese idioma (candidatas con licencia libre: Zen Kaku Gothic New y Shippori Mincho), recortada a los signos que se usen.
-- **Plurales y frases a trozos:** 27 sitios forman el plural pegando una «s» o eligiendo entre dos formas. El polaco tiene tres y el japonés ninguna, así que cada frase tiene que ir entera.
-- **Género:** en polaco, francés y español cambia si se juega con Kai o con Juno, y el nombre que escribe el jugador no se puede declinar.
-- **Espacio:** alemán, francés y polaco ocupan más que el inglés. Botones, cartas y visor tienen que admitirlo.
-- **Las frases del Devorador** tienen que ser idénticas a la original en cada idioma: se traduce la frase una vez y se reutiliza.
-- **Texto dibujado en el lienzo:** `draw/portals.js`, `draw/stamps.js` y `draw/queen-show.js`.
-- Los pitidos ya reconocen cualquier alfabeto.
+**Cómo funciona**
+- `src/lang/index.js` es el motor y `src/lang/<id>.js`, una tabla por idioma: `'texto en inglés': 'traducción'`. **La clave es el propio texto en inglés**, así que se escribe como siempre y no hay códigos que inventar. Lo que falta se ve en inglés.
+- **Un texto de una pantalla** se escribe `tr('Need {n} more', { n })`: la frase entera, con sus huecos, nunca a trozos. `{n:core|cores}` elige el plural según las reglas de cada idioma (polaco, tres formas; japonés, una). `{me:cansado|cansada}` cambia con Kai o Juno. Si una palabra inglesa es dos cosas, `tr('Open§region')`: lo de detrás de `§` no se ve.
+- **Los números de los datos van aparte**: `+12 hull` y `+20 hull` son un solo texto, `+{1} hull`. `stat()` traduce lo que da un nivel, frase por frase. Los números y porcentajes se escriben como en cada idioma (`num`, `pct`).
+- **Los datos y el reparto** se traducen en su sitio con `dress(id)` (`src/screens/texts.js`), que guarda el inglés y lo devuelve. Un arma, nave o región nueva entra sola; **un tipo de texto nuevo hay que añadirlo a `LIST`** (la prueba avisa).
+- **La historia** se queda como está en `src/story/`. Lo que se ha dicho se guarda sin traducir en la partida, y se lee en el idioma que haya puesto (`words()` en `rules/tale.js`). Así el Devorador repite siempre la misma frase: se traduce una vez.
+- **El idioma** se guarda. La primera vez se mira el del ordenador. El botón de la portada **solo aparece cuando hay más de uno en `READY`** (`src/lang/index.js`); hoy, solo inglés.
+- **Letras:** añadidos los signos polacos y franceses que faltaban (`latin-ext`), con `unicode-range` para que cada fichero sirva solo para lo suyo.
 
-**Orden propuesto:** separar los textos cuando el autor lo diga; traducir menús y objetos; la historia, cuando sus textos estén cerrados, y el japonés al final. Las traducciones que salgan de aquí son borradores: antes de vender, que las lea alguien nativo.
+**Herramientas**
+- `npm run textos`: cuántos textos hay y cuántos faltan en cada idioma. Hoy, **2 923 textos y unas 15 000 palabras** (historia 817, naves 795, armas y mejoras 710, menús 431).
+- `npm run textos es`: escribe `src/lang/es.js` con todo lo que hay, por secciones, con `''` en lo que falta, y en la historia, quién lo dice y con qué gesto. Respeta lo ya traducido y avisa de lo que ya no se usa.
+- *Developer → Language*: ponerse cualquier idioma sin abrirlo a los jugadores, y **Test**, una lengua inventada un 35 % más larga y con marcas `⟦ ⟧`: lo que salga sin marcas no se puede traducir.
+- `tests/lang.test.js` falla si hay un texto escrito fuera de `tr`, si una traducción pierde un hueco o una etiqueta, o si un idioma de `READY` no está entero.
+
+**Para abrir un idioma:** `npm run textos es`, rellenar, `npm test` y añadirlo a `READY`.
+
+**Se queda en inglés a propósito:** el modo Developer, el panel F3, la mesa de sonidos y el informe del mando (`OWN` en `scripts/textos.mjs`), y los nombres de las teclas y del jugador.
+
+**Pendiente**
+- Las traducciones. **Orden propuesto:** menús y objetos; la historia, cuando el autor cierre sus textos; el japonés al final. Las que salgan de aquí son borradores: antes de vender, que las lea alguien nativo.
+- **Japonés:** ninguna de las tres letras lo tiene y hoy sale con la del sistema. Hará falta una cuarta, solo para ese idioma (candidatas con licencia libre: Zen Kaku Gothic New y Shippori Mincho), recortada a los signos que se usen. Tampoco separa palabras: hay que mirar el corte de línea del diario y del visor y el ritmo de las letras (`PACE.letter`).
+- La ficha del hangar ya se desplaza un poco en inglés a 720p (la línea *Slipstream*); en alemán o polaco, más.
+- El nombre que escribe el jugador no se puede declinar en polaco: las frases tienen que evitarlo.
 
 **Frases en vuelo, tres versiones por suceso** (pedido por el autor, 27-12; escena 2 del capítulo 1): la rápida, la que solo podría decir ese personaje y una en la que se le escapa lo que lleva dentro. Tienen que reflejar su ficha. La tercera sale una vez por capítulo y nunca la primera. Las de Kai, Juno y Fourteen antes del apagón están en el capítulo 1; **las del resto del reparto, en `docs/propuestas/guion-en-vuelo.md`** (747 frases de 22 voces y 16 piques entre ellos). Reglas propuestas: hablan tres por fase; la tercera pide relación +2; con −3 callan; nadie dice el nombre del jugador. Fourteen solo usa el gesto *neutral* hasta las 14:27.
 

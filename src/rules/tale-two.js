@@ -7,6 +7,7 @@ import { emit, boss, edge } from './game.js';
 import { say, hang, at, away, doorway, stepDone, HOUR } from './tale.js';
 import { keep, idle as rested } from './tale-save.js';
 import { inside } from './tale-one.js';
+import { tr } from '../lang/index.js';
 const SLEEPERS = [63, 141], LAMP = [104, 48];
 // `lamp.need`: seconds of the ship's own fire on it, almost in a row, once everybody has said what they think. It is not an enemy: nothing aims at it.
 export const WAKING = { reach: 120, time: 17, noise: 1.9 }, BEACON = { reach: 430, near: 330, far: 620, need: 3.2, r: 46 }, HUNTER = 15 * 60, LATER = 150;
@@ -31,26 +32,26 @@ export const two = {
     if (S.at === 'fly' || S.at === 'waking') {
       if (!S.flags.said && !S.wait && idle) { S.flags.said = true; say(g, A ? TWO.rocks : TWO.corvane); }
       else if (S.flags.said && !S.flags.hulls && idle && hulls.some(h => away(g, h) < 260)) { S.flags.hulls = true; say(g, TWO.hulls); }
-      const d = away(g, q); to(q, 'Follow the beacon'); if (S.at === 'fly' && d < 400 && idle) { S.at = 'waking'; S.flags.said = true; say(g, TWO.found); }
+      const d = away(g, q); to(q, tr('Follow the beacon')); if (S.at === 'fly' && d < 400 && idle) { S.at = 'waking'; S.flags.said = true; say(g, TWO.found); }
       // Fourteen takes its time, and the noise brings everyone.
-      if (S.at === 'waking') { q.near = d < WAKING.reach; if (q.near) { q.charge = Math.min(1, q.charge + dt / WAKING.time); g.noise = WAKING.noise; } g.goal = q.charge ? `Waking them ${Math.floor(q.charge * 100)}%` : 'Stay close to them'; if (q.charge >= 1 && idle) { q.open = true; q.near = false; stepDone(g, q.x, q.y, 1); S.at = 'awake'; say(g, TWO.awake, () => { S.at = 'day'; S.wait = 6; }); } }
+      if (S.at === 'waking') { q.near = d < WAKING.reach; if (q.near) { q.charge = Math.min(1, q.charge + dt / WAKING.time); g.noise = WAKING.noise; } g.goal = q.charge ? tr('Waking them {n}%', { n: Math.floor(q.charge * 100) }) : tr('Stay close to them'); if (q.charge >= 1 && idle) { q.open = true; q.near = false; stepDone(g, q.x, q.y, 1); S.at = 'awake'; say(g, TWO.awake, () => { S.at = 'day'; S.wait = 6; }); } }
     } else if (S.at === 'day' || S.at === 'crate') {
-      to(L, 'Follow the light'); if (away(g, L) < BEACON.reach + 160) S.wait = Math.min(S.wait, .3); if (!S.wait && idle) { const day = S.at === 'day'; S.at = 'said'; say(g, day ? TWO.day : TWO.crate, () => { S.at = day ? 'crate' : 'lamp'; S.wait = day ? 9 : 0; }); }
-    } else if (S.at === 'said') to(L, 'Follow the light'); else if (S.at === 'lamp') this.lamp(g, S, dt, L, idle, to);
+      to(L, tr('Follow the light')); if (away(g, L) < BEACON.reach + 160) S.wait = Math.min(S.wait, .3); if (!S.wait && idle) { const day = S.at === 'day'; S.at = 'said'; say(g, day ? TWO.day : TWO.crate, () => { S.at = day ? 'crate' : 'lamp'; S.wait = day ? 9 : 0; }); }
+    } else if (S.at === 'said') to(L, tr('Follow the light')); else if (S.at === 'lamp') this.lamp(g, S, dt, L, idle, to);
     else if (S.at === 'deal') {
       if (A && !launch && S.wait < 3) { const p = g.player, [x, y] = edge(g, 'crate') || [p.x + p.dir * g.view.w, p.y]; g.places.launch = { x, y, dir: Math.sign(p.x - x) || 1, t: 0, pod: true }; }
       if (!S.wait && idle && (!launch || away(g, launch) < 170)) { S.at = 'dealing'; say(g, TWO.deal, () => { S.at = 'arena'; g.beacons[2] = 3; emit(g, 'beacon', { x: g.player.x, y: g.player.y, count: 3, mission: 'story' }); if (g.places.launch) Object.assign(g.places.launch, { leaving: true, pod: S.flags.deal === 'silence' }); }); }
-    } else if (S.at === 'arena') { g.goal = 'Go to the end of the region'; if (inside(g) && idle) { S.at = 'before'; say(g, TWO.before, () => { S.at = 'ready'; }); } }
-    else if (S.at === 'ready') { g.goal = 'Go to the end of the region'; if (inside(g) && idle) { g.hold = false; S.at = 'boss'; } }
+    } else if (S.at === 'arena') { g.goal = tr('Go to the end of the region'); if (inside(g) && idle) { S.at = 'before'; say(g, TWO.before, () => { S.at = 'ready'; }); } }
+    else if (S.at === 'ready') { g.goal = tr('Go to the end of the region'); if (inside(g) && idle) { g.hold = false; S.at = 'boss'; } }
     else if (S.at === 'boss' && g.bossOf[2] === 2 && !boss(g)) { S.at = 'after'; S.wait = 1.2; if (!g.beast) g.slain = true; }
-    else if (S.at === 'after' && !S.wait) { S.at = 'table'; say(g, TWO.fallen); say(g, TWO.table); say(g, TWO.echo, () => { S.at = 'ahead'; doorway(g, STAGE.hive, -10, { end: 'hive', call: 'Seed carrier' }); doorway(g, STAGE.hollow, 10, { end: 'hollow', call: 'Rescue cutter' }); emit(g, 'open'); }); }
+    else if (S.at === 'after' && !S.wait) { S.at = 'table'; say(g, TWO.fallen); say(g, TWO.table); say(g, TWO.echo, () => { S.at = 'ahead'; doorway(g, STAGE.hive, -10, { end: 'hive', call: 'carrier' }); doorway(g, STAGE.hollow, 10, { end: 'hollow', call: 'cutter' }); emit(g, 'open'); }); }
     else if (S.at === 'ahead' && idle) { S.at = 'way'; say(g, TWO.ahead); }
-    if (S.at === 'ahead' || S.at === 'way') g.goal = 'Choose a portal'; if (['after', 'ahead', 'way'].includes(S.at)) g.noise = .3;
+    if (S.at === 'ahead' || S.at === 'way') g.goal = tr('Choose a portal'); if (['after', 'ahead', 'way'].includes(S.at)) g.noise = .3;
     if (launch) sail(g, launch, dt); if (!L.on) for (const o of L.crowd) { o.gone += dt; o.x += o.vx * dt * (8 + o.gone * 2); o.y += o.vy * dt * (8 + o.gone * 2); }
   },
   // It is decided flying: the ship shoots at it, or goes past.
   lamp(g, S, dt, L, idle, to) {
-    const d = away(g, L), p = g.player; to(L, 'Follow the light'); if (!S.flags.heardLamp) { if (d < BEACON.reach && idle) { S.flags.heardLamp = true; say(g, TWO.lamp); } return; }
+    const d = away(g, L), p = g.player; to(L, tr('Follow the light')); if (!S.flags.heardLamp) { if (d < BEACON.reach && idle) { S.flags.heardLamp = true; say(g, TWO.lamp); } return; }
     if (d < BEACON.near) L.met = true; L.voice += dt; if (idle && d < BEACON.far && L.voice > 11) { L.voice = 0; say(g, { chat: true, lines: [TWO.lamp.lines[0]] }); }
     const hit = !g.talk && (g.shots.some(q => Math.hypot(q.x - L.x, q.y - L.y) < BEACON.r) || g.beams.some(b => { const dir = p.dir * (b.back || 1), e = (L.x - p.x) * dir; return e > 0 && e < b.len + BEACON.r && Math.abs(L.y - p.y) < BEACON.r + b.width / 2; }));
     if (hit) for (const q of g.shots) if (Math.hypot(q.x - L.x, q.y - L.y) < BEACON.r * .7) { q.gone = true; emit(g, 'spark', { x: q.x, y: q.y }); } if (hit) L.sore = .3; L.sore = Math.max(0, (L.sore || 0) - dt); L.hurt = L.sore ? L.hurt + dt : Math.max(0, L.hurt - dt * .5);

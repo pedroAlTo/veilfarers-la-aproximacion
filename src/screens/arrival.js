@@ -4,6 +4,7 @@ import { LAST } from '../rules/classic.js';
 import { PAINTED, ARRIVAL } from '../data/scenes.js';
 import { PLACES } from '../draw/places.js';
 import { backdrop, frame as picture } from '../draw/pictures.js';
+import { tr } from '../lang/index.js';
 // `wash` is the colour that a region gives to a backdrop it shares with another one.
 export function scene(kind) {
   const paint = PAINTED[STAGES[kind].id], { art, wash } = PLACES[kind];
@@ -12,7 +13,7 @@ export function scene(kind) {
 export function createArrival() {
   let run = null; const end = () => { const { done, root } = run; root.style.opacity = ''; run = null; done(); };
   return {
-    start(root, kind, done, g) { const s = STAGES[kind], c = g.classic, way = g.lane?.theme, t = (c || way?.deep) && way; run = { t: 0, done, root }; root.style.opacity = ''; root.innerHTML = `${scene(t ? STAGE[t.place] : kind)}<div class="where" role="status"><small>${c ? `Stage ${c.stage + 1} of ${LAST}` : t ? 'Secret stage' : s.lane ? 'Extra stage' : s.room ? 'Secret room' : 'Entering'}</small><h1>${t ? t.name.split(': ')[1] : s.name}</h1><p>${t ? t.text : s.text}</p></div>`; },
+    start(root, kind, done, g) { const s = STAGES[kind], c = g.classic, way = g.lane?.theme, t = (c || way?.deep) && way; run = { t: 0, done, root }; root.style.opacity = ''; root.innerHTML = `${scene(t ? STAGE[t.place] : kind)}<div class="where" role="status"><small>${c ? tr('Stage {n} of {all}', { n: c.stage + 1, all: LAST }) : tr(t ? 'Secret stage' : s.lane ? 'Extra stage' : s.room ? 'Secret room' : 'Entering')}</small><h1>${(t || s).name}</h1><p>${(t || s).text}</p></div>`; },
     frame(dt) { if (!run) return; run.t += dt; const left = ARRIVAL.secs + ARRIVAL.melt - run.t; if (left <= 0) end(); else if (left < ARRIVAL.melt) run.root.style.opacity = left / ARRIVAL.melt; }, skip() { if (run?.t > ARRIVAL.wait) run.t = Math.max(run.t, ARRIVAL.secs); }, stop() { if (run) run.root.style.opacity = ''; run = null; },
   };
 }

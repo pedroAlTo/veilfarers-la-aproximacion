@@ -1,7 +1,7 @@
 // What the pause of the story mode tells: all that has been said, and what has been decided.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { story, skipTo, wake, press, say, stepTale, ring } from '../src/rules/tale.js';
+import { story, skipTo, wake, press, say, stepTale, ring, words } from '../src/rules/tale.js';
 import { goOn, snap } from '../src/rules/tale-save.js';
 import { paths, CHAPTERS } from '../src/story/paths.js';
 import { roll } from '../src/controls/pad.js';
@@ -10,9 +10,9 @@ import { tell } from './tale-bot.js';
 const taken = S => Object.fromEntries(paths(S).map(q => [q.id, q.ways.find(w => w.on)?.say])), lines = S => S.log.flatMap(q => q.l.filter(l => l[0]));
 test('todo lo que se dice queda escrito, en orden, con su hora y su capítulo', () => {
   const g = story('hero', 'Rolf'), r = tell(g, { help: 'shuttle', lamp: 'break', say: 0, door: 0 }), S = g.tale, said = r.log.lines.filter(l => !l.chat).map(l => l.text); assert.equal(g.state, 'told');
-  assert.deepEqual(lines(S).filter(l => l[2] !== '…' || !(l[3] & 2)).map(l => l[2]), said); assert.ok(said.length > 100); assert.ok(S.log.every(q => q.l.length && Number.isInteger(q.m))); assert.equal(S.log[0].m, 14 * 60 + 2); assert.deepEqual([...new Set(S.log.map(q => q.c))], [1, 2]);
+  assert.deepEqual(lines(S).filter(l => l[2] !== '…' || !(l[3] & 2)).map(l => words(S, l[2])), said); assert.ok(said.length > 100); assert.ok(S.log.every(q => q.l.length && Number.isInteger(q.m))); assert.equal(S.log[0].m, 14 * 60 + 2); assert.deepEqual([...new Set(S.log.map(q => q.c))], [1, 2]);
   // Los comentarios de vuelo no lo llenan, y las respuestas propias van marcadas.
-  const chat = r.log.lines.filter(l => l.chat && !said.includes(l.text)); assert.ok(chat.length && !lines(S).some(l => l[2] === chat[0].text)); const mine = lines(S).filter(l => l[3] & 2); assert.ok(mine.length >= 2 && mine.every(l => l[0] === 'hero')); assert.ok(lines(S).some(l => l[0] === 'kryx' && l[3] & 1) && lines(S).some(l => l[0] === 'kryx' && !(l[3] & 1)));
+  const chat = r.log.lines.filter(l => l.chat && !said.includes(l.text)); assert.ok(chat.length && !lines(S).some(l => words(S, l[2]) === chat[0].text)); const mine = lines(S).filter(l => l[3] & 2); assert.ok(mine.length >= 2 && mine.every(l => l[0] === 'hero')); assert.ok(lines(S).some(l => l[0] === 'kryx' && l[3] & 1) && lines(S).some(l => l[0] === 'kryx' && !(l[3] & 1)));
   // Para volver a verla entera: dónde fue, los silencios, los cortes y los golpes, en su sitio.
   assert.ok(S.log.every(q => q.p in STAGE)); assert.deepEqual([...new Set(S.log.map(q => q.p))], ['threshold', 'hour', 'belt']); assert.ok(S.log.some(q => q.d)); const hush = S.log.flatMap(q => q.l.filter(l => !l[0]).map(l => l[1])); assert.ok(hush.includes('gap') && hush.includes('cut') && hush.every(k => ['gap', 'cut', 'thud'].includes(k))); assert.ok(S.log.every(q => q.l[0][0]), 'ninguna empieza callada');
   assert.deepEqual(taken(S), { box: 'Rolf Marrow', hask: 'Picked up', dock: 'Shuttle Nine', route: 'The belt', lamp: 'Broke it', deal: 'The truth', echo: 'Picked up', next: 'Seed carrier' });

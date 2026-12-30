@@ -1,8 +1,8 @@
 // The finger as a stick, in plain numbers, so that it can be tested without a screen.
 // Full speed is far from the start and grows with the screen: on a tablet the hand moves more than on a phone.
-export const FEELS = [['Calm', 1.4], ['Normal', 1], ['Quick', .65]];
+export const FEELS = [1.4, 1, .65];
 const DEAD = .12, CURVE = 1.4, LANE = .16; // still zone, how slowly it starts, and how much of an angle still counts as straight
-export const reachOf = (w, h, feel = 1) => Math.round(Math.max(56, Math.min(84, Math.min(w, h) * .11)) * FEELS[feel][1]);
+export const reachOf = (w, h, feel = 1) => Math.round(Math.max(56, Math.min(84, Math.min(w, h) * .11)) * FEELS[feel]);
 export function steer(dx, dy, reach) {
   const d = Math.hypot(dx, dy), n = (d / reach - DEAD) / (1 - DEAD); if (n <= 0) return { x: 0, y: 0 };
   const lane = v => Math.sign(v) * Math.max(0, Math.abs(v) - LANE), x = lane(dx / d), y = lane(dy / d), k = Math.min(1, n) ** CURVE / Math.hypot(x, y); return { x: x * k, y: y * k };

@@ -1,6 +1,6 @@
 {
   "name": "veilfarers-aproximacion",
-  "version": "0.59.1",
+  "version": "0.60.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,6 +8,7 @@
     "build": "node scripts/build.mjs",
     "windows": "node scripts/build.mjs && node scripts/windows.mjs",
     "objetos": "node scripts/items.mjs",
+    "textos": "node scripts/textos.mjs",
     "test": "node --test tests/*.test.js"
   },
   "devDependencies": {

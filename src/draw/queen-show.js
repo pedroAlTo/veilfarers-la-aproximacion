@@ -2,6 +2,7 @@
 import { HONEY, QUEEN, LANE, GROWTH } from '../data/index.js';
 import { MAP_W, MID, TILE } from '../rules/world.js';
 import { bringAll } from './pictures.js';
+import { tr } from '../lang/index.js';
 const MOST = .42; // units for each pixel of a piece
 export function createQueenShow({ A, Nn, E, energy, line, box, lamp, puff, X, Y }) {
   const dash = (x0, y0, x1, y1, time, c, w = 2) => { const L = Math.hypot(x1 - x0, y1 - y0) || 1, u = (x1 - x0) / L, v = (y1 - y0) / L; for (let d = time * 90 % 16; d < L; d += 16) line(E, x0 + u * d, y0 + v * d, x0 + u * Math.min(L, d + 8), y0 + v * Math.min(L, d + 8), c, w); };
@@ -31,7 +32,7 @@ export function createQueenShow({ A, Nn, E, energy, line, box, lamp, puff, X, Y 
     // Its two rails of hazard stripes.
     const step = 30, run = time * 150 * dir % step; for (const s of [-1, 1]) { const a = s < 0 ? y - h : y + h - edge; E.globalAlpha = .3; E.fillStyle = '#1c0204'; E.fillRect(x0, a, wide, edge); E.globalAlpha = (.55 + u * .45) * beat; E.fillStyle = hot; E.beginPath(); for (let x = x0 - step * 2 + run; x < far + step; x += step) { E.moveTo(x, a + edge); E.lineTo(x + dir * 13, a); E.lineTo(x + dir * 13 + 15, a); E.lineTo(x + 15, a + edge); E.closePath(); } E.fill(); E.globalAlpha = .9; E.fillRect(x0, s < 0 ? a + edge + 3 : a - 5, wide, 2); }
     // Signs and arrowheads that run along it.
-    const gap = 330, go = time * 210 % gap; E.font = '400 21px Michroma,"Smooch Sans",sans-serif'; E.textAlign = 'center'; E.textBaseline = 'middle'; for (let d = go - gap; d < wide + gap; d += gap) { const x = come + dir * d, k = Math.min(1, .55 + u * .45) * (1 - .4 * Math.min(1, Math.max(0, d) / 1100)); sign(x - 88, y + 2, 17, k, hot); E.globalAlpha = k; E.fillStyle = '#ffb0a4'; E.fillText('DANGER', x + 4, y + 1); for (let i = 0; i < 3; i++) { E.globalAlpha = k * (.35 + .65 * ((time * 5 - i) % 3 + 3) % 3 / 3); const cx = x + 96 + (dir > 0 ? i : 2 - i) * 17; for (const s of [-1, 1]) line(E, cx - dir * 8, y + s * 15, cx + dir * 4, y, hot, 5); } }
+    const gap = 330, go = time * 210 % gap; E.font = '400 21px Michroma,"Smooch Sans",sans-serif'; E.textAlign = 'center'; E.textBaseline = 'middle'; for (let d = go - gap; d < wide + gap; d += gap) { const x = come + dir * d, k = Math.min(1, .55 + u * .45) * (1 - .4 * Math.min(1, Math.max(0, d) / 1100)); sign(x - 88, y + 2, 17, k, hot); E.globalAlpha = k; E.fillStyle = '#ffb0a4'; E.fillText(tr('DANGER'), x + 4, y + 1); for (let i = 0; i < 3; i++) { E.globalAlpha = k * (.35 + .65 * ((time * 5 - i) % 3 + 3) % 3 / 3); const cx = x + 96 + (dir > 0 ? i : 2 - i) * 17; for (const s of [-1, 1]) line(E, cx - dir * 8, y + s * 15, cx + dir * 4, y, hot, 5); } }
     E.restore(); E.globalAlpha = 1; if (q.near) return;
     // Where she comes in.
     const x = come + dir * 62, r = 40 + u * 9 + Math.sin(time * 16) * 3; energy.burst('red', come, y, 60 + u * 90 + Math.sin(time * 26) * 8, time * 4, .2 + u * .25); sign(x, y - 4, r, .95, beat > .72 ? '#ff8a78' : '#ff4a3c');

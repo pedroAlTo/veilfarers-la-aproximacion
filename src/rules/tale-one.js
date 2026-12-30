@@ -7,6 +7,7 @@ import { TILE, REGION_W, arena } from './world.js';
 import { emit, boss, clock } from './game.js';
 import { say, ring, at, away, doorway, stepDone, HOUR } from './tale.js';
 import { keep, idle } from './tale-save.js';
+import { tr } from '../lang/index.js';
 // When each call comes: seconds in the region, or how far along it the ship is.
 const HASK = [76, .5], OKORO = [165, .6], SHUTTLE = [66, 18], REPEATER = [66, 110], ROUNDS = 3, QUIET = 10;
 export const MAST_ROUNDS = ROUNDS;
@@ -38,13 +39,13 @@ export const one = {
     const p = !S.key && g.items.find(o => o.kind === 'clearance'); if (p && away(g, p) < DOOR.touch) { S.key = p.gone = true; emit(g, 'pass', { x: p.x, y: p.y }); }
     if (S.calls && !g.places.calls) { g.places.calls = true; calls(g); }
     if (S.at === 'okoro' || S.at === 'calls') {
-      const m = g.items.find(o => o.kind === 'mast'); if (m) g.goal = `Shuttle Nine ${g.beacons[0]}/3 · Repeater ${m.lit ? 3 : m.rounds}/3`;
+      const m = g.items.find(o => o.kind === 'mast'); if (m) g.goal = tr('Shuttle Nine {a}/3 · Repeater {b}/3', { a: g.beacons[0], b: m.lit ? 3 : m.rounds });
       if (S.key && !g.talk && away(g, g.world.doors.find(d => d.kind === 'arena' && d.region === 0)) < DOOR.near) helped(g, S, 'neither'); else if (m?.lit) { stepDone(g, m.x, m.y, 3); helped(g, S, 'repeater'); } else if (m && g.beacons[0] >= 3) helped(g, S, 'shuttle');
     }
-    if (S.at === 'gate') { g.goal = 'Go to the end of the region'; if (inside(g) && idle(g)) { S.at = 'surrender'; say(g, ONE.surrender, () => { S.at = 'ready'; }); } }
-    if (S.at === 'ready') { g.goal = 'Go to the end of the region'; if (inside(g) && idle(g)) { g.want = 'bastion'; g.hold = false; S.at = 'boss'; } }
+    if (S.at === 'gate') { g.goal = tr('Go to the end of the region'); if (inside(g) && idle(g)) { S.at = 'surrender'; say(g, ONE.surrender, () => { S.at = 'ready'; }); } }
+    if (S.at === 'ready') { g.goal = tr('Go to the end of the region'); if (inside(g) && idle(g)) { g.want = 'bastion'; g.hold = false; S.at = 'boss'; } }
     if (S.at === 'boss' && g.bossOf[0] === 2 && !boss(g)) { S.at = 'fallen'; g.fold = true; S.min = S.cap = HOUR - 1; } else if (S.at === 'fallen' && idle(g)) { S.at = 'falling'; say(g, ONE.withdrawn); say(g, ONE.gate, () => { S.at = 'open'; }); }
-    if (['fallen', 'falling', 'open'].includes(S.at)) { crumble(g, S, dt); g.noise = .15; if (S.at === 'open' && !g.portals.length) doorway(g, STAGE.hour, 0, { call: 'Gate' }); if (g.portals.length) g.goal = 'Enter the gate'; }
+    if (['fallen', 'falling', 'open'].includes(S.at)) { crumble(g, S, dt); g.noise = .15; if (S.at === 'open' && !g.portals.length) doorway(g, STAGE.hour, 0, { call: 'gate' }); if (g.portals.length) g.goal = tr('Enter the gate'); }
     if (g.here === 1) this.dark(g, S, dt);
   },
   // ── 14:27 ──
@@ -56,7 +57,7 @@ export const one = {
   },
   dark(g, S, dt) {
     const q = g.places; if (q.dark == null) return; q.dark += dt; g.noise = 0; g.dark = S.at === 'dark' ? 1 : Math.max(0, (g.dark || 0) - dt * .7);
-    if (S.at === 'dark' && q.dark > QUIET) { S.at = 'after'; emit(g, 'hum'); S.wait = 2.4; } else if (S.at === 'after' && !S.wait) { S.at = 'talk'; say(g, ONE.after); say(g, ONE.contact, () => { g.still = false; S.at = 'choose'; doorway(g, STAGE.belt, -7, { call: 'Miner' }); doorway(g, STAGE.graveyard, 7, { call: 'Race buoy' }); emit(g, 'open'); }); } else if (S.at === 'choose' && idle(g)) { S.at = 'way'; say(g, ONE.calls); }
-    g.goal = S.at === 'choose' || S.at === 'way' ? 'Choose a portal' : '';
+    if (S.at === 'dark' && q.dark > QUIET) { S.at = 'after'; emit(g, 'hum'); S.wait = 2.4; } else if (S.at === 'after' && !S.wait) { S.at = 'talk'; say(g, ONE.after); say(g, ONE.contact, () => { g.still = false; S.at = 'choose'; doorway(g, STAGE.belt, -7, { call: 'miner' }); doorway(g, STAGE.graveyard, 7, { call: 'buoy' }); emit(g, 'open'); }); } else if (S.at === 'choose' && idle(g)) { S.at = 'way'; say(g, ONE.calls); }
+    g.goal = S.at === 'choose' || S.at === 'way' ? tr('Choose a portal') : '';
   },
 };

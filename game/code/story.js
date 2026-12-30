@@ -1,4 +1,4 @@
-define(['exports'], (function (exports) { 'use strict';
+define(['exports', './lang'], (function (exports, lang) { 'use strict';
 
   // Who speaks in the story and how each one is written on the visor. The portraits are in src/art/comms (scripts/comms.py), with their ten gestures in this order.
   const GESTURES = ['neutral', 'surprise', 'complicity', 'fear', 'laughter', 'embarrassment', 'flirtation', 'boredom', 'fury', 'sadness'];
@@ -656,18 +656,18 @@ define(['exports'], (function (exports) { 'use strict';
   // What the player has decided, in order, to be looked at on the pause as a tree. Only what is already behind: nothing here says what is still to come, what each thing brought or whether it was right.
   // A branch is [value, words]. `asked`: who was there. `rare`: a branch that nobody has told the player about, so it is a question mark until it is taken.
   const CHAPTERS = [['One', 'One Box'], ['Two', 'Dead Reckoning']];
-  const CALL = [[true, 'Picked up'], [false, 'Let it ring']], QUIET = 'Said nothing';
+  const CALL = () => [[true, lang.tr('Picked up')], [false, lang.tr('Let it ring')]], quiet = () => lang.tr('Said nothing');
   const STEPS = [
-    { id: 'box', chapter: 1, hour: '14:02', title: 'Who signs', asked: 'synthetic', took: S => S.flags.box, ways: S => [...[S.me, other(S.me)].map(w => [w, S.names[w] + ' Marrow']), ['captain', QUIET]] },
-    { id: 'hask', chapter: 1, hour: '14:11', title: 'A call from Hask', asked: 'kryx-holo', took: S => S.flags.hask ? true : S.missed ? false : undefined, ways: () => CALL },
-    { id: 'dock', chapter: 1, hour: '14:19', title: 'Two calls for help', asked: 'captain-holo', took: S => S.flags.dock, ways: () => [['shuttle', 'Shuttle Nine'], ['repeater', 'The repeater'], ['neither', 'Neither']], rare: 'neither' },
-    { id: 'route', chapter: 1, hour: '14:27', title: 'Two portals', asked: 'contact-holo', took: S => S.route, ways: () => [['belt', 'The belt'], ['graveyard', 'The graveyard']] },
-    { id: 'lamp', chapter: 2, hour: '14:27', title: 'The light', asked: 'static', took: S => S.flags.lamp, ways: () => [['broken', 'Broke it'], ['left', 'Left it on']] },
-    { id: 'deal', chapter: 2, hour: '14:27', title: 'Corvane asks how', asked: 'corsair-holo', took: S => S.flags.deal, ways: () => [['truth', 'The truth'], ['lie', 'A lie'], ['silence', QUIET]] },
-    { id: 'echo', chapter: 2, hour: '14:27', title: 'An open line', asked: 'devourer-holo', took: S => S.flags.echo, ways: () => CALL },
-    { id: 'next', chapter: 2, hour: '14:27', title: 'Two portals', asked: 'static', took: S => S.next, ways: () => [['hive', 'Seed carrier'], ['hollow', 'Rescue cutter']] },
+    { id: 'box', chapter: 1, hour: '14:02', title: () => lang.tr('Who signs'), asked: 'synthetic', took: S => S.flags.box, ways: S => [...[S.me, other(S.me)].map(w => [w, S.names[w] + ' Marrow']), ['captain', quiet()]] },
+    { id: 'hask', chapter: 1, hour: '14:11', title: () => lang.tr('A call from Hask'), asked: 'kryx-holo', took: S => S.flags.hask ? true : S.missed ? false : undefined, ways: CALL },
+    { id: 'dock', chapter: 1, hour: '14:19', title: () => lang.tr('Two calls for help'), asked: 'captain-holo', took: S => S.flags.dock, ways: () => [['shuttle', lang.tr('Shuttle Nine')], ['repeater', lang.tr('The repeater')], ['neither', lang.tr('Neither')]], rare: 'neither' },
+    { id: 'route', chapter: 1, hour: '14:27', title: () => lang.tr('Two portals'), asked: 'contact-holo', took: S => S.route, ways: () => [['belt', lang.tr('The belt')], ['graveyard', lang.tr('The graveyard')]] },
+    { id: 'lamp', chapter: 2, hour: '14:27', title: () => lang.tr('The light'), asked: 'static', took: S => S.flags.lamp, ways: () => [['broken', lang.tr('Broke it')], ['left', lang.tr('Left it on')]] },
+    { id: 'deal', chapter: 2, hour: '14:27', title: () => lang.tr('Corvane asks how'), asked: 'corsair-holo', took: S => S.flags.deal, ways: () => [['truth', lang.tr('The truth')], ['lie', lang.tr('A lie')], ['silence', quiet()]] },
+    { id: 'echo', chapter: 2, hour: '14:27', title: () => lang.tr('An open line'), asked: 'devourer-holo', took: S => S.flags.echo, ways: CALL },
+    { id: 'next', chapter: 2, hour: '14:27', title: () => lang.tr('Two portals'), asked: 'static', took: S => S.next, ways: () => [['hive', lang.tr('Seed carrier')], ['hollow', lang.tr('Rescue cutter')]] },
   ];
-  const paths = S => STEPS.flatMap(q => { const took = q.took(S); return took == null ? [] : [{ id: q.id, chapter: q.chapter, hour: q.hour, title: q.title, asked: q.asked, ways: q.ways(S).map(([v, say]) => ({ say: v === q.rare && v !== took ? null : say, on: v === took })) }]; });
+  const paths = S => STEPS.flatMap(q => { const took = q.took(S); return took == null ? [] : [{ id: q.id, chapter: q.chapter, hour: q.hour, title: q.title(), asked: q.asked, ways: q.ways(S).map(([v, say]) => ({ say: v === q.rare && v !== took ? null : say, on: v === took })) }]; });
 
   // The bench of Tikka: what is said when the ship is lost, and between one region and the next. How a line is written: chapter-one.js.
   // Until she wakes up in chapter two, by the belt, she is asleep in half of a freighter, and she dreams that she works. The ships that are lost go past her bench between one 14:27 and the next,

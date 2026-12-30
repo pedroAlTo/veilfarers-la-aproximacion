@@ -1,5 +1,6 @@
 // One gamepad, whatever its make. Buttons are numbered by where they are, as the browsers do: 0 below, 1 right, 2 left, 3 above, 4 and 5 shoulders, 6 and 7 triggers, 8 and 9 the two in the middle.
 // The same file is used by the two VeilFarers games.
+import { tr } from '../lang/index.js';
 const NAMES = {
   xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu'], play: ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'Create', 'Options'], nintendo: ['B', 'A', 'Y', 'X', 'L', 'R', 'ZL', 'ZR', '−', '+'],
 };
@@ -40,7 +41,7 @@ export function createPad({ get = () => navigator.getGamepads?.(), load = () => 
     hush() { quiet = new Set(raw.keys()); was = new Set(); way = 'wait'; }, // what is held now does not count until it is let go
     learn(slots, ask, done) { lesson = { slots, ask, done, got: [] }; ask(slots[0]); }, forget() { const all = maps(); delete all[id]; order = null; save('pads', JSON.stringify(all)); quiet = new Set(raw.keys()); }, stop() { lesson = null; quiet = new Set(raw.keys()); },
     // The name of the button that does `i` now. A pad nobody knows only has numbers.
-    name(i) { const k = slot(i); return standard ? NAMES[kind][k] || `Button ${k + 1}` : kind === 'play' ? NAMES.play[SONY.indexOf(k)] || `Button ${k + 1}` : id ? `Button ${k + 1}` : NAMES.xbox[i]; }, get kind() { return kind; }, get live() { return live; }, get standard() { return standard; }, get learned() { return !!order; }, get learning() { return !!lesson; },
+    name(i) { const k = slot(i); return standard ? NAMES[kind][k] || tr('Button {n}', { n: k + 1 }) : kind === 'play' ? NAMES.play[SONY.indexOf(k)] || tr('Button {n}', { n: k + 1 }) : id ? tr('Button {n}', { n: k + 1 }) : NAMES.xbox[i]; }, get kind() { return kind; }, get live() { return live; }, get standard() { return standard; }, get learned() { return !!order; }, get learning() { return !!lesson; },
     get shakes() { return !!actuator?.playEffect; }, get shake() { return shake; }, set shake(v) { shake = v; save('shake', v ? 'yes' : 'no'); },
     rumble(strong, weak, ms) { if (shake && actuator?.playEffect) try { actuator.playEffect('dual-rumble', { duration: ms, strongMagnitude: strong, weakMagnitude: weak })?.catch?.(() => {}); } catch { /* not every pad can */ } },
   };

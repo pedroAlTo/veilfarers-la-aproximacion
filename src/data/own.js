@@ -2,6 +2,7 @@
 // tenth, and from the tenth it does something more, which depends on the weapon and on the colour of the ship. The rules are in rules/own.js.
 import { SHIPS } from './ships.js';
 import { MAX_LEVEL } from './weapons.js';
+import { tr } from '../lang/index.js';
 export const OWN_TOP = 20;
 const known = {};
 export const ownOf = ship => known[ship] ||= (() => { const { start, evolved } = SHIPS[ship]; return evolved in start ? evolved : Object.keys(start).reduce((a, b) => start[b] > start[a] ? b : a); })();
@@ -23,5 +24,6 @@ export const ELEMENTS = {
   cyan: { name: 'Frost', text: 'Slows what it hits.' }, violet: { name: 'Veil', text: 'Silences the guns of what it hits.' }, orange: { name: 'Ember', text: 'Sets what it hits on fire.' },
   gold: { name: 'Solar', text: 'Hits elites and bosses harder.' }, rose: { name: 'Rift', text: 'Stuns what it hits.' }, green: { name: 'Venom', text: 'Poisons what it hits.' },
 };
-export const ownName = ship => `${ELEMENTS[SHIPS[ship].tone].name} ${OWN[ownOf(ship)].name}`;
+// The name goes whole to the languages: not all of them put the colour first.
+export const ownName = ship => tr(`${ELEMENTS[SHIPS[ship].tone].name} ${OWN[ownOf(ship)].name}`);
 export const ownText = ship => `${OWN[ownOf(ship)].text}. ${ELEMENTS[SHIPS[ship].tone].text}`;

@@ -61,7 +61,7 @@ const FIRE = { torch: '#ffb347', bluetorch: '#8fe6ff', geyser: '#d8ff4a', geyser
 const SEA = new Set(['pop', 'stasis', 'current', 'jaws', 'bitten', 'roar', 'lunge', 'seabreath', 'seacharge']); // sea-show.js
 const HUNG = ['bioturret', 'laserturret'];
 // How much of the map fits in the width of the screen, in world units.
-export const ZOOMS = [[760, 'Near'], [960, 'Medium'], [1160, 'Far'], [1360, 'Very far']];
+export const ZOOMS = [760, 960, 1160, 1360];
 const dim = (l, k) => k > .99 ? l : Object.fromEntries(Object.entries(l).map(([n, v]) => [n, Array.isArray(v) ? v.map((q, i) => i < 3 ? q * k : q) : v]));
 // `wide`: pixels of the picture. `dense`: how many of the canvas for each one of the page.
 const QUALITY = [{ wide: 960, dense: 1, lights: 12 }, { wide: 1280, dense: 1, lights: 14 }, { wide: 1600, dense: 1, lights: 18 }, { wide: 1920, dense: 1, lights: 22 }, { wide: 1920, dense: 2, lights: 36 }], BEST = QUALITY.length - 1;
@@ -180,7 +180,7 @@ export function createView(canvas, S) {
     S, seen, ship: 'vanguard', glass: null, // where something of the glass is, in pixels of the window (main.js)
     get zoom() { return zoom; }, setZoom(n) { zoom = Math.max(0, Math.min(ZOOMS.length - 1, n)); view.resize(innerWidth, innerHeight); cam.set = false; return zoom; },
     // The screen shape decides the picture: always about the same area, so a phone held upright also works.
-    resize(w, h) { const k = narrow === 'belly' ? Math.max(INSIDE[0] / w, INSIDE[1] / h) : narrow ? LANE.half * 2 * TILE / h : Math.min(Math.sqrt(ZOOMS[zoom][0] ** 2 * .5625 / (w * h)), (WORLD_H - 8) / h), wide = narrow ? w * k : ZOOMS[zoom][0]; // the side-scrolling stage fills the screen from its ceiling to its floor
+    resize(w, h) { const k = narrow === 'belly' ? Math.max(INSIDE[0] / w, INSIDE[1] / h) : narrow ? LANE.half * 2 * TILE / h : Math.min(Math.sqrt(ZOOMS[zoom] ** 2 * .5625 / (w * h)), (WORLD_H - 8) / h), wide = narrow ? w * k : ZOOMS[zoom]; // the side-scrolling stage fills the screen from its ceiling to its floor
       R = Math.min(QUALITY[quality].wide, Math.max(1280, Math.round(w * (devicePixelRatio || 1)))) / wide; // at its best, a pixel of the picture is a pixel of the screen
       U = wide / 640; W = Math.round(w * k); H = Math.round(h * k); for (const q of 'ANE') { pic[q].width = Math.round(W * R); pic[q].height = Math.round(H * R); } square(); const ratio = Math.min(QUALITY[quality].dense, devicePixelRatio || 1); canvas.width = gl ? Math.round(w * ratio) : pic.A.width; canvas.height = gl ? Math.round(h * ratio) : pic.A.height; canvas.style.width = w + 'px'; canvas.style.height = h + 'px'; },
     // For slow machines: first fewer lights, and then a smaller picture. main.js calls it when the game runs under 40 images per second, and goes back up when there is room.

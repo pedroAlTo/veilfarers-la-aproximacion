@@ -1,4 +1,5 @@
 // Watches how fast the game runs: it lowers the picture when the machine cannot keep up and brings it back when it can. F3 shows the numbers.
+import { tr } from '../lang/index.js';
 const SLOW = 1 / 40, FAST = 1 / 52, AWFUL = 1 / 22, PATIENCE = 2.5, CALM = 12, TRIAL = 4, GAIN = .88, TRUCE = 45;
 // `keep`: the next time it starts with the picture that this machine could take.
 export function createSpeed(view, tell, keep = () => {}) {
@@ -12,7 +13,7 @@ export function createSpeed(view, tell, keep = () => {}) {
     note(name, v) { part[name] += (v - part[name]) * .05; },
     // Once for each image, while playing. A single long one (a new region, another window) says nothing; several in a row are a machine that cannot keep up at all.
     frame(dt) {
-      if (dt <= 0) return; long = dt < .1 ? 0 : long + 1; if (dt < .1 || long > 4) mean += (dt - mean) * Math.min(1, dt * 2); since += dt; if (box && (at -= dt) <= 0) { at = .5; box.textContent = text(); } if (software && !told) { told = true; tell('The graphics card is not in use: the game will be slow. Press F3'); }
+      if (dt <= 0) return; long = dt < .1 ? 0 : long + 1; if (dt < .1 || long > 4) mean += (dt - mean) * Math.min(1, dt * 2); since += dt; if (box && (at -= dt) <= 0) { at = .5; box.textContent = text(); } if (software && !told) { told = true; tell(tr('The graphics card is not in use: the game will be slow. Press F3')); }
       // A smaller picture that does not make it faster is only a worse picture: it is not the card that is short of breath. It goes back, and stays for a while.
       truce -= dt; if (tried && (tried.t += dt) > TRIAL) { const { was, from } = tried; tried = null; if (mean > SLOW && mean < AWFUL && mean > was * GAIN) { view.turn(from - view.quality); keep(view.quality); truce = TRUCE; bad = 0; } }
       view.lean = truce > 0 && mean > FAST; if (tried || truce > 0) bad = 0; else bad = mean > SLOW ? bad + dt : 0; good = mean < FAST ? good + dt : 0;

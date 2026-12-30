@@ -1,4 +1,4 @@
-define(['exports'], (function (exports) { 'use strict';
+define(['exports', './lang'], (function (exports, lang) { 'use strict';
 
   // The climb. Every weapon, module and evolution is written with a few steps, and goes up in twice as many levels: the first level is
   // the first step and the last level the last one, so at the top it is worth the same as always and each level on the way gives half as much.
@@ -587,24 +587,24 @@ define(['exports'], (function (exports) { 'use strict';
   //   `strip`: its floor and its ceiling are one drawing from end to end (strip.js); `swarm`: which bee plays each part of SCRIPT; `bales`: its walls are bales of scrap.
   //   `open`: it begins in the open air, over an avenue (avenue.js), with these things; `has` is then for what is left, under a roof.
   const THEMES = [
-    { art: '01', place: 'threshold', name: 'Slipstream: Drowned Docks', text: 'A shipyard that kept growing after its builders died.', boss: 'harvester', tusk: [], strip: true, bales: true, has: { claws: 7, magnets: 5, walls: 2, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: {} },
-    { art: '02', place: 'belt', name: 'Slipstream: The Undermine', text: 'Somebody dug here for too long. The digging goes on.', boss: 'oldshaft', tusk: ['prop4'], has: { saws: 3, pistons: 2, walls: 3 }, cast: { scout: 'crusher', dart: 'auger', blade: 'crusher', redeye: 'sentry', ironclad: 'quarry' } },
-    { art: '03', place: 'eater', name: 'Slipstream: The Gullet', text: 'Everything here is alive, and all of it is hungry.', boss: 'gorger', tusk: ['prop3', 'prop5'], has: { teeth: 5, stalks: 7, jaws: 0, serpents: 0, saws: 1, pistons: 0, walls: 3, presses: 0 }, cast: { scout: 'rasp', dart: 'parasite', wasp: 'mosquito', blade: 'bonemaw', redeye: 'iris', disk: 'carapace', ironclad: 'hatchery', barrier: 'bonemaw', flak: 'bioturret', rock: 'spikeball', boulder: 'virus', gunner: 'brooder' } },
-    { art: '04', place: 'storm', name: 'Slipstream: The Hollow Choir', text: 'The stones remember a song. Do not listen.', boss: 'oracle', tusk: ['prop3'], has: { jaws: 2, saws: 2, serpents: 2 }, cast: { scout: 'shardling', dart: 'brood', wasp: 'finned', blade: 'fang', redeye: 'umbra', disk: 'iris', ironclad: 'geode', barrier: 'fang', rock: 'spikeball', gunner: 'leviathan' } },
-    { art: '05', place: 'hollow', name: 'Slipstream: Glacier Throat', text: 'It is not the cold that moves the ice.', boss: 'observatory', tusk: ['colmillo-jefe'], strip: true, has: { icicles: 18, wheels: 12, walls: 0, saws: 4, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { scout: 'glider', dart: 'shears', wasp: 'finned', blade: 'shears', redeye: 'glider', ironclad: 'iceberg' } },
-    { art: '06', place: 'forge', name: 'Slipstream: Solar Forge', text: 'The star is awake. Fly through its flares, or under them.', boss: 'crucible', tusk: ['colmillo-jefe'], strip: true, has: { jets: 14, icicles: 6, stalks: 5, tongues: 6, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { scout: 'saw', dart: 'lancet', blade: 'lancet', redeye: 'kiln', disk: 'kiln', ironclad: 'smelter', gunner: 'dread' } },
-    { art: '07', place: 'garden', name: 'Slipstream: The Overgrowth', text: 'Nobody has pruned it in a thousand years.', boss: 'nightbloom', tusk: [], strip: true, has: { snaps: 11, thorns: 9, vines: 5, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { scout: 'briar', dart: 'beetle', wasp: 'mosquito', blade: 'briar', redeye: 'flytrap', disk: 'flytrap', ironclad: 'orchard', barrier: 'flytrap', gunner: 'behemoth' } },
-    { art: '08', place: 'temple', name: 'Slipstream: The Eclipse Way', text: 'They built it to keep the sun inside.', boss: 'orrery', tusk: ['prop3'], open: { isles: 8, columns: 6, saws: 2, pistons: 1, serpents: 1, presses: 0, walls: 0, jaws: 0, cores: 4 }, has: { columns: 1, saws: 1, presses: 1, pistons: 0, serpents: 0, isles: 0, walls: 0, jaws: 0, cores: 1, gates: 0 }, cast: { scout: 'horus', dart: 'brood', wasp: 'horus', blade: 'fang', redeye: 'umbra', disk: 'umbra', ironclad: 'ziggurat', barrier: 'fang', gunner: 'dread' } },
-    { art: '09', place: 'hive', name: 'Slipstream: Amber Combs', text: 'They have heard you. All of them.', boss: 'mandible', tusk: [], strip: true, swarm: { scout: 'exploradora', dart: 'obrera', wasp: 'recolectora', blade: 'guardiana' }, has: { stalks: 12, walls: 3, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { scout: 'lancet', dart: 'beetle', wasp: 'mosquito', blade: 'sickle', redeye: 'beetle', disk: 'carapace', ironclad: 'horn', barrier: 'sickle', flak: 'bioturret', rock: 'spikeball', boulder: 'virus', gunner: 'behemoth' } },
-    { art: '10', place: 'datavault', name: 'Slipstream: Cold Storage', text: 'Every light here is somebody it has already read.', boss: 'archivist', tusk: ['colmillo-jefe'], strip: true, has: { beams: 6, grips: 6, rods: 6, rams: 5, claps: 4, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { scout: 'checksum', dart: 'vector', wasp: 'vector', blade: 'checksum', redeye: 'vector', ironclad: 'stack', gunner: 'dread' } },
-    { art: '11', place: 'reef', name: 'Slipstream: Hydros Prime', text: 'The coral opens as you pass. It is not for you.', boss: 'hydros', tusk: ['espina'], strip: true, sea: true, has: { currents: 9, morays: 8, stars: 7, combs: 5, blocks: 4, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { scout: 'finned', dart: 'urchin', wasp: 'finned', blade: 'lure', redeye: 'urchin', disk: 'iris', ironclad: 'helix', barrier: 'lure', flak: 'bioturret', rock: 'spikeball', boulder: 'virus', gunner: 'leviathan' } },
-    { id: 'trench', art: '11', place: 'reef', name: 'Slipstream: Abyssal Trench', text: 'There is one light down here, and it is moving.', boss: 'shellback', tusk: ['espina'], strip: true, has: { morays: 8, stars: 7, combs: 5, blocks: 4, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { scout: 'finned', dart: 'urchin', wasp: 'finned', blade: 'lure', redeye: 'urchin', disk: 'iris', ironclad: 'helix', barrier: 'lure', flak: 'bioturret', rock: 'spikeball', boulder: 'virus', gunner: 'leviathan' } },
-    { art: '12', place: 'graveyard', name: 'Slipstream: Red Wake', text: 'The crew left. The engines did not.', boss: 'turbine', tusk: ['mandibula'], strip: true, has: { arms: 3, orbits: 4, rams: 3, combs: 2, mills: 3, beams: 2, blocks: 3, wrecks: 4, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { scout: 'mauler', dart: 'hook', blade: 'mauler', redeye: 'sentry', ironclad: 'mutiny' } },
+    { art: '01', place: 'threshold', name: 'Drowned Docks', text: 'A shipyard that kept growing after its builders died.', boss: 'harvester', tusk: [], strip: true, bales: true, has: { claws: 7, magnets: 5, walls: 2, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: {} },
+    { art: '02', place: 'belt', name: 'The Undermine', text: 'Somebody dug here for too long. The digging goes on.', boss: 'oldshaft', tusk: ['prop4'], has: { saws: 3, pistons: 2, walls: 3 }, cast: { scout: 'crusher', dart: 'auger', blade: 'crusher', redeye: 'sentry', ironclad: 'quarry' } },
+    { art: '03', place: 'eater', name: 'The Gullet', text: 'Everything here is alive, and all of it is hungry.', boss: 'gorger', tusk: ['prop3', 'prop5'], has: { teeth: 5, stalks: 7, jaws: 0, serpents: 0, saws: 1, pistons: 0, walls: 3, presses: 0 }, cast: { scout: 'rasp', dart: 'parasite', wasp: 'mosquito', blade: 'bonemaw', redeye: 'iris', disk: 'carapace', ironclad: 'hatchery', barrier: 'bonemaw', flak: 'bioturret', rock: 'spikeball', boulder: 'virus', gunner: 'brooder' } },
+    { art: '04', place: 'storm', name: 'The Hollow Choir', text: 'The stones remember a song. Do not listen.', boss: 'oracle', tusk: ['prop3'], has: { jaws: 2, saws: 2, serpents: 2 }, cast: { scout: 'shardling', dart: 'brood', wasp: 'finned', blade: 'fang', redeye: 'umbra', disk: 'iris', ironclad: 'geode', barrier: 'fang', rock: 'spikeball', gunner: 'leviathan' } },
+    { art: '05', place: 'hollow', name: 'Glacier Throat', text: 'It is not the cold that moves the ice.', boss: 'observatory', tusk: ['colmillo-jefe'], strip: true, has: { icicles: 18, wheels: 12, walls: 0, saws: 4, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { scout: 'glider', dart: 'shears', wasp: 'finned', blade: 'shears', redeye: 'glider', ironclad: 'iceberg' } },
+    { art: '06', place: 'forge', name: 'Solar Forge', text: 'The star is awake. Fly through its flares, or under them.', boss: 'crucible', tusk: ['colmillo-jefe'], strip: true, has: { jets: 14, icicles: 6, stalks: 5, tongues: 6, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { scout: 'saw', dart: 'lancet', blade: 'lancet', redeye: 'kiln', disk: 'kiln', ironclad: 'smelter', gunner: 'dread' } },
+    { art: '07', place: 'garden', name: 'The Overgrowth', text: 'Nobody has pruned it in a thousand years.', boss: 'nightbloom', tusk: [], strip: true, has: { snaps: 11, thorns: 9, vines: 5, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { scout: 'briar', dart: 'beetle', wasp: 'mosquito', blade: 'briar', redeye: 'flytrap', disk: 'flytrap', ironclad: 'orchard', barrier: 'flytrap', gunner: 'behemoth' } },
+    { art: '08', place: 'temple', name: 'The Eclipse Way', text: 'They built it to keep the sun inside.', boss: 'orrery', tusk: ['prop3'], open: { isles: 8, columns: 6, saws: 2, pistons: 1, serpents: 1, presses: 0, walls: 0, jaws: 0, cores: 4 }, has: { columns: 1, saws: 1, presses: 1, pistons: 0, serpents: 0, isles: 0, walls: 0, jaws: 0, cores: 1, gates: 0 }, cast: { scout: 'horus', dart: 'brood', wasp: 'horus', blade: 'fang', redeye: 'umbra', disk: 'umbra', ironclad: 'ziggurat', barrier: 'fang', gunner: 'dread' } },
+    { art: '09', place: 'hive', name: 'Amber Combs', text: 'They have heard you. All of them.', boss: 'mandible', tusk: [], strip: true, swarm: { scout: 'exploradora', dart: 'obrera', wasp: 'recolectora', blade: 'guardiana' }, has: { stalks: 12, walls: 3, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { scout: 'lancet', dart: 'beetle', wasp: 'mosquito', blade: 'sickle', redeye: 'beetle', disk: 'carapace', ironclad: 'horn', barrier: 'sickle', flak: 'bioturret', rock: 'spikeball', boulder: 'virus', gunner: 'behemoth' } },
+    { art: '10', place: 'datavault', name: 'Cold Storage', text: 'Every light here is somebody it has already read.', boss: 'archivist', tusk: ['colmillo-jefe'], strip: true, has: { beams: 6, grips: 6, rods: 6, rams: 5, claps: 4, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { scout: 'checksum', dart: 'vector', wasp: 'vector', blade: 'checksum', redeye: 'vector', ironclad: 'stack', gunner: 'dread' } },
+    { art: '11', place: 'reef', name: 'Hydros Prime', text: 'The coral opens as you pass. It is not for you.', boss: 'hydros', tusk: ['espina'], strip: true, sea: true, has: { currents: 9, morays: 8, stars: 7, combs: 5, blocks: 4, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { scout: 'finned', dart: 'urchin', wasp: 'finned', blade: 'lure', redeye: 'urchin', disk: 'iris', ironclad: 'helix', barrier: 'lure', flak: 'bioturret', rock: 'spikeball', boulder: 'virus', gunner: 'leviathan' } },
+    { id: 'trench', art: '11', place: 'reef', name: 'Abyssal Trench', text: 'There is one light down here, and it is moving.', boss: 'shellback', tusk: ['espina'], strip: true, has: { morays: 8, stars: 7, combs: 5, blocks: 4, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { scout: 'finned', dart: 'urchin', wasp: 'finned', blade: 'lure', redeye: 'urchin', disk: 'iris', ironclad: 'helix', barrier: 'lure', flak: 'bioturret', rock: 'spikeball', boulder: 'virus', gunner: 'leviathan' } },
+    { art: '12', place: 'graveyard', name: 'Red Wake', text: 'The crew left. The engines did not.', boss: 'turbine', tusk: ['mandibula'], strip: true, has: { arms: 3, orbits: 4, rams: 3, combs: 2, mills: 3, beams: 2, blocks: 3, wrecks: 4, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { scout: 'mauler', dart: 'hook', blade: 'mauler', redeye: 'sentry', ironclad: 'mutiny' } },
   ];
   for (const t of THEMES) t.id ??= t.art;
   // The other Gullet, at the end of the long throat (throat.js), and much harder. `deep`: how many times more life has all of it (`hold`), how much larger its squadrons are (`more`) and how much faster its ships and its shots go (`haste`); what stands on the way keeps to the pace of the ship, as everywhere.
   // Its tentacles are never at rest. What it leaves when its boss falls: `prize`, `cores` (times those of any other) and `credits`.
-  const DEEP = { ...THEMES.find(t => t.art === '03'), id: 'deep', name: 'Slipstream: The Under-Gullet', text: 'What gets this far is not chewed any more.', has: { ...THEMES.find(t => t.art === '03').has, teeth: 8, stalks: 13, saws: 3, walls: 3 }, deep: { hold: 1.8, more: .5, haste: 1.3, prize: ['jewel', 'elite', 'relic'], cores: 3, credits: 200 } };
+  const DEEP = { ...THEMES.find(t => t.art === '03'), id: 'deep', name: 'The Under-Gullet', text: 'What gets this far is not chewed any more.', has: { ...THEMES.find(t => t.art === '03').has, teeth: 8, stalks: 13, saws: 3, walls: 3 }, deep: { hold: 1.8, more: .5, haste: 1.3, prize: ['jewel', 'elite', 'relic'], cores: 3, credits: 200 } };
   // What moves in a stage, unless its place says otherwise. `walls`: blocks that shut the way until they are shot. `isles`: loose ground in the middle.
   // `claws`: hooks that are shot from the floor or the ceiling and drag the ship; `magnets`: they come down and go back (strip.js, lane-claws.js).
   // `presses`: two columns with a saw at each end; they never break, and the way between them moves. `heat`: modules whose edges burn. `stalks`: tentacles that look for the ship (stalks.js). `icicles`: they hang and fall, of ice or of lava rock (icicles.js). `teeth`: mouths, open or closed, of teeth or of roots; `columns`: of energy, from the ground (teeth.js).
@@ -1319,23 +1319,23 @@ define(['exports'], (function (exports) { 'use strict';
   // One gun at a time: another one starts at level 1, and the one before is lost. `every`: seconds between shots. `size`: how large each one is drawn. All of them start slow, weak and narrow, and grow with each badge.
   const GUNS = {
     // More shots, a wider arc and harder shots.
-    spread: { name: 'Spread Shot', icon: 'cluster', tone: 'orange', every: [.38, .14], dmg: [5, 11], n: [2, 9], arc: [.1, 1.6], size: [.4, .8], v: 600 },
+    spread: { name: 'Spread Shot', tag: 'Spread', icon: 'cluster', tone: 'orange', every: [.38, .14], dmg: [5, 11], n: [2, 9], arc: [.1, 1.6], size: [.4, .8], v: 600 },
     // Everything to the front: harder and faster.
-    focus: { name: 'Focused Shot', icon: 'cannon', tone: 'cyan', every: [.34, .075], dmg: [9, 32], n: [1, 3], size: [.5, 1.25], v: 680 },
+    focus: { name: 'Focused Shot', tag: 'Focused', icon: 'cannon', tone: 'cyan', every: [.34, .075], dmg: [9, 32], n: [1, 3], size: [.5, 1.25], v: 680 },
     // Goes through the whole screen and hits all that is on its line at once. At the last level it does not go out while the ship fires.
-    laser: { name: 'Laser', icon: 'laser', tone: 'violet', every: [1.15, .3], dmg: [18, 62], w: [2.5, 16], beat: .08, steady: 25 },
+    laser: { name: 'Laser', tag: 'Laser', icon: 'laser', tone: 'violet', every: [1.15, .3], dmg: [18, 62], w: [2.5, 16], beat: .08, steady: 25 },
   };
   // They leave with the gun, at their own pace. One kind at a time, as with the guns. `n`: how many leave.
   const MISSILES = {
     // They fall to the ground and follow it. The first goes to the floor, the second to the ceiling, and so on by turns.
-    ground: { name: 'Surface Missiles', icon: 'torpedo', tone: 'gold', every: [1.3, .8], dmg: [26, 46], n: [1, 6], v: 270, r: [34, 46] },
-    homing: { name: 'Homing Missiles', icon: 'missile', tone: 'rose', every: [1.2, .65], dmg: [18, 32], n: [1, 5], v: [300, 560] },
+    ground: { name: 'Surface Missiles', tag: 'Surface', icon: 'torpedo', tone: 'gold', every: [1.3, .8], dmg: [26, 46], n: [1, 6], v: 270, r: [34, 46] },
+    homing: { name: 'Homing Missiles', tag: 'Homing', icon: 'missile', tone: 'rose', every: [1.2, .65], dmg: [18, 32], n: [1, 5], v: [300, 560] },
     // One every so often, and a great blast that also puts out the shots.
-    atomic: { name: 'Atomic Missile', icon: 'gravbomb', tone: 'green', every: [8, 4.5], dmg: [280, 1300], n: [1, 1], v: 230, r: [110, 200], far: 300 },
+    atomic: { name: 'Atomic Missile', tag: 'Atomic', icon: 'gravbomb', tone: 'green', every: [8, 4.5], dmg: [280, 1300], n: [1, 1], v: 230, r: [110, 200], far: 300 },
   };
-  const HELP = { speed: { name: 'Speed', icon: 'speed', tone: 'gold', top: 5 }, shield: { name: 'Shield restored', icon: 'shield', tone: 'cyan' }, life: { name: 'Hull repaired', icon: 'repair', tone: 'green', part: .35 },
+  const HELP = { speed: { name: 'Speed', tag: 'Speed', icon: 'speed', tone: 'gold', top: 5 }, shield: { name: 'Shield restored', icon: 'shield', tone: 'cyan' }, life: { name: 'Hull repaired', icon: 'repair', tone: 'green', part: .35 },
     // Only in the Classic mode. An option goes behind the ship and fires with it; a barrier is one more hit for the shield; a capacitor fills the charged shot sooner.
-    option: { name: 'Option', icon: 'suns', tone: 'orange', top: 4 }, barrier: { name: 'Barrier', icon: 'field', tone: 'violet', top: 3 }, coil: { name: 'Capacitor', icon: 'perk-hope', tone: 'cyan', top: 4 } };
+    option: { name: 'Option', tag: 'Option', icon: 'suns', tone: 'orange', top: 4 }, barrier: { name: 'Barrier', tag: 'Barrier', icon: 'field', tone: 'violet', top: 3 }, coil: { name: 'Capacitor', tag: 'Capacitor', icon: 'perk-hope', tone: 'cyan', top: 4 } };
   const LANE_ARMS = { ...GUNS, ...MISSILES, ...HELP };
   // What the capsules carry, by turns. One of guns or of missiles changes of kind every `turn` seconds, and does not change while the ship is near: whoever waits, chooses.
   const BAG = ['gun', 'missile', 'gun', 'shield', 'missile', 'gun', 'speed', 'gun', 'missile', 'life', 'gun', 'missile'], CAPSULE = { gun: Object.keys(GUNS), missile: Object.keys(MISSILES), turn: 4.5 };
@@ -1983,7 +1983,7 @@ define(['exports'], (function (exports) { 'use strict';
 
   // The amplifiers: they take no place on board, and each level multiplies the one before, so two of them come to about twice as much: from 1 % up to 512 %.
   const AMP_TOP = 20, ampGain = n => n > 0 ? 2 ** ((n - 1) * 9 / (AMP_TOP - 1)) / 100 : 0;
-  const ampText = n => { const v = ampGain(n) * 100; return `${v < 10 ? +v.toFixed(1) : Math.round(v)}%`; };
+  const ampText = n => { const v = ampGain(n); return lang.pct(v < .1 ? v : Math.round(v * 100) / 100); };
   // What a repair amplifier gives by itself, in hull per second: with nothing to multiply it would do nothing.
   const AMP_REPAIR = .2;
   const AMPS = {
@@ -2047,7 +2047,8 @@ define(['exports'], (function (exports) { 'use strict';
     cyan: { name: 'Frost', text: 'Slows what it hits.' }, violet: { name: 'Veil', text: 'Silences the guns of what it hits.' }, orange: { name: 'Ember', text: 'Sets what it hits on fire.' },
     gold: { name: 'Solar', text: 'Hits elites and bosses harder.' }, rose: { name: 'Rift', text: 'Stuns what it hits.' }, green: { name: 'Venom', text: 'Poisons what it hits.' },
   };
-  const ownName = ship => `${ELEMENTS[SHIPS[ship].tone].name} ${OWN[ownOf(ship)].name}`;
+  // The name goes whole to the languages: not all of them put the colour first.
+  const ownName = ship => lang.tr(`${ELEMENTS[SHIPS[ship].tone].name} ${OWN[ownOf(ship)].name}`);
   const ownText = ship => `${OWN[ownOf(ship)].text}. ${ELEMENTS[SHIPS[ship].tone].text}`;
 
   // The light of what is picked up. No signs and no words: a gleam on the ship of the colour of the thing, and what it has improved lights up on the glass.
@@ -2378,6 +2379,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.DREAD = DREAD;
   exports.DRIFT = DRIFT;
   exports.DUELS = DUELS;
+  exports.ELEMENTS = ELEMENTS;
   exports.ENDINGS = ENDINGS;
   exports.EVENTS = EVENTS;
   exports.EVO_RISE = EVO_RISE;

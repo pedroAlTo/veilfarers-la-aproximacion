@@ -1,10 +1,10 @@
-define(['exports'], (function (exports) { 'use strict';
+define(['exports', './lang'], (function (exports, lang) { 'use strict';
 
   // The finger as a stick, in plain numbers, so that it can be tested without a screen.
   // Full speed is far from the start and grows with the screen: on a tablet the hand moves more than on a phone.
-  const FEELS = [['Calm', 1.4], ['Normal', 1], ['Quick', .65]];
+  const FEELS = [1.4, 1, .65];
   const DEAD$1 = .12, CURVE = 1.4, LANE = .16; // still zone, how slowly it starts, and how much of an angle still counts as straight
-  const reachOf = (w, h, feel = 1) => Math.round(Math.max(56, Math.min(84, Math.min(w, h) * .11)) * FEELS[feel][1]);
+  const reachOf = (w, h, feel = 1) => Math.round(Math.max(56, Math.min(84, Math.min(w, h) * .11)) * FEELS[feel]);
   function steer(dx, dy, reach) {
     const d = Math.hypot(dx, dy), n = (d / reach - DEAD$1) / (1 - DEAD$1); if (n <= 0) return { x: 0, y: 0 };
     const lane = v => Math.sign(v) * Math.max(0, Math.abs(v) - LANE), x = lane(dx / d), y = lane(dy / d), k = Math.min(1, n) ** CURVE / Math.hypot(x, y); return { x: x * k, y: y * k };
@@ -73,7 +73,7 @@ define(['exports'], (function (exports) { 'use strict';
       hush() { quiet = new Set(raw.keys()); was = new Set(); way = 'wait'; }, // what is held now does not count until it is let go
       learn(slots, ask, done) { lesson = { slots, ask, done, got: [] }; ask(slots[0]); }, forget() { const all = maps(); delete all[id]; order = null; save('pads', JSON.stringify(all)); quiet = new Set(raw.keys()); }, stop() { lesson = null; quiet = new Set(raw.keys()); },
       // The name of the button that does `i` now. A pad nobody knows only has numbers.
-      name(i) { const k = slot(i); return standard ? NAMES[kind][k] || `Button ${k + 1}` : kind === 'play' ? NAMES.play[SONY.indexOf(k)] || `Button ${k + 1}` : id ? `Button ${k + 1}` : NAMES.xbox[i]; }, get kind() { return kind; }, get live() { return live; }, get standard() { return standard; }, get learned() { return !!order; }, get learning() { return !!lesson; },
+      name(i) { const k = slot(i); return standard ? NAMES[kind][k] || lang.tr('Button {n}', { n: k + 1 }) : kind === 'play' ? NAMES.play[SONY.indexOf(k)] || lang.tr('Button {n}', { n: k + 1 }) : id ? lang.tr('Button {n}', { n: k + 1 }) : NAMES.xbox[i]; }, get kind() { return kind; }, get live() { return live; }, get standard() { return standard; }, get learned() { return !!order; }, get learning() { return !!lesson; },
       get shakes() { return !!actuator?.playEffect; }, get shake() { return shake; }, set shake(v) { shake = v; save('shake', v ? 'yes' : 'no'); },
       rumble(strong, weak, ms) { if (shake && actuator?.playEffect) try { actuator.playEffect('dual-rumble', { duration: ms, strongMagnitude: strong, weakMagnitude: weak })?.catch?.(() => {}); } catch { /* not every pad can */ } },
     };

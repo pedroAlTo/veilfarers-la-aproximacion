@@ -11,6 +11,7 @@ import { two } from './tale-two.js';
 import { stepChatter } from './chatter.js';
 import { SEED, unpack, firstLook, turnLeaf } from './tale-save.js';
 import { setPosts, stepPosts } from './tale-posts.js';
+import { tr } from '../lang/index.js';
 export { one, two };
 
 export const HOUR = 14 * 60 + 27, PURSE = 7; // the hour at which every clock stops, and the credits they leave the dock with
@@ -39,7 +40,9 @@ const page = g => { const S = g.tale, q = { c: S.chapter, m: Math.floor(S.min), 
 // `then`: what comes after it. A talk with `stop` holds the run (`g.state` is 'talk') and goes on with a button; the others go by while flying.
 export function say(g, scene, then) { g.talks.push({ scene, then }); }
 export const hang = g => { if (g.talk && !g.talk.stop) end(g, true); };
-const words = (S, t) => t.replaceAll('{K}', S.names.hero).replaceAll('{J}', S.names.heroine).replaceAll('{ME}', S.names[S.me]);
+// A line in the language of the game, with the names in their place. What is kept (`S.log`, `S.heard`) is the line as it was written, so that it can be read in any language and the Devourer says the very same words.
+// `me` and `box` choose between the forms of a sentence: whether the player is Kai or Juno, and who signed as captain.
+export const words = (S, t) => tr(t, { K: S.names.hero, J: S.names.heroine, ME: S.names[S.me], me: S.me, box: S.flags.box });
 function begin(g) {
   const { scene, then } = g.talks.shift(), T = g.talk = { stop: !!scene.stop, dim: !!scene.dim, chat: !!scene.chat, left: [...scene.lines], then, line: null, ask: null, ring: null, t: 0, life: 0 };
   if (T.stop) g.state = 'talk'; emit(g, 'visor', { stop: T.stop, chat: T.chat }); next(g);
@@ -54,11 +57,11 @@ export function next(g) {
   while (T.left.length) {
     const l = T.left.shift();
     if (Array.isArray(l)) {
-      const [who, mood, text, mine] = l, said = words(S, text); T.line = { who, mood, text: said, holo: !S.has(who) }; T.off = false; T.t = 0; T.life = PACE.base + said.length * PACE.letter; T.n = (T.n || 0) + 1; jot(g, who, mood, said, +T.line.holo + (mine ? 2 : 0));
-      if (mood) { S.heard.push([who, mood, said]); if (S.heard.length > 60) S.heard.shift(); } emit(g, 'line', { who }); if (T.line.holo && !T.far?.includes(who)) { (T.far ||= []).push(who); emit(g, 'link', { who }); } return;
+      const [who, mood, raw, mine] = l, text = words(S, raw); T.line = { who, mood, text, holo: !S.has(who) }; T.off = false; T.t = 0; T.life = PACE.base + text.length * PACE.letter; T.n = (T.n || 0) + 1; jot(g, who, mood, raw, +T.line.holo + (mine ? 2 : 0));
+      if (mood) { S.heard.push([who, mood, raw]); if (S.heard.length > 60) S.heard.shift(); } emit(g, 'line', { who }); if (T.line.holo && !T.far?.includes(who)) { (T.far ||= []).push(who); emit(g, 'link', { who }); } return;
     }
     if (l.when && !l.when(S)) continue; l.act?.(S); if (l.lines) T.left.unshift(...l.lines);
-    if (l.ask) { T.ask = l.ask(S).map(o => ({ ...o, say: o.say && words(S, o.say) })); return; }
+    if (l.ask) { T.ask = l.ask(S).map(o => ({ ...o, raw: o.say, say: o.say && words(S, o.say) })); return; }
     if (l.gap) { pause(T, PACE.gap); hushed(T, 'gap'); return; } if (l.off) { T.off = true; T.far = null; emit(g, 'cut'); pause(T, 1.1); hushed(T, 'cut'); return; } if (l.thud) { emit(g, 'thud'); pause(T, .8); hushed(T, 'thud'); return; }
     if (l.ring) { T.ring = { id: l.ring, t: 0, next: 0 }; return; }
   }
@@ -77,7 +80,7 @@ const pickUp = (g, yes) => { const r = g.ring; g.ring = null; if (yes) emit(g, '
 export function press(g, i = 0) {
   const T = g.talk; if (g.ring) { pickUp(g, true); return true; } if (!T) return false;
   if (T.ring) { emit(g, 'pickup'); g.tale.flags[T.ring.id] = true; T.ring = null; next(g); return true; }
-  if (T.ask) { const o = T.ask[i]; if (!o) return false; if (!o.say) jot(g, g.tale.me, 'neutral', '…', 2); o.act?.(g.tale); T.left.unshift(...(o.say ? [[g.tale.me, o.mood, o.say, true]] : []), ...(o.lines || [])); next(g); return true; }
+  if (T.ask) { const o = T.ask[i]; if (!o) return false; if (!o.say) jot(g, g.tale.me, 'neutral', '…', 2); o.act?.(g.tale); T.left.unshift(...(o.say ? [[g.tale.me, o.mood, o.raw, true]] : []), ...(o.lines || [])); next(g); return true; }
   if (T.line) { next(g); return true; } return false;
 }
 

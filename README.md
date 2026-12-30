@@ -1,4 +1,4 @@
-# Veilfarers Survivors: The Approach (0.59)
+# Veilfarers Survivors: The Approach (0.60)
 
 Juego de naves en 2D con exploración y mejoras al estilo de *Vampire Survivors*. Se juega en local. **Los textos del juego están en inglés**; esta documentación, en español. Está previsto que salga también en español, polaco, alemán, francés y japonés.
 
@@ -81,6 +81,7 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 | `src/story/` | El guion que se juega: personajes, capítulos y frases en vuelo. Para cambiar un diálogo se toca solo aquí |
 | `src/draw/` | Dibujo con WebGL2: naves, enemigos, energía, fuego, paredes, luces e iconos |
 | `src/screens/` | Título, taller, colección, mejoras, marcador, avisos, pausa y mando |
+| `src/lang/` | Los idiomas: el motor y una tabla por cada uno. Hoy el juego está en inglés; español, polaco, alemán, francés y japonés están preparados y vacíos |
 | `src/controls/`, `src/sound/`, `src/styles/` | Mando y teclado, sonido, estilos |
 | `src/art/` | Dibujos ya recortados. Los escriben `scripts/cut.py` y, los de la fase lateral, `scripts/modules.py`, y, los jefes por piezas, `scripts/rigs.py`, y los adornos de los muros, `scripts/walls.py`; la miel y las abejas, `scripts/honey.py`; los tentáculos (panal, carne y lava), `scripts/stalk.py`; los carámbanos, `scripts/icicle.py`; la avenida del eclipse y su templo, `scripts/avenue.py`; el hielo, la forja, la colmena y el desguace con su gancho, `scripts/yards.py`; las espinas de lava, `scripts/spine.py`; las naves que alabean, `scripts/wings.py`; los retratos del visor, `scripts/comms.py` |
 | `art/` | Láminas, naves, entornos e iconos originales |
@@ -101,6 +102,8 @@ Decisiones, estado y pendientes: [HANDOVER.md](HANDOVER.md).
 Naves del autor con alabeo, nuevas o para cambiar el dibujo de una: `python3 -I scripts/wings.py <carpeta del paquete> [ids]` (se puede partir en varios a la vez, cada uno con sus ids). Los pasos están en [HANDOVER.md](HANDOVER.md), en *Naves que alabean*.
 
 `node tests/bot.js 1 8 1 1 vanguard`: el piloto automático juega las semillas 1 a 8. Con el cuarto número a 0 elige las mejoras al azar; el último dato es la nave.
+
+**Textos e idiomas.** Todo lo que se lee en una pantalla se escribe dentro de `tr('…')`, con la frase entera. `npm run textos` cuenta lo que falta en cada idioma y `npm run textos es` prepara su tabla para rellenarla. Para ver qué se escapa y si cabe, *Developer → Language → Test*. Los detalles, en [HANDOVER.md](HANDOVER.md), en *Idiomas*.
 
 Un objeto nuevo necesita su dibujo en `src/draw/`. Si le falta, la partida sigue y el error sale en la consola del navegador; la imagen ya no se congela.
 

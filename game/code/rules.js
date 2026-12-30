@@ -1,4 +1,4 @@
-define(['exports', './data', './story'], (function (exports, data, story$1) { 'use strict';
+define(['exports', './data', './lang', './story'], (function (exports, data, lang, story$1) { 'use strict';
 
   // The arrows at the edge of the screen: they help whoever is lost, without leading by the hand.
   // `lost`: seconds without completing anything of what has to be done before the way is shown. `beyond`: how far past the edge a treasure is noticed.
@@ -1301,12 +1301,12 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
   const chief = g => data.CLASSIC.hard[g.classic.stage], swift = g => g.classic ? 1 + data.CLASSIC.shots * g.classic.stage : 1;
   // The end of a stage, and the only way on: the next one, or the end.
   function cleared(g) { const c = g.classic, L = g.lane; gain(g, P.boss + P.deeper * c.stage + P.clear * L.lives + (L.fell ? 0 : P.whole)); }
-  function wayOn(g) { const t = themeOf(g.classic.stage + 1); return t ? { to: data.STAGE.slipstream, name: t.name.replace('Slipstream: ', ''), look: data.STAGE[t.place] } : { to: 'win' }; }
+  function wayOn(g) { const t = themeOf(g.classic.stage + 1); return t ? { to: data.STAGE.slipstream, name: t.name, look: data.STAGE[t.place] } : { to: 'win' }; }
   // What the ship takes with it from one stage to the next.
   function pack$1(g) { const c = g.classic, L = g.lane; c.kit = { gun: L.gun, arms: L.arms, guard: L.guard, back: L.back, bag: L.bag }; c.ships = L.lives; c.stage++; g.world.theme = data.CLASSIC.order[c.stage]; }
   const unpack$1 = g => ({ ...g.classic.kit, lives: g.classic.ships });
   // The name of each stage gone through, for the screens.
-  const stagesOf = n => data.CLASSIC.order.slice(0, n).map((_, i) => themeOf(i).name.replace('Slipstream: ', ''));
+  const stagesOf = n => data.CLASSIC.order.slice(0, n).map((_, i) => themeOf(i).name);
 
   // What the ship picks up and fires in the Slipstream: one gun, one kind of missile, and what helps it. Numbers in data/lane-arsenal.js.
   const STARTS$1 = () => ({ gun: 'focus', arms: { focus: 1 } });
@@ -1685,14 +1685,14 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
   // Every boss once, in the first region that has it; those of the Slipstream, each with its stage.
   const RIVALS = [];
   data.STAGES.forEach((s, stage) => { if (!s.lane) for (const kind of [s.boss || []].flat()) if (!RIVALS.some(r => r.kind === kind)) RIVALS.push({ kind, stage, name: data.FOES[kind].boss, place: s.name }); });
-  for (const t of data.THEMES) RIVALS.push({ kind: t.boss, stage: data.STAGE.slipstream, theme: t.id, side: true, name: data.FOES[t.boss].boss, place: t.name.replace('Slipstream: ', '') });
+  for (const t of data.THEMES) RIVALS.push({ kind: t.boss, stage: data.STAGE.slipstream, theme: t.id, side: true, name: data.FOES[t.boss].boss, place: t.name });
   RIVALS.push({ kind: 'devourer', stage: data.STAGE.belt, name: 'The Devourer', place: 'It comes at once' }, { kind: '', stage: data.STAGE.belt, name: 'No boss', place: 'The start of a region' });
 
   // A secret room of each kind, in front of the wall that hides it; that wall shows its cracks, but for the last one.
   for (const [holds, name, more] of [['chest', 'Secret rooms: chests'], ['ship', 'Secret rooms: a ship'], ['portal', 'Secret rooms: a portal'], ['boss', 'Secret rooms: a boss'], ['throat', 'Secret rooms: The Long Throat', { stage: data.STAGE.eater }], ['chest', 'Secret rooms: a wall that looks whole', { kind: 'secret-blind', blind: true }]]) RIVALS.push({ kind: 'secret-' + holds, holds, stage: data.STAGE.belt, name, place: 'In front of the wall', ...more });
 
   // Every stage, from its start: the side-scrolling ones, each with its look, and the regions of the map. `kind` is only its name in a plan.
-  const PHASES = [...[...data.THEMES, data.DEEP].map(t => ({ kind: 'lane-' + t.id, phase: true, face: t.boss, stage: data.STAGE.slipstream, theme: t.id, name: t.name.replace('Slipstream: ', ''), place: data.FOES[t.boss].boss })), ...data.STAGES.flatMap((s, stage) => s.lane ? [] : [{ kind: 'region-' + s.id, phase: true, face: [s.boss || []].flat()[0], stage, name: s.name, place: s.room ? 'Secret region' : 'Region' }])];
+  const PHASES = [...[...data.THEMES, data.DEEP].map(t => ({ kind: 'lane-' + t.id, phase: true, face: t.boss, stage: data.STAGE.slipstream, theme: t.id, name: t.name, place: data.FOES[t.boss].boss })), ...data.STAGES.flatMap((s, stage) => s.lane ? [] : [{ kind: 'region-' + s.id, phase: true, face: [s.boss || []].flat()[0], stage, name: s.name, place: s.room ? 'Secret region' : 'Region' }])];
   // Where a side-scrolling stage begins, in parts of the way to its boss.
   const STARTS = [['The start', 0], ['A quarter in', .25], ['Halfway', .5], ['Three quarters in', .75]];
 
@@ -1901,13 +1901,13 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
       const p = !S.key && g.items.find(o => o.kind === 'clearance'); if (p && away$3(g, p) < data.DOOR.touch) { S.key = p.gone = true; emit(g, 'pass', { x: p.x, y: p.y }); }
       if (S.calls && !g.places.calls) { g.places.calls = true; calls(g); }
       if (S.at === 'okoro' || S.at === 'calls') {
-        const m = g.items.find(o => o.kind === 'mast'); if (m) g.goal = `Shuttle Nine ${g.beacons[0]}/3 · Repeater ${m.lit ? 3 : m.rounds}/3`;
+        const m = g.items.find(o => o.kind === 'mast'); if (m) g.goal = lang.tr('Shuttle Nine {a}/3 · Repeater {b}/3', { a: g.beacons[0], b: m.lit ? 3 : m.rounds });
         if (S.key && !g.talk && away$3(g, g.world.doors.find(d => d.kind === 'arena' && d.region === 0)) < data.DOOR.near) helped(g, S, 'neither'); else if (m?.lit) { stepDone(g, m.x, m.y, 3); helped(g, S, 'repeater'); } else if (m && g.beacons[0] >= 3) helped(g, S, 'shuttle');
       }
-      if (S.at === 'gate') { g.goal = 'Go to the end of the region'; if (inside$2(g) && idle(g)) { S.at = 'surrender'; say(g, story$1.ONE.surrender, () => { S.at = 'ready'; }); } }
-      if (S.at === 'ready') { g.goal = 'Go to the end of the region'; if (inside$2(g) && idle(g)) { g.want = 'bastion'; g.hold = false; S.at = 'boss'; } }
+      if (S.at === 'gate') { g.goal = lang.tr('Go to the end of the region'); if (inside$2(g) && idle(g)) { S.at = 'surrender'; say(g, story$1.ONE.surrender, () => { S.at = 'ready'; }); } }
+      if (S.at === 'ready') { g.goal = lang.tr('Go to the end of the region'); if (inside$2(g) && idle(g)) { g.want = 'bastion'; g.hold = false; S.at = 'boss'; } }
       if (S.at === 'boss' && g.bossOf[0] === 2 && !boss(g)) { S.at = 'fallen'; g.fold = true; S.min = S.cap = HOUR - 1; } else if (S.at === 'fallen' && idle(g)) { S.at = 'falling'; say(g, story$1.ONE.withdrawn); say(g, story$1.ONE.gate, () => { S.at = 'open'; }); }
-      if (['fallen', 'falling', 'open'].includes(S.at)) { crumble(g, S, dt); g.noise = .15; if (S.at === 'open' && !g.portals.length) doorway(g, data.STAGE.hour, 0, { call: 'Gate' }); if (g.portals.length) g.goal = 'Enter the gate'; }
+      if (['fallen', 'falling', 'open'].includes(S.at)) { crumble(g, S, dt); g.noise = .15; if (S.at === 'open' && !g.portals.length) doorway(g, data.STAGE.hour, 0, { call: 'gate' }); if (g.portals.length) g.goal = lang.tr('Enter the gate'); }
       if (g.here === 1) this.dark(g, S, dt);
     },
     // ── 14:27 ──
@@ -1919,8 +1919,8 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
     },
     dark(g, S, dt) {
       const q = g.places; if (q.dark == null) return; q.dark += dt; g.noise = 0; g.dark = S.at === 'dark' ? 1 : Math.max(0, (g.dark || 0) - dt * .7);
-      if (S.at === 'dark' && q.dark > QUIET) { S.at = 'after'; emit(g, 'hum'); S.wait = 2.4; } else if (S.at === 'after' && !S.wait) { S.at = 'talk'; say(g, story$1.ONE.after); say(g, story$1.ONE.contact, () => { g.still = false; S.at = 'choose'; doorway(g, data.STAGE.belt, -7, { call: 'Miner' }); doorway(g, data.STAGE.graveyard, 7, { call: 'Race buoy' }); emit(g, 'open'); }); } else if (S.at === 'choose' && idle(g)) { S.at = 'way'; say(g, story$1.ONE.calls); }
-      g.goal = S.at === 'choose' || S.at === 'way' ? 'Choose a portal' : '';
+      if (S.at === 'dark' && q.dark > QUIET) { S.at = 'after'; emit(g, 'hum'); S.wait = 2.4; } else if (S.at === 'after' && !S.wait) { S.at = 'talk'; say(g, story$1.ONE.after); say(g, story$1.ONE.contact, () => { g.still = false; S.at = 'choose'; doorway(g, data.STAGE.belt, -7, { call: 'miner' }); doorway(g, data.STAGE.graveyard, 7, { call: 'buoy' }); emit(g, 'open'); }); } else if (S.at === 'choose' && idle(g)) { S.at = 'way'; say(g, story$1.ONE.calls); }
+      g.goal = S.at === 'choose' || S.at === 'way' ? lang.tr('Choose a portal') : '';
     },
   };
 
@@ -1950,26 +1950,26 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
       if (S.at === 'fly' || S.at === 'waking') {
         if (!S.flags.said && !S.wait && idle$1) { S.flags.said = true; say(g, A ? story$1.TWO.rocks : story$1.TWO.corvane); }
         else if (S.flags.said && !S.flags.hulls && idle$1 && hulls.some(h => away$3(g, h) < 260)) { S.flags.hulls = true; say(g, story$1.TWO.hulls); }
-        const d = away$3(g, q); to(q, 'Follow the beacon'); if (S.at === 'fly' && d < 400 && idle$1) { S.at = 'waking'; S.flags.said = true; say(g, story$1.TWO.found); }
+        const d = away$3(g, q); to(q, lang.tr('Follow the beacon')); if (S.at === 'fly' && d < 400 && idle$1) { S.at = 'waking'; S.flags.said = true; say(g, story$1.TWO.found); }
         // Fourteen takes its time, and the noise brings everyone.
-        if (S.at === 'waking') { q.near = d < WAKING.reach; if (q.near) { q.charge = Math.min(1, q.charge + dt / WAKING.time); g.noise = WAKING.noise; } g.goal = q.charge ? `Waking them ${Math.floor(q.charge * 100)}%` : 'Stay close to them'; if (q.charge >= 1 && idle$1) { q.open = true; q.near = false; stepDone(g, q.x, q.y, 1); S.at = 'awake'; say(g, story$1.TWO.awake, () => { S.at = 'day'; S.wait = 6; }); } }
+        if (S.at === 'waking') { q.near = d < WAKING.reach; if (q.near) { q.charge = Math.min(1, q.charge + dt / WAKING.time); g.noise = WAKING.noise; } g.goal = q.charge ? lang.tr('Waking them {n}%', { n: Math.floor(q.charge * 100) }) : lang.tr('Stay close to them'); if (q.charge >= 1 && idle$1) { q.open = true; q.near = false; stepDone(g, q.x, q.y, 1); S.at = 'awake'; say(g, story$1.TWO.awake, () => { S.at = 'day'; S.wait = 6; }); } }
       } else if (S.at === 'day' || S.at === 'crate') {
-        to(L, 'Follow the light'); if (away$3(g, L) < BEACON.reach + 160) S.wait = Math.min(S.wait, .3); if (!S.wait && idle$1) { const day = S.at === 'day'; S.at = 'said'; say(g, day ? story$1.TWO.day : story$1.TWO.crate, () => { S.at = day ? 'crate' : 'lamp'; S.wait = day ? 9 : 0; }); }
-      } else if (S.at === 'said') to(L, 'Follow the light'); else if (S.at === 'lamp') this.lamp(g, S, dt, L, idle$1, to);
+        to(L, lang.tr('Follow the light')); if (away$3(g, L) < BEACON.reach + 160) S.wait = Math.min(S.wait, .3); if (!S.wait && idle$1) { const day = S.at === 'day'; S.at = 'said'; say(g, day ? story$1.TWO.day : story$1.TWO.crate, () => { S.at = day ? 'crate' : 'lamp'; S.wait = day ? 9 : 0; }); }
+      } else if (S.at === 'said') to(L, lang.tr('Follow the light')); else if (S.at === 'lamp') this.lamp(g, S, dt, L, idle$1, to);
       else if (S.at === 'deal') {
         if (A && !launch && S.wait < 3) { const p = g.player, [x, y] = edge(g, 'crate') || [p.x + p.dir * g.view.w, p.y]; g.places.launch = { x, y, dir: Math.sign(p.x - x) || 1, t: 0, pod: true }; }
         if (!S.wait && idle$1 && (!launch || away$3(g, launch) < 170)) { S.at = 'dealing'; say(g, story$1.TWO.deal, () => { S.at = 'arena'; g.beacons[2] = 3; emit(g, 'beacon', { x: g.player.x, y: g.player.y, count: 3, mission: 'story' }); if (g.places.launch) Object.assign(g.places.launch, { leaving: true, pod: S.flags.deal === 'silence' }); }); }
-      } else if (S.at === 'arena') { g.goal = 'Go to the end of the region'; if (inside$2(g) && idle$1) { S.at = 'before'; say(g, story$1.TWO.before, () => { S.at = 'ready'; }); } }
-      else if (S.at === 'ready') { g.goal = 'Go to the end of the region'; if (inside$2(g) && idle$1) { g.hold = false; S.at = 'boss'; } }
+      } else if (S.at === 'arena') { g.goal = lang.tr('Go to the end of the region'); if (inside$2(g) && idle$1) { S.at = 'before'; say(g, story$1.TWO.before, () => { S.at = 'ready'; }); } }
+      else if (S.at === 'ready') { g.goal = lang.tr('Go to the end of the region'); if (inside$2(g) && idle$1) { g.hold = false; S.at = 'boss'; } }
       else if (S.at === 'boss' && g.bossOf[2] === 2 && !boss(g)) { S.at = 'after'; S.wait = 1.2; if (!g.beast) g.slain = true; }
-      else if (S.at === 'after' && !S.wait) { S.at = 'table'; say(g, story$1.TWO.fallen); say(g, story$1.TWO.table); say(g, story$1.TWO.echo, () => { S.at = 'ahead'; doorway(g, data.STAGE.hive, -10, { end: 'hive', call: 'Seed carrier' }); doorway(g, data.STAGE.hollow, 10, { end: 'hollow', call: 'Rescue cutter' }); emit(g, 'open'); }); }
+      else if (S.at === 'after' && !S.wait) { S.at = 'table'; say(g, story$1.TWO.fallen); say(g, story$1.TWO.table); say(g, story$1.TWO.echo, () => { S.at = 'ahead'; doorway(g, data.STAGE.hive, -10, { end: 'hive', call: 'carrier' }); doorway(g, data.STAGE.hollow, 10, { end: 'hollow', call: 'cutter' }); emit(g, 'open'); }); }
       else if (S.at === 'ahead' && idle$1) { S.at = 'way'; say(g, story$1.TWO.ahead); }
-      if (S.at === 'ahead' || S.at === 'way') g.goal = 'Choose a portal'; if (['after', 'ahead', 'way'].includes(S.at)) g.noise = .3;
+      if (S.at === 'ahead' || S.at === 'way') g.goal = lang.tr('Choose a portal'); if (['after', 'ahead', 'way'].includes(S.at)) g.noise = .3;
       if (launch) sail(g, launch, dt); if (!L.on) for (const o of L.crowd) { o.gone += dt; o.x += o.vx * dt * (8 + o.gone * 2); o.y += o.vy * dt * (8 + o.gone * 2); }
     },
     // It is decided flying: the ship shoots at it, or goes past.
     lamp(g, S, dt, L, idle, to) {
-      const d = away$3(g, L), p = g.player; to(L, 'Follow the light'); if (!S.flags.heardLamp) { if (d < BEACON.reach && idle) { S.flags.heardLamp = true; say(g, story$1.TWO.lamp); } return; }
+      const d = away$3(g, L), p = g.player; to(L, lang.tr('Follow the light')); if (!S.flags.heardLamp) { if (d < BEACON.reach && idle) { S.flags.heardLamp = true; say(g, story$1.TWO.lamp); } return; }
       if (d < BEACON.near) L.met = true; L.voice += dt; if (idle && d < BEACON.far && L.voice > 11) { L.voice = 0; say(g, { chat: true, lines: [story$1.TWO.lamp.lines[0]] }); }
       const hit = !g.talk && (g.shots.some(q => Math.hypot(q.x - L.x, q.y - L.y) < BEACON.r) || g.beams.some(b => { const dir = p.dir * (b.back || 1), e = (L.x - p.x) * dir; return e > 0 && e < b.len + BEACON.r && Math.abs(L.y - p.y) < BEACON.r + b.width / 2; }));
       if (hit) for (const q of g.shots) if (Math.hypot(q.x - L.x, q.y - L.y) < BEACON.r * .7) { q.gone = true; emit(g, 'spark', { x: q.x, y: q.y }); } if (hit) L.sore = .3; L.sore = Math.max(0, (L.sore || 0) - dt); L.hurt = L.sore ? L.hurt + dt : Math.max(0, L.hurt - dt * .5);
@@ -2073,7 +2073,9 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
   // `then`: what comes after it. A talk with `stop` holds the run (`g.state` is 'talk') and goes on with a button; the others go by while flying.
   function say(g, scene, then) { g.talks.push({ scene, then }); }
   const hang$1 = g => { if (g.talk && !g.talk.stop) end(g, true); };
-  const words = (S, t) => t.replaceAll('{K}', S.names.hero).replaceAll('{J}', S.names.heroine).replaceAll('{ME}', S.names[S.me]);
+  // A line in the language of the game, with the names in their place. What is kept (`S.log`, `S.heard`) is the line as it was written, so that it can be read in any language and the Devourer says the very same words.
+  // `me` and `box` choose between the forms of a sentence: whether the player is Kai or Juno, and who signed as captain.
+  const words = (S, t) => lang.tr(t, { K: S.names.hero, J: S.names.heroine, ME: S.names[S.me], me: S.me, box: S.flags.box });
   function begin$1(g) {
     const { scene, then } = g.talks.shift(), T = g.talk = { stop: !!scene.stop, dim: !!scene.dim, chat: !!scene.chat, left: [...scene.lines], then, line: null, ask: null, ring: null, t: 0, life: 0 };
     if (T.stop) g.state = 'talk'; emit(g, 'visor', { stop: T.stop, chat: T.chat }); next$1(g);
@@ -2088,11 +2090,11 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
     while (T.left.length) {
       const l = T.left.shift();
       if (Array.isArray(l)) {
-        const [who, mood, text, mine] = l, said = words(S, text); T.line = { who, mood, text: said, holo: !S.has(who) }; T.off = false; T.t = 0; T.life = PACE$1.base + said.length * PACE$1.letter; T.n = (T.n || 0) + 1; jot(g, who, mood, said, +T.line.holo + (mine ? 2 : 0));
-        if (mood) { S.heard.push([who, mood, said]); if (S.heard.length > 60) S.heard.shift(); } emit(g, 'line', { who }); if (T.line.holo && !T.far?.includes(who)) { (T.far ||= []).push(who); emit(g, 'link', { who }); } return;
+        const [who, mood, raw, mine] = l, text = words(S, raw); T.line = { who, mood, text, holo: !S.has(who) }; T.off = false; T.t = 0; T.life = PACE$1.base + text.length * PACE$1.letter; T.n = (T.n || 0) + 1; jot(g, who, mood, raw, +T.line.holo + (mine ? 2 : 0));
+        if (mood) { S.heard.push([who, mood, raw]); if (S.heard.length > 60) S.heard.shift(); } emit(g, 'line', { who }); if (T.line.holo && !T.far?.includes(who)) { (T.far ||= []).push(who); emit(g, 'link', { who }); } return;
       }
       if (l.when && !l.when(S)) continue; l.act?.(S); if (l.lines) T.left.unshift(...l.lines);
-      if (l.ask) { T.ask = l.ask(S).map(o => ({ ...o, say: o.say && words(S, o.say) })); return; }
+      if (l.ask) { T.ask = l.ask(S).map(o => ({ ...o, raw: o.say, say: o.say && words(S, o.say) })); return; }
       if (l.gap) { pause(T, PACE$1.gap); hushed(T, 'gap'); return; } if (l.off) { T.off = true; T.far = null; emit(g, 'cut'); pause(T, 1.1); hushed(T, 'cut'); return; } if (l.thud) { emit(g, 'thud'); pause(T, .8); hushed(T, 'thud'); return; }
       if (l.ring) { T.ring = { id: l.ring, t: 0, next: 0 }; return; }
     }
@@ -2111,7 +2113,7 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
   function press(g, i = 0) {
     const T = g.talk; if (g.ring) { pickUp(g, true); return true; } if (!T) return false;
     if (T.ring) { emit(g, 'pickup'); g.tale.flags[T.ring.id] = true; T.ring = null; next$1(g); return true; }
-    if (T.ask) { const o = T.ask[i]; if (!o) return false; if (!o.say) jot(g, g.tale.me, 'neutral', '…', 2); o.act?.(g.tale); T.left.unshift(...(o.say ? [[g.tale.me, o.mood, o.say, true]] : []), ...(o.lines || [])); next$1(g); return true; }
+    if (T.ask) { const o = T.ask[i]; if (!o) return false; if (!o.say) jot(g, g.tale.me, 'neutral', '…', 2); o.act?.(g.tale); T.left.unshift(...(o.say ? [[g.tale.me, o.mood, o.raw, true]] : []), ...(o.lines || [])); next$1(g); return true; }
     if (T.line) { next$1(g); return true; } return false;
   }
 
@@ -4422,6 +4424,7 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
   exports.wallOf = wallOf;
   exports.walls = walls;
   exports.weaponStats = weaponStats;
+  exports.words = words;
   exports.worldOf = worldOf;
   exports.worth = worth;
 

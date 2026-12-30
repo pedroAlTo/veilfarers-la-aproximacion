@@ -1,4 +1,4 @@
-define(['exports', './data', './rules', './story'], (function (exports, data, rules, story) { 'use strict';
+define(['exports', './data', './lang', './rules', './story'], (function (exports, data, lang, rules, story) { 'use strict';
 
   // Tileable noise, computed once: smooth clouds.
   const N = 256;
@@ -8411,7 +8411,7 @@ define(['exports', './data', './rules', './story'], (function (exports, data, ru
   // The portals between regions: a window to where they lead, with its colour and its name.
   const LAST = '#ffe17c', HIDDEN = '#c65cff', TORN = '#8dff5a', hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
   const rimOf = o => o.secret ? HIDDEN : o.torn ? TORN : o.to === 'win' ? LAST : PLACES[o.look ?? o.to].rim;
-  const nameOf$1 = o => o.call ? o.call : o.secret ? '???' : o.to === 'win' ? 'The Prosperity' : o.name || data.STAGES[o.to].name;
+  const nameOf$1 = o => o.call ? lang.tr({ gate: 'Gate', miner: 'Miner', buoy: 'Race buoy', carrier: 'Seed carrier', cutter: 'Rescue cutter' }[o.call] || o.call) : o.secret ? '???' : o.to === 'win' ? lang.tr('The Prosperity') : o.name || data.STAGES[o.to].name;
   function createPortalShow({ A, Nn, E, S, energy, ring, line, lamp, puff, X, Y, on }) {
     const say = (text, x, y, size, color) => { for (const k of [A, E]) { k.font = `700 ${size}px "Smooch Sans",sans-serif`; k.textAlign = 'center'; k.textBaseline = 'middle'; k.lineJoin = 'round'; k.lineWidth = size * .26; k.strokeStyle = k === A ? INK : '#000'; k.strokeText(text, x, y); k.fillStyle = color; k.fillText(text, x, y); } };
     const oval = (k, x, y, rx, ry) => { k.beginPath(); k.ellipse(x, y, rx, ry, 0, 0, 6.2832); };
@@ -8426,7 +8426,7 @@ define(['exports', './data', './rules', './story'], (function (exports, data, ru
         const dark = E.createRadialGradient(x, y, rx * .3, x, y, ry); dark.addColorStop(0, '#00000000'); dark.addColorStop(1, '#000000b0'); E.fillStyle = dark; E.fillRect(x - rx, y - ry, rx * 2, ry * 2); if (held) { E.fillStyle = '#ffffff'; E.globalAlpha = held * .6; E.fillRect(x - rx, y - ry, rx * 2, ry * 2); E.globalAlpha = 1; } E.restore();
         const wide = 1 + Math.sin(time * 3 + o.y) * .015, k = ry / Math.max(1, rx); for (const [w, col, a] of [[9, rim, .28], [4, rim, .95], [1.4, '#ffffff', .95]]) ring(x, y, rx * wide, col, w, 0, 1, k, a); for (let i = 0; i < 3; i++) { const a = ((time * (i % 2 ? -0.35 : .5) + i / 3) % 1 + 1) % 1; ring(x, y, rx * (1.12 + i * .07), rim, 1.6, a, a + .22, k, .8); }
         if (moving && Math.random() < .6) { const a = Math.random() * 6.28; puff({ look: 'spark', x: o.x + Math.cos(a) * rx * 1.5, y: o.y + Math.sin(a) * ry * 1.4, vx: -Math.cos(a) * 60, vy: -Math.sin(a) * 90, life: .5, c: rim }); }
-        lamp(o.x, o.y, 210, c, .8 * open); if (u === 1) { say(nameOf$1(o), x, y - ry - 26 * U * .66, 13.5 * U * .8, o.secret ? '#f0c8ff' : '#ffffff'); say(o.call ? data.STAGES[o.to].name : o.to === 'win' ? 'End of the run' : o.lane ? 'An extra stage, and back' : o.secret ? 'It leads somewhere else' : o.torn ? 'It was inside' : o.name ? 'The next stage' : 'Go deeper', x, y - ry - 11 * U * .66, 8.5 * U * .8, rim); }
+        lamp(o.x, o.y, 210, c, .8 * open); if (u === 1) { say(nameOf$1(o), x, y - ry - 26 * U * .66, 13.5 * U * .8, o.secret ? '#f0c8ff' : '#ffffff'); say(o.call ? data.STAGES[o.to].name : lang.tr(o.to === 'win' ? 'End of the run' : o.lane ? 'An extra stage, and back' : o.secret ? 'It leads somewhere else' : o.torn ? 'It was inside' : o.name ? 'The next stage' : 'Go deeper'), x, y - ry - 11 * U * .66, 8.5 * U * .8, rim); }
       }
     };
   }
@@ -9054,7 +9054,7 @@ void main(){
       // Its two rails of hazard stripes.
       const step = 30, run = time * 150 * dir % step; for (const s of [-1, 1]) { const a = s < 0 ? y - h : y + h - edge; E.globalAlpha = .3; E.fillStyle = '#1c0204'; E.fillRect(x0, a, wide, edge); E.globalAlpha = (.55 + u * .45) * beat; E.fillStyle = hot; E.beginPath(); for (let x = x0 - step * 2 + run; x < far + step; x += step) { E.moveTo(x, a + edge); E.lineTo(x + dir * 13, a); E.lineTo(x + dir * 13 + 15, a); E.lineTo(x + 15, a + edge); E.closePath(); } E.fill(); E.globalAlpha = .9; E.fillRect(x0, s < 0 ? a + edge + 3 : a - 5, wide, 2); }
       // Signs and arrowheads that run along it.
-      const gap = 330, go = time * 210 % gap; E.font = '400 21px Michroma,"Smooch Sans",sans-serif'; E.textAlign = 'center'; E.textBaseline = 'middle'; for (let d = go - gap; d < wide + gap; d += gap) { const x = come + dir * d, k = Math.min(1, .55 + u * .45) * (1 - .4 * Math.min(1, Math.max(0, d) / 1100)); sign(x - 88, y + 2, 17, k, hot); E.globalAlpha = k; E.fillStyle = '#ffb0a4'; E.fillText('DANGER', x + 4, y + 1); for (let i = 0; i < 3; i++) { E.globalAlpha = k * (.35 + .65 * ((time * 5 - i) % 3 + 3) % 3 / 3); const cx = x + 96 + (dir > 0 ? i : 2 - i) * 17; for (const s of [-1, 1]) line(E, cx - dir * 8, y + s * 15, cx + dir * 4, y, hot, 5); } }
+      const gap = 330, go = time * 210 % gap; E.font = '400 21px Michroma,"Smooch Sans",sans-serif'; E.textAlign = 'center'; E.textBaseline = 'middle'; for (let d = go - gap; d < wide + gap; d += gap) { const x = come + dir * d, k = Math.min(1, .55 + u * .45) * (1 - .4 * Math.min(1, Math.max(0, d) / 1100)); sign(x - 88, y + 2, 17, k, hot); E.globalAlpha = k; E.fillStyle = '#ffb0a4'; E.fillText(lang.tr('DANGER'), x + 4, y + 1); for (let i = 0; i < 3; i++) { E.globalAlpha = k * (.35 + .65 * ((time * 5 - i) % 3 + 3) % 3 / 3); const cx = x + 96 + (dir > 0 ? i : 2 - i) * 17; for (const s of [-1, 1]) line(E, cx - dir * 8, y + s * 15, cx + dir * 4, y, hot, 5); } }
       E.restore(); E.globalAlpha = 1; if (q.near) return;
       // Where she comes in.
       const x = come + dir * 62, r = 40 + u * 9 + Math.sin(time * 16) * 3; energy.burst('red', come, y, 60 + u * 90 + Math.sin(time * 26) * 8, time * 4, .2 + u * .25); sign(x, y - 4, r, .95, beat > .72 ? '#ff8a78' : '#ff4a3c');
@@ -10191,7 +10191,7 @@ void main(){
   const SEA = new Set(['pop', 'stasis', 'current', 'jaws', 'bitten', 'roar', 'lunge', 'seabreath', 'seacharge']); // sea-show.js
   const HUNG = ['bioturret', 'laserturret'];
   // How much of the map fits in the width of the screen, in world units.
-  const ZOOMS = [[760, 'Near'], [960, 'Medium'], [1160, 'Far'], [1360, 'Very far']];
+  const ZOOMS = [760, 960, 1160, 1360];
   const dim = (l, k) => k > .99 ? l : Object.fromEntries(Object.entries(l).map(([n, v]) => [n, Array.isArray(v) ? v.map((q, i) => i < 3 ? q * k : q) : v]));
   // `wide`: pixels of the picture. `dense`: how many of the canvas for each one of the page.
   const QUALITY = [{ wide: 960, dense: 1, lights: 12 }, { wide: 1280, dense: 1, lights: 14 }, { wide: 1600, dense: 1, lights: 18 }, { wide: 1920, dense: 1, lights: 22 }, { wide: 1920, dense: 2, lights: 36 }], BEST = QUALITY.length - 1;
@@ -10310,7 +10310,7 @@ void main(){
       S, seen, ship: 'vanguard', glass: null, // where something of the glass is, in pixels of the window (main.js)
       get zoom() { return zoom; }, setZoom(n) { zoom = Math.max(0, Math.min(ZOOMS.length - 1, n)); view.resize(innerWidth, innerHeight); cam.set = false; return zoom; },
       // The screen shape decides the picture: always about the same area, so a phone held upright also works.
-      resize(w, h) { const k = narrow === 'belly' ? Math.max(INSIDE[0] / w, INSIDE[1] / h) : narrow ? data.LANE.half * 2 * rules.TILE / h : Math.min(Math.sqrt(ZOOMS[zoom][0] ** 2 * .5625 / (w * h)), (rules.WORLD_H - 8) / h), wide = narrow ? w * k : ZOOMS[zoom][0]; // the side-scrolling stage fills the screen from its ceiling to its floor
+      resize(w, h) { const k = narrow === 'belly' ? Math.max(INSIDE[0] / w, INSIDE[1] / h) : narrow ? data.LANE.half * 2 * rules.TILE / h : Math.min(Math.sqrt(ZOOMS[zoom] ** 2 * .5625 / (w * h)), (rules.WORLD_H - 8) / h), wide = narrow ? w * k : ZOOMS[zoom]; // the side-scrolling stage fills the screen from its ceiling to its floor
         R = Math.min(QUALITY[quality].wide, Math.max(1280, Math.round(w * (devicePixelRatio || 1)))) / wide; // at its best, a pixel of the picture is a pixel of the screen
         U = wide / 640; W = Math.round(w * k); H = Math.round(h * k); for (const q of 'ANE') { pic[q].width = Math.round(W * R); pic[q].height = Math.round(H * R); } square(); const ratio = Math.min(QUALITY[quality].dense, devicePixelRatio || 1); canvas.width = gl ? Math.round(w * ratio) : pic.A.width; canvas.height = gl ? Math.round(h * ratio) : pic.A.height; canvas.style.width = w + 'px'; canvas.style.height = h + 'px'; },
       // For slow machines: first fewer lights, and then a smaller picture. main.js calls it when the game runs under 40 images per second, and goes back up when there is room.
@@ -11166,7 +11166,7 @@ void main(){
   const faceOf = l => story.VOICES[l.who] ? 'static' : l.holo ? l.who + '-holo' : l.who;
   // Asked for on the way in, so that nobody has to wait for a face.
   const warm = list => { for (const n of ['static', 'emitter', 'scanlines', ...list]) sheet(n); };
-  const nameOf = (l, S) => l.who === 'devourer' ? '' : S.names[l.who] || (l.who === 'synthetic' && S.chapter === 1 && !S.flags.named ? 'Station unit' : (story.CAST[l.who]?.name || story.VOICES[l.who] || ''));
+  const nameOf = (l, S) => l.who === 'devourer' ? '' : S.names[l.who] || (l.who === 'synthetic' && S.chapter === 1 && !S.flags.named ? lang.tr('Station unit') : (story.CAST[l.who]?.name || story.VOICES[l.who] || ''));
   // The frame of the portrait in the picture of the console, and what it is cut with.
   const SHOT = [40, 50, 420, 400], EDGE = [[106, 71], [426, 71], [444, 88], [444, 411], [425, 431], [103, 431], [62, 391], [62, 112]];
   // `q`: { name, mood, holo, t: seconds since it appeared, noise: 0 to 1 of static over it }. `z`: pixels of the canvas for each one of the console.
