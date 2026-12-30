@@ -239,6 +239,10 @@ Escrito entero, con sus diálogos, en `guion-capitulo-2.md`.
 - **La puerta tiene visitas.** Sorrel, si prometisteis. Corvane, si lo dejasteis huir. Cada uno quiere una cosa distinta, y os ayuda o se pone en medio según la que elijáis.
 - **Decisión final: dos portales.** Como siempre en este juego, pero ahora los dos son para siempre. Tú eliges por cuál entras. **Quién entra contigo lo ha decidido todo lo anterior.**
 
+### El taller, en todos los capítulos (aprobado el 30-12)
+
+Cada vez que se cae y al pasar de región se habla con **Tikka** en su taller. **Hasta que sube a bordo es un sueño suyo:** duerme en medio carguero, sueña que trabaja, y las naves perdidas pasan por su banco entre unas 14:27 y las siguientes. Los hermanos no lo recuerdan. Lo único que queda es el metal de portal, que no se deshace cuando el reloj vuelve. Por eso al despertar pregunta al motor quién le hizo eso: fue ella. Quien no la rescata sigue pasando por el sueño. Textos en `src/story/bench.js`.
+
 ### Pendiente de colocar. Hydros Prime y la perla (dicho por el autor el 30-12)
 
 **Anotado para uno de los próximos capítulos; todavía no se hace.** El autor no ha dicho en cuál.
