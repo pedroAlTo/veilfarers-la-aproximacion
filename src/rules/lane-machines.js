@@ -11,6 +11,7 @@ import { stepClaws } from './lane-claws.js';
 import { stepJets } from './lane-jets.js';
 import { moveStalk, grazes } from './lane-stalks.js';
 import { RIG, pressEdges, stepVines } from './lane-mounts.js';
+import { BUBBLE } from './lane-sea.js';
 import { add, right, left, strikeShip } from './lane.js';
 const X0 = LANE_X * TILE, A = AIMER, near = (x, y, p, r) => Math.abs(x - p.x) < r + 13 && Math.abs(y - p.y) < r + 5;
 export const rigOf = g => RIGS[g.lane.theme.art];
@@ -52,6 +53,7 @@ export const MACHINE = {
   // The connector of the honeycomb stage (lane-stalks.js).
   icicle: { think: moveIce, bumps: (f, p) => touchesIce(f, p.x, p.y, 13, 5) },
   tooth: { think: moveTooth, bumps: (f, p) => !!f.s && touchesTooth(f, p.x, p.y, 12, 4) },
+  bubble: BUBBLE,
   stalk: { think: moveStalk, bumps: (f, p) => grazes(f, p.x, p.y, 13, 5) },
 };
 export const pressAt = (g, o) => o.y + Math.sin(g.lane.t * 1.25 + o.phase) * PRESS.swing;

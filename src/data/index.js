@@ -13,6 +13,8 @@ export * from './strip-map.js';
 export * from './strip.js';
 export * from './mounts.js';
 export * from './brambles.js';
+export * from './leviathan.js';
+export * from './leviathan-rig.js';
 export * from './honey-frames.js';
 export * from './stalk-frames.js';
 export * from './stalks.js';

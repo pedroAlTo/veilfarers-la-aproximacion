@@ -7,6 +7,7 @@ import { place } from './lane-machines.js';
 import { emit, clamp } from './game.js';
 import { createQueen } from './lane-queen.js';
 import { createRing } from './lane-ring.js';
+import { createLeviathan } from './lane-leviathan.js';
 import { CY, HALF, left, right, fire, to, add, finish } from './lane.js';
 const phaseTo = (g, f, n) => { f.phase = n; f.wait = 1.6; g.bullets.length = 0; emit(g, 'phase', { kind: f.kind, level: n, x: f.x, y: f.y }); };
 // Life goes down by thirds: a phase never runs over into the next one.
@@ -78,4 +79,4 @@ const guardian = {
   },
   bumps: (f, p) => !hidden(f) && ((p.x - f.x) / (f.own.size[0] * .42)) ** 2 + ((p.y - f.y) / (f.own.size[1] * .45)) ** 2 < 1,
 };
-export const LANE_BOSS = { harvester, gorger: guardian, mandible: createQueen({ bleed }), orrery: createRing({ bleed, strike }), shellback: guardian, crucible: guardian, ...Object.fromEntries(['oldshaft', 'oracle', 'observatory', 'nightbloom', 'archivist', 'turbine'].map(k => [k, guardian])) };
+export const LANE_BOSS = { harvester, gorger: guardian, mandible: createQueen({ bleed }), orrery: createRing({ bleed, strike }), hydros: createLeviathan({ bleed }), shellback: guardian, crucible: guardian, ...Object.fromEntries(['oldshaft', 'oracle', 'observatory', 'nightbloom', 'archivist', 'turbine'].map(k => [k, guardian])) };

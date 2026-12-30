@@ -17,7 +17,7 @@ export function fall(g, f) {
     const q = P[s.key]; if (!q || !(s.alpha > .1)) continue; const flip = s.free ? s.face > 0 : f.dir > 0, a = flip && !s.free ? -s.a : s.a, u = (q.w / 2 - q.at[0]) * s.k * (flip ? -1 : 1), v = (q.h / 2 - q.at[1]) * s.k, n = parts.length, x = (s.free ? s.x : f.x - f.dir * s.x) + u * cos(a) - v * sin(a), y = (s.free ? s.y : f.y + s.y) + u * sin(a) + v * cos(a); if (y > arena(f.region).y1) continue; // under the floor already
     parts.push({ key: s.key, k: s.k, dim: s.dim, face: flip ? 1 : -1, alpha: s.alpha, x, y, a, wide: q.w * s.k, low: min(q.w, q.h) * s.k * .42, vx: (x - f.x) * W.apart + (luck(n) - .5) * 14, vy: 0, va: (luck(n + 40) < .5 ? -1 : 1) * (W.turn[0] + (W.turn[1] - W.turn[0]) * luck(n + 80)), wait: W.loose * luck(n + 120) });
   }
-  if (!parts.length) { const [w, h] = f.own?.size || DOME.size[f.kind] || [FOES[f.kind].r * 4, FOES[f.kind].r * 2]; parts.push({ whole: true, x: f.x, y: f.y, a: f.tilt || 0, wide: w * .8, low: h * .36, vx: 0, vy: 0, va: -(f.dir || 1) * W.lean / 8, wait: .6 }); }
+  if (!parts.length) { const [w, h] = f.own?.size || f.size || DOME.size[f.kind] || [FOES[f.kind].r * 4, FOES[f.kind].r * 2]; parts.push({ whole: true, x: f.x + (f.mid?.[0] || 0), y: f.y + (f.mid?.[1] || 0), a: f.tilt || 0, wide: w * .8, low: h * .36, vx: 0, vy: 0, va: -(f.dir || 1) * W.lean / 8, wait: .6 }); }
   g.wreck = { f, t: 0, n: 0, next: .15, parts, lane: !!g.lane, region: g.here };
 }
 export function stepWreck(g, dt) {

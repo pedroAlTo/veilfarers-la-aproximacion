@@ -12,7 +12,7 @@ const id = k => STAGES[k]?.id ?? k, by = (...names) => names.map(n => STAGE[n]);
 
 test('cada región tiene su jefe, su hueco en el recorrido y sus textos', () => {
   for (const s of STAGES) { assert.ok(s.name && s.text, s.id); if (s.room) continue; if (s.lane) { assert.ok(FOES[s.boss].boss); continue; } assert.ok([s.boss].flat().every(k => FOES[k]?.boss), s.id); assert.ok(Object.keys(s.mix).every(k => FOES[k]), s.id); assert.ok(s.at?.length || s.needs, s.id); }
-  assert.equal(new Set(STAGES.map(s => s.name)).size, STAGES.length); assert.deepEqual([...new Set([...STAGES.flatMap(s => s.boss || []), ...THEMES.map(t => t.boss)])].sort(), Object.keys(FOES).filter(k => FOES[k].boss).sort());
+  assert.equal(new Set(STAGES.map(s => s.name)).size, STAGES.length); assert.deepEqual([...new Set([...STAGES.flatMap(s => s.boss || []), ...THEMES.map(t => t.boss)])].sort(), Object.keys(FOES).filter(k => FOES[k].boss && !FOES[k].idle).sort());
 });
 test('siempre se abren dos portales distintos que no repiten la región de la que se sale', () => {
   for (let seed = 1; seed < 60; seed++) { const g = quiet({ seed, known: { devourer: seed % 2 } }); for (let n = 1; n < LEGS - 2; n++) { const all = choices(g); assert.equal(all.length, 2); assert.notEqual(all[0].to, all[1].to); assert.ok(all.every(o => o.to !== g.route.at(-1)), g.route.join()); const win = all.some(o => o.to === 'win'); if (!home(g).room) assert.equal(win, depth(g) + 1 >= WAY, g.route.join()); if (!g.known?.devourer && !(seed % 2)) assert.ok(all.every(o => o.to !== STAGE.maw)); cross(g, all.find(o => o.to !== 'win' && (seed % 3 || !o.secret)) || all.find(o => o.to !== 'win')); assert.equal(g.here, n); assert.ok(!solidAt(g.world, g.player.x, g.player.y)); } }

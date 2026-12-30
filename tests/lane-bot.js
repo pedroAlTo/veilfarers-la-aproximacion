@@ -11,6 +11,8 @@ import { touchesTooth } from '../src/rules/lane-teeth.js';
 import { columnAt } from '../src/rules/lane-columns.js';
 import { eyeOf, gapOf } from '../src/rules/lane-ring.js';
 import { along, magnetic } from '../src/rules/lane-claws.js';
+import { trunk, poseOf as bodyOf } from '../src/rules/leviathan-pose.js';
+import { LEVIATHAN as SEA } from '../src/data/index.js';
 import { jetAt, burns, sawn } from '../src/rules/lane-jets.js';
 const DIRS = [[0, 0], ...Array.from({ length: 8 }, (_, i) => [Math.cos(i * Math.PI / 4), Math.sin(i * Math.PI / 4)])];
 // Bursts while something is in the way, and now and then a whole charge.
@@ -20,6 +22,14 @@ function round(g, b, dir) {
   const p = g.player, [x, y] = eyeOf(b), a = gapOf(b), leave = b.left < RING.warn + .5, wrap = q => Math.atan2(Math.sin(q), Math.cos(q)), at = (r, q = a) => [x + Math.cos(q) * r, y + Math.sin(q) * r], now = Math.atan2(p.y - y, p.x - x), far = Math.hypot(p.x - x, p.y - y), off = wrap(a - now);
   let go; if (b.in) go = leave ? at(RING.outer + 60) : at(RING.orb + 24); else if (b.gate !== 'open' || leave) { if (Math.abs(wrap(now - Math.PI)) < .8 && far > RING.outer + 40) return dir; go = far < RING.outer + 26 ? at(RING.outer + 60, now) : at(RING.outer + 70, now + Math.max(-.5, Math.min(.5, wrap(Math.PI - now)))); } else go = Math.abs(off) < .3 ? at(RING.orb + 24) : at(RING.outer + 40, now + Math.max(-.5, Math.min(.5, off)));
   const dx = go[0] - p.x, dy = go[1] - p.y, l = Math.hypot(dx, dy) || 1; return l < 4 ? [0, 0] : [dx / l, dy / l];
+}
+// The Leviathan: it keeps off its jaws, its body and the rubble, breaks the bubble, and goes into it when the light goes up its throat.
+function dive(g, b, dir) {
+  const p = g.player, L = g.lane, o = g.foes.find(f => f.role === 'bubble'), eye = bodyOf(b).eye, sheltering = b.s === 'breath' && b.t0 > SEA.breath.load - .3 && b.t0 < SEA.breath.fire; if (L.stasis) return dir;
+  if (sheltering && o) { const dx = o.x - p.x, dy = o.y - p.y, l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; }
+  let least = 1e9, go = dir; for (const d of DIRS) { let c = 0; for (const t of [.12, .3, .5]) { const x = p.x + d[0] * LANE.speed * t, y = p.y + d[1] * LANE.speed * t; if (boxHits(g.world, x, y, 20, 9)) c += 60; if (x < L.x - 440 || x > L.x - 60) c += 30; for (const q of L.fall || []) { const e = Math.hypot(q.x - x, q.y + Math.max(0, q.v) * t - y); if (e < 60) c += (60 - e) * .7; } if (o && !sheltering) { const e = Math.hypot(o.x - x, o.y - y); if (e < 100) c += (100 - e) * .5; } if (b.s === 'cross' || b.s === 'warn') { const row = Math.abs(b.row - y); if (row < 190) c += (190 - row) * .3; if (b.s === 'cross') for (const q of trunk(bodyOf(b))) { const e = Math.hypot(q.x - SEA.pass.v * t - x, q.y - y) - q.r; if (e < 50) c += (50 - e) * .6; } } if (b.s === 'bite') { const e = Math.abs(eye.y + 40 - y); if (e < 95 && b.t0 > .5 && b.t0 < 2.2) c += (95 - e) * .6; } }
+    const row = o && !sheltering && b.s !== 'breath' ? o.y : eye.y; c += Math.abs(row - p.y - d[1] * 40) * .08 + Math.abs(L.x - 330 - p.x - d[0] * 40) * .03; if (c < least) { least = c; go = d; } }
+  return go;
 }
 export function drift({ seed = 7, route = [0, STAGE.slipstream], limit = 420, setup, each, theme, ship, dare, classic = false, stages = 12 } = {}) {
   const g = newGame({ seed, route, theme, ship, dare, classic }); g.pending = []; setup?.(g); const L0 = g.lane; let dir = [0, 0], n = 0, hits = 0, best = 0; const marks = [];
@@ -35,6 +45,7 @@ export function drift({ seed = 7, route = [0, STAGE.slipstream], limit = 420, se
         c += Math.abs(row - p.y - d[1] * 40) * .11 + Math.abs(col - p.x - d[0] * 40) * .03; if (b?.mark > 0 || b?.dash) c -= Math.abs(b.y - p.y - d[1] * 60) * .4; if (c < least) { least = c; dir = d; } }
     }
     if (b?.gate && b.sunk <= 0) dir = round(g, b, dir);
+    if (b?.m && b.s) dir = dive(g, b, dir);
     if (L.caught) { const o = L.caught, dx = p.x - o.x, dy = p.y - o.y, l = Math.hypot(dx, dy) || 1; dir = [dx / l, dy / l]; }
     step(g, { x: dir[0], y: dir[1], fire: hold(L, g), power: g.hope >= 100 && g.foes.length > 2 }); each?.(g); for (const e of g.events) { if (e.type === 'hull') hits++; if (e.type === 'boss' || e.type === 'phase') marks.push(Math.round(L.t)); } best = Math.max(best, Object.values(L.arms).reduce((a, b) => a + b, 0));
   }

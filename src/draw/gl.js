@@ -1,6 +1,7 @@
 // WebGL2 side of the drawing: receives the pictures of the frame and the list of lights.
 import { VERT, LIGHT, BLUR, FINAL, MAX_LIGHTS } from './shaders.js';
 import { ACID, RIPPLES } from './acid.js';
+import { BREATH } from './breath.js';
 export function createGL(canvas) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' }); if (!gl) return null;
   const program = frag => { const p = gl.createProgram(); for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, frag]]) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s); } gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p); const names = {}; return { p, u: n => names[n] ??= gl.getUniformLocation(p, n) }; };
@@ -15,6 +16,8 @@ export function createGL(canvas) {
     acid ??= program(ACID); if (shape !== s.mask) { shape = s.mask; glass ??= texture(true); send(glass, shape); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.MIRRORED_REPEAT); }
     const to = target('wet', W, H); gl.useProgram(acid.p); bind(acid, 0, 'scene', from.tex); bind(acid, 1, 'N', input.N); bind(acid, 2, 'mask', glass); gl.uniform4f(acid.u('view'), ...s.view); gl.uniform2f(acid.u('span'), ...s.span); gl.uniform1f(acid.u('level'), s.level); gl.uniform1f(acid.u('t'), s.t); gl.uniform3f(acid.u('lamp'), ...s.lamp); rip.fill(0); s.rip.forEach((q, i) => rip.set(q, i * 3)); gl.uniform3fv(acid.u('rip'), rip); pass(to.fb, W, H); return to;
   }
+  // The breath of the Leviathan (breath.js), the same.
+  let fury = null; const blaze = (s, from, W, H) => { fury ??= program(BREATH); const to = target('blaze', W, H); gl.useProgram(fury.p); bind(fury, 0, 'scene', from.tex); bind(fury, 1, 'N', input.N); gl.uniform4f(fury.u('view'), ...s.view); gl.uniform3f(fury.u('mouth'), ...s.mouth); gl.uniform3f(fury.u('shelter'), ...s.shelter); gl.uniform4f(fury.u('way'), ...s.way); gl.uniform1f(fury.u('hall'), s.hall); gl.uniform1f(fury.u('t'), s.t); gl.uniform1f(fury.u('age'), s.age); pass(to.fb, W, H); return to; };
   // The picture is lit in pieces, each one only with the lights that reach it: a light costs where it shines and nowhere else.
   const COLS = 16, ROWS = 9;
   function lit(to, W, H, lights) {
@@ -44,7 +47,7 @@ export function createGL(canvas) {
       gl.useProgram(light.p); bind(light, 0, 'A', input.A); bind(light, 1, 'N', input.N); bind(light, 2, 'E', input.E); bind(light, 3, 'near', L.n); bind(light, 4, 'haze', haze); bind(light, 5, 'deep', L.d); const zoom = 2 / s.scale, tall = part => H * zoom + part * Math.max(0, s.tall - H * zoom), high = (i, most) => Math.min(most, i.height * zoom), dh = high(L.deep, tall(.03)), nh = tall(.34), nr = high(L.near, nh); // never larger than they are: a pixel of theirs is, at most, a pixel of the picture
       gl.uniform3f(light.u('deepSize'), dh * L.deep.width / L.deep.height, dh, (tall(.03) - dh) / 2); gl.uniform3f(light.u('nearSize'), nr * L.near.width / L.near.height, nr, nh); gl.uniform1f(light.u('nearFog'), s.look.near); gl.uniform4f(light.u('deepTint'), ...s.look.deep); gl.uniform2f(light.u('res'), W, H); gl.uniform2f(light.u('cam'), s.x, s.y); gl.uniform1f(light.u('t'), s.time); gl.uniform1f(light.u('zoom'), zoom);
       for (const k of ['fog', 'neb1', 'neb2', 'neb3', 'amb', 'keyc']) gl.uniform3fv(light.u(k), s.look[k]);
-      lit(scene.fb, W, H, s.lights.slice(0, MAX_LIGHTS)); if (s.acid) scene = liquid(s.acid, scene, W, H);
+      lit(scene.fb, W, H, s.lights.slice(0, MAX_LIGHTS)); if (s.acid) scene = liquid(s.acid, scene, W, H); if (s.breath) scene = blaze(s.breath, scene, W, H);
       gl.useProgram(blur.p); const go = (from, extra, to, w, h, dx, dy, first) => { bind(blur, 0, 'src', from); bind(blur, 1, 'src2', extra); gl.uniform2f(blur.u('step1'), dx, dy); gl.uniform1f(blur.u('first'), first); pass(to.fb, w, h); }, a1 = target('a1', w2, h2), a2 = target('a2', w2, h2), b1 = target('b1', w3, h3), b2 = target('b2', w3, h3);
       go(input.E, scene.tex, a1, w2, h2, 1.4 / W, 0, 1); go(a1.tex, a1.tex, a2, w2, h2, 0, 1 / h2, 0); go(a2.tex, a2.tex, b1, w3, h3, .8 / w3, 0, 0); go(b1.tex, b1.tex, b2, w3, h3, 0, .9 / h3, 0);
       gl.useProgram(final.p); bind(final, 0, 'scene', scene.tex); bind(final, 1, 'g1', a2.tex); bind(final, 2, 'g2', b2.tex); gl.uniform2f(final.u('res'), W, H); gl.uniform2f(final.u('outp'), canvas.width, canvas.height); gl.uniform4f(final.u('wave'), ...s.wave); gl.uniform1f(final.u('hurt'), s.hurt); gl.uniform3f(final.u('iris'), ...(s.iris || [0, 0, -1])); gl.uniform1f(final.u('t'), s.time); pass(null, canvas.width, canvas.height);

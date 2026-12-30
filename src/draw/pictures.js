@@ -31,6 +31,8 @@ const script = file => new Promise((done, fail) => { const s = document.createEl
 // One of the giants (draw/giants.js).
 export const bring = async file => Object.values(await bringAll(file))[0];
 // All the pieces of a file, by name (draw/rig-show.js).
+// A sheet of only colour, as it is, with where each piece is in it (draw/leviathan-show.js).
+export const bringSheet = async file => { if (loose && !loose[file]) await script(file); const i = await load(file); if (loose) delete loose[file]; return { sheet: i, at: where[file] }; };
 export const bringAll = async file => { if (loose && !loose[file]) await script(file); const i = await load(file); if (loose) delete loose[file]; return split(i, where[file]); };
 // The glow picture is opaque where the drawing is solid, so a drawing hides the light behind it.
 function solid(e, a) { const k = e.getContext('2d'), d = k.getImageData(0, 0, e.width, e.height), m = a.getContext('2d').getImageData(0, 0, e.width, e.height).data; for (let i = 0; i < m.length; i += 4) d.data[i + 3] = Math.max(m[i + 3], Math.min(255, Math.max(d.data[i], d.data[i + 1], d.data[i + 2]) * 1.4)); k.putImageData(d, 0, 0); return e; }

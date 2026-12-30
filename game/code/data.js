@@ -455,7 +455,8 @@ define(['exports'], (function (exports) { 'use strict';
     harvester: { hp: 9000, at: 0, r: 56, dmg: 20, speed: 0, xp: 0, boss: 'The Harvester', lane: true, parts: [-30, 30, 90, 140], veil: true },
     gorger: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Gorger', lane: true, parts: [-50, 0, 50], veil: true },
     mandible: { hp: 8600, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Hive Queen', lane: true, parts: [-50, 0, 50], veil: true },
-    shellback: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Lurker', lane: true, parts: [-50, 0, 50], veil: true },
+    shellback: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Lurker', idle: true, lane: true, parts: [-50, 0, 50], veil: true },
+    hydros: { hp: 7400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Leviathan', lane: true, parts: [-50, 0, 50], veil: true },
     crucible: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Crucible', lane: true, parts: [-50, 0, 50] },
     oldshaft: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Old Shaft', lane: true, parts: [-50, 0, 50] },
     oracle: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Oracle', lane: true, parts: [-50, 0, 50] },
@@ -595,7 +596,7 @@ define(['exports'], (function (exports) { 'use strict';
     { art: '08', place: 'temple', name: 'Slipstream: The Eclipse Way', text: 'They built it to keep the sun inside.', boss: 'orrery', tusk: ['prop3'], open: { isles: 8, columns: 6, saws: 2, pistons: 1, serpents: 1, presses: 0, walls: 0, jaws: 0, cores: 4 }, has: { columns: 1, saws: 1, presses: 1, pistons: 0, serpents: 0, isles: 0, walls: 0, jaws: 0, cores: 1, gates: 0 }, cast: { scout: 'horus', dart: 'brood', wasp: 'horus', blade: 'fang', redeye: 'umbra', disk: 'umbra', ironclad: 'ziggurat', barrier: 'fang', gunner: 'dread' } },
     { art: '09', place: 'hive', name: 'Slipstream: Amber Combs', text: 'They have heard you. All of them.', boss: 'mandible', tusk: [], strip: true, swarm: { scout: 'exploradora', dart: 'obrera', wasp: 'recolectora', blade: 'guardiana' }, has: { stalks: 12, walls: 3, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { scout: 'lancet', dart: 'beetle', wasp: 'mosquito', blade: 'sickle', redeye: 'beetle', disk: 'carapace', ironclad: 'horn', barrier: 'sickle', flak: 'bioturret', rock: 'spikeball', boulder: 'virus', gunner: 'behemoth' } },
     { art: '10', place: 'datavault', name: 'Slipstream: Cold Storage', text: 'Every light here is somebody it has already read.', boss: 'archivist', tusk: ['colmillo-jefe'], strip: true, has: { beams: 6, grips: 6, rods: 6, rams: 5, claps: 4, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { scout: 'checksum', dart: 'vector', wasp: 'vector', blade: 'checksum', redeye: 'vector', ironclad: 'stack', gunner: 'dread' } },
-    { art: '11', place: 'reef', name: 'Slipstream: Abyssal Trench', text: 'The coral opens as you pass. It is not for you.', boss: 'shellback', tusk: ['espina'], strip: true, has: { morays: 8, stars: 7, combs: 5, blocks: 4, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { scout: 'finned', dart: 'urchin', wasp: 'finned', blade: 'lure', redeye: 'urchin', disk: 'iris', ironclad: 'helix', barrier: 'lure', flak: 'bioturret', rock: 'spikeball', boulder: 'virus', gunner: 'leviathan' } },
+    { art: '11', place: 'reef', name: 'Slipstream: Hydros Prime', text: 'The coral opens as you pass. It is not for you.', boss: 'hydros', tusk: ['espina'], strip: true, sea: true, has: { currents: 9, morays: 8, stars: 7, combs: 5, blocks: 4, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { scout: 'finned', dart: 'urchin', wasp: 'finned', blade: 'lure', redeye: 'urchin', disk: 'iris', ironclad: 'helix', barrier: 'lure', flak: 'bioturret', rock: 'spikeball', boulder: 'virus', gunner: 'leviathan' } },
     { art: '12', place: 'graveyard', name: 'Slipstream: Red Wake', text: 'The crew left. The engines did not.', boss: 'turbine', tusk: ['mandibula'], strip: true, has: { arms: 3, orbits: 4, rams: 3, combs: 2, mills: 3, beams: 2, blocks: 3, wrecks: 4, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { scout: 'mauler', dart: 'hook', blade: 'mauler', redeye: 'sentry', ironclad: 'mutiny' } },
   ];
   // The other Gullet, at the end of the long throat (throat.js), and much harder. `deep`: how many times more life has all of it (`hold`), how much larger its squadrons are (`more`) and how much faster its ships and its shots go (`haste`); what stands on the way keeps to the pace of the ship, as everywhere.
@@ -605,8 +606,8 @@ define(['exports'], (function (exports) { 'use strict';
   // `claws`: hooks that are shot from the floor or the ceiling and drag the ship; `magnets`: they come down and go back (strip.js, lane-claws.js).
   // `presses`: two columns with a saw at each end; they never break, and the way between them moves. `heat`: modules whose edges burn. `stalks`: tentacles that look for the ship (stalks.js). `icicles`: they hang and fall, of ice or of lava rock (icicles.js). `teeth`: mouths, open or closed, of teeth or of roots; `columns`: of energy, from the ground (teeth.js).
   const MACHINES = { saws: 2, pistons: 2, serpents: 1, presses: 1, isles: 4, walls: 2, jaws: 2, cores: 5, gates: 1, beams: 0, tongues: 0, heat: 0, stalks: 0, icicles: 0, teeth: 0, columns: 0, claws: 0, magnets: 0, jets: 0, wheels: 0,
-    // Those of mounts.js: arms of the wreck and morays of the reef, saws that go round, stars on their stem, saws and grippers on a rod, rams, mouths and wheels of thorns; blades or spines by threes (`combs`), presses (`mills`, `claps`), walls of blocks, brambles that grow (`vines`) and pieces of hull that float (`wrecks`).
-    arms: 0, morays: 0, orbits: 0, stars: 0, rods: 0, rams: 0, grips: 0, snaps: 0, thorns: 0, combs: 0, mills: 0, claps: 0, blocks: 0, vines: 0, wrecks: 0 };
+    // Those of mounts.js: arms of the wreck and morays of the reef, saws that go round, stars on their stem, saws and grippers on a rod, rams, mouths and wheels of thorns; blades or spines by threes (`combs`), presses (`mills`, `claps`), walls of blocks, brambles that grow (`vines`) and pieces of hull that float (`wrecks`). `currents`: of the sea (leviathan.js).
+    arms: 0, morays: 0, orbits: 0, stars: 0, rods: 0, rams: 0, grips: 0, snaps: 0, thorns: 0, combs: 0, mills: 0, claps: 0, blocks: 0, vines: 0, wrecks: 0, currents: 0 };
   // A module of the author, of floor or of ceiling, is 200 units long. `room`: least height left between the two. Pieces are drawn at `scale` units for each pixel.
   const MODULE = { wide: 200, room: 165, quiet: 128, scale: .5 };
   // The cannons that aim: seconds of each part of their cycle. From `lock` on it does not turn any more: the ship can leave its line.
@@ -620,7 +621,7 @@ define(['exports'], (function (exports) { 'use strict';
   const FLIERS = {
     scout: { hp: 9, way: 'sine', v: 150 }, dart: { hp: 9, way: 'loop', v: 210 }, wasp: { hp: 18, way: 'dive', v: 230 }, blade: { hp: 22, way: 'chase', v: 130 }, redeye: { hp: 48, way: 'sine', v: 90, fire: 1.8 },
     disk: { hp: 90, way: 'hold', v: 150, fire: 1.3 }, ironclad: { hp: 130, way: 'hold', v: 110, fire: 1.6, fan: 3, spot: 9 }, rock: { hp: 26, way: 'drift', v: 95 }, boulder: { hp: 130, way: 'drift', v: 62, splits: 'rock' }, barrier: { hp: 120, way: 'chase', v: 60 },
-    flak: { hp: 62, way: 'ground', fire: 1.9 }, aimer: { hp: 74, way: 'aimer', still: true }, saw: { kind: 'buzz', hp: 70, way: 'saw', still: true }, piston: { hp: 110, way: 'piston', still: true }, serpent: { hp: 170, way: 'serpent', still: true }, stalk: { hp: 1, way: 'stalk', still: true, shaped: true }, tooth: { hp: 10, way: 'tooth', still: true, shaped: true }, icicle: { hp: 180, way: 'icicle', still: true, shaped: true }, disc: { kind: 'buzz', hp: 44, way: 'disc' },
+    flak: { hp: 62, way: 'ground', fire: 1.9 }, aimer: { hp: 74, way: 'aimer', still: true }, bubble: { kind: 'buzz', hp: 10, way: 'bubble', still: true }, saw: { kind: 'buzz', hp: 70, way: 'saw', still: true }, piston: { hp: 110, way: 'piston', still: true }, serpent: { hp: 170, way: 'serpent', still: true }, stalk: { hp: 1, way: 'stalk', still: true, shaped: true }, tooth: { hp: 10, way: 'tooth', still: true, shaped: true }, icicle: { hp: 180, way: 'icicle', still: true, shaped: true }, disc: { kind: 'buzz', hp: 44, way: 'disc' },
     // What stands on its foot (mounts.js): only its head can be broken.
     ...Object.fromEntries([['arm', 170, 'buzz'], ['moray', 170, 'serpent'], ['orbit', 70, 'buzz'], ['star', 130, 'buzz'], ['rod', 110, 'buzz'], ['ram', 110, 'buzz'], ['cell', 110, 'buzz'], ['grip', 150, 'buzz'], ['snap', 150, 'serpent'], ['thorn', 130, 'serpent']].map(([id, hp, kind]) => [id, { kind, hp, way: 'rig', still: true, shaped: true }])), spores: { hp: 110, way: 'hatch', fire: 1.1 }, bee: { kind: 'mosquito', hp: 26, way: 'bee', v: 92 }, gunner: { hp: 2600, way: 'mid', v: 70, fire: 1.5 },
   };
@@ -934,6 +935,37 @@ define(['exports'], (function (exports) { 'use strict';
       [[0, -1, 0.0, 0.0, 1.012, 0.819, -1, 0.63, 1.29], [1, 0, 0.694, -0.434, 1.834, 0.55, -1, 1.26, 1.74], [2, -1, 0.0, 0.0, -1.242, 0.953, 1, 0.81, 1.53]],
       [[0, -1, 0.0, 0.0, 1.705, 1.286, 1, 0.68, 1.5], [2, 0, 1.275, 0.172, 1.484, 1.274, 1, 1.47, 2.26], [1, 0, 1.106, 0.149, 1.041, 1.075, 1, 1.49, 2.32], [1, -1, 0.0, 0.0, -0.635, 0.74, 1, 0.88, 1.47]],
     ],
+  };
+
+  // Hydros Prime, the side stage of the sea, and the Leviathan that waits at its end (rules/lane-sea.js, rules/lane-leviathan.js), both as their author asked. How its pieces hang together is in leviathan-rig.js.
+  // The currents. `band`: how near the middle of one the ship has to be, in units; `rush`: what crossing it makes of its speed, one of these at random, never the same twice; `again`: seconds until it changes inside; `ease`: how fast it takes hold.
+  // `long`, `amp`, `lean`: of those of the way. `v`: how fast they cross the hall of the boss, up or down, and `every`: seconds between two of them, in its second phase and in its third.
+  const CURRENT = { band: 40, rush: [.16, .28, 2.3, 3], again: 1.3, long: [820, 1160], amp: [34, 58], lean: .05, v: 58, every: [2.5, 4.4] };
+  // `z`: units for each pixel of its sheet. `lift`: how far it raises its head to breathe, in radians. `mid`, `size`: the middle of what is seen of it, from that hinge, and its width and height. `hold`: where the hinge of its jaw is, from the middle of the screen, and `sway`, how much it rocks. `follow`: how fast it looks for the row of the ship. `range`: how far from the middle it goes.
+  // `rest`: seconds between two of its moves, in its first phase and in its last one. `share`: life left when it changes phase. `eye`, `hinge`: radius of what can be hurt; the hinge, only with its mouth open more than `gape`, and there each blow counts `deep` times.
+  const LEVIATHAN = {
+    z: .6233, lift: .56, mid: [150, 30], size: [680, 330], hold: 30, sway: 34, follow: 84, range: 118, rest: [1.15, .8], share: [.58, .36], eye: 29, hinge: 31, gape: .61, deep: 2,
+    turns: [['bite', 'bite', 'bubble'], [], ['bite', 'breath', 'bite']],
+    // Its bite: how far it lunges, seconds in which it opens its mouth, stops looking for the ship (`lock`), gets there, holds and goes back. `half`: half the height of its mouth. What it leaves of the speed of the ship, and for how long.
+    bite: { reach: 306, open: 1, lock: .74, out: .66, hold: .28, back: 1.43, half: 56, slow: .35, secs: 2 },
+    // The bubble of time: its radius, how fast it goes after the ship, blows that it takes, seconds that it takes to come out and that it lives. Whoever it catches stays `secs` inside, with `crawl` of its speed and of its fire.
+    bubble: { r: 40, v: [36, 46], hits: 10, load: 1.1, life: 20, secs: 4, crawl: .01 },
+    // It leaves, crosses the screen to the left and comes back far behind, to the right: seconds in which it goes, that its row is announced and that its shadow takes; how fast it crosses, how long its body is, and in which rows: along the ceiling or along the floor, always with room for the ship on the other side.
+    pass: { leave: 1.5, warn: 1.2, v: 560, far: 6.6, back: 1.7, long: 1330, rows: [-168, 160] },
+    // Its breath: when the bubble that can save the ship comes out, when the light starts to go up its throat, when it lets go and when it ends. In real seconds: whoever goes in when the light starts is still inside at the end.
+    breath: { bubble: 1, load: 4, fire: 6.4, end: 7.9, rest: 9 },
+    // What falls from the ceiling, in its second phase and in its third.
+    rubble: { every: [.44, .95], wait: .75, r: [17, 31], g: 560 },
+    // How much the screen trembles: in its second phase, while it crosses, in its last phase and with its breath.
+    quake: { far: 2.6, pass: 4.2, last: .9, breath: 5.5 },
+  };
+
+  // Written by scripts/leviathan.py from the author's package: how the Leviathan is put together, in the pixels of its sheet.
+  // `pins`: of each piece, where its pin is, in its own picture, and how much that picture was reduced. `body`, `near`, `far`: the pieces in their order, each with the place of its pin. `local`: where the head and the two arms are pinned, and their scale. `eye`: in the picture of the head before it was reduced, as `skull`, its pin. `opening`, `rest`: how much the skull and the jaw turn when it opens its mouth.
+  const LEVIATHAN_RIG = {
+    pins: {"cabeza":[285.8,517.5,1.3333],"mandibula":[207.8,72.8,1.3333],"01-garganta":[98,310,1.0],"02-nuca":[234,276,1.0],"03-pecho":[228,195,1.0],"04-torax":[238,200,1.0],"05-cintura":[318,119,1.0],"06-vientre":[420,101,1.0],"07-pedunculo":[315,103,1.0],"08-curva":[154,112,1.0],"09-extremo":[134,95,1.0],"10-aleta-caudal":[121,311,1.0],"hombro":[243.6,150.6,1.6667],"antebrazo":[349.2,178.2,1.6667],"garra":[208.8,37.2,1.6667],"hombro-fondo":[148.7,84.8,2.381],"antebrazo-fondo":[266.7,58.0,2.381],"garra-fondo":[203.3,31.9,2.381],"01-garganta-luz":[49.0,155.0,2.0],"02-nuca-luz":[117.0,138.0,2.0],"cabeza-luz":[190.5,345.0,2.0],"mandibula-luz":[138.5,48.5,2.0]},
+    body: [["01-garganta",231,312],["02-nuca",446,278],["03-pecho",636,345],["04-torax",773,524],["05-cintura",767,738],["06-vientre",556,890],["07-pedunculo",341,1029],["08-curva",185,1272],["09-extremo",270,1396],["10-aleta-caudal",438,1467]], near: [["hombro",458,248],["antebrazo",821,522],["garra",387,809]], far: [["hombro-fondo",1172,223],["antebrazo-fondo",1005,549],["garra-fondo",548,607]],
+    local: {"head":[153,342,0.535],"near":[559,331,0.436],"far":[426,357,0.292]}, eye: [241,629], skull: [381,690], opening: [0.068,-0.62], rest: 0.32,
   };
 
   // Written by scripts/honey.py from the author's kit: size, pivot and radius of the bulb of each piece, in pixels of its picture.
@@ -1741,12 +1773,14 @@ define(['exports'], (function (exports) { 'use strict';
   // `PRIZES`: ship and boss. The bosses that were already the picture of a ship give that ship; the other fifteen are here, with the same fields
   // as those in ships.js. What they do is in rules/flagships.js. Their names, their powers and their numbers are a first idea: the author will tune them.
   const PRIZES = {
-    claw: 'harvester', leviatan: 'gorger', hive: 'mandible', angler: 'shellback', magma: 'crucible', ironbore: 'oldshaft', singularity: 'oracle', cryos: 'observatory', bloom: 'nightbloom', ouroboros: 'orrery', obelisk: 'archivist', loco: 'turbine',
+    claw: 'harvester', leviatan: 'gorger', hive: 'mandible', angler: 'hydros', magma: 'crucible', ironbore: 'oldshaft', singularity: 'oracle', cryos: 'observatory', bloom: 'nightbloom', ouroboros: 'orrery', obelisk: 'archivist', loco: 'turbine',
     mantis: 'kryx', scrap: 'colossus', nautilus: 'kraken', prismatic: 'quartz', orrery: 'engine',
     ninth: 'bastion', breaker: 'quebranta', systole: 'sistole', vespera: 'vespera', boreal: 'boreal', caldera: 'caldera', dionaea: 'dionea', meridian: 'meridiano', wasp: 'vespa', trench: 'fosa', admiral: 'almirante', goliath: 'goliath', titan: 'titan', sentinel: 'sentinel', heart: 'heart',
   };
   // What opened them before: a record from then keeps the ships it had.
   const BEFORE = { claw: ['ship_claw', 1], leviatan: ['ship_leviatan', 1], hive: ['ship_hive', 1], angler: ['ship_angler', 1], magma: ['ship_magma', 1], ironbore: ['ship_ironbore', 1], singularity: ['ship_singularity', 1], cryos: ['done_harvest', 2], bloom: ['ship_bloom', 1], ouroboros: ['ship_ouroboros', 1], obelisk: ['ship_obelisk', 1], loco: ['missions', 12], mantis: ['done_courier', 2], scrap: ['ship_scrap', 1], nautilus: ['ship_nautilus', 1], prismatic: ['done_sabotage', 3], orrery: ['secrets', 24], mercy: ['ship_mercy', 1] };
+  // A boss whose place another one took: what was won from the first one stays won.
+  const HEIRS = { hydros: 'shellback' };
   const prize = id => ({ found: undefined, unlock: { stat: 'beat_' + PRIZES[id], need: 1, text: `Defeat ${FOES[PRIZES[id]].boss}` } });
   const FLAGSHIPS = {
     ninth: { name: 'Bastion IX', role: 'Security gate', tone: 'cyan', hull: 148, damage: 1, start: { cannon: 3, laser: 1 }, bars: [2, 6, 4], passive: '+30% damage to whoever stands right in front of it', power: { name: 'Access Denied', text: 'Five seconds: it scans what is ahead and brings its gates down on it.', life: 5 } },
@@ -1947,12 +1981,12 @@ define(['exports'], (function (exports) { 'use strict';
   // The side-scrolling stages, each one by its boss.
   const CURRENTS = {
     harvester: 'flight-risk', oldshaft: 'assault-and-battery', gorger: 'cybernetic-organism', oracle: 'red-alert', observatory: 'alien-ice', crucible: 'android-army',
-    nightbloom: 'critical-conditions', orrery: 'gridwalker', mandible: 'red-alert', archivist: 'robot-invasion', shellback: 'alien-ice', turbine: 'critical-conditions',
+    nightbloom: 'critical-conditions', orrery: 'gridwalker', mandible: 'red-alert', archivist: 'robot-invasion', hydros: 'alien-ice', shellback: 'alien-ice', turbine: 'critical-conditions',
   };
   const DUELS = {
     bastion: 'brawler', kryx: 'guerrilla-warfare', quebranta: 'thunderhead', goliath: 'guerrilla-warfare', sistole: 'scourge', titan: 'monster-slayer', kraken: 'high-seas-mutiny', vespera: 'darkest-dawn', sentinel: 'awakening',
     almirante: 'high-seas-mutiny', colossus: 'brawler', boreal: 'thunderhead', quartz: 'awakening', caldera: 'meteor-storm', engine: 'meteor-storm', heart: 'darkest-dawn', dionea: 'scourge', vespa: 'adventurama', fosa: 'monster-slayer', meridiano: 'awakening',
-    harvester: 'guerrilla-warfare', oldshaft: 'brawler', gorger: 'monster-slayer', oracle: 'darkest-dawn', observatory: 'thunderhead', crucible: 'meteor-storm', nightbloom: 'scourge', orrery: 'awakening', mandible: 'adventurama', archivist: 'guerrilla-warfare', shellback: 'high-seas-mutiny', turbine: 'adventurama',
+    harvester: 'guerrilla-warfare', oldshaft: 'brawler', gorger: 'monster-slayer', oracle: 'darkest-dawn', observatory: 'thunderhead', crucible: 'meteor-storm', nightbloom: 'scourge', orrery: 'awakening', mandible: 'adventurama', archivist: 'guerrilla-warfare', hydros: 'high-seas-mutiny', shellback: 'high-seas-mutiny', turbine: 'adventurama',
   };
   // The last minute before the Devourer, by the seconds left: the music dies away, silence, a clock, and its theme.
   const DREAD = { fade: 60, silence: 50, clock: 30, theme: 10 };
@@ -2172,6 +2206,18 @@ define(['exports'], (function (exports) { 'use strict';
   "sting": [["thruster",0.4,1.4,0,0.1],["golpe_viscoso",0.25,1.3,0.12]],
   "spit": [["golpe_viscoso",0.22,1.6,0,0.15]],
   "columnwarn": [["thruster",0.12,1.7,0.6,0.1]],
+  "roar": [["exp_grande",0.5,0.42,2.4,0.06],["thruster",0.32,0.3,2.2],["golpe_viscoso",0.3,0.3]],
+  "growl": [["thruster",0.18,0.35,1.1,0.1],["golpe_viscoso",0.22,0.35]],
+  "lunge": [["thruster",0.3,0.6,0.8,0.1],["exp_submarina",0.24,1.2,0.8]],
+  "jaws": [["golpe_roca",0.5,0.8,0,0.1],["clank",0.28,0.6,0.5]],
+  "bitten": [["golpe_viscoso",0.5,0.6],["exp_submarina",0.4,0.8,1.2]],
+  "timebubble": [["slime",0.3,0.5],["maximize_006",0.15,0.5]],
+  "pop": [["glass_001",0.24,0.7,0,0.1],["exp_submarina",0.2,1.6,0.7]],
+  "stasis": [["minimize_009",0.35,0.35],["glass_004",0.2,0.4],["bong_001",0.24,0.5,0,0,0.15]],
+  "current": [["thruster",0.24,1.6,0.7,0.1],["maximize_003",0.13,0.9]],
+  "current:slow": [["thruster",0.2,0.6,0.8,0.1],["minimize_003",0.16,0.6]],
+  "seacharge": [["thruster",0.3,0.5,2.2],["maximize_008",0.24,0.4],["arma_energia",0.2,0.4]],
+  "seabreath": [["exp_grande",0.55,0.6,1.8],["laser4",0.35,0.3],["arma_energia",0.36,0.5],["thruster",0.42,0.5,1.5]],
   "column": [["laser4",0.3,0.5,0,0.1],["thruster",0.25,1.1,0.9]],
   "jetwarn": [["thruster",0.1,1.9,0.5,0.12]],
   "jet": [["thruster",0.24,0.9,0.9,0.1],["boom",0.12,1.5,0.7,0.1]],
@@ -2272,6 +2318,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.COLUMN = COLUMN;
   exports.COLUMNS = COLUMNS;
   exports.CORES = CORES;
+  exports.CURRENT = CURRENT;
   exports.CURRENTS = CURRENTS;
   exports.DARES = DARES;
   exports.DEEP = DEEP;
@@ -2302,6 +2349,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.HANG = HANG;
   exports.HANGAR = HANGAR;
   exports.HARVESTER = HARVESTER;
+  exports.HEIRS = HEIRS;
   exports.HELP = HELP;
   exports.HIDDEN = HIDDEN;
   exports.HONEY = HONEY;
@@ -2314,6 +2362,8 @@ define(['exports'], (function (exports) { 'use strict';
   exports.LATE = LATE;
   exports.LEAK = LEAK;
   exports.LENGTH = LENGTH;
+  exports.LEVIATHAN = LEVIATHAN;
+  exports.LEVIATHAN_RIG = LEVIATHAN_RIG;
   exports.LIST = LIST;
   exports.LOGS = LOGS;
   exports.LOOPS = LOOPS;

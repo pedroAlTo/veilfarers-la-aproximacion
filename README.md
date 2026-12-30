@@ -1,4 +1,4 @@
-# Veilfarers Survivors: The Approach (0.54)
+# Veilfarers Survivors: The Approach (0.55)
 
 Juego de naves en 2D con exploración y mejoras al estilo de *Vampire Survivors*. Se juega en local. **Los textos del juego están en inglés**; esta documentación, en español.
 
@@ -62,7 +62,7 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 - **Drowned Docks.** La fase lateral del astillero es un desguace en marcha. Sus ganchos salen disparados del suelo y del techo: que te atrapen no hace daño, pero arrastran la nave hasta estrellarla. Empuja en sentido contrario y acaban soltando. Hay también electroimanes que bajan y balas de chatarra que cierran el paso.
 - **The Overgrowth.** Un jardín orbital abandonado: bocas que saltan del suelo, ruedas de espinas y zarzas que crecen hasta cerrar el paso. Ábrete camino a tiros.
 - **Cold Storage.** Un archivo criogénico con lo que guardan sus tanques al fondo. Sierras, pistones y pinzas que se cargan antes de salir, placas que aprietan y rayos de pared a pared.
-- **Abyssal Trench.** Un arrecife vivo: morenas, estrellas en su tallo, púas por turnos y muros de coral.
+- **Hydros Prime.** Un arrecife vivo: morenas, estrellas en su tallo, púas por turnos y muros de coral. **Las corrientes cambian de golpe la velocidad de la nave.** Al final espera el Leviatán: muerde, suelta burbujas que paran el tiempo, cruza la sala como una serpiente y escupe un aliento del que solo salva una de esas burbujas.
 - **Red Wake.** Dentro de un pecio partido que sigue en marcha: brazos, arietes, sierras que orbitan, cuchillas y muros de casco.
 - **Modo desarrollador.** Botón *Developer* de la portada: eliges jefe (los 30, y el Devorador) o fase (lateral o normal, pestaña *Stages*, cada una con su captura), nave, armas, mejoras, nivel, minuto y el reloj del Devorador, y empiezas delante de él. Nada de eso cuenta para los récords ni desbloquea naves.
 - **Segador.** A los 18 minutos en una región aparece el Reaper, que no muere.

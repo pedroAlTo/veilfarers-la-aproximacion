@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.54.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.55.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 95 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), los dos primeros capítulos del modo historia, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -200,6 +200,39 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - Las naves que salen con el arma evolucionada tienen el efecto desde el principio.
 - Se explica en el hangar, al desbloquear la nave y en la carta de mejora. Primeros números: el autor los afinará.
 
+## Hydros Prime y el Leviatán (0.55.0)
+
+«Te paso algo más para las fases de agua y el Leviatán como Boss, en lugar del rayo de la muestra haz algo mejor que salga de su boca abierta, las líneas de fondo de corrientes marinas cambian aleatoriamente la velocidad de la nave enormemente si las cruzas. (Este escenario es Hydros Prime).» La fase 11 (antes *Abyssal Trench*) es ahora **Slipstream: Hydros Prime**, con el arrecife de la 0.54.0, y **el Leviatán** ocupa el sitio de *The Lurker*.
+
+**Lo que ha dicho el autor, y así está**
+- **Corrientes:** nueve por el camino, detrás del terreno. Al cruzar una, la velocidad pasa de golpe a otra al azar: ×0,16, ×0,28, ×2,3 o ×3, nunca la misma dos veces seguidas. Dentro cambia cada 1,3 s.
+- **Fase 1:** «intenta morderte, si lo consigue después estás ralentizado por 2 segundos» (al 35 %). «De vez en cuando lanza una burbuja de tiempo que te persigue muy lentamente, (…) se puede romper con varios impactos» (diez; la carga cuenta por cuatro). «Si te atrapa te deja parado en el tiempo durante 4 s»: mueves y disparas al 1 %.
+- **Fase 2:** «cruzará la pantalla hacia la izquierda y verás la sombra como recorre la pantalla a la derecha muy a lo lejos en el fondo», con temblor, corrientes iridiscentes que cruzan y escombros. **Al huir, al cruzar y en el fondo va estirado, «alargada como una serpiente»;** «los brazos pegados al cuerpo cuando avance» (también al lanzarse a morder); «deja hueco para que la nave lo esquive por arriba o por abajo»: pasa pegado al suelo o al techo, por el lado de la nave, y quedan unas 210 unidades libres por el otro.
+- **Fase 3:** escombros, corrientes y un «aliento de energía enorme, solo puedes protegerte si te metes en una burbuja». **El escudo no lo para.** «Debe salir de su boca abierta e ir alineado con el ángulo de esta»: alza la cabeza, abre del todo y el chorro sigue el eje de la boca en cada momento.
+
+**Decisiones mías, por si las quiere cambiar**
+- La burbuja que protege es la misma burbuja de tiempo. Antes de cada aliento suelta una; quien se mete cuando se le empieza a encender la garganta sigue dentro al terminar. Esto va en segundos reales, sea cual sea la velocidad de la nave.
+- Se le hiere en el ojo; en la garganta, con la boca abierta, cuenta doble. En la fase 2 solo mientras cruza, y entonces vale todo el cuerpo.
+- La fila por la que va a cruzar se anuncia con agua que hierve en el borde derecho.
+- Reparto de la vida: 42 %, 22 % y 36 %. Ningún golpe se salta una fase.
+- **The Lurker se queda sin fase** (`idle: true` en `enemies.js`). Su arte y sus datos siguen. Su nave, *Abyss*, se gana ahora con el Leviatán; quien ya la tenía la conserva (`HEIRS` en `flagships.js`).
+
+**Dónde está**
+
+| Qué | Archivo |
+|---|---|
+| Todos los números | `src/data/leviathan.js` |
+| Corrientes, burbuja y escombros: reglas · dibujo | `src/rules/lane-sea.js` · `src/draw/sea-show.js` |
+| El Leviatán: reglas · postura · dibujo | `src/rules/lane-leviathan.js` · `leviathan-pose.js` · `src/draw/leviathan-show.js` |
+| El aliento (un programa de la tarjeta gráfica, como el ácido) | `src/draw/breath.js` |
+| Importar sus piezas | `python3 -I scripts/leviathan.py <carpeta del paquete>` → `giants/leviathan.webp`, `pieces.json` y `src/data/leviathan-rig.js` |
+
+- **El cuerpo es la cadena de diez piezas del autor** (`articulacion.js`), con la cabeza y la mandíbula en la misma bisagra. Las reglas y el dibujo usan la misma postura: donde se ve, golpea.
+- **Estirado, las piezas no llegaban unas a otras.** Debajo van copias de las mismas (`LINKS`), y los extremos cortados se funden (`MELT`). Las dos que enroscan la cola dejan su sitio a esas copias.
+- **Los escombros** son puntas rotas del propio arrecife, recortadas por el importador. Nada está dibujado por mí salvo luces, partículas y el aliento.
+- **En `FOES` el jefe se llama `hydros`:** `umbra` y `leviathan` ya eran enemigos normales.
+- **Sonidos nuevos:** doce, hechos con grabaciones que ya había, en el grupo «Hydros Prime y el Leviatán» de la mesa de sonidos.
+
 ## Las otras cuatro fases del autor (0.54.0)
 
 «Te paso el resto de las fases» y «usa lo que veas que tiene mejor calidad». Cuatro paquetes: *Jardín orbital*, *Archivo criogénico* (con tanques), *Arrecife abisal* y *Pecio partido*.
@@ -209,7 +242,7 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 | Drowned Docks (01) | El **desguace orbital** entero (ganchos, imanes, balas) | El astillero de módulos |
 | The Overgrowth (07) | **Jardín orbital** | Módulos y raíces |
 | Cold Storage (10) | **Archivo criogénico** | Módulos |
-| Abyssal Trench (11) | **Arrecife abisal** | Módulos |
+| Abyssal Trench (11, desde la 0.55.0 *Hydros Prime*) | **Arrecife abisal** | Módulos |
 | Red Wake (12) | **Pecio partido** | El desguace, que pasa a la 01 |
 
 Con esto, solo *The Undermine*, *The Gullet* y *The Hollow Choir* siguen con los módulos de antes.
@@ -884,7 +917,7 @@ Datos en `src/data/lane.js` (números, guion, `THEMES`, jefes), siluetas en `lan
 | The Eclipse Way (antes *Sunken Procession*) | 08 | Avenida al aire libre y sala del templo (0.50.0, sección propia): columnas, monumentos, sierras | The Ouroboros (cruzar el hueco del anillo) |
 | Amber Combs | 09 | Colmena de ámbar (0.51.0, sección propia): tentáculos (0.37.0), muros de panal, abejas | The Hive Queen (rayos, abejas y miel) |
 | Cold Storage | 10 | Archivo criogénico (0.54.0): sierras, pistones, pinzas, placas, rayos | The Archivist (saca torretas) |
-| Abyssal Trench | 11 | Arrecife abisal (0.54.0): morenas, estrellas, púas, muros de coral | The Lurker (espiral de luz) |
+| Hydros Prime | 11 | Arrecife abisal (0.54.0): morenas, estrellas, púas, muros de coral; corrientes (0.55.0) | The Leviathan (0.55.0, sección propia) |
 | Red Wake | 12 | Pecio partido (0.54.0): brazos, sierras, arietes, cuchillas, rayos, muros de casco | The Last Engine (aspira) |
 
 - **Máquinas** (`src/rules/lane-machines.js`; números en `AIMER`, `PISTON`, `SERPENT`, `PRESS`; cuántas, en `MACHINES` y en `has` de cada escenario):
@@ -1079,9 +1112,11 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - En la 0.51.0: las dos fases en navegador a 1100, 1600 y 2560 de ancho, el gancho de suelo y de techo en todos sus pasos, los muros y las dos salas de jefe; dibujarlas tarda lo mismo que otra fase lateral. Los 48 grupos de pruebas. El piloto llega al jefe tantas veces como antes. Sin comprobar: partida a mano, tarjeta gráfica real y sonidos de oído.
 
 - En la 0.53.0: las cinco fases en navegador comparadas con los visores del autor (forma y color), sus salas de jefe, la rotura de un carámbano, las llamas, y el juego terminado abierto con doble clic; dibujarlas cuesta menos que *The Gullet*, que no ha cambiado. Los 51 grupos de pruebas. Sin comprobar: partida a mano, tarjeta gráfica real y sonidos de oído.
+- En la 0.55.0: las tres fases del Leviatán, el aliento dentro y fuera de la burbuja, el cruce, la sombra del fondo, la muerte y las corrientes del camino, en navegador; el juego terminado abierto con doble clic. 53 archivos de pruebas, 358 pruebas. El piloto automático llega al jefe en 2 de 8 partidas: las corrientes lo estrellan más que antes (el piloto no es un jugador).
 - En la 0.54.0: las cuatro fases y el desguace en su sitio nuevo, en navegador, comparados en forma y color con los visores del autor; cada mecanismo en tres momentos; las cinco salas de jefe; el juego terminado abierto con doble clic. Los 52 grupos de pruebas. Sin comprobar: partida a mano, tarjeta gráfica real y sonidos de oído.
 
 ## Pendiente
+- **Evaluar la 0.55.0 con el autor:** lo que frenan y empujan las corrientes (`CURRENT.rush`), el Leviatán entero (`src/data/leviathan.js`) y si *The Lurker* vuelve en otra fase.
 - **Evaluar la 0.54.0 con el autor:** la dureza de los mecanismos (`has` en `lane.js`, `MOUNT`) y las zarzas.
 - **Pedido el 30-12, en marcha:** Hydros Prime y el Leviatán (0.55.0); después, en el modo historia, una conversación en el taller con Tikka (la kryllian) cada vez que te matan, donde vende las mejoras.
 - **Evaluar la 0.53.0 con el autor:** si las fases se ven como él quería, y el ritmo de las boquillas (`JET`).

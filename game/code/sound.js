@@ -31,7 +31,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   // all and choose others. Each event is a list of layers that sound together:
   // [file or takes, volume, pitch, seconds that sound (0: all), how much the pitch changes each time, seconds it waits]
   // Some events sound different depending on what has happened: `event:kind` in the list.
-  const KIND = { spin: e => e.rare && 'rare', burst: e => e.look === 'bolt' && 'bolt', item: e => e.kind === 'credit' && 'credit', drip: e => e.hit && 'hit', levelup: e => e.tier === 3 && 'diamond', land: e => String(e.tier || 0), unveil: e => !e.ship && 'wreck', inside: e => e.kind === 'hangar' && 'hangar', clamp: e => e.look !== 'grip' && 'plant', blockfall: e => e.look === 'vine' && 'vine', icecrack: e => e.skin === 'lava' && 'lava', loose: e => e.skin === 'lava' && 'lava', shatter: e => e.skin === 'lava' && 'lava' };
+  const KIND = { current: e => !e.fast && 'slow', spin: e => e.rare && 'rare', burst: e => e.look === 'bolt' && 'bolt', item: e => e.kind === 'credit' && 'credit', drip: e => e.hit && 'hit', levelup: e => e.tier === 3 && 'diamond', land: e => String(e.tier || 0), unveil: e => !e.ship && 'wreck', inside: e => e.kind === 'hangar' && 'hangar', clamp: e => e.look !== 'grip' && 'plant', blockfall: e => e.look === 'vine' && 'vine', icecrack: e => e.skin === 'lava' && 'lava', loose: e => e.skin === 'lava' && 'lava', shatter: e => e.skin === 'lava' && 'lava' };
   const keyOf = e => { const k = KIND[e.type]?.(e); return k ? `${e.type}:${k}` : e.type; };
   // And some change with a number of theirs: the smaller the blast, the higher and the shorter; crystals go up a scale; the roulette rises. [volume, pitch, seconds]
   const SCALE = [1, 1.122, 1.26, 1.498]; let note = 0;
