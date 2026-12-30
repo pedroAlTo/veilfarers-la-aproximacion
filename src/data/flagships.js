@@ -1,16 +1,19 @@
 // The ships that were bosses. Each one joins the hangar when its boss falls for the first time, and none is ever adrift.
-// `PRIZES`: ship and boss. The bosses that were already the picture of a ship give that ship; the other fifteen are here, with the same fields
+// `PRIZES`: ship and boss. The bosses that were already the picture of a ship give that ship; the other sixteen are here, with the same fields
 // as those in ships.js. What they do is in rules/flagships.js. Their names, their powers and their numbers are a first idea: the author will tune them.
 import { FOES } from './enemies.js';
 export const PRIZES = {
   claw: 'harvester', leviatan: 'gorger', hive: 'mandible', angler: 'shellback', magma: 'crucible', ironbore: 'oldshaft', singularity: 'oracle', cryos: 'observatory', bloom: 'nightbloom', ouroboros: 'orrery', obelisk: 'archivist', loco: 'turbine',
   mantis: 'kryx', scrap: 'colossus', nautilus: 'kraken', prismatic: 'quartz', orrery: 'engine',
-  ninth: 'bastion', breaker: 'quebranta', systole: 'sistole', vespera: 'vespera', boreal: 'boreal', caldera: 'caldera', dionaea: 'dionea', meridian: 'meridiano', wasp: 'vespa', trench: 'fosa', admiral: 'almirante', goliath: 'goliath', titan: 'titan', sentinel: 'sentinel', heart: 'heart',
+  ninth: 'bastion', breaker: 'quebranta', systole: 'sistole', vespera: 'vespera', boreal: 'boreal', caldera: 'caldera', dionaea: 'dionea', meridian: 'meridiano', wasp: 'vespa', trench: 'fosa', admiral: 'almirante', goliath: 'goliath', titan: 'titan', sentinel: 'sentinel', heart: 'heart', umbra: 'hydros',
 };
 // What opened them before: a record from then keeps the ships it had.
 export const BEFORE = { claw: ['ship_claw', 1], leviatan: ['ship_leviatan', 1], hive: ['ship_hive', 1], angler: ['ship_angler', 1], magma: ['ship_magma', 1], ironbore: ['ship_ironbore', 1], singularity: ['ship_singularity', 1], cryos: ['done_harvest', 2], bloom: ['ship_bloom', 1], ouroboros: ['ship_ouroboros', 1], obelisk: ['ship_obelisk', 1], loco: ['missions', 12], mantis: ['done_courier', 2], scrap: ['ship_scrap', 1], nautilus: ['ship_nautilus', 1], prismatic: ['done_sabotage', 3], orrery: ['secrets', 24], mercy: ['ship_mercy', 1] };
-// Up to 0.56.2 the Leviathan gave the ship of the Lurker: whoever won it that way keeps it. The Leviathan has no ship of its own yet.
+// Up to 0.56.2 the Leviathan gave the ship of the Lurker: whoever won it that way keeps it. Since 0.59 the Leviathan gives its own, Umbra.
 export const HEIRS = { shellback: 'hydros' };
+// Umbra carries the nine spines of the Leviathan. `each`: the least time, in seconds, between two that light up by themselves. `sigh`: the breath it lets out when all nine are lit.
+// `breath`: the one of its power: when the light has climbed them all, when it ends, and how wide it is to each side. `gap`: between one blow and the next. `mouth`: how far ahead of its middle.
+export const SPINES = { n: 9, each: .34, gap: .08, mouth: 29, sigh: { life: .62, wide: 13, dmg: 16 }, breath: { from: 1.1, to: 3.5, wide: 27, dmg: 54 } };
 export const prize = id => ({ found: undefined, unlock: { stat: 'beat_' + PRIZES[id], need: 1, text: `Defeat ${FOES[PRIZES[id]].boss}` } });
 export const FLAGSHIPS = {
   ninth: { name: 'Bastion IX', role: 'Security gate', tone: 'cyan', hull: 148, damage: 1, start: { cannon: 3, laser: 1 }, bars: [2, 6, 4], passive: '+30% damage to whoever stands right in front of it', power: { name: 'Access Denied', text: 'Five seconds: it scans what is ahead and brings its gates down on it.', life: 5 } },
@@ -28,4 +31,5 @@ export const FLAGSHIPS = {
   titan: { name: 'Rift Titan', role: 'Beast of the abyss', tone: 'violet', hull: 126, damage: 1.05, start: { field: 3, cannon: 1 }, bars: [3, 5, 6], passive: 'Repairs 25 hull for each elite or boss it kills', power: { name: 'Abyssal Breath', text: 'Three seconds breathing rifts that roll forward and tear what they touch.', life: 3 } },
   sentinel: { name: 'Temporal Sentinel', role: 'Keeper of the hour', tone: 'cyan', hull: 100, damage: 1.03, start: { arc: 1, pearl: 1 }, bars: [4, 4, 5], passive: 'One hit in twenty stops the enemy for a second', power: { name: 'Stopped Clock', text: 'Three and a half seconds: whoever is around it stands still, and each tick hurts.', life: 3.5 } },
   heart: { name: 'Heart of the Devourer', role: 'It still beats', tone: 'rose', hull: 130, damage: 1, start: { field: 1, missile: 1 }, bars: [3, 5, 5], passive: 'Beats faster among many enemies: up to +25% fire rate', power: { name: 'Cardiac Storm', text: 'Five seconds of heartbeats that hurt everyone, erase bullets and repair 3 hull each.', life: 5 } },
+  umbra: { name: 'VF-76 Umbra', role: 'Heir of the abyss', tone: 'violet', hull: 128, damage: 1.08, start: { laser: 3, field: 1 }, bars: [5, 5, 6], passive: 'Its kills light its nine spines, one by one. With all nine lit, it breathes', power: { name: 'Nine Spines', text: 'The light climbs from its tail to its crown. Then it opens its mouth.', life: 3.7 } },
 };

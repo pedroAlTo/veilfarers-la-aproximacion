@@ -37,6 +37,7 @@ export * from './doors.js';
 export * from './traits.js';
 export * from './ships.js';
 export * from './workshop.js';
+export * from './tiers.js';
 export * from './bench.js';
 export * from './items.js';
 export * from './ranks.js';

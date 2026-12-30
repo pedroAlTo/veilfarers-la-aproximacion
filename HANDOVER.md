@@ -4,8 +4,8 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.58.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
-- Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con trece escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 95 naves (una por cada jefe menos el Leviatán, una por cada casa, ancestro y facción, y tres por los finales de la historia), los dos primeros capítulos del modo historia, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
+- **Versión 0.59.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con trece escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 96 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), los dos primeros capítulos del modo historia, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
 ## Decisiones del autor
@@ -222,6 +222,34 @@ Pedido por el autor el 30-12: que en el modo historia, **cada vez que te matan, 
 
 **Dónde está.** Reglas en `src/rules/bench.js`; se guarda en `createLog` (`tokens`, `bench_*`, `arm_*`: 1 comprada, 2 ya ofrecida), que escribe aunque la historia no cuente para los récords. Pantalla en `src/screens/bench.js`. `S.visits` (en el relato) recuerda qué charlas han salido. Pruebas en `tests/bench.test.js`.
 
+## Umbra, tiers, escenas repetidas y pitidos (0.59.0)
+
+Cuatro peticiones del autor del 30-12.
+
+**La nave del Leviatán: *VF-76 Umbra*** (`VeilFarers-VF76-Umbra.zip`). Se gana al vencer al Leviatán de *Hydros Prime*; sustituye a «sin nave por ahora». Quien ya lo venció en la 0.55 o la 0.56 la tiene abierta.
+- **Ventaja:** cada baja enciende una de sus nueve espinas, de la cola a la corona (una cada 0,34 s como mucho). Con las nueve suelta sola un aliento corto y vuelve a empezar.
+- **Poder, *Nine Spines*:** la luz sube 1,1 s y luego sopla 2,4 s por la boca: atraviesa todo y borra las balas que pilla.
+- **Disparo cargado, *Heir of the Deep*:** el mismo aliento, más estrecho. Cifras en `SPINES` (`src/data/flagships.js`) y `lane-shots.js`. Los nombres y las cifras son míos.
+- Se dibuja con el aliento del Leviatán (`src/draw/breath.js`, que admite ahora un final, `far`, para no pasar de un muro) y con su lámina de luz (`umbra-glow.webp`) en nueve franjas: `src/draw/umbra-show.js`. `scripts/wings.py` hace esa lámina si el paquete trae `fx/espinas.png`.
+
+**Las espinas del Leviatán** (`VeilFarers-Hydros-Espinas.zip`). Antes del aliento se encienden pieza a pieza de la cola a la corona, con los dibujos de luz del autor, y se apagan al terminar. Es la pista de que va a soplar. `scripts/leviathan.py` guarda en `spines` cuándo se enciende cada pieza; el dibujo, en `leviathan-show.js`.
+
+**Tiers a la vista:** «la nave del Leviatán ha de ser un tier por encima de la media, colorea las mejoras y las naves por tier, con un borde elegante y discreto». Un filo de un píxel, que brilla en dos esquinas y se apaga entre ellas: azul I, morado II, dorado III y diamante IV, los colores de las calidades algo más apagados. Está en el hangar, la colección, los dos talleres, la pausa, los huecos del marcador y al conseguir una nave; la ficha lo dice además con palabras («Tier III»). **Las cartas de la ruleta no cambian:** su color sigue siendo la calidad.
+- **Naves:** la suma de sus cuatro barras, y dos más si traen un arma evolucionada: hasta 12, I; 13 y 14, II; 15 a 17, III; 18 o más, IV (`SHIP_MARKS` en `src/data/ships.js`). Salen 21, 51, 21 y 3, con media II; **Umbra es III**. El IV es para *Red Admiral*, *Iron Goliath* y *Diamond*. Con `tier` en `src/data/traits.js` se pone a mano: así van *Kryx Devourer* (III), *Goshawk* (III, como las otras dos de los finales) y *Diamond* (IV).
+- **Armas y módulos:** el tier con el que se abren. Un arma evolucionada, uno más; una evolución, uno más que la mejor de sus dos partes, con tope en IV. **Mejoras permanentes:** por lo que cuesta de media un nivel (`PERK_MARKS`). Todo en `src/data/tiers.js`; el aspecto, en `src/styles/tiers.css`.
+- El criterio es mío: el autor pidió los colores y dónde queda Umbra. No cambia nada de lo que hacen las naves ni las piezas.
+
+**Volver a ver escenas:** «permite reproducir escenas enteras con las imágenes». En *Conversations* hay un botón junto a cada conversación y otro junto a cada capítulo, que las pone todas seguidas. Se ven como en la partida: el visor con retratos, gestos y hologramas, las respuestas que dio el jugador, los silencios, los cortes y las llamadas perdidas, sobre la imagen del lugar. Avanza sola, como una película; *Auto: off* espera al botón, y pulsar la adelanta. Al salir se vuelve a la misma conversación de la lista.
+- El registro guarda ahora también dónde fue (`p`), si estaba a oscuras (`d`) y los silencios (`['', 'gap' | 'cut' | 'thud', '']`). Una partida guardada antes de la 0.59.0 se repite igual, pero sin imagen de fondo ni pausas en lo que ya tenía escrito.
+- No se puede decidir nada desde ahí. No sale la cara de la relación, porque no se sabe cuál era entonces.
+- `src/screens/replay.js`; el visor de las pantallas está ahora en `src/screens/console.js`, que usa también el taller de Tikka. En la lista se va de conversación en conversación con arriba y abajo (`walk` en `recap.js`).
+
+**Pitidos del texto:** «cuando pintes las letras, haz un sonido como en los RPG antiguos», «text-blip, indexed SFX/UI cues». Suena un pitido corto cada pocas letras (como mucho uno cada 55 ms), nunca en espacios ni puntos, y cada personaje tiene el suyo: onda y altura propias. Las balizas, la lámpara y las estaciones comparten uno de ruido. Suena en el visor, parado y en vuelo, en el taller de Tikka y en las escenas repetidas. Si se saltan las letras, no suena.
+- `src/screens/letters.js`; las voces son los sucesos `letter:<quién>` de `src/data/sounds.json` y **se cambian en la mesa de sonidos** (grupo *Voces del texto*). Un personaje nuevo necesita la suya: lo comprueba `tests/blip.test.js`.
+- Las cinco ondas (`letra_*.ogg`) no son grabaciones: las hace `scripts/blips.py`, sin licencia de nadie.
+
+Pruebas en `tests/umbra.test.js` y `tests/blip.test.js`.
+
 ## La historia, en la pausa (0.58.0)
 
 Pedido por el autor el 30-12: en el menú de pausa se pueden seguir las conversaciones y el árbol de decisiones. En la pausa del modo historia hay dos botones, *Conversations* y *Decisions*, que abren la misma pantalla (*Story so far*) por una pestaña o por la otra. El árbol se abre también desde *To be continued*.
@@ -240,7 +268,7 @@ Pedido por el autor el 30-12: en el menú de pausa se pueden seguir las conversa
 El autor: «no metiste leviatán como boss en dev mode» y «no sustituye al pez abisal, es un boss distinto». **No volver a quitar un jefe para poner otro.**
 
 - **Abyssal Trench vuelve como fase propia, la trece,** con *The Lurker*: el arrecife del autor (0.54.0), sin corrientes. *Hydros Prime* se queda con las corrientes y el Leviatán. Comparten piezas (`art: '11'`), así que cada fase tiene ahora un `id` (`'11'` y `'trench'` en `THEMES`); se busca por `id`, no por `art`.
-- **La nave *Abyss* se gana otra vez con The Lurker.** Quien la ganó con el Leviatán (0.55 y 0.56) la conserva (`HEIRS`). **El Leviatán no da nave, por ahora** (decidido por el autor el 30-12). Si más adelante manda el arte, se añade en `PRIZES`.
+- **La nave *Abyss* se gana otra vez con The Lurker.** Quien la ganó con el Leviatán (0.55 y 0.56) la conserva (`HEIRS`). El Leviatán da la suya, *Umbra*, desde la 0.59.0.
 - **Modo Classic:** trece fases. *Abyssal Trench* va la sexta, donde estaba hasta la 0.54, y *Hydros Prime* cierra el recorrido: ninguna otra cambia de número ni de dureza. El último escalón de `tough` y `hard` sigue la misma progresión. En la clasificación, `all` dice si se llegó al final; las partidas de cuando eran doce se siguen leyendo bien.
 - **Pantalla *Developer*:** el Leviatán ya estaba en la lista, pero con la cara del pez abisal y debajo solo «Slipstream». Ahora los jefes van en tres grupos (regiones, laterales, otros), cada lateral dice su fase y el Leviatán tiene su retrato (`boss-hydros.webp`, sus propias piezas montadas por `leviathan-show.js` y reducidas).
 - El texto de llegada de *Abyssal Trench* es nuevo («There is one light down here, and it is moving.»), porque el suyo lo usa Hydros Prime.
@@ -1159,6 +1187,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 
 - En la 0.53.0: las cinco fases en navegador comparadas con los visores del autor (forma y color), sus salas de jefe, la rotura de un carámbano, las llamas, y el juego terminado abierto con doble clic; dibujarlas cuesta menos que *The Gullet*, que no ha cambiado. Los 51 grupos de pruebas. Sin comprobar: partida a mano, tarjeta gráfica real y sonidos de oído.
 - En la 0.55.0: las tres fases del Leviatán, el aliento dentro y fuera de la burbuja, el cruce, la sombra del fondo, la muerte y las corrientes del camino, en navegador; el juego terminado abierto con doble clic. 53 archivos de pruebas, 358 pruebas. El piloto automático llega al jefe en 2 de 8 partidas: las corrientes lo estrellan más que antes (el piloto no es un jugador).
+- En la 0.59.0: *Umbra* (poder, aliento corto y disparo cargado, en los dos sentidos) y las espinas del Leviatán en navegador; los tiers en el hangar, la colección, los dos talleres, la pausa, el marcador y la pantalla de nave nueva; repetir una conversación y un capítulo, con teclado; los pitidos, contados pero no escuchados; el juego terminado abierto con doble clic. 57 archivos de pruebas, 383 pruebas. Sin comprobar: los sonidos de oído y una partida a mano.
 - En la 0.58.0: las dos pantallas en navegador, con teclado, con los dos capítulos hablados; la pausa de la historia con una pieza y con dieciséis. 55 archivos de pruebas, 375 pruebas.
 - En la 0.57.0: la lista de jefes y la de fases de *Developer*, y los dos combates (Leviatán y The Lurker) empezados desde ahí, con el juego terminado. 54 archivos de pruebas, 370 pruebas.
 - En la 0.56.1: comprar dos armas y una mejora con el juego terminado, y leer lo que dice Tikka y cómo la interrumpen. 54 archivos de pruebas, 369 pruebas.
@@ -1166,6 +1195,8 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - En la 0.54.0: las cuatro fases y el desguace en su sitio nuevo, en navegador, comparados en forma y color con los visores del autor; cada mecanismo en tres momentos; las cinco salas de jefe; el juego terminado abierto con doble clic. Los 52 grupos de pruebas. Sin comprobar: partida a mano, tarjeta gráfica real y sonidos de oído.
 
 ## Pendiente
+
+- **Evaluar la 0.59.0 con el autor:** el reparto de tiers de las naves, la fuerza de *Umbra* (`SPINES`), y las voces y el volumen de los pitidos, que nadie ha escuchado aún.
 - **Evaluar la 0.55.0 con el autor:** lo que frenan y empujan las corrientes (`CURRENT.rush`), el Leviatán entero (`src/data/leviathan.js`).
 - **Evaluar la 0.54.0 con el autor:** la dureza de los mecanismos (`has` en `lane.js`, `MOUNT`) y las zarzas.
 - **Evaluar la 0.56.0 con el autor:** el tono de las charlas y los precios (`BENCH`, `ARMS_COST`, `TOKENS`).

@@ -12,10 +12,10 @@ const quiet = o => { const g = newGame(o); g.pending = []; g.spawnWait = g.crate
 const run = (g, s, ask = {}) => { for (let i = 0; i < s * 60; i++) { g.pending = []; g.state = 'play'; step(g, ask); } };
 const memory = () => { let saved = null; return createLog(() => saved, v => { saved = v; }); };
 
-test('las 95 naves tienen dibujo, datos completos y una forma de conseguirse', () => {
-  const ids = Object.keys(SHIPS), log = memory(); assert.equal(ids.length, 95);
+test('las 96 naves tienen dibujo, datos completos y una forma de conseguirse', () => {
+  const ids = Object.keys(SHIPS), log = memory(); assert.equal(ids.length, 96);
   for (const id of ids) { const s = SHIPS[id]; assert.ok(FLEET[id], id + ' sin dibujo'); assert.ok(s.name && s.role && s.passive && s.power.name && s.power.text && s.bars.length === 4 && s.bars.every(n => n >= 1 && n <= 6) && s.hull > 0, id); for (const w of Object.keys(s.start)) assert.ok(WEAPONS[w], id); if (s.unlock) assert.ok(s.unlock.stat in log.totals && s.unlock.text, id); if (s.found != null) assert.equal(s.unlock.stat, 'ship_' + id); }
-  assert.equal(new Set(ids.map(id => SHIPS[id].name)).size, 95); assert.equal(new Set(ids.map(id => SHIPS[id].power.name)).size, 95); assert.equal(new Set(ids.map(id => SHIPS[id].passive)).size, 95);
+  assert.equal(new Set(ids.map(id => SHIPS[id].name)).size, 96); assert.equal(new Set(ids.map(id => SHIPS[id].power.name)).size, 96); assert.equal(new Set(ids.map(id => SHIPS[id].passive)).size, 96);
   STAGES.forEach((s, r) => { if (s.room || s.lane) assert.ok(ids.every(id => SHIPS[id].found !== r), s.name); }); const secret = ids.filter(id => SHIPS[id].secret); assert.deepEqual(secret, ['devourer', 'bubble']); assert.equal(SHIPS.devourer.unlock.stat, 'devourer');
 });
 test('cada poder hace daño o protege, se gasta y termina', () => {
@@ -72,7 +72,7 @@ test('ningún salto lleva la nave detrás de una puerta cerrada, y nadie queda e
   const g = quiet({ ship: 'chronos' }), p = g.player, a = arena(0), x = p.x; run(g, .5); g.past = [{ x: a.x0 + 200, y: MID * TILE, hull: 1 }]; g.hope = 100; step(g, { nova: true }); assert.ok(Math.abs(p.x - x) < 200); p.x = a.x0 + 200; p.y = MID * TILE; step(g, {}); assert.ok(g.world.doors.find(d => d.kind === 'arena' && d.region === 0).open); assert.equal(g.bossOf[0], 0, 'el jefe sigue esperando a las misiones');
 });
 test('cada jefe es una nave: se gana al vencerlo, y ninguna está perdida por el mapa', () => {
-  const bosses = Object.keys(FOES).filter(k => FOES[k].boss && !FOES[k].idle && !['devourer', 'hydros'].includes(k)).sort(); assert.deepEqual(Object.values(PRIZES).sort(), bosses, 'el Leviatán aún no tiene nave'); assert.equal(SHIPS.devourer.unlock.stat, 'devourer');
+  const bosses = Object.keys(FOES).filter(k => FOES[k].boss && !FOES[k].idle && k !== 'devourer').sort(); assert.deepEqual(Object.values(PRIZES).sort(), bosses); assert.equal(SHIPS.devourer.unlock.stat, 'devourer');
   for (const [id, kind] of Object.entries(PRIZES)) { const log = memory(); assert.ok(SHIPS[id].found == null && !log.open(id), id); assert.ok(log.add('beat_' + kind, 1).includes(id), id); }
   const g = quiet({ seed: 4, route: [0] }), f = spawn(g, 'kryx', g.player.x + 120, g.player.y, { region: 0 }); g.events = []; fell(g, f); assert.ok(f.gone); assert.equal(g.events.filter(e => e.type === 'beaten' && e.kind === 'kryx').length, 1);
 });

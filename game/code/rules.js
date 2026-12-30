@@ -2068,8 +2068,8 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
   }
 
   // ── Talks ──
-  // What has been said, to be read again on the pause: a page for each talk, { c: chapter, m: minute, l: [[who, gesture, words, 1 from another ship + 2 the player's own answer]] }. The comments of the way are not in it.
-  const page = S => { const q = { c: S.chapter, m: Math.floor(S.min), l: [] }; (S.log ||= []).push(q); return q; }, jot = (g, ...line) => { const T = g.talk; if (!T.chat) (T.page ||= page(g.tale)).l.push(line); };
+  // What has been said, to be read again on the pause: a page for each talk, { c: chapter, m: minute, p: the region, d: 1 with the lights off, l: [[who, gesture, words, 1 from another ship + 2 the player's own answer]] }. Without anybody it is a silence: ['', 'gap', 'cut' or 'thud']. The comments of the way are not in it.
+  const page = g => { const S = g.tale, q = { c: S.chapter, m: Math.floor(S.min), p: data.STAGES[g.route[g.here]].id, ...g.talk?.dim && { d: 1 }, l: [] }; (S.log ||= []).push(q); return q; }, jot = (g, ...line) => { const T = g.talk; if (!T.chat) (T.page ||= page(g)).l.push(line); }, hushed = (T, kind) => T.page?.l.push(['', kind, '']);
   // `then`: what comes after it. A talk with `stop` holds the run (`g.state` is 'talk') and goes on with a button; the others go by while flying.
   function say(g, scene, then) { g.talks.push({ scene, then }); }
   const hang$1 = g => { if (g.talk && !g.talk.stop) end(g, true); };
@@ -2093,7 +2093,7 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
       }
       if (l.when && !l.when(S)) continue; l.act?.(S); if (l.lines) T.left.unshift(...l.lines);
       if (l.ask) { T.ask = l.ask(S).map(o => ({ ...o, say: o.say && words(S, o.say) })); return; }
-      if (l.gap) { pause(T, PACE$1.gap); return; } if (l.off) { T.off = true; T.far = null; emit(g, 'cut'); pause(T, 1.1); return; } if (l.thud) { emit(g, 'thud'); pause(T, .8); return; }
+      if (l.gap) { pause(T, PACE$1.gap); hushed(T, 'gap'); return; } if (l.off) { T.off = true; T.far = null; emit(g, 'cut'); pause(T, 1.1); hushed(T, 'cut'); return; } if (l.thud) { emit(g, 'thud'); pause(T, .8); hushed(T, 'thud'); return; }
       if (l.ring) { T.ring = { id: l.ring, t: 0, next: 0 }; return; }
     }
     end(g);
@@ -2106,7 +2106,7 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
   // A call: it rings for twenty seconds, and stops. True when nobody has answered.
   function sound(g, r, dt) { r.t += dt; if (r.t >= RING.life) return true; if (r.t >= r.next) { r.next += RING.every; emit(g, 'ring'); } return false; }
   function ring$2(g, who, then) { g.ring = { who, t: 0, next: 0, then }; }
-  const pickUp = (g, yes) => { const r = g.ring; g.ring = null; if (yes) emit(g, 'pickup'); else page(g.tale).l.push([r.who, '', '', 1]); r.then(yes); };
+  const pickUp = (g, yes) => { const r = g.ring; g.ring = null; if (yes) emit(g, 'pickup'); else page(g).l.push([r.who, '', '', 1]); r.then(yes); };
   // The button of the visor: it answers, chooses or goes on. True when there was something to do.
   function press(g, i = 0) {
     const T = g.talk; if (g.ring) { pickUp(g, true); return true; } if (!T) return false;
@@ -2435,7 +2435,7 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
   // Hurts all it crosses and leaves its light for a moment. Returns whom it touched, from near to far.
   function ray$1(g, { x, y, a, len, w = 4, dmg, id, tone = 'rift', life = .16, breaks = 0, through = false, quiet = false, first = false, skip, then }) {
     const c = Math.cos(a), s = Math.sin(a), far = through ? len : cast(g, x, y, a, len, breaks), hit = []; each(g, f => { if (!skip?.has(f) && across(f, x, y, c, s, far, w)) hit.push(f); }); hit.sort((p, q) => (p.x - q.x) * c + (p.y - q.y) * s); if (first) hit.length = Math.min(1, hit.length); const end = first && hit.length ? Math.max(0, (hit[0].x - x) * c + (hit[0].y - y) * s) : far;
-    put$1(g, 'beam', { x, y, a, len: end, w, tone, life }); for (const f of hit) { strike(g, f, dmg, id, quiet); then?.(f); } several(g, hit.length); return Object.assign(hit, { end });
+    if (tone) put$1(g, 'beam', { x, y, a, len: end, w, tone, life }); for (const f of hit) { strike(g, f, dmg, id, quiet); then?.(f); } several(g, hit.length); return Object.assign(hit, { end });
   }
   // Lightning that goes from one enemy to the next.
   function leap(g, x, y, n, reach, dmg, id, skip = new Set()) { const path = [[x, y]], hit = []; for (let i = 0; i < n; i++) { const f = closest(g, x, y, reach, skip); if (!f) break; skip.add(f); hit.push(f); ({ x, y } = f); path.push([x, y]); } for (const f of hit) strike(g, f, dmg, id, true); if (hit.length) g.lines.push({ path, t: 0, life: .2 }); return hit; }
@@ -2850,6 +2850,8 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
   // The powers of the ships that were bosses (data/flagships.js), and what they do by themselves.
   const TAU$2 = Math.PI * 2, rnd$1 = (g, n) => (g.rng() - .5) * n, front$1 = p => p.dir > 0 ? 0 : Math.PI;
   const down = (g, x, y, w, dmg, tone, then) => ray$1(g, { x, y: y - g.view.h - 60, a: Math.PI / 2, len: g.view.h * 2 + 160, w, dmg, id: 'nova', tone, life: .28, through: true, quiet: true, then });
+  // The breath of Umbra: whoever is ahead, at any distance, and every bullet on its way. Its light is drawn by draw/umbra-show.js.
+  function breathe(g, { wide, dmg }) { const p = g.player, x = p.x + p.dir * data.SPINES.mouth; ray$1(g, { x, y: p.y, a: front$1(p), len: g.view.w * 2, w: wide, dmg: dmg * strength(g), id: 'nova', tone: null, through: true, quiet: true }); for (const b of g.bullets) if ((b.x - x) * p.dir > 0 && Math.abs(b.y - p.y) < wide + 4) b.gone = true; }
   const FLAG_POWERS = {
     // The green light looks first; where it has looked, the gates fall.
     ninth(g, s, beat) { const p = g.player, a = front$1(p); ray$1(g, { x: p.x + p.dir * 30, y: p.y, a: a + Math.sin(s.t * 5) * .3, len: 260, w: 5, dmg: 1.6 * strength(g), id: 'nova', tone: 'green', life: .1, through: true, quiet: true }); if (!beat(.8)) return; const x = p.x + p.dir * (90 + (s.n = (s.n || 0) + 1) % 3 * 70); down(g, x, p.y, 26, 104 * strength(g), 'gold', f => stun(f, .8)); emit(g, 'clank'); },
@@ -2866,6 +2868,7 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
     goliath(g, s, beat) { const p = g.player, W = g.view.w * .95; if (!beat(.1)) return; const n = s.n = (s.n || 0) + 1, u = (n % 14) / 13; if (n % 14 === 1) s.row = rnd$1(g, g.view.h * 1.1); blast(g, p.x + p.dir * (u * 2 - 1) * W, p.y + (s.row || 0) + rnd$1(g, 30), 58, 74 * strength(g), 'nova'); },
     titan(g, s, beat) { const p = g.player; if (beat(.24)) put$1(g, 'zone', { look: 'void', id: 'nova', x: p.x + p.dir * 40, y: p.y, ...throwAt(front$1(p) + rnd$1(g, .5), 230), r: 42, life: 1.7, gap: .16, pull: 60, from: 90, eats: true, dmg: 21 * strength(g) }); },
     sentinel(g, s, beat) { const p = g.player; clear(g, p.x, p.y, 120); inside$1(g, p.x, p.y, 330, f => stun(f, .3)); if (beat(.5)) put$1(g, 'wave', { look: 'star', id: 'nova', x: p.x, y: p.y, with: p, reach: 330, life: .45, dmg: 42 * strength(g), quiet: true }); },
+    umbra(g, s, beat) { const B = data.SPINES.breath, p = g.player; if (!s.on) { s.on = 1; g.spines = 0; g.sigh = null; emit(g, 'seacharge', { x: p.x, y: p.y }); } if (s.t < B.from) { clear(g, p.x, p.y, 44); return; } if (s.on === 1) { s.on = 2; emit(g, 'seabreath', { x: p.x + p.dir * data.SPINES.mouth, y: p.y, own: true }); } if (s.t < B.to && beat(data.SPINES.gap)) breathe(g, B); },
     heart(g, s, beat) { const p = g.player; if (!beat(.72)) return; heal$2(g, 3); emit(g, 'beat', { k: .9 }); put$1(g, 'wave', { look: 'fire', id: 'nova', x: p.x, y: p.y, with: p, reach: 250, life: .5, dmg: 60 * strength(g), clears: true, quiet: true, then: f => away(g, f, p.x, p.y, 20) }); },
   };
   // How much more a hit does, by whom it finds; how much more all of them do; and how much sooner it fires.
@@ -2877,12 +2880,14 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
     const i = data.FOES[f.kind]; if (g.ship === 'titan' && (i.elite || i.boss)) heal$2(g, 25); if (!i.xp) return;
     if (g.ship === 'breaker' && g.rng() < 1 / 7) for (let k = 0; k < 5; k++) shot(g, { look: 'hot', id: 'nova', x: f.x, y: f.y, ...throwAt(g.rng() * TAU$2, 330), r: 4, life: .7, dmg: 18 * strength(g), quiet: true });
     if (g.ship === 'systole' && (g.pulse = (g.pulse || 0) + 1) % 12 === 0) { emit(g, 'beat', { k: .5 }); put$1(g, 'wave', { look: 'fire', id: 'nova', x: g.player.x, y: g.player.y, with: g.player, reach: 130, life: .4, dmg: 34 * strength(g), quiet: true }); }
+    if (g.ship === 'umbra' && !g.special && !g.sigh && g.time - (g.kindled ?? -9) >= data.SPINES.each) { g.kindled = g.time; g.spines = (g.spines || 0) + 1; if (g.spines >= data.SPINES.n) { g.sigh = { t: 0, beat: 0 }; emit(g, 'sigh', { x: g.player.x, y: g.player.y }); } }
     if (g.ship === 'wasp' && g.rng() < .1) put$1(g, 'zone', { look: 'acid', id: 'nova', x: f.x, y: f.y, r: 30, life: 3, gap: .4, dmg: 7 * strength(g), then: o => chill(o, .6) });
   }
   function broken(g) { const p = g.player; if (g.ship === 'goliath') { put$1(g, 'wave', { look: 'star', id: 'nova', x: p.x, y: p.y, reach: 170, life: .5, dmg: 55 * strength(g), clears: true, then: f => { if (small(f)) away(g, f, p.x, p.y, 40); } }); emit(g, 'collapse', { x: p.x, y: p.y }); } }
   function flagHabits(g, dt) {
     const p = g.player, wait = secs => { if ((g.tick = (g.tick ?? secs) - dt) > 0) return false; g.tick = secs; return true; };
     if (g.ship === 'heart') { if (wait(.5)) { let n = 0; inside$1(g, p.x, p.y, 300, f => { if (data.FOES[f.kind].xp) n++; }); g.crowd = Math.min(1, n / 20); } }
+    else if (g.ship === 'umbra') { const s = g.sigh; if (!s) return; if (s.t >= s.beat) { s.beat += data.SPINES.gap; breathe(g, data.SPINES.sigh); } if ((s.t += dt) >= data.SPINES.sigh.life) { g.sigh = null; g.spines = 0; } }
     else if (g.ship === 'boreal') { if (wait(.25)) inside$1(g, p.x, p.y, 95, f => chill(f, .5)); }
     else if (g.ship === 'admiral') { if (wait(4)) { const f = closest(g, p.x, p.y, 380); if (!f) { g.tick = .5; return; } for (const k of [-1, 0, 1]) shot(g, { look: 'shell', id: 'nova', x: p.x + k * 14, y: p.y - 14, ...throwAt(Math.atan2(f.y - p.y + 14, f.x - p.x) + k * .09, 380), r: 6, life: 1.4, dmg: 34 * strength(g), blast: 36 }); emit(g, 'flare', { x: p.x, y: p.y }); } }
     else if (g.ship === 'vespera' && wait(2)) { let b = null, d = 150 ** 2; for (const q of g.bullets) { const e = (q.x - p.x) ** 2 + (q.y - p.y) ** 2; if (!q.gone && e < d) { d = e; b = q; } } if (!b) { g.tick = .15; return; } b.gone = true; shot(g, { look: 'bolt', id: 'nova', x: b.x, y: b.y, ...throwAt(Math.atan2(-b.vy, -b.vx), 460), r: 5, life: 1.4, pierce: 2, dmg: 40 * strength(g) }); emit(g, 'reflect', { x: b.x, y: b.y }); }
@@ -4247,7 +4252,7 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
     const log = { kills: 0, secrets: 0, wins: 0, runs: 0, devourer: 0, rooms: 0, drifts: 0, deepest: 0, reach: 0, missions: 0, kinds: 0, bosses: 0, diamonds: 0, code: 0, cores: 0, healed: 0 }; for (const id of [...TOTALS, ...Object.keys(BESTS)]) log[id] = 0; for (const id in data.PRIZES) log['beat_' + data.PRIZES[id]] = 0; for (const id in data.ENDINGS) log['end_' + data.ENDINGS[id]] = 0; data.STAGES.forEach((s, i) => { log['boss' + i] = log['hard' + i] = log['extreme' + i] = 0; }); for (const id of Object.keys(data.MISSIONS)) log['done_' + id] = 0; for (const [id, s] of Object.entries(data.SHIPS)) if (s.found != null) log['ship_' + id] = 0; for (const id of Object.keys(data.HIDDEN)) log['ship_' + id] = 0; for (const id of Object.keys(data.PERKS)) log['perk_' + id] = 0;
     // The best level reached with each upgrade of the runs: what was never carried stays hidden in the collection.
     for (const id of Object.keys(data.WEAPONS)) log['weapon_' + id] = log['evolution_' + id] = 0; for (const id of Object.keys(data.MODULES)) log['module_' + id] = 0; for (const id of Object.keys(data.FUSIONS)) log['fusion_' + id] = 0; for (const id of Object.keys(data.AMPS)) log[id] = 0; for (const k of BENCH_KEYS) log[k] = 0;
-    try { const old = JSON.parse(read() || '{}'); for (const [k, v] of Object.entries(old)) if (k in log) log[k] = Math.max(0, Number(v) || 0); for (const [now, was] of Object.entries(data.HEIRS)) log['beat_' + now] = Math.max(log['beat_' + now], Number(old['beat_' + was]) || 0); if (!('healed' in old)) for (const [id, [stat, n]] of Object.entries(data.BEFORE)) if (old[stat] >= n) log[data.SHIPS[id].unlock.stat] = data.SHIPS[id].unlock.need; for (const [id, n] of Object.entries(data.HIDDEN)) if (!('ship_' + id in old) && old.secrets >= n) log['ship_' + id] = 1; } catch { /* a broken record starts again */ }
+    try { const old = JSON.parse(read() || '{}'); for (const [k, v] of Object.entries(old)) if (k in log) log[k] = Math.max(0, Number(v) || 0); for (const [now, was] of Object.entries(data.HEIRS)) if (!('beat_' + now in old)) log['beat_' + now] = Math.max(log['beat_' + now], Number(old['beat_' + was]) || 0); if (!('healed' in old)) for (const [id, [stat, n]] of Object.entries(data.BEFORE)) if (old[stat] >= n) log[data.SHIPS[id].unlock.stat] = data.SHIPS[id].unlock.need; for (const [id, n] of Object.entries(data.HIDDEN)) if (!('ship_' + id in old) && old.secrets >= n) log['ship_' + id] = 1; } catch { /* a broken record starts again */ }
     if (!log.reach) log.reach = log.deepest; // records from before the arsenal had tiers
     for (const [id, p] of Object.entries(data.PERKS)) log['perk_' + id] = Math.min(p.max, Math.floor(log['perk_' + id])); log.cores = Math.floor(log.cores);
     const open = id => { const u = data.SHIPS[id].unlock; return !u || log[u.stat] >= u.need; }, keep = () => write(JSON.stringify(log)), level = id => log['perk_' + id], cost = id => level(id) < data.PERKS[id].max ? data.perkCost(id, level(id)) : 0;
@@ -4300,6 +4305,7 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
   exports.MAST = MAST;
   exports.MID = MID;
   exports.NOTHING = NOTHING;
+  exports.PACE = PACE$1;
   exports.PANEL = PANEL;
   exports.PHASES = PHASES;
   exports.PLAN = PLAN;
@@ -4377,6 +4383,7 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
   exports.pressEdges = pressEdges;
   exports.progress = progress;
   exports.rank = rank;
+  exports.rayLength = rayLength;
   exports.reach = reach$1;
   exports.reachOf = reachOf;
   exports.refit = refit$1;

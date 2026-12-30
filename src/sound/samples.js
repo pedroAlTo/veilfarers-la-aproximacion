@@ -3,11 +3,11 @@
 // [file or takes, volume, pitch, seconds that sound (0: all), how much the pitch changes each time, seconds it waits]
 import LIST from '../data/sounds.json';
 // Some events sound different depending on what has happened: `event:kind` in the list.
-const KIND = { current: e => !e.fast && 'slow', spin: e => e.rare && 'rare', burst: e => e.look === 'bolt' && 'bolt', item: e => e.kind === 'credit' && 'credit', drip: e => e.hit && 'hit', levelup: e => e.tier === 3 && 'diamond', land: e => String(e.tier || 0), unveil: e => !e.ship && 'wreck', inside: e => e.kind === 'hangar' && 'hangar', clamp: e => e.look !== 'grip' && 'plant', blockfall: e => e.look === 'vine' && 'vine', icecrack: e => e.skin === 'lava' && 'lava', loose: e => e.skin === 'lava' && 'lava', shatter: e => e.skin === 'lava' && 'lava' };
+const KIND = { letter: e => e.who, current: e => !e.fast && 'slow', spin: e => e.rare && 'rare', burst: e => e.look === 'bolt' && 'bolt', item: e => e.kind === 'credit' && 'credit', drip: e => e.hit && 'hit', levelup: e => e.tier === 3 && 'diamond', land: e => String(e.tier || 0), unveil: e => !e.ship && 'wreck', inside: e => e.kind === 'hangar' && 'hangar', clamp: e => e.look !== 'grip' && 'plant', blockfall: e => e.look === 'vine' && 'vine', icecrack: e => e.skin === 'lava' && 'lava', loose: e => e.skin === 'lava' && 'lava', shatter: e => e.skin === 'lava' && 'lava' };
 export const keyOf = e => { const k = KIND[e.type]?.(e); return k ? `${e.type}:${k}` : e.type; };
-// And some change with a number of theirs: the smaller the blast, the higher and the shorter; crystals go up a scale; the roulette rises. [volume, pitch, seconds]
+// And some change with a number of theirs: the smaller the blast, the higher and the shorter; crystals go up a scale; the roulette rises; each letter has a height of its own. [volume, pitch, seconds]
 const SCALE = [1, 1.122, 1.26, 1.498]; let note = 0;
-const SHAPE = { boom: e => { const s = Math.min(1, e.r / 40); return [.206 + .794 * s, 2.556 - 1.556 * s, .158 + .842 * s]; }, xp: () => [1, SCALE[note++ % 4], 1], tick: e => [1, .7 + .6 * e.u, 1], beat: e => [.55 + .45 * (e.k || 0), 1, 1] };
+const SHAPE = { boom: e => { const s = Math.min(1, e.r / 40); return [.206 + .794 * s, 2.556 - 1.556 * s, .158 + .842 * s]; }, xp: () => [1, SCALE[note++ % 4], 1], tick: e => [1, .7 + .6 * e.u, 1], beat: e => [.55 + .45 * (e.k || 0), 1, 1], letter: e => [1, 1 + (e.c % 7 - 3) * .02, 1] };
 // A gun that never stops firing is heard in bursts, and then it is quiet for a while. In a burst there is a shot for each one it fires, at its own pace (`every`, in the event).
 // `rounds` and `rest`: from how many shots to how many, and seconds of quiet. `least`: as fast as it is heard. `PULSE`: seconds from one shot to the next in a recording, to take them one by one; any other sound plays on for as long as the burst.
 export const BURSTS = { rattle: { rounds: [4, 7], rest: [.9, 1.5], least: .06 } }, PULSE = { arma_ametralladora: .1 };
@@ -31,7 +31,7 @@ export function createSampler(ctx, out, only) {
   let list; const all = {}, from = {}, last = new Map(), busy = {}, ringing = new Set(); let voices = 0;
   function read() {
     const q = config(); list = { ...LIST, ...stillHolds(q.list, q.base) };
-    for (const name of names(only ? Object.fromEntries(Object.entries(list).filter(([k]) => only.has(k))) : list)) { const own = inside(name) || name; if (from[name] === own) continue; from[name] = own; bytes(name).then(b => ctx.decodeAudioData(b)).then(b => { all[name] = b; }, () => { /* that layer stays silent */ }); }
+    for (const name of names(only ? Object.fromEntries(Object.entries(list).filter(([k]) => only.has(k.split(':')[0]))) : list)) { const own = inside(name) || name; if (from[name] === own) continue; from[name] = own; bytes(name).then(b => ctx.decodeAudioData(b)).then(b => { all[name] = b; }, () => { /* that layer stays silent */ }); }
   }
   read();
   // Never the same take twice in a row.

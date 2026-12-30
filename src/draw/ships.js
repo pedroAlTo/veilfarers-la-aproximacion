@@ -76,6 +76,7 @@ export const FLEET = {
   titan: { tone: 'violet', back: 35, fire: [] },
   sentinel: { tone: 'violet', back: 35, fire: [] },
   heart: { tone: 'cyan', back: 15.4, fire: [[-17, .9], [17.2, .9]] },
+  umbra: { tone: 'violet', back: 34, fire: [[0, .7]] },
   // The houses, the ancestors and the factions.
   amaranth: { tone: 'cyan', back: 29.7, fire: [[-6.3, 1], [6.3, 1]] },
   joric: { tone: 'cyan', back: 28.8, fire: [[-5.4, 1], [5.4, 1]] },

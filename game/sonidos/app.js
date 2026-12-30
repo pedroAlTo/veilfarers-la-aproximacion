@@ -25,7 +25,9 @@ async function layer(l, [loud, high, long] = [1, 1, 1], [at, from, cut] = [0, 0,
   const [file, volume, pitch = 1, secs = 0, loose = 0, late = 0] = l, b = await bufferOf(choose(file)); if (!b) return; const s = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime + late + at, stop = cut || secs * long; s.buffer = b; s.playbackRate.value = pitch * high * (1 + (Math.random() * 2 - 1) * loose); g.gain.setValueAtTime(volume * loud, t);
   if (stop) { g.gain.setValueAtTime(volume * loud, t + stop * .4); g.gain.linearRampToValueAtTime(.0001, t + stop); } s.connect(g).connect(out); s.start(t, from); if (stop) s.stop(t + stop + .02); live.add(s); s.onended = () => { live.delete(s); g.disconnect(); };
 }
-async function play(k) { await wake(); const shape = SHAPE[k]?.(); for (const l of now[k]) if (k === 'rattle') for (const q of burst(l)) layer(l, shape, q); else layer(l, shape); }
+// Una frase corta para oír cada voz: lo que dice, letra a letra, con su pausa.
+const PHRASE = 'it was open when we came';
+async function play(k) { await wake(); if (k.startsWith('letter:')) { [...PHRASE].forEach((c, i) => { if (i % 2 && c !== ' ') for (const l of now[k]) layer(l, [1, 1 + (c.charCodeAt(0) % 7 - 3) * .02, 1], [i * .034, 0, 0]); }); return; } const shape = SHAPE[k]?.(); for (const l of now[k]) if (k === 'rattle') for (const q of burst(l)) layer(l, shape, q); else layer(l, shape); }
 function halt(k) { clearTimeout(loops.get(k)?.timer); loops.delete(k); row(k)?.querySelector('.loop').setAttribute('aria-pressed', 'false'); $('hush').hidden = !loops.size; }
 function loop(k) { if (loops.has(k)) { halt(k); return; } const me = { timer: 0 }; loops.set(k, me); row(k).querySelector('.loop').setAttribute('aria-pressed', 'true'); $('hush').hidden = false; const go = () => { if (loops.get(k) !== me) return; play(k); me.timer = setTimeout(go, paceOf(k) * 1000); }; go(); }
 const pace = {}, paceOf = k => pace[k] ?? infoOf[k][3] ?? 1;

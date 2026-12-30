@@ -1,4 +1,4 @@
-"""The Leviathan of Hydros Prime, its bubble of time and the currents of that sea, from the author's package («Hydros Umbra», already extracted). Nothing is painted here: the pieces are only reduced and put on one sheet.
+"""The Leviathan of Hydros Prime, its bubble of time and the currents of that sea, from the author's package («Hydros Espinas», already extracted; the one before it was «Hydros Umbra»). Nothing is painted here: the pieces are only reduced and put on one sheet.
 Writes src/art/giants/leviathan.webp (one picture, only colour: draw/leviathan-show.js makes the rest), its place in src/art/pieces.json and src/data/leviathan-rig.js: where the pin of each piece is and how they hang from one another.
 python3 -I scripts/leviathan.py <folder of the package>"""
 import json, sys
@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFilter
 ROOT = Path(__file__).resolve().parent.parent; BOX = Path(sys.argv[1]); R = json.load(open(BOX / 'rig.json')); WIDE = 2300
 # How much of each piece is kept: two pixels or more for each unit of the game, and never more than there are.
 def keep(n):
-    if n.endswith('-luz'): return .5
+    if n.endswith('-luz'): return keep(n[:-4]) if n.startswith('cabeza') else .8
     if n in ('cabeza', 'mandibula'): return .75
     if n.endswith('-fondo'): return .42
     return .6 if n in ('hombro', 'antebrazo', 'garra') else 1
@@ -36,7 +36,11 @@ def rocks():
         im = Image.fromarray(a.clip(0, 255).astype('uint8')); im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 30 else 0).getbbox()); out[f'roca{i}'] = small(im, min(1, 180 / max(im.size)))
     return out
 def main():
-    names = R['groups']['leviathan']; art = {n: small(read(n), keep(n)) for n in names}; pins = {n: [round(v * keep(n), 1) for v in R['art'][n]['pivot']] + [round(1 / keep(n), 4)] for n in names}; art['burbuja'] = bubble(); art['corriente'] = flow(); art.update(rocks())
+    names = R['groups']['leviathan']; art = {n: small(read(n), keep(n)) for n in names}; pins = {n: [round(v * keep(n), 1) for v in R['art'][n]['pivot']] + [round(1 / keep(n), 4)] for n in names}
+    # The lit spines: only the part of the picture that has something, with its pin where it was.
+    for n in names:
+        if n.endswith('-luz'): x, y, u, v = art[n].getchannel('A').point(lambda v: 255 if v > 5 else 0).getbbox(); art[n] = art[n].crop((x, y, u, v)); pins[n][:2] = [round(pins[n][0] - x, 1), round(pins[n][1] - y, 1)]
+    art['burbuja'] = bubble(); art['corriente'] = flow(); art.update(rocks())
     x = y = row = 0; where = {}
     for n in sorted(art, key=lambda n: -art[n].height):
         w, h = art[n].size
@@ -45,13 +49,15 @@ def main():
     big = Image.new('RGBA', (WIDE, y + row))
     for n, (px, py, _, _) in where.items(): big.paste(art[n], (px, py))
     big.save(ROOT / 'src/art/giants/leviathan.webp', quality=90, alpha_quality=96, method=5); at = ROOT / 'src/art/pieces.json'; all = json.load(open(at)); all['giants/leviathan'] = where; json.dump(all, open(at, 'w'), indent=0, separators=(',', ':'))
+    first = min(v['delay'] for v in R['emission'].values()); span = max(v['delay'] for v in R['emission'].values()) - first
     chain = lambda k: [[p['id'], *p['at']] for p in R['chains'][k]]; J = lambda v: json.dumps(v, separators=(',', ':'))
     open(ROOT / 'src/data/leviathan-rig.js', 'w', encoding='utf-8').write(f"""// Written by scripts/leviathan.py from the author's package: how the Leviathan is put together, in the pixels of its sheet.
-// `pins`: of each piece, where its pin is, in its own picture, and how much that picture was reduced. `body`, `near`, `far`: the pieces in their order, each with the place of its pin. `local`: where the head and the two arms are pinned, and their scale. `eye`: in the picture of the head before it was reduced, as `skull`, its pin. `opening`, `rest`: how much the skull and the jaw turn when it opens its mouth.
+// `pins`: of each piece, where its pin is, in its own picture, and how much that picture was reduced. `body`, `near`, `far`: the pieces in their order, each with the place of its pin. `local`: where the head and the two arms are pinned, and their scale. `eye`: in the picture of the head before it was reduced, as `skull`, its pin. `opening`, `rest`: how much the skull and the jaw turn when it opens its mouth. `spines`: of each piece that lights up, when, from 0 (the tail) to 1 (the crown), and where it shines the most: x and y from its pin, and how far.
 export const LEVIATHAN_RIG = {{
   pins: {J(pins)},
   body: {J(chain('body'))}, near: {J(chain('near'))}, far: {J(chain('far'))},
   local: {J({k: R['local'][k] for k in ('head', 'near', 'far')})}, eye: {J(R['eye'][:2])}, skull: {J(R['art']['cabeza']['pivot'])}, opening: {J(R['opening'])}, rest: {R['rest']},
+  spines: {J({k: [round((v['delay'] - first) / span, 3), *[[round(x - R['art'][k]['pivot'][0]), round(y - R['art'][k]['pivot'][1]), r] for x, y, r in v['peak']]] for k, v in R['emission'].items()})},
 }};
 """); print(big.size, (ROOT / 'src/art/giants/leviathan.webp').stat().st_size)
 if __name__ == '__main__': main()

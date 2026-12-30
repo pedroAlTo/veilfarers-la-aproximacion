@@ -2,9 +2,9 @@
 import { createMusic } from './music.js';
 import { createSampler, config, reread } from './samples.js';
 import { retune } from '../data/music.js';
-const PRESS = new Set(['click', 'hover', 'back', 'toggle', 'nope']);
+const PRESS = new Set(['click', 'hover', 'back', 'toggle', 'nope', 'letter']);
 export function createAudio() {
-  // `desk` is the sound of the menus: it goes on when the game stops.
+  // `desk` is the sound of the menus, and of the text: it goes on when the game stops.
   let ctx, master, sampler, desk, click, tap, muted = false; const music = createMusic(), level = { music: 3, effects: 3 }, kept = (key, v) => { try { if (v == null) return localStorage.getItem('vf-aprox-' + key); localStorage.setItem('vf-aprox-' + key, v); } catch { /* storage can be blocked */ } return null; };
   muted = kept('mute') === '1'; for (const k in level) if (/^[0-4]$/.test(kept('vol-' + k))) level[k] = +kept('vol-' + k);
   function mix() { music.level(muted ? 0 : level.music / 3); const v = muted ? 0 : .5 * level.effects / 3; if (master) master.gain.value = v; if (desk) desk.gain.value = v; } mix();

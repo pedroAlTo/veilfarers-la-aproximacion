@@ -1,0 +1,13 @@
+/* The tier of each ship and each upgrade (data/tiers.js): a thin border in its colour, that shines in two of its corners and fades between them. Nothing else changes, so that it can be read without looking for it.
+   They are the colours of the rarities, a little calmer. What has no tier keeps the old gold of the metal kit (brand.css). */
+[data-tier="1"]{--tier:#5b9fe8}[data-tier="2"]{--tier:#ad78ea}[data-tier="3"]{--tier:#ecb84e}[data-tier="4"]{--tier:#c4f6fb}
+#menu.kit .tile[data-tier]{outline:0}
+#menu.kit .tile[data-tier]:after,.build>div[data-tier]:after,.glass[data-tier]:after{content:"";display:block;position:absolute;inset:-.8rem;z-index:1;background:none;clip-path:none;pointer-events:none;border:1px solid var(--tier);border-image:linear-gradient(125deg,var(--tier),color-mix(in srgb,var(--tier) 26%,#0000) 34% 66%,var(--tier)) 1}
+#menu.kit .tile[data-tier][aria-pressed=true]:after{border-image:none;box-shadow:inset 0 0 1.4rem color-mix(in srgb,var(--tier) 24%,#0000)}
+#menu.kit .shut[data-tier]:after{opacity:.5}
+.build>div[data-tier]{position:relative}.build>div[data-tier]:after{inset:-.4rem}
+.glass[data-tier]:after{inset:-.9rem}
+.rung{display:inline-block;margin-left:1.2rem;padding-left:1.3rem;border-left:1px solid color-mix(in srgb,var(--tier) 55%,#0000);color:var(--tier);font-weight:800}
+.step .mk[data-tier]{border-color:var(--tier);color:var(--tier)}
+/* On board: under the number, only a line. */
+#kit span[data-tier]:after{content:"";position:absolute;inset:4px;pointer-events:none;border:1px solid var(--tier);border-image:linear-gradient(125deg,var(--tier),color-mix(in srgb,var(--tier) 22%,#0000) 38% 62%,var(--tier)) 1}

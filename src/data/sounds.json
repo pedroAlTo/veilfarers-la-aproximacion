@@ -182,5 +182,18 @@
 "blackout": [["minimize_005",0.5,0.4],["over",0.4,0.6,2]],
 "hum": [["thruster",0.32,0.5],["maximize_005",0.16,0.6]],
 "open": [["boom",0.3,0.8,1.2],["maximize_005",0.2,0.8,0,0,0.1]],
-"lampout": [["glass_002",0.4,0.6],["exp_escombros",0.35,1.1],["minimize_005",0.3,0.5,0,0,0.2]]
+"lampout": [["glass_002",0.4,0.6],["exp_escombros",0.35,1.1],["minimize_005",0.3,0.5,0,0,0.2]],
+"sigh": [["exp_grande",0.26,0.9,0.9],["laser4",0.17,0.45],["thruster",0.22,0.75,0.8]],
+"letter:hero": [["letra_cuarto",0.085,1]],
+"letter:heroine": [["letra_cuarto",0.075,1.42]],
+"letter:synthetic": [["letra_cuadrada",0.06,0.94]],
+"letter:kryx": [["letra_cuadrada",0.1,0.5]],
+"letter:kryllian": [["letra_triangulo",0.13,1.9]],
+"letter:pilot": [["letra_triangulo",0.17,0.84]],
+"letter:rift-spinner": [["letra_pulso",0.06,0.75],["letra_triangulo",0.07,1.5,0,0,0.018]],
+"letter:captain": [["letra_cuadrada",0.085,0.67]],
+"letter:contact": [["letra_triangulo",0.13,1.34],["letra_pulso",0.02,2.68]],
+"letter:corsair": [["letra_pulso",0.095,0.6]],
+"letter:devourer": [["letra_ruido",0.05,0.45,0,0.12]],
+"letter:machine": [["letra_ruido",0.045,1.1]]
 }

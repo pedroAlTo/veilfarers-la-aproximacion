@@ -3,7 +3,7 @@
 //   `n`: how many. `fan`: angle they open, `rows`: distance between them, `ring`: all around. `beat`: seconds between one and the next. `from`: 'roof', 'floor' or 'sides', instead of the nose.
 //   `dmg`: part of LANE.wave.dmg that each one deals. `r`: size. `v`: speed. `look`: crescent, orb, comet or blade. `tone`: its light.
 //   `home`: turns towards enemies. `sway`: goes up and down. `back`: comes back. `grow`: gets larger. `slow`: brakes. `life`: seconds, and `pop`: what it bursts into then, or when it hits. `drag`: pulls enemies in.
-//   `beam`: a ray that stays lit: its seconds; `rows` and `sweep` move it.
+//   `beam`: a ray that stays lit: its seconds; `rows` and `sweep` move it. `breath`: it looks like the breath of the Leviathan (draw/umbra-show.js).
 //   `heal`: part of the hull. `safe`: seconds untouchable. `mend`: seconds taken off the wait for the shield. `clear`: erases every bullet.
 const s = (name, text, ...parts) => ({ name, text, parts }), c = (n, dmg, o = {}) => ({ n, dmg, v: 540, r: 10, look: 'comet', tone: 'cyan', ...o });
 export const CHARGED = {
@@ -75,6 +75,7 @@ export const CHARGED = {
   trench: s('Rising Tide', 'A slow tide that swallows shots', c(1, .9, { v: 210, r: 26, grow: 24, look: 'orb', tone: 'green', drag: 120, again: .35, life: 2 }), { clear: true }),
   admiral: s('Full Broadside', 'Three rows of heavy shells', c(3, .3, { rows: 34, r: 15, tone: 'orange' }), c(6, .16, { rows: 24, beat: .06, v: 460, r: 11, look: 'orb', tone: 'rose' })),
   goliath: s('Dreadnought Salvo', 'Ten missiles behind a shell', c(1, .6, { v: 460, r: 22, look: 'orb', tone: 'orange', pop: c(8, .1, { ring: true, tone: 'orange' }) }), c(10, .09, { fan: 1.6, beat: .04, v: 280, home: 5, r: 8, tone: 'orange' })),
+  umbra: s('Heir of the Deep', 'Its spines light up while it charges; the breath crosses the screen', { beam: 1.3, w: 27, dmg: 1.9, tone: 'violet', breath: true }),
   titan: s('Rift Breath', 'Three rifts that tear on their way', c(3, .24, { fan: .45, v: 250, r: 24, look: 'orb', tone: 'violet', drag: 90, again: .3, life: 2 })),
   sentinel: s('Lost Second', 'A wave now, and the same one later', c(2, .5, { beat: .7, v: 620, r: 28, look: 'crescent' }), { mend: 8 }),
   heart: s('Palpitation', 'Two beats that hit everything near', c(10, .16, { ring: true, v: 420, r: 13, look: 'orb', tone: 'rose' }), c(3, .28, { beat: .25, v: 480, r: 24, look: 'crescent', tone: 'rose' }), { heal: .05 }),

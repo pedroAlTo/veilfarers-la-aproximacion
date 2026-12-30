@@ -1,10 +1,12 @@
 // The powers of the ships that were bosses (data/flagships.js), and what they do by themselves.
-import { FOES } from '../data/index.js';
+import { FOES, SPINES } from '../data/index.js';
 import { emit, strike, blast, closest } from './game.js';
 import { heal } from './gear.js';
 import { put, shot, ray, inside, clear, chill, freeze, stun, ignite, poison, away, small, thick, throwAt, strength } from './tools.js';
 const TAU = Math.PI * 2, rnd = (g, n) => (g.rng() - .5) * n, front = p => p.dir > 0 ? 0 : Math.PI;
 const down = (g, x, y, w, dmg, tone, then) => ray(g, { x, y: y - g.view.h - 60, a: Math.PI / 2, len: g.view.h * 2 + 160, w, dmg, id: 'nova', tone, life: .28, through: true, quiet: true, then });
+// The breath of Umbra: whoever is ahead, at any distance, and every bullet on its way. Its light is drawn by draw/umbra-show.js.
+function breathe(g, { wide, dmg }) { const p = g.player, x = p.x + p.dir * SPINES.mouth; ray(g, { x, y: p.y, a: front(p), len: g.view.w * 2, w: wide, dmg: dmg * strength(g), id: 'nova', tone: null, through: true, quiet: true }); for (const b of g.bullets) if ((b.x - x) * p.dir > 0 && Math.abs(b.y - p.y) < wide + 4) b.gone = true; }
 export const FLAG_POWERS = {
   // The green light looks first; where it has looked, the gates fall.
   ninth(g, s, beat) { const p = g.player, a = front(p); ray(g, { x: p.x + p.dir * 30, y: p.y, a: a + Math.sin(s.t * 5) * .3, len: 260, w: 5, dmg: 1.6 * strength(g), id: 'nova', tone: 'green', life: .1, through: true, quiet: true }); if (!beat(.8)) return; const x = p.x + p.dir * (90 + (s.n = (s.n || 0) + 1) % 3 * 70); down(g, x, p.y, 26, 104 * strength(g), 'gold', f => stun(f, .8)); emit(g, 'clank'); },
@@ -21,6 +23,7 @@ export const FLAG_POWERS = {
   goliath(g, s, beat) { const p = g.player, W = g.view.w * .95; if (!beat(.1)) return; const n = s.n = (s.n || 0) + 1, u = (n % 14) / 13; if (n % 14 === 1) s.row = rnd(g, g.view.h * 1.1); blast(g, p.x + p.dir * (u * 2 - 1) * W, p.y + (s.row || 0) + rnd(g, 30), 58, 74 * strength(g), 'nova'); },
   titan(g, s, beat) { const p = g.player; if (beat(.24)) put(g, 'zone', { look: 'void', id: 'nova', x: p.x + p.dir * 40, y: p.y, ...throwAt(front(p) + rnd(g, .5), 230), r: 42, life: 1.7, gap: .16, pull: 60, from: 90, eats: true, dmg: 21 * strength(g) }); },
   sentinel(g, s, beat) { const p = g.player; clear(g, p.x, p.y, 120); inside(g, p.x, p.y, 330, f => stun(f, .3)); if (beat(.5)) put(g, 'wave', { look: 'star', id: 'nova', x: p.x, y: p.y, with: p, reach: 330, life: .45, dmg: 42 * strength(g), quiet: true }); },
+  umbra(g, s, beat) { const B = SPINES.breath, p = g.player; if (!s.on) { s.on = 1; g.spines = 0; g.sigh = null; emit(g, 'seacharge', { x: p.x, y: p.y }); } if (s.t < B.from) { clear(g, p.x, p.y, 44); return; } if (s.on === 1) { s.on = 2; emit(g, 'seabreath', { x: p.x + p.dir * SPINES.mouth, y: p.y, own: true }); } if (s.t < B.to && beat(SPINES.gap)) breathe(g, B); },
   heart(g, s, beat) { const p = g.player; if (!beat(.72)) return; heal(g, 3); emit(g, 'beat', { k: .9 }); put(g, 'wave', { look: 'fire', id: 'nova', x: p.x, y: p.y, with: p, reach: 250, life: .5, dmg: 60 * strength(g), clears: true, quiet: true, then: f => away(g, f, p.x, p.y, 20) }); },
 };
 // How much more a hit does, by whom it finds; how much more all of them do; and how much sooner it fires.
@@ -32,12 +35,14 @@ export function fallen(g, f) {
   const i = FOES[f.kind]; if (g.ship === 'titan' && (i.elite || i.boss)) heal(g, 25); if (!i.xp) return;
   if (g.ship === 'breaker' && g.rng() < 1 / 7) for (let k = 0; k < 5; k++) shot(g, { look: 'hot', id: 'nova', x: f.x, y: f.y, ...throwAt(g.rng() * TAU, 330), r: 4, life: .7, dmg: 18 * strength(g), quiet: true });
   if (g.ship === 'systole' && (g.pulse = (g.pulse || 0) + 1) % 12 === 0) { emit(g, 'beat', { k: .5 }); put(g, 'wave', { look: 'fire', id: 'nova', x: g.player.x, y: g.player.y, with: g.player, reach: 130, life: .4, dmg: 34 * strength(g), quiet: true }); }
+  if (g.ship === 'umbra' && !g.special && !g.sigh && g.time - (g.kindled ?? -9) >= SPINES.each) { g.kindled = g.time; g.spines = (g.spines || 0) + 1; if (g.spines >= SPINES.n) { g.sigh = { t: 0, beat: 0 }; emit(g, 'sigh', { x: g.player.x, y: g.player.y }); } }
   if (g.ship === 'wasp' && g.rng() < .1) put(g, 'zone', { look: 'acid', id: 'nova', x: f.x, y: f.y, r: 30, life: 3, gap: .4, dmg: 7 * strength(g), then: o => chill(o, .6) });
 }
 export function broken(g) { const p = g.player; if (g.ship === 'goliath') { put(g, 'wave', { look: 'star', id: 'nova', x: p.x, y: p.y, reach: 170, life: .5, dmg: 55 * strength(g), clears: true, then: f => { if (small(f)) away(g, f, p.x, p.y, 40); } }); emit(g, 'collapse', { x: p.x, y: p.y }); } }
 export function flagHabits(g, dt) {
   const p = g.player, wait = secs => { if ((g.tick = (g.tick ?? secs) - dt) > 0) return false; g.tick = secs; return true; };
   if (g.ship === 'heart') { if (wait(.5)) { let n = 0; inside(g, p.x, p.y, 300, f => { if (FOES[f.kind].xp) n++; }); g.crowd = Math.min(1, n / 20); } }
+  else if (g.ship === 'umbra') { const s = g.sigh; if (!s) return; if (s.t >= s.beat) { s.beat += SPINES.gap; breathe(g, SPINES.sigh); } if ((s.t += dt) >= SPINES.sigh.life) { g.sigh = null; g.spines = 0; } }
   else if (g.ship === 'boreal') { if (wait(.25)) inside(g, p.x, p.y, 95, f => chill(f, .5)); }
   else if (g.ship === 'admiral') { if (wait(4)) { const f = closest(g, p.x, p.y, 380); if (!f) { g.tick = .5; return; } for (const k of [-1, 0, 1]) shot(g, { look: 'shell', id: 'nova', x: p.x + k * 14, y: p.y - 14, ...throwAt(Math.atan2(f.y - p.y + 14, f.x - p.x) + k * .09, 380), r: 6, life: 1.4, dmg: 34 * strength(g), blast: 36 }); emit(g, 'flare', { x: p.x, y: p.y }); } }
   else if (g.ship === 'vespera' && wait(2)) { let b = null, d = 150 ** 2; for (const q of g.bullets) { const e = (q.x - p.x) ** 2 + (q.y - p.y) ** 2; if (!q.gone && e < d) { d = e; b = q; } } if (!b) { g.tick = .15; return; } b.gone = true; shot(g, { look: 'bolt', id: 'nova', x: b.x, y: b.y, ...throwAt(Math.atan2(-b.vy, -b.vx), 460), r: 5, life: 1.4, pierce: 2, dmg: 40 * strength(g) }); emit(g, 'reflect', { x: b.x, y: b.y }); }

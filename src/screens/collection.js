@@ -1,5 +1,5 @@
 // Everything that has been carried at least once, over all the runs. What has never been carried stays hidden.
-import { WEAPONS, MODULES, FUSIONS, PERKS, AMPS, AMP_TOP, MAX_LEVEL, OWN_TOP, TOP_RANK, OPENS, tierOf } from '../data/index.js';
+import { WEAPONS, MODULES, FUSIONS, PERKS, AMPS, AMP_TOP, MAX_LEVEL, OWN_TOP, TOP_RANK, OPENS, ROMAN, tierOf, gradeOf, perkGrade } from '../data/index.js';
 import { CAT, bar, ticks, scope } from './common.js';
 export function createCollection(ui) {
   const { log, icon } = ui; let tab = 0, item = 0;
@@ -13,13 +13,14 @@ export function createCollection(ui) {
       ['Amplifiers', 'Amplifier', Object.entries(AMPS).map(([id, a]) => ({ id, name: a.name, text: a.text + (a.echo ? ' Each level reaches farther.' : ' It takes about two levels to double.'), n: t[id], max: AMP_TOP, how: 'Carry this amplifier in a run to see it here.' }))],
       ['Workshop', 'Permanent upgrade', Object.entries(PERKS).map(([id, p]) => ({ id, name: p.name, text: p.say, n: log.level(id), max: p.max, set: 'perk-', own: true, how: 'Buy this upgrade in the workshop.' }))]];
   }
-  const tile = (q, i) => q.n ? `<button class="tile find" data-item="${i}" aria-pressed="${i === item}">${icon(q.id, q.set)}<b>${q.name}</b></button>` : `<button class="tile find hidden" data-item="${i}" aria-pressed="${i === item}" aria-label="Not found yet"><i>?</i><b>Not found yet</b></button>`;
-  const sheet = (q, kind) => `<small>${kind} / ${String(item + 1).padStart(2, '0')}</small>${scope(q.n ? icon(q.id, q.set) : '<b>?</b>')}<h2>${q.n ? q.name : 'Not found yet'}</h2><div class="facts"><p>${q.n ? q.text : q.how}</p>${q.n && q.of ? `<p class="recipe">${q.of.map(id => `<span>${icon(id)}${CAT(id).name}</span>`).join('<b>+</b>')}</p>` : ''}${q.n && q.max > 1 ? `${ticks(q.n, q.max)}<small>${q.own ? 'Level' : 'Best level'} ${q.n} / ${q.max}</small>` : ''}</div>`;
+  const grade = q => q.set === 'perk-' ? perkGrade(q.id) : gradeOf(q.set === 'evo-' ? 'evo_' + q.id : q.id);
+  const tile = (q, i) => q.n ? `<button class="tile find" data-tier="${grade(q)}" data-item="${i}" aria-pressed="${i === item}">${icon(q.id, q.set)}<b>${q.name}</b></button>` : `<button class="tile find hidden" data-item="${i}" aria-pressed="${i === item}" aria-label="Not found yet"><i>?</i><b>Not found yet</b></button>`;
+  const sheet = (q, kind) => `<small>${kind} / ${String(item + 1).padStart(2, '0')}${q.n ? `<b class="rung">Tier ${ROMAN[grade(q)]}</b>` : ''}</small>${scope(q.n ? icon(q.id, q.set) : '<b>?</b>')}<h2>${q.n ? q.name : 'Not found yet'}</h2><div class="facts"><p>${q.n ? q.text : q.how}</p>${q.n && q.of ? `<p class="recipe">${q.of.map(id => `<span>${icon(id)}${CAT(id).name}</span>`).join('<b>+</b>')}</p>` : ''}${q.n && q.max > 1 ? `${ticks(q.n, q.max)}<small>${q.own ? 'Level' : 'Best level'} ${q.n} / ${q.max}</small>` : ''}</div>`;
   return {
     get tab() { return tab; }, set tab(i) { tab = i; item = 0; }, get item() { return item; }, set item(i) { item = i; },
     html() {
       const all = shelves(), have = list => list.filter(q => q.n).length, [, kind, list] = all[tab], sum = f => all.reduce((n, s) => n + f(s[2]), 0);
-      return `<div class="deck">${bar('Upgrades', `${sum(have)} / ${sum(l => l.length)} found`, 'collectback', log.totals.cores)}<div class="tabs">${all.map(([name,, l], i) => `<button class="tile" data-tab="${i}" aria-pressed="${i === tab}">${name} <small>${have(l)}/${l.length}</small></button>`).join('')}</div><div class="split"><div class="grid finds" data-scroll>${list.map(tile).join('')}</div><aside class="glass">${sheet(list[item], kind)}</aside></div></div>`;
+      return `<div class="deck">${bar('Upgrades', `${sum(have)} / ${sum(l => l.length)} found`, 'collectback', log.totals.cores)}<div class="tabs">${all.map(([name,, l], i) => `<button class="tile" data-tab="${i}" aria-pressed="${i === tab}">${name} <small>${have(l)}/${l.length}</small></button>`).join('')}</div><div class="split"><div class="grid finds" data-scroll>${list.map(tile).join('')}</div><aside class="glass"${list[item].n ? ` data-tier="${grade(list[item])}"` : ''}>${sheet(list[item], kind)}</aside></div></div>`;
     },
   };
 }

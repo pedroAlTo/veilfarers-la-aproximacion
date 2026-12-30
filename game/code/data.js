@@ -964,11 +964,12 @@ define(['exports'], (function (exports) { 'use strict';
   };
 
   // Written by scripts/leviathan.py from the author's package: how the Leviathan is put together, in the pixels of its sheet.
-  // `pins`: of each piece, where its pin is, in its own picture, and how much that picture was reduced. `body`, `near`, `far`: the pieces in their order, each with the place of its pin. `local`: where the head and the two arms are pinned, and their scale. `eye`: in the picture of the head before it was reduced, as `skull`, its pin. `opening`, `rest`: how much the skull and the jaw turn when it opens its mouth.
+  // `pins`: of each piece, where its pin is, in its own picture, and how much that picture was reduced. `body`, `near`, `far`: the pieces in their order, each with the place of its pin. `local`: where the head and the two arms are pinned, and their scale. `eye`: in the picture of the head before it was reduced, as `skull`, its pin. `opening`, `rest`: how much the skull and the jaw turn when it opens its mouth. `spines`: of each piece that lights up, when, from 0 (the tail) to 1 (the crown), and where it shines the most: x and y from its pin, and how far.
   const LEVIATHAN_RIG = {
-    pins: {"cabeza":[285.8,517.5,1.3333],"mandibula":[207.8,72.8,1.3333],"01-garganta":[98,310,1.0],"02-nuca":[234,276,1.0],"03-pecho":[228,195,1.0],"04-torax":[238,200,1.0],"05-cintura":[318,119,1.0],"06-vientre":[420,101,1.0],"07-pedunculo":[315,103,1.0],"08-curva":[154,112,1.0],"09-extremo":[134,95,1.0],"10-aleta-caudal":[121,311,1.0],"hombro":[243.6,150.6,1.6667],"antebrazo":[349.2,178.2,1.6667],"garra":[208.8,37.2,1.6667],"hombro-fondo":[148.7,84.8,2.381],"antebrazo-fondo":[266.7,58.0,2.381],"garra-fondo":[203.3,31.9,2.381],"01-garganta-luz":[49.0,155.0,2.0],"02-nuca-luz":[117.0,138.0,2.0],"cabeza-luz":[190.5,345.0,2.0],"mandibula-luz":[138.5,48.5,2.0]},
+    pins: {"cabeza":[285.8,517.5,1.3333],"mandibula":[207.8,72.8,1.3333],"01-garganta":[98,310,1.0],"02-nuca":[234,276,1.0],"03-pecho":[228,195,1.0],"04-torax":[238,200,1.0],"05-cintura":[318,119,1.0],"06-vientre":[420,101,1.0],"07-pedunculo":[315,103,1.0],"08-curva":[154,112,1.0],"09-extremo":[134,95,1.0],"10-aleta-caudal":[121,311,1.0],"hombro":[243.6,150.6,1.6667],"antebrazo":[349.2,178.2,1.6667],"garra":[208.8,37.2,1.6667],"hombro-fondo":[148.7,84.8,2.381],"antebrazo-fondo":[266.7,58.0,2.381],"garra-fondo":[203.3,31.9,2.381],"10-aleta-caudal-luz":[51.8,245.8,1.25],"09-extremo-luz":[10.2,63.0,1.25],"08-curva-luz":[120.2,69.6,1.25],"07-pedunculo-luz":[249.0,61.4,1.25],"06-vientre-luz":[333.0,77.8,1.25],"05-cintura-luz":[105.4,78.2,1.25],"04-torax-luz":[-5.6,157.0,1.25],"03-pecho-luz":[-86.6,153.0,1.25],"02-nuca-luz":[36.2,216.8,1.25],"01-garganta-luz":[-19.6,245.0,1.25],"cabeza-luz":[156.8,517.5,1.3333]},
     body: [["01-garganta",231,312],["02-nuca",446,278],["03-pecho",636,345],["04-torax",773,524],["05-cintura",767,738],["06-vientre",556,890],["07-pedunculo",341,1029],["08-curva",185,1272],["09-extremo",270,1396],["10-aleta-caudal",438,1467]], near: [["hombro",458,248],["antebrazo",821,522],["garra",387,809]], far: [["hombro-fondo",1172,223],["antebrazo-fondo",1005,549],["garra-fondo",548,607]],
     local: {"head":[153,342,0.535],"near":[559,331,0.436],"far":[426,357,0.292]}, eye: [241,629], skull: [381,690], opening: [0.068,-0.62], rest: 0.32,
+    spines: {"10-aleta-caudal":[0.0,[327,-217,143],[318,-16,121]],"09-extremo":[0.1,[116,-46,60]],"08-curva":[0.2,[-120,19,121]],"07-pedunculo":[0.3,[-258,-3,120],[-20,75,80]],"06-vientre":[0.4,[-271,-24,123],[-23,175,129]],"05-cintura":[0.5,[145,213,158],[-11,216,85]],"04-torax":[0.6,[191,31,152]],"03-pecho":[0.7,[287,-104,135]],"02-nuca":[0.8,[172,-179,127]],"01-garganta":[0.9,[137,-222,111]],"cabeza":[1.0,[90,-460,174],[381,-508,214],[540,-318,136]]},
   };
 
   // Written by scripts/honey.py from the author's kit: size, pivot and radius of the bulb of each piece, in pixels of its picture.
@@ -1211,7 +1212,7 @@ define(['exports'], (function (exports) { 'use strict';
   //   `n`: how many. `fan`: angle they open, `rows`: distance between them, `ring`: all around. `beat`: seconds between one and the next. `from`: 'roof', 'floor' or 'sides', instead of the nose.
   //   `dmg`: part of LANE.wave.dmg that each one deals. `r`: size. `v`: speed. `look`: crescent, orb, comet or blade. `tone`: its light.
   //   `home`: turns towards enemies. `sway`: goes up and down. `back`: comes back. `grow`: gets larger. `slow`: brakes. `life`: seconds, and `pop`: what it bursts into then, or when it hits. `drag`: pulls enemies in.
-  //   `beam`: a ray that stays lit: its seconds; `rows` and `sweep` move it.
+  //   `beam`: a ray that stays lit: its seconds; `rows` and `sweep` move it. `breath`: it looks like the breath of the Leviathan (draw/umbra-show.js).
   //   `heal`: part of the hull. `safe`: seconds untouchable. `mend`: seconds taken off the wait for the shield. `clear`: erases every bullet.
   const s = (name, text, ...parts) => ({ name, text, parts }), c = (n, dmg, o = {}) => ({ n, dmg, v: 540, r: 10, look: 'comet', tone: 'cyan', ...o });
   const CHARGED = {
@@ -1283,6 +1284,7 @@ define(['exports'], (function (exports) { 'use strict';
     trench: s('Rising Tide', 'A slow tide that swallows shots', c(1, .9, { v: 210, r: 26, grow: 24, look: 'orb', tone: 'green', drag: 120, again: .35, life: 2 }), { clear: true }),
     admiral: s('Full Broadside', 'Three rows of heavy shells', c(3, .3, { rows: 34, r: 15, tone: 'orange' }), c(6, .16, { rows: 24, beat: .06, v: 460, r: 11, look: 'orb', tone: 'rose' })),
     goliath: s('Dreadnought Salvo', 'Ten missiles behind a shell', c(1, .6, { v: 460, r: 22, look: 'orb', tone: 'orange', pop: c(8, .1, { ring: true, tone: 'orange' }) }), c(10, .09, { fan: 1.6, beat: .04, v: 280, home: 5, r: 8, tone: 'orange' })),
+    umbra: s('Heir of the Deep', 'Its spines light up while it charges; the breath crosses the screen', { beam: 1.3, w: 27, dmg: 1.9, tone: 'violet', breath: true }),
     titan: s('Rift Breath', 'Three rifts that tear on their way', c(3, .24, { fan: .45, v: 250, r: 24, look: 'orb', tone: 'violet', drag: 90, again: .3, life: 2 })),
     sentinel: s('Lost Second', 'A wave now, and the same one later', c(2, .5, { beat: .7, v: 620, r: 28, look: 'crescent' }), { mend: 8 }),
     heart: s('Palpitation', 'Two beats that hit everything near', c(10, .16, { ring: true, v: 420, r: 13, look: 'orb', tone: 'rose' }), c(3, .28, { beat: .25, v: 480, r: 24, look: 'crescent', tone: 'rose' }), { heal: .05 }),
@@ -1724,6 +1726,7 @@ define(['exports'], (function (exports) { 'use strict';
   // What makes each ship different in the metal, before its weapons: how fast it is, how much shield it carries, and what it takes.
   //   `speed`: times the common speed. `shield`: cells of CELL points each. `armour`: what every hit loses. `screen`: part of each bullet that its shield turns away.
   //   `mend`: how much faster its shield comes back. `evolved`: the weapon it brings already evolved, that takes no place.
+  //   `tier`: from 1 to 4. Without one, ships.js works it out of the bars; here goes the one of whoever is worth more than its bars say.
   const t = (speed, shield, armour = 0, more = {}) => ({ speed, shield, armour, screen: 0, mend: 1, evolved: null, ...more });
   const TRAITS = {
     vanguard: t(1, 1.4, 1), skarrh: t(1.1, 1, 1), solaris: t(1, 1), weaver: t(1, 1.4), prism: t(1.05, 1.6, 0, { mend: 1.3 }), tempest: t(1.12, 1.2), eclipse: t(1.16, 1, 0, { screen: .3 }), cryos: t(1.04, 1.5),
@@ -1732,18 +1735,18 @@ define(['exports'], (function (exports) { 'use strict';
     // The quick ones: next to nothing between them and the void.
     phantom: t(1.32, .8), seraph: t(1.26, 1), ronin: t(1.26, .8), racer: t(1.5, .7), dragonfly: t(1.36, .8), raven: t(1.3, .8), triplane: t(1.24, 1), mantis: t(1.22, 1.1, 1), helios: t(1.2, 1), prismatic: t(1.12, 1.4), ribbon: t(1.2, 1.1), crane: t(1.24, 1), eagle: t(1.18, 1.2),
     // Those of the shield.
-    nacre: t(1.08, 2.4, 0, { mend: 1.8 }), ouroboros: t(.94, 2.4, 0, { mend: 1.3 }), chronos: t(1.02, 1.6, 0, { mend: 1.6 }), legion: t(1.04, 1.8), bubble: t(1, 2.4, 0, { mend: 1.4 }), bloom: t(.98, 1.6, 1), devourer: t(.98, 1, 3), angler: t(1, 1.6, 1), obelisk: t(.96, 2.2, 2), railgun: t(1, 1.2, 1),
+    nacre: t(1.08, 2.4, 0, { mend: 1.8 }), ouroboros: t(.94, 2.4, 0, { mend: 1.3 }), chronos: t(1.02, 1.6, 0, { mend: 1.6 }), legion: t(1.04, 1.8), bubble: t(1, 2.4, 0, { mend: 1.4 }), bloom: t(.98, 1.6, 1), devourer: t(.98, 1, 3, { tier: 3 }), angler: t(1, 1.6, 1), obelisk: t(.96, 2.2, 2), railgun: t(1, 1.2, 1),
     // Those that were bosses.
     ninth: t(.68, 2.6, 4, { screen: .4 }), breaker: t(.74, 1.4, 5), systole: t(1, 1.2, 2), vespera: t(1.28, 1.2, 0, { screen: .2 }), boreal: t(1.08, 1.6, 1), caldera: t(.94, 1.4, 3), dionaea: t(.98, 1.8, 1, { mend: 1.2 }), meridian: t(1, 2, 1), wasp: t(1.3, 1, 1), trench: t(.92, 1.6, 3),
-    admiral: t(.64, 2.6, 3, { screen: .5 }), goliath: t(.66, 3, 3, { screen: .3 }), titan: t(.9, 1.6, 3), sentinel: t(1.04, 2.2, 0, { mend: 1.4 }), heart: t(.86, 2, 2, { mend: 1.3 }),
+    admiral: t(.64, 2.6, 3, { screen: .5 }), goliath: t(.66, 3, 3, { screen: .3 }), titan: t(.9, 1.6, 3), sentinel: t(1.04, 2.2, 0, { mend: 1.4 }), heart: t(.86, 2, 2, { mend: 1.3 }), umbra: t(1.12, 2, 2),
     // Those of the houses, the peoples and the factions.
     amaranth: t(1.08, 1.8), joric: t(.86, 2.4, 2, { screen: .3 }), kurogane: t(1.18, 1, 1), solari: t(1.06, 2, 0, { mend: 1.3 }), valerius: t(1.04, 2.2, 0, { mend: 1.2 }), volkov: t(1.02, 1.2, 3), kaelen: t(1.04, 2, 1, { screen: .3 }),
     ailuran: t(1.3, 1, 0, { screen: .2 }), bloomstrider: t(1, 1.6, 1, { mend: 1.2 }), celestiari: t(1.2, 1.4, 0, { mend: 1.4 }), ethereal: t(1.22, 1.2), human: t(1.1, 1.4, 1), kryllian: t(.76, 1.6, 5), kryx: t(1.16, 1.2, 1), riftspinner: t(1.06, 1.6, 0, { screen: .2 }), synthetic: t(1.04, 1.6, 1),
     freefleet: t(1.34, 1.2), explorers: t(1.08, 1.8, 1), solara: t(.9, 2, 2, { mend: 1.3 }), commerce: t(.74, 2.4, 3, { screen: .3 }),
     // Those of the endings of the story.
-    goshawk: t(1.14, 1.4, 2), swift: t(1.34, 1.2, 0, { screen: .2 }), aeon: t(1, 2, 1, { mend: 1.3 }),
+    goshawk: t(1.14, 1.4, 2, { tier: 3 }), swift: t(1.34, 1.2, 0, { screen: .2 }), aeon: t(1, 2, 1, { mend: 1.3 }),
     // Those that come with a weapon already evolved.
-    lancer: t(.96, 1, 0, { evolved: 'laser' }), orrery: t(1.02, 1.2, 0, { evolved: 'pearl' }), diamond: t(1.08, 1, 0, { evolved: 'arc' }), singularity: t(1.06, 1, 0, { evolved: 'field' }), rocket: t(1.08, 1.2, 1, { evolved: 'missile' }), dynamo: t(1, 1.2, 0, { evolved: 'pylon' }), comet: t(1.24, .8, 0, { evolved: 'cannon' }),
+    lancer: t(.96, 1, 0, { evolved: 'laser' }), orrery: t(1.02, 1.2, 0, { evolved: 'pearl' }), diamond: t(1.08, 1, 0, { evolved: 'arc', tier: 4 }), singularity: t(1.06, 1, 0, { evolved: 'field' }), rocket: t(1.08, 1.2, 1, { evolved: 'missile' }), dynamo: t(1, 1.2, 0, { evolved: 'pylon' }), comet: t(1.24, .8, 0, { evolved: 'cannon' }),
   };
 
   // Twenty more ships, with the same fields as those in ships.js. What they do is in rules/fleet.js and what their power looks like in draw/fleet-show.js.
@@ -1773,17 +1776,20 @@ define(['exports'], (function (exports) { 'use strict';
   };
 
   // The ships that were bosses. Each one joins the hangar when its boss falls for the first time, and none is ever adrift.
-  // `PRIZES`: ship and boss. The bosses that were already the picture of a ship give that ship; the other fifteen are here, with the same fields
+  // `PRIZES`: ship and boss. The bosses that were already the picture of a ship give that ship; the other sixteen are here, with the same fields
   // as those in ships.js. What they do is in rules/flagships.js. Their names, their powers and their numbers are a first idea: the author will tune them.
   const PRIZES = {
     claw: 'harvester', leviatan: 'gorger', hive: 'mandible', angler: 'shellback', magma: 'crucible', ironbore: 'oldshaft', singularity: 'oracle', cryos: 'observatory', bloom: 'nightbloom', ouroboros: 'orrery', obelisk: 'archivist', loco: 'turbine',
     mantis: 'kryx', scrap: 'colossus', nautilus: 'kraken', prismatic: 'quartz', orrery: 'engine',
-    ninth: 'bastion', breaker: 'quebranta', systole: 'sistole', vespera: 'vespera', boreal: 'boreal', caldera: 'caldera', dionaea: 'dionea', meridian: 'meridiano', wasp: 'vespa', trench: 'fosa', admiral: 'almirante', goliath: 'goliath', titan: 'titan', sentinel: 'sentinel', heart: 'heart',
+    ninth: 'bastion', breaker: 'quebranta', systole: 'sistole', vespera: 'vespera', boreal: 'boreal', caldera: 'caldera', dionaea: 'dionea', meridian: 'meridiano', wasp: 'vespa', trench: 'fosa', admiral: 'almirante', goliath: 'goliath', titan: 'titan', sentinel: 'sentinel', heart: 'heart', umbra: 'hydros',
   };
   // What opened them before: a record from then keeps the ships it had.
   const BEFORE = { claw: ['ship_claw', 1], leviatan: ['ship_leviatan', 1], hive: ['ship_hive', 1], angler: ['ship_angler', 1], magma: ['ship_magma', 1], ironbore: ['ship_ironbore', 1], singularity: ['ship_singularity', 1], cryos: ['done_harvest', 2], bloom: ['ship_bloom', 1], ouroboros: ['ship_ouroboros', 1], obelisk: ['ship_obelisk', 1], loco: ['missions', 12], mantis: ['done_courier', 2], scrap: ['ship_scrap', 1], nautilus: ['ship_nautilus', 1], prismatic: ['done_sabotage', 3], orrery: ['secrets', 24], mercy: ['ship_mercy', 1] };
-  // Up to 0.56.2 the Leviathan gave the ship of the Lurker: whoever won it that way keeps it. The Leviathan has no ship of its own yet.
+  // Up to 0.56.2 the Leviathan gave the ship of the Lurker: whoever won it that way keeps it. Since 0.59 the Leviathan gives its own, Umbra.
   const HEIRS = { shellback: 'hydros' };
+  // Umbra carries the nine spines of the Leviathan. `each`: the least time, in seconds, between two that light up by themselves. `sigh`: the breath it lets out when all nine are lit.
+  // `breath`: the one of its power: when the light has climbed them all, when it ends, and how wide it is to each side. `gap`: between one blow and the next. `mouth`: how far ahead of its middle.
+  const SPINES = { n: 9, each: .34, gap: .08, mouth: 29, sigh: { life: .62, wide: 13, dmg: 16 }, breath: { from: 1.1, to: 3.5, wide: 27, dmg: 54 } };
   const prize = id => ({ found: undefined, unlock: { stat: 'beat_' + PRIZES[id], need: 1, text: `Defeat ${FOES[PRIZES[id]].boss}` } });
   const FLAGSHIPS = {
     ninth: { name: 'Bastion IX', role: 'Security gate', tone: 'cyan', hull: 148, damage: 1, start: { cannon: 3, laser: 1 }, bars: [2, 6, 4], passive: '+30% damage to whoever stands right in front of it', power: { name: 'Access Denied', text: 'Five seconds: it scans what is ahead and brings its gates down on it.', life: 5 } },
@@ -1801,6 +1807,7 @@ define(['exports'], (function (exports) { 'use strict';
     titan: { name: 'Rift Titan', role: 'Beast of the abyss', tone: 'violet', hull: 126, damage: 1.05, start: { field: 3, cannon: 1 }, bars: [3, 5, 6], passive: 'Repairs 25 hull for each elite or boss it kills', power: { name: 'Abyssal Breath', text: 'Three seconds breathing rifts that roll forward and tear what they touch.', life: 3 } },
     sentinel: { name: 'Temporal Sentinel', role: 'Keeper of the hour', tone: 'cyan', hull: 100, damage: 1.03, start: { arc: 1, pearl: 1 }, bars: [4, 4, 5], passive: 'One hit in twenty stops the enemy for a second', power: { name: 'Stopped Clock', text: 'Three and a half seconds: whoever is around it stands still, and each tick hurts.', life: 3.5 } },
     heart: { name: 'Heart of the Devourer', role: 'It still beats', tone: 'rose', hull: 130, damage: 1, start: { field: 1, missile: 1 }, bars: [3, 5, 5], passive: 'Beats faster among many enemies: up to +25% fire rate', power: { name: 'Cardiac Storm', text: 'Five seconds of heartbeats that hurt everyone, erase bullets and repair 3 hull each.', life: 5 } },
+    umbra: { name: 'VF-76 Umbra', role: 'Heir of the abyss', tone: 'violet', hull: 128, damage: 1.08, start: { laser: 3, field: 1 }, bars: [5, 5, 6], passive: 'Its kills light its nine spines, one by one. With all nine lit, it breathes', power: { name: 'Nine Spines', text: 'The light climbs from its tail to its crown. Then it opens its mouth.', life: 3.7 } },
   };
 
   // The ships of the houses, the peoples and the factions of the Veil: one for each. Their pictures roll (art/wings, scripts/wings.py).
@@ -1892,8 +1899,10 @@ define(['exports'], (function (exports) { 'use strict';
   };
   for (const id in PRIZES) Object.assign(SHIPS[id], prize(id));
   // Its speed, its shield and its armour are in traits.js. The bars of the hangar, from 1 to 6, come from them: speed, hull, shield and attack.
+  // Its tier, from 1 to 4, is the sum of the four, and two more if it comes with an evolved weapon: from 13 on it is the second one, from 15 the third, and from 18 the fourth.
+  const SHIP_MARKS = [13, 15, 18]; const tierBy = s => 1 + SHIP_MARKS.filter(n => s.bars.reduce((a, b) => a + b, s.evolved ? 2 : 0) >= n).length;
   const mark = (v, a, b) => Math.max(1, Math.min(6, Math.round(1 + (v - a) / (b - a) * 5)));
-  for (const [id, s] of Object.entries(SHIPS)) { Object.assign(s, TRAITS[id]); s.bars = [mark(s.speed, .62, 1.4), mark(s.hull, 78, 150), mark(s.shield * (1 + s.screen), .7, 4), s.bars[2]]; }
+  for (const [id, s] of Object.entries(SHIPS)) { Object.assign(s, TRAITS[id]); s.bars = [mark(s.speed, .62, 1.4), mark(s.hull, 78, 150), mark(s.shield * (1 + s.screen), .7, 4), s.bars[2]]; s.tier ??= tierBy(s); }
 
   // A ship adrift is only a silhouette until it is touched. Then a light crosses it: seconds it takes (`at`, with time almost stopped)
   // and when it leaves for the hangar (`leave`). A ship already found is not on the map any more: its place holds the cores.
@@ -1921,6 +1930,15 @@ define(['exports'], (function (exports) { 'use strict';
   const perkCost = (id, level) => PERKS[id].costs?.[level] ?? Math.round(PERKS[id].cost * (1 + level * .8));
   // Cores that each thing leaves. They are kept even when the ship is lost.
   const CORES = { elite: 3, boss: 12, step: 1, mission: 4, wreck: 10, champ: .3, devourer: 60 };
+
+  // The tier of everything that can be flown or carried, from 1 to 4: blue, purple, gold and diamond, the same colours as the rarities. The screens draw a thin border with it (styles/tiers.css).
+  // Ships: `tier` in ships.js, out of their four bars, unless traits.js says another one.
+  // Weapons and modules bring theirs (arsenal.js). What is evolved is one above its weapon, and an evolution, one above the best of its two parts.
+  // The permanent upgrades, of the workshop and of the bench of the story: by what one of their levels costs, on average.
+  const TOP_TIER = 4, ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'], PERK_MARKS = [27, 41, 101]; // from this price on, tier 2, 3 and 4
+  const known$1 = new Map(), work = id => id.startsWith('evo_') ? 1 + (WEAPONS[id.slice(4)].tier || 1) : FUSIONS[id] ? 1 + Math.max(...FUSIONS[id].of.map(gradeOf)) : (WEAPONS[id] || MODULES[id])?.tier || 1;
+  function gradeOf(id) { if (!known$1.has(id)) known$1.set(id, Math.min(TOP_TIER, work(id))); return known$1.get(id); }
+  const perkGrade = id => { const { max } = PERKS[id]; let all = 0; for (let i = 0; i < max; i++) all += perkCost(id, i); return 1 + PERK_MARKS.filter(n => all / max >= n).length; };
 
   // The workshop of the story: Tikka's bench. It opens when the ship is lost and between one region and the next, and it is paid with gate tokens, which only exist in the story.
   // What is bought there stays for every run of the story, on top of what the other workshop gives: its names, words and pictures are those of PERKS.
@@ -2297,7 +2315,20 @@ define(['exports'], (function (exports) { 'use strict';
   "blackout": [["minimize_005",0.5,0.4],["over",0.4,0.6,2]],
   "hum": [["thruster",0.32,0.5],["maximize_005",0.16,0.6]],
   "open": [["boom",0.3,0.8,1.2],["maximize_005",0.2,0.8,0,0,0.1]],
-  "lampout": [["glass_002",0.4,0.6],["exp_escombros",0.35,1.1],["minimize_005",0.3,0.5,0,0,0.2]]
+  "lampout": [["glass_002",0.4,0.6],["exp_escombros",0.35,1.1],["minimize_005",0.3,0.5,0,0,0.2]],
+  "sigh": [["exp_grande",0.26,0.9,0.9],["laser4",0.17,0.45],["thruster",0.22,0.75,0.8]],
+  "letter:hero": [["letra_cuarto",0.085,1]],
+  "letter:heroine": [["letra_cuarto",0.075,1.42]],
+  "letter:synthetic": [["letra_cuadrada",0.06,0.94]],
+  "letter:kryx": [["letra_cuadrada",0.1,0.5]],
+  "letter:kryllian": [["letra_triangulo",0.13,1.9]],
+  "letter:pilot": [["letra_triangulo",0.17,0.84]],
+  "letter:rift-spinner": [["letra_pulso",0.06,0.75],["letra_triangulo",0.07,1.5,0,0,0.018]],
+  "letter:captain": [["letra_cuadrada",0.085,0.67]],
+  "letter:contact": [["letra_triangulo",0.13,1.34],["letra_pulso",0.02,2.68]],
+  "letter:corsair": [["letra_pulso",0.095,0.6]],
+  "letter:devourer": [["letra_ruido",0.05,0.45,0,0.12]],
+  "letter:machine": [["letra_ruido",0.045,1.1]]
   }
   ;
 
@@ -2422,6 +2453,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.RISE = RISE;
   exports.RIVAL = RIVAL;
   exports.ROAM = ROAM;
+  exports.ROMAN = ROMAN;
   exports.ROOT = ROOT;
   exports.ROOTS = ROOTS;
   exports.ROWS = ROWS;
@@ -2434,6 +2466,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.SHIPS = SHIPS;
   exports.SNARE = SNARE;
   exports.SNARES = SNARES;
+  exports.SPINES = SPINES;
   exports.STAGE = STAGE;
   exports.STAGES = STAGES;
   exports.STALK = STALK;
@@ -2470,11 +2503,13 @@ define(['exports'], (function (exports) { 'use strict';
   exports.fifth = fifth;
   exports.gleamOf = gleamOf;
   exports.gradeAt = gradeAt;
+  exports.gradeOf = gradeOf;
   exports.ownName = ownName;
   exports.ownOf = ownOf;
   exports.ownText = ownText;
   exports.paceOf = paceOf;
   exports.perkCost = perkCost;
+  exports.perkGrade = perkGrade;
   exports.retune = retune;
   exports.same = same;
   exports.stepOf = stepOf;

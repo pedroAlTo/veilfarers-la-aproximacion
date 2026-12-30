@@ -86,6 +86,7 @@ test('the Leviathan and the Lurker are two bosses, each with its stage', () => {
   const of = boss => THEMES.filter(t => t.boss === boss); assert.deepEqual([of('hydros').map(t => t.id), of('shellback').map(t => t.id)], [['11'], ['trench']]); assert.ok(of('hydros')[0].sea && !of('shellback')[0].sea); assert.ok(!FOES.shellback.idle);
   for (const kind of ['hydros', 'shellback']) { const r = RIVALS.find(r => r.kind === kind), g = trial({ ...PLAN(), boss: kind, safe: 1 }); assert.ok(r.side && r.place !== 'Slipstream', kind); for (let i = 0; i < 90; i++) { g.pending = []; step(g, {}); } assert.equal(g.foes.find(f => f.boss)?.kind || g.lane.boss.kind, kind); assert.ok(CLASSIC.order.includes(r.theme)); }
 });
-test('the ship of the Lurker comes from the Lurker, and whoever won it from the Leviathan keeps it', () => {
-  let kept = JSON.stringify({ beat_hydros: 2 }); const log = createLog(() => kept, v => { kept = v; }); assert.ok(log.open('angler')); assert.ok(!('beat_hydros' in log.totals)); const fresh = createLog(() => '{}', () => {}); assert.ok(!fresh.open('angler')); assert.ok(fresh.add('beat_shellback').includes('angler'));
+test('each of the two gives its ship, and whoever won the one of the Lurker from the Leviathan keeps it', () => {
+  let kept = JSON.stringify({ beat_hydros: 2 }); const log = createLog(() => kept, v => { kept = v; }); assert.ok(log.open('angler')); assert.ok(log.open('umbra'), 'and it did beat the Leviathan');
+  let now = '{}'; const fresh = createLog(() => now, v => { now = v; }); assert.ok(!fresh.open('angler') && !fresh.open('umbra')); assert.deepEqual(fresh.add('beat_hydros'), ['umbra']); const later = createLog(() => now, () => {}); assert.ok(later.open('umbra') && !later.open('angler'), 'the Lurker still has to be beaten'); assert.ok(later.add('beat_shellback').includes('angler'));
 });

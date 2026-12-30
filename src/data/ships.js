@@ -52,8 +52,10 @@ export const SHIPS = {
 };
 for (const id in PRIZES) Object.assign(SHIPS[id], prize(id));
 // Its speed, its shield and its armour are in traits.js. The bars of the hangar, from 1 to 6, come from them: speed, hull, shield and attack.
+// Its tier, from 1 to 4, is the sum of the four, and two more if it comes with an evolved weapon: from 13 on it is the second one, from 15 the third, and from 18 the fourth.
+export const SHIP_MARKS = [13, 15, 18]; const tierBy = s => 1 + SHIP_MARKS.filter(n => s.bars.reduce((a, b) => a + b, s.evolved ? 2 : 0) >= n).length;
 const mark = (v, a, b) => Math.max(1, Math.min(6, Math.round(1 + (v - a) / (b - a) * 5)));
-for (const [id, s] of Object.entries(SHIPS)) { Object.assign(s, TRAITS[id]); s.bars = [mark(s.speed, .62, 1.4), mark(s.hull, 78, 150), mark(s.shield * (1 + s.screen), .7, 4), s.bars[2]]; }
+for (const [id, s] of Object.entries(SHIPS)) { Object.assign(s, TRAITS[id]); s.bars = [mark(s.speed, .62, 1.4), mark(s.hull, 78, 150), mark(s.shield * (1 + s.screen), .7, 4), s.bars[2]]; s.tier ??= tierBy(s); }
 
 // A ship adrift is only a silhouette until it is touched. Then a light crosses it: seconds it takes (`at`, with time almost stopped)
 // and when it leaves for the hangar (`leave`). A ship already found is not on the map any more: its place holds the cores.

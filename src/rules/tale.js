@@ -1,7 +1,7 @@
 // The story mode: a run like the others, with its regions, missions and talks written by hand (src/story), that goes on by what the player decides.
 // `g.tale` is what the story remembers, plain data with a few verbs. What is being said, and the things of the place, live in `g`. Saving and coming back are in rules/tale-save.js.
 // Nobody ever says that something will be remembered, nor what a button is for.
-import { STAGE, TOKENS } from '../data/index.js';
+import { STAGE, STAGES, TOKENS } from '../data/index.js';
 import { TWINS, DEFAULT_NAME, other } from '../story/cast.js';
 import { TILE, MID, REGION_W, END, ROOM } from './world.js';
 import { emit, stats, boss, clamp, earn } from './game.js';
@@ -34,8 +34,8 @@ export function skipTo(route, me, name, { perks = {}, reach = 0, bench } = {}, f
 }
 
 // ── Talks ──
-// What has been said, to be read again on the pause: a page for each talk, { c: chapter, m: minute, l: [[who, gesture, words, 1 from another ship + 2 the player's own answer]] }. The comments of the way are not in it.
-const page = S => { const q = { c: S.chapter, m: Math.floor(S.min), l: [] }; (S.log ||= []).push(q); return q; }, jot = (g, ...line) => { const T = g.talk; if (!T.chat) (T.page ||= page(g.tale)).l.push(line); };
+// What has been said, to be read again on the pause: a page for each talk, { c: chapter, m: minute, p: the region, d: 1 with the lights off, l: [[who, gesture, words, 1 from another ship + 2 the player's own answer]] }. Without anybody it is a silence: ['', 'gap', 'cut' or 'thud']. The comments of the way are not in it.
+const page = g => { const S = g.tale, q = { c: S.chapter, m: Math.floor(S.min), p: STAGES[g.route[g.here]].id, ...g.talk?.dim && { d: 1 }, l: [] }; (S.log ||= []).push(q); return q; }, jot = (g, ...line) => { const T = g.talk; if (!T.chat) (T.page ||= page(g)).l.push(line); }, hushed = (T, kind) => T.page?.l.push(['', kind, '']);
 // `then`: what comes after it. A talk with `stop` holds the run (`g.state` is 'talk') and goes on with a button; the others go by while flying.
 export function say(g, scene, then) { g.talks.push({ scene, then }); }
 export const hang = g => { if (g.talk && !g.talk.stop) end(g, true); };
@@ -59,7 +59,7 @@ export function next(g) {
     }
     if (l.when && !l.when(S)) continue; l.act?.(S); if (l.lines) T.left.unshift(...l.lines);
     if (l.ask) { T.ask = l.ask(S).map(o => ({ ...o, say: o.say && words(S, o.say) })); return; }
-    if (l.gap) { pause(T, PACE.gap); return; } if (l.off) { T.off = true; T.far = null; emit(g, 'cut'); pause(T, 1.1); return; } if (l.thud) { emit(g, 'thud'); pause(T, .8); return; }
+    if (l.gap) { pause(T, PACE.gap); hushed(T, 'gap'); return; } if (l.off) { T.off = true; T.far = null; emit(g, 'cut'); pause(T, 1.1); hushed(T, 'cut'); return; } if (l.thud) { emit(g, 'thud'); pause(T, .8); hushed(T, 'thud'); return; }
     if (l.ring) { T.ring = { id: l.ring, t: 0, next: 0 }; return; }
   }
   end(g);
@@ -72,7 +72,7 @@ export function stepTalk(g, dt) {
 // A call: it rings for twenty seconds, and stops. True when nobody has answered.
 function sound(g, r, dt) { r.t += dt; if (r.t >= RING.life) return true; if (r.t >= r.next) { r.next += RING.every; emit(g, 'ring'); } return false; }
 export function ring(g, who, then) { g.ring = { who, t: 0, next: 0, then }; }
-const pickUp = (g, yes) => { const r = g.ring; g.ring = null; if (yes) emit(g, 'pickup'); else page(g.tale).l.push([r.who, '', '', 1]); r.then(yes); };
+const pickUp = (g, yes) => { const r = g.ring; g.ring = null; if (yes) emit(g, 'pickup'); else page(g).l.push([r.who, '', '', 1]); r.then(yes); };
 // The button of the visor: it answers, chooses or goes on. True when there was something to do.
 export function press(g, i = 0) {
   const T = g.talk; if (g.ring) { pickUp(g, true); return true; } if (!T) return false;
