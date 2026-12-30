@@ -245,7 +245,7 @@ Cada vez que se cae y al pasar de región se habla con **Tikka** en su taller. *
 
 ### Pendiente de colocar. Hydros Prime y la perla (dicho por el autor el 30-12)
 
-**Anotado para uno de los próximos capítulos; todavía no se hace.** El autor no ha dicho en cuál.
+**Anotado para más adelante; todavía no se hace.** Va entre los capítulos 4 y 5 (aprobado).
 
 Lo que ha dicho:
 
@@ -264,18 +264,29 @@ Lo que ha dicho:
 > «No se desvelará directamente, solo la conversación de dos viajeros. No quiero atar muchos cabos, tampoco quiero meter al emperador en esto (no tiene por qué estar en todo). La conversación ocurre tras finalizar el modo historia. Solo tendrá sentido para aquellos que sepan el lore y unan cabos. Si no, será una conversación de final rara, y eso está bien.»
 
 - **Va después del final,** cuando la historia ya ha terminado. Nada antes la anuncia y nada después la explica.
-- **No se nombra** Hydros Prime, las perlas, a los hermanos, a ninguna Casa ni al emperador. Nadie a bordo da pistas en los capítulos.
-- **Descartado:** el apellido Valerius, la pista de Odile, que Contact lo comprenda, que la baliza diga el nombre del jugador y contar qué pasa si se recoge.
-- **Si se recogió la pieza, la conversación no sale** (es como lo entiendo yo; el autor no lo ha dicho con estas palabras).
+- **No se nombra** Hydros Prime, las perlas, a ninguna Casa ni al emperador. Nadie a bordo da pistas en los capítulos.
+- **Descartado:** el apellido Valerius y que Contact comprenda lo que pasó.
 
-*Borrador mío, sin aprobar.* Pantalla negra, estática, dos voces sin retrato:
+**Aprobado por el autor el 30-12** («el resto de lo que añadirías sí que me gusta»):
+
+- **Por qué cuesta la mejora.** El aparato que protege de las corrientes llega vacío al final, y lo único que da energía para bajar a por la pieza es la mejora más avanzada.
+- **Los dos viajeros están varados** allí desde el Silencio. Van a rescatar a alguien, y ese viaje los salva a ellos. Sin retrato: se los ve con la silueta de estática, porque **quien los escucha es la baliza**.
+- **La baliza transmite el nombre que escribió el jugador.**
+- **Si se recogió la pieza,** la misma escena y las mismas voces, pero no suena nada y pasan de largo.
+- **Dónde va.** Entre los capítulos 4 y 5. En el 4 se puede recargar la caja con el artefacto del *Prosperity*, y eso decide con cuánta energía se llega. También lo separa de los sacrificios del capítulo 6.
+
+*Borrador mío de la conversación, sin aprobar.* `{captain}` es el nombre que escribió el jugador.
+
+**Si se dejó la pieza.** Pantalla negra y dos siluetas de estática:
 
 > — You hear that?
 > — Hear what?
 > — Somebody's asking for help.
-> — There's nobody out here.
-> — There's us.
-> — …How far?
+> — *We're* asking for help.
+> — They're closer.
+> — …Who is it?
+> — It just says "{captain}".
+> — How far?
 > — Down.
 > — It's all water.
 > — Then we'll get wet.
@@ -292,11 +303,22 @@ Lo que ha dicho:
 >
 > 🔇 *(se corta)*
 
-*Lo que queda por hablar cuando toque escribir el capítulo, propuesta mía:*
+**Si se recogió.** Pantalla negra, sin siluetas, porque no hay quien escuche:
 
-- **Por qué cuesta la mejora.** El aparato que protege de las corrientes llega vacío al final, y lo único que da energía para bajar es la mejora más avanzada.
-- **Cómo se decide.** Volando, sin menú: muerto el Leviatán, una luz parpadea en el fondo. Se baja a por ella o se sale por el portal.
-- **Dónde va.** Entre los capítulos 4 y 5: en el 4 se puede recargar la caja con el artefacto del *Prosperity*, y eso decidiría con cuánta energía se llega. También lo separa de los sacrificios del capítulo 6.
+> — You hear that?
+> — Hear what?
+> — …Nothing. I thought somebody was asking for help.
+> — *We're* asking for help.
+> — Right.
+> — What's down there?
+> — Water.
+> — Write it down.
+> — Write what down? "Water"?
+> — …Leave it.
+>
+> 🔇 *(los motores se alejan)*
+
+*Por hablar cuando toque escribir el capítulo:* cómo se decide. Yo lo haría volando, sin menú: muerto el Leviatán, una luz parpadea en el fondo, y se baja a por ella o se sale por el portal.
 
 Lo que ya existe y sirve: la fase lateral `reef`, las corrientes (`src/rules/lane-sea.js`) y el Leviatán con sus tres fases (`src/rules/lane-leviathan.js`).
 
