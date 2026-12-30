@@ -31,11 +31,11 @@ test('una partida puede empezar en cualquier región, y desde ella sigue por por
 });
 
 const classic = o => { const g = newGame({ seed: 4, classic: true, ...o }); step(g, {}); return g; }, done = g => { g.lane.boss = { kind: g.lane.theme.boss, x: g.lane.x, y: g.player.y, hp: 0, maxHp: 1 }; finish(g, g.lane.boss); };
-test('Classic: las doce fases laterales seguidas, y las mejoras llegan hasta el final', () => {
-  assert.deepEqual([...CLASSIC.order].sort(), THEMES.map(t => t.art).sort()); assert.equal(CLASSIC.tough.length, CLASSIC.order.length + 1); assert.equal(CLASSIC.hard.length, CLASSIC.order.length); assert.ok(CLASSIC.bag.every(id => CAPSULE[id] || LANE_ARMS[id]));
+test('Classic: las trece fases laterales seguidas, y las mejoras llegan hasta el final', () => {
+  assert.deepEqual([...CLASSIC.order].sort(), THEMES.map(t => t.id).sort()); assert.equal(CLASSIC.tough.length, CLASSIC.order.length + 1); assert.equal(CLASSIC.hard.length, CLASSIC.order.length); assert.ok(CLASSIC.bag.every(id => CAPSULE[id] || LANE_ARMS[id]));
   const g = classic({ perks: { hull: 5, damage: 5 } }); assert.deepEqual(g.perks, {}, 'el taller no cuenta: las puntuaciones se comparan'); assert.equal(g.lane.lives, CLASSIC.ships); g.lane.arms = { focus: 12, homing: 7, option: 3, barrier: 2, coil: 1 }; g.lane.gun = 'focus'; g.lane.lives = 5; g.lane.guard = 3; let hard = 0;
   for (let n = 0; n < CLASSIC.order.length; n++) {
-    assert.equal(g.lane.theme.art, CLASSIC.order[n]); assert.equal(g.classic.stage, n); assert.deepEqual(g.lane.arms, { focus: 12, homing: 7, option: 3, barrier: 2, coil: 1 }); assert.equal(g.lane.lives, 5); assert.equal(g.lane.guard, 3); assert.ok(toughness(g) >= hard); hard = toughness(g);
+    assert.equal(g.lane.theme.id, CLASSIC.order[n]); assert.equal(g.classic.stage, n); assert.deepEqual(g.lane.arms, { focus: 12, homing: 7, option: 3, barrier: 2, coil: 1 }); assert.equal(g.lane.lives, 5); assert.equal(g.lane.guard, 3); assert.ok(toughness(g) >= hard); hard = toughness(g);
     const score = g.classic.score; done(g); assert.ok(g.classic.score > score + CLASSIC.points.boss); assert.deepEqual(g.pending, [], 'sin pantallas de mejoras'); assert.equal(g.portals.length, 1); g.portals[0].t = 9; for (let i = 0; i < 400 && g.portals.length && g.lane?.done; i++) { g.player.x = g.portals[0].x; g.player.y = g.portals[0].y; step(g, {}); } }
   assert.equal(g.state, 'win');
 });

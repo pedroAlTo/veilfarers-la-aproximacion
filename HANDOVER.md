@@ -4,8 +4,8 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.56.2**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
-- Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 95 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), los dos primeros capítulos del modo historia, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
+- **Versión 0.57.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con trece escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 95 naves (una por cada jefe menos el Leviatán, una por cada casa, ancestro y facción, y tres por los finales de la historia), los dos primeros capítulos del modo historia, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
 ## Decisiones del autor
@@ -222,6 +222,16 @@ Pedido por el autor el 30-12: que en el modo historia, **cada vez que te matan, 
 
 **Dónde está.** Reglas en `src/rules/bench.js`; se guarda en `createLog` (`tokens`, `bench_*`, `arm_*`: 1 comprada, 2 ya ofrecida), que escribe aunque la historia no cuente para los récords. Pantalla en `src/screens/bench.js`. `S.visits` (en el relato) recuerda qué charlas han salido. Pruebas en `tests/bench.test.js`.
 
+## El Leviatán y The Lurker son dos jefes (0.57.0)
+
+El autor: «no metiste leviatán como boss en dev mode» y «no sustituye al pez abisal, es un boss distinto». **No volver a quitar un jefe para poner otro.**
+
+- **Abyssal Trench vuelve como fase propia, la trece,** con *The Lurker*: el arrecife del autor (0.54.0), sin corrientes. *Hydros Prime* se queda con las corrientes y el Leviatán. Comparten piezas (`art: '11'`), así que cada fase tiene ahora un `id` (`'11'` y `'trench'` en `THEMES`); se busca por `id`, no por `art`.
+- **La nave *Abyss* se gana otra vez con The Lurker.** Quien la ganó con el Leviatán (0.55 y 0.56) la conserva (`HEIRS`). **El Leviatán aún no da nave:** no hay arte de esa nave, y no se inventa.
+- **Modo Classic:** trece fases. *Abyssal Trench* va la sexta, donde estaba hasta la 0.54, y *Hydros Prime* cierra el recorrido: ninguna otra cambia de número ni de dureza. El último escalón de `tough` y `hard` sigue la misma progresión. En la clasificación, `all` dice si se llegó al final; las partidas de cuando eran doce se siguen leyendo bien.
+- **Pantalla *Developer*:** el Leviatán ya estaba en la lista, pero con la cara del pez abisal y debajo solo «Slipstream». Ahora los jefes van en tres grupos (regiones, laterales, otros), cada lateral dice su fase y el Leviatán tiene su retrato (`boss-hydros.webp`, sus propias piezas montadas por `leviathan-show.js` y reducidas).
+- El texto de llegada de *Abyssal Trench* es nuevo («There is one light down here, and it is moving.»), porque el suyo lo usa Hydros Prime.
+
 ## Hydros Prime y el Leviatán (0.55.0)
 
 «Te paso algo más para las fases de agua y el Leviatán como Boss, en lugar del rayo de la muestra haz algo mejor que salga de su boca abierta, las líneas de fondo de corrientes marinas cambian aleatoriamente la velocidad de la nave enormemente si las cruzas. (Este escenario es Hydros Prime).» La fase 11 (antes *Abyssal Trench*) es ahora **Slipstream: Hydros Prime**, con el arrecife de la 0.54.0, y **el Leviatán** ocupa el sitio de *The Lurker*.
@@ -237,7 +247,7 @@ Pedido por el autor el 30-12: que en el modo historia, **cada vez que te matan, 
 - Se le hiere en el ojo; en la garganta, con la boca abierta, cuenta doble. En la fase 2 solo mientras cruza, y entonces vale todo el cuerpo.
 - La fila por la que va a cruzar se anuncia con agua que hierve en el borde derecho.
 - Reparto de la vida: 42 %, 22 % y 36 %. Ningún golpe se salta una fase.
-- **The Lurker se queda sin fase** (`idle: true` en `enemies.js`). Su arte y sus datos siguen. Su nave, *Abyss*, se gana ahora con el Leviatán; quien ya la tenía la conserva (`HEIRS` en `flagships.js`).
+- **The Lurker se quedó sin fase aquí, y era un error.** Corregido en la 0.57.0 (sección siguiente).
 
 **Dónde está**
 
@@ -264,7 +274,7 @@ Pedido por el autor el 30-12: que en el modo historia, **cada vez que te matan, 
 | Drowned Docks (01) | El **desguace orbital** entero (ganchos, imanes, balas) | El astillero de módulos |
 | The Overgrowth (07) | **Jardín orbital** | Módulos y raíces |
 | Cold Storage (10) | **Archivo criogénico** | Módulos |
-| Abyssal Trench (11, desde la 0.55.0 *Hydros Prime*) | **Arrecife abisal** | Módulos |
+| Abyssal Trench e Hydros Prime (11) | **Arrecife abisal** | Módulos |
 | Red Wake (12) | **Pecio partido** | El desguace, que pasa a la 01 |
 
 Con esto, solo *The Undermine*, *The Gullet* y *The Hollow Choir* siguen con los módulos de antes.
@@ -520,7 +530,7 @@ Pedido por el autor: «empezar juego → seleccionas nave → seleccionas fase (
 - **Disparo cargado según el arma** (`LANE.wave.force` y `size`): con el arma a nivel 1 hace el 20 % de su daño y mide el 60 %; a nivel 15, lo de antes. Vale para los 92 disparos, rayos incluidos.
 
 **Modo Classic** (`CLASSIC` en `src/data/modes.js`, reglas en `src/rules/classic.js`, `g.classic`)
-- Doce fases laterales en orden fijo, con un solo portal entre una y la siguiente. Sin pantallas de mejora y sin el taller, para que las puntuaciones se puedan comparar. Los núcleos y las naves que se ganan sí se guardan.
+- Trece fases laterales (doce hasta la 0.57) en orden fijo, con un solo portal entre una y la siguiente. Sin pantallas de mejora y sin el taller, para que las puntuaciones se puedan comparar. Los núcleos y las naves que se ganan sí se guardan.
 - **Naves:** tres. Cualquier impacto sin escudo destruye una; el escudo aguanta los suyos. Al perderla se conserva todo y vuelve con un golpe de escudo.
 - **Mejoras que solo están aquí:** *Option* (hasta 4 bolas que siguen la estela y disparan con la nave, a la mitad), *Barrier* (un golpe más de escudo, hasta 3), *Capacitor* (el disparo cargado se llena antes, hasta 4) y nave extra (la insignia del corazón, hasta 9). Sus insignias son la dorada del autor con uno de sus iconos (`scripts/badges.py`).
 - **Enemigos:** aguantan cada vez más de una fase a otra (`tough`, `hard`) porque el arsenal no se pierde. Desde la segunda fase solo una de cada dos presas deja insignia; la otra deja lingotes, que son puntos.
@@ -618,9 +628,9 @@ El autor: «podemos usar estos elementos en las zonas normales también?», «Po
 - **Arreglo:** `square()` en `src/draw/view.js` fija escala y estado de los tres al empezar cada imagen; con `contextrestored` se repintan los trozos del mapa. No volver a poner nada de esto solo en `resize`.
 
 ## Modo desarrollador y amenaza (0.29.0)
-- **Fases (0.38.3):** pestaña *Stages*, junto a *Boss*: las 12 laterales (cada una con su aspecto) y todas las regiones normales, secretas incluidas, desde su comienzo (`PHASES`). En las laterales, *Begin at* permite empezar al principio, a un cuarto, a la mitad o a tres cuartos (`STARTS`); lo que queda atrás se quita. Se juegan enteras, con su jefe al final, y con las mismas opciones de nave, nivel y equipo.
+- **Fases (0.38.3):** pestaña *Stages*, junto a *Boss*: las 13 laterales (cada una con su aspecto) y todas las regiones normales, secretas incluidas, desde su comienzo (`PHASES`). En las laterales, *Begin at* permite empezar al principio, a un cuarto, a la mitad o a tres cuartos (`STARTS`); lo que queda atrás se quita. Se juegan enteras, con su jefe al final, y con las mismas opciones de nave, nivel y equipo.
 - **Dónde:** botón *Developer* de la portada (junto a *Reset progress*; los dos se quitarán antes de vender). Pantalla en `src/screens/developer.js`, reglas en `src/rules/trial.js`, pruebas en `tests/trial.test.js`.
-- **Qué permite:** elegir jefe (`RIVALS`: los 18 de región, los 12 del Slipstream, el Devorador, o ninguno), cualquier nave aunque esté bloqueada, y nivel de cada arma, módulo, arma evolucionada, evolución y amplificador (cada pulsación sube uno; tras el último, vuelve a cero). Una evolución trae sus piezas. *Random kit* sube la nave nivel a nivel con las ofertas del propio juego. Condiciones: regiones ya pasadas, minuto, nivel, taller (nada, el tuyo, entero), arma y misiles en el Slipstream, y si la nave puede morir (`g.safe`: recibe los golpes, pero al llegar a cero se rellena).
+- **Qué permite:** elegir jefe (`RIVALS`: los de región, los 13 del Slipstream, el Devorador, o ninguno), cualquier nave aunque esté bloqueada, y nivel de cada arma, módulo, arma evolucionada, evolución y amplificador (cada pulsación sube uno; tras el último, vuelve a cero). Una evolución trae sus piezas. *Random kit* sube la nave nivel a nivel con las ofertas del propio juego. Condiciones: regiones ya pasadas, minuto, nivel, taller (nada, el tuyo, entero), arma y misiles en el Slipstream, y si la nave puede morir (`g.safe`: recibe los golpes, pero al llegar a cero se rellena).
 - **Devourer timer:** apagado, normal, a un minuto o completo (llega ya). En la pausa de una prueba, *Devourer: now* lo completa en cualquier momento; también *Repeat test* y *Change test*.
 - **No deja rastro:** `log.trial` hace que `add`, `deeds` y `meet` no apunten nada. La configuración se guarda en `vf-aprox-trial`.
 - **Fallo corregido:** en el Slipstream el reloj de los enemigos iba hacia atrás (`g.head -= dt` restaba más de lo que `DRAG` sumaba): cada fase lateral quitaba amenaza. Ahora `g.away` cuenta esos segundos y `clock` los descuenta: se para.
@@ -940,6 +950,7 @@ Datos en `src/data/lane.js` (números, guion, `THEMES`, jefes), siluetas en `lan
 | Amber Combs | 09 | Colmena de ámbar (0.51.0, sección propia): tentáculos (0.37.0), muros de panal, abejas | The Hive Queen (rayos, abejas y miel) |
 | Cold Storage | 10 | Archivo criogénico (0.54.0): sierras, pistones, pinzas, placas, rayos | The Archivist (saca torretas) |
 | Hydros Prime | 11 | Arrecife abisal (0.54.0): morenas, estrellas, púas, muros de coral; corrientes (0.55.0) | The Leviathan (0.55.0, sección propia) |
+| Abyssal Trench | 11 (`trench`) | El mismo arrecife, sin corrientes (0.57.0) | The Lurker (espiral de luz) |
 | Red Wake | 12 | Pecio partido (0.54.0): brazos, sierras, arietes, cuchillas, rayos, muros de casco | The Last Engine (aspira) |
 
 - **Máquinas** (`src/rules/lane-machines.js`; números en `AIMER`, `PISTON`, `SERPENT`, `PRESS`; cuántas, en `MACHINES` y en `has` de cada escenario):
@@ -1135,12 +1146,13 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 
 - En la 0.53.0: las cinco fases en navegador comparadas con los visores del autor (forma y color), sus salas de jefe, la rotura de un carámbano, las llamas, y el juego terminado abierto con doble clic; dibujarlas cuesta menos que *The Gullet*, que no ha cambiado. Los 51 grupos de pruebas. Sin comprobar: partida a mano, tarjeta gráfica real y sonidos de oído.
 - En la 0.55.0: las tres fases del Leviatán, el aliento dentro y fuera de la burbuja, el cruce, la sombra del fondo, la muerte y las corrientes del camino, en navegador; el juego terminado abierto con doble clic. 53 archivos de pruebas, 358 pruebas. El piloto automático llega al jefe en 2 de 8 partidas: las corrientes lo estrellan más que antes (el piloto no es un jugador).
+- En la 0.57.0: la lista de jefes y la de fases de *Developer*, y los dos combates (Leviatán y The Lurker) empezados desde ahí, con el juego terminado. 54 archivos de pruebas, 370 pruebas.
 - En la 0.56.1: comprar dos armas y una mejora con el juego terminado, y leer lo que dice Tikka y cómo la interrumpen. 54 archivos de pruebas, 369 pruebas.
 - En la 0.56.0: el taller en navegador, soñado, a bordo, al pasar y al final; comprar una mejora y un arma y volver con ellas; la ficha en vuelo y su contador; el juego terminado abierto con doble clic. 54 archivos de pruebas, 368 pruebas. Sin comprobar: partida a mano y el ritmo de las fichas con un jugador de verdad.
 - En la 0.54.0: las cuatro fases y el desguace en su sitio nuevo, en navegador, comparados en forma y color con los visores del autor; cada mecanismo en tres momentos; las cinco salas de jefe; el juego terminado abierto con doble clic. Los 52 grupos de pruebas. Sin comprobar: partida a mano, tarjeta gráfica real y sonidos de oído.
 
 ## Pendiente
-- **Evaluar la 0.55.0 con el autor:** lo que frenan y empujan las corrientes (`CURRENT.rush`), el Leviatán entero (`src/data/leviathan.js`) y si *The Lurker* vuelve en otra fase.
+- **Evaluar la 0.55.0 con el autor:** lo que frenan y empujan las corrientes (`CURRENT.rush`), el Leviatán entero (`src/data/leviathan.js`). Y si el Leviatán debe dar una nave, y con qué arte.
 - **Evaluar la 0.54.0 con el autor:** la dureza de los mecanismos (`has` en `lane.js`, `MOUNT`) y las zarzas.
 - **Evaluar la 0.56.0 con el autor:** el tono de las charlas y los precios (`BENCH`, `ARMS_COST`, `TOKENS`).
 - **Anotado el 30-12, no hacer todavía:** un capítulo en Hydros Prime. El artefacto se queda sin energía, el confidente los manda a por una perla, un medidor nuevo los protege de las corrientes hasta que se gasta (después, una corriente mata), Tikka adapta la nave y al irse aparece el Leviatán. Sus palabras y lo que falta por decidir, en `docs/propuestas/guion-historia.md`, al final del apartado 9.

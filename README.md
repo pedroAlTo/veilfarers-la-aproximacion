@@ -1,4 +1,4 @@
-# Veilfarers Survivors: The Approach (0.56)
+# Veilfarers Survivors: The Approach (0.57)
 
 Juego de naves en 2D con exploración y mejoras al estilo de *Vampire Survivors*. Se juega en local. **Los textos del juego están en inglés**; esta documentación, en español.
 
@@ -36,7 +36,7 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 - **Dificultades.** *Hard* se abre en cada región al superarla en Normal: los muros hacen daño, los enemigos pegan un 50 % más y aguantan un 75 % más, y la amenaza sube un 50 % más rápido. *Extreme* se abre al superarla en Hard: pegan el doble, aguantan más del doble y la amenaza sube el doble de rápido.
 - **Modo historia (*Story mode*), capítulos 1 y 2.** Primera versión para probar. Eres Kai o Juno, dos hermanos que se disputan ser el capitán el día en que todo se para. Zonas y misiones escritas a mano, con un visor por el que hablan los demás: en color si van a bordo, como holograma si están en otra nave. Lo que contestas y lo que haces cambia a quién rescatas, por dónde sigues y cómo te llevas con cada uno. Siempre puedes callarte. Al caer, vuelven a ser las 14:27 en el último punto de control que tocaste: cuesta 1 crédito, luego 2, luego 4, y la cuenta empieza de nuevo en cada zona. Si sales, *Continue* te devuelve al mismo sitio donde lo dejaste.
 - **El taller de Tikka.** En la historia, cada vez que te matan y al pasar de región, una mecánica que coquetea con las máquinas te atiende entre unas 14:27 y las siguientes. Cobra en *gate tokens*, que sueltan los enemigos y dan las misiones, y vende mejoras permanentes solo para la historia, que se suman a las del taller general, y armas avanzadas.
-- **Modo *Classic*.** Las doce fases laterales seguidas, con tres naves. Un impacto sin escudo destruye la nave, las mejoras se conservan hasta el final y hay insignias propias: *options* que vuelan y disparan contigo, barreras, condensadores y naves extra. Se juega por puntos, con un ranking de diez puestos.
+- **Modo *Classic*.** Las trece fases laterales seguidas, con tres naves. Un impacto sin escudo destruye la nave, las mejoras se conservan hasta el final y hay insignias propias: *options* que vuelan y disparan contigo, barreras, condensadores y naves extra. Se juega por puntos, con un ranking de diez puestos.
 - **Dientes y raíces.** El jefe de la fase de carne los hace salir del suelo y del techo, y el del bosque hace lo mismo con raíces.
 - **Jefes con mecánica.** Cada uno se protege a su manera, y hay que descubrirlo jugando: solo hay pistas en la imagen y en el sonido, nunca un texto. *The Trench*, por ejemplo, solo se vence desde su estómago, y *The Hive Queen* cruza la pantalla entera a la carga.
 - **Mueren a lo grande.** El cuerpo de un jefe se desmonta, cae y estalla durante diez segundos antes de la explosión final.
@@ -64,6 +64,7 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 - **The Overgrowth.** Un jardín orbital abandonado: bocas que saltan del suelo, ruedas de espinas y zarzas que crecen hasta cerrar el paso. Ábrete camino a tiros.
 - **Cold Storage.** Un archivo criogénico con lo que guardan sus tanques al fondo. Sierras, pistones y pinzas que se cargan antes de salir, placas que aprietan y rayos de pared a pared.
 - **Hydros Prime.** Un arrecife vivo: morenas, estrellas en su tallo, púas por turnos y muros de coral. **Las corrientes cambian de golpe la velocidad de la nave.** Al final espera el Leviatán: muerde, suelta burbujas que paran el tiempo, cruza la sala como una serpiente y escupe un aliento del que solo salva una de esas burbujas.
+- **Abyssal Trench.** El mismo arrecife en calma, sin corrientes. Al fondo hay una sola luz: es el señuelo de *The Lurker*, el pez abisal.
 - **Red Wake.** Dentro de un pecio partido que sigue en marcha: brazos, arietes, sierras que orbitan, cuchillas y muros de casco.
 - **Modo desarrollador.** Botón *Developer* de la portada: eliges jefe (los 30, y el Devorador) o fase (lateral o normal, pestaña *Stages*, cada una con su captura), nave, armas, mejoras, nivel, minuto y el reloj del Devorador, y empiezas delante de él. Nada de eso cuenta para los récords ni desbloquea naves.
 - **Segador.** A los 18 minutos en una región aparece el Reaper, que no muere.

@@ -3,14 +3,14 @@
 // as those in ships.js. What they do is in rules/flagships.js. Their names, their powers and their numbers are a first idea: the author will tune them.
 import { FOES } from './enemies.js';
 export const PRIZES = {
-  claw: 'harvester', leviatan: 'gorger', hive: 'mandible', angler: 'hydros', magma: 'crucible', ironbore: 'oldshaft', singularity: 'oracle', cryos: 'observatory', bloom: 'nightbloom', ouroboros: 'orrery', obelisk: 'archivist', loco: 'turbine',
+  claw: 'harvester', leviatan: 'gorger', hive: 'mandible', angler: 'shellback', magma: 'crucible', ironbore: 'oldshaft', singularity: 'oracle', cryos: 'observatory', bloom: 'nightbloom', ouroboros: 'orrery', obelisk: 'archivist', loco: 'turbine',
   mantis: 'kryx', scrap: 'colossus', nautilus: 'kraken', prismatic: 'quartz', orrery: 'engine',
   ninth: 'bastion', breaker: 'quebranta', systole: 'sistole', vespera: 'vespera', boreal: 'boreal', caldera: 'caldera', dionaea: 'dionea', meridian: 'meridiano', wasp: 'vespa', trench: 'fosa', admiral: 'almirante', goliath: 'goliath', titan: 'titan', sentinel: 'sentinel', heart: 'heart',
 };
 // What opened them before: a record from then keeps the ships it had.
 export const BEFORE = { claw: ['ship_claw', 1], leviatan: ['ship_leviatan', 1], hive: ['ship_hive', 1], angler: ['ship_angler', 1], magma: ['ship_magma', 1], ironbore: ['ship_ironbore', 1], singularity: ['ship_singularity', 1], cryos: ['done_harvest', 2], bloom: ['ship_bloom', 1], ouroboros: ['ship_ouroboros', 1], obelisk: ['ship_obelisk', 1], loco: ['missions', 12], mantis: ['done_courier', 2], scrap: ['ship_scrap', 1], nautilus: ['ship_nautilus', 1], prismatic: ['done_sabotage', 3], orrery: ['secrets', 24], mercy: ['ship_mercy', 1] };
-// A boss whose place another one took: what was won from the first one stays won.
-export const HEIRS = { hydros: 'shellback' };
+// Up to 0.56.2 the Leviathan gave the ship of the Lurker: whoever won it that way keeps it. The Leviathan has no ship of its own yet.
+export const HEIRS = { shellback: 'hydros' };
 export const prize = id => ({ found: undefined, unlock: { stat: 'beat_' + PRIZES[id], need: 1, text: `Defeat ${FOES[PRIZES[id]].boss}` } });
 export const FLAGSHIPS = {
   ninth: { name: 'Bastion IX', role: 'Security gate', tone: 'cyan', hull: 148, damage: 1, start: { cannon: 3, laser: 1 }, bars: [2, 6, 4], passive: '+30% damage to whoever stands right in front of it', power: { name: 'Access Denied', text: 'Five seconds: it scans what is ahead and brings its gates down on it.', life: 5 } },

@@ -1,7 +1,7 @@
 // The Classic mode: the side stages in a row. What the ship picks up goes on to the next one, a blow without a shield is a ship less, and everything gives points. Its numbers are in data/modes.js.
 import { CLASSIC, FLIERS, STAGE, THEMES } from '../data/index.js';
 import { emit } from './game.js';
-const P = CLASSIC.points, themeOf = n => THEMES.find(t => t.art === CLASSIC.order[n]);
+const P = CLASSIC.points, themeOf = n => THEMES.find(t => t.id === CLASSIC.order[n]);
 export const LAST = CLASSIC.order.length;
 export const record = () => ({ stage: 0, score: 0, chain: 1, ships: CLASSIC.ships, kit: null, left: 0, aside: {} });
 // `chained`: what the multiplier counts for.

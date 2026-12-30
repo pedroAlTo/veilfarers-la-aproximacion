@@ -56,7 +56,7 @@ define(['exports', './data', './rules', './draw', './story'], (function (exports
     return { html: () => `<div class="deck">${bar('Hangar', `${FLEET.filter(log.open).length} / ${FLEET.length} ships available`, 'home', log.totals.cores)}<div class="split"><div class="grid bays" data-scroll role="group" aria-label="Ship">${FLEET.map(tile).join('')}</div><aside class="glass dossier">${sheet(ui.shown)}</aside></div></div>` };
   }
 
-  const version = "0.56.2";
+  const version = "0.57.0";
 
   // The first screen, over the hangar, and how to play.
   function createTitle(ui) {
@@ -627,12 +627,13 @@ define(['exports', './data', './rules', './draw', './story'], (function (exports
   function createRanking(ui) {
     let list = []; try { list = JSON.parse(read('ranking') || '[]').filter(r => r.score > 0 && data.SHIPS[r.ship]).slice(0, data.CLASSIC.places); } catch { /* a broken ranking starts again */ }
     let run = null, name = null, mine = -1; const where = score => { const i = list.findIndex(r => score > r.score); return i < 0 ? list.length : i; };
-    const row = (r, i) => `<tr${i === mine ? ' class="mine"' : ''}><td>${i + 1}</td>${r ? `<th>${r.name}</th><td>${number(r.score)}</td><td>${r.stage > rules.LAST ? 'All clear' : 'Stage ' + r.stage}</td><td><img src="${ui.view.S.poster[r.ship]}" alt="${data.SHIPS[r.ship].name}"></td>` : '<th>---</th><td></td><td></td><td></td>'}</tr>`;
+    // `all`: gone through to the end. The runs from when there were twelve stages do not say it.
+    const row = (r, i) => `<tr${i === mine ? ' class="mine"' : ''}><td>${i + 1}</td>${r ? `<th>${r.name}</th><td>${number(r.score)}</td><td>${r.all ?? r.stage > 12 ? 'All clear' : 'Stage ' + r.stage}</td><td><img src="${ui.view.S.poster[r.ship]}" alt="${data.SHIPS[r.ship].name}"></td>` : '<th>---</th><td></td><td></td><td></td>'}</tr>`;
     const table = () => `<table class="ranks"><tbody>${Array.from({ length: data.CLASSIC.places }, (_, i) => row(list[i], i)).join('')}</tbody></table>`;
     return {
       best: () => list[0]?.score || 0, get typing() { return !!name; }, wipe() { list = []; run = name = null; mine = -1; save('ranking', '[]'); },
       // The page before a run.
-      page() { mine = -1; const s = data.SHIPS[ui.view.ship]; return `<div class="deck">${bar('Classic mode', `${rules.LAST} side stages`, 'fleet', ui.log.totals.cores)}<div class="split"><div class="glass board"><h2>Best runs</h2>${table()}</div><aside class="glass dossier"><small>Active ship / ${s.role}</small><h2>${s.name}</h2><div class="model"><img src="${ui.picture(ui.view.S.portrait(ui.view.ship))}" alt=""></div><div class="facts"><p>Twelve side stages in a row, and ${data.CLASSIC.ships} ships.</p><p>A hit without a shield <b>destroys the ship</b>.</p><p>What you pick up is yours <b>to the end</b>: guns, missiles, options, extra ships.</p><p>Whole squadrons raise the multiplier. Losing a ship ends it.</p><p>The workshop does not count here.</p></div><div class="go"><button data-go="start">Launch</button></div></aside></div></div>`; },
+      page() { mine = -1; const s = data.SHIPS[ui.view.ship]; return `<div class="deck">${bar('Classic mode', `${rules.LAST} side stages`, 'fleet', ui.log.totals.cores)}<div class="split"><div class="glass board"><h2>Best runs</h2>${table()}</div><aside class="glass dossier"><small>Active ship / ${s.role}</small><h2>${s.name}</h2><div class="model"><img src="${ui.picture(ui.view.S.portrait(ui.view.ship))}" alt=""></div><div class="facts"><p>${rules.LAST} side stages in a row, and ${data.CLASSIC.ships} ships.</p><p>A hit without a shield <b>destroys the ship</b>.</p><p>What you pick up is yours <b>to the end</b>: guns, missiles, options, extra ships.</p><p>Whole squadrons raise the multiplier. Losing a ship ends it.</p><p>The workshop does not count here.</p></div><div class="go"><button data-go="start">Launch</button></div></aside></div></div>`; },
       // A run has ended: if it goes into the ranking, it asks for three letters first.
       end() {
         const g = ui.g, c = g.classic, won = g.state === 'win'; if (run !== g) { run = g; mine = -1; const i = where(c.score); name = c.score > 0 && i < data.CLASSIC.places ? [...(read('initials') || 'AAA')] : null; }
@@ -642,12 +643,13 @@ define(['exports', './data', './rules', './draw', './story'], (function (exports
       },
       // The letters: turned with up and down, or typed.
       turn(i, d) { const n = LETTERS$1.length; name[i] = LETTERS$1[(LETTERS$1.indexOf(name[i]) + d + n) % n]; }, type(i, key) { const l = key.toUpperCase(); if (!LETTERS$1.includes(l)) return false; name[i] = l; return true; },
-      sign() { if (!name) return; const c = run.classic, r = { name: name.join(''), score: c.score, stage: run.state === 'win' ? rules.LAST + 1 : c.stage + 1, ship: run.ship }; mine = where(c.score); list.splice(mine, 0, r); list.length = Math.min(list.length, data.CLASSIC.places); save('ranking', JSON.stringify(list)); save('initials', r.name); name = null; },
+      sign() { if (!name) return; const c = run.classic, r = { name: name.join(''), score: c.score, stage: run.state === 'win' ? rules.LAST + 1 : c.stage + 1, ship: run.ship, all: run.state === 'win' }; mine = where(c.score); list.splice(mine, 0, r); list.length = Math.min(list.length, data.CLASSIC.places); save('ranking', JSON.stringify(list)); save('initials', r.name); name = null; },
     };
   }
 
   // For the author: choose a boss or a stage, the ship, what it carries and how things stand, and go straight there. The rules are in rules/trial.js.
-  const FACE = Object.fromEntries(Object.entries(data.PRIZES).map(([ship, kind]) => [kind, ship])), wrap = (n, top) => (n + top + 1) % (top + 1), next = (list, now, d) => list[(list.indexOf(now) + d + list.length) % list.length], clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+  // The face of each boss: the ship that it gives; those that give none have their own.
+  const FACE = { ...Object.fromEntries(Object.entries(data.PRIZES).map(([ship, kind]) => [kind, ship])), hydros: 'hydros', devourer: 'devourer' }, GROUPS = [['Bosses of the regions', r => r.kind && !r.side && !r.holds && r.kind !== 'devourer'], ['Bosses of the side-scrolling stages', r => r.side], ['Others', r => !r.kind || r.holds || r.kind === 'devourer']], wrap = (n, top) => (n + top + 1) % (top + 1), next = (list, now, d) => list[(list.indexOf(now) + d + list.length) % list.length], clamp = (n, a, b) => Math.min(b, Math.max(a, n));
   const EVOLVED = Object.keys(data.WEAPONS).filter(id => data.WEAPONS[id].evolution);
   const SHELVES$1 = [['weapons', 'Weapons', Object.keys(data.WEAPONS), data.MAX_LEVEL, id => data.WEAPONS[id].name], ['modules', 'Modules', Object.keys(data.MODULES), data.MAX_LEVEL, id => data.MODULES[id].name], ['evolved', 'Evolved', EVOLVED, data.TOP_RANK, id => data.WEAPONS[id].evolution.name, 'evo-'], ['fused', 'Evolutions', Object.keys(data.FUSIONS), data.TOP_RANK, id => data.FUSIONS[id].name], ['amps', 'Amplifiers', Object.keys(data.AMPS), data.AMP_TOP, id => data.AMPS[id].name]], TABS = ['Boss', 'Stages', 'Ship', ...SHELVES$1.map(s => s[1])];
   function createDeveloper(ui) {
@@ -655,7 +657,7 @@ define(['exports', './data', './rules', './draw', './story'], (function (exports
     if (!data.SHIPS[plan.ship]) plan.ship = 'vanguard';
     const boss = () => rules.rival(plan), shot = r => `<img class="shot" src="${ui.preview(r.kind)}" loading="lazy" alt="">`, poster = id => id ? `<img class="icon" src="${ui.view.S.poster[id]}" alt="">` : '<i class="icon"></i>', tile = (act, on, face, name, more, end = '') => `<button data-dev="${act}" class="tile unit" aria-pressed="${on}">${face}<span><b>${name}</b>${more}</span><em>${end}</em></button>`;
     const most = (key, id, top) => key === 'weapons' ? data.topOf(plan.ship, id) : top, shelf = ([key, , list, all, name, set]) => list.map(id => { const top = most(key, id, all), least = key === 'weapons' && data.SHIPS[plan.ship].start[id] || 0, n = Math.max(least, plan.gear[key][id] || 0); return tile(`gear:${key}.${id}`, n > 0, ui.icon(id, set), name(id), top > data.MAX_LEVEL ? '' : ticks(n, top), n ? `${n}/${top}` : ''); }).join('');
-    const grid = () => tab === 0 ? rules.RIVALS.map(r => tile(`boss:${r.kind}`, r === boss(), poster(r.kind === 'devourer' ? 'devourer' : FACE[r.kind]), r.name, `<small>${r.place}</small>`)).join('') : tab === 1 ? [['Side-scrolling stages', true], ['Regions', false]].map(([title, side]) => `<h3>${title}</h3>` + rules.PHASES.filter(r => !!r.theme === side).map(r => tile(`boss:${r.kind}`, r === boss(), shot(r), r.name, `<small>${r.place}</small>`)).join('')).join('') : tab === 2 ? Object.keys(data.SHIPS).map(id => tile(`ship:${id}`, id === plan.ship, poster(id), data.SHIPS[id].name, `<small>${data.SHIPS[id].role}</small>`)).join('') : shelf(SHELVES$1[tab - 3]);
+    const grid = () => tab === 0 ? GROUPS.map(([title, of]) => `<h3>${title}</h3>` + rules.RIVALS.filter(of).map(r => tile(`boss:${r.kind}`, r === boss(), poster(FACE[r.kind]), r.name, `<small>${r.place}</small>`)).join('')).join('') : tab === 1 ? [['Side-scrolling stages', true], ['Regions', false]].map(([title, side]) => `<h3>${title}</h3>` + rules.PHASES.filter(r => !!r.theme === side).map(r => tile(`boss:${r.kind}`, r === boss(), shot(r), r.name, `<small>${r.place}</small>`)).join('')).join('') : tab === 2 ? Object.keys(data.SHIPS).map(id => tile(`ship:${id}`, id === plan.ship, poster(id), data.SHIPS[id].name, `<small>${data.SHIPS[id].role}</small>`)).join('') : shelf(SHELVES$1[tab - 3]);
     const knob = (key, name, value) => `<li><span>${name}</span><button data-dev="${key}:-1" class="plain slim" aria-label="${name}: less">−</button><b>${value}</b><button data-dev="${key}:1" class="plain slim" aria-label="${name}: more">+</button></li>`;
     const sheet = () => {
       const r = boss(), lane = !!r.theme, held = SHELVES$1.map(([key,, , , , set]) => Object.entries(plan.gear[key]).map(([id, n]) => `<span>${ui.icon(id, set)}${n}</span>`).join('')).join('');
@@ -670,7 +672,7 @@ define(['exports', './data', './rules', './draw', './story'], (function (exports
     };
     return {
       get plan() { return plan; }, turn(d) { const at = d.indexOf(':'); turn[d.slice(0, at)](d.slice(at + 1)); save('trial', JSON.stringify(plan)); },
-      html: () => `<div class="deck"><header class="bar-top"><button data-go="home" class="plain slim"><span aria-hidden="true">‹</span> Back</button><h1>Developer</h1><p class="note">Tests do not count for the records</p><i class="ribs"></i></header><div class="tabs">${TABS.map((name, i) => `<button class="tile" data-dev="tab:${i}" aria-pressed="${i === tab}">${name}</button>`).join('')}</div><div class="split"><div class="grid units${tab === 1 ? ' scenes' : ''}" data-scroll>${grid()}</div><aside class="glass trial">${sheet()}</aside></div></div>`,
+      html: () => `<div class="deck"><header class="bar-top"><button data-go="home" class="plain slim"><span aria-hidden="true">‹</span> Back</button><h1>Developer</h1><p class="note">Tests do not count for the records</p><i class="ribs"></i></header><div class="tabs">${TABS.map((name, i) => `<button class="tile" data-dev="tab:${i}" aria-pressed="${i === tab}">${name}</button>`).join('')}</div><div class="split"><div class="grid units ${['groups', 'groups scenes'][tab] || ''}" data-scroll>${grid()}</div><aside class="glass trial">${sheet()}</aside></div></div>`,
     };
   }
 

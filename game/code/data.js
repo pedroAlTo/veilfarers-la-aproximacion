@@ -65,12 +65,12 @@ define(['exports'], (function (exports) { 'use strict';
     { id: 'hard', name: 'Hard', text: 'Walls hurt. Enemies hit 50% harder and hold 75% more. The threat rises 50% faster.', foes: 1.5, hold: 1.5, threat: 1.5, walls: true },
     { id: 'extreme', name: 'Extreme', text: 'Walls hurt. Enemies hit twice as hard and hold more than twice as much. The threat rises twice as fast.', foes: 2, hold: 2, threat: 2, walls: true },
   ];
-  // The Classic mode: the twelve side-scrolling stages in a row, one hit for each ship, and points.
+  // The Classic mode: the thirteen side-scrolling stages in a row, one hit for each ship, and points.
   const CLASSIC = {
-    // The way, by the `art` of THEMES. What asks for more hands goes last.
-    order: ['01', '02', '04', '07', '03', '11', '08', '09', '06', '05', '12', '10'], ships: 3, most: 9,
+    // The way, by the `id` of THEMES. What asks for more hands goes last.
+    order: ['01', '02', '04', '07', '03', 'trench', '08', '09', '06', '05', '12', '10', '11'], ships: 3, most: 9,
     // What the ship picks up is kept to the end, so its enemies go on from where those of the stage before were. For each stage, how much they hold where it starts; the next number is where it ends. `hard`: the same for its bosses.
-    tough: [1.4, 3.4, 5.4, 7, 8.3, 9.4, 10.4, 11.3, 12.2, 13, 13.8, 14.6, 15.4], hard: [1, 1.7, 2.4, 3, 3.5, 3.9, 4.3, 4.6, 4.9, 5.2, 5.5, 5.8], shots: .035, // and what their shots gain in speed with each stage
+    tough: [1.4, 3.4, 5.4, 7, 8.3, 9.4, 10.4, 11.3, 12.2, 13, 13.8, 14.6, 15.4, 16.2], hard: [1, 1.7, 2.4, 3, 3.5, 3.9, 4.3, 4.6, 4.9, 5.2, 5.5, 5.8, 6.1], shots: .035, // and what their shots gain in speed with each stage
     coil: .18, // how much sooner the charged shot is full with each capacitor
     // What the badges bring, by turns. A `life` is one more ship here. As nothing is lost on the way, from the second stage on only one of each `spare` is a badge, and the others leave ingots.
     bag: ['gun', 'missile', 'gun', 'option', 'shield', 'gun', 'missile', 'speed', 'gun', 'barrier', 'missile', 'gun', 'life', 'gun', 'missile', 'option', 'gun', 'coil', 'missile', 'gun', 'shield', 'missile'], spare: 2,
@@ -455,7 +455,7 @@ define(['exports'], (function (exports) { 'use strict';
     harvester: { hp: 9000, at: 0, r: 56, dmg: 20, speed: 0, xp: 0, boss: 'The Harvester', lane: true, parts: [-30, 30, 90, 140], veil: true },
     gorger: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Gorger', lane: true, parts: [-50, 0, 50], veil: true },
     mandible: { hp: 8600, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Hive Queen', lane: true, parts: [-50, 0, 50], veil: true },
-    shellback: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Lurker', idle: true, lane: true, parts: [-50, 0, 50], veil: true },
+    shellback: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Lurker', lane: true, parts: [-50, 0, 50], veil: true },
     hydros: { hp: 7400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Leviathan', lane: true, parts: [-50, 0, 50], veil: true },
     crucible: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Crucible', lane: true, parts: [-50, 0, 50] },
     oldshaft: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Old Shaft', lane: true, parts: [-50, 0, 50] },
@@ -580,7 +580,8 @@ define(['exports'], (function (exports) { 'use strict';
     hit: { minor: 1 / 4, normal: 1 / 3, strong: 1 / 2 }, pause: 1.2, mend: 120, deeper: .14, // and how much more life its enemies have for each step of the run
     mid: { slow: .22, most: 40 },
   };
-  // The twelve places it can go through: one for the whole stage, with its own creatures, its own machines and its own boss.
+  // The thirteen places it can go through: one for the whole stage, with its own creatures, its own machines and its own boss.
+  //   `id`: its name in the code, the same as `art` unless two of them share their pieces: the reef has two, with the Leviathan and with the Lurker.
   //   `art`: its modules and pieces (art/stages, lane-masks.js, lane-solid.js, lane-rigs.js). `place`: region whose sky and light it uses.
   //   `tusk`: what comes out of its floor and ceiling. `has`: how many of each thing, over MACHINES. `cast`: who plays each part of SCRIPT there.
   //   `strip`: its floor and its ceiling are one drawing from end to end (strip.js); `swarm`: which bee plays each part of SCRIPT; `bales`: its walls are bales of scrap.
@@ -597,8 +598,10 @@ define(['exports'], (function (exports) { 'use strict';
     { art: '09', place: 'hive', name: 'Slipstream: Amber Combs', text: 'They have heard you. All of them.', boss: 'mandible', tusk: [], strip: true, swarm: { scout: 'exploradora', dart: 'obrera', wasp: 'recolectora', blade: 'guardiana' }, has: { stalks: 12, walls: 3, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { scout: 'lancet', dart: 'beetle', wasp: 'mosquito', blade: 'sickle', redeye: 'beetle', disk: 'carapace', ironclad: 'horn', barrier: 'sickle', flak: 'bioturret', rock: 'spikeball', boulder: 'virus', gunner: 'behemoth' } },
     { art: '10', place: 'datavault', name: 'Slipstream: Cold Storage', text: 'Every light here is somebody it has already read.', boss: 'archivist', tusk: ['colmillo-jefe'], strip: true, has: { beams: 6, grips: 6, rods: 6, rams: 5, claps: 4, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { scout: 'checksum', dart: 'vector', wasp: 'vector', blade: 'checksum', redeye: 'vector', ironclad: 'stack', gunner: 'dread' } },
     { art: '11', place: 'reef', name: 'Slipstream: Hydros Prime', text: 'The coral opens as you pass. It is not for you.', boss: 'hydros', tusk: ['espina'], strip: true, sea: true, has: { currents: 9, morays: 8, stars: 7, combs: 5, blocks: 4, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { scout: 'finned', dart: 'urchin', wasp: 'finned', blade: 'lure', redeye: 'urchin', disk: 'iris', ironclad: 'helix', barrier: 'lure', flak: 'bioturret', rock: 'spikeball', boulder: 'virus', gunner: 'leviathan' } },
+    { id: 'trench', art: '11', place: 'reef', name: 'Slipstream: Abyssal Trench', text: 'There is one light down here, and it is moving.', boss: 'shellback', tusk: ['espina'], strip: true, has: { morays: 8, stars: 7, combs: 5, blocks: 4, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { scout: 'finned', dart: 'urchin', wasp: 'finned', blade: 'lure', redeye: 'urchin', disk: 'iris', ironclad: 'helix', barrier: 'lure', flak: 'bioturret', rock: 'spikeball', boulder: 'virus', gunner: 'leviathan' } },
     { art: '12', place: 'graveyard', name: 'Slipstream: Red Wake', text: 'The crew left. The engines did not.', boss: 'turbine', tusk: ['mandibula'], strip: true, has: { arms: 3, orbits: 4, rams: 3, combs: 2, mills: 3, beams: 2, blocks: 3, wrecks: 4, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { scout: 'mauler', dart: 'hook', blade: 'mauler', redeye: 'sentry', ironclad: 'mutiny' } },
   ];
+  for (const t of THEMES) t.id ??= t.art;
   // The other Gullet, at the end of the long throat (throat.js), and much harder. `deep`: how many times more life has all of it (`hold`), how much larger its squadrons are (`more`) and how much faster its ships and its shots go (`haste`); what stands on the way keeps to the pace of the ship, as everywhere.
   // Its tentacles are never at rest. What it leaves when its boss falls: `prize`, `cores` (times those of any other) and `credits`.
   const DEEP = { ...THEMES.find(t => t.art === '03'), id: 'deep', name: 'Slipstream: The Under-Gullet', text: 'What gets this far is not chewed any more.', has: { ...THEMES.find(t => t.art === '03').has, teeth: 8, stalks: 13, saws: 3, walls: 3 }, deep: { hold: 1.8, more: .5, haste: 1.3, prize: ['jewel', 'elite', 'relic'], cores: 3, credits: 200 } };
@@ -1773,14 +1776,14 @@ define(['exports'], (function (exports) { 'use strict';
   // `PRIZES`: ship and boss. The bosses that were already the picture of a ship give that ship; the other fifteen are here, with the same fields
   // as those in ships.js. What they do is in rules/flagships.js. Their names, their powers and their numbers are a first idea: the author will tune them.
   const PRIZES = {
-    claw: 'harvester', leviatan: 'gorger', hive: 'mandible', angler: 'hydros', magma: 'crucible', ironbore: 'oldshaft', singularity: 'oracle', cryos: 'observatory', bloom: 'nightbloom', ouroboros: 'orrery', obelisk: 'archivist', loco: 'turbine',
+    claw: 'harvester', leviatan: 'gorger', hive: 'mandible', angler: 'shellback', magma: 'crucible', ironbore: 'oldshaft', singularity: 'oracle', cryos: 'observatory', bloom: 'nightbloom', ouroboros: 'orrery', obelisk: 'archivist', loco: 'turbine',
     mantis: 'kryx', scrap: 'colossus', nautilus: 'kraken', prismatic: 'quartz', orrery: 'engine',
     ninth: 'bastion', breaker: 'quebranta', systole: 'sistole', vespera: 'vespera', boreal: 'boreal', caldera: 'caldera', dionaea: 'dionea', meridian: 'meridiano', wasp: 'vespa', trench: 'fosa', admiral: 'almirante', goliath: 'goliath', titan: 'titan', sentinel: 'sentinel', heart: 'heart',
   };
   // What opened them before: a record from then keeps the ships it had.
   const BEFORE = { claw: ['ship_claw', 1], leviatan: ['ship_leviatan', 1], hive: ['ship_hive', 1], angler: ['ship_angler', 1], magma: ['ship_magma', 1], ironbore: ['ship_ironbore', 1], singularity: ['ship_singularity', 1], cryos: ['done_harvest', 2], bloom: ['ship_bloom', 1], ouroboros: ['ship_ouroboros', 1], obelisk: ['ship_obelisk', 1], loco: ['missions', 12], mantis: ['done_courier', 2], scrap: ['ship_scrap', 1], nautilus: ['ship_nautilus', 1], prismatic: ['done_sabotage', 3], orrery: ['secrets', 24], mercy: ['ship_mercy', 1] };
-  // A boss whose place another one took: what was won from the first one stays won.
-  const HEIRS = { hydros: 'shellback' };
+  // Up to 0.56.2 the Leviathan gave the ship of the Lurker: whoever won it that way keeps it. The Leviathan has no ship of its own yet.
+  const HEIRS = { shellback: 'hydros' };
   const prize = id => ({ found: undefined, unlock: { stat: 'beat_' + PRIZES[id], need: 1, text: `Defeat ${FOES[PRIZES[id]].boss}` } });
   const FLAGSHIPS = {
     ninth: { name: 'Bastion IX', role: 'Security gate', tone: 'cyan', hull: 148, damage: 1, start: { cannon: 3, laser: 1 }, bars: [2, 6, 4], passive: '+30% damage to whoever stands right in front of it', power: { name: 'Access Denied', text: 'Five seconds: it scans what is ahead and brings its gates down on it.', life: 5 } },

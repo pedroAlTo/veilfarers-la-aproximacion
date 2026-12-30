@@ -14,7 +14,7 @@ const run = (g, secs, each) => { for (let i = 0; i < secs * 60; i++) { g.player.
 function alone(side = 1) { const g = enter('03'); Object.assign(g.world, { machines: [], growths: [], gates: [], cores: [] }); step(g, {}); const x = g.lane.x + 160, f = add(g, 'tooth', x, 0, { x0: x, out: MID * TILE + 110 * side, side, high: 150, k: .25, shape: 0, flip: 1 }); return [g, f]; }
 const drift = (g, vx, secs, each) => { for (let i = 0; i < secs * 60; i++) { g.state = 'play'; g.lane.x -= g.lane.scroll / 60; g.player.x += vx / 60; g.player.vx = 0; g.player.inv = 9; step(g, {}); each?.(g); } };
 test('los dientes salen solo en la carne, en bocas de varios: donde hay uno arriba no lo hay abajo; unas abiertas y otras cerradas', () => {
-  for (const t of THEMES) assert.equal(enter(t.art).world.teeth?.length > 0, !!t.has.teeth);
+  for (const t of THEMES) assert.equal(enter(t.id).world.teeth?.length > 0, !!t.has.teeth);
   for (let seed = 1; seed < 13; seed++) { const w = enter('03', seed).world, all = [0, 1, 2, 3, 4].map(m => w.teeth.filter(o => o.mouth === m)).filter(l => l.length); assert.ok(all.length >= 4, `${seed} ${all.length}`); assert.ok(all.some(l => l[0].trap) && all.some(l => !l[0].trap));
     for (const l of all) { assert.equal(l.length, TOOTH.n); l.forEach((o, i) => { if (i) { assert.notEqual(o.side, l[i - 1].side); assert.ok(o.x - l[i - 1].x > 40); } assert.ok(o.k <= TOOTH.k, 'nunca ampliado'); assert.ok(TEETH['tooth' + o.shape].long * o.k > o.high, 'su corte queda dentro del suelo'); const gap = Math.abs(surface(w, o.x, -o.side) - o.out) - o.high; assert.ok(gap > 20 && gap < 160, 'cierra ' + gap); }); } }
 });
@@ -28,7 +28,7 @@ test('una boca abierta se cierra tras la nave: la que no para sale, y a la que s
   const [quick, all] = go(LANE.speed); assert.equal(quick, false); assert.ok(all.slice(0, 5).every(f => f.s === 'up')); assert.equal(go(0)[0], true); const [g, f] = alone(); f.trap = true; delete f.s; g.player.x = f.x0 - 200; run(g, 3); assert.equal(f.s, 'open', 'lejos, espera');
 });
 test('las columnas de energía salen del suelo y del techo del templo, avisan antes y siempre se pueden esquivar', () => {
-  for (const t of THEMES) assert.equal(enter(t.art).world.columns.length > 0, t.art === '08');
+  for (const t of THEMES) assert.equal(enter(t.id).world.columns.length > 0, t.art === '08');
   assert.ok(COLUMN.warn * LANE.speed > COLUMN.half * 2 + 60, 'la nave sale de debajo antes de que salga');
   for (let seed = 1; seed < 9; seed++) { const g = enter('08', seed), all = g.world.columns; assert.ok(all.length > 12 && all.some(v => v.side > 0) && all.some(v => v.side < 0)); for (const v of all) assert.ok(Math.abs(surface(g.world, v.x, -v.side) - v.y) - v.high >= COLUMN.free - 1); }
   const g = enter('08'), v = g.world.columns[0], y = v.y - v.side * v.high * .5; let burns = 0, last = null; for (let i = 0; i < COLUMN.period * 60; i++) { g.lane.t = i / 60; const s = columnAt(g, v); if (scorches(g, v, v.x, y, 12, 4)) { burns++; assert.ok(s.warn == null); } if (s?.warn == null && last?.warn != null) assert.ok(last.warn > .97); last = s; } assert.ok(burns > 50 && burns < COLUMN.period * 60 * .4, String(burns));

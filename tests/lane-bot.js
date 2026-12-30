@@ -31,7 +31,7 @@ function dive(g, b, dir) {
     const row = o && !sheltering && b.s !== 'breath' ? o.y : eye.y; c += Math.abs(row - p.y - d[1] * 40) * .08 + Math.abs(L.x - 330 - p.x - d[0] * 40) * .03; if (c < least) { least = c; go = d; } }
   return go;
 }
-export function drift({ seed = 7, route = [0, STAGE.slipstream], limit = 420, setup, each, theme, ship, dare, classic = false, stages = 12 } = {}) {
+export function drift({ seed = 7, route = [0, STAGE.slipstream], limit = 420, setup, each, theme, ship, dare, classic = false, stages = 13 } = {}) {
   const g = newGame({ seed, route, theme, ship, dare, classic }); g.pending = []; setup?.(g); const L0 = g.lane; let dir = [0, 0], n = 0, hits = 0, best = 0; const marks = [];
   while (g.time < limit && g.state !== 'over' && g.state !== 'win' && g.lane && (classic ? g.classic.stage < stages : !g.lane.done)) {
     // Between stages: into the portal, by what is left to pick up.

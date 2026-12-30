@@ -11,14 +11,14 @@ import { blind } from './burrows.js';
 // Every boss once, in the first region that has it; those of the Slipstream, each with its stage.
 export const RIVALS = [];
 STAGES.forEach((s, stage) => { if (!s.lane) for (const kind of [s.boss || []].flat()) if (!RIVALS.some(r => r.kind === kind)) RIVALS.push({ kind, stage, name: FOES[kind].boss, place: s.name }); });
-for (const t of THEMES) RIVALS.push({ kind: t.boss, stage: STAGE.slipstream, theme: t.art, name: FOES[t.boss].boss, place: 'Slipstream' });
+for (const t of THEMES) RIVALS.push({ kind: t.boss, stage: STAGE.slipstream, theme: t.id, side: true, name: FOES[t.boss].boss, place: t.name.replace('Slipstream: ', '') });
 RIVALS.push({ kind: 'devourer', stage: STAGE.belt, name: 'The Devourer', place: 'It comes at once' }, { kind: '', stage: STAGE.belt, name: 'No boss', place: 'The start of a region' });
 
 // A secret room of each kind, in front of the wall that hides it; that wall shows its cracks, but for the last one.
 for (const [holds, name, more] of [['chest', 'Secret rooms: chests'], ['ship', 'Secret rooms: a ship'], ['portal', 'Secret rooms: a portal'], ['boss', 'Secret rooms: a boss'], ['throat', 'Secret rooms: The Long Throat', { stage: STAGE.eater }], ['chest', 'Secret rooms: a wall that looks whole', { kind: 'secret-blind', blind: true }]]) RIVALS.push({ kind: 'secret-' + holds, holds, stage: STAGE.belt, name, place: 'In front of the wall', ...more });
 
 // Every stage, from its start: the side-scrolling ones, each with its look, and the regions of the map. `kind` is only its name in a plan.
-export const PHASES = [...[...THEMES, DEEP].map(t => ({ kind: 'lane-' + (t.id || t.art), phase: true, face: t.boss, stage: STAGE.slipstream, theme: t.id || t.art, name: t.name.replace('Slipstream: ', ''), place: FOES[t.boss].boss })), ...STAGES.flatMap((s, stage) => s.lane ? [] : [{ kind: 'region-' + s.id, phase: true, face: [s.boss || []].flat()[0], stage, name: s.name, place: s.room ? 'Secret region' : 'Region' }])];
+export const PHASES = [...[...THEMES, DEEP].map(t => ({ kind: 'lane-' + t.id, phase: true, face: t.boss, stage: STAGE.slipstream, theme: t.id, name: t.name.replace('Slipstream: ', ''), place: FOES[t.boss].boss })), ...STAGES.flatMap((s, stage) => s.lane ? [] : [{ kind: 'region-' + s.id, phase: true, face: [s.boss || []].flat()[0], stage, name: s.name, place: s.room ? 'Secret region' : 'Region' }])];
 // Where a side-scrolling stage begins, in parts of the way to its boss.
 export const STARTS = [['The start', 0], ['A quarter in', .25], ['Halfway', .5], ['Three quarters in', .75]];
 

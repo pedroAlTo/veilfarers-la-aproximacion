@@ -8,7 +8,8 @@ import { LANE_BOSS } from '../src/rules/lane-bosses.js';
 import { flows, depthOf, bubble, drag, rubble } from '../src/rules/lane-sea.js';
 import { poseOf, trunk, links, rounds, within, FACE, CREST } from '../src/rules/leviathan-pose.js';
 import { createLog } from '../src/rules/hangar.js';
-import { LANE, SCRIPT, STAGE, CURRENT, LEVIATHAN as V, FOES, HEIRS } from '../src/data/index.js';
+import { RIVALS, PLAN, trial } from '../src/rules/trial.js';
+import { LANE, SCRIPT, STAGE, CURRENT, LEVIATHAN as V, FOES, THEMES, CLASSIC } from '../src/data/index.js';
 const stage = (seed = 5) => { const g = newGame({ seed, theme: '11', route: [0, STAGE.slipstream] }); g.pending = []; g.world.machines.length = 0; return g; };
 const run = (g, secs, each, input = {}) => { const seen = []; for (let i = 0; i < secs * 60; i++) { g.pending = []; step(g, typeof input === 'function' ? input(g) : input); seen.push(...g.events); if (each?.(g, i) === false) break; } return seen; };
 // In its hall, with the Leviathan already in its place.
@@ -81,4 +82,10 @@ test('what falls from the ceiling warns first with its dust, hurts and breaks on
   const { g, L, p, f } = hall(); f.wait = 99; L.fall = []; rubble(g, p.x); const o = L.fall[0], y = o.y; run(g, V.rubble.wait * .5, () => { p.inv = 9; f.wait = 99; }); assert.equal(o.y, y); p.inv = 0; p.shield = 0; L.lives = 9; const seen = run(g, 3, () => { f.s = 'rest'; f.wait = 99; }); assert.ok(o.gone); assert.ok(seen.some(e => e.type === 'blockfall')); assert.ok(L.down > 0 || seen.some(e => ['hull', 'shield', 'lost', 'fallen'].includes(e.type)));
 });
 
-test('whoever beat the Lurker keeps the ship that it gave', () => { assert.equal(HEIRS.hydros, 'shellback'); assert.equal(FOES.hydros.boss, 'The Leviathan'); let kept = JSON.stringify({ beat_shellback: 2 }); const log = createLog(() => kept, v => { kept = v; }); assert.equal(log.totals.beat_hydros, 2); });
+test('the Leviathan and the Lurker are two bosses, each with its stage', () => {
+  const of = boss => THEMES.filter(t => t.boss === boss); assert.deepEqual([of('hydros').map(t => t.id), of('shellback').map(t => t.id)], [['11'], ['trench']]); assert.ok(of('hydros')[0].sea && !of('shellback')[0].sea); assert.ok(!FOES.shellback.idle);
+  for (const kind of ['hydros', 'shellback']) { const r = RIVALS.find(r => r.kind === kind), g = trial({ ...PLAN(), boss: kind, safe: 1 }); assert.ok(r.side && r.place !== 'Slipstream', kind); for (let i = 0; i < 90; i++) { g.pending = []; step(g, {}); } assert.equal(g.foes.find(f => f.boss)?.kind || g.lane.boss.kind, kind); assert.ok(CLASSIC.order.includes(r.theme)); }
+});
+test('the ship of the Lurker comes from the Lurker, and whoever won it from the Leviathan keeps it', () => {
+  let kept = JSON.stringify({ beat_hydros: 2 }); const log = createLog(() => kept, v => { kept = v; }); assert.ok(log.open('angler')); assert.ok(!('beat_hydros' in log.totals)); const fresh = createLog(() => '{}', () => {}); assert.ok(!fresh.open('angler')); assert.ok(fresh.add('beat_shellback').includes('angler'));
+});
