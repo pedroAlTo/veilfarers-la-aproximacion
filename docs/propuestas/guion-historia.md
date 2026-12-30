@@ -255,6 +255,25 @@ Lo que ha dicho:
 4. Al final **cogen la perla**, y **la kryllian los ayuda a adaptar la nave** a ella.
 5. **Cuando se van a marchar aparece el Leviatán,** y se enfrentan a él.
 
+**La elección: la baliza** (dicho por el autor el 30-12, también para más adelante)
+
+> «Podríamos poner una elección: una pieza de la nave, un transistor, cae en el suelo de Hydros Prime con una baliza de socorro, por el daño recibido en el combate. El confidente te pide que la recojas (hacerlo te hace perder una de las mejoras que más avanzada tengas). Si no lo haces, este es el motivo por el que Hydros Prime acaba siendo descubierto (saldrá en el final como una conversación entre dos exploradores que están en la zona y reciben el aviso de socorro).»
+
+**Encaja con los libros:** cuentan que la salvación vino del océano de un solo mundo, y en ningún sitio dicen quién lo encontró ni cómo.
+
+*Propuesta mía, sin aprobar:*
+
+- **Qué pasa si la recoges.** Hydros tiene que acabar descubierto siempre, porque sin perlas no hay Era de la Perla. La elección decide **cuándo**. *Dejarla:* lo encuentran pronto. *Recogerla:* lo encuentra otro, años después, con más hambre por el camino, y los Leviatanes tienen esos años de paz. Los libros hablan de «más o menos una generación» de aislamiento, así que caben las dos.
+- **Por qué lo pide Contact, si viene de un futuro con perlas.** Porque borra todo rastro de los hermanos: teme que encontrar esa pieza lleve hasta los suyos. En su archivo pone que Hydros se descubrió «por accidente», y no ha caído en la cuenta. Si la dejas, lo entiende él antes que tú.
+- **Por qué cuesta la mejora.** El aparato que protege de las corrientes llega vacío al final. Para bajar hace falta darle energía, y lo único que da bastante es la mejora más avanzada.
+- **Cómo se decide.** Volando, sin menú: muerto el Leviatán, una luz parpadea en el fondo, con estática en la radio. Se baja a por ella o se sale por el portal.
+- **La pista.** Con Odile a bordo (PE 60): en su escuela contaban que a Hydros llegaron dos exploradores siguiendo una llamada de socorro, y que la nave nunca apareció. No dice nada más.
+- **Los dos exploradores están varados** desde el Silencio en ese mismo sistema, casi sin provisiones. Van a rescatar a alguien, y es eso lo que los salva a ellos y a la galaxia. Sin retrato: se los ve como silueta de estática, porque **quien escucha es la baliza**.
+- **La misma escena en los dos casos,** con las mismas voces. Si la recogiste, no suena nada y pasan de largo.
+- **La baliza transmite el nombre que escribió el jugador.**
+- **La última palabra.** Uno de los dos, un don nadie, se llama Valerius (los libros llaman a esa Casa «dinero nuevo»).
+- **Dónde va.** Entre los capítulos 4 y 5: en el 4 se puede recargar la caja con el artefacto del *Prosperity*, y eso decidiría con cuánta energía se llega. También separa este sacrificio de los del capítulo 6. Con el índice (5) y la cápsula (6), Contact pediría tres veces lo mismo: borrar un rastro.
+
 Lo que ya existe y sirve: la fase lateral `reef`, las corrientes (`src/rules/lane-sea.js`) y el Leviatán con sus tres fases (`src/rules/lane-leviathan.js`).
 
 Lo que habrá que decidir con él al escribirlo:
