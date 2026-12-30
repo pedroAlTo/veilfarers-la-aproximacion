@@ -1,4 +1,5 @@
 """The hangar of the Iron Goliath, put together with pieces of the author's, at their own size: the walls and the modules of his shipyard (01), and the reactor of his mine (02).
+The pictures of that shipyard are no longer in src/art/stages/01: to run this again, take them from git (commit 6071255).
 Writes src/art/giants/hangar.webp and its place in src/art/pieces.json. `back`: the far wall. `walls`: ceiling and floor, with the shape that src/data/belly.js gives them (HANGAR)."""
 import json, random, re
 import numpy as np

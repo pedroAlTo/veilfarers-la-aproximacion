@@ -1,8 +1,9 @@
 // The way of the Slipstream, after the last region of the map: the author's modules of floor and ceiling, all of the same place.
 // What is solid follows the drawing (data/lane-masks.js). No drawing here.
-import { SNARE, LANE, STALK, STALK_PIECES, HANG, ICICLE, TOOTH, TEETH, ROOT, ROOTS, ROOT_PAIRS, ROWS, COLUMN, THEMES, DEEP, MACHINES, MODULE, MASKS, MONUMENT, STAGES, TONGUE, JAWS, GROWTH, SHAPES, STRIP, JET } from '../data/index.js';
+import { SNARE, LANE, STALK, STALK_PIECES, HANG, ICICLE, TOOTH, TEETH, ROOT, ROOTS, ROWS, COLUMN, THEMES, DEEP, MACHINES, MODULE, MASKS, MONUMENT, STAGES, TONGUE, JAWS, GROWTH, SHAPES, STRIP, stepOf, JET } from '../data/index.js';
 import { avenue } from './avenue.js';
 import { strip, mountClaw, mountMagnet, mountJet, mountSaw } from './strip.js';
+import { mountRig, mountPress, mountBeam, mountComb, mountWreck, wallOf, vineOf } from './mounting.js';
 import { TILE, MAP_W, MAP_H, MID, LANE_X, SOLID, EMPTY, CRACKED, rng, shuffle, solidAt } from './world.js';
 const read = {}, span = () => ({ X0: LANE_X * TILE, CY: MID * TILE, HALF: LANE.half * TILE }); // world.js and this file need each other: nothing of it is used while loading
 const unpack = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
@@ -15,7 +16,7 @@ const HIGH = 42, WIDE = 40, bit = (m, u, v) => m[(v * WIDE + u) >> 3] >> (7 - ((
 const reach = (art, side, n) => read[art + side + n] ||= Array.from({ length: WIDE }, (_, u) => { const m = masksOf(art)[side][n]; let far = 0; for (let v = 0; v < HIGH; v++) if (bit(m, u, v)) far = Math.max(far, side === 'top' ? v + 1 : HIGH - v); return far * 5; });
 export function buildLane(w, region, seed = 1) {
   const { X0, CY, HALF } = span();
-  const theme = w.theme ? [...THEMES, DEEP].find(t => (t.id || t.art) === w.theme) : themeFor(seed, drifts(w.kinds.slice(0, region))), art = theme.art, r = rng(seed * 977 + region * 13 + 1), city = theme.open ? avenue(seed + region * 7) : null, whole = theme.strip ? strip(art, seed + region * 7, Math.ceil(LANE.length * TILE / STRIP.step / STRIP.k)) : null, first = city?.gate || 0, cols = [], pick = n => Math.floor(r() * n); let has = { ...MACHINES, ...theme.has };
+  const theme = w.theme ? [...THEMES, DEEP].find(t => (t.id || t.art) === w.theme) : themeFor(seed, drifts(w.kinds.slice(0, region))), art = theme.art, r = rng(seed * 977 + region * 13 + 1), city = theme.open ? avenue(seed + region * 7) : null, whole = theme.strip ? strip(art, seed + region * 7, Math.ceil(LANE.length * TILE / stepOf(art) / STRIP.k)) : null, first = city?.gate || 0, cols = [], pick = n => Math.floor(r() * n); let has = { ...MACHINES, ...theme.has };
   // Floor and ceiling go each on its own, and the room between them is always enough. The first ones and the hall of the boss are low.
   const total = Math.ceil(LANE.length * TILE / MODULE.wide), hall = Math.floor((LANE.stop * TILE - 480) / MODULE.wide), room = (a, b) => { const p = reach(art, 'top', a), q = reach(art, 'bottom', b); return 2 * HALF - Math.max(...p.map((v, i) => v + Math.max(...q.slice(Math.max(0, i - 4), i + 5)))); };
   const low = side => whole ? [] : [...Array(12).keys()].filter(n => Math.max(...reach(art, side, n)) <= MODULE.quiet), calm = [low('top'), low('bottom')];
@@ -23,7 +24,7 @@ export function buildLane(w, region, seed = 1) {
   if (city) cols[first].bottom = -1; // the stairs go down over it
   w.lane = { theme, x0: X0, cols, ...whole ? { tops: [], bottoms: [], line: whole.line, rows: whole.rows, parts: whole.parts, thin: whole.thin } : { tops: masksOf(art).top, bottoms: masksOf(art).bottom }, wide: total, high: HALF * 2 / 5, top: CY - HALF, isles: [], city, street: city?.street };
   for (let y = 0; y < MAP_H; y++) for (let x = 0; x < LANE.length; x++) { const i = y * MAP_W + LANE_X + x; w.tiles[i] = Math.abs(y + .5 - MID) > LANE.half ? SOLID : EMPTY; w.back[i] = 0; w.hp.delete(i); }
-  Object.assign(w, { columns: [], tongues: [], jaws: [], growths: [], machines: [], presses: [], gates: [], cores: [], heat: [], claws: [], magnets: [], jets: [], wheels: [], bales: new Map() }); const mix = ([a, b]) => a + (b - a) * r(), used = []; let from = X0 + 620, to = X0 + hall * MODULE.wide - 200, open = false;
+  Object.assign(w, { columns: [], tongues: [], jaws: [], growths: [], machines: [], presses: [], gates: [], cores: [], heat: [], claws: [], magnets: [], jets: [], wheels: [], bales: new Map(), blocks: [], tileOf: new Map(), vines: [], mounts: [] }); const mix = ([a, b]) => a + (b - a) * r(), used = []; let from = X0 + 620, to = X0 + hall * MODULE.wide - 200, open = false;
   // `n` places along the way, none of them on another, where there is room between the floor and the ceiling. What looks for its own spot nearby gives it back, or false.
   const put = (n, wide, make, least = 230) => { for (let i = 0; i < n; i++) for (let k = 0; k < 30; k++) { const x = from + (k < 15 ? (i + .1 + r() * .8) / n : r()) * (to - from), up = ground(w, x, -1), down = ground(w, x, 1); if (down - up < least || used.some(([q, d]) => Math.abs(q - x) < d + wide)) continue; const o = make(x, up, down, i); if (o === false) continue; used.push([o?.x ?? x, wide]); break; } };
   // The icicles that shut the way go first: there, the ceiling and the floor are a pair of modules between which one fits. Where they are a drawing, a place is looked for that is narrow enough.
@@ -31,7 +32,7 @@ export function buildLane(w, region, seed = 1) {
     const c = Math.floor((from + (i + .25 + r() * .5) * (to - from) / n - X0) / MODULE.wide), was = cols[c], x = X0 + (c + .5) * MODULE.wide; let o = null; for (let k = 0; k < 60 && !o; k++) { const q = { top: pick(12), bottom: pick(12) }; if (room(q.top, q.bottom) < MODULE.room) continue; cols[c] = q; o = hangIce(w, x, 1, (i + k + seed) % 3, true); }
     if (!o) { cols[c] = was; continue; } used.push([o.x, 100]); w.icicles.push({ ...o, shut: true }); w.machines.push({ role: 'icicle', ...o, up: o.y, down: o.y, flip: 1, near: 0, stay: true, shut: true }); }
   // The mouths, over three pairs of modules on which every tooth has its place.
-  w.teeth = []; for (let i = 0; i < has.teeth; i++) { const c = Math.floor((from + (i + .3 + r() * .4) * (to - from) / has.teeth - X0) / MODULE.wide), was = cols.slice(c, c + 3); let row = null; if (ROWS[theme.art] === 'root') { for (let k = 0; k < 12 && !row; k++) row = thicket(w, X0, c, i, pick); } else for (let k = 0; k < 400 && !row; k++) { for (let q = 0; q < 3; q++) do cols[c + q] = { top: pick(12), bottom: pick(12) }; while (room(cols[c + q].top, cols[c + q].bottom) < MODULE.room); row = mouth(w, X0 + (c + 1.5) * MODULE.wide, i); }
+  w.teeth = []; for (let i = 0; i < has.teeth; i++) { const c = Math.floor((from + (i + .3 + r() * .4) * (to - from) / has.teeth - X0) / MODULE.wide), was = cols.slice(c, c + 3); let row = null; for (let k = 0; k < 400 && !row; k++) { for (let q = 0; q < 3; q++) do cols[c + q] = { top: pick(12), bottom: pick(12) }; while (room(cols[c + q].top, cols[c + q].bottom) < MODULE.room); row = mouth(w, X0 + (c + 1.5) * MODULE.wide, i); }
     if (!row) { cols.splice(c, 3, ...was); continue; } used.push([X0 + (c + 1.5) * MODULE.wide, 270]); for (const o of row) { o.trap = (i + seed) % 2 === 0; o.mouth = i; w.teeth.push(o); w.machines.push({ role: 'tooth', ...o, x0: o.x, up: null, down: null }); } }
   // The way in the open air comes first, and then what is under a roof.
   w.stalks = []; for (const leg of city ? [[{ ...MACHINES, ...theme.open }, X0 + 620, X0 + first * MODULE.wide - 420, true], [has, X0 + (first + 1) * MODULE.wide + 60, to, false]] : [[has, from, to, false]]) { [has, from, to, open] = leg;
@@ -47,6 +48,13 @@ export function buildLane(w, region, seed = 1) {
   // The nozzles of the forge light up one after another; the saws of the ice stand on the floor.
   put(has.jets, 85, (x, up, down, i) => { const o = mountJet(w, x, (i + (i >> 2)) % 2 ? -1 : 1, i * JET.lag); if (!o || used.some(([q, d]) => Math.abs(q - o.x) < d + 45)) return false; w.jets.push(o); return o; });
   put(has.wheels, 95, (x, up, down, i) => { const o = mountSaw(w, x, i); if (!o || used.some(([q, d]) => Math.abs(q - o.x) < d + 45)) return false; w.wheels.push(o); return o; });
+  // Those of the last four stages of the author. The walls go first: the rest keeps off them.
+  const clear = (o, wide) => !o || used.some(([q, d]) => Math.abs(q - o.x) < d + wide); put(has.blocks, 110, (x, up, down, i) => wallOf(w, x, i, r)); put(has.vines, 120, (x, up, down, i) => { const o = vineOf(w, x, i, r); if (!o) return false; w.vines.push(o); w.growths.push(o.x); return o; });
+  put(has.wrecks, 105, (x, up, down, i) => { const o = mountWreck(w, x, i % 2 ? -1 : 1, i, art); if (!o) return false; w.lane.isles.push(o); return o; });
+  for (const [n, kind, wide] of [[has.arms, 'arm', 100], [has.morays, 'moray', 100], [has.grips, 'grip', 85], [has.snaps, 'snap', 85], [has.thorns, 'thorn', 85], [has.rams, art === '10' ? 'cell' : 'ram', 75], [has.rods, 'rod', 80], [has.stars, 'star', 80], [has.orbits, 'orbit', 85]]) put(n, wide, (x, up, down, i) => { const o = mountRig(w, kind, x, (i + (i >> 2) + seed) % 2 ? -1 : 1, r() * 6, i); if (clear(o, wide - 25)) return false; w.mounts.push(o); w.machines.push({ role: kind, x: o.x, y: o.y, mount: o }); return o; });
+  for (const [n, clap] of [[has.mills, false], [has.claps, true]]) put(n, 85, (x, up, down, i) => { const o = mountPress(w, x, clap, i * 1.7 + r() * 3); if (clear(o, 60)) return false; w.presses.push(o); return o; });
+  put(has.combs, 135, (x, up, down, i) => { const all = mountComb(w, x, art, i * .3); if (!all) return false; w.jaws.push(...all); });
+  if (w.mounts.length) { put(has.beams, 65, (x, y0, y1, i) => { const o = mountBeam(w, x, { region, phase: (seed * .37 + i * .29) % 1 }); if (clear(o, 45)) return false; w.traps.push(o); return o; }); has = { ...has, beams: 0 }; }
   put(has.presses, 90, (x, up, down, i) => w.presses.push({ x, y: (up + down) / 2, up, down, phase: i * 1.7 + r() * 3 }));
   put(has.beams, 60, (x, y0, y1, i) => w.traps.push({ x, y0, y1, region, phase: (seed * .37 + i * .29) % 1 }));
   put(has.columns, 170, (x, up, down, n) => { const way = r() < .5 ? 1 : -1; for (let i = -1; i <= 1; i++) { const q = x + i * COLUMN.gap, side = !open && (i + n) % 2 ? -1 : 1, a = surface(w, q, -1), b = surface(w, q, 1); if (b - a < 190) continue; w.columns.push({ x: q, side, y: side > 0 ? b : a, high: Math.min((b - a) * mix(COLUMN.share), b - a - COLUMN.free), phase: (n * .37 + (i * way + 1) * .3) % 1 }); } });
@@ -58,7 +66,7 @@ export function buildLane(w, region, seed = 1) {
   }
   // The edges that burn: only where the ground is not steep.
   if (has.heat) { const flat = []; for (let i = 4; i < hall - 2; i++) for (const side of [-1, 1]) { const line = Array.from({ length: 21 }, (_, k) => ground(w, X0 + i * MODULE.wide + k * 10 - (k === 20 ? 1 : 0), side)); if (Math.max(...line) - Math.min(...line) < 75) flat.push([i, side]); } while (flat.length && w.heat.length < has.heat) w.heat.push(...flat.splice(pick(flat.length), 1)); }
-  w.posts = w.machines.filter(m => m.role === 'saw' || m.role === 'piston' || m.role === 'tooth').map(m => m.x).concat(w.jets.map(o => o.x), w.wheels.map(o => o.x)); w.machines.sort((a, b) => a.x - b.x); w.machines.filter(m => m.role === 'stalk').forEach((m, i) => { const all = STALK.habits[theme.art]; m.habit = all[(i + (i >> 1)) % all.length]; }); if (!theme.deep) lull(w, rng(seed * 3301 + region * 7 + 5)); w.decor[region] = []; w.version++;
+  w.posts = w.machines.filter(m => m.role === 'saw' || m.role === 'piston' || m.role === 'tooth').map(m => m.x).concat(w.jets.map(o => o.x), w.wheels.map(o => o.x), w.mounts.map(o => o.x), w.vines.map(o => o.x), w.presses.filter(o => o.mount).map(o => o.x), w.jaws.filter(o => o.foot).map(o => o.x)); w.machines.sort((a, b) => a.x - b.x); w.machines.filter(m => m.role === 'stalk').forEach((m, i) => { const all = STALK.habits[theme.art]; m.habit = all[(i + (i >> 1)) % all.length]; }); if (!theme.deep) lull(w, rng(seed * 3301 + region * 7 + 5)); w.decor[region] = []; w.version++;
 }
 // A piece of the temple that stands on the avenue: only where the ground is even under the whole of its base, and as high as the room over it allows.
 function monument(w, art, x, up, down, n, wide, flip) {
@@ -132,15 +140,6 @@ export function fang(w, skin, x, side, share, n) {
   const whole = q => { const out = surface(w, q, side); for (let v = 8; v < 50; v += 6) if (!solidAt(w, q, out + v * side)) return null; return { out, deep: 40, low: 20 }; };
   let s = null, q = x; for (const look of [q => socket(w, q, side, 20), whole]) for (let d = 0; d <= 90 && !s; d += 10) for (const e of d ? [d, -d] : [0]) if ((s = look(x + e))) { q = x + e; break; } s ||= { out: surface(w, x, side), deep: 40, low: 20 };
   const shape = n % 3 === 1 ? 1 : 0, long = TEETH['tooth' + shape].long, bury = Math.min(s.deep - 6, s.low + 26), high = Math.min(Math.abs(surface(w, q, -side) - s.out) * share, long * TOOTH.k - bury); return { fang: true, x: q, x0: q, side, out: s.out, high, k: (high + bury) / long, shape, flip: 1 };
-}
-const end = o => o.x + Math.sin(o.tilt) * ROOTS.root4.tall * o.k;
-export const apart = (a, b) => !a || Math.min(b.x, end(b)) - Math.max(a.x, end(a)) > ROOT.apart;
-// Three modules from `c` on, with two roots each, of the pairs on which two fit (ROOT_PAIRS). None is there twice, so that the wood does not repeat.
-export function thicket(w, x0, c, first, pick) {
-  const { cols } = w.lane, side = first % 2 ? -1 : 1, all = ROOT_PAIRS[side], row = [], was = [];
-  for (let q = 0; q < ROOT.n / 2; q++) { let found = false; for (let k = 0; k < ROOT.tries && !found; k++) { const [top, bottom, u, v] = all[pick(all.length)]; if (was.some(o => o.top === top || o.bottom === bottom)) continue; cols[c + q] = { top, bottom }; const x = x0 + (c + q) * MODULE.wide, a = rootAt(w, x + u, side, 10), b = a && rootAt(w, x + v, -side, 10); if (!b || !apart(row.at(-1), a) || !apart(a, b)) continue; row.push(a, b); was.push(cols[c + q]); found = true; } if (!found) return null; }
-  // Its neighbours are in place now: it looks again where it stands.
-  const again = row.map((o, i) => { const s = rootAt(w, o.x, o.side, 10); return s && { ...s, over: s.rough < ROOT.flat && (i + first) % 5 === 0, flip: (i >> 1) % 2 ? -1 : 1 }; }); return again.every((o, i) => o && apart(again[i - 1], o)) ? again : null;
 }
 // The connector of the honeycomb stage (lane-stalks.js), near `x`. As the author asked, its root goes either on the very edge of the screen, below or above, where the ground is lowest,
 // or, with `lean`, on a slope and turned like it (`tilt`), on thick ground. The largest size that fits, from the one that was asked, with as many links as the room allows. Null when there is no place.

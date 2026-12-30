@@ -1,4 +1,4 @@
-# Veilfarers Survivors: The Approach (0.53)
+# Veilfarers Survivors: The Approach (0.54)
 
 Juego de naves en 2D con exploración y mejoras al estilo de *Vampire Survivors*. Se juega en local. **Los textos del juego están en inglés**; esta documentación, en español.
 
@@ -54,12 +54,16 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 - ***Upgrades*.** Desde el título: todo lo que has llevado alguna vez. Lo que falta sale tapado.
 - **Trampas de las zonas.** Los elementos de las fases laterales también están en ocho de los mapas normales: bocas de dientes, raíces, tentáculos, estalactitas y columnas de energía, según la zona. No siempre actúan, y avisan con más tiempo a las naves lentas. Que te atrapen es un golpe fuerte; se rompen o se bajan a disparos.
 - **Amenaza.** Los enemigos crecen con el reloj, y desde el minuto 15 cada vez más deprisa: hacia el minuto 54 van por 70. En el Slipstream ese reloj se para.
-- **Obstáculos propios de cada fase lateral.** Bocas de dientes en la carne, abiertas o cerradas; hileras de raíces en el bosque, que funcionan igual; columnas de energía en el templo; tentáculos que crecen y persiguen (carne y lava), y en el panal unos atacan como un aguijón y otros escupen miel; estalactitas de hielo y espinas de lava. Chocar con el terreno quita todo el escudo, o la nave si no queda.
+- **Obstáculos propios de cada fase lateral.** Bocas de dientes en la carne, abiertas o cerradas; columnas de energía en el templo; tentáculos que crecen y persiguen (carne y lava), y en el panal unos atacan como un aguijón y otros escupen miel; estalactitas de hielo y espinas de lava. Chocar con el terreno quita todo el escudo, o la nave si no queda.
 - **The Eclipse Way.** La fase lateral del templo es una avenida al aire libre sobre una ciudad en ruinas, con siete distritos que cambian de orden en cada partida, monumentos de mármol que hay que sobrevolar y, al final, las puertas del templo donde espera *The Ouroboros*.
 - **Glacier Throat.** La fase lateral del hielo: carámbanos que tiemblan antes de caer, otros que cierran el paso hasta que los rompes, y sierras medio enterradas en el suelo que hay que sobrevolar.
 - **Solar Forge.** La fase lateral del fuego: boquillas en el suelo y el techo que avisan con una llama pequeña antes de la llamarada, espinas y tentáculos de lava, y lenguas de fuego.
 - **Amber Combs.** La fase lateral de la colmena: suelo y techo de panal y ámbar, tentáculos, muros que se abren a tiros y las cuatro clases de abeja. Al fondo espera *The Hive Queen*.
-- **Red Wake.** La fase lateral del cementerio de naves es un desguace en marcha. Sus ganchos salen disparados del suelo y del techo: que te atrapen no hace daño, pero arrastran la nave hasta estrellarla. Empuja en sentido contrario y acaban soltando. Hay también electroimanes que bajan y balas de chatarra que cierran el paso.
+- **Drowned Docks.** La fase lateral del astillero es un desguace en marcha. Sus ganchos salen disparados del suelo y del techo: que te atrapen no hace daño, pero arrastran la nave hasta estrellarla. Empuja en sentido contrario y acaban soltando. Hay también electroimanes que bajan y balas de chatarra que cierran el paso.
+- **The Overgrowth.** Un jardín orbital abandonado: bocas que saltan del suelo, ruedas de espinas y zarzas que crecen hasta cerrar el paso. Ábrete camino a tiros.
+- **Cold Storage.** Un archivo criogénico con lo que guardan sus tanques al fondo. Sierras, pistones y pinzas que se cargan antes de salir, placas que aprietan y rayos de pared a pared.
+- **Abyssal Trench.** Un arrecife vivo: morenas, estrellas en su tallo, púas por turnos y muros de coral.
+- **Red Wake.** Dentro de un pecio partido que sigue en marcha: brazos, arietes, sierras que orbitan, cuchillas y muros de casco.
 - **Modo desarrollador.** Botón *Developer* de la portada: eliges jefe (los 30, y el Devorador) o fase (lateral o normal, pestaña *Stages*, cada una con su captura), nave, armas, mejoras, nivel, minuto y el reloj del Devorador, y empiezas delante de él. Nada de eso cuenta para los récords ni desbloquea naves.
 - **Segador.** A los 18 minutos en una región aparece el Reaper, que no muere.
 

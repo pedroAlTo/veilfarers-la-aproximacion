@@ -5,13 +5,19 @@ import { magnetAt, lowered, along, jaw } from '../rules/lane-claws.js';
 import { jetAt } from '../rules/lane-jets.js';
 import { LANE_X, TILE, MID, MAP_W } from '../rules/world.js';
 import { canvas, GLOWS } from './pictures.js';
+import { createRigs } from './strip-rigs.js';
+import { createAir } from './strip-air.js';
 const L0 = LANE_X * TILE, TOP = (MID - LANE.half) * TILE, K = S.k, HIGH = S.high, rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), mod = (v, n) => (v % n + n) % n;
 // The light of each one: its pictures have their own already. `motes`: what floats in the air: how many, their colours, their size, and how fast they go up (less than 0: down) and across.
 const LOOKS = {
   '05': { fog: rgb('#16324a'), amb: [.66, .62, .57], keyc: [.88, .81, .74], motes: { n: 82, tones: ['#dff4ffa6', '#9fd2f49c'], r: [1, 2.6], up: -34, side: 40, pace: [.3, .9] } },
   '06': { fog: rgb('#1c1420'), amb: [.63, .70, .73], keyc: [.84, .94, .95], motes: { n: 54, tones: ['#ec8048a8', '#ffbc82b8'], r: [.9, 2.3], up: 46, side: 8, pace: [.32, .86] } },
   '09': { fog: rgb('#140e1c'), amb: [.59, .68, .67], keyc: [.82, .93, .88], motes: { n: 56, tones: ['#ffcb734a', '#ffcb7370'], r: [.8, 2.1], up: 16, side: 9, pace: [.25, .76] } },
-  '12': { fog: rgb('#16303c'), amb: [.65, .69, .72], keyc: [.89, .92, .88], motes: { n: 60, tones: ['#efb46769', '#efb46746'], r: [.8, 1.9], up: 9, side: 12, pace: [.3, .7] } },
+  '01': { fog: rgb('#16303c'), amb: [.65, .69, .72], keyc: [.89, .92, .88], motes: { n: 60, tones: ['#efb46769', '#efb46746'], r: [.8, 1.9], up: 9, side: 12, pace: [.3, .7] } },
+  '07': { fog: rgb('#1c4a4c'), amb: [.60, .64, .66], keyc: [.76, .80, .84], motes: { n: 60, tones: ['#d2edad88', '#ffc06788'], r: [.9, 2.2], up: 12, side: 10, pace: [.3, .85] } },
+  '10': { fog: rgb('#14203c'), amb: [.66, .63, .62], keyc: [.86, .76, .70], motes: { n: 80, tones: ['#beefff70', '#9dddff60'], r: [.5, 2.2], up: -20, side: -13, pace: [.19, .84] } },
+  '11': { fog: rgb('#0a2844'), amb: [.55, .63, .66], keyc: [.68, .80, .82], motes: { n: 110, tones: ['#8bdeff80', '#ddfff170'], r: [.9, 2.4], up: 14, side: -40, pace: [.38, 1.1] } },
+  '12': { fog: rgb('#1c1a24'), amb: [.58, .67, .73], keyc: [.74, .90, .90], motes: { n: 110, tones: ['#c9b8a860', '#ffb98a50'], r: [.6, 1.8], up: 6, side: 14, pace: [.3, .9] } },
 };
 export const stripLook = (look, art) => { const { fog, amb, keyc } = LOOKS[art]; return { ...look, fog, amb, keyc }; };
 // The refineries, far behind the forge: where each one begins, how wide it is and how much of its foot is out of sight; and then the same ones again.
@@ -102,9 +108,12 @@ export function createStrip({ A, Nn, E, lamp, puff, energy, window: window_, sca
     const far = cam * CITY.pace, i = P.bare.ciudad; A.save(); A.globalAlpha = .6; for (let n = Math.floor((far - 2000) / CITY.every); n * CITY.every < far + wide + 1200; n++) for (const [x, w, low] of CITY.list) { const at = x + n * CITY.every - far; if (at < wide && at + w > 0) A.drawImage(i, cam + at, HIGH - w * i.height / i.width + low, w, w * i.height / i.width); } A.restore();
     for (const p of parts[1]) if (p.n === WHEEL.piece && seen(p)) { const [x, y] = spot(p, ...WHEEL.at, 1), d = p.w * WHEEL.d; A.save(); A.translate(x, y); A.beginPath(); A.arc(0, 0, d * .464, 0, 7); A.clip(); A.rotate((p.rev ? -1 : 1) * time * WHEEL.turn); A.drawImage(P.bare.aspas, -d * .486, -d * .497, d, d); A.restore(); }
   }
+  const toWorld = (x, y) => [L0 + x * K, TOP + y * K], sparkle = q => { const [x, y] = q.at ? toWorld(...q.at) : [q.x, q.y]; puff({ ...q, x, y }); };
+  const rigs = createRigs({ A, Nn, E, lamp, puff, shine, on, origin: (x, y) => [(x - L0) / K, (y - TOP) / K] }), air = createAir({ A, E, shine, puff: sparkle, spot });
   const api = {
-    // What the hooks and the bales do, with its sparks. It says how much the screen shakes.
+    // What the hooks, the bales and the blocks do, with its sparks. It says how much the screen shakes.
     event(e) {
+      if (e.type === 'blockfall') return rigs.fall(e); if (e.type === 'rigfall') return rigs.undone(e); if (e.type === 'sprout') { for (let i = 0; i < 14; i++) puff({ look: 'chip', x: e.x + (Math.random() - .5) * 40, y: e.y - 6, vx: (Math.random() - .5) * 120, vy: -40 - Math.random() * 90, g: 220, life: .7, r: 1 + Math.random() * 2, c: ['#4a3a22', '#6fae2f', '#2f5a2a'][i % 3] }); return 1; } if (e.type === 'clamp') { spray(e.x, e.y, 10, 150); return 2; }
       if (e.type === 'clawshot') { spray(e.x, e.y - e.side * 26, 12, 130, e.side); for (let i = 0; i < 4; i++) puff({ look: 'smoke', x: e.x + (Math.random() - .5) * 22, y: e.y - e.side * 22, r: 6 + Math.random() * 5, vx: (Math.random() - .5) * 40, vy: -e.side * 20, life: .5 }); return 2; }
       if (e.type === 'clawgrab') { spray(e.x, e.y, 26, 210); return 5; } if (e.type === 'clawmiss') { spray(e.x, e.y, 14, 170); return 2; } if (e.type === 'clawslip') { spray(e.x, e.y, 20, 190); return 2; } if (e.type === 'clawslam') { spray(e.x, e.y + e.side * 12, 22, 230, e.side); return 7; }
       if (e.type !== 'bale') return 0; spray(e.x, e.y, 9, 170); for (let i = 0; i < 16; i++) puff({ look: 'chip', x: e.x + (Math.random() - .5) * 58, y: e.y + (Math.random() - .5) * 26, vx: (Math.random() - .5) * 130, vy: (Math.random() - .7) * 110, g: 260, life: .9, r: 1.2 + Math.random() * 2.4, c: ['#8d2f24', '#6d6a68', '#c0562f', '#3b3a3d'][i % 4] }); for (let i = 0; i < 3; i++) puff({ look: 'smoke', x: e.x + (i - 1) * 20, y: e.y, r: 9 + Math.random() * 6, vx: -20, life: .6 }); return 2;
@@ -114,12 +123,12 @@ export function createStrip({ A, Nn, E, lamp, puff, energy, window: window_, sca
     back(g, P, time) {
       const { X0, W } = window_(), L = g.world.lane, z = scale(); art = L.theme.art; D = S[art]; parts = L.parts; if (of !== L || sharp !== z * K || P !== api.of) { for (const n of [...slabs.keys()]) drop(n); of = L; sharp = z * K; api.of = P; } cam = (X0 - L0) / K; wide = W / K;
       enter(A); const sky = P.bare.cielo, k = HIGH / sky.height, long = sky.width * k, u = Math.max(0, Math.min(1, cam / (LANE.length * TILE / K - wide))), part = Math.min(wide, long); A.drawImage(sky, u * (long - part) / k, 0, part / k, sky.height, cam - 20, -20, wide + 40, HIGH + 40);
-      if (art === '06') forge(P, time);
+      if (art === '06') forge(P, time); air.back(g, P, art, cam, wide, time);
       const q = LOOKS[art].motes, span = wide + 60; for (let j = 0; j < q.n; j++) { const f = mod(j * 3.754, 1), x = mod(j * 743.39 - cam * (q.pace[0] + (q.pace[1] - q.pace[0]) * f) + q.side * time * (.5 + f) + 17 * Math.sin(time * 1.1 + j), span) - 30, y = mod(j * 138.13 - q.up * (.45 + f) * time, HIGH + 20) - 10, r = q.r[0] + (q.r[1] - q.r[0]) * f; A.fillStyle = q.tones[j % 2]; A.beginPath(); A.arc(cam + x, y, r, 0, 7); A.fill(); } A.restore();
     },
     walls(g, P, time, moving) {
-      walls(P); if (art === '12') { enter(A); for (const p of parts[1]) if (p.n === 'trituradora' && seen(p)) crusher(P, p, time); A.restore(); }
-      if (art === '12' && moving) for (const p of parts[1]) { if (!p.o || !SPARKS[p.n]) continue; const q = (time + p.o.j * 2.35 + 40) % 4, [x, y] = spot(p, ...SPARKS[p.n], 1), X = L0 + x * K, Y = TOP + y * K; if (q < .3 && on(X, Y, 60)) for (let i = 0; i < 3; i++) puff({ look: 'spark', x: X, y: Y, vx: (Math.random() - .5) * 170, vy: -40 - Math.random() * 120, life: .3 + Math.random() * .4, c: i % 3 ? '#ffa23b' : '#ffeea1' }); }
+      walls(P); if (art === '07' || art === '10' || art === '11' || art === '12') { for (const [k] of LAYERS) enter(k); air.front(parts, art, seen, time, moving, (x, y, r, tone, k) => lamp(...toWorld(x, y), r, tone, k)); rigs.show(g, P, art, time, moving); for (const [k] of LAYERS) k.restore(); } if (art === '01') { enter(A); for (const p of parts[1]) if (p.n === 'trituradora' && seen(p)) crusher(P, p, time); A.restore(); }
+      if (art === '01' && moving) for (const p of parts[1]) { if (!p.o || !SPARKS[p.n]) continue; const q = (time + p.o.j * 2.35 + 40) % 4, [x, y] = spot(p, ...SPARKS[p.n], 1), X = L0 + x * K, Y = TOP + y * K; if (q < .3 && on(X, Y, 60)) for (let i = 0; i < 3; i++) puff({ look: 'spark', x: X, y: Y, vx: (Math.random() - .5) * 170, vy: -40 - Math.random() * 120, life: .3 + Math.random() * .4, c: i % 3 ? '#ffa23b' : '#ffeea1' }); }
       if (art === '06') { enter(E); for (const side of [0, 1]) for (const p of parts[side]) { const h = !p.back && HOT[p.n]; if (!h || !seen(p)) continue; const [x, y] = spot(p, h[0], h[1], side), r = h[2] * p.w, a = .44 + .16 * Math.sin(3 * time + x) + .09 * Math.sin(7 * time + y); if (p.n === 'horno' || p.n === 'anillo') shine(x, y, r, a, '#fb360b'); else shine(x, y, r * 1.38, a, '#fb360b', .26); if (p.n === 'anillo') shine(x, y, r * .39, a * .87, '#ff8d48'); lamp(L0 + x * K, TOP + y * K, 90, [1.7, .6, .25], a); } E.restore(); }
       const near = (o, more) => Math.abs(o.x - g.lane.x) < g.view.w + more, w = g.world; for (const [list, show] of [[w.jets, jet], [w.wheels, (g, P, o, time) => saw(P, o, time)]]) { const all = list.filter(o => near(o, 120)); if (!all.length) continue; for (const [k] of LAYERS) enter(k); for (const o of all) show(g, P, o, time, moving); for (const [k] of LAYERS) k.restore(); }
       for (const o of w.magnets) if (near(o, 120)) magnet(g, P, o, time, moving); for (const o of w.claws) if (near(o, 420)) hook(g, P, o, time, moving);

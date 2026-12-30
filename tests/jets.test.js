@@ -27,8 +27,8 @@ test('las sierras del hielo salen del suelo, dejan sitio por encima, cortan a qu
   const s = { id: 'lane', kind: 'pulse', x: o.x, y: o.y - o.r * .5, vx: 1, vy: 0, r: 4, dmg: 9, pierce: 0 }; g.shots.push(s); step(g, {}); assert.ok(s.gone);
 });
 test('lo que va en el terreno guarda las distancias: ni sierras, ni boquillas, ni ganchos se montan unos en otros', () => {
-  for (const [art, list, least] of [['05', 'wheels', 130], ['06', 'jets', 110], ['12', 'claws', 250]]) for (const seed of SEEDS) { const xs = enter(art, seed).world[list].map(o => o.x).sort((a, b) => a - b); for (let i = 1; i < xs.length; i++) assert.ok(xs[i] - xs[i - 1] >= least, `${art} ${seed} ${Math.round(xs[i] - xs[i - 1])}`); }
+  for (const [art, list, least] of [['05', 'wheels', 130], ['06', 'jets', 110], ['01', 'claws', 250]]) for (const seed of SEEDS) { const xs = enter(art, seed).world[list].map(o => o.x).sort((a, b) => a - b); for (let i = 1; i < xs.length; i++) assert.ok(xs[i] - xs[i - 1] >= least, `${art} ${seed} ${Math.round(xs[i] - xs[i - 1])}`); }
 });
 test('nada cuelga de lo que se ve hueco ni se posa en ello', () => {
-  for (const [art, seeds] of [['05', SEEDS], ['06', SEEDS], ['09', SEEDS], ['12', SEEDS]]) for (const seed of seeds) { const w = enter(art, seed).world, bare = (o, side) => { const l = w.lane.thin[side > 0 ? 1 : 0], c = Math.floor((o.x - X0) / 5); return l[c] === 1; }; for (const o of w.icicles) assert.ok(!bare(o, -1), `carámbano ${art} ${seed} ${Math.round(o.x - X0)}`); }
+  for (const [art, seeds] of [['05', SEEDS], ['06', SEEDS], ['09', SEEDS], ['01', SEEDS]]) for (const seed of seeds) { const w = enter(art, seed).world, bare = (o, side) => { const l = w.lane.thin[side > 0 ? 1 : 0], c = Math.floor((o.x - X0) / 5); return l[c] === 1; }; for (const o of w.icicles) assert.ok(!bare(o, -1), `carámbano ${art} ${seed} ${Math.round(o.x - X0)}`); }
 });

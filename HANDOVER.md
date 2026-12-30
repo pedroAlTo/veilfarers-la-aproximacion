@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.53.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.54.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 95 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), los dos primeros capítulos del modo historia, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -200,7 +200,41 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - Las naves que salen con el arma evolucionada tienen el efecto desde el principio.
 - Se explica en el hangar, al desbloquear la nave y en la carta de mejora. Primeros números: el autor los afinará.
 
+## Las otras cuatro fases del autor (0.54.0)
+
+«Te paso el resto de las fases» y «usa lo que veas que tiene mejor calidad». Cuatro paquetes: *Jardín orbital*, *Archivo criogénico* (con tanques), *Arrecife abisal* y *Pecio partido*.
+
+| Fase | Ahora es | Antes |
+|---|---|---|
+| Drowned Docks (01) | El **desguace orbital** entero (ganchos, imanes, balas) | El astillero de módulos |
+| The Overgrowth (07) | **Jardín orbital** | Módulos y raíces |
+| Cold Storage (10) | **Archivo criogénico** | Módulos |
+| Abyssal Trench (11) | **Arrecife abisal** | Módulos |
+| Red Wake (12) | **Pecio partido** | El desguace, que pasa a la 01 |
+
+Con esto, solo *The Undermine*, *The Gullet* y *The Hollow Choir* siguen con los módulos de antes.
+
+- **Los mecanismos son los de sus visores,** con sus ciclos y medidas (`src/data/mounts.js`). Todos avisan con luz antes de actuar y dejan paso por el otro lado. **Solo se rompe la cabeza;** el tallo para los disparos, y al caer queda el pie.
+  - *Jardín:* bocas que saltan y muerden, ruedas de espinas y **zarzas** que crecen del suelo al techo al verlas. Cada tramo cae a tiros con sus ramas; las ramas hieren.
+  - *Archivo:* sierras, pistones y pinzas en vástago, placas que aprietan desde las dos paredes y rayos magenta. Detrás, los tanques.
+  - *Arrecife:* morenas, estrellas, púas de tres en tres y muros de coral.
+  - *Pecio:* brazos, sierras que orbitan, arietes, sierras dobles, cuchillas, rayos, muros de casco y restos que flotan.
+- **Apoyos:** cada pie busca el sitio más llano y se inclina con él; los carámbanos y pinchos finos no cuentan como apoyo.
+- **Muros:** bloques de 3 × 3 casillas que caen enteros (`w.blocks`, `w.tileOf`; `chip` en `lane.js`).
+- **Los jefes no cambian.** Lo que hacen salir usa piezas nuevas (`colmillo-jefe`, `espina`, `mandibula`); el del jardín sigue con las raíces.
+- **Dificultad, con el piloto en ocho partidas (golpes / naves perdidas):** jardín 49/17 (antes 58/24), archivo 64/14 (59/10), arrecife 62/19 (77/15), pecio 61/13. Con las cantidades de los visores quedaban más fáciles, así que llevan más. El piloto sabe esquivarlos con antelación: a una persona le costarán más.
+
+**Dónde está**
+
+- `scripts/yards.py`: `python3 -I scripts/yards.py 07=<jardin> 10=<archivo> 11=<arrecife> 12=<pecio>` (22 s). Admite también `01` (desguace), `05`, `06` y `09`; solo reescribe las que se le dan.
+- `src/rules/mounting.js` (dónde va cada cosa), `src/rules/lane-mounts.js` (cómo está en cada momento y qué toca), `src/data/brambles.js` (las ramas de las zarzas del autor), `src/draw/strip-rigs.js` (el dibujo) y `src/draw/strip-air.js` (fondo, luces, vapor y burbujas).
+- Borrados los módulos y piezas de 01, 07, 10, 11 y 12, `root-pairs.js` y `scripts/roots.mjs`. Las máscaras de la 01 se quedan: las usa el hangar del Goliath. **`scripts/hangar.py` lee dibujos que ya no están;** para repetirlo, sacarlos de git (`6071255`).
+- Sonidos nuevos: `rigwarn`, `clamp`, `blockfall` y `sprout`, con grabaciones que ya estaban.
+- Pruebas: `tests/mounts.test.js`.
+
 ## Cinco fases laterales, segunda versión (0.53.0)
+
+**El desguace está desde la 0.54.0 en Drowned Docks (01).** Aquí se le llama 12.
 
 El autor rehízo cinco fases laterales: «he mejorado algo más las fases. No me gustaba el arte, era muy sucio y caótico». Paquetes: *Colmena-V2* (09), *Falla-Glacial-V2* (05), *Forja-Solar-V2* (06), *Avenida* en su segunda versión (08) y *Scrap-V6* (12). **Sustituyen al arte que había; no se mezclan con piezas antiguas ni se llenan de adornos.**
 
@@ -489,9 +523,9 @@ El autor: «podemos usar estos elementos en las zonas normales también?», «Po
 ## Raíces del bosque y columna de energía del autor (0.42.0)
 
 - **Arte:** `art/raiz/raiz.gif` y `art/columna/columna.gif` (los GIF sueltos llegan aquí como una imagen fija: hay que pedirlos en zip). `scripts/bloom.py` quita los cuadros pintados y escribe `giants/root.webp`, `giants/column.webp` y `src/data/bloom-frames.js`.
+- **Las raíces ya no salen en la fase 07 (0.54.0);** quedan su jefe y las zonas normales. Lo que sigue es cómo eran las hileras.
 - **Raíces (fase 07):** «funcionaría como el diente». Mismas reglas (`lane-teeth.js`), con `skin: 'root'` y sus números en `ROOT` (`data/teeth.js`): cinco hileras de seis, alternando suelo y techo, abiertas y cerradas por turnos. El dibujo es el fotograma que toca (`poseOf`); al quedarse fuera le crecen las enredaderas. Sustituyen a las púas (`jaws`) de esa fase.
 - **«La raíz sí que tiene que ir la mayoría de las veces detrás del suelo»:** se dibujan detrás del terreno y hundidas (`sunk`); solo una de cada cinco posiciones, si el suelo es llano (`flat`), va delante (`over`).
-- **Dónde caben:** `scripts/roots.mjs` mira qué parejas de módulos admiten dos raíces y escribe `src/data/root-pairs.js`. **Repetirlo si cambian los módulos de la 07 o `ROOT`.**
 - **Columna (fase 08):** `flare` en `lane-show.js`: chispa mientras avisa, sube y ondea con los fotogramas del autor. Las reglas no cambian. Es pequeña (360 px), así que las más altas se amplían un poco; si el autor manda una mayor, se cambia el GIF y se repite el script.
 - **Comprobado:** 248 pruebas en 37 archivos; fotos; un piloto cuidadoso con la primera arma pasa 12 de 15 hileras cerradas y 14 de 15 abiertas. El piloto automático cae en la 07 antes del jefe (dos de dos partidas, antes de hundir las raíces): es bastante más dura que antes.
 - **Pendiente:** jugarlo; las raíces usan los sonidos de los dientes.
@@ -840,18 +874,18 @@ Datos en `src/data/lane.js` (números, guion, `THEMES`, jefes), siluetas en `lan
 
 | Escenario | Entorno | Lo que lo distingue | Jefe y su ataque propio |
 |---|---|---|---|
-| Drowned Docks | 01 | Láseres, sierras, pistones | The Harvester (compuertas y embestida) |
+| Drowned Docks | 01 | Desguace orbital (0.51.0 y 0.53.0, secciones propias): ganchos, electroimanes, balas de chatarra | The Harvester (compuertas y embestida) |
 | The Undermine | 02 | Minas, sierras, muros de roca | The Old Shaft (escupe rocas) |
 | The Gullet | 03 | Tentáculos de carne (0.38.0); su torreta tiene un ojo que mira y parpadea | The Gorger (aspira) |
 | The Hollow Choir | 04 | Cristales, serpientes | The Oracle (espiral de luz) |
 | Glacier Throat | 05 | Falla glacial (0.53.0, sección propia): carámbanos que cuelgan, caen y cierran el paso, sierras | The Glacier Lance (saca torretas) |
 | Solar Forge | 06 | Forja solar (0.53.0, sección propia): boquillas de fuego, espinas y tentáculos de lava, lenguas de fuego | The Crucible (llamaradas) |
-| The Overgrowth | 07 | Helechos, serpientes, muros | The Nightbloom (aspira) |
+| The Overgrowth | 07 | Jardín orbital (0.54.0, sección propia): bocas, ruedas de espinas, zarzas | The Nightbloom (aspira) |
 | The Eclipse Way (antes *Sunken Procession*) | 08 | Avenida al aire libre y sala del templo (0.50.0, sección propia): columnas, monumentos, sierras | The Ouroboros (cruzar el hueco del anillo) |
 | Amber Combs | 09 | Colmena de ámbar (0.51.0, sección propia): tentáculos (0.37.0), muros de panal, abejas | The Hive Queen (rayos, abejas y miel) |
-| Cold Storage | 10 | Láseres, pistones | The Archivist (saca torretas) |
-| Abyssal Trench | 11 | Coral, serpientes | The Lurker (espiral de luz) |
-| Red Wake | 12 | Desguace orbital (0.51.0, sección propia): ganchos, electroimanes, balas de chatarra | The Last Engine (aspira) |
+| Cold Storage | 10 | Archivo criogénico (0.54.0): sierras, pistones, pinzas, placas, rayos | The Archivist (saca torretas) |
+| Abyssal Trench | 11 | Arrecife abisal (0.54.0): morenas, estrellas, púas, muros de coral | The Lurker (espiral de luz) |
+| Red Wake | 12 | Pecio partido (0.54.0): brazos, sierras, arietes, cuchillas, rayos, muros de casco | The Last Engine (aspira) |
 
 - **Máquinas** (`src/rules/lane-machines.js`; números en `AIMER`, `PISTON`, `SERPENT`, `PRESS`; cuántas, en `MACHINES` y en `has` de cada escenario):
   - *Torreta articulada:* sigue a la nave, marca su línea, **deja de girar** y dispara. Se destruye. Su haz es `energy.beam`, el del juego: el autor dijo que la animación por partículas del ejemplo era orientativa, no copiarla.
@@ -1045,8 +1079,11 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - En la 0.51.0: las dos fases en navegador a 1100, 1600 y 2560 de ancho, el gancho de suelo y de techo en todos sus pasos, los muros y las dos salas de jefe; dibujarlas tarda lo mismo que otra fase lateral. Los 48 grupos de pruebas. El piloto llega al jefe tantas veces como antes. Sin comprobar: partida a mano, tarjeta gráfica real y sonidos de oído.
 
 - En la 0.53.0: las cinco fases en navegador comparadas con los visores del autor (forma y color), sus salas de jefe, la rotura de un carámbano, las llamas, y el juego terminado abierto con doble clic; dibujarlas cuesta menos que *The Gullet*, que no ha cambiado. Los 51 grupos de pruebas. Sin comprobar: partida a mano, tarjeta gráfica real y sonidos de oído.
+- En la 0.54.0: las cuatro fases y el desguace en su sitio nuevo, en navegador, comparados en forma y color con los visores del autor; cada mecanismo en tres momentos; las cinco salas de jefe; el juego terminado abierto con doble clic. Los 52 grupos de pruebas. Sin comprobar: partida a mano, tarjeta gráfica real y sonidos de oído.
 
 ## Pendiente
+- **Evaluar la 0.54.0 con el autor:** la dureza de los mecanismos (`has` en `lane.js`, `MOUNT`) y las zarzas.
+- **Pedido el 30-12, en marcha:** Hydros Prime y el Leviatán (0.55.0); después, en el modo historia, una conversación en el taller con Tikka (la kryllian) cada vez que te matan, donde vende las mejoras.
 - **Evaluar la 0.53.0 con el autor:** si las fases se ven como él quería, y el ritmo de las boquillas (`JET`).
 - **Evaluar la 0.51.0 con el autor:** la fuerza del gancho (`CLAW`) y el electroimán.
 - **Plan del autor antes de Godot (24-12).** Hecho en la 0.20: fase lateral y jefes. Las oleadas están bien como están: no añadir más. **Arte (0.21):** revisión aplicada. La dirección de arte está cerrada desde la 0.22.1; ahora el autor rehace las naves con ese estilo.

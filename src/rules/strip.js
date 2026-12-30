@@ -1,5 +1,5 @@
 // The way of the side stages that are one drawing from end to end (data/strip.js): which pieces it has, where each one is, and where that leaves the floor and the ceiling. No drawing here: draw/strip.js puts the same list on the screen.
-import { STRIP as S, STRIPS, CLAW as C, MAGNET as M, JET as J, SAW, LANE } from '../data/index.js';
+import { STRIP as S, STRIPS, stepOf, CLAW as C, MAGNET as M, JET as J, SAW, LANE } from '../data/index.js';
 import { rng } from './world.js';
 import { ground, seat, surface } from './lane-map.js';
 const K = S.k, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -7,14 +7,14 @@ const read = {}, bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), bl
 const column = (art, o, q) => Math.floor((o.rev ? o.w - .01 - q : q) / o.w * STRIPS[art].parts[o.n].w / 4);
 // How far a picture comes out of its edge at a pixel of the way, or 0. `u`: where it begins; `w`: how wide it is; `d`: how much of it is seen.
 export function height(art, o, X) { const q = X - o.u; if (q < 0 || q >= o.w) return 0; const p = STRIPS[art].parts[o.n], b = blank(art, o.n)[column(art, o, q)]; return b === 255 ? 0 : Math.max(0, o.d - b * 2 * o.w / p.w); }
-// The twelve stretches of the author, beginning at another one each time, and then the same ones back, as in a mirror. `count`: how many are needed.
+// The stretches of the author, beginning at another one each time, and then the same ones back, as in a mirror. `count`: how many are needed.
 // It gives, for the ceiling and for the floor, the `parts` in the order in which they are drawn, and the `line`: how far the rock comes out, in units, every 5 of them; `thin`: in which of those there is nothing behind its edge.
 export function strip(art, seed, count) {
-  const D = S[art], T = STRIPS[art], r = rng(seed * 613 + 29), all = T.rows, turn = Math.floor(r() * all.length), rows = [], sides = [T.techo, T.suelo], n = Math.ceil(count * S.step * S.k / 5), X = c => (c + .5) * 5 / S.k;
-  for (let j = -1; j <= count; j++) { const i = j + 1, round = Math.floor(i / all.length), n = i % all.length, [a, b, ra, rb, sa, sb] = all[(round % 2 ? all.length * 2 - 1 - n + turn : n + turn) % all.length], q = round % 2, hall = j >= S.quiet[1], low = j < S.quiet[0]; rows.push({ j, ids: [T.techo[a][0], hall && D.calm || T.suelo[b][0]], rev: [!!(ra ^ q), !!(rb ^ q)], size: low ? [0, 0] : [sa, sb], hall }); }
-  const piece = (o, s) => { const n = o.ids[s], w = T.parts[n].w; return { n, w, u: o.j * S.step + (S.step - w) / 2 + (D.shift?.[s] || 0) + (D.lean?.[n] || 0) * (o.rev[s] ? 1 : -1), d: o.hall ? D.hall[s] : sides[s].find(p => p[0] === n)[1 + Math.max(0, o.size[s])] + 40 * Math.min(0, o.size[s]), rev: o.rev[s], o }; };
+  const D = S[art], T = STRIPS[art], r = rng(seed * 613 + 29), all = T.rows, turn = Math.floor(r() * all.length), rows = [], sides = [T.techo, T.suelo], step = stepOf(art), quiet = D.quiet || S.quiet, n = Math.ceil(count * step * S.k / 5), X = c => (c + .5) * 5 / S.k;
+  for (let j = -1; j <= count; j++) { const i = j + 1, round = Math.floor(i / all.length), n = i % all.length, q = round % 2, at = (q ? all.length * 2 - 1 - n + turn : n + turn) % all.length, [a, b, ra, rb, sa, sb, ma = 0, mb = 0] = all[at], hall = j >= quiet[1], low = j < quiet[0]; rows.push({ j, at, q, move: q ? [-ma, -mb] : [ma, mb], ids: [T.techo[a][0], hall && D.calm || T.suelo[b][0]], rev: [!!(ra ^ q), !!(rb ^ q)], size: low ? [0, 0] : [sa, sb], hall }); }
+  const piece = (o, s) => { const n = o.ids[s], of = sides[s].find(p => p[0] === n), z = o.hall ? 0 : Math.max(0, o.size[s]), w = of[4 + z] || T.parts[n].w; return { n, w, u: o.j * step + (step - w) / 2 + o.move[s] + (D.shift?.[s] || 0) + (D.lean?.[n] || 0) * (o.rev[s] ? 1 : -1), d: o.hall ? D.hall[s] : of[1 + z] + 40 * Math.min(0, o.size[s]), rev: o.rev[s], o }; };
   const line = [new Float32Array(n), new Float32Array(n)], thin = [new Uint8Array(n), new Uint8Array(n)], raise = (to, p, bare) => { for (let c = Math.max(0, Math.floor(p.u * S.k / 5)); c < n && X(c) < p.u + p.w; c++) { const h = height(art, p, X(c)); if (h <= to[c]) continue; to[c] = h; if (bare) { const i = column(art, p, X(c) - p.u); bare[c] = thinOf(art, p.n)[i >> 3] >> (7 - (i & 7)) & 1; } } };
-  const base = [0, 1].map(s => { const out = []; for (let q = -6; q * D.every[s] < count * S.step + 600; q++) { const [n, w, u, d, rev, flip] = D.base[s](q); if (u + w > -40) out.push({ n, w, u, d, rev, flip, back: true }); } return out; }), floor_ = base.map(list => { const to = new Float32Array(n).fill(D.fill[1]); for (const p of list) raise(to, p); return to; });
+  const base = [0, 1].map(s => { const out = []; for (let q = -6; q * D.every[s] < count * step + 600; q++) { const [n, w, u, d, rev, flip] = D.base[s](q); if (u + w > -40) out.push({ n, w, u, d, rev, flip, back: true }); } if (D.bridge) out.push(...bridges(art, D, rows, s)); return out; }), floor_ = base.map(list => { const to = new Float32Array(n).fill(D.fill[1]); for (const p of list) raise(to, p); return to; });
   const at = c => Math.max(0, Math.min(n - 1, Math.floor(c * S.k / 5))); let parts, over;
   const lay = () => { parts = [0, 1].map(s => rows.map(o => piece(o, s))); for (const s of [0, 1]) { line[s].set(floor_[s]); thin[s].fill(0); for (const p of parts[s]) raise(line[s], p, thin[s]); } over = joints(art, D, rows, line, at); over.forEach((list, s) => { for (const p of list) raise(line[s], p, thin[s]); }); }; lay();
   // Where the two are too near each other, the one that comes out most goes back a size, or, from the smallest one, 40 pixels at a time.
@@ -22,9 +22,15 @@ export function strip(art, seed, count) {
   const rank = p => D.rank?.[p.n] || 0; parts = parts.map((list, s) => [...base[s], ...(s ? [...list].sort((a, b) => rank(a) - rank(b)) : list), ...over[s]]);
   return { rows, parts, thin, line: line.map(l => l.map(v => v * S.k)) };
 }
+// What hides the joints from behind: a third piece, that is neither of the two that meet there.
+function bridges(art, D, rows, s) {
+  const T = STRIPS[art], all = [T.techo, T.suelo][s], step = stepOf(art), out = []; for (let i = 1; i < rows.length; i++) {
+    const a = rows[i - 1], b = rows[i], id = a.q !== b.q ? all.findIndex(p => p[0].slice(0, 5) !== b.ids[s].slice(0, 5)) : T.rows[b.q ? a.at : b.at][8 + s]; if (id < 0) continue; const n = all[id][0], [w, d, less] = D.bridge(b.j, s), p = T.parts[n]; out.push({ n, w, u: Math.round(b.j * step + (a.move[s] + b.move[s]) / 2 - w / 2), d: Math.min(d, w * p.h / p.w - less), rev: b.j % 2 !== 0, back: true });
+  } return out;
+}
 // What goes in front of the joints: the snowdrifts of the ice, that go up the step between two pieces, and the posts of the ceiling and the edge of the dock in the scrapyard.
 function joints(art, D, rows, line, at) {
-  const out = [[], []]; if (art === '12') { for (const [i, o] of rows.entries()) { if (!i) continue; const x = o.j * S.step, rail = [rows[i - 1], o].find(q => q.ids[0] === 'carril'), h = rail ? (rail.hall ? D.hall[0] : STRIPS[art].techo.find(p => p[0] === 'carril')[1 + Math.max(0, rail.size[0])]) - 223 : 0; if (h > 70) out[0].push({ n: 'poste', w: h * 105 / 365, u: x - h * 105 / 730, d: h - 8 }); else out[0].push({ n: 'taco', w: 91, u: x - 45, d: 50 }); } for (const o of rows) out[1].push({ n: 'muelle', w: 1024, u: o.j * S.step, d: 21 }); }
+  const out = [[], []]; if (art === '01') { for (const [i, o] of rows.entries()) { if (!i) continue; const x = o.j * S.step, rail = [rows[i - 1], o].find(q => q.ids[0] === 'carril'), h = rail ? (rail.hall ? D.hall[0] : STRIPS[art].techo.find(p => p[0] === 'carril')[1 + Math.max(0, rail.size[0])]) - 223 : 0; if (h > 70) out[0].push({ n: 'poste', w: h * 105 / 365, u: x - h * 105 / 730, d: h - 8 }); else out[0].push({ n: 'taco', w: 91, u: x - 45, d: 50 }); } for (const o of rows) out[1].push({ n: 'muelle', w: 1024, u: o.j * S.step, d: 21 }); }
   if (art === '05') for (let i = 1; i < rows.length; i++) {
     const o = rows[i], x = o.j * S.step, prev = rows[i - 1].ids[1], cur = o.ids[1], e = line[1][at(x - 34)], d = line[1][at(x + 95)], span = Math.abs(e - d), large = Math.max(e, d), is = (a, b) => prev === a && cur === b; let rise = d > e, type = i % 2 ? 1 : 3, h = Math.min(222, large + 24), cx = (rise ? x - 8 : x + 66) + (rise ? -1 : 1) * .065 * h;
     if (span < 48 || Math.min(e, d) > 225 || large > 335 || is('sondeo', 'cornisa') && e >= d || is('serac', 'fosil') && e > d) { type = 2; h = 83 + i % 3 * 17; cx = x + 45; } else if (large < 126) { type = 2; h = Math.max(83, large + 16); cx = x + 36; } else if (cur === 'sondeo' || prev === 'sondeo') { h = Math.min(h, 190); type = 1; }
