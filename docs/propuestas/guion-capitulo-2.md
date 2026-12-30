@@ -1,12 +1,14 @@
-# Capítulo 2. *Dead Reckoning* — guion completo
+# Capítulo 2. *Dead Reckoning* — guion en español
 
-Sigue a `guion-capitulo-1.md` y usa sus mismas marcas: 🟧 a bordo, en color · ⬛ en otra nave, holograma · 🔇 voz sin retrato. Las voces salen de `guion-personajes.md`. *Nuevo* marca lo que no estaba en el brief. Nada de esto está en el juego.
+Sigue al capítulo 1. **Escrito en español, para que lo corrijas o lo reescribas encima,** con las mismas marcas: **◇** es holograma, sin marca va a bordo, y *nuevo* es lo que no estaba en la versión en inglés. Las escenas, las decisiones y lo que vuelve después son los mismos; los diálogos están rehechos con el tono del 3. **El juego lleva todavía la versión anterior, en inglés.**
+
+**El título.** *Dead reckoning* es navegar a estima: calcular dónde estás sin ver nada, solo por la velocidad y el tiempo que llevas. Y dentro lleva a los muertos. En español, *A estima* es exacto y más seco. *A ciegas* se entiende mejor.
+
+**Nadie dice la palabra *Silencio*.** El nombre llega en el capítulo 3. Aquí solo saben que las puertas se pararon, y no se ponen de acuerdo en cuándo.
 
 ## El capítulo son dos
 
-El portal que elegiste al final del capítulo 1 decide cuál juegas. **Las escenas y las decisiones son las mismas por los dos caminos; cambia quién las defiende, y por qué.** En la segunda vuelta se oye la otra mitad.
-
-| | **A. Los mineros** | **B. La baliza** |
+| | **A. Los mineros** | **B. La boya** |
 | --- | --- | --- |
 | Dónde | Asteroid Belt · Quebranta | Ship Graveyard · The Red Admiral |
 | Despiertan | Hask y Tikka | Ivo y Seventh Thread |
@@ -16,20 +18,18 @@ El portal que elegiste al final del capítulo 1 decide cuál juegas. **Las escen
 | Quiere romper la luz | Tikka | Ivo |
 | Quiere dejarla | Hask | Seventh Thread |
 
-**Quién sale siempre:** Kai, Juno, Fourteen, Contact, Corvane y el Devorador.
-
-**Nadie pronuncia la palabra *Silence*.** El nombre llega en el capítulo 3. Aquí solo saben que las puertas se pararon, y no se ponen de acuerdo en cuándo.
-
 ---
 
 ## 0. El diario
 
-> SHIP'S LOG. Captain ~~*(tú)*~~ ***(el otro)*** Marrow.
-> Time: 14:27. ~~Still.~~ **Again.**
-> Crew: two. Cargo: one box, ~~one robot~~.
-> CREW: THREE. I COUNTED.
+> **DIARIO DE A BORDO.** Capitán ~~*(tú)*~~ ***(el otro)*** Marrow.
+> Hora: 14:27. ~~Todavía.~~ **Otra vez.**
+> Tripulación: dos. Carga: una caja, ~~un robot~~.
+> TRIPULACIÓN: TRES. LO HE CONTADO.
 
-La última línea y el tachón de *one robot* son de una tercera letra, muy cuadrada. **Fourteen ha encontrado el diario.** Es lo que quiere en toda la historia: figurar como tripulación y no como carga.
+La última línea y el tachón de *un robot* son de una tercera letra, muy cuadrada. **Fourteen ha encontrado el diario.**
+
+**Debajo:** es el único papel de la nave donde uno puede poner lo que es.
 
 ---
 
@@ -37,28 +37,31 @@ La última línea y el tachón de *one robot* son de una tercera letra, muy cuad
 
 La nave sale al otro lado. El reloj del visor marca **14:27** y no se mueve.
 
-> ⬛ `contact` (*neutral*): You arrived. You owe me for one warning.
-> 🟧 `hero` (*complicity*): Put it on the tab.
-> ⬛ `contact` (*boredom*): There is no tab. What name is on the form?
+> **◇ CONTACT.** Habéis llegado. Me debéis un aviso.
+> **KAI.** Apúntalo en la cuenta.
+> **◇ CONTACT.** No hay cuenta. ¿Qué nombre pone en el formulario?
 
-Juno contesta lo que se escribió en el muelle:
+*Si en la casilla hay un nombre:*
 
-| La casilla | Lo que dice |
-| --- | --- |
-| Un nombre | 🟧 `heroine` (*neutral*): *(nombre)* Marrow. Why? |
-| «the captain» | 🟧 `heroine` (*boredom*): "The captain." That's all it says. |
+> **JUNO.** *(El nombre)* Marrow. ¿Por qué?
 
-> ⬛ `contact` (*surprise*): …
-> ⬛ `contact` (*neutral*): We are even.
-> 🟧 `hero` (*surprise*): That's it? That's all you wanted?
-> ⬛ `contact` (*fear*): It was a great deal.
+*Si pone «el capitán»:*
 
-> 🟧 `hero` (*complicity*): Does the hat come in other colors?
-> ⬛ `contact` (*neutral*): I could not tell you.
-> 🟧 `hero` (*complicity*): Trade secret. Respect.
+> **JUNO.** «El capitán». No pone nada más.
+
+> **◇ CONTACT** *(sorpresa)*. …
+> **◇ CONTACT.** Estamos en paz.
+> **KAI** *(sorpresa)*. ¿Ya? ¿Solo querías eso?
+> **◇ CONTACT** *(miedo)*. Era mucho.
+
+> **KAI.** ¿Y el sombrero lo hay en otros colores?
+> **◇ CONTACT.** No sabría decírtelo.
+> **KAI.** Secreto de la casa. Lo respeto.
 
 - **Lo que acaba de pasar:** Contact lleva años buscando de quién es una firma. Acaban de decírselo, y nadie se ha dado cuenta. Vuelve en el capítulo 5.
 - **La broma es una pista:** no distingue los colores. Contesta la verdad, palabra por palabra.
+
+**Debajo:** lo más caro que tenían lo han dado como quien da la hora.
 
 ---
 
@@ -70,123 +73,140 @@ Por el camino hay naves quietas, con la luz azul encima.
 
 **Defendisteis el repetidor**
 
-> 🟧 `synthetic` (*neutral*): Shuttle Nine. Forty-one persons. All asleep.
-> 🟧 `hero` (*fear*): Asleep. Not… Okay. Asleep is okay.
-> 🟧 `heroine` (*sadness*): Mark it. We come back for it.
+> **FOURTEEN.** La Lanzadera Nueve. Cuarenta y una personas. Todas dormidas.
+> **KAI** *(miedo)*. Dormidas. No… Vale. Dormidas está bien.
+> **FOURTEEN.** Muchas tienen la mano levantada, en la ventanilla.
+> **KAI.** ¿Están saludando?
+> **FOURTEEN.** No creo.
+> **JUNO** *(tristeza)*. Apunta dónde está. Vamos a volver a por ella.
+
+*Nuevo: las manos. Es la misma lanzadera que saluda si la escoltas.*
 
 **Escoltasteis la lanzadera**
 
-> 🟧 `heroine` (*sadness*): Those hull numbers. They were all in range of that repeater.
-> 🟧 `hero` (*sadness*): How many?
-> 🟧 `heroine` (*neutral*): I've stopped reading them out.
+> **JUNO** *(tristeza)*. Esos números de casco. Estaban todos al alcance del repetidor.
+> **KAI.** ¿Cuántos son?
+> **JUNO.** He dejado de leerlos en voz alta.
 
 **No fuisteis a ninguna** *(y el Devorador sale con más retraso)*
 
-> 🟧 `synthetic` (*neutral*): Shuttle Nine. And the ones who did not hear.
-> 🟧 `synthetic` (*sadness*): I still have the form. I would like to lose it.
+> **FOURTEEN.** La Lanzadera Nueve. Y los que no lo oyeron.
+> **FOURTEEN** *(tristeza)*. Todavía tengo el formulario. Me gustaría perderlo.
+> **KAI.** Pues piérdelo.
+> **FOURTEEN.** Para perderlo hay que rellenar otro.
 
 ### A. Los mineros
 
-> 🟧 `hero` (*embarrassment*): Rocks. I was hoping for, you know. Home.
-> 🟧 `heroine` (*neutral*): Half a freighter, dead ahead. That's our beacon.
-> 🟧 `hero` (*fear*): Where's the other half?
-> 🟧 `synthetic` (*neutral*): Not here. I looked. I looked twice.
+> **KAI** *(vergüenza)*. Piedras. Yo esperaba… no sé. Casa.
+> **JUNO.** Medio carguero, justo delante. Esa es la baliza.
+> **KAI** *(miedo)*. ¿Y la otra mitad?
+> **FOURTEEN.** Aquí no está. He mirado. He mirado dos veces.
 
-### B. La baliza
+### B. La boya
 
-Cientos de cascos. Una voz educada, y un abrigo rojo en el visor.
+Cientos de cascos, en filas. Una voz educada, y un abrigo rojo en el visor.
 
-> ⬛ `corsair` (*complicity*): Good afternoon. Do mind the hulls.
-> 🟧 `hero` (*surprise*): You live here?
-> ⬛ `corsair` (*neutral*): I tidy up here. May I have your ship? I've already measured it.
-> 🟧 `heroine` (*boredom*): No.
-> ⬛ `corsair` (*complicity*): No hurry. Nobody leaves.
+> **◇ CORVANE.** Buenas tardes. Cuidado con los cascos, si son tan amables, que están ordenados.
+> **KAI.** ¿Ordenados?
+> **◇ CORVANE.** Por fecha. Antes los tenía por tamaño y no encontraba nada.
+> **JUNO.** Ahí dentro hay gente.
+> **◇ CORVANE.** Dormida, sí. Por eso les pediría que bajaran la voz.
+> **JUNO.** Está usted cortando las naves con la gente dentro.
+> **◇ CORVANE.** Alrededor, señorita. Siempre alrededor. Tengo un hombre que no hace otra cosa.
+> **KAI.** ¿Y ellos qué dicen?
+> **◇ CORVANE.** No ha habido ni una queja.
 
-> 🟧 `synthetic` (*fear*): There are people asleep in these ships.
-> ⬛ `corsair` (*neutral*): Yes. I'm very quiet.
-> ⬛ `corsair` (*complicity*): Every hull here was somebody's last mistake. I merely tidy up.
+> **◇ CORVANE.** ¿Me darían la suya? La nave. Ya le he tomado medidas.
+> **JUNO.** No.
+> **◇ CORVANE.** Sin prisa. De aquí no se va nadie. Yo solo recojo un poco.
 
-Tarda en cortarse. Es Juno quien lleva el visor.
+La imagen tarda en cortarse. Es Juno quien lleva el visor.
 
-> 🟧 `hero` (*neutral*): You can hang up now.
-> 🟧 `heroine` (*neutral*): I was going to.
+> **KAI.** Ya puedes colgar.
+> **JUNO.** Iba a colgar.
+
+*Casi todo es nuevo. Es la escena que te puse de ejemplo de «antes y después» en `guion-personajes.md`.*
+
+**Debajo:** nadie se cree el malo. Él pasa la escoba.
 
 ---
 
 ## 3. Despertar
 
-**Misión escrita:** llegar hasta los dormidos y quedarse cerca mientras Fourteen trabaja. El ruido atrae a todo lo que hay alrededor. Es la primera vez que Fourteen hace esto, y se nota.
+**Misión escrita:** llegar hasta los dormidos y quedarse cerca mientras Fourteen trabaja. Es la primera vez que lo hace, y se nota.
 
 ### A. Hask y Tikka
 
-> 🟧 `synthetic` (*neutral*): Two asleep. One is at the radio. One hand is on the receiver.
-> 🟧 `synthetic` (*neutral*): The table is set for two. There is a red scarf.
-> 🟧 `hero` (*surprise*): What kind of red scarf?
-> 🟧 `synthetic` (*neutral*): The kind with soup on it.
-> 🟧 `heroine` (*fear*): Open it. Fourteen, please. Open it.
-> 🟧 `synthetic` (*surprise*): …You said please.
+> **FOURTEEN.** Hay dos dormidos. Uno está al lado de la radio, con la mano en el auricular.
+> **FOURTEEN.** La mesa está puesta para dos. Hay un pañuelo rojo.
+> **KAI** *(sorpresa)*. Un pañuelo rojo, ¿cómo?
+> **FOURTEEN.** Con manchas de sopa.
+> **JUNO** *(miedo)*. Ábrela. Fourteen, por favor. Ábrela.
+> **FOURTEEN** *(sorpresa)*. …Has dicho «por favor».
 
 Al terminar:
 
-> ⬛ `kryx` (*neutral*): You're late for lunch.
-> 🟧 `hero` (*laughter*): Hask!
+> **◇ HASK.** Llegáis tarde a comer.
+> **KAI** *(risa)*. ¡Hask!
 
 *Si contestaste a su llamada:*
 
-> 🟧 `hero` (*embarrassment*): You said to call after the gate.
-> ⬛ `kryx` (*complicity*): So. You call. Good.
+> **KAI** *(vergüenza)*. Dijiste que te llamáramos al pasar la puerta.
+> **◇ HASK.** Pues ya me habéis llamado. Bien.
 
 *Si no contestaste,* el aviso de la esquina se apaga solo, por fin:
 
-> 🟧 `heroine` (*complicity*): Returning your call, Hask.
-> ⬛ `kryx` (*boredom*): You took your time.
+> **JUNO** *(complicidad)*. Te devuelvo la llamada, Hask.
+> **◇ HASK.** Os lo habéis pensado.
 
 Y para los dos casos:
 
-> ⬛ `kryx` (*boredom*): You have no smell on this thing. I don't like it. Open the door.
+> **◇ HASK.** Por este chisme no oléis a nada. No me gusta. Abrid la puerta.
 
-**Sube a bordo y su retrato pasa a color.** Es la regla del visor, contada como un chiste.
+**Sube a bordo y su retrato pasa a color.**
 
-> 🟧 `kryx` (*neutral*): Smoke. A dock. A robot. No breakfast.
-> 🟧 `kryx` (*neutral*): Where is the rest of my ship?
-> 🟧 `synthetic` (*sadness*): There is no rest. There is a patch.
-> ⬛ `kryllian` (*fear*): Nobody touches the patch.
+> **HASK.** Humo. Un muelle. Un robot. Y nadie ha desayunado.
+> **HASK.** ¿Dónde está el resto de mi nave?
+> **FOURTEEN** *(tristeza)*. No hay resto. Hay un parche.
+> **◇ TIKKA** *(miedo)*. El parche no se toca.
 
-> 🟧 `heroine` (*surprise*): You did that? From the inside? That's good work.
-> ⬛ `kryllian` (*embarrassment*): It is not good work. It is half of it.
+> **JUNO** *(sorpresa)*. ¿Lo has hecho tú? ¿Desde dentro? Está muy bien.
+> **◇ TIKKA** *(vergüenza)*. No está bien. Está la mitad.
 
 Tikka sube la última, y saluda en su orden:
 
-> 🟧 `kryllian` (*flirtation*): Good afternoon, engine. Ooh, look at you. Who did this to you, eh?
-> 🟧 `hero` (*embarrassment*): Hi. I'm the pilot.
-> 🟧 `kryllian` (*neutral*): Yes. I can see that.
+> **TIKKA** *(coqueteo)*. Buenas tardes, motor. Uy, pero mírate. ¿Quién te ha hecho esto, eh?
+> **KAI** *(vergüenza)*. Hola. Soy el piloto.
+> **TIKKA.** Sí. Ya se le nota.
+
+**Debajo:** Tikka está pidiendo perdón y nadie le ha preguntado de qué.
 
 ### B. Ivo y Seventh Thread
 
-> 🟧 `synthetic` (*surprise*): Two asleep. Somebody tied them together. With rope.
-> 🟧 `heroine` (*neutral*): Can you open it?
-> 🟧 `synthetic` (*neutral*): Yes. I was asking if I should.
-> 🟧 `hero` (*complicity*): Please.
-> 🟧 `synthetic` (*surprise*): …You said please.
+> **FOURTEEN** *(sorpresa)*. Hay dos dormidos. Alguien los ha atado el uno al otro, con una cuerda.
+> **JUNO.** ¿Puedes abrirla?
+> **FOURTEEN.** Sí. Preguntaba si debo.
+> **KAI.** Por favor.
+> **FOURTEEN** *(sorpresa)*. …Has dicho «por favor».
 
 Al terminar:
 
-> ⬛ `pilot` (*fear*): Who's behind me?
-> 🟧 `synthetic` (*neutral*): Nobody is behind you.
-> ⬛ `pilot` (*complicity*): …Good. Means I'm winning.
+> **◇ IVO** *(miedo)*. ¿Quién viene detrás?
+> **FOURTEEN.** Detrás no viene nadie.
+> **◇ IVO.** …Bien. Eso es que voy ganando.
 
-> ⬛ `rift-spinner` (*complicity*): Thank you for the soup.
-> 🟧 `hero` (*surprise*): What soup?
-> ⬛ `rift-spinner` (*neutral*): Ah. We have not had it yet.
+> **◇ SEVENTH THREAD.** Gracias por la sopa.
+> **KAI** *(sorpresa)*. ¿Qué sopa?
+> **◇ SEVENTH THREAD.** Ah. Todavía no la hemos tomado.
 
 Suben, y pasan a color:
 
-> 🟧 `pilot` (*complicity*): Nice ship. Retro. Last one to the galley buys.
-> 🟧 `rift-spinner` (*neutral*): Do not run. You will have tripped.
-> 🔇 *(un golpe en el pasillo)*
-> 🟧 `pilot` (*embarrassment*): I'm fine!
+> **IVO.** Bonita nave. Retro. El último en llegar a la cocina, paga.
+> **SEVENTH THREAD.** No corras. Te habrás caído.
+> *(Un golpe en el pasillo.)*
+> **IVO** *(vergüenza)*. ¡Estoy bien!
 
-*(La sopa y «last one buys» no son relleno. Vuelven dentro de un momento.)*
+*(La sopa y «el último, paga» no son relleno. Vuelven dentro de un momento.)*
 
 ---
 
@@ -194,44 +214,52 @@ Suben, y pasan a color:
 
 ### A
 
-> 🟧 `kryllian` (*flirtation*): Two years out of date, eh, engine? And still so warm. Nobody would ever know.
-> 🟧 `hero` (*boredom*): It's new. We put it in this spring.
-> 🟧 `kryllian` (*surprise*): Which spring?
-> 🟧 `heroine` (*fear*): …What day is it, for you?
-> 🟧 `kryllian` (*neutral*): Two years and a month since the gates stopped.
-> 🟧 `hero` (*fear*): They stopped an hour ago.
+> **TIKKA** *(coqueteo)*. Dos años descatalogado, ¿eh, motor? Y todavía tan calentito. No te lo nota nadie.
+> **KAI.** Es nuevo. Lo pusimos esta primavera.
+> **TIKKA** *(sorpresa)*. ¿Qué primavera?
+> **JUNO** *(miedo)*. …¿Qué día es, para ti?
+> **TIKKA.** Hace dos años y un mes que se pararon las puertas.
+> **KAI** *(miedo)*. Hace una hora.
 
-> 🟧 `synthetic` (*surprise*): Both clocks say 14:27. They do not agree on the year.
-> 🟧 `kryllian` (*sadness*): Does the cook know?
-> 🟧 `heroine` (*sadness*): The cook is making soup.
-> 🟧 `hero` (*sadness*): Then let's have soup.
+> **FOURTEEN.** Los dos relojes marcan las 14:27. No están de acuerdo en el año.
+> **TIKKA** *(tristeza)*. ¿Lo sabe el cocinero?
+> **JUNO.** El cocinero está preguntando si queda sal.
+> **KAI** *(tristeza)*. ¿Y queda?
+> **JUNO.** Un paquete.
+> **KAI.** Pues primero la sopa.
 
-> 🟧 `kryllian` (*neutral*): I was testing an engine. Crossing without a gate.
-> 🟧 `heroine` (*neutral*): Did it work?
-> 🟧 `kryllian` (*embarrassment*): It broke. I want to know where.
-> 🟧 `kryllian` (*neutral*): You need a part that keeps time off you. Nobody has one.
-> 🟧 `synthetic` (*neutral*): The crate is purring.
-> 🟧 `kryllian` (*flirtation*): Is it? …Hello, you.
-> 🟧 `heroine` (*boredom*): Tikka. That's cargo.
-> 🟧 `kryllian` (*embarrassment*): Cargo. Yes. …What is in it?
+> **TIKKA.** Yo probaba un motor. Para cruzar sin puerta.
+> **JUNO.** ¿Funcionó?
+> **TIKKA** *(vergüenza)*. Se rompió. Quiero saber por dónde.
+> **TIKKA.** Le falta una pieza que te quite el tiempo de encima. No la tiene nadie.
+> **FOURTEEN.** La caja está ronroneando.
+> **TIKKA** *(coqueteo)*. ¿Ah, sí? …Hola, guapa.
+> **JUNO.** Tikka. Eso es la carga.
+> **TIKKA** *(vergüenza)*. La carga. Claro. …¿Y qué lleva dentro?
 
-*(Tikka miente una vez, y se ruboriza: el motor funcionaba.)*
+*(Tikka miente una vez, y se ruboriza: el motor funcionaba.)* En la luz, en la mesa de Hask y ante la otra mitad del carguero no hace ninguna broma con las máquinas.
 
-**Tikka coquetea con las máquinas** (dicho por el autor el 30-12, y pedido también para este capítulo): al motor cuando sube, cuando descubre el año, a la caja, a los portales y cada vez que vuelve el reloj. Si la interrumpen, cambia de tema. En la luz, en la mesa de Hask y ante la otra mitad del carguero no hay ninguna broma.
+**Debajo:** hay noticias para las que no hay un buen momento, y todo el mundo busca uno.
 
 ### B
 
-> 🟧 `pilot` (*complicity*): Nobody's flown one of these since the gates stopped.
-> 🟧 `hero` (*surprise*): That was an hour ago.
-> 🟧 `pilot` (*laughter*): A year. Good one, though. …That was a joke, right?
-> 🟧 `rift-spinner` (*neutral*): What is a gate?
-> 🟧 `synthetic` (*surprise*): Three clocks. One hour. Three different years.
-> 🟧 `heroine` (*fear*): Check them again.
+> **IVO.** Una de estas no la pilota nadie desde que se pararon las puertas.
+> **KAI.** De eso hace una hora.
+> **IVO** *(risa)*. Un año. Pero ha tenido gracia. …Era una broma, ¿no?
+> **SEVENTH THREAD.** ¿Qué es una puerta?
+> **KAI.** Pues… un sitio por el que entras y sales en otro lado.
+> **SEVENTH THREAD.** Como una puerta.
+> **KAI.** …Sí.
 
-> 🟧 `pilot` (*neutral*): People jump without gates now. Some come out.
-> 🟧 `rift-spinner` (*neutral*): They go in bare. You went in dressed.
-> 🟧 `heroine` (*surprise*): Dressed in what?
-> 🟧 `rift-spinner` (*complicity*): It is purring, in your hold.
+> **FOURTEEN** *(sorpresa)*. Tres relojes. La misma hora. Tres años distintos.
+> **JUNO** *(miedo)*. Míralos otra vez.
+
+> **IVO.** Ahora la gente salta sin puerta. Algunos salen.
+> **SEVENTH THREAD.** Pasan sin abrigo. Vosotros habéis pasado con uno puesto.
+> **JUNO** *(sorpresa)*. ¿Qué abrigo?
+> **SEVENTH THREAD.** Está ronroneando, en la bodega.
+
+**Debajo:** cada uno está seguro de que el reloj que va bien es el suyo.
 
 **Lo que se aprende,** por los dos caminos: no son los únicos, no todos son de su tiempo, y lo que los mantiene vivos es la caja. Con eso ya podéis contestar a la pregunta de Corvane. O no.
 
@@ -241,50 +269,83 @@ Suben, y pasan a color:
 
 Una torre hecha de cascos, con un foco. Alrededor esperan decenas de naves dormidas, todas mirando hacia ella. Repite, una y otra vez:
 
-> 🔇 LAMP: ALL CLEAR. ALL CLEAR. LAST ONE THROUGH BUYS.
+> *FARO:* PASO LIBRE. PASO LIBRE. EL ÚLTIMO EN CRUZAR, PAGA.
 
-**La voz es la de Ivo** · *Nuevo*. Lo transmitió el día que saltó, para no perder una apuesta. Corvane lo encontró, lo copió y hoy atrae con él a los perdidos. Nadie lo dice en este capítulo:
+**La voz es la de Ivo.** Lo transmitió el día que saltó, para no perder una apuesta. Corvane lo encontró, lo copió y hoy atrae con él a los perdidos. Nadie lo dice en este capítulo. Por B acabas de oírle la frase a Ivo; por A la oyes primero, sin saber de quién es.
 
-- **Por B,** acabas de oírle la frase a Ivo, y ahora la oyes aquí.
-- **Por A,** la oyes primero, sin saber de quién es. Lo sabrás si cambias a Ivo por la respuesta de la escena 6. Si no, en la segunda vuelta.
+> **KAI.** Si van dormidos, ¿cómo han llegado hasta aquí?
+> **FOURTEEN.** Con el piloto automático. Cuando no sabe dónde está, busca una luz y se queda al lado.
+
+*Nuevo: cómo funciona.*
 
 ### A
 
-> 🟧 `kryllian` (*neutral*): Clean cuts on those hulls. Good saw. Somebody feeds here.
-> 🟧 `kryllian` (*fury*): A light with no keeper is a trap. Break it.
-> 🟧 `kryx` (*neutral*): No. My pack sees a light, my pack goes to it.
-> 🟧 `kryx` (*sadness*): Leave it on.
+> **TIKKA.** Esos cascos están bien cortados. Buena sierra. Aquí viene alguien a comer.
+> **TIKKA** *(furia)*. Un faro sin farero es una trampa. Rómpelo.
+> **HASK.** No. Mi manada ve una luz y va hacia ella.
+> **HASK** *(tristeza)*. Déjala encendida.
 
 ### B
 
-> 🟧 `hero` (*laughter*): Hey, that's your line!
-> 🟧 `pilot` (*embarrassment*): Everybody says that.
-> 🟧 `heroine` (*neutral*): Nobody says that.
-> 🟧 `pilot` (*fury*): It's a lie. Shoot it. Just shoot it.
-> 🟧 `rift-spinner` (*sadness*): Do not cut it. They are all holding on.
+> **KAI** *(risa)*. ¡Anda, si es tu frase!
+> **IVO** *(vergüenza)*. Eso lo dice todo el mundo.
+> **JUNO.** Eso no lo dice nadie.
+> **IVO** *(furia)*. Es mentira. No está libre. Dispárale. Tú dispárale.
+> **SEVENTH THREAD** *(tristeza)*. No la cortéis. Están todos agarrados.
 
-### Y el que llevas al lado
+### El que lleves al lado
 
-| Kai | Juno |
-| --- | --- |
-| 🟧 `hero` (*fear*): It's the only light they've got. | 🟧 `heroine` (*neutral*): Every time it blinks, somebody else comes. |
+> **KAI** *(miedo)*. Es la única luz que tienen.
+
+> **JUNO.** Cada vez que parpadea, llega alguien más.
 
 ### Decisión
 
-Se toma volando. Le disparas o pasas de largo. No hay menú.
+Se decide volando: disparas o pasas de largo. No hay menú.
+
+**Si la rompes.** Las naves pierden el rumbo y se van separando en la oscuridad.
+
+> **FOURTEEN.** Buscan otra luz. La más cercana somos nosotros.
+> **KAI** *(miedo)*. ¿Nos van a seguir?
+> **FOURTEEN.** Un rato.
+
+*Nuevo. Unas cuantas naves van detrás de la vuestra, y se quedan atrás una a una.*
+
+*Por A:*
+
+> **HASK** *(tristeza)*. Ahora no ve nadie.
+
+*Por B:*
+
+> **SEVENTH THREAD** *(tristeza)*. Ahí van. Esta vez son más de seis.
+
+Y al rato:
+
+> **◇ CONTACT.** Se ha apagado la luz de la izquierda. Bien.
+> **JUNO** *(sorpresa)*. ¿La ves desde ahí?
+> **◇ CONTACT** *(vergüenza)*. …Eso es una pregunta.
+
+**Si la dejas.** Siguen todas juntas, mirando al foco.
+
+*Por A:*
+
+> **TIKKA** *(tristeza)*. Funciona de maravilla. Ni un parpadeo de más.
+
+*Por B:*
+
+> **IVO** *(tristeza)*. Vale. La nave es vuestra. Vale.
+
+Y al rato:
+
+> **◇ CONTACT.** La luz de la izquierda sigue encendida. Lo he visto.
+
+**Debajo:** lo mismo que los engaña es lo que los mantiene juntos.
 
 | | **La rompes** | **La dejas** |
 | --- | --- | --- |
-| Se ve | Las naves pierden el rumbo y se separan en la oscuridad | Siguen todas juntas, mirando al foco |
-| A | 🟧 `kryx` (*sadness*): Now it is dark for everyone. | 🟧 `kryllian` (*sadness*): It works perfectly. That's the problem. |
-| B | 🟧 `rift-spinner` (*sadness*): There they go. More than six, this time. | 🟧 `pilot` (*sadness*): Okay. It's your ship. Okay. |
-| Contact | ⬛ `contact` (*neutral*): The light on the left is out. Good.<br>🟧 `heroine` (*surprise*): You can see it from there?<br>⬛ `contact` (*embarrassment*): …That is a question. | ⬛ `contact` (*neutral*): The light on the left is still on. I noticed. |
 | Ganas | Nadie más caerá en ella. En el capítulo 7, Corvane viene con menos naves | Los que esperan siguen a salvo de perderse. Se los podrá ir a buscar |
 | Pierdes | Los que esperaban, uno a uno, a la deriva | Seguirán llegando, y Corvane seguirá cortando |
 | Relación | Juno +1, Kai −1. Tikka o Ivo +1. Hask o Seventh Thread −1 | Al revés |
-
-- **Las dos opciones hacen daño a alguien que no ves.** Vuelve en el capítulo 7 y en el epílogo.
-- **La segunda pista de Contact:** comenta algo que solo se ve desde cerca. Corta antes de responder.
 
 ---
 
@@ -294,65 +355,85 @@ Se toma volando. Le disparas o pasas de largo. No hay menú.
 
 Se acerca una lancha con una sábana blanca atada a la antena y una cápsula a remolque.
 
-> 🔇 LAUNCH: MESSAGE FROM THE COMMANDER. PLEASE DO NOT SHOOT.
-> ⬛ `corsair` (*neutral*): Good afternoon. This is a recording. I do apologize.
-> ⬛ `corsair` (*complicity*): You'll now say something rude. I'll wait.
-> 🟧 `hero` (*embarrassment*): …Well, now I don't want to.
-> ⬛ `corsair` (*neutral*): Thank you. Very colorful.
+> *LANCHA:* MENSAJE DEL COMANDANTE. SE RUEGA NO DISPARAR.
+> **◇ CORVANE.** Buenas tardes. Esto es una grabación, y les pido disculpas. Ahora me dirán ustedes una grosería. Espero.
+> **KAI** *(vergüenza)*. …Pues ahora ya no me sale.
+> **◇ CORVANE.** Gracias. Muy expresivo.
 
 *Solo si rompiste la luz:*
 
-> ⬛ `corsair` (*sadness*): If you broke my lamp: that was my good lamp.
+> **◇ CORVANE** *(tristeza)*. Si me han roto el faro, sepan que era el bueno.
 
-> ⬛ `corsair` (*neutral*): You cross, and you arrive awake. May I ask how?
-> ⬛ `corsair` (*complicity*): Tell the launch. It will leave you a guest of mine.
-> ⬛ `corsair` (*sadness*): A young pilot. I would rather not keep this one.
-> 🟧 `heroine` (*neutral*): At least he says good afternoon.
-> 🟧 `hero` (*neutral*): …
+> **◇ CORVANE.** Cruzan ustedes, y llegan despiertos. ¿Puedo preguntar cómo lo hacen?
+> **◇ CORVANE.** Díganselo a la lancha. Ella les dejará a un huésped mío.
+> **◇ CORVANE** *(tristeza)*. Es un piloto, muy joven. Preferiría no tener que quedármelo.
+> **JUNO.** Por lo menos da las buenas tardes.
+> **KAI.** …
 
 ### B. En persona
 
-> ⬛ `corsair` (*neutral*): You cross, and you arrive awake. May I ask how? I'm asking.
-> ⬛ `corsair` (*complicity*): I'd part with a guest. A cook, by the scarf.
-> 🟧 `hero` (*fear*): Hask.
-> 🟧 `heroine` (*fear*): Don't say the name. He'll raise the price.
-> ⬛ `corsair` (*complicity*): A friend! How nice. The price is the same.
-> 🟧 `rift-spinner` (*complicity*): Ah. The soup.
+> **◇ CORVANE.** Cruzan ustedes, y llegan despiertos. ¿Puedo preguntar cómo lo hacen? Se lo estoy preguntando.
+> **◇ CORVANE.** A cambio les cedería a un huésped. Cocinero, por el pañuelo.
+> **KAI** *(miedo)*. Hask.
+> **JUNO** *(miedo)*. No digas el nombre, que sube el precio.
+> **◇ CORVANE.** ¡Un amigo! Cuánto me alegro. No, no, el precio es el mismo. A los amigos no se les cobra más; estaría feo.
+> **SEVENTH THREAD.** Ah. La sopa.
 
-*Si no contestaste a Hask en el capítulo 1,* el aviso **1 missed call** parpadea en la esquina durante toda la escena.
+*Si no contestaste a Hask en el capítulo 1,* el aviso **1 llamada perdida** parpadea en la esquina durante toda la escena.
 
 ### Decisión
 
-| | Si juegas con Juno | Si juegas con Kai |
-| --- | --- | --- |
-| **La verdad** | «It's the crate. It keeps time off us.» | «It's the box. We don't know how. Now let go.» |
-| **La mentira** | «It's the engine. We built it ourselves.» | «The engine. I'll draw you a diagram.» |
-| **Callar** | *(nada)* | *(nada)* |
-
 El que llevas al lado se adelanta:
 
-| Kai | Juno |
-| --- | --- |
-| 🟧 `hero` (*fear*): Tell him anything. There's a person in there. | 🟧 `heroine` (*fear*): If he can cross, he takes that saw everywhere. |
+> **KAI** *(miedo)*. Dile lo que sea. Ahí dentro hay una persona.
+
+> **JUNO** *(miedo)*. Si aprende a cruzar, se lleva esa sierra a todas partes.
+
+| | Si juegas con Juno | Si juegas con Kai |
+| --- | --- | --- |
+| **La verdad** | «Es la caja. Nos quita el tiempo de encima.» | «Es la caja. No sabemos cómo lo hace. Suéltalo.» |
+| **La mentira** | «Es el motor. Lo hicimos nosotros.» | «El motor. Te hago un dibujo.» |
+| **Callar** | *(nada)* | *(nada)* |
 
 **La verdad.** Os lo entrega.
 
-> *A:* ⬛ `corsair` (*surprise*): If this one is playing, you told the truth. I recorded it last.
-> *B:* ⬛ `corsair` (*surprise*): The truth. I'd forgotten the sound of it.
-> *B:* ⬛ `corsair` (*neutral*): Your cook. The scarf is included.
+*Por A:*
+
+> **◇ CORVANE** *(sorpresa)*. Si está sonando esta, es que han dicho la verdad. La grabé la última. No sabía si hacía falta.
+
+*Por B:*
+
+> **◇ CORVANE** *(sorpresa)*. La verdad. Mire, no me acordaba de cómo sonaba.
+> **◇ CORVANE.** Su cocinero. El pañuelo va incluido.
 
 **La mentira.** Os lo entrega también, y da las gracias.
 
-> *Los dos:* ⬛ `corsair` (*complicity*): How practical. I'll try it on something spare.
-> *Los dos:* 🟧 `heroine` (*fear*): Something?
-> *B:* 🟧 `pilot` (*sadness*): You just told him it's… You told him it's fine.
+> **◇ CORVANE.** Qué práctico. Lo probaré en uno que me sobre.
+> **JUNO** *(miedo)*. ¿Uno de qué?
+
+*Por B, además:*
+
+> **IVO** *(tristeza)*. Le habéis dicho que se puede pasar. …Le habéis dicho que está bien.
 
 **Callar,** o disparar a la lancha. Se va, con la cápsula.
 
-> *A:* ⬛ `corsair` (*neutral*): No answer. Quite right. I wouldn't tell me either.
-> *B:* ⬛ `corsair` (*neutral*): As you wish. I wouldn't tell me either.
-> *Los dos:* ⬛ `corsair` (*complicity*): Don't fret. My guests keep very well.
-> *B:* 🟧 `hero` (*sadness*): Did you see? The scarf was still on.
+*Por A:*
+
+> **◇ CORVANE.** No contestan. Hacen bien. Yo tampoco me lo diría.
+
+*Por B:*
+
+> **◇ CORVANE.** Como gusten. Yo tampoco me lo diría.
+
+Y para los dos:
+
+> **◇ CORVANE.** No se apuren. Mis huéspedes se conservan muy bien.
+
+*Por B:*
+
+> **KAI** *(tristeza)*. ¿Lo has visto? Llevaba el pañuelo puesto.
+
+**Debajo:** es la persona más educada que se van a encontrar, y es la que lleva la sierra.
 
 | | Hoy | Capítulo 7 |
 | --- | --- | --- |
@@ -360,23 +441,23 @@ El que llevas al lado se adelanta:
 | **La mentira** *(aprobada)* | Uno más a bordo. No se mueve ningún icono | Lo probó en un casco que no estaba vacío. Corvane −3, y a bordo lo saben todos |
 | **Callar** | Se queda con él. Juno +1, Kai −1; por A, Hask −1 | Trae otro motivo: vosotros |
 
-- **La mentira parece la mejor salida, y hoy lo es.** Es lo mismo que hizo Ivo: decir que el paso es bueno para salir del apuro. Lo paga otro, y no lo ves hasta cinco capítulos después.
+- **La mentira parece la mejor salida, y hoy lo es.** Es lo mismo que hizo Ivo: decir que el paso está libre para salir del apuro. Lo paga otro.
 - **Por qué Corvane no quiere quedarse con Ivo:** su flota entera siguió esa voz. No lo explica.
 - **Hask, por A.** Dejar a alguien atrás es lo que no perdona. Esta primera vez lo achaca al miedo.
 
 ### Si os lo ha entregado
 
-- **Por A, Ivo.** Despierta igual que en la escena 3 de B («Who's behind me?»). Al subir, la frase cae sola:
+**Por A, Ivo.** Despierta igual que en la escena 3 de B («¿Quién viene detrás?»). Al subir:
 
-> 🟧 `pilot` (*complicity*): Nice ship. Retro. Last one to the galley buys.
-> 🟧 `heroine` (*surprise*): …What did you just say?
-> 🟧 `pilot` (*surprise*): What? What'd I say?
+> **IVO.** Bonita nave. Retro. El último en llegar a la cocina, paga.
+> **JUNO** *(sorpresa)*. …¿Qué acabas de decir?
+> **IVO.** ¿Qué? ¿Qué he dicho?
 
-- **Por B, Hask.** Despierta igual que en la escena 3 de A («You're late for lunch»), con su variante según contestaras o no. Pregunta por el resto de su nave, y esta vez nadie sabe nada:
+**Por B, Hask.** Despierta igual que en la escena 3 de A («Llegáis tarde a comer»), con su variante según contestaras o no. Pregunta por el resto de su nave, y esta vez nadie sabe nada:
 
-> 🟧 `kryx` (*neutral*): There is oil on me. Not mine. Someone slept near me.
-> 🟧 `heroine` (*sadness*): We only got you.
-> 🟧 `kryx` (*neutral*): Then we are not finished.
+> **HASK.** Tengo aceite en el pelo. No es mío. Alguien ha dormido a mi lado.
+> **JUNO** *(tristeza)*. Solo nos han dado a ti.
+> **HASK.** Entonces no hemos terminado.
 
 ---
 
@@ -386,33 +467,40 @@ Durante la pelea no habla nadie.
 
 ### A. Quebranta
 
-> 🟧 `kryx` (*neutral*): Rock does not smell like that.
-> 🟧 `hero` (*surprise*): Like what?
-> 🟧 `kryx` (*neutral*): Hungry.
+> **HASK.** La roca no huele así.
+> **KAI.** ¿Así, cómo?
+> **HASK.** A hambre.
 
 Al caer, en la piedra que queda:
 
-> 🟧 `synthetic` (*surprise*): There are cable marks here. Somebody towed something away.
-> 🟧 `heroine` (*neutral*): The other half.
-> 🟧 `kryx` (*neutral*): Then there is another half.
-> 🟧 `kryllian` (*fear*): …
+> **FOURTEEN.** Aquí hay marcas de cable. Alguien se ha llevado algo a remolque.
+> **JUNO.** La otra mitad.
+> **HASK.** Entonces hay otra mitad.
+> **TIKKA** *(miedo)*. …
 
 *(Es lo que Hask pedirá ir a buscar en el capítulo 4.)*
 
 ### B. The Red Admiral
 
-> ⬛ `corsair` (*neutral*): Well. Business is done. May I have the ship now?
-> 🟧 `heroine` (*boredom*): Still no.
-> ⬛ `corsair` (*complicity*): I'm so sorry. I've already started.
+> **◇ CORVANE.** Pues ya está todo hablado. ¿Me darían ahora la nave?
+> **JUNO.** Sigue siendo que no.
+> **◇ CORVANE.** Cuánto lo siento. Es que ya he empezado.
 
 Al caer:
 
-> ⬛ `corsair` (*surprise*): Oh, well flown. She was my best.
-> ⬛ `corsair` (*sadness*): Good night, *Constancy*. You were very patient.
-> ⬛ `corsair` (*neutral*): I'll build another. There's no shortage.
+> **◇ CORVANE** *(sorpresa)*. Ah, qué bien volado. Era la mejor que tenía.
+> **◇ CORVANE** *(tristeza)*. Buenas noches, *Constancia*. Has tenido mucha paciencia.
+> **◇ CORVANE.** Haré otra. Material no falta.
 
-> 🟧 `hero` (*surprise*): Did he just say good night to a ship?
-> 🟧 `heroine` (*neutral*): Somebody should.
+> **KAI.** ¿Le ha dado las buenas noches a una nave?
+> **JUNO.** Tú a la nuestra le pides perdón.
+> **KAI.** Es distinto.
+
+*(Juno espera a que le diga en qué. Kai no lo dice.)*
+
+*Nuevo: el final.*
+
+**Debajo:** lo que más asusta de él es que se le entiende.
 
 ---
 
@@ -422,39 +510,46 @@ La primera cena de la nave. El único rato quieto del capítulo.
 
 ### Si Hask va a bordo
 
-> 🟧 `kryx` (*neutral*): Sit. Eat. Talk after.
-> 🟧 `synthetic` (*neutral*): There are seven plates too many.
-> 🟧 `kryx` (*neutral*): No.
+> **HASK.** Sentaos. Comed. Luego se habla.
+> **FOURTEEN.** Sobran siete platos.
+> **HASK.** No.
 
 *Por A:*
 
-> 🟧 `kryllian` (*sadness*): I'm not hungry.
-> 🟧 `kryx` (*neutral*): Nobody asked. Eat.
+> **TIKKA** *(tristeza)*. No tengo hambre.
+> **HASK.** No he preguntado. Come.
 
 *Por B:*
 
-> 🟧 `rift-spinner` (*complicity*): You see? The soup.
-> 🟧 `pilot` (*surprise*): There's hair in it.
-> 🟧 `kryx` (*neutral*): It is good hair.
+> **SEVENTH THREAD.** ¿Lo veis? La sopa.
+> **IVO.** Tiene un pelo.
+> **HASK.** Es pelo bueno.
 
 Y para los dos:
 
-> 🟧 `synthetic` (*surprise*): This plate is in front of me. I do not eat.
-> 🟧 `kryx` (*neutral*): It is still your plate.
-> 🟧 `synthetic` (*embarrassment*): …
-> 🟧 `hero` (*neutral*): Aren't you sitting, Hask?
-> 🟧 `kryx` (*neutral*): I stand.
+> **FOURTEEN** *(sorpresa)*. Me han puesto un plato. Yo no como.
+> **HASK.** Sigue siendo tu plato.
+> **FOURTEEN.** ¿Y qué hago con él?
+> **HASK.** Fregarlo. Luego. Como todos.
+> **FOURTEEN** *(vergüenza)*. …
+
+*Nuevo: lo de fregar.*
+
+> **KAI.** ¿Tú no te sientas, Hask?
+> **HASK.** Yo, de pie.
+
+**Debajo:** eres de una casa cuando te toca fregar.
 
 ### Si lo dejasteis con Corvane
 
-> 🟧 `synthetic` (*neutral*): Dinner. It is rectangular.
-> 🟧 `pilot` (*boredom*): I've eaten seat covers better than this.
-> 🟧 `rift-spinner` (*sadness*): There was soup. I was sure there was soup.
+> **FOURTEEN.** La cena. Es rectangular.
+> **IVO.** He mordido fundas de asiento más ricas.
+> **SEVENTH THREAD** *(tristeza)*. Había sopa. Me acuerdo de la sopa.
 
 Kai pone un plato de más.
 
-> 🟧 `heroine` (*neutral*): Who's that for?
-> 🟧 `hero` (*sadness*): You know who.
+> **JUNO.** ¿Para quién es ese?
+> **KAI** *(tristeza)*. Ya sabes para quién.
 
 ---
 
@@ -462,37 +557,39 @@ Kai pone un plato de más.
 
 En mitad de la cena, el visor se enciende solo. **Una cara que nadie conoce,** en holograma, sin nombre debajo.
 
-> ⬛ `devourer` (*neutral*): The form has one box.
-> 🟧 `hero` (*boredom*): Fourteen, stop doing voices.
-> 🟧 `synthetic` (*fear*): That was not me.
-> 🟧 `heroine` (*neutral*): It's an echo. It's our own signal, bouncing back.
+> **◇ DEVORADOR.** El formulario tiene una casilla.
+> **KAI.** Fourteen, deja de poner voces.
+> **FOURTEEN** *(miedo)*. No he sido yo.
+> **JUNO.** Es un eco. Es nuestra señal, que rebota.
 
 **La línea se queda abierta veinte segundos,** igual que la llamada de Hask. El mismo botón contesta. El juego tampoco dice para qué sirve.
 
 **Si contestas, jugando con Juno**
 
-> 🟧 `heroine` (*neutral*): Who is this?
-> ⬛ `devourer` (*neutral*): Who is this?
-> 🟧 `hero` (*boredom*): See? Echo.
-> ⬛ `devourer` (*neutral*): Then write small.
-> 🟧 `heroine` (*surprise*): That's from the dock. Echoes don't wait an hour.
+> **JUNO.** ¿Quién es?
+> **◇ DEVORADOR.** ¿Quién es?
+> **KAI.** ¿Ves? Un eco.
+> **◇ DEVORADOR.** Pues escriba pequeño.
+> **JUNO** *(sorpresa)*. Eso lo dije en el muelle. Un eco no tarda una hora.
 
 **Si contestas, jugando con Kai**
 
-> 🟧 `hero` (*neutral*): You okay in there?
-> ⬛ `devourer` (*fear*): Is that allowed?
-> 🟧 `hero` (*surprise*): Is what allowed?
-> 🟧 `heroine` (*boredom*): You're talking to static.
-> 🟧 `hero` (*neutral*): It sounded scared.
+> **KAI.** ¿Estás bien, ahí dentro?
+> **◇ DEVORADOR** *(miedo)*. ¿Está permitido?
+> **KAI** *(sorpresa)*. ¿El qué?
+> **JUNO.** Estás hablando con la estática.
+> **KAI.** Es que parecía que tenía miedo.
 
 **Si no contestas,** la cara se queda mirando hasta el último segundo, y se apaga.
 
-> 🟧 `heroine` (*neutral*): Gone. See? Echo.
+> **JUNO.** Ya está. ¿Ves? Un eco.
 
 - **Contestar hace ruido.** El Devorador llega antes en el capítulo 3. A cambio, ya sabéis que no es un eco, y Celestia lo notará en el 6: alguien le contestó.
 - **No contestar** conserva la ventaja, y la explicación cómoda.
 - **Solo para nosotros:** con Juno, contestar aquí es la única entrada al camino raro. El juego no da ninguna señal.
-- **Regla cumplida:** todo lo que dice ya se ha oído en el capítulo 1, con la misma cara.
+- **Regla cumplida:** todo lo que dice ya se ha oído en el capítulo 1, con la misma cara, o se lo acaban de decir.
+
+**Debajo:** entre lo que da miedo y lo que se puede explicar, se elige lo que se puede explicar, y se sigue cenando.
 
 ---
 
@@ -500,71 +597,74 @@ En mitad de la cena, el visor se enciende solo. **Una cara que nadie conoce,** e
 
 Las marcas del salto encienden otras dos llamadas.
 
-| Portal A · Amber Hive | Portal B · Crystal Hollow |
-| --- | --- |
-| 🔇 SEED CARRIER. TWO ASLEEP. THE WALLS ARE WARM. | 🔇 RESCUE CUTTER. TWO ASLEEP. RESCUE THE RESCUE. |
-| 🟧 `heroine` (*neutral*): Nobody ships that many seeds unless they're starving. | 🟧 `hero` (*complicity*): A rescue ship that needs rescuing. That's us. |
+> *BALIZA:* TRANSPORTE DE SEMILLAS. DOS DORMIDOS. LAS PAREDES ESTÁN CALIENTES.
+> *BALIZA:* LANCHA DE RESCATE. DOS DORMIDOS. RESCATEN AL RESCATE.
 
-El que lleves al lado dice la suya. **Esta vez Juno tira hacia A y Kai hacia B.** Y uno de los que acaban de subir añade algo:
+El que lleves al lado dice la suya:
 
-| Quién | Lo que dice |
-| --- | --- |
-| Hask | 🟧 `kryx` (*neutral*): The left one smells of honey. Too much honey. |
-| Tikka | 🟧 `kryllian` (*flirtation*): Left hums. Right rings. …Where does it hurt, eh, right one? I could fix you. |
-| Ivo | 🟧 `pilot` (*complicity*): Ten credits on whichever one you don't pick. |
-| Seventh Thread | 🟧 `rift-spinner` (*neutral*): Your box is not lost. It follows a thread.<br>🟧 `rift-spinner` (*complicity*): One of you is the thread. |
+> **JUNO.** Nadie carga tantas semillas si no hay alguien pasando hambre.
 
-Entras por uno. Corte. Capítulo 3.
+> **KAI.** Una nave de rescate que necesita que la rescaten. Esos somos nosotros.
+
+Y uno de los que acaban de subir añade algo:
+
+> **HASK.** La de la izquierda huele a miel. Demasiada miel.
+
+> **TIKKA** *(coqueteo)*. La izquierda zumba. La derecha tintinea. …¿Dónde te duele, eh, derecha? Yo eso te lo arreglo.
+
+> **IVO.** Diez créditos a la que no elijáis.
+
+> **SEVENTH THREAD.** Vuestra caja no está perdida. Va siguiendo un hilo. *(Pausa.)* El hilo es uno de vosotros.
+
+**Portal A,** Amber Hive: las semillas. **Portal B,** Crystal Hollow: la lancha. Entras por uno. Corte. Capítulo 3.
 
 ---
 
 ## En vuelo, solo en este capítulo
 
-Lo de siempre (te dan, chocas, una puerta cerrada…) está en `guion-en-vuelo.md`. Estos tres sucesos son de aquí, también con tres versiones: la rápida, la suya y la que se le escapa.
-
 ### Entras en el cañón *(solo A)*
 
-| Quién | 1. La rápida | 2. La suya | 3. La que se le escapa |
+| Quién | La rápida | La suya | La que se le escapa |
 | --- | --- | --- | --- |
-| Kai | (*laughter*) Rocks! I know rocks. You go around them. | (*complicity*) Breathe in, old girl. Narrow bit. | (*neutral*) He'd have gone over the top. …Never mind. |
-| Juno | (*neutral*) Forty meters. Then thirty. Then a problem. | (*boredom*) I'm not holding my breath. I'm saving it. | (*fear*) That creak is normal. …I'm going to check that creak. |
-| Fourteen | (*surprise*) The walls are close. I did not invite them. | (*neutral*) Rule five: do not pat the rocks. | (*neutral*) I have counted us twice. It is a narrow place. |
+| Kai | ¡Piedras! De piedras sé. Hay que ir por donde no hay. | Mete tripa, vieja, que esto es estrecho. | Él habría pasado por arriba. …Nada, nada. |
+| Juno | Cuarenta metros. Luego treinta. Luego un problema. | No estoy aguantando la respiración. La estoy ahorrando. | Ese crujido es normal. …Voy a mirar ese crujido. |
+| Fourteen | Las paredes están muy cerca. No las he invitado yo. | Norma cinco: no se acarician las rocas. | Os he contado dos veces. Es que esto es muy estrecho. |
 
 ### Pasas junto a un casco con nombre *(solo B)*
 
-| Quién | 1. La rápida | 2. La suya | 3. La que se le escapa |
+| Quién | La rápida | La suya | La que se le escapa |
 | --- | --- | --- | --- |
-| Kai | (*neutral*) The *Lucky Penny*. …Well. She was. | (*complicity*) Say hi. It's rude not to say hi. | (*sadness*) Somebody picked that name. I bet there was a list. |
-| Juno | (*neutral*) Real registry. Impossible date. | (*neutral*) I'm writing them down. Somebody has to. | (*sadness*) There's an inspection seal. "Passed", it says. Passed. |
-| Fourteen | (*complicity*) It has a name. I have a name. We are doing well. | (*neutral*) Its form is incomplete. They all are. | (*sadness*) A lifeboat is missing. I hope it was not full. |
+| Kai | La *Buena Suerte*. …Bueno. Eso querían. | Saluda, mujer. No saludar es de mala educación. | Ese nombre lo eligió alguien. Seguro que tenían una lista. |
+| Juno | La matrícula es buena. La fecha es imposible. | Los estoy apuntando. Alguien tiene que apuntarlos. | Lleva el sello de la inspección. Pone «apta». Apta. |
+| Fourteen | Tiene nombre. Yo también tengo nombre. Vamos muy bien. | Tiene el formulario a medias. Todas lo tienen a medias. | Falta un bote salvavidas. Espero que no saliera lleno. |
 
 ### La luz se oye a lo lejos *(los dos)*
 
-| Quién | 1. La rápida | 2. La suya | 3. La que se le escapa |
+| Quién | La rápida | La suya | La que se le escapa |
 | --- | --- | --- | --- |
-| Kai | (*laughter*) All clear! First good news all day. | (*boredom*) Anybody who says it twice isn't sure. | (*neutral*) I like that somebody left a light on. |
-| Juno | (*neutral*) Clear of what? By whose reading? | (*boredom*) No name, no date. That's not a report. It's graffiti. | (*sadness*) That's how they sound. The ones you sign without looking. |
-| Fourteen | (*neutral*) It says everything is fine. I did not ask. | (*neutral*) I used to say that. It was a recording then, too. | (*fear*) It has not counted anyone. |
+| Kai | ¡Paso libre! La primera buena noticia del día. | Quien lo dice dos veces es que no está seguro. | Me gusta que alguien haya dejado una luz encendida. |
+| Juno | ¿Libre de qué? ¿Quién lo ha medido? | Sin nombre y sin fecha. Eso no es un aviso, es una pintada. | Suenan así. Los que se firman sin mirar. |
+| Fourteen | Dice que va todo bien. Yo no había preguntado. | Yo antes decía eso mismo. También era una grabación. | No ha contado a nadie. |
 
 ### Si os matan
 
 Vuelta a las 14:27, con una distinta cada vez. Los que ya han despertado se acuerdan.
 
-> 🟧 `hero` (*boredom*): 14:27. My favorite time of day.
-> 🟧 `heroine` (*boredom*): It's the only one we've got.
+> **KAI.** Las 14:27. Mi hora favorita.
+> **JUNO.** Es la única que tenemos.
 
-> 🟧 `synthetic` (*surprise*): We were there. Now we are here. I would like a form.
+> **FOURTEEN** *(sorpresa)*. Estábamos allí. Ahora estamos aquí. Necesito un formulario.
 
-> 🟧 `heroine` (*neutral*): Log it.
-> 🟧 `hero` (*surprise*): Log what? It hasn't happened.
+> **JUNO.** Apúntalo.
+> **KAI.** ¿El qué? Si no ha pasado.
 
-> *Con Hask:* 🟧 `kryx` (*complicity*): Again? Good. The soup is still hot.
+> **HASK.** ¿Otra vez? Bien. La sopa sigue caliente.
 
-> *Con Tikka:* 🟧 `kryllian` (*flirtation*): Good afternoon, engine. Yes, we have met. …Every time like the first time, eh?
+> **TIKKA** *(coqueteo)*. Buenas tardes, motor. Sí, ya nos conocemos. …Pero siempre como la primera vez, ¿eh?
 
-> *Con Ivo:* 🟧 `pilot` (*complicity*): Rematch.
+> **IVO.** Revancha.
 
-> *Con Seventh Thread:* 🟧 `rift-spinner` (*neutral*): Yes, that one hurt. You will do it better before.
+> **SEVENTH THREAD.** Sí, esa ha dolido. Antes lo haréis mejor.
 
 ---
 
@@ -580,15 +680,12 @@ Vuelta a las 14:27, con una distinta cada vez. Los que ya han despertado se acue
 | Ha oído a Ivo y a la luz | Sí o no | Cuando Ivo os lo cuente: se ahorra la explicación |
 | El otro hermano | De −4 a +4 al salir | Toda la historia, y el final |
 
-**Frases plantadas para que el Devorador las robe:** «*You're late for lunch*», «*All clear*», «*Who's behind me?*», «*My guests keep very well*», «*It is still your plate*» y «*I've already started*».
-
-## Lo que haría falta
-
-- **Arte:** ninguno nuevo. Las cápsulas, las balizas y la lanzadera son las de las misiones; la torre de la luz se monta con cascos de Ship Graveyard.
-- **Dos fases escritas a mano,** una por portal, con los sucesos en su sitio. Cada una con tres paradas: los dormidos, la luz y el trato. Después, el jefe.
-- **Sonido:** la frase de la luz, si algún día hay voces. Hasta entonces funciona solo con el texto, porque la pista está en las palabras.
+**Frases plantadas para el Devorador:** «Llegáis tarde a comer», «Paso libre», «¿Quién viene detrás?», «Mis huéspedes se conservan muy bien», «Sigue siendo tu plato» y «Es que ya he empezado». **La del faro y la de Ivo tienen que acabar igual** («el último…, paga»): es la única pista de que la voz es suya.
 
 ## Lo que me gustaría que miraras
 
-1. **La voz de la luz.** En el brief era una baliza cualquiera. Ahora es la mentira de Ivo, y une a Ivo, a Corvane y a los perdidos.
-2. **La sopa.** Seventh Thread da las gracias por ella antes de que exista. Si dejáis a Hask con Corvane, no llega nunca.
+1. **Corvane.** Es el que más ha cambiado. Antes era un malo con frases; ahora es alguien que lleva un almacén.
+2. **Las manos en la ventanilla** de la Lanzadera Nueve.
+3. **«¿Nos van a seguir?» «Un rato.»** Al romper la luz, algunas naves irían detrás de la vuestra. Eso habría que dibujarlo.
+4. **Fregar el plato.**
+5. **El título.**

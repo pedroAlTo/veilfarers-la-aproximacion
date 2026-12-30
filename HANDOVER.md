@@ -15,7 +15,7 @@ No se cambian sin que lo pida.
 **Qué es**
 - Fusión de juego de naves y *Vampire Survivors*, en 2D. Es un proyecto aparte del VTT.
 - Se juega en local con doble clic, sin servidor. No se sube a Netlify.
-- **El juego está en inglés.** La documentación y el trato con el autor, en español.
+- **El juego está en inglés.** La documentación y el trato con el autor, en español. **Saldrá en seis idiomas:** inglés, español, polaco, alemán, francés y japonés (autor, 30-12). Sin empezar: ver «Idiomas».
 - **Ordenado en carpetas**, tanto el código como el juego terminado. Nada de meterlo todo en un HTML (sustituye al `juego.html` único de antes).
 - Quiere pasarlo a Godot y venderlo en Steam. No empezar el paso sin que lo pida.
 
@@ -1237,13 +1237,36 @@ Lo que ya se juega está en «Modo historia, capítulos 1 y 2 (0.48.0)» y «Pun
 - **Hacen falta dos vueltas para rescatar a todos** (aprobado el 27-12): en cada partida se elige entre dos llamadas de auxilio, y quien ya despertó sigue despierto en la siguiente.
 - **El visor dice quién está a bordo** (regla del autor, 27-12): en color si el personaje va en la misma nave y con el efecto de holograma si está en otra. **Es distancia lógica, lo decide el guion en cada escena;** no se calcula con las coordenadas del juego. Sale del canon de las comunicaciones (*Corebook*, cap. 13, «The Galactic Communications Network»): tras caer la Q-Net, dentro del Velo no hay cobertura y las naves solo hablan entre sí por haz directo (*tightbeam*); entre estrellas solo están los Templos de la Información, y el *Quantum Comm* de una nave manda pulsos cortos, nunca una conversación, y se puede detectar. **Ningún personaje puede charlar desde lejos después de las 14:27.** En `veil-comms.js` es el tercer dato de `show(id, gesto, 'color' | 'holo')`.
 
-**Borrador del guion:** `docs/propuestas/guion-historia.md` (27-12), escrito a petición del autor **para que lo edite él. Solo está aprobado lo que figura en esta lista;** ni la trama ni los nombres lo están. El 27-12 pidió ver en el juego los dos capítulos escritos, para sentir cómo se juega; del 3 en adelante, esperar a que lo diga. Lo que queda por decidir son los nombres. **El jugador puede ponerle su propio nombre a su personaje o dejar el de defecto** (pedido por el autor el 27-12), cuando se escribe quién es el capitán: en la primera línea del diario, donde el otro hermano lo tacha enseguida. Va al principio y no en la casilla del muelle porque los nombres ya se dicen antes. Todos los diálogos que nombren a Kai o a Juno tienen que admitir el cambio. **Capítulo 1 completo:** `docs/propuestas/guion-capitulo-1.md` (27-12). **El tono de los hermanos está aprobado.** Lo que añade al brief va marcado como *Nuevo*. La llamada de la madre se quitó porque no hay retrato: ahora llama Hask, que lo tiene y reaparece en el capítulo 2. No meter personajes que hablen sin retrato.
+**Borrador del guion:** `docs/propuestas/guion-historia.md` (27-12), escrito a petición del autor **para que lo edite él. Solo está aprobado lo que figura en esta lista;** ni la trama ni los nombres lo están. El 27-12 pidió ver en el juego los dos capítulos escritos, para sentir cómo se juega; del 3 en adelante, esperar a que lo diga. Lo que queda por decidir son los nombres. **El jugador puede ponerle su propio nombre a su personaje o dejar el de defecto** (pedido por el autor el 27-12), cuando se escribe quién es el capitán: en la primera línea del diario, donde el otro hermano lo tacha enseguida. Va al principio y no en la casilla del muelle porque los nombres ya se dicen antes. Todos los diálogos que nombren a Kai o a Juno tienen que admitir el cambio. **Capítulo 1 completo:** `docs/propuestas/guion-capitulo-1.md` (27-12; **rehecho en español el 30-12, solo en el documento:** ver «Los capítulos 1 y 2, en español»). **El tono de los hermanos está aprobado.** La llamada de la madre se quitó porque no hay retrato: ahora llama Hask, que lo tiene y reaparece en el capítulo 2. No meter personajes que hablen sin retrato.
 
-**Capítulo 2 completo:** `docs/propuestas/guion-capitulo-2.md` (27-12). **Aprobado que mentirle a Corvane salga gratis hoy y se pague en el capítulo 7;** al escribir el 7, la mentira se probó en un casco con dormidos, Corvane −3 y lo sabe toda la tripulación. Va en espejo: las mismas escenas y decisiones por los dos portales, defendidas por personas distintas. Propuestas mías, sin comentar todavía: la baliza falsa habla con la voz de Ivo (y nadie lo dice en el capítulo); el Devorador llama como llamó Hask, y se puede contestar. En el capítulo 2 nadie dice *Silence*: el nombre llega en el 3. **Antes de describir a alguien, mirar su retrato** (Hask lleva pañuelo rojo y chaqueta de cocina, sin letras).
+**Capítulo 2 completo:** `docs/propuestas/guion-capitulo-2.md` (27-12; rehecho en español el 30-12, solo en el documento). **Aprobado que mentirle a Corvane salga gratis hoy y se pague en el capítulo 7;** al escribir el 7, la mentira se probó en un casco con dormidos, Corvane −3 y lo sabe toda la tripulación. Va en espejo: las mismas escenas y decisiones por los dos portales, defendidas por personas distintas. Propuestas mías, sin comentar todavía: la baliza falsa habla con la voz de Ivo (y nadie lo dice en el capítulo); el Devorador llama como llamó Hask, y se puede contestar. En el capítulo 2 nadie dice *Silence*: el nombre llega en el 3. **Antes de describir a alguien, mirar su retrato** (Hask lleva pañuelo rojo y chaqueta de cocina, sin letras).
 
 **Capítulo 3 completo, solo en papel:** `docs/propuestas/guion-capitulo-3.md` (30-12), *A Name for It*. **Está en español y no va al juego:** el autor lo imprimirá, lo corregirá y reescribirá en español; el inglés se hará a partir de su texto. Dos caminos (colmena y cristal). Son inventos míos, por mirar: Hask y el cristal, los dos sacos de grano y el abuelo de Odile, los 88 000 créditos por cabeza, la colonia Ya Casi, las notas al pie de Fourteen y la tarta. Tiene una lista de cinco cosas al final.
 
-**Tono de la historia (autor, 30-12):** algunas conversaciones de los capítulos 1 y 2 «suenan raras» y quiere algo de Pratchett, **que no es poner chistes:** ironía y absurdo para hablar de lo humano (confianza, conexión, megalómanos), quitar valor a la épica, cero chistes gratuitos, de un objeto pequeño a algo grande y de vuelta al cuerpo, y sin nombrar nunca el tema. Reglas y diagnóstico, al final de la sección 3 de `guion-personajes.md`. Los capítulos 1 y 2 no se han retocado.
+**Tono de la historia (autor, 30-12):** algunas conversaciones de los capítulos 1 y 2 «suenan raras» y quiere algo de Pratchett, **que no es poner chistes:** ironía y absurdo para hablar de lo humano (confianza, conexión, megalómanos), quitar valor a la épica, cero chistes gratuitos, de un objeto pequeño a algo grande y de vuelta al cuerpo, y sin nombrar nunca el tema. Reglas y diagnóstico, al final de la sección 3 de `guion-personajes.md`. 
+
+**Los capítulos 1 y 2, en español (30-12).** El autor: «no los pases en español en el juego, en el documento sí». Los dos guiones están reescritos en español con el tono del 3, para que los corrija encima. **El juego sigue con el texto anterior en inglés,** que está entero en `src/story/chapter-one.js`, `chapter-two.js` y `flight.js`; cuando devuelva los suyos, el inglés del juego se rehace a partir de ellos. Escenas, decisiones, relaciones y lo que vuelve después no han cambiado. Inventos míos, por mirar (cada guion acaba con su lista):
+
+- Capítulo 1: para qué sirve la casilla (los dos hermanos la piden al saberlo), el barquito en la firma de Kai (volvería en el capítulo 5), el parte de Okoro rechazado por la fecha y en qué gasta Contact su pregunta.
+- Capítulo 2: Corvane como quien lleva un almacén, las manos en la ventanilla de la Lanzadera Nueve, las naves que os siguen «un rato» al romper la luz (habría que dibujarlo) y fregar el plato.
+- **Frases que tienen que ser idénticas donde se repiten:** las que roba el Devorador, y «el último…, paga» en Ivo y en el faro.
+- Por decidir: los títulos en español (*Una casilla*; *A estima* o *A ciegas*) y si *Fourteen* se traduce.
+- Siguen en inglés lo que dicen los demás en vuelo (`guion-en-vuelo.md`) y las charlas del taller (`src/story/bench.js`).
+
+### Idiomas (30-12, decidido y sin empezar)
+
+El juego irá en **inglés, español, polaco, alemán, francés y japonés**. Es viable. Lo que se ha mirado:
+
+- **Texto:** unas 14 000 palabras hoy (8 000 de datos, 5 000 de historia y el resto, menús), escritas dentro del código. Primero hay que sacarlas a un fichero por idioma, con una prueba que avise de lo que falte.
+- **Letras:** Cinzel, Michroma y Smooch Sans traen todos los signos de español, polaco, alemán y francés; para el polaco y la `Ÿ` hay que añadir sus ficheros `latin-ext` (unos 40 KB en total). **Ninguna tiene japonés:** hará falta una cuarta, solo para ese idioma (candidatas con licencia libre: Zen Kaku Gothic New y Shippori Mincho), recortada a los signos que se usen.
+- **Plurales y frases a trozos:** 27 sitios forman el plural pegando una «s» o eligiendo entre dos formas. El polaco tiene tres y el japonés ninguna, así que cada frase tiene que ir entera.
+- **Género:** en polaco, francés y español cambia si se juega con Kai o con Juno, y el nombre que escribe el jugador no se puede declinar.
+- **Espacio:** alemán, francés y polaco ocupan más que el inglés. Botones, cartas y visor tienen que admitirlo.
+- **Las frases del Devorador** tienen que ser idénticas a la original en cada idioma: se traduce la frase una vez y se reutiliza.
+- **Texto dibujado en el lienzo:** `draw/portals.js`, `draw/stamps.js` y `draw/queen-show.js`.
+- Los pitidos ya reconocen cualquier alfabeto.
+
+**Orden propuesto:** separar los textos cuando el autor lo diga; traducir menús y objetos; la historia, cuando sus textos estén cerrados, y el japonés al final. Las traducciones que salgan de aquí son borradores: antes de vender, que las lea alguien nativo.
 
 **Frases en vuelo, tres versiones por suceso** (pedido por el autor, 27-12; escena 2 del capítulo 1): la rápida, la que solo podría decir ese personaje y una en la que se le escapa lo que lleva dentro. Tienen que reflejar su ficha. La tercera sale una vez por capítulo y nunca la primera. Las de Kai, Juno y Fourteen antes del apagón están en el capítulo 1; **las del resto del reparto, en `docs/propuestas/guion-en-vuelo.md`** (747 frases de 22 voces y 16 piques entre ellos). Reglas propuestas: hablan tres por fase; la tercera pide relación +2; con −3 callan; nadie dice el nombre del jugador. Fourteen solo usa el gesto *neutral* hasta las 14:27.
 
@@ -1269,7 +1292,7 @@ Lo que ya se juega está en «Modo historia, capítulos 1 y 2 (0.48.0)» y «Pun
 
 **Lo que el juego ya tiene y sirve:** el portal final al *Prosperity* y sus diarios (`src/data/items.js`: «day 1» repetido, el artefacto, Lisa Park), el Devorador que persigue la nave, las naves perdidas en el mapa, los portales con dos caminos y las regiones secretas.
 
-**Decisiones de siempre que también valen aquí:** textos del juego en inglés; las mecánicas de los jefes se descubren jugando, así que ningún diálogo las explica; no se dibujan sprites nuevos, el arte lo entrega el autor.
+**Decisiones de siempre que también valen aquí:** textos del juego en inglés (la historia se escribe antes en español); las mecánicas de los jefes se descubren jugando, así que ningún diálogo las explica; no se dibujan sprites nuevos, el arte lo entrega el autor.
 
 ## Para trabajar
 
