@@ -1,10 +1,10 @@
 // The story mode: a run like the others, with its regions, missions and talks written by hand (src/story), that goes on by what the player decides.
 // `g.tale` is what the story remembers, plain data with a few verbs. What is being said, and the things of the place, live in `g`. Saving and coming back are in rules/tale-save.js.
 // Nobody ever says that something will be remembered, nor what a button is for.
-import { STAGE } from '../data/index.js';
+import { STAGE, TOKENS } from '../data/index.js';
 import { TWINS, DEFAULT_NAME, other } from '../story/cast.js';
 import { TILE, MID, REGION_W, END, ROOM } from './world.js';
-import { emit, stats, boss, clamp } from './game.js';
+import { emit, stats, boss, clamp, earn } from './game.js';
 import { equip, draft, NOTHING, PLAN } from './trial.js';
 import { one } from './tale-one.js';
 import { two } from './tale-two.js';
@@ -23,13 +23,13 @@ const VERBS = {
   rel(who, n) { if (who === this.me) return; this.ties[who] = clamp((this.ties[who] || 0) + n, -TIES, TIES); },
 };
 export const wake = data => Object.assign(Object.create(VERBS), JSON.parse(JSON.stringify(data)));
-export const newTale = (me, name) => wake({ me, names: { ...DEFAULT_NAME, [me]: name || DEFAULT_NAME[me] }, chapter: 1, route: null, at: 'dock', flags: {}, ties: { [other(me)]: 0 }, aboard: [...TWINS], heard: [], missed: false, min: HOUR - 25, cap: HOUR - 16, used: {}, deaths: 0, paid: 0, earned: 0, wait: 0 });
+export const newTale = (me, name) => wake({ me, names: { ...DEFAULT_NAME, [me]: name || DEFAULT_NAME[me] }, chapter: 1, route: null, at: 'dock', flags: {}, ties: { [other(me)]: 0 }, aboard: [...TWINS], heard: [], missed: false, min: HOUR - 25, cap: HOUR - 16, used: {}, deaths: 0, paid: 0, earned: 0, wait: 0, visits: {} });
 
 // ── From nothing, from what was saved, or straight to a chapter ──
 export const story = (me, name, how) => Object.assign(unpack({ tale: newTale(me, name) }, how), { credits: PURSE });
 // Chapter two without having played the first: what a ship would carry by then, and what was done, as if nothing had been left undone.
-export function skipTo(route, me, name, { perks = {}, reach = 0 } = {}, flags = { box: me, hask: true, dock: 'shuttle' }) {
-  const S = newTale(me, name); Object.assign(S, { chapter: 2, route, at: 'debt', min: HOUR, cap: HOUR, flags }); S.board('synthetic'); const level = 16, g = unpack({ tale: S }, { perks, reach });
+export function skipTo(route, me, name, { perks = {}, reach = 0, bench } = {}, flags = { box: me, hask: true, dock: 'shuttle' }) {
+  const S = newTale(me, name); Object.assign(S, { chapter: 2, route, at: 'debt', min: HOUR, cap: HOUR, flags }); S.board('synthetic'); const level = 16, g = unpack({ tale: S }, { perks, reach, bench });
   equip(g, { ...NOTHING(), ...draft({ ...PLAN(), level, depth: 1 }, { seed: SEED, perks }) }); Object.assign(g, { level, time: 420, credits: 60, pending: [] }); g.tier = Math.max(g.tier, 2); const s = stats(g); g.player.hull = s.hull; g.player.charges = s.charges; return g;
 }
 
@@ -83,7 +83,7 @@ export function press(g, i = 0) {
 export const at = (g, x, y) => ({ x: (g.here * REGION_W + x) * TILE, y: y * TILE }), away = (g, o) => Math.hypot(o.x - g.player.x, o.y - g.player.y);
 export const doorway = (g, to, y, more = {}) => g.portals.push({ to, x: (g.here * REGION_W + (g.here === 1 ? ROOM.x1 - 7 : END - 9)) * TILE, y: (MID + y) * TILE, leg: g.here, t: 0, ...more });
 // A step of the region is done: the third one opens the hall of its boss.
-export function stepDone(g, x, y, n = g.beacons[g.here] + 1) { g.beacons[g.here] = Math.min(3, n); g.credits += 5; g.tale.earned = (g.tale.earned || 0) + 5; emit(g, 'beacon', { x, y, count: n, mission: 'story' }); }
+export function stepDone(g, x, y, n = g.beacons[g.here] + 1) { earn(g, n > g.beacons[g.here] + 1 ? TOKENS.mission : TOKENS.step, x, y); g.beacons[g.here] = Math.min(3, n); g.credits += 5; g.tale.earned = (g.tale.earned || 0) + 5; emit(g, 'beacon', { x, y, count: n, mission: 'story' }); }
 const chapter = n => n === 1 ? one : two;
 // A region has just been reached, or the run starts there.
 export function land(g, leg) {

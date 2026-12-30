@@ -1919,6 +1919,15 @@ define(['exports'], (function (exports) { 'use strict';
   // Cores that each thing leaves. They are kept even when the ship is lost.
   const CORES = { elite: 3, boss: 12, step: 1, mission: 4, wreck: 10, champ: .3, devourer: 60 };
 
+  // The workshop of the story: Tikka's bench. It opens when the ship is lost and between one region and the next, and it is paid with gate tokens, which only exist in the story.
+  // What is bought there stays for every run of the story, on top of what the other workshop gives: its names, words and pictures are those of PERKS.
+  // Each one: how many levels, and what the first one costs. Every level after it costs `BENCH_RISE` more of the same.
+  const BENCH = { hull: [5, 5], armour: [2, 10], shield: [1, 24], regen: [2, 11], damage: [5, 6], haste: [5, 6], crit: [3, 6], area: [3, 5], speed: [3, 6], magnet: [3, 4], learn: [4, 6], luck: [2, 11] }, BENCH_RISE = .6;
+  // The weapons that the way opens in the other modes, one by one. What each one costs, by its Mark.
+  const ARMS_COST = [0, 0, 8, 12, 18];
+  // Where the tokens come from. In the story, what would be cores in another mode are tokens; besides, any enemy may carry one (`odds`), and so does each thing that is done for somebody.
+  const TOKENS = { odds: .012, step: 4, mission: 7 };
+
   const ITEMS = {
     module: { name: 'Module', weight: 4 }, repair: { name: 'Repair', weight: 3 }, pulse: { name: 'Magnetic Pulse', weight: 2 }, overdrive: { name: 'Overdrive', weight: 2.5 },
   };
@@ -2253,6 +2262,7 @@ define(['exports'], (function (exports) { 'use strict';
   "xp": [["pluck_002",0.07]],
   "item": [["confirmation_002",0.17]],
   "item:credit": [["jingle_steel00",0.2,1,0,0.03]],
+  "token": [["jingle_steel00",0.24,0.76,0,0.03],["glass_001",0.1,0.9]],
   "cores": [["glass_001",0.18,1.2],["glass_005",0.16,1.5,0,0,0.07]],
   "supplies": [["confirmation_003",0.13]],
   "levelup": [["jingle_hit10",0.4]],
@@ -2299,12 +2309,15 @@ define(['exports'], (function (exports) { 'use strict';
   exports.AMPS = AMPS;
   exports.AMP_REPAIR = AMP_REPAIR;
   exports.AMP_TOP = AMP_TOP;
+  exports.ARMS_COST = ARMS_COST;
   exports.ARM_TOP = ARM_TOP;
   exports.ARRIVAL = ARRIVAL;
   exports.AVENUE = AVENUE;
   exports.BAG = BAG;
   exports.BEFORE = BEFORE;
   exports.BELLY = BELLY;
+  exports.BENCH = BENCH;
+  exports.BENCH_RISE = BENCH_RISE;
   exports.BESTIARY = BESTIARY;
   exports.BLOW = BLOW;
   exports.BOSSES = BOSSES;
@@ -2433,6 +2446,7 @@ define(['exports'], (function (exports) { 'use strict';
   exports.THREAT = THREAT;
   exports.THROAT = THROAT;
   exports.TIERS = TIERS;
+  exports.TOKENS = TOKENS;
   exports.TONGUE = TONGUE;
   exports.TOOTH = TOOTH;
   exports.TOP_RANK = TOP_RANK;

@@ -1772,6 +1772,28 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
     }
   }
 
+  // What Tikka sells in the story, and what has been bought there. It is written with the rest of what is kept between games (rules/hangar.js), and only the story reads it.
+  const ADVANCED = Object.keys(data.WEAPONS).filter(id => data.WEAPONS[id].tier > 1);
+  const BENCH_KEYS = ['tokens', ...Object.keys(data.BENCH).map(id => 'bench_' + id), ...ADVANCED.map(id => 'arm_' + id)];
+  // `log`: the totals; `keep`: writes them down. A weapon is 1 when it has been bought and 2 once it has been offered on board.
+  function createBench(log, keep) {
+    const level = id => log['bench_' + id] || 0, arms = n => ADVANCED.filter(id => log['arm_' + id] && (!n || log['arm_' + id] === n));
+    const cost = id => id in data.BENCH ? level(id) < data.BENCH[id][0] ? Math.round(data.BENCH[id][1] * (1 + data.BENCH_RISE * level(id))) : 0 : log['arm_' + id] ? 0 : data.ARMS_COST[data.WEAPONS[id].tier];
+    return {
+      level, cost, get tokens() { return log.tokens; }, earn(n) { log.tokens += n; keep(); }, get opened() { return arms(); }, get due() { return arms(1); }, shown(id) { if (log['arm_' + id] === 1) { log['arm_' + id] = 2; keep(); } },
+      // What is for sale: the upgrades, and the weapons that neither the other modes nor the bench have opened yet.
+      ware: reach => [Object.keys(data.BENCH), ADVANCED.filter(id => data.WEAPONS[id].tier > data.tierOf(reach))],
+      buy(id) { const c = cost(id); if (!c || log.tokens < c) return false; log.tokens -= c; if (id in data.BENCH) log['bench_' + id]++; else log['arm_' + id] = 1; keep(); return true; },
+      get bought() { return Object.keys(data.BENCH).reduce((n, id) => n + level(id), 0) + arms().length; },
+      // The levels of the two workshops together.
+      perks: base => ({ ...base, ...Object.fromEntries(Object.keys(data.BENCH).map(id => [id, (base[id] || 0) + level(id)])) }),
+    };
+  }
+  // What a run of the story takes from the bench. `how.bench`: { tokens, opened, due }.
+  const supply = (g, how = {}) => Object.assign(g, { tokens: 0, opened: [], due: [], ...how.bench });
+  // The same with the run already on its way: the new hull and cells come full.
+  function refit$1(g, how) { const was = stats(g), p = g.player; g.perks = how.perks; supply(g, how); const now = stats(g); p.hull += Math.max(0, now.hull - was.hull); p.charges += Math.max(0, now.charges - was.charges); return g; }
+
   // What the story mode keeps. `g.saved` goes to the disk as it is, plain data, and has up to three moments of the same region:
   // itself, the way in; `check`, the last checkpoint that was touched; and `spot`, where the ship was the last time anybody looked.
   // The way in has only the ship and the story. The other two have the place as well: what is open, what is broken and what is left to pick up.
@@ -1788,8 +1810,8 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
   // ── The way in ──
   const pack = g => copy({ leg: g.here, tale: g.tale, gear: some(g, GEAR), ...some(g, KEEP) });
   const routeTo = (S, leg) => S.chapter === 1 ? [data.STAGE.threshold, data.STAGE.hour].slice(0, (leg || 0) + 1) : [data.STAGE.threshold, data.STAGE.hour, WAY[S.route]];
-  function unpack(save, { perks = {}, reach = 0 } = {}) {
-    const tale = wake(save.tale), g = newGame({ seed: SEED, route: routeTo(tale, save.leg), perks, found: ALL, known: { reach }, tale }), p = g.player; g.from = g.head = 0;
+  function unpack(save, { perks = {}, reach = 0, bench } = {}) {
+    const tale = wake(save.tale), g = newGame({ seed: SEED, route: routeTo(tale, save.leg), perks, found: ALL, known: { reach }, tale }), p = supply(g, { bench }).player; g.from = g.head = 0;
     if (save.gear) { Object.assign(g, copy(save.gear)); for (const k of KEEP) if (save[k] != null) g[k] = save[k]; const s = stats(g); p.hull = s.hull; p.charges = s.charges; }
     if (save.place) rebuild(g, copy(save)); if (save.gear) turnLeaf(g, 1); return g;
   }
@@ -1842,8 +1864,8 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
   function again$1(save, how) { save.tale.deaths++; const g = unpack(save, how); if (g.here !== 1) (g.tale.chapter === 1 ? one$1 : two).back(g, g.tale); return g; }
   function fallBack(g, how) {
     const q = g.saved, t = toll$1(g), S = g.tale; q.spot = null; let next;
-    if (t?.can) { const c = q.check; c.credits = t.purse - t.cost; c.at.hull = c.at.charges = null; Object.assign(c.tale, { paid: (S.paid || 0) + 1, deaths: S.deaths + 1 }); next = again$1(copy({ ...c, tale: { ...c.tale, deaths: S.deaths } }), how); }
-    else { q.check = null; q.credits = Math.max(q.credits, g.credits); q.tale.deaths = S.deaths + 1; next = again$1(copy({ ...q, tale: { ...q.tale, deaths: S.deaths } }), how); }
+    if (t?.can) { const c = q.check; c.credits = t.purse - t.cost; c.at.hull = c.at.charges = null; Object.assign(c.tale, { paid: (S.paid || 0) + 1, deaths: S.deaths + 1, visits: S.visits }); next = again$1(copy({ ...c, tale: { ...c.tale, deaths: S.deaths } }), how); }
+    else { q.check = null; q.credits = Math.max(q.credits, g.credits); q.tale.deaths = S.deaths + 1; q.tale.visits = S.visits; next = again$1(copy({ ...q, tale: { ...q.tale, deaths: S.deaths } }), how); }
     q.leg ??= next.here; next.saved = q; return next;
   }
   // Whoever left comes back to the same point.
@@ -2035,13 +2057,13 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
     rel(who, n) { if (who === this.me) return; this.ties[who] = clamp((this.ties[who] || 0) + n, -TIES, TIES); },
   };
   const wake = data => Object.assign(Object.create(VERBS), JSON.parse(JSON.stringify(data)));
-  const newTale = (me, name) => wake({ me, names: { ...story$1.DEFAULT_NAME, [me]: name || story$1.DEFAULT_NAME[me] }, chapter: 1, route: null, at: 'dock', flags: {}, ties: { [story$1.other(me)]: 0 }, aboard: [...story$1.TWINS], heard: [], missed: false, min: HOUR - 25, cap: HOUR - 16, used: {}, deaths: 0, paid: 0, earned: 0, wait: 0 });
+  const newTale = (me, name) => wake({ me, names: { ...story$1.DEFAULT_NAME, [me]: name || story$1.DEFAULT_NAME[me] }, chapter: 1, route: null, at: 'dock', flags: {}, ties: { [story$1.other(me)]: 0 }, aboard: [...story$1.TWINS], heard: [], missed: false, min: HOUR - 25, cap: HOUR - 16, used: {}, deaths: 0, paid: 0, earned: 0, wait: 0, visits: {} });
 
   // ── From nothing, from what was saved, or straight to a chapter ──
   const story = (me, name, how) => Object.assign(unpack({ tale: newTale(me, name) }, how), { credits: PURSE });
   // Chapter two without having played the first: what a ship would carry by then, and what was done, as if nothing had been left undone.
-  function skipTo(route, me, name, { perks = {}, reach = 0 } = {}, flags = { box: me, hask: true, dock: 'shuttle' }) {
-    const S = newTale(me, name); Object.assign(S, { chapter: 2, route, at: 'debt', min: HOUR, cap: HOUR, flags }); S.board('synthetic'); const level = 16, g = unpack({ tale: S }, { perks, reach });
+  function skipTo(route, me, name, { perks = {}, reach = 0, bench } = {}, flags = { box: me, hask: true, dock: 'shuttle' }) {
+    const S = newTale(me, name); Object.assign(S, { chapter: 2, route, at: 'debt', min: HOUR, cap: HOUR, flags }); S.board('synthetic'); const level = 16, g = unpack({ tale: S }, { perks, reach, bench });
     equip(g, { ...NOTHING(), ...draft({ ...PLAN(), level, depth: 1 }, { seed: SEED, perks }) }); Object.assign(g, { level, time: 420, credits: 60, pending: [] }); g.tier = Math.max(g.tier, 2); const s = stats(g); g.player.hull = s.hull; g.player.charges = s.charges; return g;
   }
 
@@ -2095,7 +2117,7 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
   const at = (g, x, y) => ({ x: (g.here * REGION_W + x) * TILE, y: y * TILE }), away$3 = (g, o) => Math.hypot(o.x - g.player.x, o.y - g.player.y);
   const doorway = (g, to, y, more = {}) => g.portals.push({ to, x: (g.here * REGION_W + (g.here === 1 ? ROOM.x1 - 7 : END - 9)) * TILE, y: (MID + y) * TILE, leg: g.here, t: 0, ...more });
   // A step of the region is done: the third one opens the hall of its boss.
-  function stepDone(g, x, y, n = g.beacons[g.here] + 1) { g.beacons[g.here] = Math.min(3, n); g.credits += 5; g.tale.earned = (g.tale.earned || 0) + 5; emit(g, 'beacon', { x, y, count: n, mission: 'story' }); }
+  function stepDone(g, x, y, n = g.beacons[g.here] + 1) { earn(g, n > g.beacons[g.here] + 1 ? data.TOKENS.mission : data.TOKENS.step, x, y); g.beacons[g.here] = Math.min(3, n); g.credits += 5; g.tale.earned = (g.tale.earned || 0) + 5; emit(g, 'beacon', { x, y, count: n, mission: 'story' }); }
   const chapter = n => n === 1 ? one$1 : two;
   // A region has just been reached, or the run starts there.
   function land(g, leg) {
@@ -3830,7 +3852,7 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
       player: { x: (stage * REGION_W + 9) * TILE, y: MID * TILE, vx: CRUISE, vy: 0, dir: 1, turn: 0, hull: data.SHIPS[ship].hull, inv: 1, charges: 0, calm: 0, kx: 0, ky: 0, trail: [] },
       weapons: { ...data.SHIPS[ship].start }, evolved: {}, power: {}, modules: {}, fused: {}, amps: {}, spent: {}, gulp: 0, gulpWait: 0, darks: [], lastDark: -9, surge: 0, salvo: 0, salvoWait: 1, turret: null, run: 0, stuck: 0, timers: {}, orbit: 0, over: 0,
       lane: null, foes: [], shots: [], bullets: [], shards: [], items: [], lines: [], beams: [], lashes: [], rays: [], cover: null, pearls: [], options: [], zones: [], allies: [],
-      plan: missions || pickMissions(mulberry(seed * 31 + 5)), missions: [], round: none(), names: [], event: null, eventWait: 24, recent: [], dark: 0, fever: 0, heat: 1, cargo: 0, load: null, hauler: null, cores: 0, dust: 0, free: perks.reroll || 0, revived: false, steam: 0, steps: 0, special: null, decoy: null, mark: null, meal: 0,
+      plan: missions || pickMissions(mulberry(seed * 31 + 5)), missions: [], round: none(), names: [], event: null, eventWait: 24, recent: [], dark: 0, fever: 0, heat: 1, cargo: 0, load: null, hauler: null, cores: 0, dust: 0, tokens: 0, opened: [], due: [], free: perks.reroll || 0, revived: false, steam: 0, steps: 0, special: null, decoy: null, mark: null, meal: 0,
       level: 1, xp: 0, pending: ['level'], credits: 0, hope: 0, fear: 0, kills: 0, spawnWait: 1, crateWait: 16, pull: 0, offers: null, shop: null, rerolls: 0, extras: 0, taken: false, beast: null, scent: null, woken: false, doom: data.DEVOURER.at, slain: false, scale: false,
       fx: [], snares: { near: [], drops: [], t: 0, moods: {}, bags: {} }, kit: kit(), from: step, tier: Math.max(1, data.tierOf(known.reach || 0)), beacons: none(), bossOf: none(), pass: null, secrets: 0, secretTotal: 0, note: 0, flow: null, flowWait: 0,
     };
@@ -3863,7 +3885,8 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
   // Repairs, never beyond the whole hull. What was really repaired is counted: a ship of the hangar asks for it.
   function mend(g, n) { const p = g.player, got = Math.min(stats(g).hull, p.hull + n) - p.hull; p.hull += got; if (got > 0) g.healed += got; }
   // Cores: what the workshop is paid with. Whole ones are told to the game, which keeps them at once.
-  function earn(g, n, x = g.player.x, y = g.player.y) { g.dust += n * stats(g).greed; const whole = Math.floor(g.dust + 1e-6); if (whole > 0) { g.dust -= whole; g.cores += whole; emit(g, 'cores', { n: whole, x, y }); } }
+  // In the story they are gate tokens, for the bench of Tikka (rules/bench.js).
+  function earn(g, n, x = g.player.x, y = g.player.y) { g.dust += n * stats(g).greed; const whole = Math.floor(g.dust + 1e-6); if (whole > 0) { g.dust -= whole; if (g.tale) { g.tokens += whole; emit(g, 'token', { n: whole, x, y }); return; } g.cores += whole; emit(g, 'cores', { n: whole, x, y }); } }
   const weaponStats = (g, id) => refit(g, id, lift(g, id, g.evolved[id] ? data.WEAPONS[id].evolution : data.WEAPONS[id].levels[Math.min(data.MAX_LEVEL, g.weapons[id]) - 1]));
 
   // ── Offers ─────────────────────────────────────────────────────────────────────────────────
@@ -3872,7 +3895,7 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
   function makeOffers(g, count = 3, least = 0, boost = 1) {
     // What has opened on the way comes on top of the first lists, but the chance of finding something new stays the same as before: it is shared
     // out, and what goes well with the pieces on board has twice the share.
-    const pool = [], open = (list, id) => (list[id].tier || 1) <= g.tier, suits = id => mates(id).some(([, m]) => levelOf(g, m) && !g.spent[m]) || data.WEAPONS[id] && fitted(g).includes(data.WEAPONS[id].needs), share = (list, base) => { const all = Object.keys(list).filter(id => open(list, id)), sum = all.reduce((n, id) => n + (list[id].tier && suits(id) ? 2 : 1), 0); return id => base / sum * (list[id].tier && suits(id) ? 2 : 1); }, gun = share(data.WEAPONS, 7.5), part = share(data.MODULES, 12);
+    const pool = [], open = (list, id) => (list[id].tier || 1) <= g.tier || g.opened.includes(id), suits = id => mates(id).some(([, m]) => levelOf(g, m) && !g.spent[m]) || data.WEAPONS[id] && fitted(g).includes(data.WEAPONS[id].needs), share = (list, base) => { const all = Object.keys(list).filter(id => open(list, id)), sum = all.reduce((n, id) => n + (list[id].tier && suits(id) ? 2 : 1), 0); return id => base / sum * (list[id].tier && suits(id) ? 2 : 1); }, gun = share(data.WEAPONS, 7.5), part = share(data.MODULES, 12);
     // The places bought in the workshop serve for either of the two.
     const owned = armed(g), fitted$1 = fitted(g), bay = stats(g).slots, spare = Math.max(0, owned.length - data.WEAPON_SLOTS) + Math.max(0, fitted$1.length - bay) < (g.perks.slots || 0);
     for (const [id, w] of Object.entries(data.WEAPONS)) { const level = g.weapons[id] || 0; if (level >= data.MAX_LEVEL && !g.evolved[id] && !g.spent[id] && g.modules[w.needs] && free(g, w.needs, 'evo_' + id)) pool.push([{ kind: 'evolution', id }, 40]); else if (level) { if (g.evolved[id] ? levelOf(g, 'evo_' + id) < data.TOP_RANK && !g.spent['evo_' + id] : !g.spent[id] && level < data.topOf(g.ship, id)) pool.push([{ kind: 'weapon', id }, g.evolved[id] ? 2.4 : 3.2]); } else if ((owned.length < data.WEAPON_SLOTS || spare) && open(data.WEAPONS, id)) pool.push([{ kind: 'weapon', id }, (owned.length < 3 ? 2.4 : 1.2) * gun(id)]); }
@@ -3880,6 +3903,8 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
     for (const id of Object.keys(data.FUSIONS)) if (ready$2(g, id)) pool.push([{ kind: 'fusion', id }, 40]); else if (g.fused[id] < data.TOP_RANK && !g.spent[id]) pool.push([{ kind: 'fusion', id }, g.fused[id] < data.MAX_LEVEL ? 2.4 : 1.6]);
     // The amplifiers are always there, in the background: they take no place.
     for (const id of Object.keys(data.AMPS)) if ((g.amps[id] || 0) < data.AMP_TOP) pool.push([{ kind: 'amp', id }, g.amps[id] ? 1.1 : .5]);
+    // What has just been bought at the bench of the story is among the first cards that have a place for it.
+    if (g.due.length) { const e = pool.find(([o]) => o.kind === 'weapon' && !g.weapons[o.id] && g.due.includes(o.id)); if (e) e[1] = 1e9; }
     const out = [];
     while (out.length < count && pool.length) {
       let pick = g.rng() * pool.reduce((s, e) => s + e[1], 0), i = 0; while (i < pool.length - 1 && (pick -= pool[i][1]) > 0) i++; const o = pool.splice(i, 1)[0][0]; if (o.kind === 'evolution') { out.push({ ...o, tier: 2, from: 0, to: 1, power: 0 }); continue; } if (o.kind === 'fusion' && !g.fused[o.id]) { out.push({ ...o, tier: 2, from: 0, to: 1, power: 0 }); continue; }
@@ -3901,7 +3926,7 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
   const AID = { repair: [.35, .6, 1, 1], credit: [15, 30, 60, 120] };
   // The prize of the Slipstream: a weapon already evolved, of any Mark, that takes no place. First those that are still far away.
   const elites = g => { const all = Object.keys(data.WEAPONS).filter(id => data.WEAPONS[id].evolution && !g.evolved[id] && !g.spent[id]), late = all.filter(id => (data.WEAPONS[id].tier || 1) > g.tier), out = []; for (const list of [late, all]) while (out.length < 3 && list.some(id => !out.includes(id))) { const id = one(g, list.filter(q => !out.includes(q))); out.push(id); } return out.map(id => ({ kind: 'evolution', id, elite: true, tier: 3, from: 0, to: 1, power: 0 })); };
-  const deal = g => { if (g.shop === 'elite') { const list = elites(g); if (list.length) return list; } const count = Math.min(5, (g.rich ? data.RICH.offers : g.ship === 'orrery' ? 4 : 3) + (g.shop === 'level' && g.rng() < (rank(g, 'archive')?.odds || 0) ? 1 : 0)), least = LEAST[g.shop], boost = g.rich ? data.RICH.boost : 1, list = makeOffers(g, count, least, boost); for (const id of Object.keys(AID)) if (list.length < Math.min(3, count)) list.push({ kind: 'aid', id, tier: rollTier(g, least, boost), from: 0, to: 0, power: 0 }); return list; };
+  const deal = g => { if (g.shop === 'elite') { const list = elites(g); if (list.length) return list; } const count = Math.min(5, (g.rich ? data.RICH.offers : g.ship === 'orrery' ? 4 : 3) + (g.shop === 'level' && g.rng() < (rank(g, 'archive')?.odds || 0) ? 1 : 0)), least = LEAST[g.shop], boost = g.rich ? data.RICH.boost : 1, list = makeOffers(g, count, least, boost); for (const id of g.due.filter(id => g.weapons[id] || list.some(o => o.id === id))) { g.due = g.due.filter(q => q !== id); emit(g, 'due', { id }); } for (const id of Object.keys(AID)) if (list.length < Math.min(3, count)) list.push({ kind: 'aid', id, tier: rollTier(g, least, boost), from: 0, to: 0, power: 0 }); return list; };
   function openShop(g) { g.state = 'shop'; g.taken = false; g.chain = null; g.shop = g.pending[0]; g.rich = g.shop === 'jewel' || g.shop !== 'elite' && g.rng() < data.RICH.chance * (g.ship === 'diamond' ? 10 : 1); g.offers = deal(g);
     // With nothing left to improve, the player may have said to take always the same supplies: then the run does not stop. A full hull takes credits.
     if (g.offers.every(o => o.kind === 'aid')) { g.auto ??= ''; if (g.auto) { const id = g.auto === 'repair' && g.player.hull >= stats(g).hull - .5 ? 'credit' : g.auto, o = g.offers.find(q => q.id === id); apply(g, o); g.offers = null; g.state = 'play'; g.pending.shift(); emit(g, 'supplies', { id, n: id === 'repair' ? Math.round(stats(g).hull * AID.repair[o.tier]) : AID.credit[o.tier], x: g.player.x, y: g.player.y }); return; } }
@@ -3949,7 +3974,7 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
   // A boss in pieces falls when its rule says so.
   const fell = (g, f) => destroy(g, f, 'rig');
   function destroy(g, f, id) {
-    const info = data.FOES[f.kind]; f.gone = true; g.kills++; g.streak = (g.streak || 0) + 1; if (g.ship === 'bubble' && info.xp && g.rng() < 1 / 12) for (let i = 0; i < 4; i++) shard(g, f.x + (g.rng() - .5) * 30, f.y + (g.rng() - .5) * 30, info.xp); if (f.kind === 'devourer') slay(g, f); g.hope = Math.min(HOPE_MAX, g.hope + (info.elite || info.boss ? 22 : .62) * stats(g).hope); if (g.ship === 'weaver' && ++g.meal % 12 === 0) mend(g, 1); if (g.ship === 'singularity' && !info.blast && g.rng() < .1) { g.implode = (g.implode || 0) + 1; if (g.implode < 4) blast(g, f.x, f.y, 46, 26 * (1 + g.level * .085)); g.implode--; } if (g.ship === 'ark' && info.xp && g.rng() < .008) drop(g, f.x, f.y - 6, 'repair'); if (f.goal) advance(g, f.region, f.x, f.y); reap(g, f); fallen$1(g, f); fallen(g, f); if (info.elite) did(g, 'elites'); if (info.boss) { clean(g, f); emit(g, 'beaten', { kind: f.kind, hidden: f.region % 1 > 0 }); } if (info.boss || info.elite) drop(g, f.x + 18, f.y, 'core', (info.boss ? data.CORES.boss : data.CORES.elite) * (g.ship === 'corsair' ? 2 : 1)); else if (f.champ && g.rng() < data.CORES.champ) drop(g, f.x, f.y - 8, 'core', 1); if (f.convoy && g.event?.id === 'convoy') { for (let i = 0; i < 3; i++) drop(g, f.x + (i - 1) * 14, f.y, 'credit'); if (--g.event.left <= 0) drop(g, f.x, f.y - 16, 'chest'); } if (f.kind === 'generator') for (let i = 0; i < 4; i++) drop(g, f.x + (g.rng() - .5) * 40, f.y + (g.rng() - .5) * 26, 'credit'); if (info.boss || f.kind === 'devourer') { fall(g, f); emit(g, 'boom', { x: f.x, y: f.y, r: 28, kind: 'plate' }); } else emit(g, 'boom', { x: f.x, y: f.y, r: info.r, kind: f.kind }); felled(g, f, id);
+    const info = data.FOES[f.kind]; f.gone = true; g.kills++; g.streak = (g.streak || 0) + 1; if (g.ship === 'bubble' && info.xp && g.rng() < 1 / 12) for (let i = 0; i < 4; i++) shard(g, f.x + (g.rng() - .5) * 30, f.y + (g.rng() - .5) * 30, info.xp); if (f.kind === 'devourer') slay(g, f); g.hope = Math.min(HOPE_MAX, g.hope + (info.elite || info.boss ? 22 : .62) * stats(g).hope); if (g.ship === 'weaver' && ++g.meal % 12 === 0) mend(g, 1); if (g.ship === 'singularity' && !info.blast && g.rng() < .1) { g.implode = (g.implode || 0) + 1; if (g.implode < 4) blast(g, f.x, f.y, 46, 26 * (1 + g.level * .085)); g.implode--; } if (g.ship === 'ark' && info.xp && g.rng() < .008) drop(g, f.x, f.y - 6, 'repair'); if (f.goal) advance(g, f.region, f.x, f.y); reap(g, f); fallen$1(g, f); fallen(g, f); if (info.elite) did(g, 'elites'); if (info.boss) { clean(g, f); emit(g, 'beaten', { kind: f.kind, hidden: f.region % 1 > 0 }); } if (info.boss || info.elite) drop(g, f.x + 18, f.y, 'core', (info.boss ? data.CORES.boss : data.CORES.elite) * (g.ship === 'corsair' ? 2 : 1)); else if (f.champ && g.rng() < data.CORES.champ || g.tale && info.xp && g.rng() < data.TOKENS.odds) drop(g, f.x, f.y - 8, 'core', 1); if (f.convoy && g.event?.id === 'convoy') { for (let i = 0; i < 3; i++) drop(g, f.x + (i - 1) * 14, f.y, 'credit'); if (--g.event.left <= 0) drop(g, f.x, f.y - 16, 'chest'); } if (f.kind === 'generator') for (let i = 0; i < 4; i++) drop(g, f.x + (g.rng() - .5) * 40, f.y + (g.rng() - .5) * 26, 'credit'); if (info.boss || f.kind === 'devourer') { fall(g, f); emit(g, 'boom', { x: f.x, y: f.y, r: 28, kind: 'plate' }); } else emit(g, 'boom', { x: f.x, y: f.y, r: info.r, kind: f.kind }); felled(g, f, id);
     if (info.xp >= 20) for (let i = 0; i < 10; i++) shard(g, f.x + (g.rng() - .5) * 50, f.y + (g.rng() - .5) * 40, info.xp / 10); else if (info.xp) shard(g, f.x, f.y, info.xp * (f.champ ? 5 : 1)); if (info.splits) for (let i = -1; i < 2; i++) spawn(g, info.splits, f.x, f.y + i * 12, { dir: f.dir, wave: 40 + i * 30, plain: true }); if (info.blast) blast(g, f.x, f.y, info.blast, 55 * data.RISE.hp(clock(g)) / stats(g).damage);
     if (f.kind === 'crate') drop(g, f.x, f.y, pickItem(g)); else if (info.elite || info.boss) drop(g, f.x, f.y, 'chest'); else if (f.champ || g.rng() < (info.xp ? .08 : 0)) drop(g, f.x, f.y, 'credit');
     if (info.boss) { endAct(g, f); for (let i = 0; i < 8; i++) shard(g, f.x + (g.rng() - .5) * 60, f.y + (g.rng() - .5) * 60, needFor(g.level) * 1.2 / 8); // what its fight has not let gather
@@ -4219,7 +4244,7 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
   function createLog(read, write) {
     const log = { kills: 0, secrets: 0, wins: 0, runs: 0, devourer: 0, rooms: 0, drifts: 0, deepest: 0, reach: 0, missions: 0, kinds: 0, bosses: 0, diamonds: 0, code: 0, cores: 0, healed: 0 }; for (const id of [...TOTALS, ...Object.keys(BESTS)]) log[id] = 0; for (const id in data.PRIZES) log['beat_' + data.PRIZES[id]] = 0; for (const id in data.ENDINGS) log['end_' + data.ENDINGS[id]] = 0; data.STAGES.forEach((s, i) => { log['boss' + i] = log['hard' + i] = log['extreme' + i] = 0; }); for (const id of Object.keys(data.MISSIONS)) log['done_' + id] = 0; for (const [id, s] of Object.entries(data.SHIPS)) if (s.found != null) log['ship_' + id] = 0; for (const id of Object.keys(data.HIDDEN)) log['ship_' + id] = 0; for (const id of Object.keys(data.PERKS)) log['perk_' + id] = 0;
     // The best level reached with each upgrade of the runs: what was never carried stays hidden in the collection.
-    for (const id of Object.keys(data.WEAPONS)) log['weapon_' + id] = log['evolution_' + id] = 0; for (const id of Object.keys(data.MODULES)) log['module_' + id] = 0; for (const id of Object.keys(data.FUSIONS)) log['fusion_' + id] = 0; for (const id of Object.keys(data.AMPS)) log[id] = 0;
+    for (const id of Object.keys(data.WEAPONS)) log['weapon_' + id] = log['evolution_' + id] = 0; for (const id of Object.keys(data.MODULES)) log['module_' + id] = 0; for (const id of Object.keys(data.FUSIONS)) log['fusion_' + id] = 0; for (const id of Object.keys(data.AMPS)) log[id] = 0; for (const k of BENCH_KEYS) log[k] = 0;
     try { const old = JSON.parse(read() || '{}'); for (const [k, v] of Object.entries(old)) if (k in log) log[k] = Math.max(0, Number(v) || 0); for (const [now, was] of Object.entries(data.HEIRS)) log['beat_' + now] = Math.max(log['beat_' + now], Number(old['beat_' + was]) || 0); if (!('healed' in old)) for (const [id, [stat, n]] of Object.entries(data.BEFORE)) if (old[stat] >= n) log[data.SHIPS[id].unlock.stat] = data.SHIPS[id].unlock.need; for (const [id, n] of Object.entries(data.HIDDEN)) if (!('ship_' + id in old) && old.secrets >= n) log['ship_' + id] = 1; } catch { /* a broken record starts again */ }
     if (!log.reach) log.reach = log.deepest; // records from before the arsenal had tiers
     for (const [id, p] of Object.entries(data.PERKS)) log['perk_' + id] = Math.min(p.max, Math.floor(log['perk_' + id])); log.cores = Math.floor(log.cores);
@@ -4227,7 +4252,7 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
     let trial = false; // While the author tries something out, nothing of it is written down.
     return {
       get trial() { return trial; }, set trial(v) { trial = !!v; },
-      totals: log, open, progress: id => { const u = data.SHIPS[id].unlock; return u ? [Math.min(u.need, log[u.stat]), u.need] : [1, 1]; },
+      totals: log, bench: createBench(log, keep), open, progress: id => { const u = data.SHIPS[id].unlock; return u ? [Math.min(u.need, log[u.stat]), u.need] : [1, 1]; },
       // Adds to a total and returns the ships that this has just opened.
       add(stat, n = 1) { if (trial) return []; const before = Object.keys(data.SHIPS).filter(open); log[stat] += n; const now = Object.keys(data.SHIPS).filter(id => open(id) && !before.includes(id)); keep(); return now; },
       // Notes the special things done in a run since the last time, and returns the ships that they open.
@@ -4352,6 +4377,7 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
   exports.rank = rank;
   exports.reach = reach$1;
   exports.reachOf = reachOf;
+  exports.refit = refit$1;
   exports.reroll = reroll;
   exports.rerollCost = rerollCost;
   exports.rigOf = rigOf;

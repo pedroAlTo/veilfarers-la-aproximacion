@@ -26,7 +26,7 @@ export function createMissionShow({ A, Nn, E, S, energy, ring, line, disc, box, 
       show(x + far); if (v < 1) { ring(x, b, 30 + v * 150, '#ffe08a', 4 * (1 - v), 0, 1, .8, 1 - v); ring(x, b, 20 + v * 90, '#9fe8ff', 3 * (1 - v), 0, 1, .8, 1 - v); energy.burst('gold', x, b, 150 * flash, time, flash); }
       if (s && !go) for (let i = 0; i < 5; i++) { const a = time * .7 + i * 1.257; energy.burst('gold', x + Math.cos(a) * (half + 6), b + Math.sin(a) * tall, 5 + Math.sin(time * 5 + i * 2) * 3, time * 2, .9); } if (!s) { const on = time % 1.4 < .7; energy.burst('orange', x + 28, b - 26, on ? 13 : 4, time, .9); lamp(o.x + 28, o.y - 26, 90, on ? [1.6, .8, .2] : [.3, .15, .05]); } lamp(o.x + far, o.y, 190, [1.1 + flash * 2, 1 + flash * 2, .8 + flash * 1.6]);
     },
-    core(o, x, y, { time }) { sprite(S.core, o.t * 7, x, y + Math.sin(o.t * 4) * 2, 1); ring(x, y, 11, '#7dfff0', 1.4, time % 1, time % 1 + .55, 1, .9); lamp(o.x, o.y, 60, [.4, 1.5, 1.4]); },
+    core(o, x, y, { g, time }) { if (g.tale) { sprite(S.token, 0, x, y + Math.sin(o.t * 4) * 2, 1); ring(x, y, 14, '#ffd98a', 1.2, 0, 1, 1, .35 + .25 * Math.sin(time * 5)); lamp(o.x, o.y, 60, [.55, .4, .15]); return; } sprite(S.core, o.t * 7, x, y + Math.sin(o.t * 4) * 2, 1); ring(x, y, 11, '#7dfff0', 1.4, time % 1, time % 1 + .55, 1, .9); lamp(o.x, o.y, 60, [.4, 1.5, 1.4]); },
   };
   return (g, { px, py, time }) => {
     const p = g.player; for (const o of g.items) if (SHOW[o.kind] && on(o.x, o.y, 210)) SHOW[o.kind](o, X(o.x), Y(o.y), { g, time });

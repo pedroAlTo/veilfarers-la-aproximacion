@@ -8588,7 +8588,7 @@ void main(){
         show(x + far); if (v < 1) { ring(x, b, 30 + v * 150, '#ffe08a', 4 * (1 - v), 0, 1, .8, 1 - v); ring(x, b, 20 + v * 90, '#9fe8ff', 3 * (1 - v), 0, 1, .8, 1 - v); energy.burst('gold', x, b, 150 * flash, time, flash); }
         if (s && !go) for (let i = 0; i < 5; i++) { const a = time * .7 + i * 1.257; energy.burst('gold', x + Math.cos(a) * (half + 6), b + Math.sin(a) * tall, 5 + Math.sin(time * 5 + i * 2) * 3, time * 2, .9); } if (!s) { const on = time % 1.4 < .7; energy.burst('orange', x + 28, b - 26, on ? 13 : 4, time, .9); lamp(o.x + 28, o.y - 26, 90, on ? [1.6, .8, .2] : [.3, .15, .05]); } lamp(o.x + far, o.y, 190, [1.1 + flash * 2, 1 + flash * 2, .8 + flash * 1.6]);
       },
-      core(o, x, y, { time }) { sprite(S.core, o.t * 7, x, y + Math.sin(o.t * 4) * 2, 1); ring(x, y, 11, '#7dfff0', 1.4, time % 1, time % 1 + .55, 1, .9); lamp(o.x, o.y, 60, [.4, 1.5, 1.4]); },
+      core(o, x, y, { g, time }) { if (g.tale) { sprite(S.token, 0, x, y + Math.sin(o.t * 4) * 2, 1); ring(x, y, 14, '#ffd98a', 1.2, 0, 1, 1, .35 + .25 * Math.sin(time * 5)); lamp(o.x, o.y, 60, [.55, .4, .15]); return; } sprite(S.core, o.t * 7, x, y + Math.sin(o.t * 4) * 2, 1); ring(x, y, 11, '#7dfff0', 1.4, time % 1, time % 1 + .55, 1, .9); lamp(o.x, o.y, 60, [.4, 1.5, 1.4]); },
     };
     return (g, { px, py, time }) => {
       const p = g.player; for (const o of g.items) if (SHOW[o.kind] && on(o.x, o.y, 210)) SHOW[o.kind](o, X(o.x), Y(o.y), { g, time });
@@ -10798,7 +10798,8 @@ void main(){
   "dawn": 156,
   "frozenhorizon": 73,
   "betweenworlds": 137,
-  "armageddon": 181
+  "armageddon": 181,
+  "token": 154
   };
 
   // The icons of the equipment, 256 × 256, all in one sheet, ten in a row. art/icons.json says which one each piece of the game has, from 1.
@@ -10994,8 +10995,8 @@ void main(){
     const dress = (at, id, key, turn) => { const was = Object.getOwnPropertyDescriptor(at, id), plain = was.get || (() => was.value); Object.defineProperty(at, id, { enumerable: true, configurable: true, get() { const p = plain(); if (!dye || !worn[key].includes(id)) return p; const k = key + id; if (!made.has(k)) made.set(k, turn(p)); return made.get(k); } }); };
     for (const id of new Set(data.STYLES.flatMap(s => s.foes))) dress(S, id, 'foes', p => dye.pack(p)); for (const id of new Set(data.STYLES.flatMap(s => s.props))) dress(S.decor, id, 'props', p => ({ ...p, frames: dye.frames(p.frames) }));
     S.icons = equipment(sheet);
-    // The credit that is picked up is the same drawing as its icon.
-    { const a = S.icons.canvas('credit', 64), n = canvas(64, 64), e = canvas(64, 64), under = (c, col) => { const k = c.getContext('2d'); k.drawImage(a, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = col; k.fillRect(0, 0, 64, 64); k.globalCompositeOperation = 'source-atop'; return k; }; under(n, '#8080ff'); const k = under(e, '#000'); k.globalAlpha = .55; k.drawImage(a, 0, 0); S.credit = pack([{ a, n, e }], 22); }
+    // The credit that is picked up is the same drawing as its icon, and so is the gate token of the story.
+    const coin = (id, size) => { const a = S.icons.canvas(id, 64), n = canvas(64, 64), e = canvas(64, 64), under = (c, col) => { const k = c.getContext('2d'); k.drawImage(a, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = col; k.fillRect(0, 0, 64, 64); k.globalCompositeOperation = 'source-atop'; return k; }; under(n, '#8080ff'); const k = under(e, '#000'); k.globalAlpha = .55; k.drawImage(a, 0, 0); return pack([{ a, n, e }], size); }; S.credit = coin('credit', 22); S.token = coin('token', 24);
     S.badges = createBadges(badges); S.bit = createBits(sheet); return S;
   }
 

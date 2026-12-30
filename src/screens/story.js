@@ -10,19 +10,19 @@ const ABOUT = { hero: 'Everybody in. Then we go.', heroine: 'Check it again.' },
 export const hour = S => `${Math.floor(S.min / 60)}:${String(Math.floor(S.min % 60)).padStart(2, '0')}`;
 export function createStory(ui) {
   let me = read('story-who') === 'heroine' ? 'heroine' : 'hero'; const names = () => Object.fromEntries(TWINS.map(w => [w, read('name-' + w) || DEFAULT_NAME[w]]));
-  const kept = () => { try { const q = JSON.parse(read('story') || 'null'); return q?.tale?.me ? q : null; } catch { return null; } }, how = () => ({ perks: ui.log.perks, reach: ui.log.totals.reach });
+  const kept = () => { try { const q = JSON.parse(read('story') || 'null'); return q?.tale?.me ? q : null; } catch { return null; } }, how = () => { const B = ui.log.bench; return { perks: B.perks(ui.log.perks), reach: ui.log.totals.reach, bench: { tokens: B.tokens, opened: B.opened, due: B.due } }; };
   // Who is on the ship, each one with the face of how you get on.
   const crew = S => `<ul class="crew">${S.aboard.map(w => `<li><i style="${bust(w)}"></i><b>${S.names[w] || CAST[w].name}</b>${w === S.me ? '' : `<em style="${tie(S.ties[w] || 0)}"></em>`}</li>`).join('')}</ul>`;
   const back = g => { const t = toll(g); return `<button data-go="rewind" class="plain">${t?.can ? `Last checkpoint: ${t.cost} ${t.cost === 1 ? 'credit' : 'credits'}` : 'Start the region again'}</button>`; };
   return {
-    get me() { return me; }, get names() { return names(); }, get kept() { return kept(); }, choose(who) { me = who; save('story-who', who); },
+    get me() { return me; }, get names() { return names(); }, get kept() { return kept(); }, how, choose(who) { me = who; save('story-who', who); },
     // The portraits that a chapter is going to need.
     faces: S => ['hero', 'heroine', 'synthetic', 'contact-holo', 'kryx-holo', ...S.chapter === 1 ? ['synthetic-holo', 'captain-holo'] : ['kryx', 'pilot', 'pilot-holo', 'corsair-holo', 'devourer-holo', ...S.route === 'belt' ? ['kryllian', 'kryllian-holo'] : ['rift-spinner', 'rift-spinner-holo']]],
     // Written every few seconds, on every pause and on the way out: whoever comes back does it to the same point.
     keep(g) { if (!g.saved) return; const now = snap(g); if (now) g.saved.spot = { ...now, map: ui.view.chart(g.here) }; save('story', JSON.stringify(g.saved)); },
     begin: () => story(me, names()[me], how()), skip: way => skipTo(way, me, names()[me], how()), resume: () => { const q = kept(); return q && goOn(q, how()); },
     // The same moment again. Only the ones who are awake remember.
-    rewind(g) { const S = g.tale; if (!g.saved) return S.chapter === 1 ? story(S.me, S.names[S.me], how()) : skipTo(S.route, S.me, S.names[S.me], how()); const next = fallBack(g, how()); save('story', JSON.stringify(next.saved)); return next; },
+    rewind(g) { const S = g.tale; if (!g.saved) { const q = S.chapter === 1 ? story(S.me, S.names[S.me], how()) : skipTo(S.route, S.me, S.names[S.me], how()); q.tale.visits = S.visits; return q; } const next = fallBack(g, how()); save('story', JSON.stringify(next.saved)); return next; },
     html() {
       const q = kept(), n = names(), tile = w => `<button data-who="${w}" class="tile sibling" aria-pressed="${w === me}"><i class="bust ${w}" style="${poster(w)}"></i><span><b>${n[w]}</b><small>Marrow</small></span></button>`;
       return `<div class="deck">${bar('Story mode', 'Chapters one and two', 'home', ui.log.totals.cores)}<div class="split"><div class="grid pair" role="group" aria-label="Who you are">${TWINS.map(tile).join('')}</div><aside class="glass launch"><small>You are</small><h2>${n[me]} Marrow</h2><div class="facts"><p class="told">“${ABOUT[me]}”</p>${q ? `<p class="need">Your story: ${q.tale.names[q.tale.me]}, chapter ${q.tale.chapter === 1 ? 'one' : 'two'}${q.tale.route ? ' · ' + WAYS[q.tale.route] : ''}</p>` : ''}</div><div class="go stack">${q ? '<button data-go="tale">Continue</button>' : ''}<button data-go="taleone"${q ? ' class="plain"' : ''}>Chapter one</button><button data-go="talebelt" class="plain">Chapter two: the belt</button><button data-go="talegrave" class="plain">Chapter two: the graveyard</button></div></aside></div></div>`;

@@ -14,7 +14,7 @@ const { WEAPONS, MODULES, FUSIONS, AMPS, AMP_TOP, PERKS, TIERS, MAX_LEVEL, TOP_R
 const sum = Object.values(D.ITEMS).reduce((n, i) => n + i.weight, 0);
 export const NUMBERS = {
   level: 6, credit: 1, creditOdds: 8, laneCredit: 16, step: 3, log: 12, over: 9, repair: 30, aid: AID.credit[0], odds: Object.fromEntries(Object.entries(D.ITEMS).map(([id, i]) => [id, Math.round(i.weight / sum * 100)])),
-  rich: D.RICH.offers, richOdds: es(D.RICH.chance * 100), cores: D.CORES, scale: Math.round((D.DEVOURER.scale - 1) * 100), console: D.DOOR.time, stay: D.ROAM.stay, turn: es(D.CAPSULE.turn), loss: Math.round(D.LOSS * 100), arm: D.ARM_TOP,
+  rich: D.RICH.offers, richOdds: es(D.RICH.chance * 100), cores: D.CORES, tokens: D.TOKENS, arms: D.ARMS_COST, benchRise: D.BENCH_RISE, benchFrom: Math.min(...Object.values(D.BENCH).map(b => b[1])), benchTo: Math.max(...Object.values(D.BENCH).map(b => b[1])), scale: Math.round((D.DEVOURER.scale - 1) * 100), console: D.DOOR.time, stay: D.ROAM.stay, turn: es(D.CAPSULE.turn), loss: Math.round(D.LOSS * 100), arm: D.ARM_TOP,
   guns: D.GUNS, miss: { ...D.MISSILES, atomic: { ...D.MISSILES.atomic, every: D.MISSILES.atomic.every.map(es) } }, help: D.HELP, life: Math.round(D.HELP.life.part * 100), coil: Math.round(D.CLASSIC.coil * 100), lives: D.CLASSIC.most, pts: D.CLASSIC.points,
   prize: 60, prizeCores: D.CORES.boss * 1.5, reroll: 5, rerollMore: 5, extra: 25, extraMore: 20,
 };
@@ -25,7 +25,7 @@ const codeOf = id => id.startsWith('evo_') ? (WEAPONS[id.slice(4)].code ? WEAPON
 export const what = id => T.PIECES[id] || MODULES[id] && fill(T.MODULES[id] || '', MODULES[id].say[0], MODULES[id].say[MAX_LEVEL - 1]) || (kit.get(codeOf(id))?.what || '').trim();
 const nameOf = id => id.startsWith('evo_') ? WEAPONS[id.slice(4)].evolution.name : (WEAPONS[id] || MODULES[id] || FUSIONS[id]).name;
 const icon = (id, px = 60) => { const n = ICONS[id.replace('evo_', 'evo-')] ?? ICONS[id.replace(/^(evo_|perk-)/, '')]; if (!n) throw new Error('no icon for ' + id); return `<i class="icon" style="--px:${px}px;--x:${(n - 1) % 10};--y:${Math.floor((n - 1) / 10)}"></i>`; };
-const picture = o => { if (o.badge) { const n = BADGES.indexOf(o.badge); return `<i class="badge" style="--x:${n % 3};--y:${Math.floor(n / 3)}"></i>`; } if (!o.art) return '<i class="hoop"></i>'; const [x, y, w, h] = SPRITES[o.art], k = Math.min(1, 76 / w, 66 / h); return `<i class="sprite" style="width:${(w * k).toFixed(1)}px;height:${(h * k).toFixed(1)}px;background-position:${(-x * k).toFixed(1)}px ${(-y * k).toFixed(1)}px;background-size:${(SPRITES.size[0] * k).toFixed(1)}px"></i>`; };
+const picture = o => { if (o.icon) return icon(o.icon, 60); if (o.badge) { const n = BADGES.indexOf(o.badge); return `<i class="badge" style="--x:${n % 3};--y:${Math.floor(n / 3)}"></i>`; } if (!o.art) return '<i class="hoop"></i>'; const [x, y, w, h] = SPRITES[o.art], k = Math.min(1, 76 / w, 66 / h); return `<i class="sprite" style="width:${(w * k).toFixed(1)}px;height:${(h * k).toFixed(1)}px;background-position:${(-x * k).toFixed(1)}px ${(-y * k).toFixed(1)}px;background-size:${(SPRITES.size[0] * k).toFixed(1)}px"></i>`; };
 const levels = list => `<details><summary>Niveles</summary><ol lang="en">${list.map(([n, s]) => `<li value="${n}">${esc(s)}</li>`).join('')}</ol></details>`;
 const link = id => `<a class="part" href="#${id}">${icon(id, 30)}${esc(nameOf(id))}</a>`, mark = t => `<b class="mark m${t || 1}">Mk ${t || 1}</b>`;
 // The first pieces have a name in Spanish in the kit: the search finds them by it too.

@@ -15,7 +15,7 @@ export function createGleam(ui) {
     // Where something is, in pixels of the window.
     spot(id) { const r = find(id)[0]?.getBoundingClientRect(); return r?.width ? [r.left + r.width / 2, r.top + r.height / 2] : null; },
     frame(dt) {
-      const g = ui.g; if (run !== g) { run = g; had = null; } if (had) { if (g.credits > had[0]) light('money', 'gold'); if (g.cores > had[1]) light('cores', 'cyan'); } had = [g.credits, g.cores];
+      const g = ui.g; if (run !== g) { run = g; had = null; } if (had) { if (g.credits > had[0]) light('money', 'gold'); if (g.cores + g.tokens > had[1]) light('cores', g.tale ? 'gold' : 'cyan'); } had = [g.credits, g.cores + g.tokens];
       // The bar of icons is written again when something changes, so each one is looked for every time.
       for (const [id, o] of lit) { o.t += dt; if (o.t > GLEAM.lit) { dark(id); lit.delete(id); continue; } if (o.t <= 0) continue; for (const e of find(id)) { e.classList.add('lit'); e.style.setProperty('--lit', glow(o.t).toFixed(3)); e.style.setProperty('--hue', HUE[o.tone]); } }
     },

@@ -76,7 +76,7 @@ export async function createArt() {
   const dress = (at, id, key, turn) => { const was = Object.getOwnPropertyDescriptor(at, id), plain = was.get || (() => was.value); Object.defineProperty(at, id, { enumerable: true, configurable: true, get() { const p = plain(); if (!dye || !worn[key].includes(id)) return p; const k = key + id; if (!made.has(k)) made.set(k, turn(p)); return made.get(k); } }); };
   for (const id of new Set(STYLES.flatMap(s => s.foes))) dress(S, id, 'foes', p => dye.pack(p)); for (const id of new Set(STYLES.flatMap(s => s.props))) dress(S.decor, id, 'props', p => ({ ...p, frames: dye.frames(p.frames) }));
   S.icons = equipment(sheet);
-  // The credit that is picked up is the same drawing as its icon.
-  { const a = S.icons.canvas('credit', 64), n = canvas(64, 64), e = canvas(64, 64), under = (c, col) => { const k = c.getContext('2d'); k.drawImage(a, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = col; k.fillRect(0, 0, 64, 64); k.globalCompositeOperation = 'source-atop'; return k; }; under(n, '#8080ff'); const k = under(e, '#000'); k.globalAlpha = .55; k.drawImage(a, 0, 0); S.credit = pack([{ a, n, e }], 22); }
+  // The credit that is picked up is the same drawing as its icon, and so is the gate token of the story.
+  const coin = (id, size) => { const a = S.icons.canvas(id, 64), n = canvas(64, 64), e = canvas(64, 64), under = (c, col) => { const k = c.getContext('2d'); k.drawImage(a, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = col; k.fillRect(0, 0, 64, 64); k.globalCompositeOperation = 'source-atop'; return k; }; under(n, '#8080ff'); const k = under(e, '#000'); k.globalAlpha = .55; k.drawImage(a, 0, 0); return pack([{ a, n, e }], size); }; S.credit = coin('credit', 22); S.token = coin('token', 24);
   S.badges = createBadges(badges); S.bit = createBits(sheet); return S;
 }

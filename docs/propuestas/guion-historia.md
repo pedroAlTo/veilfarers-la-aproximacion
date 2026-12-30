@@ -239,6 +239,27 @@ Escrito entero, con sus diálogos, en `guion-capitulo-2.md`.
 - **La puerta tiene visitas.** Sorrel, si prometisteis. Corvane, si lo dejasteis huir. Cada uno quiere una cosa distinta, y os ayuda o se pone en medio según la que elijáis.
 - **Decisión final: dos portales.** Como siempre en este juego, pero ahora los dos son para siempre. Tú eliges por cuál entras. **Quién entra contigo lo ha decidido todo lo anterior.**
 
+### Pendiente de colocar. Hydros Prime y la perla (dicho por el autor el 30-12)
+
+**Anotado para uno de los próximos capítulos; todavía no se hace.** El autor no ha dicho en cuál.
+
+Lo que ha dicho:
+
+1. Tienen que ir a **Hydros Prime**. **Los avisa el confidente** (`contact`), porque **el artefacto precursor se está quedando sin energía** y no podrán saltar.
+2. En esa fase hay **un medidor más: el aparato que los protege de los cambios de las corrientes** si se meten en ellas. Cada vez que lo hacen, **gasta energía**.
+3. **Cuando la energía se acaba, meterse en una corriente es mortal:** acaban pulverizados, porque pasan milenios en un segundo.
+4. Al final **cogen la perla**, y **la kryllian los ayuda a adaptar la nave** a ella.
+5. **Cuando se van a marchar aparece el Leviatán,** y se enfrentan a él.
+
+Lo que ya existe y sirve: la fase lateral `reef`, las corrientes (`src/rules/lane-sea.js`) y el Leviatán con sus tres fases (`src/rules/lane-leviathan.js`).
+
+Lo que habrá que decidir con él al escribirlo:
+
+- **Tikka solo sube a bordo si en el capítulo 2 se va al cinturón.** Por el otro camino hace falta otra manera de que ayude; el taller de la 0.56.0 ya la tiene soñando.
+- **Ese día nadie sabe qué es una perla:** se descubren años después. Contact y Odile sí lo saben, porque vienen de más tarde. Es buen sitio para contarlo.
+- Qué cambia en la nave al adaptarla a la perla, y si el medidor sigue durante la pelea.
+- El *Keeper's Companion* tiene un Leviatán tan viejo que recuerda a los precursores. Podría reconocer la caja.
+
 ## 10. Cómo funcionan las decisiones
 
 **Los tipos**

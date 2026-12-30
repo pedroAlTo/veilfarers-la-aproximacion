@@ -150,6 +150,7 @@
 "xp": [["pluck_002",0.07]],
 "item": [["confirmation_002",0.17]],
 "item:credit": [["jingle_steel00",0.2,1,0,0.03]],
+"token": [["jingle_steel00",0.24,0.76,0,0.03],["glass_001",0.1,0.9]],
 "cores": [["glass_001",0.18,1.2],["glass_005",0.16,1.5,0,0,0.07]],
 "supplies": [["confirmation_003",0.13]],
 "levelup": [["jingle_hit10",0.4]],

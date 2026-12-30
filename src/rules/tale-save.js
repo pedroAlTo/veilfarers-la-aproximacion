@@ -6,6 +6,7 @@ import { TILE, MAP_W, MAP_H, REGION_W, EMPTY, CRACKED, PANEL, unlock } from './w
 import { newGame, stats, emit } from './game.js';
 import { uncover } from './secrets.js';
 import { wake, one, two } from './tale.js';
+import { supply } from './bench.js';
 
 export const SEED = 1427; // the map
 // Going back to a checkpoint costs credits: twice as many each time. It starts again in each region.
@@ -19,8 +20,8 @@ export const copy = o => JSON.parse(JSON.stringify(o)), some = (g, list) => Obje
 // ── The way in ──
 export const pack = g => copy({ leg: g.here, tale: g.tale, gear: some(g, GEAR), ...some(g, KEEP) });
 const routeTo = (S, leg) => S.chapter === 1 ? [STAGE.threshold, STAGE.hour].slice(0, (leg || 0) + 1) : [STAGE.threshold, STAGE.hour, WAY[S.route]];
-export function unpack(save, { perks = {}, reach = 0 } = {}) {
-  const tale = wake(save.tale), g = newGame({ seed: SEED, route: routeTo(tale, save.leg), perks, found: ALL, known: { reach }, tale }), p = g.player; g.from = g.head = 0;
+export function unpack(save, { perks = {}, reach = 0, bench } = {}) {
+  const tale = wake(save.tale), g = newGame({ seed: SEED, route: routeTo(tale, save.leg), perks, found: ALL, known: { reach }, tale }), p = supply(g, { bench }).player; g.from = g.head = 0;
   if (save.gear) { Object.assign(g, copy(save.gear)); for (const k of KEEP) if (save[k] != null) g[k] = save[k]; const s = stats(g); p.hull = s.hull; p.charges = s.charges; }
   if (save.place) rebuild(g, copy(save)); if (save.gear) turnLeaf(g, 1); return g;
 }
@@ -73,8 +74,8 @@ export function toll(g) { const c = g.saved?.check; if (!c || c.leg !== g.here) 
 export function again(save, how) { save.tale.deaths++; const g = unpack(save, how); if (g.here !== 1) (g.tale.chapter === 1 ? one : two).back(g, g.tale); return g; }
 export function fallBack(g, how) {
   const q = g.saved, t = toll(g), S = g.tale; q.spot = null; let next;
-  if (t?.can) { const c = q.check; c.credits = t.purse - t.cost; c.at.hull = c.at.charges = null; Object.assign(c.tale, { paid: (S.paid || 0) + 1, deaths: S.deaths + 1 }); next = again(copy({ ...c, tale: { ...c.tale, deaths: S.deaths } }), how); }
-  else { q.check = null; q.credits = Math.max(q.credits, g.credits); q.tale.deaths = S.deaths + 1; next = again(copy({ ...q, tale: { ...q.tale, deaths: S.deaths } }), how); }
+  if (t?.can) { const c = q.check; c.credits = t.purse - t.cost; c.at.hull = c.at.charges = null; Object.assign(c.tale, { paid: (S.paid || 0) + 1, deaths: S.deaths + 1, visits: S.visits }); next = again(copy({ ...c, tale: { ...c.tale, deaths: S.deaths } }), how); }
+  else { q.check = null; q.credits = Math.max(q.credits, g.credits); q.tale.deaths = S.deaths + 1; q.tale.visits = S.visits; next = again(copy({ ...q, tale: { ...q.tale, deaths: S.deaths } }), how); }
   q.leg ??= next.here; next.saved = q; return next;
 }
 // Whoever left comes back to the same point.

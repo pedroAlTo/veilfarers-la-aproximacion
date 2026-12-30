@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.55.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.56.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con doce escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 95 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), los dos primeros capítulos del modo historia, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -199,6 +199,27 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - El efecto no actúa en el Slipstream, como las evoluciones; el daño extra sí.
 - Las naves que salen con el arma evolucionada tienen el efecto desde el principio.
 - Se explica en el hangar, al desbloquear la nave y en la carta de mejora. Primeros números: el autor los afinará.
+
+## El taller de Tikka (0.56.0)
+
+Pedido por el autor el 30-12: que en el modo historia, **cada vez que te matan, haya una conversación en el taller con la kryllian**, que vende mejoras; y **monedas especiales** que se ganan con misiones y que sueltan los enemigos, para gastar **al morir o al pasar de fase** en armas avanzadas y en mejoras permanentes solo de la historia, **que se suman a las generales**.
+
+**Cuándo abre.** Al caer: el reloj de las 14:27, el taller y la vuelta. Al pasar de región: al salir de la hora sin señal, antes del diario del capítulo 2, y al acabar el capítulo 2, antes de *To be continued*. Entre Threshold y la puerta no abre, porque cortaría la escena del apagón. No se llega desde el menú.
+
+**Las fichas (*gate tokens*).** Ocupan en la historia el sitio de los núcleos, que allí no valían para nada.
+- Élites 3, jefes 12, algunos campeones 1, uno de cada 80 enemigos 1, cada paso de lo que te piden 4, y 7 si se resuelve de una vez (`TOKENS` y `CORES`). Una región da entre 16 y 22 con el piloto, sin caer: dos o tres compras.
+- Se guardan en el momento de cogerlas, así que **ni morir ni empezar otra historia las quita**. Solo las borra *Reset progress*.
+- El dibujo es el icono 154 de la hoja del autor, que no se usaba; en vuelo es el mismo, reducido, como los créditos.
+
+**Lo que se vende** (`src/data/bench.js`).
+- **Doce mejoras:** casco, blindaje, escudo, reparación, daño, cadencia, crítico, área, velocidad, imán, experiencia y suerte. Son las del taller general con sus nombres e iconos, pero con sus propios niveles y precios. Cada nivel cuesta un 60 % más que el primero.
+- **Las 41 armas avanzadas** (Mark II, 8 fichas; III, 12; IV, 18). Son las que en los otros modos se abren pasando regiones, y **las que ya se han abierto así también valen en la historia y no se venden**. La comprada sale en la siguiente subida de nivel, si queda hueco.
+
+**Quién habla** (`src/story/bench.js`). Tikka no sube a bordo hasta el capítulo 2, y solo por el camino del cinturón. Hasta entonces el taller es **un sueño suyo**: está dormida en medio carguero, sueña que trabaja, y las naves que se pierden pasan por su banco entre unas 14:27 y las siguientes. Nadie lo recuerda después; solo queda el metal de portal, que es lo único que no se deshace cuando el reloj vuelve. Por eso al despertar pregunta «Who did this to you?» al motor: fue ella. Se la ve como holograma y el visor la llama *Unknown mechanic*. Cuando ya está a bordo se la ve en color, lo recuerda todo, y a veces se meten Hask o Fourteen. **Idea de Claude, pendiente de que el autor la vea.**
+- Cinco charlas al caer y una o dos al pasar, en cada caso; la primera sale una vez y las demás se turnan. Tres frases por clase de compra y tres para cuando no llega.
+- Las mejoras se pueden mirar y comprar mientras habla. Con mando o teclado, el primer foco está en la conversación.
+
+**Dónde está.** Reglas en `src/rules/bench.js`; se guarda en `createLog` (`tokens`, `bench_*`, `arm_*`: 1 comprada, 2 ya ofrecida), que escribe aunque la historia no cuente para los récords. Pantalla en `src/screens/bench.js`. `S.visits` (en el relato) recuerda qué charlas han salido. Pruebas en `tests/bench.test.js`.
 
 ## Hydros Prime y el Leviatán (0.55.0)
 
@@ -1113,12 +1134,14 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 
 - En la 0.53.0: las cinco fases en navegador comparadas con los visores del autor (forma y color), sus salas de jefe, la rotura de un carámbano, las llamas, y el juego terminado abierto con doble clic; dibujarlas cuesta menos que *The Gullet*, que no ha cambiado. Los 51 grupos de pruebas. Sin comprobar: partida a mano, tarjeta gráfica real y sonidos de oído.
 - En la 0.55.0: las tres fases del Leviatán, el aliento dentro y fuera de la burbuja, el cruce, la sombra del fondo, la muerte y las corrientes del camino, en navegador; el juego terminado abierto con doble clic. 53 archivos de pruebas, 358 pruebas. El piloto automático llega al jefe en 2 de 8 partidas: las corrientes lo estrellan más que antes (el piloto no es un jugador).
+- En la 0.56.0: el taller en navegador, soñado, a bordo, al pasar y al final; comprar una mejora y un arma y volver con ellas; la ficha en vuelo y su contador; el juego terminado abierto con doble clic. 54 archivos de pruebas, 368 pruebas. Sin comprobar: partida a mano y el ritmo de las fichas con un jugador de verdad.
 - En la 0.54.0: las cuatro fases y el desguace en su sitio nuevo, en navegador, comparados en forma y color con los visores del autor; cada mecanismo en tres momentos; las cinco salas de jefe; el juego terminado abierto con doble clic. Los 52 grupos de pruebas. Sin comprobar: partida a mano, tarjeta gráfica real y sonidos de oído.
 
 ## Pendiente
 - **Evaluar la 0.55.0 con el autor:** lo que frenan y empujan las corrientes (`CURRENT.rush`), el Leviatán entero (`src/data/leviathan.js`) y si *The Lurker* vuelve en otra fase.
 - **Evaluar la 0.54.0 con el autor:** la dureza de los mecanismos (`has` en `lane.js`, `MOUNT`) y las zarzas.
-- **Pedido el 30-12, en marcha:** Hydros Prime y el Leviatán (0.55.0); después, en el modo historia, una conversación en el taller con Tikka (la kryllian) cada vez que te matan, donde vende las mejoras.
+- **Evaluar la 0.56.0 con el autor:** el sueño de Tikka, el tono de las charlas, y los precios (`BENCH`, `ARMS_COST`, `TOKENS`).
+- **Anotado el 30-12, no hacer todavía:** un capítulo en Hydros Prime. El artefacto se queda sin energía, el confidente los manda a por una perla, un medidor nuevo los protege de las corrientes hasta que se gasta (después, una corriente mata), Tikka adapta la nave y al irse aparece el Leviatán. Sus palabras y lo que falta por decidir, en `docs/propuestas/guion-historia.md`, al final del apartado 9.
 - **Evaluar la 0.53.0 con el autor:** si las fases se ven como él quería, y el ritmo de las boquillas (`JET`).
 - **Evaluar la 0.51.0 con el autor:** la fuerza del gancho (`CLAW`) y el electroimán.
 - **Plan del autor antes de Godot (24-12).** Hecho en la 0.20: fase lateral y jefes. Las oleadas están bien como están: no añadir más. **Arte (0.21):** revisión aplicada. La dirección de arte está cerrada desde la 0.22.1; ahora el autor rehace las naves con ese estilo.
