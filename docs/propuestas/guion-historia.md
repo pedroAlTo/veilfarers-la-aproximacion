@@ -259,20 +259,44 @@ Lo que ha dicho:
 
 > «Podríamos poner una elección: una pieza de la nave, un transistor, cae en el suelo de Hydros Prime con una baliza de socorro, por el daño recibido en el combate. El confidente te pide que la recojas (hacerlo te hace perder una de las mejoras que más avanzada tengas). Si no lo haces, este es el motivo por el que Hydros Prime acaba siendo descubierto (saldrá en el final como una conversación entre dos exploradores que están en la zona y reciben el aviso de socorro).»
 
-**Encaja con los libros:** cuentan que la salvación vino del océano de un solo mundo, y en ningún sitio dicen quién lo encontró ni cómo.
+**Cómo se cuenta** (dicho por el autor el 30-12)
 
-*Propuesta mía, sin aprobar:*
+> «No se desvelará directamente, solo la conversación de dos viajeros. No quiero atar muchos cabos, tampoco quiero meter al emperador en esto (no tiene por qué estar en todo). La conversación ocurre tras finalizar el modo historia. Solo tendrá sentido para aquellos que sepan el lore y unan cabos. Si no, será una conversación de final rara, y eso está bien.»
 
-- **Qué pasa si la recoges.** Hydros tiene que acabar descubierto siempre, porque sin perlas no hay Era de la Perla. La elección decide **cuándo**. *Dejarla:* lo encuentran pronto. *Recogerla:* lo encuentra otro, años después, con más hambre por el camino, y los Leviatanes tienen esos años de paz. Los libros hablan de «más o menos una generación» de aislamiento, así que caben las dos.
-- **Por qué lo pide Contact, si viene de un futuro con perlas.** Porque borra todo rastro de los hermanos: teme que encontrar esa pieza lleve hasta los suyos. En su archivo pone que Hydros se descubrió «por accidente», y no ha caído en la cuenta. Si la dejas, lo entiende él antes que tú.
-- **Por qué cuesta la mejora.** El aparato que protege de las corrientes llega vacío al final. Para bajar hace falta darle energía, y lo único que da bastante es la mejora más avanzada.
-- **Cómo se decide.** Volando, sin menú: muerto el Leviatán, una luz parpadea en el fondo, con estática en la radio. Se baja a por ella o se sale por el portal.
-- **La pista.** Con Odile a bordo (PE 60): en su escuela contaban que a Hydros llegaron dos exploradores siguiendo una llamada de socorro, y que la nave nunca apareció. No dice nada más.
-- **Los dos exploradores están varados** desde el Silencio en ese mismo sistema, casi sin provisiones. Van a rescatar a alguien, y es eso lo que los salva a ellos y a la galaxia. Sin retrato: se los ve como silueta de estática, porque **quien escucha es la baliza**.
-- **La misma escena en los dos casos,** con las mismas voces. Si la recogiste, no suena nada y pasan de largo.
-- **La baliza transmite el nombre que escribió el jugador.**
-- **La última palabra.** Uno de los dos, un don nadie, se llama Valerius (los libros llaman a esa Casa «dinero nuevo»).
-- **Dónde va.** Entre los capítulos 4 y 5: en el 4 se puede recargar la caja con el artefacto del *Prosperity*, y eso decidiría con cuánta energía se llega. También separa este sacrificio de los del capítulo 6. Con el índice (5) y la cápsula (6), Contact pediría tres veces lo mismo: borrar un rastro.
+- **Va después del final,** cuando la historia ya ha terminado. Nada antes la anuncia y nada después la explica.
+- **No se nombra** Hydros Prime, las perlas, a los hermanos, a ninguna Casa ni al emperador. Nadie a bordo da pistas en los capítulos.
+- **Descartado:** el apellido Valerius, la pista de Odile, que Contact lo comprenda, que la baliza diga el nombre del jugador y contar qué pasa si se recoge.
+- **Si se recogió la pieza, la conversación no sale** (es como lo entiendo yo; el autor no lo ha dicho con estas palabras).
+
+*Borrador mío, sin aprobar.* Pantalla negra, estática, dos voces sin retrato:
+
+> — You hear that?
+> — Hear what?
+> — Somebody's asking for help.
+> — There's nobody out here.
+> — There's us.
+> — …How far?
+> — Down.
+> — It's all water.
+> — Then we'll get wet.
+>
+> 🔇 *(un rato largo de estática)*
+>
+> — Nobody. Just this.
+> — All that way for a transistor?
+> — It was asking so nicely.
+> — Switch it off and come up.
+> — Wait.
+> — What?
+> — Something's shining.
+>
+> 🔇 *(se corta)*
+
+*Lo que queda por hablar cuando toque escribir el capítulo, propuesta mía:*
+
+- **Por qué cuesta la mejora.** El aparato que protege de las corrientes llega vacío al final, y lo único que da energía para bajar es la mejora más avanzada.
+- **Cómo se decide.** Volando, sin menú: muerto el Leviatán, una luz parpadea en el fondo. Se baja a por ella o se sale por el portal.
+- **Dónde va.** Entre los capítulos 4 y 5: en el 4 se puede recargar la caja con el artefacto del *Prosperity*, y eso decidiría con cuánta energía se llega. También lo separa de los sacrificios del capítulo 6.
 
 Lo que ya existe y sirve: la fase lateral `reef`, las corrientes (`src/rules/lane-sea.js`) y el Leviatán con sus tres fases (`src/rules/lane-leviathan.js`).
 
