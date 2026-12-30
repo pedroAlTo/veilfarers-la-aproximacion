@@ -56,7 +56,7 @@ define(['exports', './data', './rules', './draw', './story'], (function (exports
     return { html: () => `<div class="deck">${bar('Hangar', `${FLEET.filter(log.open).length} / ${FLEET.length} ships available`, 'home', log.totals.cores)}<div class="split"><div class="grid bays" data-scroll role="group" aria-label="Ship">${FLEET.map(tile).join('')}</div><aside class="glass dossier">${sheet(ui.shown)}</aside></div></div>` };
   }
 
-  const version = "0.57.0";
+  const version = "0.58.0";
 
   // The first screen, over the hangar, and how to play.
   function createTitle(ui) {
@@ -146,7 +146,7 @@ define(['exports', './data', './rules', './draw', './story'], (function (exports
         const g = ui.g, kind = g.shop, chain = g.chain, paid = g.taken && !chain, title = chain ? 'Draw Again' : g.rich ? 'Diamond Chest' : kind === 'elite' ? 'Elite Arsenal' : kind === 'chest' ? 'Chest' : kind === 'relic' ? 'Precursor Relic' : g.level === 1 ? 'Fit out your ship' : `Level ${g.level}`, cost = rules.rerollCost(g);
         return `<div class="store${g.rich ? ' rich' : ''}"><h1>${title}</h1><p>${chain ? `Your ${data.TIERS[chain.from].name.toLowerCase()} upgrade draws once more for ${CAT(g.offers[0].id).name}` : paid ? `You can buy another for ${rules.extraCost(g)} credits` : g.rich ? 'Five options and twice the luck. Choose one' : kind === 'elite' ? 'Already evolved, and it takes no place. Choose one' : g.offers.every(o => o.kind === 'aid') ? 'Everything on board is at its best. Take supplies, or choose what to take from now on without being asked' : 'Choose an upgrade'}</p><div class="offers" data-n="${g.offers.length}">${g.offers.map(card).join('')}</div><div class="go">${chain ? '' : paid ? '<button data-go="leave">Continue</button>' : kind === 'elite' ? '' : `<button data-go="reroll" class="plain" ${g.credits < cost || g.offers.every(o => o.kind === 'aid') ? 'disabled' : ''}>Reroll: ${cost ? `${cost} credits` : `free, ${g.free} left`}</button>${g.offers.every(o => o.kind === 'aid') ? '<button data-go="autorepair" class="plain">Always repairs</button><button data-go="autocredit" class="plain">Always credits</button>' : ''}`}<span class="purse">You have ${g.credits}</span></div></div>`;
       },
-      build() { const g = ui.g, of = list => Object.fromEntries(list.map(id => [id, g.weapons[id] || g.modules[id]])), all = { ...of(Object.keys(g.evolved).filter(id => !g.spent['evo_' + id])), ...Object.fromEntries(Object.entries(g.fused).filter(([id]) => !g.spent[id])), ...of(rules.armed(g)), ...of(rules.fitted(g)), ...g.amps }; return `<div class="build">${Object.entries(all).map(([id, n]) => { const w = data.WEAPONS[id], q = pair(id); return `<div>${icon(id, g.evolved[id] ? 'evo-' : '')}<p><b>${g.evolved[id] ? w.evolution.name : CAT(id).name}</b>${pips(w && g.evolved[id] ? rules.levelOf(g, 'evo_' + id) : n, data.AMPS[id] ? data.AMP_TOP : data.FUSIONS[id] || g.evolved[id] ? data.TOP_RANK : data.topOf(g.ship, id))}${data.ownOf(g.ship) === id && g.weapons[id] >= data.MAX_LEVEL ? `<small class="good">${data.ownName(g.ship)}</small>` : ''}${data.AMPS[id] ? `<small>${data.AMPS[id].echo ? '' : '+'}${data.ampSay(id, n)} ${data.AMPS[id].what}</small>` : ''}${w?.needs && !g.evolved[id] && knows(id) ? `<small>Evolves with ${data.MODULES[w.needs].name}</small>` : ''}${data.FUSIONS[id] ? `<small>${data.FUSIONS[id].say[n - 1]}</small>` : ''}${q ? `<small>Evolves with ${CAT(q[1]).name}</small>` : ''}</p></div>`; }).join('')}</div>`; },
+      build() { const g = ui.g, of = list => Object.fromEntries(list.map(id => [id, g.weapons[id] || g.modules[id]])), all = { ...of(Object.keys(g.evolved).filter(id => !g.spent['evo_' + id])), ...Object.fromEntries(Object.entries(g.fused).filter(([id]) => !g.spent[id])), ...of(rules.armed(g)), ...of(rules.fitted(g)), ...g.amps }; return `<div class="build" data-roll tabindex="-1">${Object.entries(all).map(([id, n]) => { const w = data.WEAPONS[id], q = pair(id); return `<div>${icon(id, g.evolved[id] ? 'evo-' : '')}<p><b>${g.evolved[id] ? w.evolution.name : CAT(id).name}</b>${pips(w && g.evolved[id] ? rules.levelOf(g, 'evo_' + id) : n, data.AMPS[id] ? data.AMP_TOP : data.FUSIONS[id] || g.evolved[id] ? data.TOP_RANK : data.topOf(g.ship, id))}${data.ownOf(g.ship) === id && g.weapons[id] >= data.MAX_LEVEL ? `<small class="good">${data.ownName(g.ship)}</small>` : ''}${data.AMPS[id] ? `<small>${data.AMPS[id].echo ? '' : '+'}${data.ampSay(id, n)} ${data.AMPS[id].what}</small>` : ''}${w?.needs && !g.evolved[id] && knows(id) ? `<small>Evolves with ${data.MODULES[w.needs].name}</small>` : ''}${data.FUSIONS[id] ? `<small>${data.FUSIONS[id].say[n - 1]}</small>` : ''}${q ? `<small>Evolves with ${CAT(q[1]).name}</small>` : ''}</p></div>`; }).join('')}</div>`; },
     };
   }
 
@@ -191,7 +191,7 @@ define(['exports', './data', './rules', './draw', './story'], (function (exports
 
   // The gamepad screen: what the browser sees right now, what each button does and how to change it.
   const LEARN = [[0, 'Power and accept'], [1, 'Back'], [4, 'Zoom out'], [5, 'Zoom in'], [9, 'Pause']];
-  const safe = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+  const safe$1 = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
   // The words for each case. Also used by the tests.
   const MODE = '8BitDo: turn it off and hold <b>Start + X</b> to turn it on, or set its switch to <b>X</b>. Windows must see it as an Xbox controller.', ALONE = /^(Meta|Alt|Control|Shift|OS)|^(PrintScreen|Tab|Escape|F\d+)$/; // keys of Windows, not of a gamepad
   function diagnose({ state, pads, secure = true, keys = [], hand = false }) {
@@ -209,7 +209,7 @@ define(['exports', './data', './rules', './draw', './story'], (function (exports
     addEventListener('gamepadconnected', () => events++); addEventListener('keydown', e => { if (document.getElementById('seen') && !e.repeat && e.code) keys = [...keys.filter(k => k !== e.code), e.code].slice(-5); }, true);
     const look = () => ({ ...pad.report(), secure: isSecureContext, keys, hand: ui.hid.can });
     const report = () => { const r = look(); return ['VeilFarers gamepad report', `Browser: ${navigator.userAgent}`, `Page: ${location.protocol} ${r.secure ? 'secure' : 'not secure'}${window.top === window ? '' : ', inside another page'}${document.hasFocus() ? '' : ', without focus'}`, `Gamepads: ${r.state}, ${r.pads.length} seen, ${events} connected`, `By hand: ${ui.hid.can ? chosen || 'not tried' : 'not possible'}, ${ui.hid.pads().length} open`, ...r.pads.map(p => `- ${p.id} | ${p.standard ? 'standard' : 'unknown layout'} | ${p.mine ? 'in use' : 'not in use'} | on: ${p.on.join(' ') || 'none'} | axes: ${p.axes.join(' ')}`), `Keys: ${keys.join(' ') || 'none'}`].join('\n'); };
-    const live = () => { const r = look(), d = diagnose(r); return `<div class="seen ${d.look}"><p>${d.text}</p>${d.steps ? `<ol>${d.steps.map(s => `<li>${s}</li>`).join('')}</ol>` : ''}${r.pads.map(p => `<div class="padrow${p.mine ? ' mine' : ''}"><b>${safe(p.id).slice(0, 70)}</b>${p.mine ? '<em>In use</em>' : ''}<span>Buttons: ${p.on.length ? p.on.map(n => `<kbd>${n}</kbd>`).join(' ') : 'none pressed'}</span><span class="axes">${p.axes.slice(0, 4).map(v => `<i><b style="left:${50 + v * 44}%"></b></i>`).join('')}</span></div>`).join('')}</div>`; };
+    const live = () => { const r = look(), d = diagnose(r); return `<div class="seen ${d.look}"><p>${d.text}</p>${d.steps ? `<ol>${d.steps.map(s => `<li>${s}</li>`).join('')}</ol>` : ''}${r.pads.map(p => `<div class="padrow${p.mine ? ' mine' : ''}"><b>${safe$1(p.id).slice(0, 70)}</b>${p.mine ? '<em>In use</em>' : ''}<span>Buttons: ${p.on.length ? p.on.map(n => `<kbd>${n}</kbd>`).join(' ') : 'none pressed'}</span><span class="axes">${p.axes.slice(0, 4).map(v => `<i><b style="left:${50 + v * 44}%"></b></i>`).join('')}</span></div>`).join('')}</div>`; };
     return {
       get from() { return from; }, set from(v) { from = v; },
       async copy() { const text = report(), box = document.getElementById('report'); box.hidden = false; box.value = text; box.select(); let done = false; try { await navigator.clipboard.writeText(text); done = true; } catch { done = document.execCommand('copy'); } ui.toast(done ? 'Report copied' : 'Select the text and copy it'); },
@@ -284,11 +284,11 @@ define(['exports', './data', './rules', './draw', './story'], (function (exports
         const q = kept(), n = names(), tile = w => `<button data-who="${w}" class="tile sibling" aria-pressed="${w === me}"><i class="bust ${w}" style="${draw.poster(w)}"></i><span><b>${n[w]}</b><small>Marrow</small></span></button>`;
         return `<div class="deck">${bar('Story mode', 'Chapters one and two', 'home', ui.log.totals.cores)}<div class="split"><div class="grid pair" role="group" aria-label="Who you are">${story.TWINS.map(tile).join('')}</div><aside class="glass launch"><small>You are</small><h2>${n[me]} Marrow</h2><div class="facts"><p class="told">“${ABOUT[me]}”</p>${q ? `<p class="need">Your story: ${q.tale.names[q.tale.me]}, chapter ${q.tale.chapter === 1 ? 'one' : 'two'}${q.tale.route ? ' · ' + WAYS[q.tale.route] : ''}</p>` : ''}</div><div class="go stack">${q ? '<button data-go="tale">Continue</button>' : ''}<button data-go="taleone"${q ? ' class="plain"' : ''}>Chapter one</button><button data-go="talebelt" class="plain">Chapter two: the belt</button><button data-go="talegrave" class="plain">Chapter two: the graveyard</button></div></aside></div></div>`;
       },
-      pause: () => { const g = ui.g, S = g.tale; return `<div class="card wide paused"><div class="top"><h1>Paused</h1><p class="note">Chapter ${S.chapter === 1 ? 'one' : 'two'} / ${g.here === 1 ? 'No signal' : rules.home(g).name}</p></div><canvas id="bigmap" aria-label="Map of the region"></canvas><div class="top"><p class="note">${g.goal || ' '}</p><p class="sums"><span>${hour(S)}</span></p></div>${crew(S)}${ui.upgrades.build()}<div class="go"><button data-go="resume">Resume</button>${back(g)}<button data-go="abortask" class="plain">Leave</button><button data-go="zoom" class="plain">Camera: <span id="zoomname">${ui.zoomName()}</span></button>${ui.extras()}</div></div>`; },
+      pause: () => { const g = ui.g, S = g.tale; return `<div class="card wide paused"><div class="top"><h1>Paused</h1><p class="note">Chapter ${S.chapter === 1 ? 'one' : 'two'} / ${g.here === 1 ? 'No signal' : rules.home(g).name}</p></div><div class="board"><canvas id="bigmap" aria-label="Map of the region"></canvas><div><div class="top"><p class="note">${g.goal || ' '}</p><p class="sums"><span>${hour(S)}</span></p></div>${crew(S)}<div class="go"><button data-go="talks" class="plain">Conversations</button><button data-go="paths" class="plain">Decisions</button></div></div></div>${ui.upgrades.build()}<div class="go"><button data-go="resume">Resume</button>${back(g)}<button data-go="abortask" class="plain">Leave</button><button data-go="zoom" class="plain">Camera: <span id="zoomname">${ui.zoomName()}</span></button>${ui.extras()}</div></div>`; },
       abort: () => '<div class="shade"><div class="card"><h1>Leave the story?</h1><p>It goes on from this very point.</p><div class="go"><button data-go="resume">Keep playing</button><button data-go="abort" class="plain">Leave</button></div></div></div>',
       // What it costs, and what there is: under the hour, in ingots.
       clock: () => { const t = rules.toll(ui.g); return `<div class="rest"><p class="hour">14:27</p>${t ? `<p class="toll${t.can ? '' : ' short'}">${ui.icon('credit')}<b>${t.purse}</b><i>${t.can ? '−' : '/'}</i><b>${t.cost}</b></p>` : ''}</div>`; },
-      told: () => { const g = ui.g; return `<div class="scene"><img src="${draw.frame('paint-expedition.webp')}" alt=""></div><div class="card"><h1>To be continued</h1>${crew(g.tale)}<ul class="stats"><li><b>14:27</b>hour</li><li><b>${time(g.time)}</b>flown</li><li><b>${g.tale.aboard.length}</b>aboard</li></ul><div class="go"><button data-go="stories">Story mode</button><button data-go="home" class="plain">Main screen</button></div></div>`; },
+      told: () => { const g = ui.g; return `<div class="scene"><img src="${draw.frame('paint-expedition.webp')}" alt=""></div><div class="card"><h1>To be continued</h1>${crew(g.tale)}<ul class="stats"><li><b>14:27</b>hour</li><li><b>${time(g.time)}</b>flown</li><li><b>${g.tale.aboard.length}</b>aboard</li></ul><div class="go"><button data-go="stories">Story mode</button><button data-go="paths" class="plain">Decisions</button><button data-go="home"class="plain">Main screen</button></div></div>`; },
     };
   }
 
@@ -464,11 +464,11 @@ define(['exports', './data', './rules', './draw', './story'], (function (exports
   function createAim(root, show) {
     const el = document.createElement('div'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches; el.id = 'aim'; el.hidden = true; el.setAttribute('aria-hidden', 'true'); el.innerHTML = '<i></i>'; document.body.append(el); let at = null, of = null;
     return { frame(dt) {
-      const b = document.activeElement, on = b && b !== root && root.contains(b) && b.matches('button:not(:disabled)') && show() && (document.body.classList.contains('pad') || b.matches(':focus-visible')); if (!on) { el.hidden = true; at = of = null; return; }
+      const b = document.activeElement, on = b && b !== root && root.contains(b) && b.matches('button:not(:disabled),[data-roll]') && show() && (document.body.classList.contains('pad') || b.matches(':focus-visible')); if (!on) { el.hidden = true; at = of = null; return; }
       // A list may cut it: only what is in sight counts.
       const r = b.getBoundingClientRect(), list = b.closest('[data-scroll]')?.getBoundingClientRect(); if (!r.width || list && (r.bottom < list.top + 8 || r.top > list.bottom - 8)) { el.hidden = true; at = null; return; }
       const to = [r.left, r.top, r.width, r.height], k = calm || !at ? 1 : 1 - Math.exp(-dt * 26); at = at ? at.map((v, i) => Math.abs(to[i] - v) < .4 ? to[i] : v + (to[i] - v) * k) : to; el.hidden = false; const [x, y, w, h] = at; el.style.cssText = `transform:translate(${x}px,${y}px);width:${w}px;height:${h}px`;
-      if (of !== b) { of = b; el.className = b.classList.contains('offer') ? 'card ' + [...b.classList].filter(c => ['blue', 'purple', 'gold', 'diamond'].includes(c)).join(' ') : b.classList.contains('tile') ? 'tile' : ''; if (!calm) { const i = el.firstChild; i.style.animation = 'none'; void i.offsetWidth; i.style.animation = ''; } }
+      if (of !== b) { of = b; el.className = b.classList.contains('offer') ? 'card ' + [...b.classList].filter(c => ['blue', 'purple', 'gold', 'diamond'].includes(c)).join(' ') : b.matches('.tile,[data-roll]') ? 'tile' : ''; if (!calm) { const i = el.firstChild; i.style.animation = 'none'; void i.offsetWidth; i.style.animation = ''; } }
     } };
   }
 
@@ -676,6 +676,31 @@ define(['exports', './data', './rules', './draw', './story'], (function (exports
     };
   }
 
+  // The story so far, from the pause: everything that has been said, to be read again, and the tree of what has been decided. It tells what happened and nothing else.
+  const HOLO = 1, MINE = 2, safe = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), clock = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+  function createRecap(ui) {
+    let tab = 0; const act = n => `<h2>Chapter ${story.CHAPTERS[n - 1][0]} <small>${story.CHAPTERS[n - 1][1]}</small></h2>`;
+    // A line that was the answer of the player has a mark of its own. A call without words is one that nobody picked up.
+    const line = S => ([who, mood, text, k]) => { const l = { who, holo: !!(k & HOLO) }; return `<li class="${k & MINE ? 'mine' : ''}${text ? '' : ' lost'}"><i style="${draw.bust(text ? draw.faceOf(l) : 'static', mood || 'neutral')}"></i><b style="color:${story.CAST[who]?.c || '#cfe6ee'}">${safe(draw.nameOf$1(l, S))}</b><span>${text ? safe(text) : 'Missed call'}</span></li>`; };
+    const talks = S => { let n = 0; return (S.log || []).map(q => { const head = q.c === n ? '' : act(n = q.c); return `${head}<h3>${clock(q.m)}</h3><ul>${q.l.map(line(S)).join('')}</ul>`; }).join(''); };
+    // The steps go from left to right. The heights are shares of the column, so the lines need no measuring.
+    function tree(S) {
+      let from = .5, n = 0; return story.paths(S).map(q => {
+        const y = i => (i + .5) / q.ways.length, on = q.ways.findIndex(w => w.on), link = (to, c) => `<path class="${c}" d="M0 ${from * 100}C50 ${from * 100} 50 ${to * 100} 100 ${to * 100}"/>`;
+        const out = `<section>${q.chapter === n ? '<h2></h2>' : act(n = q.chapter)}<header><i style="${draw.bust(q.asked)}"></i><p><small>${q.hour}</small><b>${q.title}</b></p></header><div class="fork"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${q.ways.map((w, i) => w.on ? '' : link(y(i), 'off')).join('')}${link(y(on), 'on')}</svg><ul>${q.ways.map(w => `<li class="${w.on ? 'on' : w.say ? '' : 'unknown'}"${w.on ? ' aria-current="true"' : ''}${w.say ? '' : ' aria-label="Not found yet"'}><span>${safe(w.say || '?')}</span></li>`).join('')}</ul></div></section>`; from = y(on); return out;
+      }).join('');
+    }
+    return {
+      get tab() { return tab; }, set tab(i) { tab = i; },
+      html() {
+        const S = ui.g.tale, body = tab ? tree(S) : talks(S), note = `Chapter ${story.CHAPTERS[S.chapter - 1][0]} / ${story.CHAPTERS[S.chapter - 1][1]}`;
+        return `<div class="deck"><header class="bar-top"><button data-go="recapback" class="plain slim"><span aria-hidden="true">‹</span> Back</button><h1>Story so far</h1><p class="note">${note}</p><i class="ribs"></i></header><div class="tabs">${['Conversations', 'Decisions'].map((t, i) => `<button class="tile" data-told="${i}" aria-pressed="${i === tab}">${t}</button>`).join('')}</div><div class="glass past"><div id="past" class="${tab ? 'tree' : 'talks'}" data-roll tabindex="0" role="region" aria-label="${tab ? 'Decisions' : 'Conversations'}">${body || `<p class="none">${tab ? 'Nothing decided yet.' : 'Nobody has said anything yet.'}</p>`}</div></div></div>`;
+      },
+      // It opens at the latest, and a wheel moves the tree sideways.
+      settle() { const e = $('past'); if (!e) return; e.scrollTop = e.scrollHeight; e.scrollLeft = e.scrollWidth; if (tab) e.addEventListener('wheel', w => { if (!w.deltaX) { e.scrollLeft += w.deltaY; w.preventDefault(); } }, { passive: false }); },
+    };
+  }
+
   // The bench of Tikka, in the story: her shelves, and under them the console of the visor, where she is heard. What it sells is in rules/bench.js, and what is said, in story/bench.js.
   const PACE$1 = 62, SHELVES = ['Upgrades', 'Weapons'], ROMAN = ['', 'I', 'II', 'III', 'IV'];
   function createBenchScreen(ui) {
@@ -802,6 +827,7 @@ define(['exports', './data', './rules', './draw', './story'], (function (exports
   exports.createPadScreen = createPadScreen;
   exports.createPlasma = createPlasma;
   exports.createRanking = createRanking;
+  exports.createRecap = createRecap;
   exports.createResults = createResults;
   exports.createRoulette = createRoulette;
   exports.createSpeed = createSpeed;

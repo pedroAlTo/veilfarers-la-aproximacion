@@ -2057,7 +2057,7 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
     rel(who, n) { if (who === this.me) return; this.ties[who] = clamp((this.ties[who] || 0) + n, -TIES, TIES); },
   };
   const wake = data => Object.assign(Object.create(VERBS), JSON.parse(JSON.stringify(data)));
-  const newTale = (me, name) => wake({ me, names: { ...story$1.DEFAULT_NAME, [me]: name || story$1.DEFAULT_NAME[me] }, chapter: 1, route: null, at: 'dock', flags: {}, ties: { [story$1.other(me)]: 0 }, aboard: [...story$1.TWINS], heard: [], missed: false, min: HOUR - 25, cap: HOUR - 16, used: {}, deaths: 0, paid: 0, earned: 0, wait: 0, visits: {} });
+  const newTale = (me, name) => wake({ me, names: { ...story$1.DEFAULT_NAME, [me]: name || story$1.DEFAULT_NAME[me] }, chapter: 1, route: null, at: 'dock', flags: {}, ties: { [story$1.other(me)]: 0 }, aboard: [...story$1.TWINS], heard: [], log: [], missed: false, min: HOUR - 25, cap: HOUR - 16, used: {}, deaths: 0, paid: 0, earned: 0, wait: 0, visits: {} });
 
   // ── From nothing, from what was saved, or straight to a chapter ──
   const story = (me, name, how) => Object.assign(unpack({ tale: newTale(me, name) }, how), { credits: PURSE });
@@ -2068,6 +2068,8 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
   }
 
   // ── Talks ──
+  // What has been said, to be read again on the pause: a page for each talk, { c: chapter, m: minute, l: [[who, gesture, words, 1 from another ship + 2 the player's own answer]] }. The comments of the way are not in it.
+  const page = S => { const q = { c: S.chapter, m: Math.floor(S.min), l: [] }; (S.log ||= []).push(q); return q; }, jot = (g, ...line) => { const T = g.talk; if (!T.chat) (T.page ||= page(g.tale)).l.push(line); };
   // `then`: what comes after it. A talk with `stop` holds the run (`g.state` is 'talk') and goes on with a button; the others go by while flying.
   function say(g, scene, then) { g.talks.push({ scene, then }); }
   const hang$1 = g => { if (g.talk && !g.talk.stop) end(g, true); };
@@ -2086,7 +2088,7 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
     while (T.left.length) {
       const l = T.left.shift();
       if (Array.isArray(l)) {
-        const [who, mood, text] = l, said = words(S, text); T.line = { who, mood, text: said, holo: !S.has(who) }; T.off = false; T.t = 0; T.life = PACE$1.base + said.length * PACE$1.letter; T.n = (T.n || 0) + 1;
+        const [who, mood, text, mine] = l, said = words(S, text); T.line = { who, mood, text: said, holo: !S.has(who) }; T.off = false; T.t = 0; T.life = PACE$1.base + said.length * PACE$1.letter; T.n = (T.n || 0) + 1; jot(g, who, mood, said, +T.line.holo + (mine ? 2 : 0));
         if (mood) { S.heard.push([who, mood, said]); if (S.heard.length > 60) S.heard.shift(); } emit(g, 'line', { who }); if (T.line.holo && !T.far?.includes(who)) { (T.far ||= []).push(who); emit(g, 'link', { who }); } return;
       }
       if (l.when && !l.when(S)) continue; l.act?.(S); if (l.lines) T.left.unshift(...l.lines);
@@ -2104,12 +2106,12 @@ define(['exports', './data', './story'], (function (exports, data, story$1) { 'u
   // A call: it rings for twenty seconds, and stops. True when nobody has answered.
   function sound(g, r, dt) { r.t += dt; if (r.t >= RING.life) return true; if (r.t >= r.next) { r.next += RING.every; emit(g, 'ring'); } return false; }
   function ring$2(g, who, then) { g.ring = { who, t: 0, next: 0, then }; }
-  const pickUp = (g, yes) => { const r = g.ring; g.ring = null; if (yes) emit(g, 'pickup'); r.then(yes); };
+  const pickUp = (g, yes) => { const r = g.ring; g.ring = null; if (yes) emit(g, 'pickup'); else page(g.tale).l.push([r.who, '', '', 1]); r.then(yes); };
   // The button of the visor: it answers, chooses or goes on. True when there was something to do.
   function press(g, i = 0) {
     const T = g.talk; if (g.ring) { pickUp(g, true); return true; } if (!T) return false;
     if (T.ring) { emit(g, 'pickup'); g.tale.flags[T.ring.id] = true; T.ring = null; next$1(g); return true; }
-    if (T.ask) { const o = T.ask[i]; if (!o) return false; o.act?.(g.tale); T.left.unshift(...(o.say ? [[g.tale.me, o.mood, o.say]] : []), ...(o.lines || [])); next$1(g); return true; }
+    if (T.ask) { const o = T.ask[i]; if (!o) return false; if (!o.say) jot(g, g.tale.me, 'neutral', '…', 2); o.act?.(g.tale); T.left.unshift(...(o.say ? [[g.tale.me, o.mood, o.say, true]] : []), ...(o.lines || [])); next$1(g); return true; }
     if (T.line) { next$1(g); return true; } return false;
   }
 

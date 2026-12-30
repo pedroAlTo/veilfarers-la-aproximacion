@@ -95,6 +95,50 @@ Tu referencia: *Farscape* y *Guardians of the Galaxy*. Tomo cómo se tratan, no 
 > `volkov` (*sadness*): It has my name on it.
 > `hero` (*embarrassment*): It has hair on it too. That's how you know.
 
+### Lo que el autor pide de Pratchett (30-12)
+
+> «Hay algo que está *off* en las conversaciones a veces. ¿Crees que a lo mejor poner algo a lo Pratchett estaría bien?»
+>
+> «Era mucho más profundo que poner chistes: usaba la ironía y la absurdez para mostrar temas profundos de la vida, como la confianza en los demás, los megalómanos, la importancia de la conexión humana. Quitaba valor a cosas como el epicismo absurdo y trataba temas humanos. Rompía moldes para mostrar opciones impensables. Alguien dijo que hacer chistes es obligar a la gente a pensar en lo impensable.»
+
+El autor puso de modelo la teoría de las botas de *Hombres de armas* y la desmontó pieza a pieza. **De ahí salen las reglas:**
+
+1. **De lo pequeño a lo grande, y vuelta al cuerpo.** Se entra por un objeto (una bota, un saco, una tarjeta), se llega a cómo funciona el mundo y se acaba en algo que se toca: el cazo dando en la madera, la taza que se enfría.
+2. **Las cuentas se hacen con números.** Cada frase es un escalón, y el lector llega al resultado antes que el personaje.
+3. **Cero chistes gratuitos.** La gracia sale de la distancia entre lo razonable del cálculo y lo brutal de lo que cuenta. Si una frase solo es graciosa, fuera.
+4. **Nadie nombra el tema.** Ni *desigualdad* ni *soledad*. El personaje habla de sacos.
+5. **El remate cambia de registro:** debajo del retrato pone «Visionario».
+6. **Lo absurdo se dice en serio.** Quien lo dice cree que es lo normal.
+7. **Primero, la fontanería:** quién trae el agua, cuántas mantas hay, quién limpia la ventanilla.
+8. **Debajo hay enfado,** y nunca con las personas pequeñas.
+
+**Qué sonaba raro en los capítulos 1 y 2** (diagnóstico mío):
+
+- **Todos tienen la misma música:** frase corta, punto, remate. Tapando los nombres no se sabe quién habla.
+- **Nadie se escucha.** Cada uno espera su turno para decir algo ingenioso. La gente de verdad pregunta cosas prácticas, entiende mal y repite.
+- **Cada escena acaba en una sentencia** (*Somebody should. · That's the problem.*).
+- **Los chistes eran sobre palabras** (el formulario, la casilla), no sobre ideas.
+- **Estaban pensados en inglés y para dos líneas de visor.** Desde el 3 se escribe en español, y una frase larga ocupa varias cajas.
+
+**La misma escena, antes y después.** Corvane, capítulo 2 B:
+
+> *Antes*
+> `hero`: You live here?
+> `corsair`: I tidy up here. May I have your ship? I've already measured it.
+> `heroine`: No.
+> `corsair`: No hurry. Nobody leaves.
+
+> *Después*
+> **CORVANE.** Buenas tardes. Cuidado con los cascos, si son tan amables, que están ordenados.
+> **KAI.** ¿Ordenados?
+> **CORVANE.** Por fecha. Antes los tenía por tamaño y no encontraba nada.
+> **JUNO.** Ahí dentro hay gente.
+> **CORVANE.** Dormida, sí. Por eso les pediría que bajaran la voz.
+> **JUNO.** Está usted cortando las naves con la gente dentro.
+> **CORVANE.** Alrededor, señorita. Siempre alrededor. Tengo un hombre que no hace otra cosa.
+> **KAI.** ¿Y ellos qué dicen?
+> **CORVANE.** No ha habido ni una queja.
+
 ---
 
 ## 4. Los hermanos

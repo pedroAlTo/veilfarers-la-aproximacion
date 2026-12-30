@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.57.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.58.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con trece escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 95 naves (una por cada jefe menos el Leviatán, una por cada casa, ancestro y facción, y tres por los finales de la historia), los dos primeros capítulos del modo historia, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -221,6 +221,19 @@ Pedido por el autor el 30-12: que en el modo historia, **cada vez que te matan, 
 - Las mejoras se pueden mirar y comprar mientras habla. Con mando o teclado, el primer foco está en la conversación.
 
 **Dónde está.** Reglas en `src/rules/bench.js`; se guarda en `createLog` (`tokens`, `bench_*`, `arm_*`: 1 comprada, 2 ya ofrecida), que escribe aunque la historia no cuente para los récords. Pantalla en `src/screens/bench.js`. `S.visits` (en el relato) recuerda qué charlas han salido. Pruebas en `tests/bench.test.js`.
+
+## La historia, en la pausa (0.58.0)
+
+Pedido por el autor el 30-12: en el menú de pausa se pueden seguir las conversaciones y el árbol de decisiones. En la pausa del modo historia hay dos botones, *Conversations* y *Decisions*, que abren la misma pantalla (*Story so far*) por una pestaña o por la otra. El árbol se abre también desde *To be continued*.
+
+- **Conversaciones:** todo lo que se ha dicho en la partida, por capítulo y hora, con el retrato y el gesto de cada frase, en color o en holograma como se oyó. Las respuestas del jugador llevan una marca dorada; callarse sale como «…» y una llamada sin coger, como *Missed call*. Se abre por lo último. **No están** los comentarios de vuelo (se repiten) ni las charlas del taller de Tikka.
+- **Decisiones:** de izquierda a derecha, solo las ya tomadas. Lo elegido, encendido; lo demás, apagado. **No dice qué trajo cada cosa, si estuvo bien ni qué falta por decidir**, por la regla de no avisar de que algo se recordará. Lo que el jugador no ha podido oír sale como «?» hasta que lo hace: hoy, solo la tercera salida del muelle.
+- Al volver a un punto de control, el registro y el árbol vuelven con él. Un guardado anterior a la 0.58.0 sirve: el árbol sale entero y las conversaciones, desde ese momento.
+- **Al escribir un capítulo nuevo:** sus frases entran solas; cada decisión hay que añadirla en `STEPS` y el título en `CHAPTERS`, en `src/story/paths.js`.
+- **La pausa ya cabe siempre** (los dos modos): si se llevan muchas piezas, se desplaza solo su lista. En la historia, el mapa va a la izquierda y la tripulación a la derecha.
+- Con mando o teclado, lo que no cabe se mueve con las direcciones cuando está elegido (`data-roll` en el elemento y `roll` en `controls/pad.js`); al llegar al borde, arriba y abajo pasan al siguiente botón.
+
+**Dónde está.** `S.log` en `src/rules/tale.js` (aparte de `S.heard`, que es del Devorador y solo guarda 60 frases), `src/story/paths.js`, `src/screens/recap.js`, final de `src/styles/story.css`. Pruebas en `tests/recap.test.js`.
 
 ## El Leviatán y The Lurker son dos jefes (0.57.0)
 
@@ -1146,6 +1159,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 
 - En la 0.53.0: las cinco fases en navegador comparadas con los visores del autor (forma y color), sus salas de jefe, la rotura de un carámbano, las llamas, y el juego terminado abierto con doble clic; dibujarlas cuesta menos que *The Gullet*, que no ha cambiado. Los 51 grupos de pruebas. Sin comprobar: partida a mano, tarjeta gráfica real y sonidos de oído.
 - En la 0.55.0: las tres fases del Leviatán, el aliento dentro y fuera de la burbuja, el cruce, la sombra del fondo, la muerte y las corrientes del camino, en navegador; el juego terminado abierto con doble clic. 53 archivos de pruebas, 358 pruebas. El piloto automático llega al jefe en 2 de 8 partidas: las corrientes lo estrellan más que antes (el piloto no es un jugador).
+- En la 0.58.0: las dos pantallas en navegador, con teclado, con los dos capítulos hablados; la pausa de la historia con una pieza y con dieciséis. 55 archivos de pruebas, 375 pruebas.
 - En la 0.57.0: la lista de jefes y la de fases de *Developer*, y los dos combates (Leviatán y The Lurker) empezados desde ahí, con el juego terminado. 54 archivos de pruebas, 370 pruebas.
 - En la 0.56.1: comprar dos armas y una mejora con el juego terminado, y leer lo que dice Tikka y cómo la interrumpen. 54 archivos de pruebas, 369 pruebas.
 - En la 0.56.0: el taller en navegador, soñado, a bordo, al pasar y al final; comprar una mejora y un arma y volver con ellas; la ficha en vuelo y su contador; el juego terminado abierto con doble clic. 54 archivos de pruebas, 368 pruebas. Sin comprobar: partida a mano y el ritmo de las fichas con un jugador de verdad.
@@ -1195,6 +1209,10 @@ Lo que ya se juega está en «Modo historia, capítulos 1 y 2 (0.48.0)» y «Pun
 **Borrador del guion:** `docs/propuestas/guion-historia.md` (27-12), escrito a petición del autor **para que lo edite él. Solo está aprobado lo que figura en esta lista;** ni la trama ni los nombres lo están. El 27-12 pidió ver en el juego los dos capítulos escritos, para sentir cómo se juega; del 3 en adelante, esperar a que lo diga. Lo que queda por decidir son los nombres. **El jugador puede ponerle su propio nombre a su personaje o dejar el de defecto** (pedido por el autor el 27-12), cuando se escribe quién es el capitán: en la primera línea del diario, donde el otro hermano lo tacha enseguida. Va al principio y no en la casilla del muelle porque los nombres ya se dicen antes. Todos los diálogos que nombren a Kai o a Juno tienen que admitir el cambio. **Capítulo 1 completo:** `docs/propuestas/guion-capitulo-1.md` (27-12). **El tono de los hermanos está aprobado.** Lo que añade al brief va marcado como *Nuevo*. La llamada de la madre se quitó porque no hay retrato: ahora llama Hask, que lo tiene y reaparece en el capítulo 2. No meter personajes que hablen sin retrato.
 
 **Capítulo 2 completo:** `docs/propuestas/guion-capitulo-2.md` (27-12). **Aprobado que mentirle a Corvane salga gratis hoy y se pague en el capítulo 7;** al escribir el 7, la mentira se probó en un casco con dormidos, Corvane −3 y lo sabe toda la tripulación. Va en espejo: las mismas escenas y decisiones por los dos portales, defendidas por personas distintas. Propuestas mías, sin comentar todavía: la baliza falsa habla con la voz de Ivo (y nadie lo dice en el capítulo); el Devorador llama como llamó Hask, y se puede contestar. En el capítulo 2 nadie dice *Silence*: el nombre llega en el 3. **Antes de describir a alguien, mirar su retrato** (Hask lleva pañuelo rojo y chaqueta de cocina, sin letras).
+
+**Capítulo 3 completo, solo en papel:** `docs/propuestas/guion-capitulo-3.md` (30-12), *A Name for It*. **Está en español y no va al juego:** el autor lo imprimirá, lo corregirá y reescribirá en español; el inglés se hará a partir de su texto. Dos caminos (colmena y cristal). Son inventos míos, por mirar: Hask y el cristal, los dos sacos de grano y el abuelo de Odile, los 88 000 créditos por cabeza, la colonia Ya Casi, las notas al pie de Fourteen y la tarta. Tiene una lista de cinco cosas al final.
+
+**Tono de la historia (autor, 30-12):** algunas conversaciones de los capítulos 1 y 2 «suenan raras» y quiere algo de Pratchett, **que no es poner chistes:** ironía y absurdo para hablar de lo humano (confianza, conexión, megalómanos), quitar valor a la épica, cero chistes gratuitos, de un objeto pequeño a algo grande y de vuelta al cuerpo, y sin nombrar nunca el tema. Reglas y diagnóstico, al final de la sección 3 de `guion-personajes.md`. Los capítulos 1 y 2 no se han retocado.
 
 **Frases en vuelo, tres versiones por suceso** (pedido por el autor, 27-12; escena 2 del capítulo 1): la rápida, la que solo podría decir ese personaje y una en la que se le escapa lo que lleva dentro. Tienen que reflejar su ficha. La tercera sale una vez por capítulo y nunca la primera. Las de Kai, Juno y Fourteen antes del apagón están en el capítulo 1; **las del resto del reparto, en `docs/propuestas/guion-en-vuelo.md`** (747 frases de 22 voces y 16 piques entre ellos). Reglas propuestas: hablan tres por fase; la tercera pide relación +2; con −3 callan; nadie dice el nombre del jugador. Fourteen solo usa el gesto *neutral* hasta las 14:27.
 

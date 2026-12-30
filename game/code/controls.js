@@ -84,8 +84,15 @@ define(['exports'], (function (exports) { 'use strict';
     boxes.forEach((b, i) => { if (i === from) return; const gap = sign > 0 ? lo(b) - hi(a) : lo(a) - hi(b); if (gap < -4) return; const apart = Math.max(0, lo2(b) - hi2(a), lo2(a) - hi2(b)), off = Math.abs(lo2(b) + hi2(b) - lo2(a) - hi2(a)) / 2; if (flat && apart > 0) return; const score = Math.max(0, gap) + apart * 2 + off * .3; if (score < least) { least = score; best = i; } });
     return best >= 0 ? best : (from + sign + boxes.length) % boxes.length;
   }
+  // Something to read that does not fit is moved with the directions while it is the chosen thing. `roll` is true when it has moved.
+  const long = b => b.scrollHeight > b.clientHeight + 4 || b.scrollWidth > b.clientWidth + 4, STEP = .4;
+  function roll(b, dir) {
+    const flat = dir === 'left' || dir === 'right', sign = dir === 'right' || dir === 'down' ? 1 : -1, at = flat ? b.scrollLeft : b.scrollTop, most = flat ? b.scrollWidth - b.clientWidth : b.scrollHeight - b.clientHeight; if (sign > 0 ? at >= most - 2 : at <= 2) return false;
+    // Held down, each step starts from where the one before was going.
+    const now = performance.now(), from = now - (b.rolled || -1e9) < 300 ? b.aimed : at; b.rolled = now; b.aimed = Math.max(0, Math.min(most, from + sign * (flat ? b.clientWidth : b.clientHeight) * STEP)); b.scrollTo({ [flat ? 'left' : 'top']: b.aimed, behavior: 'smooth' }); return true;
+  }
   function moveFocus(root, dir) {
-    const all = [...root.querySelectorAll('button:not(:disabled)')].filter(b => b.offsetWidth); if (!all.length) return; const at = all.indexOf(document.activeElement), to = at < 0 ? root.querySelector('button.main:not(:disabled)') || all[0] : all[nearest(at, all.map(b => b.getBoundingClientRect()), dir)]; to.focus({ preventScroll: true }); to.scrollIntoView({ block: 'nearest' });
+    const all = [...root.querySelectorAll('button:not(:disabled),[data-roll]')].filter(b => b.offsetWidth && (b.matches('button') || long(b))); if (!all.length) return; const at = all.indexOf(document.activeElement), to = at < 0 ? root.querySelector('button.main:not(:disabled)') || all[0] : all[nearest(at, all.map(b => b.getBoundingClientRect()), dir)]; to.focus({ preventScroll: true }); to.scrollIntoView({ block: 'nearest' });
   }
   function pressFocus(root) { const b = document.activeElement; if (b?.closest?.('button') && root.contains(b)) { b.click(); return; } moveFocus(root, 'down'); }
 
@@ -149,5 +156,6 @@ define(['exports'], (function (exports) { 'use strict';
   exports.hushGestures = hushGestures;
   exports.moveFocus = moveFocus;
   exports.pressFocus = pressFocus;
+  exports.roll = roll;
 
 }));
