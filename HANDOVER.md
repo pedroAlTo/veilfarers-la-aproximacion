@@ -227,7 +227,7 @@ Pedido por el autor el 30-12: que en el modo historia, **cada vez que te matan, 
 El autor: «no metiste leviatán como boss en dev mode» y «no sustituye al pez abisal, es un boss distinto». **No volver a quitar un jefe para poner otro.**
 
 - **Abyssal Trench vuelve como fase propia, la trece,** con *The Lurker*: el arrecife del autor (0.54.0), sin corrientes. *Hydros Prime* se queda con las corrientes y el Leviatán. Comparten piezas (`art: '11'`), así que cada fase tiene ahora un `id` (`'11'` y `'trench'` en `THEMES`); se busca por `id`, no por `art`.
-- **La nave *Abyss* se gana otra vez con The Lurker.** Quien la ganó con el Leviatán (0.55 y 0.56) la conserva (`HEIRS`). **El Leviatán aún no da nave:** no hay arte de esa nave, y no se inventa.
+- **La nave *Abyss* se gana otra vez con The Lurker.** Quien la ganó con el Leviatán (0.55 y 0.56) la conserva (`HEIRS`). **El Leviatán no da nave, por ahora** (decidido por el autor el 30-12). Si más adelante manda el arte, se añade en `PRIZES`.
 - **Modo Classic:** trece fases. *Abyssal Trench* va la sexta, donde estaba hasta la 0.54, y *Hydros Prime* cierra el recorrido: ninguna otra cambia de número ni de dureza. El último escalón de `tough` y `hard` sigue la misma progresión. En la clasificación, `all` dice si se llegó al final; las partidas de cuando eran doce se siguen leyendo bien.
 - **Pantalla *Developer*:** el Leviatán ya estaba en la lista, pero con la cara del pez abisal y debajo solo «Slipstream». Ahora los jefes van en tres grupos (regiones, laterales, otros), cada lateral dice su fase y el Leviatán tiene su retrato (`boss-hydros.webp`, sus propias piezas montadas por `leviathan-show.js` y reducidas).
 - El texto de llegada de *Abyssal Trench* es nuevo («There is one light down here, and it is moving.»), porque el suyo lo usa Hydros Prime.
@@ -1152,7 +1152,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - En la 0.54.0: las cuatro fases y el desguace en su sitio nuevo, en navegador, comparados en forma y color con los visores del autor; cada mecanismo en tres momentos; las cinco salas de jefe; el juego terminado abierto con doble clic. Los 52 grupos de pruebas. Sin comprobar: partida a mano, tarjeta gráfica real y sonidos de oído.
 
 ## Pendiente
-- **Evaluar la 0.55.0 con el autor:** lo que frenan y empujan las corrientes (`CURRENT.rush`), el Leviatán entero (`src/data/leviathan.js`). Y si el Leviatán debe dar una nave, y con qué arte.
+- **Evaluar la 0.55.0 con el autor:** lo que frenan y empujan las corrientes (`CURRENT.rush`), el Leviatán entero (`src/data/leviathan.js`).
 - **Evaluar la 0.54.0 con el autor:** la dureza de los mecanismos (`has` en `lane.js`, `MOUNT`) y las zarzas.
 - **Evaluar la 0.56.0 con el autor:** el tono de las charlas y los precios (`BENCH`, `ARMS_COST`, `TOKENS`).
 - **Anotado el 30-12, no hacer todavía:** un capítulo en Hydros Prime. El artefacto se queda sin energía, el confidente los manda a por una perla, un medidor nuevo los protege de las corrientes hasta que se gasta (después, una corriente mata), Tikka adapta la nave y al irse aparece el Leviatán. Sus palabras y lo que falta por decidir, en `docs/propuestas/guion-historia.md`, al final del apartado 9.
