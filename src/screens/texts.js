@@ -11,7 +11,9 @@ const LIST = [
   ['places', [...STAGES, ...THEMES, DEEP], ['name', 'text']], ['places', DARES, ['name', 'text']], ['places', all(MISSIONS), ['name', 'text', 'goal']], ['places', all(EVENTS), ['name']], ['places', all(FOES), ['boss']],
   ['words', [FOUND_WORDS, WRECK_WORDS, ...all(LOGS).map(l => [l].flat()), LOGS], null], ['people', all(CAST), ['name']], ['people', [VOICES], null], ['people', CHAPTERS, null],
 ];
-const slots = []; for (const [section, list, keys] of LIST) for (const o of list) if (o) for (const k of keys || Object.keys(o)) if (typeof o[k] === 'string' && o[k]) slots.push({ section, o, k, en: o[k], proper: k === 'name' || !keys });
+// The ship of House Valerius and an evolution share their name in English and not in Spanish: the note tells them apart.
+const NOTES = new Map([[SHIPS.valerius, '§ship']]);
+const slots = []; for (const [section, list, keys] of LIST) for (const o of list) if (o) for (const k of keys || Object.keys(o)) if (typeof o[k] === 'string' && o[k]) slots.push({ section, o, k, en: o[k] + (k === 'name' && NOTES.get(o) || ''), proper: k === 'name' || !keys });
 // Everything that has to be translated from here, as [section, text]. Numbers go out of whatever is not a name.
 export function everything() {
   const out = slots.map(q => [q.section, q.proper ? q.en : mould(q.en)]); for (const id in SHIPS) out.push(['ships', ownName(id)]); for (const c of rise) for (const s of c.say || []) if (s) for (const part of s.split(', ')) out.push(['gear', mould(part)]); return out;

@@ -103,7 +103,7 @@ Naves del autor con alabeo, nuevas o para cambiar el dibujo de una: `python3 -I 
 
 `node tests/bot.js 1 8 1 1 vanguard`: el piloto automático juega las semillas 1 a 8. Con el cuarto número a 0 elige las mejoras al azar; el último dato es la nave.
 
-**Textos e idiomas.** Todo lo que se lee en una pantalla se escribe dentro de `tr('…')`, con la frase entera. `npm run textos` cuenta lo que falta en cada idioma y `npm run textos es` prepara su tabla para rellenarla. **El español está hecho menos la historia:** se pone en *Developer → Language → Español* y se corrige en `src/lang/es.js`. Un texto nuevo necesita también su frase en español, o `npm test` avisa. Para ver qué se escapa y si cabe, *Developer → Language → Test*. Los detalles, en [HANDOVER.md](HANDOVER.md), en *Idiomas*.
+**Textos e idiomas.** Todo lo que se lee en una pantalla se escribe dentro de `tr('…')`, con la frase entera. `npm run textos` cuenta lo que falta en cada idioma y `npm run textos es` prepara su tabla para rellenarla. **El español está hecho menos la historia:** se pone en *Developer → Language → Español* y se corrige en `src/lang/es.js`. Un texto nuevo necesita también su frase en español, o `npm test` avisa. Si dos cosas se llaman igual en inglés y distinto en otro idioma, se separan con una nota: `Pearl Crown§ship`. Para ver qué se escapa y si cabe, *Developer → Language → Test*. Los detalles, en [HANDOVER.md](HANDOVER.md), en *Idiomas*.
 
 Un objeto nuevo necesita su dibujo en `src/draw/`. Si le falta, la partida sigue y el error sale en la consola del navegador; la imagen ya no se congela.
 
