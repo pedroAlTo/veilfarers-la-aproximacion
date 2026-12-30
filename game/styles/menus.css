@@ -1,6 +1,8 @@
 /* The screens outside the action. Their pieces are in kit.css. */
 #menu{position:fixed;inset:0;display:flex;align-items:center;padding:24px;overflow:auto;touch-action:pan-y;overscroll-behavior:contain}#menu.play{display:none}#menu.shop{background:#08111acc;justify-content:center}
 .go{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:20px 0}
+/* The way to the first screen, where there is neither a bar nor a card to put it in. */
+#menu button.corner,#menu.kit button.corner{position:fixed;z-index:2;left:2.4rem;top:2.4rem;margin:0}
 /* Behind them, the hangar. */
 #menu.kit{background:linear-gradient(#020812b8,#020812d9),url(../art/interface/workshop.webp) center/cover #02060b}#menu.title{background:#02060b}#menu.kit.pause{background:radial-gradient(ellipse,#06142390,#01050ae0)}#menu.kit:is(.over,.win){background:radial-gradient(ellipse,#061423b0,#01050ac0)}
 .deck{position:relative;display:flex;flex-direction:column;width:min(100%,178rem);height:100%;margin:auto;padding:3rem 5.2rem;gap:2rem}

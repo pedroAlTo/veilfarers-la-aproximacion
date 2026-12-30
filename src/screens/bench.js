@@ -28,7 +28,7 @@ export function createBenchScreen(ui) {
   return {
     // `how`: 'lost', when the ship has been lost, or 'across', between two regions. `then`: what comes after it.
     open(why, after) { S = ui.g.tale; how = why; then = after; shelf = 0; shown = 'hull'; con.clear(); turn = 0; warm(['kryllian', 'kryllian-holo', 'hero', 'heroine', 'kryx', 'synthetic', 'console']); talk(); },
-    leave() { const f = then; then = null; f?.(); }, next, get talking() { return !!left.length; }, get shelf() { return shelf; }, set shelf(n) { shelf = n; shown = ware()[n][0]; }, get shown() { return shown; }, set shown(id) { shown = id; },
+    leave() { const f = then; then = null; f?.(); }, next, get how() { return how; }, get talking() { return !!left.length; }, get shelf() { return shelf; }, set shelf(n) { shelf = n; shown = ware()[n][0]; }, get shown() { return shown; }, set shown(id) { shown = id; },
     // They come in order, by how many of that kind there are already.
     buy(id) { const ok = W.buy(id), kind = OF[id] || 'arm'; if (ok) one(FITTED[kind], (kind === 'arm' ? W.opened.length : Object.keys(OF).filter(k => OF[k] === kind).reduce((n, k) => n + W.level(k), 0)) - 1); else one(SHORT, turn++); ui.audio.play({ type: ok ? 'perk' : 'locked' }); return ok; },
     html() {

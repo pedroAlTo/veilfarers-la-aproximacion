@@ -4378,6 +4378,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   exports.muzzle = muzzle;
   exports.needFor = needFor;
   exports.newGame = newGame;
+  exports.pack = pack;
   exports.poseOf = poseOf;
   exports.poseOf$1 = poseOf$3;
   exports.press = press;

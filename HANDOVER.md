@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.61.2**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.62.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con trece escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 96 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), los dos primeros capítulos del modo historia, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -23,6 +23,7 @@ No se cambian sin que lo pida.
 - Sprites 2D de alta calidad con el estilo de las láminas de `art/`: la forma define el objeto y las líneas están bien delimitadas. Sin aspecto 3D y sin bloques homogéneos.
 - **La interfaz es el kit del autor** (`art/interfaz-kit/`): metal, cristal oscuro, cian para lo encendido y ámbar para lo elegido, igual fuera y dentro de la partida. Sigue sus ejemplos de menú, hangar, taller, mejoras, marcador y pausa. **Única excepción: la elección de objetos** (cartas azul, morada, dorada y diamante, con su ruleta) se queda como estaba. Lo pidió dos veces. Sustituye a los dos estilos de la 0.9.2 y la 0.10.
 - **Letras:** *Cinzel* en los títulos, *Michroma* en los botones y *Smooch Sans* en el resto. Smooch Sans sustituye a Sansation, que pidió antes.
+- **Salida siempre a la vista (0.62.0):** «siempre, desde cualquier sitio, se tiene que poder volver a la pantalla principal». Ver «Volver a la pantalla principal».
 - El móvil no es prioritario: no gastar esfuerzo en él.
 - Escenarios e iconos salen de los paquetes del autor (Fases, Suelo y Arsenal).
 - La nave roja es la de los jugadores. Al girar, la nave se voltea de golpe.
@@ -199,6 +200,17 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - El efecto no actúa en el Slipstream, como las evoluciones; el daño extra sí.
 - Las naves que salen con el arma evolucionada tienen el efecto desde el principio.
 - Se explica en el hangar, al desbloquear la nave y en la carta de mejora. Primeros números: el autor los afinará.
+
+## Volver a la pantalla principal (0.62.0)
+
+«Siempre, desde cualquier sitio, se tiene que poder volver a la pantalla principal.» Todas las pantallas llevan ahora un botón *Main screen* («Pantalla principal»).
+
+- **Lo pone `src/screens/way-out.js` al enseñar cada pantalla,** si no lo trae ya: al lado de *Back*, en la barra del taller de Tikka, entre los botones de una tarjeta o, si no hay nada de eso (mejoras, diario), en la esquina de arriba a la izquierda. Una pantalla nueva lo tiene sin hacer nada; `tests/way-out.test.js` lo comprueba en todas.
+- **No lo llevan** (`MOMENTS`): la portada, la partida en marcha (está la pausa), las animaciones de unos segundos que cualquier tecla salta, y las dos preguntas de confirmación, que tienen su propia salida.
+- **Con una partida a medias pregunta antes** (*Abort mission?*). Fuera de ella sale directamente (`goHome` en `main.js`).
+- **Nada se pierde:** una historia se guarda en el punto en el que está (`tales.arrived`), o rebobinada si la nave había caído (`tales.rewind`), y una puntuación del modo clásico sin firmar se firma con las letras que hubiera.
+- En las mejoras, Escape y el botón B del mando también preguntan; si se dice que no, vuelven las mismas cartas.
+- En la pausa, el botón se llama ahora *Main screen* en vez de *Abort mission* o *Leave*.
 
 ## El taller de Tikka (0.56.0)
 
@@ -602,7 +614,7 @@ Pedido por el autor. Sustituye a los topes 5 y 10 y a las ganancias 1/2/3/5 de v
 - **Embestida de la reina** (`danger` en `draw/queen-show.js`): franja roja con rayas de peligro, DANGER y flechas que corren hacia donde va a volar, y una señal en el lado por el que entra.
 - **The Bastion:** flechas verdes hacia la zona del escáner mientras está abierta y la nave está fuera (`scan` en `draw/rig-show.js`). Excepción a «nada explica cómo se vence a un jefe».
 - **The Trench** (`devour` en `rules/rigs.js`): con todas las medusas muertas aspira la nave sin escape posible, y entrar así no hace ningún daño. Sustituye a «puedes no hacerlo» de la 0.31. En la primera fase sigue igual, con su golpe.
-- **Abort mission**, en la pausa, con confirmación: termina la partida, conserva lo ganado y vuelve a la pantalla principal (`abort` en `main.js`).
+- **Salir de la partida**, en la pausa (*Main screen* desde la 0.62.0; antes *Abort mission*), con confirmación: termina la partida, conserva lo ganado y vuelve a la pantalla principal (`abort` en `main.js`).
 - Con las armas al nivel 1 y 2, las misiones de destruir cosas grandes (*Rifts*, *Sabotage*) se le hacen muy largas al piloto, hasta 15 minutos; `events.test.js` las prueba ahora con armas de media partida.
 - **Probado:** todas las pruebas, con `climb.test.js` nuevo; fotos en navegador de cada cosa. Sin probar en una GPU real ni con mando físico. `docs/evoluciones` sigue con la escala antigua.
 
@@ -1187,6 +1199,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 
 - En la 0.53.0: las cinco fases en navegador comparadas con los visores del autor (forma y color), sus salas de jefe, la rotura de un carámbano, las llamas, y el juego terminado abierto con doble clic; dibujarlas cuesta menos que *The Gullet*, que no ha cambiado. Los 51 grupos de pruebas. Sin comprobar: partida a mano, tarjeta gráfica real y sonidos de oído.
 - En la 0.55.0: las tres fases del Leviatán, el aliento dentro y fuera de la burbuja, el cruce, la sombra del fondo, la muerte y las corrientes del camino, en navegador; el juego terminado abierto con doble clic. 53 archivos de pruebas, 358 pruebas. El piloto automático llega al jefe en 2 de 8 partidas: las corrientes lo estrellan más que antes (el piloto no es un jugador).
+- En la 0.62.0: ida y vuelta desde cada pantalla en navegador (portada, hangar, taller, colección, regiones, historia, mejoras, pausa y las pantallas que se abren desde ella, final, clásico sin firmar, taller de Tikka y diario); 59 ficheros y 400 pruebas.
 - En la 0.61.2: la nave *Reverie* / *Ensoñación* en el hangar del juego terminado, en los dos idiomas; 58 ficheros y 398 pruebas.
 - En la 0.61.0: el juego en español en navegador a 1280 × 720 (portada, mandos, hangar, taller, regiones, dificultad, historia, colección con todo descubierto, las cuatro pantallas de mejoras, pausa, final, clásico, fase lateral, jefe, diario y taller de Tikka), sin textos cortados; la ficha de las 96 naves, medida en inglés y en español a 720p y 1080p; el camino *Developer → Language → Español*, volver a la portada y recargar; 58 ficheros y 397 pruebas. **No probado:** una partida entera a mano en español, y que lo lea otra persona.
 - En la 0.60.0: todas las pantallas del juego en la lengua de prueba (portada, mandos, hangar, taller, fases, dificultad, historia, colección, mejoras, pausa, final, modo clásico, un jefe, visor, diario, árbol y taller de Tikka), sin textos sueltos ni cortados; el juego terminado, en inglés y en la de prueba; 58 ficheros y 396 pruebas. **No probado:** ningún idioma de verdad.
