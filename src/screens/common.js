@@ -9,6 +9,8 @@ export const desktop = / Electron\//.test(globalThis.navigator?.userAgent || '')
 export const time = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 export const cores = n => tr('{n} {n:core|cores}', { n });
 // The pieces of the kit that several screens share: a row of lights, the scope with something in it, and the bar on top.
+// The name on a tile: a long one takes two lines, in a smaller letter, and leaves room for what goes below.
+export const label = name => `<b${name.length > 17 ? ' class="long"' : ''}>${name}</b>`;
 export const ticks = (n, max) => `<span class="ticks">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(Math.max(0, max - n))}</span>`;
 export const scope = inside => `<div class="scope"><i></i>${inside}</div>`;
 export const bank = n => `<p class="bank"><i class="gem"></i>${tr('<b>{n}</b> {n:core|cores}', { n })}</p>`;

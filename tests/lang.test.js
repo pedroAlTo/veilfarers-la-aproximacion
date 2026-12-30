@@ -12,8 +12,8 @@ import { tr, stat, speakIn, guess, first, mould, num, pct, LANGS, READY, TRIAL }
 import * as D from '../src/data/index.js';
 import { story, words, say, stepTale } from '../src/rules/tale.js';
 const { dress } = await import('../src/screens/texts.js'), TABLES = { es, pl, de, fr, ja };
-// With some texts of its own, which are taken away again.
-function lend(id, more, run) { const was = { ...TABLES[id] }; Object.assign(TABLES[id], more); speakIn(id); try { run(); } finally { speakIn('en'); for (const k in more) if (k in was) TABLES[id][k] = was[k]; else delete TABLES[id][k]; } }
+// A language with only these texts, so that what is already translated does not matter here. Afterwards it is left as it was.
+function lend(id, only, run) { const T = TABLES[id], was = { ...T }, fill = q => { for (const k in T) delete T[k]; Object.assign(T, q); }; fill(only); speakIn(id); try { run(); } finally { speakIn('en'); fill(was); } }
 
 test('Lo que no está traducido se ve en inglés, con sus huecos rellenos', () => {
   assert.equal(tr('Start game'), 'Start game'); assert.equal(tr('Level {n}', { n: 1200 }), 'Level 1,200'); assert.equal(tr('Open§region'), 'Open'); assert.equal(tr('{who} waits', {}), '{who} waits');
@@ -63,4 +63,5 @@ test('Las traducciones que hay encajan con sus textos', async () => {
     assert.ok(all.has(text), `${id}: ya no está en el juego: ${text}`); if (!said) continue; const has = gaps(text); for (const g of gaps(said)) assert.ok(has.has(g) || STORY.includes(g), `${id}: {${g}} no existe en: ${text}`); for (const g of has) assert.ok(gaps(said).has(g), `${id}: falta {${g}} en: ${said}`); assert.equal(tags(said), tags(text), `${id}: etiquetas de: ${text}`); assert.ok(!said.includes('"'), `${id}: comillas rectas en: ${said}`);
   }
 });
+test('El español tiene todo menos la historia', async () => assert.deepEqual([...await collect()].filter(([t, q]) => q.section !== 'story' && !es[t]).map(([t]) => t), []));
 test('Una lengua solo se ofrece cuando está entera', async () => { const all = await collect(); for (const id of READY) { assert.ok(id in LANGS); if (id !== 'en') assert.deepEqual([...all.keys()].filter(t => !TABLES[id][t]), [], id); } assert.ok(READY.includes('en')); });

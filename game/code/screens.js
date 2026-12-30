@@ -33,6 +33,8 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
   const time = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const cores = n => lang.tr('{n} {n:core|cores}', { n });
   // The pieces of the kit that several screens share: a row of lights, the scope with something in it, and the bar on top.
+  // The name on a tile: a long one takes two lines, in a smaller letter, and leaves room for what goes below.
+  const label = name => `<b${name.length > 17 ? ' class="long"' : ''}>${name}</b>`;
   const ticks = (n, max) => `<span class="ticks">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(Math.max(0, max - n))}</span>`;
   const scope = inside => `<div class="scope"><i></i>${inside}</div>`;
   const bank = n => `<p class="bank"><i class="gem"></i>${lang.tr('<b>{n}</b> {n:core|cores}', { n })}</p>`;
@@ -58,7 +60,7 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
     return { html: () => `<div class="deck">${bar(lang.tr('Hangar'), lang.tr('{n} / {all} ships available', { n: FLEET.filter(log.open).length, all: FLEET.length }), 'home', log.totals.cores)}<div class="split"><div class="grid bays" data-scroll role="group" aria-label="${lang.tr('Ship')}">${FLEET.map(tile).join('')}</div><aside class="glass dossier"${!log.open(ui.shown) && data.SHIPS[ui.shown].secret ? '' : ` data-tier="${data.SHIPS[ui.shown].tier}"`}>${sheet(ui.shown)}</aside></div></div>` };
   }
 
-  const version = "0.60.0";
+  const version = "0.61.0";
 
   // The first screen, over the hangar, and how to play.
   function createTitle(ui) {
@@ -87,7 +89,7 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
   const ALL = Object.keys(data.PERKS);
   function createWorkshop(ui) {
     const { log } = ui; let shown = ALL[0], sure = false;
-    const tile = id => { const p = data.PERKS[id], n = log.level(id), c = log.cost(id); return `<button data-tier="${data.perkGrade(id)}" data-pick="${id}" class="tile unit${c ? c > log.totals.cores ? ' far' : '' : ' full'}" aria-pressed="${id === shown}" aria-label="${lang.tr('{name}, level {n} of {max}. {text}.', { name: p.name, n, max: p.max, text: p.say })} ${c ? lang.tr('Costs {price}', { price: cores(c) }) : lang.tr('Complete')}">${ui.icon(id, 'perk-')}<span><b>${p.name}</b>${ticks(n, p.max)}</span><em>${c ? `${c}<i class="gem"></i>` : lang.tr('Max')}</em></button>`; };
+    const tile = id => { const p = data.PERKS[id], n = log.level(id), c = log.cost(id); return `<button data-tier="${data.perkGrade(id)}" data-pick="${id}" class="tile unit${c ? c > log.totals.cores ? ' far' : '' : ' full'}" aria-pressed="${id === shown}" aria-label="${lang.tr('{name}, level {n} of {max}. {text}.', { name: p.name, n, max: p.max, text: p.say })} ${c ? lang.tr('Costs {price}', { price: cores(c) }) : lang.tr('Complete')}">${ui.icon(id, 'perk-')}<span>${label(p.name)}${ticks(n, p.max)}</span><em>${c ? `${c}<i class="gem"></i>` : lang.tr('Max')}</em></button>`; };
     function sheet(id) {
       const p = data.PERKS[id], n = log.level(id), c = log.cost(id), short = c - log.totals.cores;
       return `<small>${lang.tr('Workshop')} / ${String(ALL.indexOf(id) + 1).padStart(2, '0')}<b class="rung">${lang.tr('Tier {n}', { n: data.ROMAN[data.perkGrade(id)] })}</b></small>${scope(ui.icon(id, 'perk-'))}<h2>${p.name}</h2><div class="facts"><p>${p.max > 1 ? lang.tr('{what} per level', { what: p.say }) : p.say}</p>${ticks(n, p.max)}<small>${lang.tr('Level {n} / {max}', { n, max: p.max })}</small></div><div class="go">${!c ? `<button disabled>${lang.tr('Complete')}</button>` : short > 0 ? `<button disabled>${lang.tr('Need {price} more', { price: cores(short) })}</button>` : `<button data-perk="${id}">${lang.tr('Buy level {n}: {price}', { n: n + 1, price: cores(c) })}</button>`}</div>`;
@@ -806,7 +808,7 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
     function talk() { const book = (awake() ? story.AWAKE : story.DREAM)[how], key = (awake() ? 'awake-' : 'dream-') + how, n = (S.visits ||= {})[key] || 0, c = { bought: W.bought }; S.visits[key] = n + 1; const flat = l => Array.isArray(l) ? [l] : !l.when || l.when(c) ? l.lines.flatMap(flat) : []; speak(book[n && book.length > 1 ? 1 + (n - 1) % (book.length - 1) : 0].flatMap(flat)); }
     function tile(id) {
       const p = what(id), c = W.cost(id), up = id in data.BENCH, n = up ? W.level(id) : 0, max = up ? data.BENCH[id][0] : 1;
-      return `<button data-tier="${grade(id)}" data-ware="${id}" class="tile unit${c ? c > W.tokens ? ' far' : '' : ' full'}" aria-pressed="${id === shown}" aria-label="${p.name}. ${c ? lang.tr('Costs {price}', { price: coins(c) }) : lang.tr('Yours')}">${p.icon}<span><b>${p.name}</b>${up ? ticks(n, max) : `<small>${lang.tr('Tier {n}', { n: data.ROMAN[p.tier] })}</small>`}</span><em>${c ? price(c) : lang.tr(up ? 'Max' : 'Yours')}</em></button>`;
+      return `<button data-tier="${grade(id)}" data-ware="${id}" class="tile unit${c ? c > W.tokens ? ' far' : '' : ' full'}" aria-pressed="${id === shown}" aria-label="${p.name}. ${c ? lang.tr('Costs {price}', { price: coins(c) }) : lang.tr('Yours')}">${p.icon}<span>${label(p.name)}${up ? ticks(n, max) : `<small>${lang.tr('Tier {n}', { n: data.ROMAN[p.tier] })}</small>`}</span><em>${c ? price(c) : lang.tr(up ? 'Max' : 'Yours')}</em></button>`;
     }
     function sheet(id) {
       const p = what(id), c = W.cost(id), up = id in data.BENCH, n = up ? W.level(id) : 0, short = c - W.tokens, also = up ? ui.log.level(id) : 0;

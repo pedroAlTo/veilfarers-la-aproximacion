@@ -9,7 +9,7 @@ import { parseAst } from 'rollup/parseAst';
 const ROOT = resolve(import.meta.dirname, '..'), at = (...p) => resolve(ROOT, ...p), read = f => readFileSync(at(f), 'utf8');
 registerHooks({ load(url, context, next) { return url.endsWith('.json') ? { format: 'module', shortCircuit: true, source: 'export default ' + readFileSync(new URL(url), 'utf8') } : next(url, context); } });
 const files = dir => readdirSync(at('src', dir)).filter(f => f.endsWith('.js')).map(f => `src/${dir}/${f}`), CODE = ['src/main.js', ...['screens', 'draw', 'controls', 'rules', 'story', 'data'].flatMap(files)];
-// Only for the author: they stay in English.
+// Only for the author: what they show stays in English, except what goes through `tr`.
 const OWN = ['src/screens/developer.js', 'src/screens/speed.js', 'src/screens/studio.js', 'src/draw/bench.js', 'src/rules/trial.js'];
 const CALLS = ['tr', 'stat', 'words'], children = n => Object.values(n).flatMap(v => Array.isArray(v) ? v : [v]).filter(v => v && typeof v.type === 'string');
 const isCall = n => n.type === 'CallExpression' && n.callee.type === 'Identifier' && CALLS.includes(n.callee.name);
@@ -25,7 +25,7 @@ const spoken = (n, path) => { if (n.type === 'Property' && (n.key.name || n.key.
 export async function collect() {
   const all = new Map(), put = (section, text, note = '') => { if (text && !all.has(text)) all.set(text, { section, note }); };
   for (const [, , text, , label, title] of read('index.html').split('<body>')[1].matchAll(/(data-tr>([^<]+)<)|((?:aria-label="([^"]+)")|(?:title="([^"]+)"))/g)) put('screens', text || label || title);
-  for (const f of CODE) if (!OWN.includes(f)) (function walk(n) { if (isCall(n)) for (const t of texts(n.arguments[0]) || []) put(f.split('/')[1] === 'story' ? 'story' : 'screens', t); children(n).forEach(walk); })(parseAst(read(f)));
+  for (const f of CODE) (function walk(n) { if (isCall(n)) for (const t of texts(n.arguments[0]) || []) put(f.split('/')[1] === 'story' ? 'story' : 'screens', t); children(n).forEach(walk); })(parseAst(read(f)));
   for (const f of files('story')) (function walk(n, path) { spoken(n, path).forEach(([t, who]) => put('story', t, who)); const key = n.type === 'Property' && (n.key.name || n.key.value), here = key && !['lines', 'left', 'ask'].includes(key) ? [...path, key] : path; children(n).forEach(c => walk(c, here)); })(parseAst(read(f)), []);
   await import(at('src/rules/game.js')); const { everything } = await import(at('src/screens/texts.js')); for (const [section, text] of everything()) put(section, text);
   return all;

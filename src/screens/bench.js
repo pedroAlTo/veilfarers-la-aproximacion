@@ -4,7 +4,7 @@ import { DREAM, AWAKE, FITTED, SHORT, OF } from '../story/bench.js';
 import { CAST } from '../story/cast.js';
 import { warm } from '../draw/comms.js';
 import { panel, createConsole } from './console.js';
-import { ticks, scope } from './common.js';
+import { label, ticks, scope } from './common.js';
 import { tr } from '../lang/index.js';
 const grade = id => id in BENCH ? perkGrade(id) : gradeOf(id);
 export function createBenchScreen(ui) {
@@ -18,7 +18,7 @@ export function createBenchScreen(ui) {
   function talk() { const book = (awake() ? AWAKE : DREAM)[how], key = (awake() ? 'awake-' : 'dream-') + how, n = (S.visits ||= {})[key] || 0, c = { bought: W.bought }; S.visits[key] = n + 1; const flat = l => Array.isArray(l) ? [l] : !l.when || l.when(c) ? l.lines.flatMap(flat) : []; speak(book[n && book.length > 1 ? 1 + (n - 1) % (book.length - 1) : 0].flatMap(flat)); }
   function tile(id) {
     const p = what(id), c = W.cost(id), up = id in BENCH, n = up ? W.level(id) : 0, max = up ? BENCH[id][0] : 1;
-    return `<button data-tier="${grade(id)}" data-ware="${id}" class="tile unit${c ? c > W.tokens ? ' far' : '' : ' full'}" aria-pressed="${id === shown}" aria-label="${p.name}. ${c ? tr('Costs {price}', { price: coins(c) }) : tr('Yours')}">${p.icon}<span><b>${p.name}</b>${up ? ticks(n, max) : `<small>${tr('Tier {n}', { n: ROMAN[p.tier] })}</small>`}</span><em>${c ? price(c) : tr(up ? 'Max' : 'Yours')}</em></button>`;
+    return `<button data-tier="${grade(id)}" data-ware="${id}" class="tile unit${c ? c > W.tokens ? ' far' : '' : ' full'}" aria-pressed="${id === shown}" aria-label="${p.name}. ${c ? tr('Costs {price}', { price: coins(c) }) : tr('Yours')}">${p.icon}<span>${label(p.name)}${up ? ticks(n, max) : `<small>${tr('Tier {n}', { n: ROMAN[p.tier] })}</small>`}</span><em>${c ? price(c) : tr(up ? 'Max' : 'Yours')}</em></button>`;
   }
   function sheet(id) {
     const p = what(id), c = W.cost(id), up = id in BENCH, n = up ? W.level(id) : 0, short = c - W.tokens, also = up ? ui.log.level(id) : 0;
