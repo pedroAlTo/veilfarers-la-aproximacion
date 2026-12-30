@@ -1,7 +1,10 @@
 // Hydros Prime, the side stage of the sea, and the Leviathan that waits at its end (rules/lane-sea.js, rules/lane-leviathan.js), both as their author asked. How its pieces hang together is in leviathan-rig.js.
 // The currents. `band`: how near the middle of one the ship has to be, in units; `rush`: what crossing it makes of its speed, one of these at random, never the same twice; `again`: seconds until it changes inside; `ease`: how fast it takes hold.
 // `long`, `amp`, `lean`: of those of the way. `v`: how fast they cross the hall of the boss, up or down, and `every`: seconds between two of them, in its second phase and in its third.
-export const CURRENT = { band: 40, rush: [.16, .28, 2.3, 3], again: 1.3, ease: 9, long: [820, 1160], amp: [34, 58], lean: .05, v: 58, every: [2.5, 4.4] };
+export const CURRENT = { band: 40, rush: [.16, .28, 2.3, 3], again: 1.3, ease: 9, long: [700, 1040], amp: [34, 58], lean: .05, v: 58, every: [2.5, 4.4],
+  // As the author asked, now and then there is a way without them. `gap`: half of the opening that some have, and how much of its edges only looks like current; `side`: how near the ceiling or the floor go those that leave the other side free, in parts of the room.
+  // In the hall: where the opening of each one is, from the middle of the screen, least and most, how much further than that of the last one, at most (`step`), and after how many of them there is a rest, and how long (`lull`).
+  gap: [125, 60], side: [.2, .3], open: [-350, 60], step: 135, lull: [3, 5] };
 // `z`: units for each pixel of its sheet. `lift`: how far it raises its head to breathe, in radians. `mid`, `size`: the middle of what is seen of it, from that hinge, and its width and height. `hold`: where the hinge of its jaw is, from the middle of the screen, and `sway`, how much it rocks. `follow`: how fast it looks for the row of the ship. `range`: how far from the middle it goes.
 // `rest`: seconds between two of its moves, in its first phase and in its last one. `share`: life left when it changes phase. `eye`, `hinge`: radius of what can be hurt; the hinge, only with its mouth open more than `gape`, and there each blow counts `deep` times.
 export const LEVIATHAN = {

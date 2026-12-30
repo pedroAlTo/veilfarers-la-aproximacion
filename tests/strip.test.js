@@ -1,4 +1,4 @@
-// The four side stages that are one drawing from end to end (the ice, the forge, the hive and the scrapyard): their way, and the hook and the magnet of the last one.
+// The side stages that are one drawing from end to end: their way, and the hook and the magnet of the last one.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, step, stats } from '../src/rules/game.js';
@@ -15,8 +15,8 @@ const until = (g, o, s, ask = {}, most = 6) => { for (let i = 0; i < most * 60 &
 // The ship stands still in front of the hook until it is caught.
 const caught = (side, seed) => { const all = face(side, seed), { g, o } = all; g.lane.guard = 1; assert.ok(until(g, o, 'hold'), 'a quien no se mueve lo atrapa'); return all; };
 
-test('las nueve fases en tira son un solo dibujo: el suelo y el techo del autor, con sitio siempre y la sala del jefe despejada', () => {
-  assert.deepEqual(FOUR.map(t => t.id), ['01', '05', '06', '07', '09', '10', '11', 'trench', '12']); for (const t of FOUR) { const T = STRIPS[t.art]; assert.ok(T.rows.length >= 12, 'los tramos del autor'); for (const k of ['presses', 'isles', 'heat']) assert.ok(!{ ...MACHINES, ...t.has }[k], `${t.art}: ${k} se dibuja con los módulos de antes`); for (const [n, p] of Object.entries(T.parts)) { assert.equal(atob(p.out).length, Math.ceil(p.w / 4), n); assert.equal(atob(p.thin).length, Math.ceil(atob(p.out).length / 8), n); }
+test('las doce fases en tira son un solo dibujo: el suelo y el techo del autor, con sitio siempre y la sala del jefe despejada', () => {
+  assert.deepEqual(FOUR.map(t => t.id), ['01', '02', '03', '04', '05', '06', '07', '09', '10', '11', 'trench', '12']); for (const t of FOUR) { const T = STRIPS[t.art]; assert.ok(T.rows.length >= 12, 'los tramos del autor'); for (const k of ['presses', 'isles', 'heat']) assert.ok(!{ ...MACHINES, ...t.has }[k], `${t.art}: ${k} se dibuja con los módulos de antes`); for (const [n, p] of Object.entries(T.parts)) { assert.equal(atob(p.out).length, Math.ceil(p.w / 4), n); assert.equal(atob(p.thin).length, Math.ceil(atob(p.out).length / 8), n); }
     for (const seed of [1, 2, 3, 4, 5, 9]) { const { rows, line: [a, b], parts, thin } = strip(t.art, seed, 27); assert.ok(rows.length > 27); let hall = 1e9, room = 1e9; for (let c = 0; c < a.length; c++) { const free = HALF * 2 - a[c] - b[c]; if (c * 5 > LANE.stop * TILE - 480) hall = Math.min(hall, free); else room = Math.min(room, free); } assert.ok(room >= STRIP.room * STRIP.k - 6, `${t.art} ${seed} ${room}`); assert.ok(hall >= 330, `sala ${t.art} ${seed} ${hall}`); assert.ok(new Set(rows.map(o => o.ids.join())).size > 4, 'no se repite siempre lo mismo');
       for (const s of [0, 1]) { assert.ok(parts[s].every(o => T.parts[o.n] && o.w > 0 && o.d <= T.parts[o.n].h * o.w / T.parts[o.n].w + 12), 'nadie asoma más de lo que mide'); assert.equal(thin[s].length, line0(a)); } } }
   assert.notDeepEqual(strip('01', 1, 27).rows[3], strip('01', 2, 27).rows[3]);

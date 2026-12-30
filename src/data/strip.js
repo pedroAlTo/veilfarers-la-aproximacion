@@ -1,5 +1,7 @@
 // The eight side stages that are one single drawing from end to end, as in the viewers of the author, in their last version: «Desguace orbital» (place 01), with its «Gancho articulado», «Falla Glacial» (05), «Forja solar» (06),
 // «Jardín orbital» (07), «Colmena de ámbar» (09), «Archivo criogénico» (10), «Arrecife abisal» (11) and «Pecio partido» (12). Their stretches, their pieces and how far each one comes out are in strip-map.js (scripts/yards.py).
+import { STRIPS } from './strip-map.js';
+import { SHAPES } from './lane-solid.js';
 const { sin, cos, round } = Math, along = (n, every, wide, from, seen, turns) => [0, 1].map(floor => q => [n, wide(q), q * every + from, seen(q), turns && q % 2 !== 0, !floor]);
 // Measured as in those viewers, in pixels: the way is `high` of them, that is, `k` units for each. A stretch is `step` long. Every picture has one scale for its two axes: a piece that comes out less is only deeper in the ground.
 export const STRIP = {
@@ -16,6 +18,10 @@ export const STRIP = {
   '11': { rank: { costilla: 4, venera: 3, terrazas: 1, nautilo: 4, chimeneas: 2, gorgonia: 3 }, hall: [215, 215], fill: ['#06132a', 39], every: [1616, 1616], base: along('lecho', 1616, () => 1616, -113, () => 138), bridge: (i, s) => [round(512 + 100 * sin(1.35 * i + 3 * s)), round(116 + 49 * cos(i * 3.78 + s * 2.7) + i % 3 * 26), 8] },
   '12': { step: 960, quiet: [1, 27], rank: { quilla: 3, turbina: 3, puente: 4, cuadernas: 4, reactor: 3, esclusa: 1 }, hall: [215, 215], fill: ['#160f17', 36], every: [1032, 1032], base: along('conducto', 1032, () => 1066, -147, () => 147, true), bridge: (i, s) => [round(619 + 93 * sin(1.37 * i + 3 * s)), round(142 + 34 * cos(i * 3.65 + s * 2.7) + i % 3 * 26), 8] },
 };
+// The Undermine, The Gullet and The Hollow Choir are three of them in other colours (scripts/dress.py): the forge gone cold, the honeycomb made flesh and the ice turned to crystal. `of`: whose pieces they are, and `back`: they begin from the other end, as in a mirror.
+for (const [art, of, fill] of [['02', '06', '#1d1713'], ['03', '09', '#2c0c14'], ['04', '05', '#2a1450']]) { STRIP[art] = { ...STRIP[of], of, back: true, fill: [fill, STRIP[of].fill[1]] }; STRIPS[art] = STRIPS[of]; const tusk = SHAPES[of + '/colmillo-jefe']; if (tusk) SHAPES[art + '/colmillo-jefe'] = tusk; }
+// Whose drawing a stage is.
+export const drawnBy = art => STRIP[art]?.of || art;
 export const stepOf = art => STRIP[art].step || STRIP.step;
 // The nozzles of the forge (rules/lane-jets.js), with the seconds of each part of their cycle, as their author left them: nothing, a pilot flame that grows, it lights, it burns, it goes out and its mouth cools down.
 // In pixels of the viewer. `wide`: least and most, `part` of the room over `less`; `free`: always left before its tip; `most`: its longest flame. `half`: half of what burns, and how much more for each pixel of flame. `lag`: seconds between one and the next.

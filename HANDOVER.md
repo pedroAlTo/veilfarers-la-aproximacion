@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.62.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.63.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con trece escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 96 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), los dos primeros capítulos del modo historia, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -23,6 +23,9 @@ No se cambian sin que lo pida.
 - Sprites 2D de alta calidad con el estilo de las láminas de `art/`: la forma define el objeto y las líneas están bien delimitadas. Sin aspecto 3D y sin bloques homogéneos.
 - **La interfaz es el kit del autor** (`art/interfaz-kit/`): metal, cristal oscuro, cian para lo encendido y ámbar para lo elegido, igual fuera y dentro de la partida. Sigue sus ejemplos de menú, hangar, taller, mejoras, marcador y pausa. **Única excepción: la elección de objetos** (cartas azul, morada, dorada y diamante, con su ruleta) se queda como estaba. Lo pidió dos veces. Sustituye a los dos estilos de la 0.9.2 y la 0.10.
 - **Letras:** *Cinzel* en los títulos, *Michroma* en los botones y *Smooch Sans* en el resto. Smooch Sans sustituye a Sansation, que pidió antes.
+- **Fases laterales (0.63.0):** «las fases antiguas que ya tienen elementos nuevos, no las uses, puedes usar algunos elementos si no desentonan de calidad. Ten cuidado porque algunos de los viejos parecían achatados. Quiero mantener una coherencia con el estilo». Tentáculos enormes, «de vez en cuando, pero no abuses de ello». Al Leviatán, «zonas sin corrientes de agua de vez en cuando».
+- **Enemigos normales variados (0.63.0):** unos disparan y otros se lanzan; rutas y disparos distintos (perseguidores que se estrellan contra las paredes, zigzag, triples, minas…). Ver «Enemigos que vuelan y disparan de otra manera».
+- **La niebla, apagada (0.63.0):** «no hagas la niebla tan brillante». Vela, no luce, y va casi toda detrás de las naves.
 - **Salida siempre a la vista (0.62.0):** «siempre, desde cualquier sitio, se tiene que poder volver a la pantalla principal». Ver «Volver a la pantalla principal».
 - El móvil no es prioritario: no gastar esfuerzo en él.
 - Escenarios e iconos salen de los paquetes del autor (Fases, Suelo y Arsenal).
@@ -201,6 +204,68 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - Las naves que salen con el arma evolucionada tienen el efecto desde el principio.
 - Se explica en el hangar, al desbloquear la nave y en la carta de mejora. Primeros números: el autor los afinará.
 
+## Sin fases laterales viejas (0.63.0)
+
+Solo *The Undermine* (02), *The Gullet* (03) y *The Hollow Choir* (04) seguían con los módulos de 400 × 420 y sus piezas achatadas. **Ya no queda ninguna.** Las tres llevan ahora los dibujos nuevos del autor con otros colores, sin nada dibujado por mí:
+
+| Fase | Dibujo | Lo que hay en ella |
+|---|---|---|
+| The Undermine | *Solar Forge* (06), fría y en ocre de mina | Espinas de roca, ruedas, sierras, boquillas |
+| The Gullet | *Amber Combs* (09), en carne | Las bocas y los tentáculos de carne de siempre, ruedas |
+| The Hollow Choir | *Glacier Throat* (05), en cristal violeta | Carámbanos de cristal, serpientes, ruedas, sierras |
+
+- **Es una decisión mía, y tiene vuelta atrás:** el autor no ha mandado dibujos propios para esas tres. Si los manda, sustituyen a estos. Los nombres, los jefes y quién vuela en cada una no cambian. El arte viejo está en git (`dc1127d`).
+- **De lo viejo queda lo que no desentona:** cañón, núcleo, compuerta y sierra de cada una, el ojo de los cañones de la 03, los dientes y los tentáculos de carne.
+- **The Eclipse Way conserva su segunda mitad con techo** (módulos 08): es del paquete modular del templo, no de los viejos.
+- **Dónde:** `python3 scripts/dress.py [02 03 04]` lee los de 06, 09 y 05 y escribe `src/art/stages/02|03|04`, `icicle-crystal.webp` y `spine-rock.webp`. **No pasar `scripts/modules.py` para ellas:** volvería a escribir lo viejo. Sus máscaras y piezas se han quitado de `lane-masks.js` y `lane-solid.js`; quedan las de 01 (el hangar del Goliath) y 08.
+- **Tentáculos:** uno de cada diez es enorme; la mayoría, pequeños (`sizes` y `turn` en `STALK`). Nunca se amplía el dibujo.
+- **Corte del bosque:** la pieza `raices` acababa a pico y se veía la junta. Ese borde se funde (`JOINT` en `src/draw/strip.js`). Las demás encajan justas y no lo necesitan.
+
+### Corrientes con huecos
+
+Entre dos corrientes hay ahora un tramo en calma; unas se abren por el medio (`gap`) y otras van pegadas al suelo o al techo y dejan libre el otro lado (`side`). En el combate, cada cierto rato no hay ninguna (`lull`). Números en `CURRENT`, `src/data/leviathan.js`. Las puntas se deshacen poco a poco, y donde se ve muy tenue ya no empuja.
+
+## Enemigos que vuelan y disparan de otra manera (0.63.0)
+
+**La vida y el daño de cada enemigo no cambian.** Lo que cambia es cómo vuela y qué dispara.
+
+**En la fase lateral** (`MIX` y `ALT` en `src/data/lane.js`; `src/rules/lane-ways.js`). Cada vez que el guion pide un enemigo sale, por turnos, el de siempre o una variante; cada fase empieza la lista en otro punto, así que no hay dos iguales y siempre salen igual.
+
+| Vuelo | Qué hace |
+|---|---|
+| `snake` | Serpentea |
+| `zag` | Zigzag, en picos |
+| `fits` | A tirones: casi parado y de golpe adelante |
+| `rush` | Pasa a toda velocidad, se queda detrás disparando y se va |
+| `flutter` | Revolotea alrededor de la nave |
+| `ram` | Apunta con una línea que parpadea y se lanza recto |
+| `lay` | Cruza dejando minas |
+
+**En las regiones normales** (`HABITS` en `src/rules/bestiary.js`): `mechabug` y `finned` serpentean, `wasp` va a tirones, `mosquito` revolotea disparando y `skimmer` te adelanta, dispara desde detrás y vuelve.
+
+**Disparos** (`src/data/shots.js`, `src/rules/shots.js`), en los dos sitios:
+
+- `seek`: persigue 3,8 s con giro limitado. **Se estrella contra paredes, techo, suelo y cualquier disparo tuyo.** Lleva un anillo que late. Siete a la vez como mucho.
+- `zig`: avanza en zigzag. `wait`: se para en el aire y sale hacia donde estés. `split`: se abre en cinco. `triple` y `burst`: tres en abanico y ráfaga.
+- **Minas:** parpadean al acercarse y revientan en siete. Rotas antes, no hacen nada. Nueve como mucho.
+- En las regiones: `barrier` y `sentry` llevan `seek`; `stalker` y `fang`, `zig`; `beetle`, `wait`; `plasma`, `split`.
+- **Decisiones mías, por confirmar:** quién lleva cada cosa, y los números.
+
+## Fases vivas (0.63.0)
+
+«Para la fase de hielo añade un reflejo brillante de vez en cuando en el hielo y pon una neblina por el suelo. La neblina se ha de mover cuando algo pasa por ella (…). Para la fase de piedra que la lava fluya, y haya un manto de polvo por el suelo. Para la del bosque mete pequeñas luces de 1 px que simulen luciérnagas, y de vez en cuando pájaros pequeñísimos en bandadas en el fondo. Para el de agua, bancos de peces pequeñísimos en el fondo.» Son efectos, no dibujos.
+
+| Fase | Qué tiene |
+|---|---|
+| Glacier Throat y The Hollow Choir | Neblina y reflejos en el hielo o el cristal |
+| Solar Forge y The Undermine | Lava que baja por las vetas y manto de polvo; la nave lo levanta al pasar bajo |
+| The Overgrowth | 72 luciérnagas de un píxel que se apartan de la nave; una bandada cada 13–26 s |
+| Hydros Prime y Abyssal Trench | Bancos de peces que esquivan la nave y brillan al girar |
+
+- **La neblina es un fluido de verdad** (`src/draw/mist.js`): una rejilla de 4 unidades por celda que empujan naves, disparos, enemigos y explosiones, y que se asienta en los huecos del suelo. Unos 1,8 ms por imagen. Colores y espesor en `LOOKS`; lo que tapa por delante de las naves, en `FRONT` (22 %).
+- **Peces, pájaros y luciérnagas:** `src/draw/fauna.js`. **Lava y reflejos:** `src/draw/strip-light.js`.
+- **Solo en las fases laterales.** Las regiones normales de hielo, piedra, bosque y agua siguen como estaban.
+
 ## Volver a la pantalla principal (0.62.0)
 
 «Siempre, desde cualquier sitio, se tiene que poder volver a la pantalla principal.» Todas las pantallas llevan ahora un botón *Main screen* («Pantalla principal»).
@@ -290,7 +355,7 @@ El autor: «no metiste leviatán como boss en dev mode» y «no sustituye al pez
 «Te paso algo más para las fases de agua y el Leviatán como Boss, en lugar del rayo de la muestra haz algo mejor que salga de su boca abierta, las líneas de fondo de corrientes marinas cambian aleatoriamente la velocidad de la nave enormemente si las cruzas. (Este escenario es Hydros Prime).» La fase 11 (antes *Abyssal Trench*) es ahora **Slipstream: Hydros Prime**, con el arrecife de la 0.54.0, y **el Leviatán** ocupa el sitio de *The Lurker*.
 
 **Lo que ha dicho el autor, y así está**
-- **Corrientes:** nueve por el camino, detrás del terreno. Al cruzar una, la velocidad pasa de golpe a otra al azar: ×0,16, ×0,28, ×2,3 o ×3, nunca la misma dos veces seguidas. Dentro cambia cada 1,3 s.
+- **Corrientes:** nueve por el camino, detrás del terreno, con tramos en calma y huecos desde la 0.63.0 («Corrientes con huecos»). Al cruzar una, la velocidad pasa de golpe a otra al azar: ×0,16, ×0,28, ×2,3 o ×3, nunca la misma dos veces seguidas. Dentro cambia cada 1,3 s.
 - **Fase 1:** «intenta morderte, si lo consigue después estás ralentizado por 2 segundos» (al 35 %). «De vez en cuando lanza una burbuja de tiempo que te persigue muy lentamente, (…) se puede romper con varios impactos» (diez; la carga cuenta por cuatro). «Si te atrapa te deja parado en el tiempo durante 4 s»: mueves y disparas al 1 %.
 - **Fase 2:** «cruzará la pantalla hacia la izquierda y verás la sombra como recorre la pantalla a la derecha muy a lo lejos en el fondo», con temblor, corrientes iridiscentes que cruzan y escombros. **Al huir, al cruzar y en el fondo va estirado, «alargada como una serpiente»;** «los brazos pegados al cuerpo cuando avance» (también al lanzarse a morder); «deja hueco para que la nave lo esquive por arriba o por abajo»: pasa pegado al suelo o al techo, por el lado de la nave, y quedan unas 210 unidades libres por el otro.
 - **Fase 3:** escombros, corrientes y un «aliento de energía enorme, solo puedes protegerte si te metes en una burbuja». **El escudo no lo para.** «Debe salir de su boca abierta e ir alineado con el ángulo de esta»: alza la cabeza, abre del todo y el chorro sigue el eje de la boca en cada momento.
@@ -330,7 +395,7 @@ El autor: «no metiste leviatán como boss en dev mode» y «no sustituye al pez
 | Abyssal Trench e Hydros Prime (11) | **Arrecife abisal** | Módulos |
 | Red Wake (12) | **Pecio partido** | El desguace, que pasa a la 01 |
 
-Con esto, solo *The Undermine*, *The Gullet* y *The Hollow Choir* siguen con los módulos de antes.
+*The Undermine*, *The Gullet* y *The Hollow Choir* siguieron con los módulos de antes hasta la 0.63.0.
 
 - **Los mecanismos son los de sus visores,** con sus ciclos y medidas (`src/data/mounts.js`). Todos avisan con luz antes de actuar y dejan paso por el otro lado. **Solo se rompe la cabeza;** el tallo para los disparos, y al caer queda el pie.
   - *Jardín:* bocas que saltan y muerden, ruedas de espinas y **zarzas** que crecen del suelo al techo al verlas. Cada tramo cae a tiros con sus ramas; las ramas hieren.
@@ -993,9 +1058,9 @@ Datos en `src/data/lane.js` (números, guion, `THEMES`, jefes), siluetas en `lan
 | Escenario | Entorno | Lo que lo distingue | Jefe y su ataque propio |
 |---|---|---|---|
 | Drowned Docks | 01 | Desguace orbital (0.51.0 y 0.53.0, secciones propias): ganchos, electroimanes, balas de chatarra | The Harvester (compuertas y embestida) |
-| The Undermine | 02 | Minas, sierras, muros de roca | The Old Shaft (escupe rocas) |
-| The Gullet | 03 | Tentáculos de carne (0.38.0); su torreta tiene un ojo que mira y parpadea | The Gorger (aspira) |
-| The Hollow Choir | 04 | Cristales, serpientes | The Oracle (espiral de luz) |
+| The Undermine | 02 | La forja en ocre (0.63.0): espinas de roca, ruedas, sierras, boquillas; lava y polvo | The Old Shaft (escupe rocas) |
+| The Gullet | 03 | La colmena en carne (0.63.0): bocas de dientes y tentáculos; su torreta tiene un ojo que mira y parpadea | The Gorger (aspira) |
+| The Hollow Choir | 04 | El hielo en cristal violeta (0.63.0): carámbanos, serpientes; neblina | The Oracle (espiral de luz) |
 | Glacier Throat | 05 | Falla glacial (0.53.0, sección propia): carámbanos que cuelgan, caen y cierran el paso, sierras | The Glacier Lance (saca torretas) |
 | Solar Forge | 06 | Forja solar (0.53.0, sección propia): boquillas de fuego, espinas y tentáculos de lava, lenguas de fuego | The Crucible (llamaradas) |
 | The Overgrowth | 07 | Jardín orbital (0.54.0, sección propia): bocas, ruedas de espinas, zarzas | The Nightbloom (aspira) |
@@ -1199,6 +1264,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 
 - En la 0.53.0: las cinco fases en navegador comparadas con los visores del autor (forma y color), sus salas de jefe, la rotura de un carámbano, las llamas, y el juego terminado abierto con doble clic; dibujarlas cuesta menos que *The Gullet*, que no ha cambiado. Los 51 grupos de pruebas. Sin comprobar: partida a mano, tarjeta gráfica real y sonidos de oído.
 - En la 0.55.0: las tres fases del Leviatán, el aliento dentro y fuera de la burbuja, el cruce, la sombra del fondo, la muerte y las corrientes del camino, en navegador; el juego terminado abierto con doble clic. 53 archivos de pruebas, 358 pruebas. El piloto automático llega al jefe en 2 de 8 partidas: las corrientes lo estrellan más que antes (el piloto no es un jugador).
+- En la 0.63.0: las tres fases rehechas en varios tramos y en la sala de su jefe; neblina, polvo, lava, reflejos, luciérnagas, bandada y bancos de peces; corrientes con huecos; un disparo perseguidor y una mina; una región normal con los vuelos nuevos, en navegador. 60 ficheros y 409 pruebas. Con el piloto automático la dificultad queda igual o algo más alta. Sin comprobar: partida a mano y fluidez en una tarjeta gráfica real.
 - En la 0.62.0: ida y vuelta desde cada pantalla en navegador (portada, hangar, taller, colección, regiones, historia, mejoras, pausa y las pantallas que se abren desde ella, final, clásico sin firmar, taller de Tikka y diario); 59 ficheros y 400 pruebas.
 - En la 0.61.2: la nave *Reverie* / *Ensoñación* en el hangar del juego terminado, en los dos idiomas; 58 ficheros y 398 pruebas.
 - En la 0.61.0: el juego en español en navegador a 1280 × 720 (portada, mandos, hangar, taller, regiones, dificultad, historia, colección con todo descubierto, las cuatro pantallas de mejoras, pausa, final, clásico, fase lateral, jefe, diario y taller de Tikka), sin textos cortados; la ficha de las 96 naves, medida en inglés y en español a 720p y 1080p; el camino *Developer → Language → Español*, volver a la portada y recargar; 58 ficheros y 397 pruebas. **No probado:** una partida entera a mano en español, y que lo lea otra persona.
@@ -1212,6 +1278,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 
 ## Pendiente
 
+- **Evaluar la 0.63.0 con el autor:** si las tres fases recoloreadas le valen o prefiere mandar dibujos propios; el reparto de vuelos y disparos (`MIX`, `HABITS`); la densidad de la neblina (`LOOKS`); los huecos de las corrientes.
 - **Evaluar la 0.59.0 con el autor:** el reparto de tiers de las naves, la fuerza de *Umbra* (`SPINES`), y las voces y el volumen de los pitidos, que nadie ha escuchado aún.
 - **Evaluar la 0.55.0 con el autor:** lo que frenan y empujan las corrientes (`CURRENT.rush`), el Leviatán entero (`src/data/leviathan.js`).
 - **Evaluar la 0.54.0 con el autor:** la dureza de los mecanismos (`has` en `lane.js`, `MOUNT`) y las zarzas.

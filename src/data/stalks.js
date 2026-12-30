@@ -1,5 +1,5 @@
 // The connector of the honeycomb stage (rules/lane-stalks.js, draw/stalk-show.js): a root on the ground, links joined by balls and a spike. Its pieces, in stalk-frames.js.
-// `sizes`: units for each pixel of its picture, never enlarged, and the most and the least links of each size: how many, the room of the place says. `free`: units left open when it stands straight.
+// `sizes`: units for each pixel of its picture, never enlarged, and the most and the least links of each size: how many, the room of the place says. `turn`: which size comes each time: most of them are small, and one out of ten is enormous. `free`: units left open when it stands straight.
 // `bury`: how much higher than its first joint the ground may be, at the edge of the screen. On a slope: `sole`, where the ground is in the picture of its root; `flat`, how uneven the slope may be, in its pixels; `steep`, how much, in radians;
 // `hollow`, the part of what is `under` it, at those depths, that may be empty. `grow`: seconds until it gets a link back; `wait`: while a blow cannot take another one.
 // `habits`: what they do in each stage. In the flesh and the lava they only grow, link by link, and go after the ship. In the honey there are two kinds, by turns: some draw back, like the sting of a scorpion, and strike at once where the ship was;
@@ -9,7 +9,7 @@
 // `bend`: how far each joint turns, back and forth, in radians: the first one, the others and the spike. `pose`: how it stands at rest, as the author mounted it.
 // `skins`: the stages where it is drawn in other colours.
 export const STALK = { skins: { '03': 'flesh', '06': 'lava' },
-  sizes: [[.19, 7, 3], [.25, 6, 2], [.31, 5, 1]], free: 62, bury: 24, sole: 245, flat: 150, steep: .35, hollow: .1, under: [8, 22, 36, 50, 66, 84], grow: 1.5, wait: .22, out: .4,
+  sizes: [[.11, 9, 4], [.14, 8, 4], [.18, 7, 3], [.24, 6, 2], [.31, 5, 1]], turn: [1, 2, 0, 1, 4, 0, 2, 1, 3, 0], free: 62, bury: 24, sole: 245, flat: 150, steep: .35, hollow: .1, under: [8, 22, 36, 50, 66, 84], grow: 1.5, wait: .22, out: .4,
   habits: { '03': ['chase'], '06': ['chase'], '09': ['sting', 'spit'] }, v: { chase: 100, sting: 46, spit: 62 }, far: 210, sway: [.2, 2.2], sprout: .5, least: 1,
   sting: { coil: .85, back: 1150, lock: .12, v: 1700, dash: .32, stay: .3, rest: 1.1, near: 30, pose: { root: -.55, low: -.45, high: .8, spike: 1 } }, spit: { every: 2.8, load: .55, v: 165, r: 9, far: 430, secs: 1.6 },
   bend: { root: [-.55, .7], link: [-.5, .8], spike: [-.6, 1] }, pose: { root: .08, link: .4, spike: .6 },

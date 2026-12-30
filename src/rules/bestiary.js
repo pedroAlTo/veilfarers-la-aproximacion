@@ -33,7 +33,23 @@ const rusher = ({ mark, back, speed, time, rest }) => (g, f, dt, v) => {
   if (f.mark > 0) { walk(g, f, -Math.cos(f.a) * back * dt, -Math.sin(f.a) * back * dt); if ((f.mark -= dt) <= 0) f.dash = time; return; }
   chase(g, f, v, dt, .2); if (ready(g, f, dt)) { f.wait = rest; f.mark = mark; f.a = aim(g, f); face(g, f); }
 };
+// Of the common ones of every place, as the author asked: each kind has its own way of coming.
+const PASS = { fast: 4.4, over: 170, stay: 1.9, n: 3, rest: 1.3 };
 export const HABITS = {
+  // In wide curves, like a snake, or by fits: almost still, and all at once forward.
+  weave(g, f, dt, v) { chase(g, f, v * 1.12, dt, 1.25); }, spurt(g, f, dt, v) { const u = (f.t + f.seed) % 1.5; chase(g, f, v * (u < .8 ? .3 : 2), dt, u < .8 ? .9 : .12); },
+  // Round the ship, nearer and further, never still, and it fires from there.
+  flutter(g, f, dt, v) {
+    const m = g.mark, d = Math.hypot(m.x - f.x, m.y - f.y), { gun } = FOES[f.kind], far = 112 * paceOf('gap', g.threat); heading(g, f); if (d > far * 2.1 || !f.clear) { chase(g, f, v * 1.15, dt, .5); return; }
+    const way = f.seed > Math.PI ? 1 : -1, a = Math.atan2(f.y - m.y, f.x - m.x) + way * (.55 + Math.sin(f.t * 2.3 + f.seed) * .35), r = far + Math.sin(f.t * 1.7 + f.seed * 2) * 34, x = m.x + Math.cos(a) * r - f.x, y = m.y + Math.sin(a) * r + Math.sin(f.t * 8 + f.seed) * 10 - f.y, l = Math.hypot(x, y) || 1; walk(g, f, x / l * v * 1.5 * dt, y / l * v * 1.5 * dt); face(g, f);
+    if (ready(g, f, dt)) { f.wait = gun.wait; bullet(g, f.x + f.dir * 10, f.y, aim(g, f), gun.v * 1.12 * quick(g), 3, gun.look); }
+  },
+  // Past the ship at full speed, some shots from behind it, and it goes away to come again.
+  pass(g, f, dt, v) {
+    const m = g.mark, dx = m.x - f.x, { gun } = FOES[f.kind]; heading(g, f); if (f.dash > 0) { f.dash -= dt; const past = Math.sign(dx) !== f.dir && Math.abs(dx) > PASS.over; if (walk(g, f, f.dir * v * PASS.fast * dt, Math.sin(f.t * 3) * 30 * dt) & 1 || past || f.dash <= 0) { f.dash = 0; f.stay = PASS.stay; f.left = PASS.n; f.beat = .35; face(g, f); } return; }
+    if (f.stay > 0) { f.stay -= dt; face(g, f); walk(g, f, -f.dir * v * .35 * dt, Math.sign(m.y - f.y) * v * .5 * dt); if (f.left > 0 && f.clear && (f.beat -= dt) <= 0) { f.beat = .42; f.left--; for (let i = 0; i < gun.n; i++) bullet(g, f.x + f.dir * 14, f.y, aim(g, f) + (i - (gun.n - 1) / 2) * gun.fan, gun.v * 1.12 * quick(g), 3, gun.look); } return; }
+    if (Math.abs(dx) > 250 || !f.clear) { chase(g, f, v * 1.2, dt); f.rest = Math.max(f.rest || 0, .3); return; } face(g, f); const off = f.y - m.y; walk(g, f, -f.dir * v * .25 * dt, ((Math.abs(off) < 46 ? Math.sign(off) || 1 : Math.abs(off) > 90 ? -Math.sign(off) : 0) * v * 1.1 + Math.sin(f.t * 5 + f.seed) * 26) * dt); if ((f.rest = (f.rest ?? .4) - dt) <= 0) { f.rest = PASS.rest; f.dash = 2.6; }
+  },
   ...Object.fromEntries(Object.entries(GUNS).map(([id, k]) => [id, gunner(k)])),
   charge: rusher({ mark: .6, back: 42, speed: 265, time: .62, rest: 3.1 }), ram: rusher({ mark: .7, back: 0, speed: 205, time: 1.5, rest: 3.8 }),
   // Crosses the screen in wide curves and comes back.

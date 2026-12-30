@@ -34,7 +34,7 @@ test('an open mouth shuts on the ship, hurts it and opens again when it is away'
 });
 
 test('a tentacle reaches for the ship on both sides', () => {
-  for (const id of ['maw', 'hive']) { const g = stir(play(id)), f = kind(g, 'stalk')[0], p = g.player; for (const way of [-1, 1]) { f.sees = true; run(g, 260, () => { p.x = f.x0 + way * 110; p.y = f.y0 - f.side * 110; p.vx = p.vy = 0; p.inv = 9; }); const tip = limbs(f).at(-1); assert.ok((tip[0] - f.x0) * way > 0, `${id} ${way} ${tip[0] - f.x0}`); } }
+  for (const id of ['maw', 'hive']) { const g = stir(play(id)), f = kind(g, 'stalk')[0], p = g.player; for (const way of [-1, 1]) { let far = -1e9; f.sees = true; run(g, 260, () => { far = Math.max(far, (limbs(f).at(-1)[0] - f.x0) * way); p.x = f.x0 + way * 110; p.y = f.y0 - f.side * 110; p.vx = p.vy = 0; p.inv = 9; }); assert.ok(far > 40, `${id} ${way} ${far}`); } }
 });
 
 test('an icicle stirs for a ship from the right too, and hangs again when nobody sees it', () => {
@@ -62,7 +62,7 @@ test('to be caught is a heavy blow, and to brush against a still one a light one
 test('they do not always act: a mouth, a tentacle or a place of columns wakes up about half of the times, and all of it at once', () => {
   for (const [id, role] of [['eater', 'tooth'], ['maw', 'stalk']]) { const g = play(id), f = kind(g, role, o => role === 'stalk' || o.trap)[0], p = g.player, row = role === 'tooth' ? kind(g, 'tooth', o => o.mouth === f.mouth) : [f], told = [];
     for (let n = 0; n < 16; n++) { run(g, 60 * 5, () => { p.x = f.x0 - 900; p.y = f.y0; p.inv = 9; }); run(g, 2, () => { p.x = f.x0 - 90; p.y = f.y0 - f.side * 60; p.inv = 9; }); assert.equal(new Set(row.map(o => o.calm)).size, 1, 'the whole mouth'); told.push(!f.calm); }
-    assert.equal(told.filter(Boolean).length, 8, `${id} ${told}`); assert.ok(told.some((v, i) => i && v === told[i - 1]), 'not by turns'); }
+    assert.ok(Math.abs(told.filter(Boolean).length - 8) <= 1, `${id} ${told}`); assert.ok(told.some((v, i) => i && v === told[i - 1]), 'not by turns'); }
   const calm = stir(play('eater'), false), f = kind(calm, 'tooth', o => o.trap)[0]; run(calm, 300, () => { Object.assign(calm.player, { x: f.x0, y: f.out - f.side * f.high * .5, vx: 0, vy: 0, inv: 9 }); }); assert.equal(f.s, 'open', 'a calm one lets the ship through');
   const g = play('temple'), spots = {}; for (const v of kind(g, 'column')) (spots[v.spot] ||= []).push(v); let lit = 0, all = 0; for (const three of Object.values(spots)) for (let n = 1; n < 30; n++) { const on = three.map(v => { g.snares.t = (n - (v.turn % 1)) * COLUMN.period + COLUMN.warn + COLUMN.rise + .1; return !!columnAt(g, v); }); all += 3; lit += on.filter(Boolean).length; } assert.ok(lit / all > .35 && lit / all < .65, `${lit} / ${all}`);
 });

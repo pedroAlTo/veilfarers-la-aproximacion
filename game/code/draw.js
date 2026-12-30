@@ -81,9 +81,9 @@ define(['exports', './data', './lang', './rules', './story'], (function (exports
   // As the author wants them: a white core, a dark red body and a bright ring round it, and behind only its own light, that
   // thins out softly. Never the ragged yellow tail they used to have. `orb`: those that wait or float leave no light behind.
   const PLASMA = { ember: { deep: '#a80a08', ring: '#ff7a3a', hot: '#fff8e4', halo: '255,58,16' }, veil: { deep: '#7a0a8c', ring: '#ff7cf4', hot: '#ffffff', halo: '222,48,255' } };
-  const D = 22, FRAMES$2 = 10, FRONT = 1.9, BACK = 4.6; // pixels for a radius; how far the light goes, in radii
+  const D = 22, FRAMES$2 = 10, FRONT$1 = 1.9, BACK = 4.6; // pixels for a radius; how far the light goes, in radii
   function plasma(look, orb, frame) {
-    const T = PLASMA[look], u = frame / FRAMES$2, beat = Math.sin(u * TAU$4), back = orb ? FRONT : BACK, [a, p] = canvas$2((back + FRONT) * D, FRONT * 2 * D), [e, k] = canvas$2((back + FRONT) * D, FRONT * 2 * D); for (const q of [p, k]) { q.scale(D, D); q.translate(back, FRONT); }
+    const T = PLASMA[look], u = frame / FRAMES$2, beat = Math.sin(u * TAU$4), back = orb ? FRONT$1 : BACK, [a, p] = canvas$2((back + FRONT$1) * D, FRONT$1 * 2 * D), [e, k] = canvas$2((back + FRONT$1) * D, FRONT$1 * 2 * D); for (const q of [p, k]) { q.scale(D, D); q.translate(back, FRONT$1); }
     const disc = (q, r, c) => { q.fillStyle = c; q.beginPath(); q.arc(0, 0, r, 0, TAU$4); q.fill(); }, haze = (x, r, al) => { const g = k.createRadialGradient(x, 0, 0, x, 0, r); g.addColorStop(0, `rgba(${T.halo},${al})`); g.addColorStop(.5, `rgba(${T.halo},${al * .55})`); g.addColorStop(1, `rgba(${T.halo},0)`); k.fillStyle = g; k.beginPath(); k.arc(x, 0, r, 0, TAU$4); k.fill(); };
     if (!orb) for (let i = 26; i > 0; i--) { const d = i / 26; haze(-d * 3.5, 1.32 - d * .72, .3 * (1 - d) ** 1.25 * (1 + .12 * Math.sin((u - d) * TAU$4))); }
     haze(0, 1.75 + beat * .08, .95); disc(p, 1.05, INK);
@@ -91,7 +91,7 @@ define(['exports', './data', './lang', './rules', './story'], (function (exports
   }
   function createPlasma(A, E) {
     const all = {}; for (const look of Object.keys(PLASMA)) for (const orb of [0, 1]) all[look + orb] = Array.from({ length: FRAMES$2 }, (_, i) => plasma(look, orb, i));
-    return (look, orb, x, y, r, a, time) => { const list = all[(PLASMA[look] ? look : 'ember') + (orb ? 1 : 0)], f = list[(Math.floor(time * 18) % FRAMES$2 + FRAMES$2) % FRAMES$2], b = (orb ? FRONT : BACK) * r, h = FRONT * r, c = Math.cos(a), s = Math.sin(a); turned$1(A, x, y, c, s, k => k.drawImage(f.a, -b, -h, b + h, h * 2)); turned$1(E, x, y, c, s, k => k.drawImage(f.e, -b, -h, b + h, h * 2)); };
+    return (look, orb, x, y, r, a, time) => { const list = all[(PLASMA[look] ? look : 'ember') + (orb ? 1 : 0)], f = list[(Math.floor(time * 18) % FRAMES$2 + FRAMES$2) % FRAMES$2], b = (orb ? FRONT$1 : BACK) * r, h = FRONT$1 * r, c = Math.cos(a), s = Math.sin(a); turned$1(A, x, y, c, s, k => k.drawImage(f.a, -b, -h, b + h, h * 2)); turned$1(E, x, y, c, s, k => k.drawImage(f.e, -b, -h, b + h, h * 2)); };
   }
 
   // ── Sharp shapes ───────────────────────────────────────────────────────────────────────────
@@ -161,13 +161,13 @@ define(['exports', './data', './lang', './rules', './story'], (function (exports
   }
 
   // Gives the colours of a region to what comes from another one: the same drawing, light for light, in other tones.
-  const rgb$3 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), luma = c => c[0] * .3 + c[1] * .59 + c[2] * .11, step = (a, b, v) => { const u = Math.max(0, Math.min(1, (v - a) / (b - a))); return u * u * (3 - 2 * u); };
+  const rgb$3 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), luma = c => c[0] * .3 + c[1] * .59 + c[2] * .11, step$1 = (a, b, v) => { const u = Math.max(0, Math.min(1, (v - a) / (b - a))); return u * u * (3 - 2 * u); };
   // 256 steps from black to the tone and from there to white: each light has its colour.
   const ramp$3 = t => { const l = luma(t), out = new Float32Array(768); for (let i = 0; i < 256; i++) for (let q = 0; q < 3; q++) out[i * 3 + q] = i <= l ? t[q] * i / l : t[q] + (255 - t[q]) * (i - l) / (255 - l); return out; };
   function paint$1(from, body, light, k, shine) {
     const c = document.createElement('canvas'); c.width = from.width; c.height = from.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(from, 0, 0); const img = x.getImageData(0, 0, c.width, c.height), d = img.data;
     for (let i = 0; i < d.length; i += 4) {
-      if (!d[i + 3]) continue; const r = d[i], g = d[i + 1], b = d[i + 2], top = Math.max(r, g, b); if (!top) continue; const l = Math.round(r * .3 + g * .59 + b * .11) * 3, hot = shine ? 1 : step(.3, .62, (top - Math.min(r, g, b)) / top) * step(.4, .72, top / 255);
+      if (!d[i + 3]) continue; const r = d[i], g = d[i + 1], b = d[i + 2], top = Math.max(r, g, b); if (!top) continue; const l = Math.round(r * .3 + g * .59 + b * .11) * 3, hot = shine ? 1 : step$1(.3, .62, (top - Math.min(r, g, b)) / top) * step$1(.4, .72, top / 255);
       for (let q = 0; q < 3; q++) { const t = body[l + q] + (light[l + q] - body[l + q]) * hot; d[i + q] += (t - d[i + q]) * k; }
     }
     x.putImageData(img, 0, 0); return c;
@@ -186,7 +186,7 @@ define(['exports', './data', './lang', './rules', './story'], (function (exports
   // What breaks the monotony of the big masses of ground: ornaments set into the wall (roots, fossils, pipes, geodes) and,
   // in three places, a whole surface instead of a small tile. By the author of the game (art/terreno, packed by
   // scripts/walls.py). They are part of the picture of the ground: they never collide, and all is chosen by world position.
-  const CELL$2 = 160, ACROSS = 8, SHEET = CELL$2 * ACROSS;
+  const CELL$3 = 160, ACROSS = 8, SHEET = CELL$3 * ACROSS;
   // Which ornaments go with each material (by its `art`), and which of them give off light.
   const MOTIFS = { '02': [4, 5, 30], '03': [8, 9], '04': [6, 7], '06': [20, 21], '07': [0, 1, 2, 3, 31], '09': [12, 13], '10': [24, 25, 26], '11': [14, 15], '12': [27, 28, 29] };
   const LIT = new Set([4, 6, 7, 20, 21, 24, 25, 26]), SKULL = 31, SHIFT = { '01': [300, 446], '05': [307, 616], '08': [276, 382] };
@@ -222,16 +222,16 @@ define(['exports', './data', './lang', './rules', './story'], (function (exports
       let id = bank[(col + row * (bank.length > 2 ? 2 : 1) + 65520) % bank.length]; if (id === SKULL && n % 3) id = 1;
       const fits = size => { for (let j = cell(y - size / 2 - pad); j <= cell(y + size / 2 + pad); j++) for (let i = cell(x - size / 2 - pad); i <= cell(x + size / 2 + pad); i++) if (i < 0 || j < 0 || w.code(i, j) !== solid || w.mat(i, j) !== m) return false; return true; };
       // Never larger than its drawing.
-      const size = [3.15 + (s >>> 8 & 255) / 255 * 1.85, 2.35].map(k => Math.min(CELL$2, Math.round(T * k))).find(fits); if (!size) continue;
-      const flip = !!(n & 65536), u0 = id % ACROSS * CELL$2, v0 = Math.floor(id / ACROSS) * CELL$2, x0 = x - (size >> 1) - left, y0 = y - (size >> 1) - top, strength = (.9 + (s >>> 16 & 255) * .00038) * (size < T * 3 ? .85 : 1), scale = (CELL$2 - 1) / size, lit = LIT.has(id);
+      const size = [3.15 + (s >>> 8 & 255) / 255 * 1.85, 2.35].map(k => Math.min(CELL$3, Math.round(T * k))).find(fits); if (!size) continue;
+      const flip = !!(n & 65536), u0 = id % ACROSS * CELL$3, v0 = Math.floor(id / ACROSS) * CELL$3, x0 = x - (size >> 1) - left, y0 = y - (size >> 1) - top, strength = (.9 + (s >>> 16 & 255) * .00038) * (size < T * 3 ? .85 : 1), scale = (CELL$3 - 1) / size, lit = LIT.has(id);
       // Written long on purpose: it runs for every pixel while the ship flies, so it makes no functions nor lists.
       const under = SHEET * 4, end = Math.min(size, W - x0), low = Math.min(size, H - y0);
       for (let j = Math.max(0, -y0); j < low; j++) {
-        const v = (j + .5) * scale, vy = v | 0, fy = v - vy, line = (v0 + vy) * SHEET + u0, border = Math.min(vy, CELL$2 - 1 - vy);
+        const v = (j + .5) * scale, vy = v | 0, fy = v - vy, line = (v0 + vy) * SHEET + u0, border = Math.min(vy, CELL$3 - 1 - vy);
         for (let i = Math.max(0, -x0); i < end; i++) {
           const u = ((flip ? size - 1 - i : i) + .5) * scale, ux = u | 0, o = (line + ux) * 4, o2 = o + under; if (pixels[o + 3] + pixels[o + 7] + pixels[o2 + 3] + pixels[o2 + 7] < 10) continue;
           const p = (y0 + j) * W + x0 + i, q = p * 4; if (!a[q + 3]) continue; const fx = u - ux, A = (1 - fx) * (1 - fy), B = fx * (1 - fy), C = (1 - fx) * fy, D = fx * fy, alpha = (pixels[o + 3] * A + pixels[o + 7] * B + pixels[o2 + 3] * C + pixels[o2 + 7] * D) / 255; if (alpha < .04) continue;
-          const r = pixels[o] * A + pixels[o + 4] * B + pixels[o2] * C + pixels[o2 + 4] * D, g = pixels[o + 1] * A + pixels[o + 5] * B + pixels[o2 + 1] * C + pixels[o2 + 5] * D, b = pixels[o + 2] * A + pixels[o + 6] * B + pixels[o2 + 2] * C + pixels[o2 + 6] * D, k = strength * alpha * Math.min(1, border / 26, ux / 26, (CELL$2 - 1 - ux) / 26);
+          const r = pixels[o] * A + pixels[o + 4] * B + pixels[o2] * C + pixels[o2 + 4] * D, g = pixels[o + 1] * A + pixels[o + 5] * B + pixels[o2 + 1] * C + pixels[o2 + 5] * D, b = pixels[o + 2] * A + pixels[o + 6] * B + pixels[o2 + 2] * C + pixels[o2 + 6] * D, k = strength * alpha * Math.min(1, border / 26, ux / 26, (CELL$3 - 1 - ux) / 26);
           let glow = 0; if (lit) { const most = Math.max(r, g, b); glow = Math.max(0, Math.min(1, (most - 150) / 80, (most - Math.min(r, g, b) - 90) / 90)) * .6; }
           a[q] += (r * .91 - a[q]) * k; a[q + 1] += (g * .91 - a[q + 1]) * k; a[q + 2] += (b * .91 - a[q + 2]) * k; e[q] += (r * glow - e[q]) * k; e[q + 1] += (g * glow - e[q + 1]) * k; e[q + 2] += (b * glow - e[q + 2]) * k; height[p] += k * ((r + g + b) / 235 - .85);
         }
@@ -8294,6 +8294,424 @@ define(['exports', './data', './lang', './rules', './story'], (function (exports
   195,
   117
   ]
+  },
+  "giants/icicle-crystal":{
+  "body0":[
+  0,
+  0,
+  112,
+  647
+  ],
+  "body1":[
+  116,
+  0,
+  230,
+  646
+  ],
+  "body2":[
+  350,
+  0,
+  181,
+  644
+  ],
+  "bit0_3":[
+  535,
+  0,
+  17,
+  263
+  ],
+  "bit1_0":[
+  556,
+  0,
+  230,
+  196
+  ],
+  "bit2_0":[
+  790,
+  0,
+  181,
+  192
+  ],
+  "bit1_1":[
+  0,
+  651,
+  161,
+  179
+  ],
+  "bit1_2":[
+  165,
+  651,
+  92,
+  177
+  ],
+  "bit2_1":[
+  261,
+  651,
+  132,
+  175
+  ],
+  "bit1_3":[
+  397,
+  651,
+  43,
+  173
+  ],
+  "bit2_3":[
+  444,
+  651,
+  21,
+  169
+  ],
+  "bit2_2":[
+  469,
+  651,
+  44,
+  161
+  ],
+  "bit0_2":[
+  517,
+  651,
+  29,
+  160
+  ],
+  "bit2_4":[
+  550,
+  651,
+  31,
+  146
+  ],
+  "bit0_1":[
+  585,
+  651,
+  57,
+  142
+  ],
+  "bit0_0":[
+  646,
+  651,
+  112,
+  112
+  ],
+  "chunk2":[
+  762,
+  651,
+  36,
+  48
+  ],
+  "chunk0":[
+  802,
+  651,
+  37,
+  44
+  ],
+  "chunk3":[
+  843,
+  651,
+  32,
+  44
+  ],
+  "chunk1":[
+  879,
+  651,
+  34,
+  36
+  ],
+  "shard5":[
+  917,
+  651,
+  18,
+  25
+  ],
+  "shard2":[
+  939,
+  651,
+  12,
+  21
+  ],
+  "shard8":[
+  955,
+  651,
+  14,
+  21
+  ],
+  "shard3":[
+  973,
+  651,
+  11,
+  20
+  ],
+  "shard7":[
+  988,
+  651,
+  15,
+  20
+  ],
+  "shard0":[
+  1007,
+  651,
+  11,
+  19
+  ],
+  "shard4":[
+  1022,
+  651,
+  13,
+  19
+  ],
+  "shard6":[
+  1039,
+  651,
+  11,
+  19
+  ],
+  "shard1":[
+  1054,
+  651,
+  13,
+  18
+  ]
+  },
+  "giants/spine-rock":{
+  "body0":[
+  0,
+  0,
+  169,
+  673
+  ],
+  "crack0_1":[
+  173,
+  0,
+  169,
+  673
+  ],
+  "crack0_2":[
+  346,
+  0,
+  169,
+  673
+  ],
+  "crack0_3":[
+  519,
+  0,
+  169,
+  670
+  ],
+  "crack2_3":[
+  692,
+  0,
+  174,
+  666
+  ],
+  "body2":[
+  870,
+  0,
+  174,
+  662
+  ],
+  "crack2_1":[
+  0,
+  677,
+  174,
+  662
+  ],
+  "crack2_2":[
+  178,
+  677,
+  174,
+  662
+  ],
+  "body1":[
+  356,
+  677,
+  155,
+  654
+  ],
+  "crack1_1":[
+  515,
+  677,
+  155,
+  654
+  ],
+  "crack1_2":[
+  674,
+  677,
+  155,
+  654
+  ],
+  "crack1_3":[
+  833,
+  677,
+  155,
+  647
+  ],
+  "bit2_4":[
+  992,
+  677,
+  48,
+  203
+  ],
+  "bit2_0":[
+  0,
+  1343,
+  174,
+  188
+  ],
+  "bit2_2":[
+  178,
+  1343,
+  105,
+  171
+  ],
+  "bit0_0":[
+  287,
+  1343,
+  169,
+  157
+  ],
+  "bit0_4":[
+  460,
+  1343,
+  41,
+  154
+  ],
+  "bit1_0":[
+  505,
+  1343,
+  155,
+  149
+  ],
+  "bit1_1":[
+  664,
+  1343,
+  122,
+  144
+  ],
+  "bit2_1":[
+  790,
+  1343,
+  113,
+  135
+  ],
+  "bit1_2":[
+  907,
+  1343,
+  104,
+  133
+  ],
+  "bit1_4":[
+  1015,
+  1343,
+  50,
+  133
+  ],
+  "bit0_2":[
+  0,
+  1535,
+  86,
+  132
+  ],
+  "bit0_1":[
+  90,
+  1535,
+  106,
+  131
+  ],
+  "bit1_3":[
+  200,
+  1535,
+  75,
+  130
+  ],
+  "bit0_3":[
+  279,
+  1535,
+  72,
+  117
+  ],
+  "bit2_3":[
+  355,
+  1535,
+  28,
+  101
+  ],
+  "chunk0":[
+  387,
+  1535,
+  25,
+  29
+  ],
+  "chunk1":[
+  416,
+  1535,
+  26,
+  25
+  ],
+  "chunk2":[
+  446,
+  1535,
+  23,
+  25
+  ],
+  "shard3":[
+  473,
+  1535,
+  15,
+  24
+  ],
+  "shard0":[
+  492,
+  1535,
+  23,
+  23
+  ],
+  "shard2":[
+  519,
+  1535,
+  17,
+  22
+  ],
+  "chunk3":[
+  540,
+  1535,
+  24,
+  20
+  ],
+  "shard1":[
+  568,
+  1535,
+  19,
+  19
+  ],
+  "shard4":[
+  591,
+  1535,
+  20,
+  17
+  ],
+  "shard5":[
+  615,
+  1535,
+  18,
+  16
+  ],
+  "shard6":[
+  637,
+  1535,
+  16,
+  14
+  ],
+  "shard7":[
+  657,
+  1535,
+  13,
+  14
+  ],
+  "shard8":[
+  674,
+  1535,
+  12,
+  13
+  ]
   }
   };
 
@@ -8339,11 +8757,12 @@ define(['exports', './data', './lang', './rules', './story'], (function (exports
   const CITY$1 = ['sky', 'inner', 'portal', ...[4, 'torre', 4, 'templo', 3, 'hito', 4, 'ruina', 3, 'distrito'].flatMap((n, i, all) => typeof n === 'number' ? Array.from({ length: n }, (_, k) => all[i + 1] + k) : []), 'transito', 'muro', 'vano', 'inicio', 'fin', 'escalera', 'cornisa', 'base0', 'base2'];
   // The stages that are one drawing (strip.js): their floor and their ceiling are not modules. Of the walls and the backdrop only the colour is used. `OWN`: what moves in each one, by the same author; `BARE`: the same, only its colour.
   const FEW = ['base', 'barrel', 'core', 'rotor', 'gate'], YARD = ['iman', 'cuchilla', 'bala', 'recurso', 'eslabon', 'rodillo', ...['soporte', 'cabezal', 'izquierda', 'derecha', 'eslabon', 'canto', 'frontal'].map(n => 'gancho-' + n)], OWN$1 = {
+    '02': ['boca', 'colmillo-jefe'], '03': EYE, '04': ['colmillo-jefe'], // three that are others in new colours (data/strip.js)
     '01': YARD, '05': ['sierra', 'soporte', 'colmillo-jefe'], '06': ['boca', 'colmillo-jefe'], '09': [], '07': ['rotor', 'roseta', 'nudo', 'mandibula', 'zarza0', 'zarza1', 'garfio', 'cepa', 'corte', 'rama0', 'rama1', 'rama2'], '10': ['rotor', 'dedo', 'zocalo', 'vastago', 'emisor', 'prensa', 'cartucho', 'colmillo-jefe'],
-    '11': ['rotor', 'sifon', 'morena', 'vertebra', 'bloque', 'espina'], '12': ['rotor', 'soporte', 'vastago', 'piston', 'pinza', 'eslabon', 'emisor', 'bloque', 'mandibula', 'esquirla', 'fragmento'] }, BARE = { '06': ['ciudad', 'aspas', 'plasma0', 'plasma1', 'plasma2', 'plasma3'], '07': ['glicinia', 'hoja', 'arboleda'], '10': ['arca', 'reliquia', 'bateria'], '11': ['algas'] };
+    '11': ['rotor', 'sifon', 'morena', 'vertebra', 'bloque', 'espina'], '12': ['rotor', 'soporte', 'vastago', 'piston', 'pinza', 'eslabon', 'emisor', 'bloque', 'mandibula', 'esquirla', 'fragmento'] }, BARE = { '02': ['ciudad', 'aspas', 'plasma0', 'plasma1', 'plasma2', 'plasma3'], '06': ['ciudad', 'aspas', 'plasma0', 'plasma1', 'plasma2', 'plasma3'], '07': ['glicinia', 'hoja', 'arboleda'], '10': ['arca', 'reliquia', 'bateria'], '11': ['algas'] };
   let held = null; const PALE = '#c4c2ca';
   function stages(art) {
-    if (held?.art === art) return held.list; const now = held = { art, list: null }, names = art === '03' ? [...NAMES, ...EYE] : data.STRIPS[art] ? [...new Set([...FEW, ...OWN$1[art]])] : NAMES, bare = art === '08' ? CITY$1 : data.STRIPS[art] ? ['cielo', ...Object.keys(data.STRIPS[art].parts), ...BARE[art] || []] : [], path = n => `stages/${art}/${n}`;
+    if (held?.art === art) return held.list; const now = held = { art, list: null }, names = data.STRIPS[art] ? [...new Set([...FEW, ...OWN$1[art]])] : NAMES, bare = art === '08' ? CITY$1 : data.STRIPS[art] ? ['cielo', ...Object.keys(data.STRIPS[art].parts), ...BARE[art] || []] : [], path = n => `stages/${art}/${n}`;
     const bring = !loose || loose[path('core')] ? Promise.resolve() : script('stages/' + art);
     bring.then(() => Promise.all([...names, ...bare].map(n => load(path(n))))).then(list => { if (loose) for (const n of [...names, ...bare]) delete loose[path(n)]; now.list = Object.fromEntries(names.map((n, i) => [n, threefold(list[i], art === '08' && /^(top|bottom|prop|tiles)/.test(n), art, !!data.STRIPS[art] && !OWN$1[art].includes(n))])); now.list.bare = Object.fromEntries(bare.map((n, i) => [n, list[names.length + i]])); }, () => { if (held === now) held = null; }); return null;
   }
@@ -8351,7 +8770,7 @@ define(['exports', './data', './lang', './rules', './story'], (function (exports
   // How much what is brightest shines in the stages of strip.js: with more, their amber would turn red.
   // What is left there of the old set has the tint of the new pieces (TINT, in scripts/yards.py).
   const TINT$1 = { '01': [.94, .92, .9], '09': [.84, 1, 1], '12': [.98, .92, .92] }, calm = art => k => { const d = k.getImageData(0, 0, k.canvas.width, k.canvas.height), q = d.data; for (let n = 0; n < q.length; n += 4) for (let c = 0; c < 3; c++) q[n + c] *= TINT$1[art][c]; k.putImageData(d, 0, 0); };
-  const GLOWS = { '05': '#303234', '06': '#3a3634', '09': '#363636', '01': '#3c4040', '07': '#363a36', '10': '#363638', '11': '#363a3a', '12': '#3c3a3a' };
+  const GLOWS = { '02': '#3a3634', '03': '#3a3434', '04': '#343034', '05': '#303234', '06': '#3a3634', '09': '#363636', '01': '#3c4040', '07': '#363a36', '10': '#363638', '11': '#363a3a', '12': '#3c3a3a' };
   function threefold(i, pale, art, old) { const make = paint => { const c = canvas(i.width, i.height), k = c.getContext('2d'); k.drawImage(i, 0, 0); paint?.(k); return c; }; return { a: make(pale ? k => { k.globalCompositeOperation = 'multiply'; k.fillStyle = PALE; k.fillRect(0, 0, i.width, i.height); k.globalCompositeOperation = 'destination-in'; k.drawImage(i, 0, 0); } : TINT$1[art] && old ? calm(art) : null), n: make(k => { k.globalCompositeOperation = 'source-in'; k.fillStyle = '#8080ff'; k.fillRect(0, 0, i.width, i.height); }), e: make(pale ? k => { const d = k.getImageData(0, 0, i.width, i.height), q = d.data; for (let n = 0; n < q.length; n += 4) { const u = Math.max(0, (q[n] * .3 + q[n + 1] * .59 + q[n + 2] * .11 - 228) / 27) * .6; q[n] *= u; q[n + 1] *= u; q[n + 2] *= u; } k.putImageData(d, 0, 0); } : k => { k.globalCompositeOperation = 'multiply'; for (let n = 0; n < 3; n++) k.drawImage(i, 0, 0); k.fillStyle = GLOWS[art] || '#a0a0a0'; k.fillRect(0, 0, i.width, i.height); k.globalCompositeOperation = 'destination-in'; k.drawImage(i, 0, 0); }) }; }
 
   // Movement for the scenery: fire that burns, energy that runs, crystals with a light inside, and flesh that breathes.
@@ -8977,14 +9396,14 @@ void main(){
   // Almost clear, with a bright front edge that dies away towards its ends. Its cells follow the curve and light up where a shot breaks,
   // it opens from its middle, and when what holds it falls it goes to pieces. Only light, by code.
   const TONES$1 = { cyan: { deep: '#1667e8', tone: '#4fc4ff', pale: '#e4faff', light: [.35, 1.1, 1.8] }, green: { deep: '#0a9c62', tone: '#4dffb0', pale: '#f0ffe8', light: [.4, 1.7, .9] } };
-  const LEAN$1 = .5, HOLD = .34, CELL$1 = .135, noise = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
+  const LEAN$1 = .5, HOLD = .34, CELL$2 = .135, noise = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
   // A point of the dome: `p` radians from its middle, towards `q`. The dome leans to whoever looks, so that its inside is seen. x goes to the front.
   const on = (p, q) => { const z = Math.sin(p) * Math.cos(q), y = Math.sin(p) * Math.sin(q), x = Math.cos(p); return [x * Math.cos(LEAN$1) - z * Math.sin(LEAN$1), y, x * Math.sin(LEAN$1) + z * Math.cos(LEAN$1)]; };
   const MOST$1 = data.DOME.half + LEAN$1 * .6, CELLS = [], DUST = [];
   for (let j = -12; j <= 12; j++) for (let i = -12; i <= 12; i++) {
-    const u = (i + (j & 1) / 2) * CELL$1 * 1.732, v = j * CELL$1 * 1.5, p = Math.hypot(u, v); if (p > MOST$1) continue; const at = on(p, Math.atan2(v, u)); if (Math.abs(Math.atan2(at[1], at[0])) > data.DOME.half || at[2] < -0.12) continue;
+    const u = (i + (j & 1) / 2) * CELL$2 * 1.732, v = j * CELL$2 * 1.5, p = Math.hypot(u, v); if (p > MOST$1) continue; const at = on(p, Math.atan2(v, u)); if (Math.abs(Math.atan2(at[1], at[0])) > data.DOME.half || at[2] < -0.12) continue;
     const n = CELLS.length + 1, ends = 1 - Math.min(1, p / MOST$1); if (ends < .3 && noise(n) > ends * 2.6 + .16) continue; // its end is broken, not cut
-    CELLS.push({ at, n, fade: Math.min(1, ends * 2.1 + .1), p, rim: (1 - Math.max(0, at[2])) ** 2, line: [1, .8].map(k => Array.from({ length: 6 }, (_, c) => { const a = c * 1.0472 + .5236, U = u + Math.cos(a) * CELL$1 * k * .95, V = v + Math.sin(a) * CELL$1 * k * .95; return on(Math.hypot(U, V), Math.atan2(V, U)); })) });
+    CELLS.push({ at, n, fade: Math.min(1, ends * 2.1 + .1), p, rim: (1 - Math.max(0, at[2])) ** 2, line: [1, .8].map(k => Array.from({ length: 6 }, (_, c) => { const a = c * 1.0472 + .5236, U = u + Math.cos(a) * CELL$2 * k * .95, V = v + Math.sin(a) * CELL$2 * k * .95; return on(Math.hypot(U, V), Math.atan2(V, U)); })) });
   }
   for (let n = 0; n < 210; n++) { const p = Math.sqrt(noise(n + .3)) * MOST$1, at = on(p, noise(n + .7) * 6.2832); if (at[2] > -0.1) DUST.push({ at, p, n, fade: 1 - p / MOST$1 * .7 }); }
   function createWardShow({ E, energy, lamp, puff, X, Y }) {
@@ -9000,7 +9419,7 @@ void main(){
     return (g, f, shut, time, moving) => {
       const dt = Math.min(.05, Math.max(0, time - st.was)); st.was = time; if (st.id !== f.id) Object.assign(st, { id: f.id, open: 0, hits: [], bits: [], last: f.struck });
       const before = st.open; st.open = Math.max(0, Math.min(1, st.open + (shut ? dt / HOLD : -dt / .12))); if (shut) st.tone = f.ward > 0 ? 'green' : 'cyan'; const T = TONES$1[st.tone], o = rules.domeOf(f), c = Math.cos(o.a), s = Math.sin(o.a), put = ([x, y], r = o.r) => [X(o.x + (x * c - y * s) * r), Y(o.y + (x * s + y * c) * r)];
-      if (before === 1 && st.open < 1 && !(f.hid > 0)) for (const q of CELLS) if (noise(q.n + 5) < .75) { const [x, y] = put(q.at); st.bits.push({ x: x - X(0), y: y - Y(0), vx: (q.at[0] * c - q.at[1] * s) * 130 + (Math.random() - .5) * 90, vy: (q.at[0] * s + q.at[1] * c) * 130 + (Math.random() - .5) * 90, a: Math.random() * 6, va: (Math.random() - .5) * 12, r: CELL$1 * o.r * (.35 + Math.random() * .5), t: 0, tone: st.tone }); }
+      if (before === 1 && st.open < 1 && !(f.hid > 0)) for (const q of CELLS) if (noise(q.n + 5) < .75) { const [x, y] = put(q.at); st.bits.push({ x: x - X(0), y: y - Y(0), vx: (q.at[0] * c - q.at[1] * s) * 130 + (Math.random() - .5) * 90, vy: (q.at[0] * s + q.at[1] * c) * 130 + (Math.random() - .5) * 90, a: Math.random() * 6, va: (Math.random() - .5) * 12, r: CELL$2 * o.r * (.35 + Math.random() * .5), t: 0, tone: st.tone }); }
       if (f.struck && f.struck !== st.last) {
         st.last = f.struck; const w = Math.atan2(f.struck.y - o.y, f.struck.x - o.x) - o.a, a = Math.max(-1.13 * .92, Math.min(data.DOME.half * .92, Math.atan2(Math.sin(w), Math.cos(w)))), near = st.hits.find(h => Math.abs(h.a - a) < .1 && time - h.t < .07);
         if (!near && st.hits.length < 9) { st.hits.push({ a, at: [Math.cos(a), Math.sin(a), 0], t: time, n: Math.random() * 6 }); if (moving) { const [x, y] = [o.x + Math.cos(o.a + a) * o.r, o.y + Math.sin(o.a + a) * o.r]; for (let i = 0; i < 7; i++) { const b = o.a + a + (i % 2 ? 1 : -1) * (.5 + Math.random() * 1.05), v = 120 + Math.random() * 260; puff({ look: 'spark', x, y, vx: Math.cos(b) * v, vy: Math.sin(b) * v, life: .18 + Math.random() * .2, c: i % 3 ? T.tone : '#ffffff' }); } } }
@@ -9228,7 +9647,7 @@ void main(){
   // The avenue of the eclipse, put together as in the viewer of the author, in its second version: the sky, two planes of ruined city, what stands out over them and what is
   // built on the street, each at its own pace and in its own shade; and in full light only what is solid: the street, its arches and its stairs, under the amber line.
   // At its end, the gates of the temple (VeilFarers-Templo-Modular): behind them there is a roof, and the light of its hall. Everything in the pixels of that viewer, two for each unit.
-  const L0$1 = rules.LANE_X * rules.TILE, TOP$1 = (rules.MID - data.LANE.half) * rules.TILE, HIGH$2 = data.LANE.half * rules.TILE * 4, LOW = data.AVENUE.street, rgb$1 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+  const L0$1 = rules.LANE_X * rules.TILE, TOP$1 = (rules.MID - data.LANE.half) * rules.TILE, HIGH$3 = data.LANE.half * rules.TILE * 4, LOW$1 = data.AVENUE.street, rgb$1 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
   const CODES = [...[0, 1, 2, 3].map(i => 'torre' + i), ...[0, 1, 2, 3].map(i => 'templo' + i), 'distrito0', 'distrito1', 'distrito2', ...[0, 1, 2, 3].map(i => 'ruina' + i), 'hito0', 'hito1', 'hito2'];
   // The shade of each plane, and the air between one and the next.
   const SHADE = [null, '#1b2b47c4', '#061631b1', '#07172bbd', '#091939a7'], AIR = ['#0a16352f', '#405a7628', '#14264c29', '#0c203438'], GATE = { wide: 966, leg: 26, shade: '#0a203d6b' }, HALL = { pace: .139, wide: 2000, from: 1053 }, SLAB = { wide: 1024, from: 600, more: 4, shade: '#10131f30' };
@@ -9246,15 +9665,15 @@ void main(){
     // Everything is drawn in the pixels of the author, from the beginning of the way.
     const enter = k => { const { X0, Y0 } = window_(); k.save(); k.translate(L0$1 - X0, TOP$1 - Y0); k.scale(.5, .5); k.imageSmoothingQuality = 'high'; };
     function vista(P, city) {
-      const sky = dim(P, 'sky', 0), w = Math.min(wide, sky.width); A.drawImage(sky, Math.max(0, Math.min(1, cam / (city.end - wide))) * (sky.width - w), 0, w, HIGH$2, cam, -10, wide, HIGH$2 + 20);
+      const sky = dim(P, 'sky', 0), w = Math.min(wide, sky.width); A.drawImage(sky, Math.max(0, Math.min(1, cam / (city.end - wide))) * (sky.width - w), 0, w, HIGH$3, cam, -10, wide, HIGH$3 + 20);
       for (let j = Math.floor((cam * .23 - 380) / 530); j * 530 < cam * .23 + wide + 820; j++) if (j >= 0) tower(P, [0, 2, 3, 1, 7, 2, 1, 0, 3][j % 9], 1, cam * .77 + j * 530 - 420, 921, 340 + j * 179 % 454, 700);
       for (let j = Math.floor((cam * .44 - 420) / 871); j * 871 < cam * .44 + wide + 850; j++) if (j >= 0) { const u = cam * .56 + j * 871 - 845; if (seen(u, 1450)) A.drawImage(dim(P, 'distrito' + j % 3, 2), u, 545 - j * 93 % 175, 1450, 483); }
       for (const { at: [u, v, w], parts, sizes, n } of city.zones) { const sx = v + (w - v) * .6 + (cam - u) * .13; if (!seen(sx - 1300, 2700)) continue; tower(P, parts[2], 3, sx, 1030, 676, 670, sizes[2]); if (n > 8) { tower(P, 2, 3, sx - 840, 930, 530, 600); tower(P, 1, 3, sx + 760, 930, 620, 600); } if (seen(sx - 935, 1581)) A.drawImage(dim(P, 'transito', 3), sx - 935, 690, 1581, 527); }
-      for (const { at: [u, , , q, r], parts, sizes, high } of city.zones) { if (!seen(u, q + 700 - u)) continue; tower(P, parts[0], 4, u + 200, LOW + 13, 426, 529, sizes[0]); tower(P, parts[1], 4, q + 326, high + 9, 494, 656, sizes[1]); if (parts[3] > 12) tower(P, parts[3], 4, r - 105, high - 2, 90, 218, sizes[3]); else tower(P, parts[3], 4, u + 355, LOW - 1, 78, 157, sizes[3]); }
+      for (const { at: [u, , , q, r], parts, sizes, high } of city.zones) { if (!seen(u, q + 700 - u)) continue; tower(P, parts[0], 4, u + 200, LOW$1 + 13, 426, 529, sizes[0]); tower(P, parts[1], 4, q + 326, high + 9, 494, 656, sizes[1]); if (parts[3] > 12) tower(P, parts[3], 4, r - 105, high - 2, 90, 218, sizes[3]); else tower(P, parts[3], 4, u + 355, LOW$1 - 1, 78, 157, sizes[3]); }
     }
     // The hall of the temple, mirrored one time out of two, and the light that falls in it.
     function hall(P, city, from, time) {
-      const i = dim(P, 'inner', 0), off = Math.max(0, cam - from + wide) * HALL.pace + HALL.from; A.save(); A.beginPath(); A.rect(Math.max(from, cam - 20), -20, wide + 40, HIGH$2); A.clip(); for (let j = Math.floor(off / HALL.wide); j * HALL.wide - off < wide; j++) put(A, i, cam + j * HALL.wide - off, -10, HALL.wide, HIGH$2 + 20, j % 2 === 0); A.restore();
+      const i = dim(P, 'inner', 0), off = Math.max(0, cam - from + wide) * HALL.pace + HALL.from; A.save(); A.beginPath(); A.rect(Math.max(from, cam - 20), -20, wide + 40, HIGH$3); A.clip(); for (let j = Math.floor(off / HALL.wide); j * HALL.wide - off < wide; j++) put(A, i, cam + j * HALL.wide - off, -10, HALL.wide, HIGH$3 + 20, j % 2 === 0); A.restore();
       for (let j = 0; j < 5; j++) { const mid = ((j * 960 + 470 - (cam - from) * .4) % 4800 + 4800) % 4800 - 500; for (let k = 0; k < 12; k++) { const x = cam + mid + Math.sin(k * 43 + j) * 65; if (x < from + 40 || x > cam + wide) continue; const end = 230 + Math.sin(22 * k + j) * 99, f = (k * .392 + j * .28 + time * .16) % 1; E.globalAlpha = .3; E.drawImage(ray(), x, 0, 1.6, end); E.globalAlpha = .6 * (1 - f); E.fillStyle = '#ffebb9'; E.fillRect(x - 1, f * end, 3, 6); } } E.globalAlpha = 1;
     }
     let beam = null, spot = null; const ray = () => beam ||= (() => { const c = canvas(2, 128), k = c.getContext('2d'), l = k.createLinearGradient(0, 0, 0, 128); l.addColorStop(0, '#ffde8d'); l.addColorStop(1, '#ffde8d00'); k.fillStyle = l; k.fillRect(0, 0, 2, 128); return c; })();
@@ -9263,40 +9682,40 @@ void main(){
     const facade = (k, P, x, y, w, h, a, b) => { if (x > b || x + w < a) return; k.save(); k.beginPath(); k.rect(x, y, w, h); k.clip(); for (let j = Math.floor(Math.max(x, a) / 900); j * 900 < Math.min(x + w, b); j++) put(k, P.bare.muro, j * 900, 642, 900, 450, j % 2 !== 0); const l = k.createLinearGradient(0, y, 0, Math.max(y + 65, 1090)); for (const [u, c] of [[0, '#1d162446'], [.14, '#29182513'], [1, '#19152c9e']]) l.addColorStop(u, c); k.fillStyle = l; k.fillRect(x - 1, y - 1, w + 3, h + 3); k.restore(); };
     const deck = (k, P, x, y, w) => { k.save(); k.beginPath(); k.rect(x, y, w, 25); k.clip(); for (let j = 0; j < w; j += 280) k.drawImage(P.bare.cornisa, x + j, y, 281, 18.6); k.fillStyle = '#59442a'; k.fillRect(x, y + 15, w, 3); k.fillStyle = '#d9b677'; k.fillRect(x, y + 18, w, 2); k.restore(); };
     const posts = (k, x, y, n, step) => { for (let j = 0; j < n; j++) { const u = x + j * step; for (const [c, ...r] of [['#374053', u - 2, y - 31, 4, 32], ['#857967', u, y - 30, 1, 28], ['#857967', u - 6, y - 32, 12, 4], ['#857967', u - 5, y - 6, 10, 7]]) { k.fillStyle = c; k.fillRect(...r); } if (j % 5 === 1) { k.shadowColor = '#ffd77c'; k.shadowBlur = 10; k.fillStyle = '#d9bf85'; k.fillRect(u - 4, y - 34, 8, 3); k.shadowBlur = 0; } } };
-    const lit = city => city.lit ||= [...city.zones.flatMap(({ at: [, v, , q], n, high }) => [...Array.from({ length: n + 1 }, (_, j) => j % 5 === 1 && [v + j * data.AVENUE.bay, LOW]), [q + 172, high]].filter(Boolean)), [city.last + 253, LOW]];
+    const lit = city => city.lit ||= [...city.zones.flatMap(({ at: [, v, , q], n, high }) => [...Array.from({ length: n + 1 }, (_, j) => j % 5 === 1 && [v + j * data.AVENUE.bay, LOW$1]), [q + 172, high]].filter(Boolean)), [city.last + 253, LOW$1]];
     const trace = (k, line) => { k.beginPath(); k.moveTo(line[0][0], line[0][1] + 1); for (const [x, y] of line.slice(1)) k.lineTo(x, y + 1); }, amber = (k, line, tones) => { k.lineJoin = 'round'; trace(k, line); for (const [w, c] of tones) { k.lineWidth = w; k.strokeStyle = c; k.stroke(); } };
     // One piece of it, `SLAB.wide` long, painted once and for the detail of this screen.
     function slab(P, city, n) {
-      const a = n * SLAB.wide, b = a + SLAB.wide + SLAB.more, c = canvas((b - a) * sharp, (HIGH$2 + 8 - SLAB.from) * sharp), k = c.getContext('2d'); k.imageSmoothingQuality = 'high'; k.scale(sharp, sharp); k.translate(-a, -600);
+      const a = n * SLAB.wide, b = a + SLAB.wide + SLAB.more, c = canvas((b - a) * sharp, (HIGH$3 + 8 - SLAB.from) * sharp), k = c.getContext('2d'); k.imageSmoothingQuality = 'high'; k.scale(sharp, sharp); k.translate(-a, -600);
       for (const { at: [u, v, w, q, r, e], n: bays, level, high } of city.zones) {
         if (e < a - 40 || u > b + 40) continue; const dh = data.AVENUE.rise[level], arch = 132, flight = data.AVENUE.stairs[level] + 5, step = flight * 724 / 1740;
-        facade(k, P, v - 5, LOW + arch - 8, w - v + 10, 134, a, b); deck(k, P, v - 4, LOW + arch - 10, w - v + 8); facade(k, P, u, LOW, data.AVENUE.run, 260, a, b); facade(k, P, w, LOW, e - w, 270, a, b); facade(k, P, q - 1, high, data.AVENUE.plaza + 2, dh + 4, a, b);
-        for (let j = 0; j < bays; j++) if (v + j * data.AVENUE.bay < b && v + (j + 1) * data.AVENUE.bay > a) k.drawImage(P.bare.vano, v + j * data.AVENUE.bay, LOW, data.AVENUE.bay, arch); k.drawImage(P.bare.inicio, v - 11, LOW, 11, arch); k.drawImage(P.bare.fin, w, LOW, 11, arch);
-        if (dh) { put(k, P.bare.escalera, w - 2, high - 1, flight, step); put(k, P.bare.escalera, r - 3, high - 1, flight, step, true); } else { deck(k, P, w - 1, LOW, e - w + 2); posts(k, w + 55, LOW, 2, 143); posts(k, r + 84, LOW, 2, 150); }
-        deck(k, P, u, LOW, w - u + 4); deck(k, P, q - 3, high, data.AVENUE.plaza + 6); posts(k, v, LOW, bays + 1, data.AVENUE.bay); posts(k, q + 21, high, 5, 151);
-        for (const [c, ...z] of [['#223441', 182, 34, 36, 35], ['#928066', 178, 38, 44, 4], ...[180, 199, 218].map(x => ['#928066', x, 34, 3, 34])]) { k.fillStyle = c; k.fillRect(u + z[0], LOW - z[1], z[2], z[3]); }
+        facade(k, P, v - 5, LOW$1 + arch - 8, w - v + 10, 134, a, b); deck(k, P, v - 4, LOW$1 + arch - 10, w - v + 8); facade(k, P, u, LOW$1, data.AVENUE.run, 260, a, b); facade(k, P, w, LOW$1, e - w, 270, a, b); facade(k, P, q - 1, high, data.AVENUE.plaza + 2, dh + 4, a, b);
+        for (let j = 0; j < bays; j++) if (v + j * data.AVENUE.bay < b && v + (j + 1) * data.AVENUE.bay > a) k.drawImage(P.bare.vano, v + j * data.AVENUE.bay, LOW$1, data.AVENUE.bay, arch); k.drawImage(P.bare.inicio, v - 11, LOW$1, 11, arch); k.drawImage(P.bare.fin, w, LOW$1, 11, arch);
+        if (dh) { put(k, P.bare.escalera, w - 2, high - 1, flight, step); put(k, P.bare.escalera, r - 3, high - 1, flight, step, true); } else { deck(k, P, w - 1, LOW$1, e - w + 2); posts(k, w + 55, LOW$1, 2, 143); posts(k, r + 84, LOW$1, 2, 150); }
+        deck(k, P, u, LOW$1, w - u + 4); deck(k, P, q - 3, high, data.AVENUE.plaza + 6); posts(k, v, LOW$1, bays + 1, data.AVENUE.bay); posts(k, q + 21, high, 5, 151);
+        for (const [c, ...z] of [['#223441', 182, 34, 36, 35], ['#928066', 178, 38, 44, 4], ...[180, 199, 218].map(x => ['#928066', x, 34, 3, 34])]) { k.fillStyle = c; k.fillRect(u + z[0], LOW$1 - z[1], z[2], z[3]); }
       }
-      if (a < 0) { facade(k, P, a, LOW, b - a, 270, a, 0); deck(k, P, a, LOW, 2 - a); }
+      if (a < 0) { facade(k, P, a, LOW$1, b - a, 270, a, 0); deck(k, P, a, LOW$1, 2 - a); }
       // The street up to the gates, and the stairs behind them.
-      if (b > city.last) { facade(k, P, city.last, LOW, city.end - city.last, 270, a, b); deck(k, P, city.last, LOW, city.end - city.last + 2); posts(k, city.last + 110, LOW, 3, 143); put(k, P.bare.escalera, city.end - 2, LOW - 1, data.AVENUE.steps + 5, data.AVENUE.floor - LOW + 3, true); }
-      k.globalCompositeOperation = 'source-atop'; k.fillStyle = SLAB.shade; k.fillRect(a, 0, b - a, HIGH$2 + 9); k.globalCompositeOperation = 'source-over';
-      amber(k, city.line, [[10, '#191925e0'], [6, '#ed9f36'], [3, '#fff6b8']]); for (const { at: [, , w, q, r, e], level, high } of city.zones) if (level) for (const [x, y, d] of [[w, LOW, 1], [q, high, -1], [r, high, 1], [e, LOW, -1]]) { k.fillStyle = '#192439'; k.fillRect(x + d * 11 - 6, y - 13, 12, 16); k.fillStyle = '#ffc85e'; k.fillRect(x + d * 11 - 4, y - 11, 8, 11); }
+      if (b > city.last) { facade(k, P, city.last, LOW$1, city.end - city.last, 270, a, b); deck(k, P, city.last, LOW$1, city.end - city.last + 2); posts(k, city.last + 110, LOW$1, 3, 143); put(k, P.bare.escalera, city.end - 2, LOW$1 - 1, data.AVENUE.steps + 5, data.AVENUE.floor - LOW$1 + 3, true); }
+      k.globalCompositeOperation = 'source-atop'; k.fillStyle = SLAB.shade; k.fillRect(a, 0, b - a, HIGH$3 + 9); k.globalCompositeOperation = 'source-over';
+      amber(k, city.line, [[10, '#191925e0'], [6, '#ed9f36'], [3, '#fff6b8']]); for (const { at: [, , w, q, r, e], level, high } of city.zones) if (level) for (const [x, y, d] of [[w, LOW$1, 1], [q, high, -1], [r, high, 1], [e, LOW$1, -1]]) { k.fillStyle = '#192439'; k.fillRect(x + d * 11 - 6, y - 13, 12, 16); k.fillStyle = '#ffc85e'; k.fillRect(x + d * 11 - 4, y - 11, 8, 11); }
       return c;
     }
     const api = {
       // Behind everything. True while the avenue can be seen.
       back(g, P, time) {
         const { X0, W } = window_(), city = g.world.lane.city, z = scale(); if (of !== city || sharp !== z / 2) { slabs.clear(); of = city; sharp = z / 2; } if (P !== api.of) { shaded.clear(); api.of = P; } cam = (X0 - L0$1) * 2; wide = W * 2; const from = city.end - GATE.wide + GATE.leg;
-        enter(A); enter(E); if (cam < from) { A.save(); if (cam + wide > from) { A.beginPath(); A.rect(cam - 20, -20, from - cam + 20, HIGH$2); A.clip(); } vista(P, city); A.restore(); }
-        if (cam + wide > from) { hall(P, city, from, time); if (cam < city.end + 40) A.drawImage(dim(P, 'portal', 4), city.end - GATE.wide + 8, 0, GATE.wide, LOW + 2); } A.restore(); E.restore(); return cam < city.end + data.AVENUE.steps;
+        enter(A); enter(E); if (cam < from) { A.save(); if (cam + wide > from) { A.beginPath(); A.rect(cam - 20, -20, from - cam + 20, HIGH$3); A.clip(); } vista(P, city); A.restore(); }
+        if (cam + wide > from) { hall(P, city, from, time); if (cam < city.end + 40) A.drawImage(dim(P, 'portal', 4), city.end - GATE.wide + 8, 0, GATE.wide, LOW$1 + 2); } A.restore(); E.restore(); return cam < city.end + data.AVENUE.steps;
       },
       // While it is on, nothing is drawn under the line of the ground: it would be seen through the arches.
-      cover(g, on) { for (const k of [A, Nn, E]) { if (!on) { k.restore(); continue; } k.save(); const { X0, Y0 } = window_(), x = v => v / 2 + L0$1 - X0, y = v => v / 2 + TOP$1 - Y0, end = cam + wide + 40; k.beginPath(); k.moveTo(x(cam - 40), y(-60)); k.lineTo(x(end), y(-60)); if (end > g.world.lane.city.end + data.AVENUE.steps) k.lineTo(x(end), y(HIGH$2)); for (const [u, v] of g.world.lane.city.line.toReversed()) k.lineTo(x(u), y(v + 5)); k.closePath(); k.clip(); } },
+      cover(g, on) { for (const k of [A, Nn, E]) { if (!on) { k.restore(); continue; } k.save(); const { X0, Y0 } = window_(), x = v => v / 2 + L0$1 - X0, y = v => v / 2 + TOP$1 - Y0, end = cam + wide + 40; k.beginPath(); k.moveTo(x(cam - 40), y(-60)); k.lineTo(x(end), y(-60)); if (end > g.world.lane.city.end + data.AVENUE.steps) k.lineTo(x(end), y(HIGH$3)); for (const [u, v] of g.world.lane.city.line.toReversed()) k.lineTo(x(u), y(v + 5)); k.closePath(); k.clip(); } },
       street(g, P, time) {
         const { X0, Y0 } = window_(), city = g.world.lane.city, stop = Math.min(cam + wide, city.end + data.AVENUE.steps + 8); for (const k of slabs.keys()) if ((k + 2) * SLAB.wide < cam || k * SLAB.wide > cam + wide + 2 * SLAB.wide) slabs.delete(k);
         const R = sharp * 2, at = v => Math.round(v * R) / R; for (let n = Math.max(-1, Math.floor(cam / SLAB.wide)); n * SLAB.wide < stop; n++) { let c = slabs.get(n); if (!c) slabs.set(n, c = slab(P, city, n)); A.drawImage(c, at(n * SLAB.wide / 2 + L0$1 - X0), at(SLAB.from / 2 + TOP$1 - Y0), c.width / R, c.height / R); }
         { const n = Math.floor((cam + wide) / SLAB.wide) + 1; if (n * SLAB.wide < city.end + data.AVENUE.steps && !slabs.has(n)) slabs.set(n, slab(P, city, n)); } // the next one, a little before it is needed
-        for (const [k, c] of [[Nn, '#8080ff'], [E, '#000000']]) { enter(k); trace(k, city.line); k.lineTo(city.end + data.AVENUE.steps, data.AVENUE.floor + 1); k.lineTo(city.end, data.AVENUE.floor + 1); k.lineTo(city.end, HIGH$2); k.lineTo(-1024, HIGH$2); k.closePath(); k.fillStyle = c; k.fill(); if (k === E) { k.globalAlpha = .5 + .06 * Math.sin(time * 1.7); amber(k, city.line, [[5, '#c26a12'], [2, '#ffdf9a']]); k.globalAlpha = 1; } k.restore(); }
+        for (const [k, c] of [[Nn, '#8080ff'], [E, '#000000']]) { enter(k); trace(k, city.line); k.lineTo(city.end + data.AVENUE.steps, data.AVENUE.floor + 1); k.lineTo(city.end, data.AVENUE.floor + 1); k.lineTo(city.end, HIGH$3); k.lineTo(-1024, HIGH$3); k.closePath(); k.fillStyle = c; k.fill(); if (k === E) { k.globalAlpha = .5 + .06 * Math.sin(time * 1.7); amber(k, city.line, [[5, '#c26a12'], [2, '#ffdf9a']]); k.globalAlpha = 1; } k.restore(); }
         for (const [x, y] of lit(city)) if (seen(x - 60, 120)) lamp(L0$1 + x / 2, TOP$1 + y / 2 - 17, 62, [1.1, .8, .38], .8);
         // The rubble in front of all, at the foot of the screen.
         enter(A); for (let j = Math.floor(cam / 810) - 1; j * 810 < cam + wide; j++) { const x = j * 810 - 80; if (x + 915 > city.end + 6) break; put(A, P.bare[j % 3 ? 'base0' : 'base2'], x, 882 + (j % 3 + 3) % 3 * 17, 915, 305, j % 2 === 0); } A.restore();
@@ -9309,7 +9728,7 @@ void main(){
 
   // What stands on the ground and moves in the last four side stages of the author, with his pieces and as his viewers put them together (rules/lane-mounts.js, data/mounts.js):
   // first its foot, then what comes out of it, cut at its lip, and the front of the foot over that. Everything in the pixels of those viewers, measured from the foot: up is away from the ground.
-  const K$2 = data.STRIP.k, TAU$3 = Math.PI * 2, { sin: sin$4, cos: cos$3, min: min$4, max: max$3, abs: abs$1 } = Math, mod$3 = (v, n) => (v % n + n) % n;
+  const K$2 = data.STRIP.k, TAU$3 = Math.PI * 2, { sin: sin$6, cos: cos$4, min: min$7, max: max$6, abs: abs$3 } = Math, mod$4 = (v, n) => (v % n + n) % n;
   // The pin of each piece, in parts of its size (his «pivotes»). A piece is placed by its height.
   const PIN$1 = { soporte: [.5, .345], vastago: [.5, .5], piston: [.5, .5], pinza: [.5, .86], eslabon: [.5, .5], emisor: [.5, .5], bloque: [.5, .5], sifon: [.5, .405], morena: [.5, .855], vertebra: [.5, .5], espina: [.488, .93], zocalo: [.5, .5], dedo: [.623, .902], prensa: [.5, .5], cartucho: [.5, .5], mandibula: [.345, .939], nudo: [.5, .5], roseta: [.5, .79], cepa: [.5, .38], corte: [.5, .37], rama0: [.5, .95], rama1: [.452, .975], rama2: [.414, .976], zarza0: [.5, .5], zarza1: [.5, .5], garfio: [.5, .5] };
   const ROTOR = { '07': [.497, .488], '10': [.5, .5], '11': [.496, .49], '12': [.5, .5] };
@@ -9335,59 +9754,59 @@ void main(){
     const struck = (f, u, v, r) => { if (f?.flash > 0) shine(u, -v, r * 1.5, .75, '#fff4dc'); };
     // ── One of each ──
     const SHOW = {
-      arm(o, p, f) { const h = 91 * o.d; lean(o.tilt, () => base(h, p.warn ? .35 + .6 * abs$1(sin$4(p.warn * 9)) : .3 + p.out * .4)); if (p.out < .01) return; above(17 * o.d, () => { for (const [u, v, w, a] of p.links) part('eslabon', u, -v, w, a); const [u, v, a, z] = p.nose; part('pinza', u, -v, z, a); shine(u + sin$4(a) * z * .294, -v - z * .294, z * .29, .55 * p.out, '#ff6622'); struck(f, p.head?.[0], p.head?.[1], z * .4); }); },
-      moray(o, p, f) { const h = 84 * o.d; lean(o.tilt, () => vent(h)); if (p.out > .01) above(.1 * h, () => { for (const [u, v, w, a, j] of p.links) part('vertebra', u, -v, w + 7 * o.d * cos$3(j * .46), a); const [u, v, a, z] = p.nose; part('morena', u, -v, z, a); shine(u + sin$4(a) * z * .52, -v - z * .52, z * .29, .4 * p.out, '#ff5050'); struck(f, p.head?.[0], p.head?.[1], z * .4); }); lean(o.tilt, () => lip(h, p.warn ? .25 + .7 * abs$1(sin$4(p.warn * 9)) : .15 + p.out * .4)); },
+      arm(o, p, f) { const h = 91 * o.d; lean(o.tilt, () => base(h, p.warn ? .35 + .6 * abs$3(sin$6(p.warn * 9)) : .3 + p.out * .4)); if (p.out < .01) return; above(17 * o.d, () => { for (const [u, v, w, a] of p.links) part('eslabon', u, -v, w, a); const [u, v, a, z] = p.nose; part('pinza', u, -v, z, a); shine(u + sin$6(a) * z * .294, -v - z * .294, z * .29, .55 * p.out, '#ff6622'); struck(f, p.head?.[0], p.head?.[1], z * .4); }); },
+      moray(o, p, f) { const h = 84 * o.d; lean(o.tilt, () => vent(h)); if (p.out > .01) above(.1 * h, () => { for (const [u, v, w, a, j] of p.links) part('vertebra', u, -v, w + 7 * o.d * cos$4(j * .46), a); const [u, v, a, z] = p.nose; part('morena', u, -v, z, a); shine(u + sin$6(a) * z * .52, -v - z * .52, z * .29, .4 * p.out, '#ff5050'); struck(f, p.head?.[0], p.head?.[1], z * .4); }); lean(o.tilt, () => lip(h, p.warn ? .25 + .7 * abs$3(sin$6(p.warn * 9)) : .15 + p.out * .4)); },
       star(o, p, f) { const h = 84 * o.d; lean(o.tilt, () => vent(h)); above(.1 * h, () => { for (let v = 0; v <= p.far - 18 * o.d; v += 21 * o.d) part('vertebra', 0, -v - 18 * o.d, 52 * o.d); shine(0, -p.far, p.disk * .64, .22, '#ff7925'); part('rotor', 0, -p.far, p.disk, p.turn); shine(0, -p.far, p.disk * .23, .45, '#ffbd55'); struck(f, 0, p.far, p.disk * .4); }); lean(o.tilt, () => lip(h, .3)); },
       orbit(o, p, f) { const [u, v] = p.head; part('rotor', u, -v, o.r * 2, p.turn); shine(u, -v, o.r * .35, .6, '#ff8920'); shine(u, -v, o.r * 1.1, .12, '#ff7b12'); struck(f, u, v, o.r); if (Math.random() < .1) sparks(o, u, v, 1, '#ffa23b'); },
-      ram(o, p, f) { const d = o.d, h = 104 * d; above(0, () => { for (const j of [-33, 33]) rod(p.far - h * .5, d * .88, 258, 227, 24 * d, j * d); }); lean(o.tilt, () => base(92 * d, p.warn ? .4 + .6 * abs$1(sin$4(p.warn * 9)) : .3)); part('piston', 0, -p.far + .35 * h, h); shine(0, -p.far + .38 * h, 53 * d, p.warn ? .3 + .7 * p.warn : .35 + .4 * p.out, '#ff8920'); struck(f, 0, p.far - h * .4, h * .5); if (p.warn && Math.random() < .5) sparks(o, 0, 90 * d, 1, '#ffa23b'); },
+      ram(o, p, f) { const d = o.d, h = 104 * d; above(0, () => { for (const j of [-33, 33]) rod(p.far - h * .5, d * .88, 258, 227, 24 * d, j * d); }); lean(o.tilt, () => base(92 * d, p.warn ? .4 + .6 * abs$3(sin$6(p.warn * 9)) : .3)); part('piston', 0, -p.far + .35 * h, h); shine(0, -p.far + .38 * h, 53 * d, p.warn ? .3 + .7 * p.warn : .35 + .4 * p.out, '#ff8920'); struck(f, 0, p.far - h * .4, h * .5); if (p.warn && Math.random() < .5) sparks(o, 0, 90 * d, 1, '#ffa23b'); },
       cell(o, p, f) { const d = o.d, h = 161 * d; rod(p.far - h * .55, d, 204, 183, 52 * d); part('cartucho', 0, -p.far + h * .5, h); lean(o.tilt, () => part('zocalo', 0, -9 * d, 83 * d)); alarm(d, 12 * d, p); shine(0, -p.far + h * .33, h * .47, .14 + .3 * p.extend, '#26c8fa'); struck(f, 0, p.far - h * .45, h * .5); },
       rod(o, p, f) { const d = o.d; rod(p.far, d, 204, 183, 52 * d); lean(o.tilt, () => part('zocalo', 0, -14 * d, 80 * d)); part('rotor', 0, -p.far, 194 * d, o.side > 0 ? -p.turn : p.turn); shine(0, -p.far, 99 * d, .3 * p.charge, '#ff137d'); shine(0, -p.far, 27 * d, .2 + .74 * p.power, '#ff66cd'); alarm(d, 14 * d, p); struck(f, 0, p.far, 97 * d); },
       grip(o, p, f) { const d = o.d, h = 151 * d; rod(p.far, d, 204, 183, 52 * d); lean(o.tilt, () => part('zocalo', 0, -10 * d, 81 * d)); alarm(d, 15 * d, p); part('zocalo', 0, -p.far, 62 * d, Math.PI); for (const i of [-1, 1]) { part('dedo', i * 48 * d, -p.far, h, -i * p.bend, -i); shine(i * 48 * d, -p.far, 20 * d, .36 + p.charge * .45, '#ff46b0'); } struck(f, 0, p.far + h * .4, h * .5); },
       snap(o, p, f) { plant(o, p, (d, hot) => { shine(0, -d * .28, d * .55, hot * .5, '#ff5532'); for (const q of [-1, 1]) part('mandibula', q * d * .105, .008 * d, d, q * p.open, q); part('nudo', 0, .014 * d, .41 * d); shine(0, -d * .11, .31 * d, hot * .7, '#ffae46'); }); struck(f, p.head[0], p.head[1], o.d * .4); },
       thorn(o, p, f) { plant(o, p, (d, hot) => { part('rotor', 0, 0, d * 1.47, p.turn); shine(0, 0, .47 * d, .15 + hot * .7, '#f8ff66'); }); struck(f, p.head[0], p.head[1], o.d * .6); },
     };
-    const alarm = (d, v, p) => { const f = (.72 + .28 * cos$3(21.3 * p.t)) * p.charge; shine(0, -v, 44 * d, .91 * f, '#ff278d'); shine(0, -v, 13 * d, f, '#ffe9fa'); };
+    const alarm = (d, v, p) => { const f = (.72 + .28 * cos$4(21.3 * p.t)) * p.charge; shine(0, -v, 44 * d, .91 * f, '#ff278d'); shine(0, -v, 13 * d, f, '#ffe9fa'); };
     function plant(o, p, head) { const d = o.d; for (const [u, v, w, a] of p.links) part('nudo', u, -v, w, a); lean(o.tilt, () => part('roseta', 0, 2, d * .84)); const [u, v, a] = p.nose; each(k => { k.save(); k.translate(u, -v); k.rotate(a); }); head(d, p.hot); each(k => k.restore()); }
     const LIGHT = { arm: 90, moray: 90, star: 80, orbit: 70, ram: 90, cell: 80, rod: 80, grip: 90, snap: 90, thorn: 90 };
     // Two that press: the double saw of the wreck, on its rods, and the plates of the archive.
     function press(g, o) {
       const [a, b] = rules.pressEdges(g, o), d = o.mount.d, q = o.clap && rules.clockOf(g.lane.t + o.phase); for (const [i, side] of [-1, 1].entries()) {
-        const { y, tilt } = o.mount.feet[i], far = abs$1((i ? b : a) - y) / K$2, me = { x: o.x, y, side };
-        at(o.x, y, side, () => { if (o.clap) { for (const j of [-1, 1]) rod(far - 52 * d, d, 204, 183, 52 * d, j * 44 * d); part('zocalo', 0, -20 * d, 98 * d); part('prensa', 0, -far + 44 * d, 88 * d); for (const j of [-1, 1]) shine(j * 46 * d, -far + 41 * d, 47 * d, .15 + .56 * q.charge, '#ff1387'); return; } const r = min$4(84 * d, far * .41); above(0, () => rod(far - r, 1.22 * d, 258, 227, 40 * d)); part('rotor', 0, -far + r, r * 2, (i ? -1 : 1) * TAU$3 * 2 * g.lane.t / 5.027); shine(0, -far + r, r * .5, .5, '#ff8920'); });
-        if (!o.clap) at(o.x, y, side, () => base(min$4(96 * d, far * .53), .35), tilt); lamps(me, 0, far, 70, .7);
+        const { y, tilt } = o.mount.feet[i], far = abs$3((i ? b : a) - y) / K$2, me = { x: o.x, y, side };
+        at(o.x, y, side, () => { if (o.clap) { for (const j of [-1, 1]) rod(far - 52 * d, d, 204, 183, 52 * d, j * 44 * d); part('zocalo', 0, -20 * d, 98 * d); part('prensa', 0, -far + 44 * d, 88 * d); for (const j of [-1, 1]) shine(j * 46 * d, -far + 41 * d, 47 * d, .15 + .56 * q.charge, '#ff1387'); return; } const r = min$7(84 * d, far * .41); above(0, () => rod(far - r, 1.22 * d, 258, 227, 40 * d)); part('rotor', 0, -far + r, r * 2, (i ? -1 : 1) * TAU$3 * 2 * g.lane.t / 5.027); shine(0, -far + r, r * .5, .5, '#ff8920'); });
+        if (!o.clap) at(o.x, y, side, () => base(min$7(96 * d, far * .53), .35), tilt); lamps(me, 0, far, 70, .7);
       }
     }
     // The beam: a thread that says where it will be, and then all of it. Its two ends stand on the walls.
     function beam(g, o) {
-      const [s, u] = rules.trapState(g, o), d = o.mount.d, cold = art === '10', [a, b] = o.mount.feet, long = (b.y - a.y) / K$2, hot = s === 2 ? min$4(1, u * 8, (1 - u) * 6) : 0, warn = s === 1 ? u : 0, r = o.mount.lens, y1 = cold ? r * .63 : 32 * d;
+      const [s, u] = rules.trapState(g, o), d = o.mount.d, cold = art === '10', [a, b] = o.mount.feet, long = (b.y - a.y) / K$2, hot = s === 2 ? min$7(1, u * 8, (1 - u) * 6) : 0, warn = s === 1 ? u : 0, r = o.mount.lens, y1 = cold ? r * .63 : 32 * d;
       at(o.x, a.y, 1, () => {
-        if (warn) for (const [k, z] of [[A, .5], [E, 1]]) { k.save(); k.globalAlpha = z * (.35 + .6 * warn) * (.77 + .22 * sin$4(16 * time)); k.strokeStyle = cold ? '#ffa8ec' : '#ff502f'; k.lineWidth = 2.4 * d; k.setLineDash([10, 14]); k.lineDashOffset = -time * 143; for (const j of cold ? [0] : [0, -1, 1]) { k.beginPath(); k.moveTo(j * 45 * d * (1 - warn), y1); k.lineTo(j * 45 * d * (1 - warn), long - y1); k.stroke(); } k.restore(); }
-        if (hot) for (const [k, z] of [[A, .85], [E, 1]]) { const w = (cold ? 60 : 47) * d * (.9 + .1 * sin$4(time * 40)), t = k.createLinearGradient(-w, 0, w, 0); for (const [q, c] of cold ? [[0, '#ffb2ea'], [.057, '#ff35beec'], [.102, '#fb1098ca'], [.184, '#f408817a'], [.36, '#ed098636'], [1, '#da008900']] : [[0, '#ffd9a0'], [.06, '#ff9a3cee'], [.14, '#ff5a1ccc'], [.3, '#f4300c80'], [.55, '#d81e0a30'], [1, '#c0100000']]) { t.addColorStop(.5 - q / 2, c); if (q) t.addColorStop(.5 + q / 2, c); } k.save(); k.globalAlpha = hot * z; if (k === E) k.globalCompositeOperation = 'lighter'; k.fillStyle = t; k.fillRect(-w, y1, w * 2, long - y1 * 2); k.fillStyle = '#fff6ee'; k.fillRect(-2.6 * d * hot, y1, 5.2 * d * hot, long - y1 * 2); k.globalAlpha = hot * z * .8; k.fillStyle = cold ? '#ffdbff' : '#ffe0b0'; for (let j = 0; j < 20; j++) { const v = mod$3(j * .3146 + 1.6 * time, 1); k.fillRect((12 + 13 * cos$3(j * 2.7)) * sin$4(time * 7 + j * 1.1) * d, y1 + (long - y1 * 2) * v, 1.9 * d, 10); } k.restore(); }
+        if (warn) for (const [k, z] of [[A, .5], [E, 1]]) { k.save(); k.globalAlpha = z * (.35 + .6 * warn) * (.77 + .22 * sin$6(16 * time)); k.strokeStyle = cold ? '#ffa8ec' : '#ff502f'; k.lineWidth = 2.4 * d; k.setLineDash([10, 14]); k.lineDashOffset = -time * 143; for (const j of cold ? [0] : [0, -1, 1]) { k.beginPath(); k.moveTo(j * 45 * d * (1 - warn), y1); k.lineTo(j * 45 * d * (1 - warn), long - y1); k.stroke(); } k.restore(); }
+        if (hot) for (const [k, z] of [[A, .85], [E, 1]]) { const w = (cold ? 60 : 47) * d * (.9 + .1 * sin$6(time * 40)), t = k.createLinearGradient(-w, 0, w, 0); for (const [q, c] of cold ? [[0, '#ffb2ea'], [.057, '#ff35beec'], [.102, '#fb1098ca'], [.184, '#f408817a'], [.36, '#ed098636'], [1, '#da008900']] : [[0, '#ffd9a0'], [.06, '#ff9a3cee'], [.14, '#ff5a1ccc'], [.3, '#f4300c80'], [.55, '#d81e0a30'], [1, '#c0100000']]) { t.addColorStop(.5 - q / 2, c); if (q) t.addColorStop(.5 + q / 2, c); } k.save(); k.globalAlpha = hot * z; if (k === E) k.globalCompositeOperation = 'lighter'; k.fillStyle = t; k.fillRect(-w, y1, w * 2, long - y1 * 2); k.fillStyle = '#fff6ee'; k.fillRect(-2.6 * d * hot, y1, 5.2 * d * hot, long - y1 * 2); k.globalAlpha = hot * z * .8; k.fillStyle = cold ? '#ffdbff' : '#ffe0b0'; for (let j = 0; j < 20; j++) { const v = mod$4(j * .3146 + 1.6 * time, 1); k.fillRect((12 + 13 * cos$4(j * 2.7)) * sin$6(time * 7 + j * 1.1) * d, y1 + (long - y1 * 2) * v, 1.9 * d, 10); } k.restore(); }
       });
       for (const [f, side] of [[a, -1], [b, 1]]) { at(o.x, f.y, side, () => { if (cold) { part('emisor', 0, -r * .32, r * 1.2); shine(0, -r * .65, 82 * d, .41 * warn + .57 * hot, '#ff178b'); shine(0, -r * .65, 33 * d, hot, '#ffe6ff'); } else { part('emisor', 0, -15 * d, 76 * d); shine(0, -33 * d, 89 * d, .15 + .5 * warn + .6 * hot, '#ff5a1c'); shine(0, -37 * d, 30 * d, warn * .6 + hot, '#ffd9a0'); } }, f.tilt); if (hot > .5 && Math.random() < .6) sparks({ x: o.x, y: f.y, side }, 0, y1, 2, cold ? '#ff9cdc' : '#ffa23b', 190); }
       if (warn || hot) for (let v = 40; v < long; v += 150) lamp(o.x, a.y + v * K$2, 110, TONE[art][2], warn * .25 + hot);
     }
     // A blade or a spine of a comb, that comes out of its own foot.
     function blade(g, o) {
-      const u = rules.biting(g, o), { y, tilt, d } = o.foot, high = o.high / K$2, v = (abs$1(o.y - y)) / K$2 + high * u, S_ = data.SHAPES[o.art], z = high * 1.04, reef = art === '11', h = (reef ? 50 : 57) * d; at(o.x, y, o.side, () => reef ? vent(h) : base(h, .14 + .46 * u), tilt);
+      const u = rules.biting(g, o), { y, tilt, d } = o.foot, high = o.high / K$2, v = (abs$3(o.y - y)) / K$2 + high * u, S_ = data.SHAPES[o.art], z = high * 1.04, reef = art === '11', h = (reef ? 50 : 57) * d; at(o.x, y, o.side, () => reef ? vent(h) : base(h, .14 + .46 * u), tilt);
       at(o.x, y, o.side, () => above(reef ? .1 * h : 11 * d, () => { const w = z * S_.w / S_.h; each((k, l) => { k.save(); k.scale(o.lean, 1); k.drawImage(P[o.piece][l], -w / 2, -v, w, z); k.restore(); }); if (reef) shine(0, -v + z * .1, 22 * d, .3 * u, '#ff9b43'); })); if (reef) at(o.x, y, o.side, () => lip(h, .14 + .46 * u), tilt); if (u > .5) lamps({ x: o.x, y, side: o.side }, 0, v, 50, u * .5);
     }
     // ── The walls ──
     function blocks(g) {
       const now = g.lane.t; for (const o of g.world.blocks) { if (o.look !== 'block' || !on(o.x, o.y, 60)) continue; const age = o.gone == null ? 0 : now - o.gone; if (age > .1) continue; const [u, v] = origin(o.x, o.y), z = o.size / K$2, reef = art === '11', hurt = 1 - o.hp / o.most, shake = o.hit && now - o.hit < .12 ? 3 : 0;
-        each(k => { k.save(); k.translate(u + (Math.random() - .5) * shake, v); }); part('bloque', reef ? sin$4(o.seed) * 7 : 0, reef ? cos$3(o.seed * 3) * 6 : 0, z * (reef ? 1.3 + .05 * cos$3(o.seed) : 1.13), reef ? sin$4(o.seed * 14.15) * .64 : 0, reef && o.k % 2 ? -1 : 1); shine(0, 0, z * .42, .3 + .16 * sin$4(time * 2.4 + o.y * .02) + hurt * .5, '#ff832d'); each(k => k.restore()); if ((o.k + o.col) % 3 === 0) lamp(o.x, o.y, 70, TONE[art][2], .5);
+        each(k => { k.save(); k.translate(u + (Math.random() - .5) * shake, v); }); part('bloque', reef ? sin$6(o.seed) * 7 : 0, reef ? cos$4(o.seed * 3) * 6 : 0, z * (reef ? 1.3 + .05 * cos$4(o.seed) : 1.13), reef ? sin$6(o.seed * 14.15) * .64 : 0, reef && o.k % 2 ? -1 : 1); shine(0, 0, z * .42, .3 + .16 * sin$6(time * 2.4 + o.y * .02) + hurt * .5, '#ff832d'); each(k => k.restore()); if ((o.k + o.col) % 3 === 0) lamp(o.x, o.y, 70, TONE[art][2], .5);
       }
     }
-    function branch(b, v) { const [u, y] = origin(b.x, b.y); each(k => { k.save(); k.translate(u, y); k.rotate(b.a); }); clip(k => k.rect(-b.long, -b.long * 1.1 * v, b.long * 2, b.long * 1.1 * v + b.long * .1), () => part(b.pic, 0, 0, b.long * (b.pic === 'rama0' ? 1.1 : 1.02), 0, b.flip)); if (v < 1) shine(0, -b.long * v * .9, min$4(25, b.long * .26), .65 * sin$4(v * Math.PI), '#f3d961'); each(k => k.restore()); }
+    function branch(b, v) { const [u, y] = origin(b.x, b.y); each(k => { k.save(); k.translate(u, y); k.rotate(b.a); }); clip(k => k.rect(-b.long, -b.long * 1.1 * v, b.long * 2, b.long * 1.1 * v + b.long * .1), () => part(b.pic, 0, 0, b.long * (b.pic === 'rama0' ? 1.1 : 1.02), 0, b.flip)); if (v < 1) shine(0, -b.long * v * .9, min$7(25, b.long * .26), .65 * sin$6(v * Math.PI), '#f3d961'); each(k => k.restore()); }
     function vine(g, o) {
       const age = rules.grown(g, o), d = o.d, up = b => age - b.k, live = o.blocks.filter(b => !b.gone && up(b) > 0), last = live.at(-1); if (o.from == null) { at(o.x, o.y, 1, () => part('cepa', 0, -0.215 * d, d * .78)); return; }
       // Dark threads that hold what is left over a cut.
-      if (last && o.blocks.some(b => b.gone && b.k < last.k)) for (const [k, l] of LAYERS) { if (l !== 'a') continue; k.save(); for (let j = 0; j < 2; j++) { k.beginPath(); k.moveTo(...origin(o.x, o.base)); for (const b of o.blocks) { if (b.k >= last.k) break; const q = (j ? 1 : -1) * cos$3(b.k * 2.7 + j * .4) * d * .38, [u, v] = origin(b.x, b.y); k.quadraticCurveTo(u + q, v, ...origin(...b.end)); } k.strokeStyle = '#041a24c1'; k.lineWidth = d * (j ? .028 : .049); k.stroke(); k.strokeStyle = '#46979073'; k.lineWidth = d * .012; k.stroke(); } k.restore(); }
-      for (const b of live) for (const q of b.branches) { const v = min$4(1, (age - q.t0) / (q.t1 - q.t0)); if (!q.cut && v > 0) branch(q, v); } at(o.x, o.y, 1, () => part('cepa', 0, -0.215 * d, d * .78));
+      if (last && o.blocks.some(b => b.gone && b.k < last.k)) for (const [k, l] of LAYERS) { if (l !== 'a') continue; k.save(); for (let j = 0; j < 2; j++) { k.beginPath(); k.moveTo(...origin(o.x, o.base)); for (const b of o.blocks) { if (b.k >= last.k) break; const q = (j ? 1 : -1) * cos$4(b.k * 2.7 + j * .4) * d * .38, [u, v] = origin(b.x, b.y); k.quadraticCurveTo(u + q, v, ...origin(...b.end)); } k.strokeStyle = '#041a24c1'; k.lineWidth = d * (j ? .028 : .049); k.stroke(); k.strokeStyle = '#46979073'; k.lineWidth = d * .012; k.stroke(); } k.restore(); }
+      for (const b of live) for (const q of b.branches) { const v = min$7(1, (age - q.t0) / (q.t1 - q.t0)); if (!q.cut && v > 0) branch(q, v); } at(o.x, o.y, 1, () => part('cepa', 0, -0.215 * d, d * .78));
       for (const b of live) {
-        const v = min$4(1, up(b)), long = Math.hypot(b.end[0] - b.from[0], b.end[1] - b.from[1]) / K$2, [u, y] = origin(...b.from), shake = b.hit && g.lane.t - b.hit < .12 ? 4 : 0; each(k => { k.save(); k.translate(u + (Math.random() - .5) * shake, y); k.rotate(b.a); }); const draw = () => part(b.pic, 0, -long * .5, b.high, 0, b.flip); if (v < 1) clip(k => k.rect(-b.high, -long * v, b.high * 2, long * v + d * .25), draw); else draw();
-        if (b.k && o.blocks[b.k - 1].gone) part('corte', 0, -0.045 * long, .42 * b.high, Math.PI); if (o.blocks[b.k + 1]?.gone && v === 1) part('corte', 0, -0.95 * long, .42 * b.high); if (v < 1) { const z = sin$4(v * Math.PI); part('nudo', 0, -long * v - .03 * d, d * (.15 + .18 * z), .36 * sin$4(5 * v)); shine(0, -long * v, .44 * d, .55 * z, '#d7ff70'); } each(k => k.restore());
-        if (v > .55) { const [u, y] = origin(...b.sap), z = .43 + .19 * sin$4(time * 3.8 - .9 * b.k) + (1 - b.hp / b.most) * .5; shine(u, y, d * .26, z, '#ffb229'); shine(u, y, d * .095, z, '#fffada'); lamp(...b.sap, 80, [1.5, 1.2, .4], z); }
+        const v = min$7(1, up(b)), long = Math.hypot(b.end[0] - b.from[0], b.end[1] - b.from[1]) / K$2, [u, y] = origin(...b.from), shake = b.hit && g.lane.t - b.hit < .12 ? 4 : 0; each(k => { k.save(); k.translate(u + (Math.random() - .5) * shake, y); k.rotate(b.a); }); const draw = () => part(b.pic, 0, -long * .5, b.high, 0, b.flip); if (v < 1) clip(k => k.rect(-b.high, -long * v, b.high * 2, long * v + d * .25), draw); else draw();
+        if (b.k && o.blocks[b.k - 1].gone) part('corte', 0, -0.045 * long, .42 * b.high, Math.PI); if (o.blocks[b.k + 1]?.gone && v === 1) part('corte', 0, -0.95 * long, .42 * b.high); if (v < 1) { const z = sin$6(v * Math.PI); part('nudo', 0, -long * v - .03 * d, d * (.15 + .18 * z), .36 * sin$6(5 * v)); shine(0, -long * v, .44 * d, .55 * z, '#d7ff70'); } each(k => k.restore());
+        if (v > .55) { const [u, y] = origin(...b.sap), z = .43 + .19 * sin$6(time * 3.8 - .9 * b.k) + (1 - b.hp / b.most) * .5; shine(u, y, d * .26, z, '#ffb229'); shine(u, y, d * .095, z, '#fffada'); lamp(...b.sap, 80, [1.5, 1.2, .4], z); }
       }
     }
     // The pieces of a block that falls, and the branches that it loses.
@@ -9395,9 +9814,9 @@ void main(){
     return {
       show(g, pics, place, now, live) {
         P = pics; art = place; time = now; moving = live; const w = g.world, feet = new Map(); for (const f of g.foes) if (f.mount && !f.gone) feet.set(f.mount, f); blocks(g);
-        for (const o of w.vines) if (abs$1(o.x - g.lane.x) < g.view.w + 230) vine(g, o); for (const o of w.traps) if (o.mount && abs$1(o.x - g.lane.x) < g.view.w + 70) beam(g, o); for (const o of w.presses) if (o.mount && abs$1(o.x - g.lane.x) < g.view.w + 90) press(g, o); for (const o of w.jaws) if (o.foot && abs$1(o.x - g.lane.x) < g.view.w + 70) blade(g, o);
-        for (const o of w.mounts) { if (abs$1(o.x - g.lane.x) > g.view.w + 130) continue; const f = feet.get(o), p = f?.pose; if (!p) { if (o.kind !== 'orbit') at(o.x, o.y, o.side, () => lean(o.tilt, () => o.kind === 'arm' || o.kind === 'ram' ? base(91 * o.d, .1) : o.kind === 'moray' || o.kind === 'star' ? (vent(84 * o.d), lip(84 * o.d, .08)) : o.kind === 'snap' || o.kind === 'thorn' ? part('roseta', 0, 2, o.d * .84) : part('zocalo', 0, -10 * o.d, 81 * o.d))); continue; }
-          at(o.x, o.y, o.side, () => SHOW[o.kind](o, p, f)); if (p.head) lamps(o, p.head[0], p.head[1], LIGHT[o.kind], .35 + (p.warn || p.out || 0) * .5); if (f.hp < f.maxHp) { const [u, v] = origin(f.x, f.y), n = 82, y = v - o.side * (p.head?.[2] || 40) - 26 * o.side; for (const [k, l] of LAYERS) { if (l === 'n') continue; k.fillStyle = l === 'a' ? '#0a0c14' : '#000'; k.fillRect(u - n / 2, y - 4, n, 8); k.fillStyle = l === 'a' ? '#ffad65' : '#a05a20'; k.fillRect(u - n / 2 + 2, y - 2, (n - 4) * max$3(0, f.hp / f.maxHp), 4); } }
+        for (const o of w.vines) if (abs$3(o.x - g.lane.x) < g.view.w + 230) vine(g, o); for (const o of w.traps) if (o.mount && abs$3(o.x - g.lane.x) < g.view.w + 70) beam(g, o); for (const o of w.presses) if (o.mount && abs$3(o.x - g.lane.x) < g.view.w + 90) press(g, o); for (const o of w.jaws) if (o.foot && abs$3(o.x - g.lane.x) < g.view.w + 70) blade(g, o);
+        for (const o of w.mounts) { if (abs$3(o.x - g.lane.x) > g.view.w + 130) continue; const f = feet.get(o), p = f?.pose; if (!p) { if (o.kind !== 'orbit') at(o.x, o.y, o.side, () => lean(o.tilt, () => o.kind === 'arm' || o.kind === 'ram' ? base(91 * o.d, .1) : o.kind === 'moray' || o.kind === 'star' ? (vent(84 * o.d), lip(84 * o.d, .08)) : o.kind === 'snap' || o.kind === 'thorn' ? part('roseta', 0, 2, o.d * .84) : part('zocalo', 0, -10 * o.d, 81 * o.d))); continue; }
+          at(o.x, o.y, o.side, () => SHOW[o.kind](o, p, f)); if (p.head) lamps(o, p.head[0], p.head[1], LIGHT[o.kind], .35 + (p.warn || p.out || 0) * .5); if (f.hp < f.maxHp) { const [u, v] = origin(f.x, f.y), n = 82, y = v - o.side * (p.head?.[2] || 40) - 26 * o.side; for (const [k, l] of LAYERS) { if (l === 'n') continue; k.fillStyle = l === 'a' ? '#0a0c14' : '#000'; k.fillRect(u - n / 2, y - 4, n, 8); k.fillStyle = l === 'a' ? '#ffad65' : '#a05a20'; k.fillRect(u - n / 2 + 2, y - 2, (n - 4) * max$6(0, f.hp / f.maxHp), 4); } }
         }
       },
       undone(e) { const tones = RUBBLE[art] || RUBBLE['12']; for (const [x, y] of e.at) for (let i = 0; i < 4; i++) puff({ look: i ? 'chip' : 'smoke', x: x + (Math.random() - .5) * 14, y: y + (Math.random() - .5) * 14, vx: (Math.random() - .5) * 120, vy: (Math.random() - .6) * 110, ...i ? { g: 240, life: .7 + Math.random() * .4, r: 1.2 + Math.random() * 2.6, c: tones[i] } : { r: 7, life: .5 } }); return 3; },
@@ -9406,7 +9825,7 @@ void main(){
   }
 
   // The air of the last four side stages of the author, as in his viewers: what there is between the backdrop and the walls, and the lights, the steam and the bubbles of their pieces. Nothing of it touches anything.
-  const K$1 = data.STRIP.k, HIGH$1 = data.STRIP.high, { sin: sin$3, cos: cos$2, min: min$3, PI: PI$2 } = Math, mod$2 = (v, n) => (v % n + n) % n;
+  const K$1 = data.STRIP.k, HIGH$2 = data.STRIP.high, { sin: sin$5, cos: cos$3, min: min$6, PI: PI$4 } = Math, mod$3 = (v, n) => (v % n + n) % n;
   // The far woods of the garden and the tanks behind the archive: where each one is in its own layer, how large it is and which way it looks; and then all of them again. `pace`: how fast each layer goes, over the walls.
   const WOODS = { pace: .41, every: 7700, list: [[420, 1860, 15, 0], [1990, 2600, 65, 1], [4180, 1710, 37, 0], [5500, 1960, 50, 1]] };
   const TANKS = { pace: .8, step: 819, base: 1084, every: 12, list: [['reliquia', -0.5, 1, .8], ['arca', -0.05, 0, 1], ['bateria', 2.02, 0, 1], ['reliquia', 4.08, 1, 1], ['arca', 5.9, 1, .91], ['reliquia', 9.25, 0, .8], ['arca', 8.8, 1, 1], ['bateria', 11.05, 1, .91]], tall: { arca: 931, reliquia: 939, bateria: 736 } };
@@ -9421,42 +9840,80 @@ void main(){
     const made = {}; let from = null;
     // A picture with a flat tint over it, painted once.
     const tinted = (P, n, w, h, tone) => made[n] ||= (() => { const c = canvas(w, h), k = c.getContext('2d'); k.drawImage(P.bare[n] || P[n].a, 0, 0, w, h); k.globalCompositeOperation = 'source-atop'; k.fillStyle = tone; k.fillRect(0, 0, w, h); return c; })();
-    const cloud = () => made.cloud ||= (() => { const c = canvas(180, 180), k = c.getContext('2d'); for (let j = 0; j < 35; j++) { const a = j * 2.39, d = 33 * sin$3(j * 1.77), x = 90 + d * cos$2(a), y = 90 + d * sin$3(a), r = 25 + 18 * cos$2(j * .81), t = k.createRadialGradient(x, y, 0, x, y, r); t.addColorStop(0, '#a4e7ff39'); t.addColorStop(.6, '#73bcf117'); t.addColorStop(1, '#93d1ff00'); k.fillStyle = t; k.fillRect(x - r, y - r, r * 2, r * 2); } return c; })();
+    const cloud = () => made.cloud ||= (() => { const c = canvas(180, 180), k = c.getContext('2d'); for (let j = 0; j < 35; j++) { const a = j * 2.39, d = 33 * sin$5(j * 1.77), x = 90 + d * cos$3(a), y = 90 + d * sin$5(a), r = 25 + 18 * cos$3(j * .81), t = k.createRadialGradient(x, y, 0, x, y, r); t.addColorStop(0, '#a4e7ff39'); t.addColorStop(.6, '#73bcf117'); t.addColorStop(1, '#93d1ff00'); k.fillStyle = t; k.fillRect(x - r, y - r, r * 2, r * 2); } return c; })();
     const place = (k, x, y, a, z, f) => { k.save(); k.translate(x, y); if (a) k.rotate(a); if (z < 0) k.scale(-1, 1); f(); k.restore(); };
-    function steam(x, y, sc, angle, off, time) { const c = cloud(); place(A, x, y, angle, 1, () => { A.scale(sc, sc); A.globalCompositeOperation = 'screen'; for (let i = 0; i < 12; i++) { const f = mod$2(time * .39 + off + i / 12, 1), amp = cos$2(5 * f + i * 6.92), z = 54 + f * 160 + amp * 25; A.save(); A.translate(32 * f * sin$3(6 * f + 2.6 * time + off) + amp * f * 21, -f * 203); A.rotate(amp + f * 2.61); A.globalAlpha = sin$3(f * PI$2) ** .8 * (.148 + .053 * sin$3(i + off)); A.drawImage(c, -z / 2, -z / 2, z, z); A.restore(); } }); }
-    function bubbles(x, y, sc, time) { A.save(); for (let n = 0; n < 15; n++) { const p = mod$2(time * (.19 + n % 7 * .026) + n * .637, 1), u = x + sc * (18 * sin$3(n * 37) + 13 * cos$2(n + 8 * p) - 86 * p * p), v = y - p * 321 * sc, r = (1.5 + 3 * (.5 + .5 * sin$3(1.87 * n))) * sc; A.globalAlpha = (1 - p) * .51; A.strokeStyle = '#7edff5'; A.lineWidth = .85; A.beginPath(); A.arc(u, v, r, 0, 7); A.stroke(); A.strokeStyle = '#edffff'; A.lineWidth = 1.5; A.beginPath(); A.arc(u, v, r, 3.8, 5.1); A.stroke(); } A.restore(); }
+    function steam(x, y, sc, angle, off, time) { const c = cloud(); place(A, x, y, angle, 1, () => { A.scale(sc, sc); A.globalCompositeOperation = 'screen'; for (let i = 0; i < 12; i++) { const f = mod$3(time * .39 + off + i / 12, 1), amp = cos$3(5 * f + i * 6.92), z = 54 + f * 160 + amp * 25; A.save(); A.translate(32 * f * sin$5(6 * f + 2.6 * time + off) + amp * f * 21, -f * 203); A.rotate(amp + f * 2.61); A.globalAlpha = sin$5(f * PI$4) ** .8 * (.148 + .053 * sin$5(i + off)); A.drawImage(c, -z / 2, -z / 2, z, z); A.restore(); } }); }
+    function bubbles(x, y, sc, time) { A.save(); for (let n = 0; n < 15; n++) { const p = mod$3(time * (.19 + n % 7 * .026) + n * .637, 1), u = x + sc * (18 * sin$5(n * 37) + 13 * cos$3(n + 8 * p) - 86 * p * p), v = y - p * 321 * sc, r = (1.5 + 3 * (.5 + .5 * sin$5(1.87 * n))) * sc; A.globalAlpha = (1 - p) * .51; A.strokeStyle = '#7edff5'; A.lineWidth = .85; A.beginPath(); A.arc(u, v, r, 0, 7); A.stroke(); A.strokeStyle = '#edffff'; A.lineWidth = 1.5; A.beginPath(); A.arc(u, v, r, 3.8, 5.1); A.stroke(); } A.restore(); }
     return {
       // Behind the walls. `cam`, `wide`: what is seen, in pixels of the viewer.
       back(g, P, art, cam, wide, time) {
         if (from !== P) { from = P; for (const n of Object.keys(made)) if (n !== 'cloud') delete made[n]; } const w = g.world, L = w.lane; A.save();
         if (art === '07') {
-          const far = cam * WOODS.pace, i = P.bare.arboleda; A.globalAlpha = .57; for (let n = Math.floor((far - 2700) / WOODS.every); n * WOODS.every < far + wide; n++) for (const [x, z, low, rev] of WOODS.list) { const at = x + n * WOODS.every - far, h = z * i.height / i.width; if (at < wide && at + z > 0) place(A, cam + at + (rev ? z : 0), HIGH$1 - h + low, 0, rev ? -1 : 1, () => A.drawImage(i, 0, 0, z, h)); }
-          const v = P.bare.glicinia; A.globalAlpha = .45; for (let n = Math.floor(cam / 341) - 1; n * 341 < cam + wide + 80; n++) { const x = n * 341 + 120 * sin$3(n * 17.3), z = 60 + 16 * cos$2(n * 5.1), up = rules.edge(w, L.x0 + x * K$1, -1), y = (up - L.top) / K$1; if (y > 265 || y < 60) continue; place(A, x, y - 16, .056 * sin$3(1.6 * time + x) + .067 * sin$3(.82 * time + x * .03), n % 2 ? -1 : 1, () => A.drawImage(v, -z, 0, z * 2, z * 4)); }
-          A.globalAlpha = .8; const leaf = P.bare.hoja; for (let n = 0; n < 12; n++) { const z = 22 + n * 7 % 13, x = mod$2(n * 517 - cam * (.7 + n % 4 * .12) - time * (34 + n * 5 % 23), wide + 120) - 60, y = mod$2(n * 233 + time * (16 + n * 3 % 11) + 24 * sin$3(time * .9 + n), HIGH$1); place(A, cam + x, y, sin$3(time * 1.3 + n * 2) * .9 + n, 1, () => A.drawImage(leaf, -z / 2, -z / 4, z, z / 2)); }
+          const far = cam * WOODS.pace, i = P.bare.arboleda; A.globalAlpha = .57; for (let n = Math.floor((far - 2700) / WOODS.every); n * WOODS.every < far + wide; n++) for (const [x, z, low, rev] of WOODS.list) { const at = x + n * WOODS.every - far, h = z * i.height / i.width; if (at < wide && at + z > 0) place(A, cam + at + (rev ? z : 0), HIGH$2 - h + low, 0, rev ? -1 : 1, () => A.drawImage(i, 0, 0, z, h)); }
+          const v = P.bare.glicinia; A.globalAlpha = .45; for (let n = Math.floor(cam / 341) - 1; n * 341 < cam + wide + 80; n++) { const x = n * 341 + 120 * sin$5(n * 17.3), z = 60 + 16 * cos$3(n * 5.1), up = rules.edge(w, L.x0 + x * K$1, -1), y = (up - L.top) / K$1; if (y > 265 || y < 60) continue; place(A, x, y - 16, .056 * sin$5(1.6 * time + x) + .067 * sin$5(.82 * time + x * .03), n % 2 ? -1 : 1, () => A.drawImage(v, -z, 0, z * 2, z * 4)); }
+          A.globalAlpha = .8; const leaf = P.bare.hoja; for (let n = 0; n < 12; n++) { const z = 22 + n * 7 % 13, x = mod$3(n * 517 - cam * (.7 + n % 4 * .12) - time * (34 + n * 5 % 23), wide + 120) - 60, y = mod$3(n * 233 + time * (16 + n * 3 % 11) + 24 * sin$5(time * .9 + n), HIGH$2); place(A, cam + x, y, sin$5(time * 1.3 + n * 2) * .9 + n, 1, () => A.drawImage(leaf, -z / 2, -z / 4, z, z / 2)); }
         }
         if (art === '10') {
-          const far = cam * TANKS.pace, span = TANKS.step * TANKS.every; for (let n = Math.floor((far - 1200) / span); n * span < far + wide + 900; n++) for (const [id, at, rev, size] of TANKS.list) { const i = P.bare[id], h = TANKS.tall[id] * size, z = h * i.width / i.height, x = (at + .5) * TANKS.step + n * span - far; if (x - z / 2 > wide || x + z / 2 < 0) continue; A.globalAlpha = .9; place(A, cam + x, TANKS.base - h, 0, rev ? -1 : 1, () => A.drawImage(i, -z / 2, 0, z, h)); const f = .09 + .025 * cos$2(time * 1.14 + at * 1.3); for (const v of id === 'bateria' ? [-0.3, 0, .3] : [0]) shine(cam + x + v * z, TANKS.base - h + h * (v ? .4 : .33), min$3(z * .38, h * .285), f, '#379bcd'); }
+          const far = cam * TANKS.pace, span = TANKS.step * TANKS.every; for (let n = Math.floor((far - 1200) / span); n * span < far + wide + 900; n++) for (const [id, at, rev, size] of TANKS.list) { const i = P.bare[id], h = TANKS.tall[id] * size, z = h * i.width / i.height, x = (at + .5) * TANKS.step + n * span - far; if (x - z / 2 > wide || x + z / 2 < 0) continue; A.globalAlpha = .9; place(A, cam + x, TANKS.base - h, 0, rev ? -1 : 1, () => A.drawImage(i, -z / 2, 0, z, h)); const f = .09 + .025 * cos$3(time * 1.14 + at * 1.3); for (const v of id === 'bateria' ? [-0.3, 0, .3] : [0]) shine(cam + x + v * z, TANKS.base - h + h * (v ? .4 : .33), min$6(z * .38, h * .285), f, '#379bcd'); }
         }
-        if (art === '11') { const c = tinted(P, 'algas', 380, 570, '#00203da7'), far = Math.floor(cam * .67); A.globalAlpha = .52; for (let j = Math.floor(far / 426) - 1; j <= (far + wide + 350) / 426; j++) { const floor = mod$2(j, 4) !== 2, h = 323 + 150 * sin$3(j * 71 + 3) + 72 * cos$2(j * 11 + 8); A.save(); A.translate(cam + j * 426 - far + 99 * sin$3(j * 51 + 4), floor ? HIGH$1 - 59 : 41); A.scale(-1, floor ? 1 : -1); A.rotate(.15 * sin$3(j * 51 + time * 1.17) - .03); A.drawImage(c, -h * .26, -h * .955, h * 2 / 3, h); A.restore(); } }
-        if (art === '12') { const all = ['esquirla', 'fragmento'].map(n => tinted(P, n, 470, 235, '#061d2be2')), far = Math.floor(cam * .42), span = 523 * 20; A.globalAlpha = .48; for (let j = 0; j < 20; j++) { const x = mod$2(j * 523 - far + 152 * sin$3(j * 51 + 4) + 38 * cos$2(.09 * time + j) + 300, span) - 300, z = 139 + 115 * sin$3(j * 71 + 3) + 37 * cos$2(j * 11 + 8); if (x > wide + 230) continue; place(A, cam + x, j % 2 ? HIGH$1 * .703 : 276 + 89 * sin$3(j * 12.23), -0.64 + .15 * sin$3(j * 51 + time * .17) - j * 2, 1, () => A.drawImage(all[j % 2], -z / 2, -z / 4, z, z / 2)); } }
+        if (art === '11') { const c = tinted(P, 'algas', 380, 570, '#00203da7'), far = Math.floor(cam * .67); A.globalAlpha = .52; for (let j = Math.floor(far / 426) - 1; j <= (far + wide + 350) / 426; j++) { const floor = mod$3(j, 4) !== 2, h = 323 + 150 * sin$5(j * 71 + 3) + 72 * cos$3(j * 11 + 8); A.save(); A.translate(cam + j * 426 - far + 99 * sin$5(j * 51 + 4), floor ? HIGH$2 - 59 : 41); A.scale(-1, floor ? 1 : -1); A.rotate(.15 * sin$5(j * 51 + time * 1.17) - .03); A.drawImage(c, -h * .26, -h * .955, h * 2 / 3, h); A.restore(); } }
+        if (art === '12') { const all = ['esquirla', 'fragmento'].map(n => tinted(P, n, 470, 235, '#061d2be2')), far = Math.floor(cam * .42), span = 523 * 20; A.globalAlpha = .48; for (let j = 0; j < 20; j++) { const x = mod$3(j * 523 - far + 152 * sin$5(j * 51 + 4) + 38 * cos$3(.09 * time + j) + 300, span) - 300, z = 139 + 115 * sin$5(j * 71 + 3) + 37 * cos$3(j * 11 + 8); if (x > wide + 230) continue; place(A, cam + x, j % 2 ? HIGH$2 * .703 : 276 + 89 * sin$5(j * 12.23), -0.64 + .15 * sin$5(j * 51 + time * .17) - j * 2, 1, () => A.drawImage(all[j % 2], -z / 2, -z / 4, z, z / 2)); } }
         A.restore();
       },
       // Over them: the lights of the pieces, and what comes out of some.
       front(parts, art, seen, time, moving, lamp) {
         const Q = POINTS[art]; for (const side of [0, 1]) for (const p of parts[side]) {
-          if (!seen(p, 60) || p.back) continue; const flick = .68 + .21 * sin$3(3 * time + p.u) + .11 * sin$3(12 * time + p.u); for (const [u, v, r] of Q?.at[p.n] || []) { const [x, y] = spot(p, u, v, side); if (Q.flame) { shine(x, y, 177 * r, .5 * flick, '#ff4910'); shine(x, y, 66 * r, .5 * flick, '#ffae46'); lamp(x, y, 90 * r + 30, [1.8, .7, .25], .5 * flick); } else { const warm = Q.warm.includes(p.n); shine(x, y, p.w * r, .19 + .08 * sin$3(time * 2.3 + p.u + v), Q.tone[warm ? 1 : 0]); lamp(x, y, 80, warm ? [1.4, 1, .5] : [.4, 1.2, 1.4], .4); } }
+          if (!seen(p, 60) || p.back) continue; const flick = .68 + .21 * sin$5(3 * time + p.u) + .11 * sin$5(12 * time + p.u); for (const [u, v, r] of Q?.at[p.n] || []) { const [x, y] = spot(p, u, v, side); if (Q.flame) { shine(x, y, 177 * r, .5 * flick, '#ff4910'); shine(x, y, 66 * r, .5 * flick, '#ffae46'); lamp(x, y, 90 * r + 30, [1.8, .7, .25], .5 * flick); } else { const warm = Q.warm.includes(p.n); shine(x, y, p.w * r, .19 + .08 * sin$5(time * 2.3 + p.u + v), Q.tone[warm ? 1 : 0]); lamp(x, y, 80, warm ? [1.4, 1, .5] : [.4, 1.2, 1.4], .4); } }
           for (const [u, v, z, a] of art === '10' ? STEAM[p.n] || [] : []) steam(...spot(p, u, v, side), z, p.rev ? -a : a, u * 9, time); for (const [u, v, z] of art === '11' ? BUBBLES[p.n] || [] : []) bubbles(...spot(p, u, v, side), p.w / 1200 * z, time + u * 21);
-          if (art === '12' && moving && WELDS.includes(p.n)) { const q = mod$2(time + p.u * .37, 4.35), at = Q.at[p.n][0], [x, y] = spot(p, at[0], at[1], side); if (q < .5 && Math.random() < .5) puff({ look: 'spark', at: [x, y], vx: (Math.random() - .5) * 170, vy: (side ? -1 : 1) * Math.random() * 120, life: .3 + Math.random() * .4, c: Math.random() < .6 ? '#ffa23b' : '#ffeea1' }); }
+          if (art === '12' && moving && WELDS.includes(p.n)) { const q = mod$3(time + p.u * .37, 4.35), at = Q.at[p.n][0], [x, y] = spot(p, at[0], at[1], side); if (q < .5 && Math.random() < .5) puff({ look: 'spark', at: [x, y], vx: (Math.random() - .5) * 170, vy: (side ? -1 : 1) * Math.random() * 120, life: .3 + Math.random() * .4, c: Math.random() < .6 ? '#ffa23b' : '#ffeea1' }); }
         }
+      },
+    };
+  }
+
+  // What makes the drawing of two kinds of stages alive, as the author asked: the lava of the stone ones, that flows along his own pictures, and the reflections that run over the ice now and then. Neither adds anything to the drawing: they only move the light that it already has.
+  const { min: min$5, max: max$5, abs: abs$2, sin: sin$4, floor: floor$2, ceil: ceil$1, PI: PI$3 } = Math, HALF = .5, step = (a, b, v) => { const u = max$5(0, min$5(1, (v - a) / (b - a))); return u * u * (3 - 2 * u); }, mod$2 = (v, n) => (v % n + n) % n;
+  // `every`: seconds between two reflections, least and most; `secs`: what one takes to cross a piece; `wide`: of the band, in pixels of the viewer. `stars`: how many bright points of each piece twinkle.
+  const GLINT = { every: [1.6, 4.2], secs: 1.25, wide: 130, stars: 5, tones: { '05': '#e9fbff', '04': '#f6e2ff' } };
+  // The lava: pixels of the viewer a second of its two layers, and how large they are.
+  const LAVA = { v: [30, 52], size: [1.5, .95], tones: [[0, [92, 14, 2]], [.42, [214, 52, 6]], [.7, [255, 122, 22]], [.88, [255, 196, 84]], [1, [255, 240, 190]]] };
+  function createLight({ A, E, shine, lamp }) {
+    const known = new WeakMap(); let flow = null, sheet = null, pass = null, wait = 2, was = 0;
+    const small = (i, z) => { const w = max$5(1, ceil$1(i.width * z)), h = max$5(1, ceil$1(i.height * z)), c = canvas(w, h), k = c.getContext('2d', { willReadFrequently: true }); k.drawImage(i, 0, 0, w, h); return [c, k, k.getImageData(0, 0, w, h)]; };
+    const about = (P, n, make) => { let all = known.get(P); if (!all) known.set(P, all = {}); return n in all ? all[n] : all[n] = make(P.bare[n]); };
+    // Where a picture has lava: what is hot, bright and of one pure tone from red to orange. Null when it has almost none.
+    const hot = i => { const [c, k, d] = small(i, HALF), q = d.data; let n = 0; for (let m = 0; m < q.length; m += 4) { const [r, g, b] = [q[m], q[m + 1], q[m + 2]], top = max$5(r, g, b), low = min$5(r, g, b), pure = top ? (top - low) / top : 0, u = r >= g && g >= b ? step(.62, .84, pure) * step(105, 175, r) * step(.68, .5, (g - b) / max$5(1, r - b)) * q[m + 3] / 255 : 0; if (u > .3) n++; q[m] = q[m + 1] = q[m + 2] = 255; q[m + 3] = u * 255; } if (n < c.width * c.height * .002) return null; k.putImageData(d, 0, 0); return c; };
+    // The brightest points of a picture, far from each other, in parts of its size.
+    const stars = i => { const z = 96 / i.width, [c, , { data: q }] = small(i, z), all = []; for (let y = 2; y < c.height - 2; y++) for (let x = 2; x < c.width - 2; x++) { const m = (y * c.width + x) * 4; if (q[m + 3] > 250) all.push([q[m] + q[m + 1] + q[m + 2], x / c.width, y / c.height]); } all.sort((a, b) => b[0] - a[0]); const out = []; for (const [, u, v] of all) { if (out.length === GLINT.stars) break; if (out.every(o => abs$2(o[0] - u) + abs$2(o[1] - v) > .24)) out.push([u, v]); } return out; };
+    // Molten rock: bright veins between darker crust, that repeats without a seam.
+    const molten = () => flow ||= (() => { const c = canvas(N, N), k = c.getContext('2d'), d = k.createImageData(N, N), T = LAVA.tones; for (let i = 0; i < N * N; i++) { const x = i % N, y = i / N | 0, a = soft[((y * 2) % N) * N + (x * 3 + 60 * soft[y * N + (x + 90) % N] | 0) % N], v = max$5(0, min$5(1, (1 - abs$2(a * 2 - 1) * 1.6) * .82 + rough[i] * .3)), j = max$5(1, T.findIndex(t => t[0] >= v)), [u0, c0] = T[j - 1], [u1, c1] = T[j], u = (v - u0) / (u1 - u0); for (let n = 0; n < 3; n++) d.data[i * 4 + n] = c0[n] + (c1[n] - c0[n]) * u; d.data[i * 4 + 3] = 255; } k.putImageData(d, 0, 0); return c; })();
+    const room = (w, h) => { if (!sheet || sheet.width < w || sheet.height < h) sheet = canvas(max$5(w, sheet?.width || 0), max$5(h, sheet?.height || 0)); const k = sheet.getContext('2d'); k.setTransform(1, 0, 0, 1, 0, 0); k.globalAlpha = 1; k.globalCompositeOperation = 'source-over'; k.clearRect(0, 0, sheet.width, sheet.height); return k; };
+    return {
+      // The lava of one stretch of the way, with what each piece hides of those under it. `put`: draws a picture in the place of a piece.
+      veins(P, x0, wide, high, pieces, put) { const c = canvas(wide * HALF, high * HALF), k = c.getContext('2d'); let any = false; k.scale(HALF, HALF); k.translate(-x0, 0); for (const [p, side] of pieces) { k.globalCompositeOperation = 'destination-out'; put(k, P, p, side); const m = about(P, p.n, hot); if (!m) continue; any = true; k.globalCompositeOperation = 'source-over'; put(k, { bare: { [p.n]: m } }, p, side); } return any ? c : null; },
+      // It goes down, in two layers with their own pace. In the pixels of the viewer.
+      run(c, x, time) {
+        const w = c.width, h = c.height, k = room(w, h), t = molten(); k.drawImage(c, 0, 0); k.globalCompositeOperation = 'source-in'; const lay = n => { const z = LAVA.size[n] * HALF, q = k.createPattern(t, 'repeat'); q.setTransform(new DOMMatrix([z, 0, 0, z, (-mod$2(x + (n ? 97 : 0), N * LAVA.size[n]) + 9 * sin$4(time * .4 + n * 2)) * HALF, mod$2(time * LAVA.v[n] * HALF, N * z)])); k.fillStyle = q; k.fillRect(0, 0, w, h); }; lay(0); k.globalCompositeOperation = 'source-atop'; k.globalAlpha = .5; lay(1);
+        for (const [q, a, way] of [[A, .82, 'source-over'], [E, .5 + .06 * sin$4(time * 1.3 + x), 'lighter']]) { q.save(); q.globalAlpha = a; q.globalCompositeOperation = way; q.drawImage(sheet, 0, 0, w, h, x, 0, w / HALF, h / HALF); q.restore(); }
+      },
+      // Now and then a band of light goes along a piece of ice, over what is already painted (`slab`: the pictures of each stretch), and some of its brightest points twinkle.
+      ice(P, art, time, moving, { parts, seen, spot, high, slab, put, world }) {
+        const tone = GLINT.tones[art], dt = max$5(0, min$5(.05, time - was)); was = time; if (moving && !pass && (wait -= dt) <= 0) { const all = [0, 1].flatMap(s => parts[s].map(p => [p, s])).filter(([p]) => !p.back && p.w > 260 && seen(p, -120)); wait = GLINT.every[0] + Math.random() * (GLINT.every[1] - GLINT.every[0]); if (all.length) { const [p, side] = all[floor$2(Math.random() * all.length)]; pass = { p, side, t: 0, way: Math.random() < .5 ? 1 : -1 }; } }
+        if (pass) {
+          const { p, side } = pass, tall = min$5(high * .62, p.w * data.STRIPS[art].parts[p.n].h / data.STRIPS[art].parts[p.n].w), y = side ? high - tall : 0, u = pass.t / GLINT.secs, w = ceil$1(p.w * HALF), h = ceil$1(tall * HALF), k = room(w, h); if (moving) pass.t += dt;
+          k.scale(HALF, HALF); k.translate(-p.u, -y); slab(p.u, p.w, (c, x, wide) => k.drawImage(c, x, 0, wide, high)); k.globalCompositeOperation = 'destination-in'; put(k, P, p, side); k.setTransform(HALF, 0, 0, HALF, 0, 0); const at = (pass.way > 0 ? u : 1 - u) * (p.w + GLINT.wide * 3) - GLINT.wide * 1.5, g = k.createLinearGradient(at - GLINT.wide, 0, at + GLINT.wide, GLINT.wide * .7); for (const [v, a] of [[0, 0], [.32, .16], [.46, .55], [.5, 1], [.54, .55], [.68, .16], [1, 0]]) g.addColorStop(v, `rgba(255,255,255,${a})`); k.fillStyle = g; k.fillRect(0, 0, p.w, tall);
+          E.save(); E.globalCompositeOperation = 'lighter'; E.globalAlpha = .9 * min$5(1, sin$4(min$5(1, u) * PI$3) * 2.2); E.drawImage(sheet, 0, 0, w, h, p.u, y, p.w, tall); E.restore(); if (pass.t >= GLINT.secs) pass = null;
+        }
+        for (const side of [0, 1]) for (const p of parts[side]) { if (p.back || p.w < 200 || !seen(p)) continue; about(P, p.n + '*', () => stars(P.bare[p.n])).forEach(([a, b], n) => { const every = 5.5 + (n * 1.7 + p.u * .013) % 5, u = mod$2(time + p.u * .31 + n * 2.9, every) / .75; if (u >= 1) return; const k = sin$4(u * PI$3) ** 2, [x, y] = spot(p, a, b, side); if (y < 0 || y > high) return; shine(x, y, 13 * k, k * .9, tone); shine(x, y, 58 * k, k * .8, tone, .045); shine(x, y, 2.4, k * .8, tone, 17 * k); lamp(...world(x, y), 46, [1.1, 1.25, 1.4], k * .8); }); }
       },
     };
   }
 
   // The four side stages that are one drawing, put together as in the viewers of their author (data/strip.js, rules/strip.js): the backdrop, the floor and the ceiling, painted in slabs for the detail of this screen,
   // and what moves on them: the crusher and its belt, the magnets, the hooks, the nozzles and the wheels of the forge and the saws of the ice. Everything in the pixels of those viewers.
-  const L0 = rules.LANE_X * rules.TILE, TOP = (rules.MID - data.LANE.half) * rules.TILE, K = data.STRIP.k, HIGH = data.STRIP.high, rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), mod$1 = (v, n) => (v % n + n) % n;
+  const L0 = rules.LANE_X * rules.TILE, TOP = (rules.MID - data.LANE.half) * rules.TILE, K = data.STRIP.k, HIGH$1 = data.STRIP.high, rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), mod$1 = (v, n) => (v % n + n) % n;
   // The light of each one: its pictures have their own already. `motes`: what floats in the air: how many, their colours, their size, and how fast they go up (less than 0: down) and across.
-  const LOOKS$1 = {
+  const LOOKS$2 = {
     '05': { fog: rgb('#16324a'), amb: [.66, .62, .57], keyc: [.88, .81, .74], motes: { n: 82, tones: ['#dff4ffa6', '#9fd2f49c'], r: [1, 2.6], up: -34, side: 40, pace: [.3, .9] } },
     '06': { fog: rgb('#1c1420'), amb: [.63, .70, .73], keyc: [.84, .94, .95], motes: { n: 54, tones: ['#ec8048a8', '#ffbc82b8'], r: [.9, 2.3], up: 46, side: 8, pace: [.32, .86] } },
     '09': { fog: rgb('#140e1c'), amb: [.59, .68, .67], keyc: [.82, .93, .88], motes: { n: 56, tones: ['#ffcb734a', '#ffcb7370'], r: [.8, 2.1], up: 16, side: 9, pace: [.25, .76] } },
@@ -9466,7 +9923,12 @@ void main(){
     '11': { fog: rgb('#0a2844'), amb: [.55, .63, .66], keyc: [.68, .80, .82], motes: { n: 110, tones: ['#8bdeff80', '#ddfff170'], r: [.9, 2.4], up: 14, side: -40, pace: [.38, 1.1] } },
     '12': { fog: rgb('#1c1a24'), amb: [.58, .67, .73], keyc: [.74, .90, .90], motes: { n: 110, tones: ['#c9b8a860', '#ffb98a50'], r: [.6, 1.8], up: 6, side: 14, pace: [.3, .9] } },
   };
-  const stripLook = (look, art) => { const { fog, amb, keyc } = LOOKS$1[art]; return { ...look, fog, amb, keyc }; };
+  Object.assign(LOOKS$2, {
+    '02': { fog: rgb('#1a1626'), amb: [.66, .70, .74], keyc: [.90, .94, .92], motes: { n: 64, tones: ['#e8b06a70', '#c9a06a58'], r: [.8, 2.1], up: -10, side: 10, pace: [.3, .84] } },
+    '03': { fog: rgb('#260a10'), amb: [.64, .62, .64], keyc: [.90, .86, .84], motes: { n: 60, tones: ['#ff9a7a48', '#e8d07a5c'], r: [.9, 2.3], up: 12, side: -14, pace: [.25, .76] } },
+    '04': { fog: rgb('#1c1040'), amb: [.62, .60, .66], keyc: [.84, .78, .88], motes: { n: 82, tones: ['#f0c8ffa0', '#b48cff94'], r: [1, 2.5], up: 14, side: -9, pace: [.3, .9] } },
+  });
+  const stripLook = (look, art) => { const { fog, amb, keyc } = LOOKS$2[art]; return { ...look, fog, amb, keyc }; };
   // The refineries, far behind the forge: where each one begins, how wide it is and how much of its foot is out of sight; and then the same ones again.
   const CITY = { pace: .41, every: 10130, list: [[-1170, 2800, 52], [1390, 2750, 13], [3830, 3150, 89], [6680, 2380, 42]] };
   // Where each piece of the forge shines, and the wheel that turns in its ring: across, down and how large, in parts of its width.
@@ -9476,30 +9938,33 @@ void main(){
   const MOUTH = [[96, 228], [176, 150], [314, 150], [330, 168], [365, 168], [385, 150], [515, 150], [596, 227], [596, 258], [544, 317], [446, 317], [399, 367], [299, 367], [252, 317], [152, 317], [96, 263]], ROLLERS = [[615, 555, 32], [708, 528, 20], [1170, 347, 26]];
   // The hook: where the pin of each piece is and its scale (gancho.js), in the size at which scripts/yards.py leaves them.
   const PIN = Object.fromEntries(Object.entries({ soporte: [271, 19, .226, .5], cabezal: [210, 70, .255, .5], izquierda: [206, 93, .25, .5], derecha: [100, 93, .25, .5], eslabon: [155, 248, .131, .3], canto: [97, 560, .051, .2], frontal: [154, 165, .113, .3] }).map(([id, [x, y, k, cut]]) => [id, [x * cut, y * cut, k / cut]]));
+  const JOINT = { of: ['raices'], wide: .11 };
   function createStrip({ A, Nn, E, lamp, puff, energy, window: window_, scale, on }) {
-    const slabs = new Map(); let of = null, sharp = 0, cam = 0, wide = 0, art = '', D = null, parts = null;
+    const slabs = new Map(); let of = null, sharp = 0, cam = 0, wide = 0, art = '', drawn = '', D = null, parts = null;
     const enter = k => { const { X0, Y0 } = window_(); k.save(); k.translate(L0 - X0, TOP - Y0); k.scale(K, K); k.imageSmoothingQuality = 'high'; };
     const seen = (p, more = 0) => p.u - more < cam + wide && p.u + p.w + more > cam;
     // Where a point of a piece is, in parts of its width and of its height.
-    const spot = (p, u, v, side) => { const q = data.STRIPS[art].parts[p.n], h = p.w * q.h / q.w; return [p.u + p.w * (p.rev ? 1 - u : u), (side ? HIGH - p.d : p.d - h) + h * v]; };
+    const spot = (p, u, v, side) => { const q = data.STRIPS[art].parts[p.n], h = p.w * q.h / q.w; return [p.u + p.w * (p.rev ? 1 - u : u), (side ? HIGH$1 - p.d : p.d - h) + h * v]; };
     // ── The walls ──
+    // A picture that is cut at its sides (JOINT) comes in little by little over the one before it, or its edge would be seen.
+    const soft = new WeakMap(), melted = (i, rev) => { let all = soft.get(i); if (!all) soft.set(i, all = {}); return all[rev] ||= (() => { const c = canvas(i.width, i.height), k = c.getContext('2d'), far = i.width * JOINT.wide, g = rev ? k.createLinearGradient(i.width, 0, i.width - far, 0) : k.createLinearGradient(0, 0, far, 0); for (const [u, a] of [[0, 0], [.25, .16], [.5, .5], [.75, .84], [1, 1]]) g.addColorStop(u, `rgba(0,0,0,${a})`); k.drawImage(i, 0, 0); k.globalCompositeOperation = 'destination-in'; k.fillStyle = g; k.fillRect(0, 0, i.width, i.height); return c; })(); };
     function piece(k, P, p, side) {
-      const q = data.STRIPS[art].parts[p.n], h = p.w * q.h / q.w, y = side ? HIGH - p.d : p.d - h; if (!p.rev && !p.flip) { k.drawImage(P.bare[p.n], p.u, y, p.w, h); return; }
-      k.save(); k.translate(p.u + (p.rev ? p.w : 0), y + (p.flip ? h : 0)); k.scale(p.rev ? -1 : 1, p.flip ? -1 : 1); k.drawImage(P.bare[p.n], 0, 0, p.w, h); k.restore();
+      const q = data.STRIPS[art].parts[p.n], h = p.w * q.h / q.w, y = side ? HIGH$1 - p.d : p.d - h, raw = P.bare[p.n], i = JOINT.of.includes(p.n) ? melted(raw, !!p.rev) : raw; if (!p.rev && !p.flip) { k.drawImage(i, p.u, y, p.w, h); return; }
+      k.save(); k.translate(p.u + (p.rev ? p.w : 0), y + (p.flip ? h : 0)); k.scale(p.rev ? -1 : 1, p.flip ? -1 : 1); k.drawImage(i, 0, 0, p.w, h); k.restore();
     }
     // One stretch of the way, in three pictures. It is made in two turns, so that no image waits for all of it.
     const SLAB = 1024, MORE = 4, PAD = 10;
     function begin(P, n) {
-      const a = n * SLAB - PAD, b = a + SLAB + MORE + PAD * 2, c = canvas((b - a) * sharp, HIGH * sharp), k = c.getContext('2d'); k.imageSmoothingQuality = 'high'; k.scale(sharp, sharp); k.translate(-a, 0);
-      for (const side of [0, 1]) { k.fillStyle = D.fill[0]; k.fillRect(a, side ? HIGH - D.fill[1] : 0, b - a, D.fill[1]); for (const p of parts[side]) if (p.u < b && p.u + p.w > a) piece(k, P, p, side); }
-      return { raw: c, x: n * SLAB };
+      const a = n * SLAB - PAD, b = a + SLAB + MORE + PAD * 2, c = canvas((b - a) * sharp, HIGH$1 * sharp), k = c.getContext('2d'); k.imageSmoothingQuality = 'high'; k.scale(sharp, sharp); k.translate(-a, 0);
+      for (const side of [0, 1]) { k.fillStyle = D.fill[0]; k.fillRect(a, side ? HIGH$1 - D.fill[1] : 0, b - a, D.fill[1]); for (const p of parts[side]) if (p.u < b && p.u + p.w > a) piece(k, P, p, side); }
+      return { raw: c, x: n * SLAB, hot: drawn === '06' ? light.veins(P, n * SLAB, SLAB + MORE, HIGH$1, [0, 1].flatMap(side => parts[side].filter(p => p.u < b && p.u + p.w > a).map(p => [p, side])), piece) : null };
     }
     function finish(q) {
-      const w = (SLAB + MORE) * sharp, h = HIGH * sharp, make = (f, z = 1) => { const c = canvas(w * z, h * z), k = c.getContext('2d'); k.scale(z, z); f(k, () => k.drawImage(q.raw, -PAD * sharp, 0)); return c; };
+      const w = (SLAB + MORE) * sharp, h = HIGH$1 * sharp, make = (f, z = 1) => { const c = canvas(w * z, h * z), k = c.getContext('2d'); k.scale(z, z); f(k, () => k.drawImage(q.raw, -PAD * sharp, 0)); return c; };
       q.a = make((k, put) => put()); q.n = make((k, put) => { put(); k.globalCompositeOperation = 'source-in'; k.fillStyle = '#8080ff'; k.fillRect(0, 0, w, h); }, .5);
       q.e = make((k, put) => { put(); k.globalCompositeOperation = 'multiply'; for (let i = 0; i < 3; i++) put(); k.fillStyle = GLOWS[art]; k.fillRect(0, 0, w, h); k.globalCompositeOperation = 'destination-in'; put(); }, .5); q.raw.width = q.raw.height = 0; q.raw = null;
     }
-    const drop = n => { const q = slabs.get(n); for (const c of [q.raw, q.a, q.n, q.e]) if (c) c.width = c.height = 0; slabs.delete(n); };
+    const drop = n => { const q = slabs.get(n); for (const c of [q.raw, q.a, q.n, q.e, q.hot]) if (c) c.width = c.height = 0; slabs.delete(n); };
     function walls(P) {
       const { X0, Y0 } = window_(), first = Math.floor(cam / SLAB), last = Math.floor((cam + wide) / SLAB), R = sharp / K, at = v => Math.round(v * R) / R; for (const n of [...slabs.keys()]) if (n < first - 1 || n > last + 1) drop(n);
       let made = 0; for (let n = first; n <= last; n++) { let q = slabs.get(n); if (!q) slabs.set(n, q = begin(P, n)), made++; if (!q.a) finish(q), made++; for (const [k, c] of [[A, q.a], [Nn, q.n], [E, q.e]]) k.drawImage(c, at(q.x * K + L0 - X0), at(TOP - Y0), q.a.width / R, q.a.height / R); }
@@ -9507,7 +9972,7 @@ void main(){
     }
     // ── The crusher ──
     function crusher(P, o, time) {
-      const k = A, z = o.w / 2172, saw = P.cuchilla.a; k.save(); k.translate(o.u + (o.rev ? o.w : 0), HIGH - o.d); k.scale(o.rev ? -z : z, z);
+      const k = A, z = o.w / 2172, saw = P.cuchilla.a; k.save(); k.translate(o.u + (o.rev ? o.w : 0), HIGH$1 - o.d); k.scale(o.rev ? -z : z, z);
       k.save(); k.translate(1100, 300); k.beginPath(); for (const [x, y] of MOUTH) k.lineTo(x, y); k.closePath(); k.clip(); for (const i of [0, 1]) { k.save(); k.translate(i ? 477 : 220, 290); if (i) k.scale(-1, 1); k.rotate(time * 1.35 + (i ? Math.PI / 16 : 0)); k.drawImage(saw, -132.3, -133.2, 266, 266); k.restore(); }
       const sh = k.createLinearGradient(0, 149, 0, 368); for (const [u, v] of [[0, '#10050035'], [.18, '#ffb13c12'], [.39, '#230a0000'], [.76, '#0e060532'], [1, '#080204cb']]) sh.addColorStop(u, v); k.fillStyle = sh; k.fillRect(0, 0, 700, 424); k.restore();
       const run = time * 123 + (o.o.j + 24) * 97; for (const [x, y, r] of ROLLERS) { k.save(); k.translate(x, y); k.rotate(run / r); k.drawImage(P.rodillo.a, -r, -r, r * 2, r * 2); k.restore(); }
@@ -9548,14 +10013,20 @@ void main(){
       for (const [k] of LAYERS) k.restore(); if (s.hot) lamp(o.x, o.y - o.side * 14, 60 + s.hot * 50, [1.9, .8, .25], s.hot * .7); if (s.out > .1) for (const u of [.3, .7]) lamp(o.x, o.y - o.side * o.long * s.out * u, 120, [2.1, .95, .35], s.out);
       if (moving && s.hot > .2 && Math.random() < s.hot * (s.out ? .9 : .25)) puff({ look: 'spark', x: o.x + (Math.random() - .5) * o.wide * .4, y: o.y - o.side * Math.random() * (10 + o.long * s.out * .8), vx: (Math.random() - .5) * 70, vy: -o.side * (30 + Math.random() * 90), life: .35 + Math.random() * .4, c: Math.random() < .3 ? '#ffce87' : '#ff8b38' });
     }
-    function saw(P, o, time) { const x = (o.x - L0) / K, y = (o.y - TOP) / K, r = data.SAW.r, b = data.SAW.base * r; for (const [k, l] of LAYERS) { k.save(); k.translate(x, y); k.drawImage(P.soporte[l], -b / 2, -b * 375 / 1774, b, b / 2); k.rotate(o.turn * data.SAW.turn * time); k.drawImage(P.sierra[l], -r, -r * 1240 / 1254, r * 2, r * 2); k.restore(); } shine(0 + x, y, r * .42, .23 + .08 * Math.sin(time * 5), '#49e4ff'); lamp(o.x, o.y, 90, [.5, .95, 1.2], .6); }
+    // The saw of the ice; in a stage in other colours, its own one, on the support of its cannons.
+    const SAWS = { '02': ['#ffb33a', [1.3, .85, .35]], '03': ['#ff5a4a', [1.4, .5, .4]], '04': ['#e06cff', [1.15, .55, 1.4]], '05': ['#49e4ff', [.5, .95, 1.2]] };
+    function saw(P, o, time) {
+      const x = (o.x - L0) / K, y = (o.y - TOP) / K, r = data.SAW.r, b = data.SAW.base * r, [c, tone] = SAWS[art] || SAWS['05'], own = !P.sierra, [bw, bh, bx, by] = data.RIGS[art].base, z = r * 2.5 / bw;
+      for (const [k, l] of LAYERS) { k.save(); k.translate(x, y); if (own) k.drawImage(P.base[l], -bx * z, -by * z, bw * z, bh * z); else k.drawImage(P.soporte[l], -b / 2, -b * 375 / 1774, b, b / 2); k.rotate(o.turn * data.SAW.turn * time); if (own) k.drawImage(P.rotor[l], -r, -r, r * 2, r * 2); else k.drawImage(P.sierra[l], -r, -r * 1240 / 1254, r * 2, r * 2); k.restore(); }
+      shine(0 + x, y, r * .42, .23 + .08 * Math.sin(time * 5), c); lamp(o.x, o.y, 90, tone, .6);
+    }
     const spray = (x, y, n, v, side = 0, c = '#ffcf6a') => { for (let i = 0; i < n; i++) puff({ look: 'spark', x: x + (Math.random() - .5) * 26, y: y + (Math.random() - .5) * 12, vx: (Math.random() - .5) * v * 2, vy: side ? -side * Math.random() * v : (Math.random() - .5) * v * 2, life: .25 + Math.random() * .35, c: i % 3 ? c : '#fff1c4' }); };
     // What is behind the walls of the forge: its refineries, and the wheels that turn in the rings.
     function forge(P, time) {
-      const far = cam * CITY.pace, i = P.bare.ciudad; A.save(); A.globalAlpha = .6; for (let n = Math.floor((far - 2000) / CITY.every); n * CITY.every < far + wide + 1200; n++) for (const [x, w, low] of CITY.list) { const at = x + n * CITY.every - far; if (at < wide && at + w > 0) A.drawImage(i, cam + at, HIGH - w * i.height / i.width + low, w, w * i.height / i.width); } A.restore();
+      const far = cam * CITY.pace, i = P.bare.ciudad; A.save(); A.globalAlpha = .6; for (let n = Math.floor((far - 2000) / CITY.every); n * CITY.every < far + wide + 1200; n++) for (const [x, w, low] of CITY.list) { const at = x + n * CITY.every - far; if (at < wide && at + w > 0) A.drawImage(i, cam + at, HIGH$1 - w * i.height / i.width + low, w, w * i.height / i.width); } A.restore();
       for (const p of parts[1]) if (p.n === WHEEL.piece && seen(p)) { const [x, y] = spot(p, ...WHEEL.at, 1), d = p.w * WHEEL.d; A.save(); A.translate(x, y); A.beginPath(); A.arc(0, 0, d * .464, 0, 7); A.clip(); A.rotate((p.rev ? -1 : 1) * time * WHEEL.turn); A.drawImage(P.bare.aspas, -d * .486, -d * .497, d, d); A.restore(); }
     }
-    const toWorld = (x, y) => [L0 + x * K, TOP + y * K], sparkle = q => { const [x, y] = q.at ? toWorld(...q.at) : [q.x, q.y]; puff({ ...q, x, y }); };
+    const light = createLight({ A, E, shine, lamp }), toWorld = (x, y) => [L0 + x * K, TOP + y * K], sparkle = q => { const [x, y] = q.at ? toWorld(...q.at) : [q.x, q.y]; puff({ ...q, x, y }); };
     const rigs = createRigs({ A, Nn, E, lamp, puff, shine, on, origin: (x, y) => [(x - L0) / K, (y - TOP) / K] }), air = createAir({ A, E, shine, puff: sparkle, spot });
     const api = {
       // What the hooks, the bales and the blocks do, with its sparks. It says how much the screen shakes.
@@ -9568,15 +10039,19 @@ void main(){
       
       // Behind everything: the backdrop, that goes once from end to end in the whole way, what is between it and the walls, and what floats in the air.
       back(g, P, time) {
-        const { X0, W } = window_(), L = g.world.lane, z = scale(); art = L.theme.art; D = data.STRIP[art]; parts = L.parts; if (of !== L || sharp !== z * K || P !== api.of) { for (const n of [...slabs.keys()]) drop(n); of = L; sharp = z * K; api.of = P; } cam = (X0 - L0) / K; wide = W / K;
-        enter(A); const sky = P.bare.cielo, k = HIGH / sky.height, long = sky.width * k, u = Math.max(0, Math.min(1, cam / (data.LANE.length * rules.TILE / K - wide))), part = Math.min(wide, long); A.drawImage(sky, u * (long - part) / k, 0, part / k, sky.height, cam - 20, -20, wide + 40, HIGH + 40);
-        if (art === '06') forge(P, time); air.back(g, P, art, cam, wide, time);
-        const q = LOOKS$1[art].motes, span = wide + 60; for (let j = 0; j < q.n; j++) { const f = mod$1(j * 3.754, 1), x = mod$1(j * 743.39 - cam * (q.pace[0] + (q.pace[1] - q.pace[0]) * f) + q.side * time * (.5 + f) + 17 * Math.sin(time * 1.1 + j), span) - 30, y = mod$1(j * 138.13 - q.up * (.45 + f) * time, HIGH + 20) - 10, r = q.r[0] + (q.r[1] - q.r[0]) * f; A.fillStyle = q.tones[j % 2]; A.beginPath(); A.arc(cam + x, y, r, 0, 7); A.fill(); } A.restore();
+        const { X0, W } = window_(), L = g.world.lane, z = scale(); art = L.theme.art; drawn = data.drawnBy(art); D = data.STRIP[art]; parts = L.parts; if (of !== L || sharp !== z * K || P !== api.of) { for (const n of [...slabs.keys()]) drop(n); of = L; sharp = z * K; api.of = P; } cam = (X0 - L0) / K; wide = W / K;
+        enter(A); const sky = P.bare.cielo, k = HIGH$1 / sky.height, long = sky.width * k, u = Math.max(0, Math.min(1, cam / (data.LANE.length * rules.TILE / K - wide))), part = Math.min(wide, long); A.drawImage(sky, u * (long - part) / k, 0, part / k, sky.height, cam - 20, -20, wide + 40, HIGH$1 + 40);
+        if (drawn === '06') forge(P, time); air.back(g, P, art, cam, wide, time);
+        const q = LOOKS$2[art].motes, span = wide + 60; for (let j = 0; j < q.n; j++) { const f = mod$1(j * 3.754, 1), x = mod$1(j * 743.39 - cam * (q.pace[0] + (q.pace[1] - q.pace[0]) * f) + q.side * time * (.5 + f) + 17 * Math.sin(time * 1.1 + j), span) - 30, y = mod$1(j * 138.13 - q.up * (.45 + f) * time, HIGH$1 + 20) - 10, r = q.r[0] + (q.r[1] - q.r[0]) * f; A.fillStyle = q.tones[j % 2]; A.beginPath(); A.arc(cam + x, y, r, 0, 7); A.fill(); } A.restore();
       },
-      walls(g, P, time, moving) {
-        walls(P); if (art === '07' || art === '10' || art === '11' || art === '12') { for (const [k] of LAYERS) enter(k); air.front(parts, art, seen, time, moving, (x, y, r, tone, k) => lamp(...toWorld(x, y), r, tone, k)); rigs.show(g, P, art, time, moving); for (const [k] of LAYERS) k.restore(); } if (art === '01') { enter(A); for (const p of parts[1]) if (p.n === 'trituradora' && seen(p)) crusher(P, p, time); A.restore(); }
+      // `veil`: what goes over the ground and behind all that moves (mist.js).
+      walls(g, P, time, moving, veil) {
+        walls(P); if (drawn === '06') { enter(A); enter(E); for (const q of slabs.values()) if (q.hot && q.x < cam + wide && q.x + SLAB > cam) light.run(q.hot, q.x, time); A.restore(); E.restore(); }
+        if (drawn === '05') { enter(E); light.ice(P, art, time, moving, { parts, seen, spot, high: HIGH$1, world: toWorld, put: piece, slab: (u, w, f) => { for (const q of slabs.values()) if (q.a && q.x < u + w && q.x + SLAB > u) f(q.a, q.x, SLAB + MORE); } }); E.restore(); }
+        veil?.();
+        if (art === '07' || art === '10' || art === '11' || art === '12') { for (const [k] of LAYERS) enter(k); air.front(parts, art, seen, time, moving, (x, y, r, tone, k) => lamp(...toWorld(x, y), r, tone, k)); rigs.show(g, P, art, time, moving); for (const [k] of LAYERS) k.restore(); } if (art === '01') { enter(A); for (const p of parts[1]) if (p.n === 'trituradora' && seen(p)) crusher(P, p, time); A.restore(); }
         if (art === '01' && moving) for (const p of parts[1]) { if (!p.o || !SPARKS[p.n]) continue; const q = (time + p.o.j * 2.35 + 40) % 4, [x, y] = spot(p, ...SPARKS[p.n], 1), X = L0 + x * K, Y = TOP + y * K; if (q < .3 && on(X, Y, 60)) for (let i = 0; i < 3; i++) puff({ look: 'spark', x: X, y: Y, vx: (Math.random() - .5) * 170, vy: -40 - Math.random() * 120, life: .3 + Math.random() * .4, c: i % 3 ? '#ffa23b' : '#ffeea1' }); }
-        if (art === '06') { enter(E); for (const side of [0, 1]) for (const p of parts[side]) { const h = !p.back && HOT[p.n]; if (!h || !seen(p)) continue; const [x, y] = spot(p, h[0], h[1], side), r = h[2] * p.w, a = .44 + .16 * Math.sin(3 * time + x) + .09 * Math.sin(7 * time + y); if (p.n === 'horno' || p.n === 'anillo') shine(x, y, r, a, '#fb360b'); else shine(x, y, r * 1.38, a, '#fb360b', .26); if (p.n === 'anillo') shine(x, y, r * .39, a * .87, '#ff8d48'); lamp(L0 + x * K, TOP + y * K, 90, [1.7, .6, .25], a); } E.restore(); }
+        if (drawn === '06') { enter(E); for (const side of [0, 1]) for (const p of parts[side]) { const h = !p.back && HOT[p.n]; if (!h || !seen(p)) continue; const [x, y] = spot(p, h[0], h[1], side), r = h[2] * p.w, a = .44 + .16 * Math.sin(3 * time + x) + .09 * Math.sin(7 * time + y); if (p.n === 'horno' || p.n === 'anillo') shine(x, y, r, a, '#fb360b'); else shine(x, y, r * 1.38, a, '#fb360b', .26); if (p.n === 'anillo') shine(x, y, r * .39, a * .87, '#ff8d48'); lamp(L0 + x * K, TOP + y * K, 90, [1.7, .6, .25], a); } E.restore(); }
         const near = (o, more) => Math.abs(o.x - g.lane.x) < g.view.w + more, w = g.world; for (const [list, show] of [[w.jets, jet], [w.wheels, (g, P, o, time) => saw(P, o, time)]]) { const all = list.filter(o => near(o, 120)); if (!all.length) continue; for (const [k] of LAYERS) enter(k); for (const o of all) show(g, P, o, time, moving); for (const [k] of LAYERS) k.restore(); }
         for (const o of w.magnets) if (near(o, 120)) magnet(g, P, o, time, moving); for (const o of w.claws) if (near(o, 420)) hook(g, P, o, time, moving);
       },
@@ -9586,6 +10061,119 @@ void main(){
       grip(g, P, time) { const o = g.lane.caught; if (o) claw(P, o, time, true); },
     };
     return api;
+  }
+
+  // What lives behind the fight, as the author asked: fireflies of one pixel and flocks of very small birds in the forest, and shoals of very small fish in the sea. Nobody can touch them; they only keep away from the ship.
+  // Everything in units of the screen, over a layer that goes slower than the walls (`pace`). They are simple flocks: each one goes with those next to it, keeps some room and follows where all of them go.
+  const { sin: sin$3, cos: cos$2, atan2, hypot: hypot$1, PI: PI$2, min: min$4, max: max$4, random } = Math, any = (a, b) => a + (b - a) * random();
+  // `n`: how many; `size`: half their length, in units; `v`: speed; `near`: room between two; `turn`: how fast they can turn, in radians a second.
+  const KINDS = {
+    birds: { n: [14, 34], size: [1.7, 2.7], v: [34, 46], near: 7, turn: 2.2, pace: .3, tone: '#b9dcd2', every: [13, 26] },
+    fish: { n: [26, 58], size: [1.3, 2.5], v: [15, 24], near: 5, turn: 3.6, pace: .45, tones: ['#5fb4d8', '#d8fbff'], shoals: 3 },
+  };
+  function createFauna({ A, E }) {
+    let kind = '', flies = [], flocks = [], wait = 3, was = 0;
+    const make = (K, x, y, a, n) => { const v = any(...K.v), pace = K.pace * any(.8, 1.2); return { x, y, a, v, pace, goal: a, next: 0, deep: random(), all: Array.from({ length: n }, () => ({ x: x + any(-26, 26), y: y + any(-16, 16), a, s: any(...K.size), room: any(.55, 1.7), f: random() * 6, lit: 0 })) }; };
+    // One step of a flock. `keep`: from what height to what height it goes; `scare`: where the ship is, in its layer.
+    function fly(F, K, dt, keep, scare, calm) {
+      if ((F.next -= dt) <= 0) { F.next = any(.8, 2.6); F.goal = (cos$2(F.a) < 0 ? PI$2 : 0) + any(-1, 1) * calm; if (calm > .9 && random() < .22) F.goal += PI$2; } if (F.y < keep[0]) F.goal = cos$2(F.a) < 0 ? PI$2 - .5 : .5; if (F.y > keep[1]) F.goal = cos$2(F.a) < 0 ? PI$2 + .5 : -0.5;
+      const d0 = atan2(sin$3(F.goal - F.a), cos$2(F.goal - F.a)); F.a += max$4(-K.turn * .4 * dt, min$4(K.turn * .4 * dt, d0)); F.x += cos$2(F.a) * F.v * dt; F.y += sin$3(F.a) * F.v * dt;
+      for (const b of F.all) {
+        let u = 0, w = 0, ax = 0, ay = 0; for (const o of F.all) { if (o === b) continue; const dx = b.x - o.x, dy = b.y - o.y, d = dx * dx + dy * dy; if (d > 900) continue; ax += cos$2(o.a); ay += sin$3(o.a); const near = K.near * b.room; if (d < near * near * 4) { const q = near / (d + 1); u += dx * q; w += dy * q; } }
+        const cx = F.x - b.x, cy = F.y - b.y, far = hypot$1(cx, cy) || 1, pull = min$4(1.6, far / 26); let gx = u * 1.3 + ax * .12 + cos$2(F.a) * 1.1 + cx / far * pull, gy = w * 1.3 + ay * .12 + sin$3(F.a) * 1.1 + cy / far * pull, haste = 1; if (scare) { const sx = b.x - scare[0], sy = b.y - scare[1], s = hypot$1(sx, sy) || 1; if (s < 60) { gx += sx / s * 5; gy += sy / s * 5; haste = 2.4; } }
+        const go = atan2(gy, gx), d = atan2(sin$3(go - b.a), cos$2(go - b.a)), step = max$4(-K.turn * haste * dt, min$4(K.turn * haste * dt, d)); b.a += step; b.lit += (min$4(1, Math.abs(step) / dt / K.turn) - b.lit) * min$4(1, dt * 7); const v = F.v * (1 + .5 * (pull - .5)) * haste; b.x += cos$2(b.a) * v * dt; b.y += sin$3(b.a) * v * dt; b.f += dt * (7 + v * .12);
+      }
+    }
+    const layer = (F, cam) => cam * F.pace, inside = (F, cam, W, more) => { const x = F.x - layer(F, cam); return x > -more && x < W + more; };
+    return {
+      // Behind the walls. `cam`: where the screen begins; `ship`: where it is on it; `z`: pixels for each unit.
+      back(what, { cam, W, H, time, ship, z }) {
+        const now = what === 'forest' ? 'birds' : 'fish', K = KINDS[now], dt = max$4(0, min$4(.05, time - was)); was = time; if (kind !== what) { kind = what; flocks = []; flies = []; wait = 2.5; }
+        if (now === 'birds') { if ((wait -= dt) <= 0) { wait = any(...K.every); const way = random() < .65 ? -1 : 1, F = make(K, 0, H * any(.16, .5), way < 0 ? PI$2 : 0, Math.round(any(...K.n))), x = layer(F, cam) + (way < 0 ? W + 50 : -50); for (const b of F.all) b.x += x - F.x; F.x = x; flocks.push(F); } }
+        else while (flocks.length < K.shoals) { const a = random() < .5 ? PI$2 : 0, F = make(K, 0, H * any(.25, .72), a, Math.round(any(...K.n))), x = layer(F, cam) + any(0, W); for (const b of F.all) b.x += x; F.x = x; flocks.push(F); }
+        flocks = flocks.filter(F => inside(F, cam, W, now === 'birds' ? 90 : 1e9)); A.save(); A.lineCap = 'round'; A.lineJoin = 'round';
+        for (const F of flocks) {
+          // A shoal that the screen leaves behind comes back by the other side: the sea is full of them.
+          const c = layer(F, cam); if (now === 'fish' && !inside(F, cam, W, 130)) { const to = c + (F.x - c < 0 ? W + 110 : -110); for (const b of F.all) b.x += to - F.x; F.x = to; F.y = H * any(.25, .72); }
+          if (dt) fly(F, K, dt, now === 'birds' ? [H * .1, H * .55] : [H * .2, H * .8], now === 'fish' && ship ? [ship[0] + c, ship[1]] : null, now === 'birds' ? .3 : 1);
+          if (now === 'birds') { A.strokeStyle = K.tone; A.globalAlpha = .4 + F.deep * .28; A.lineWidth = .74; A.beginPath(); for (const b of F.all) { const s = b.s, up = sin$3(b.f) * s * .75, x = b.x - c, y = b.y; A.moveTo(x - s, y - up); A.quadraticCurveTo(x - s * .4, y - s * .35 - up * .3, x, y); A.quadraticCurveTo(x + s * .4, y - s * .35 - up * .3, x + s, y - up); } A.stroke(); continue; }
+          // The side of a fish shines when it turns.
+          for (const lit of [0, 1]) for (const [k, a] of [[A, .5 + F.deep * .3], [E, lit ? .55 : .12]]) { k.globalAlpha = a; k.fillStyle = K.tones[lit]; k.beginPath(); for (const b of F.all) { if (b.lit > .42 !== !!lit) continue; const s = b.s * (.8 + F.deep * .5), co = cos$2(b.a), si = sin$3(b.a), x = b.x - c, y = b.y, tail = sin$3(b.f * 1.6) * .3, p = (u, v) => [x + (co * u - si * v) * s, y + (si * u + co * v) * s]; k.moveTo(...p(1, 0)); k.lineTo(...p(.1, -0.34)); k.lineTo(...p(-0.65, 0)); k.lineTo(...p(-1.1, -0.34 + tail)); k.lineTo(...p(-1.1, .34 + tail)); k.lineTo(...p(-0.65, 0)); k.lineTo(...p(.1, .34)); k.closePath(); } k.fill(); k.globalAlpha = 1; }
+        }
+        A.restore();
+      },
+      // In front of them: the fireflies. Each one goes about by itself, lights up now and then, and flies away if the ship comes near.
+      front({ cam, W, H, time, ship, moving, z }) {
+        if (!flies.length) flies = Array.from({ length: 72 }, () => ({ x: cam + random() * W, y: H * (.12 + .8 * random()), vx: 0, vy: 0, a: random() * 6.28, f: random() * 6.28, w: any(.55, 1.5), near: any(.72, 1.08) }));
+        const dt = moving ? 1 / 60 : 0, px = (z > 2.6 ? 2 : 1) / z; E.save(); E.globalCompositeOperation = 'lighter';
+        for (const q of flies) {
+          q.a += any(-1, 1) * 5 * dt; q.vx += (cos$2(q.a) * 13 - q.vx) * dt * 2; q.vy += (sin$3(q.a) * 11 - q.vy) * dt * 2; let x = q.x - cam * q.near; const span = W + 40; x = ((x + 20) % span + span) % span - 20; if (ship) { const dx = x - ship[0], dy = q.y - ship[1], d = hypot$1(dx, dy) || 1; if (d < 74) { q.vx += dx / d * 520 * dt; q.vy += dy / d * 520 * dt; } } q.x += q.vx * dt; q.y += q.vy * dt; if (q.y < H * .06) q.a = 1.57; if (q.y > H * .95) q.a = -1.57;
+          const glow = max$4(0, sin$3(time * q.w * 2 + q.f)) ** 2.4; if (glow < .03) continue; const X = Math.round(x * z) / z, Y = Math.round(q.y * z) / z; E.globalAlpha = glow; E.fillStyle = '#f4ff9a'; E.fillRect(X, Y, px, px); E.globalAlpha = glow * .42; E.fillStyle = '#b8e84a'; E.fillRect(X - px, Y, px * 3, px); E.fillRect(X, Y - px, px, px * 3); E.globalAlpha = glow * .14; E.beginPath(); E.arc(X + px / 2, Y + px / 2, px * 3.4, 0, 7); E.fill();
+        } E.restore();
+      },
+    };
+  }
+
+  // The mist on the ground of the ice stages and the blanket of dust of those of stone, as the author asked: whatever goes through it moves it, as air does. It is a small fluid (velocity and density on a grid, without pressure left over), so that it opens in front of a ship, turns behind it and closes again.
+  const { min: min$3, max: max$3, abs: abs$1, exp, floor: floor$1, ceil, hypot} = Math, CELL$1 = 4, ROWS = 62, HIGH = CELL$1 * ROWS;
+  // `tone`; `thick`: how much of what is behind it hides, at most; `own`: how bright it is without any light on it. It veils and never shines: the author does not want it bright. It lies in the low places, up to `lift` over them, and its top is as uneven as `wisp`; hills come out of it, with a thin veil (`film`) over them. `back`: how fast it comes back, in parts a second; `sink`: how fast what is raised falls; `wind`: how fast it goes by itself; `kick`: how much of it a ship raises when it goes low.
+  const LOOKS$1 = {
+    '05': { tone: [122, 146, 166], thick: .52, own: .4, lift: 86, wisp: 48, film: .22, back: .3, sink: 3, wind: -11, kick: 0 }, '04': { tone: [122, 106, 160], thick: .5, own: .4, lift: 86, wisp: 48, film: .22, back: .3, sink: 3, wind: 10, kick: 0 },
+    '06': { tone: [124, 92, 78], thick: .44, own: .42, lift: 44, wisp: 30, film: .3, back: .2, sink: 13, wind: 7, kick: 1.5 }, '02': { tone: [134, 108, 76], thick: .44, own: .42, lift: 46, wisp: 32, film: .3, back: .2, sink: 13, wind: -7, kick: 1.5 },
+  };
+  const FRONT = .22, LOW = 44, EVEN = 16; // `FRONT`: of it, how much is in front of the ships; and how far the low places are looked for, and how much its top is evened, in cells
+  function createMist({ A, Nn, E, window: window_ }) {
+    let art = '', of = null, cols = 0, x0 = 0, u, v, d, a, b, q, p, dv, solid, goal, last = new WeakMap(), land = new Map(), pic = null, flat = null, dim = null, was = 0, shocks = []; const top = rules.CY + rules.HALF - HIGH;
+    const at = (l, n) => l.subarray(n * cols, n * cols + cols);
+    function begin(g, wide, X0) { cols = wide; x0 = floor$1(X0 / CELL$1) - 3; of = g.world.lane; art = of.theme.art; land.clear(); const n = cols * ROWS; [u, v, d, a, b, q, p, dv, goal] = Array.from({ length: 9 }, () => new Float32Array(n)); solid = new Uint8Array(n); const { tone, own } = LOOKS$1[art], sheet = c => { const s = canvas(cols, ROWS), k = s.getContext('2d'), q = k.createImageData(cols, ROWS); for (let i = 0; i < n; i++) q.data.set(c, i * 4); return { s, k, q }; }; pic = sheet(tone); flat = sheet([128, 128, 255]); dim = sheet(tone.map(v => v * own)); for (let i = 0; i < cols; i++) column(g, i); aim(0); d.set(goal); last = new WeakMap(); }
+    // The ground under each column, and the height of the low places near it.
+    const deep = [], ground = (g, k) => { let y = land.get(k); if (y === undefined) { if (land.size > 6000) land.clear(); land.set(k, y = rules.edge(g.world, (k + .5) * CELL$1, 1)); } return y; };
+    const lowest = (g, k) => { const n = floor$1(k / 4) * 4, key = 'low' + n; let y = land.get(key); if (y === undefined) { y = 0; for (let j = -LOW; j <= LOW; j += 2) y = max$3(y, ground(g, n + j)); land.set(key, y); } return y; };
+    function column(g, i) { const y = ground(g, x0 + i); let sum = 0; for (let k = -EVEN; k < EVEN; k++) sum += lowest(g, x0 + i + k); deep[i] = [y, min$3(sum / EVEN / 2, top + HIGH - 26)]; for (let r = 0; r < ROWS; r++) solid[r * cols + i] = top + (r + .5) * CELL$1 > y + 5 ? 1 : 0; }
+    // Where it wants to be: banks with clear places between them, that go slowly with the wind.
+    function aim(t) {
+      const L = LOOKS$1[art], field = (x, y) => soft[(floor$1(y) & N - 1) * N + (floor$1(x) & N - 1)], sharp = (v, a, b) => { const q = max$3(0, min$3(1, (v - a) / (b - a))); return q * q * (3 - 2 * q); };
+      for (let i = 0; i < cols; i++) { const [y, low] = deep[i], x = (x0 + i) * CELL$1 - t * L.wind, m = field(x * .34, 37), peak = low - L.lift - (m - .5) * 2.4 * L.wisp; for (let r = 0; r < ROWS; r++) { const h = top + (r + .5) * CELL$1, bank = sharp(field(x * .42 + h * .2, h * .95 + t * 1.6), .34, .62), over = y - h, pool = sharp(h, peak, peak + L.lift * 1.1) * (1 - .4 * sharp(-over, 0, 34)), film = L.film * exp(-(((over - 3) / 11) ** 2)); goal[r * cols + i] = max$3(pool * (.3 + 1.2 * bank), film * (.2 + bank)); } }
+    }
+    // The grid goes with the screen, a whole cell each time.
+    function follow(g, X0) { const to = floor$1(X0 / CELL$1) - 3, n = to - x0; if (!n) return; if (abs$1(n) >= cols) { begin(g, cols, X0); return; } x0 = to; for (const l of [u, v, d, p, solid]) for (let r = 0; r < ROWS; r++) { const row = at(l, r); if (n > 0) { row.copyWithin(0, n); row.fill(0, cols - n); } else { row.copyWithin(-n, 0); row.fill(0, 0, -n); } } if (n > 0) { deep.splice(0, n); for (let i = cols - n; i < cols; i++) column(g, i); } else { deep.length = cols; deep.unshift(...Array(-n)); deep.length = cols; for (let i = 0; i < -n; i++) column(g, i); } fresh = n > 0 ? [cols - n, cols] : [0, -n]; }
+    let fresh = null;
+    // Something of radius `r` that goes from one point to another in `dt`: it drags the air with it and pushes away what is in front.
+    function push(xa, ya, xb, yb, r, k, dt) {
+      if (max$3(ya, yb) < top - r || xb < x0 * CELL$1 - r || xb > (x0 + cols) * CELL$1 + r) return; const dx = xb - xa, dy = yb - ya, far = hypot(dx, dy); if (far > 260) return; const vx = max$3(-420, min$3(420, dx / dt)) * k, vy = max$3(-420, min$3(420, dy / dt)) * k, n = max$3(1, ceil(far / (CELL$1 * 1.4))), R = r / CELL$1;
+      for (let s = 1; s <= n; s++) { const cx = (xa + dx * s / n) / CELL$1 - x0 - .5, cy = (ya + dy * s / n - top) / CELL$1 - .5; for (let j = max$3(0, floor$1(cy - R * 1.6)); j <= min$3(ROWS - 1, cy + R * 1.6); j++) for (let i = max$3(0, floor$1(cx - R * 1.6)); i <= min$3(cols - 1, cx + R * 1.6); i++) { const ex = i - cx, ey = j - cy, w = exp(-(ex * ex + ey * ey) / (R * R)) / n ** .5, m = j * cols + i, e = hypot(ex, ey) || 1, out = min$3(60, (abs$1(vx) + abs$1(vy)) * .16) * w; u[m] += (vx - u[m]) * w * .8 + ex / e * out; v[m] += (vy - v[m]) * w * .8 + ey / e * out; } }
+    }
+    // A ship that goes low raises the dust that lies under it.
+    function raise(o, k) { const c = floor$1(o.x / CELL$1 - x0); for (let i = max$3(0, c - 12); i <= min$3(cols - 1, c + 12); i++) { const y = deep[i][0], near = 1 - (y - o.y) / 84; if (near <= 0 || y < o.y) continue; const q = (i - c) / 6, w = near * exp(-q * q) * (.35 + 1.3 * Math.random()) * k, low = min$3(ROWS - 1, floor$1((y - top) / CELL$1)); for (let r = max$3(0, low - 4); r <= low; r++) { const m = r * cols + i; d[m] += w * 1.7; v[m] -= w * 120; u[m] += q * w * 150; } } }
+    // The air is never still: slow turns, of the size of a ship and larger, that draw it out into threads.
+    function stir(t, dt) { const k = 26 * dt; for (let r = 0, m = 0; r < ROWS; r++) for (let i = 0; i < cols; i++, m++) { const x = (x0 + i) * CELL$1 * .5 + 7 * t, y = (top + r * CELL$1) * .5 + 40, o = (x | 0) & N - 1, q = ((y | 0) & N - 1) * N, c = soft[q + o]; u[m] += (soft[(((y | 0) + 3) & N - 1) * N + o] - c) * k * 9; v[m] -= (soft[q + (o + 3 & N - 1)] - c) * k * 9; } }
+    const carried = (from, to, dt, fall = 0) => { const s = dt / CELL$1; for (let r = 0, m = 0; r < ROWS; r++) for (let i = 0; i < cols; i++, m++) { const x = max$3(0, min$3(cols - 1.001, i - u[m] * s)), y = max$3(0, min$3(ROWS - 1.001, r - (v[m] + fall) * s)), i0 = x | 0, r0 = y | 0, fx = x - i0, fy = y - r0, o = r0 * cols + i0; to[m] = (from[o] * (1 - fx) + from[o + 1] * fx) * (1 - fy) + (from[o + cols] * (1 - fx) + from[o + cols + 1] * fx) * fy; } };
+    // What comes into a cell has to leave it: this is what makes the turns behind whatever goes through.
+    function settle() {
+      for (let r = 1; r < ROWS - 1; r++) for (let i = 1, m = r * cols + 1; i < cols - 1; i++, m++) dv[m] = (u[m + 1] - u[m - 1] + v[m + cols] - v[m - cols]) * .5; for (let n = 0; n < 9; n++) { for (let r = 1; r < ROWS - 1; r++) for (let i = 1, m = r * cols + 1; i < cols - 1; i++, m++) p[m] = (p[m - 1] + p[m + 1] + p[m - cols] + p[m + cols] - dv[m]) * .25; }
+      for (let r = 1; r < ROWS - 1; r++) for (let i = 1, m = r * cols + 1; i < cols - 1; i++, m++) { u[m] -= (p[m + 1] - p[m - 1]) * .5; v[m] -= (p[m + cols] - p[m - cols]) * .5; if (solid[m]) { u[m] *= .82; v[m] *= .6; } }
+    }
+    function movers(g, dt) {
+      const seen = (o, r, k) => { const w = last.get(o); if (w) push(w[0], w[1], o.x, o.y, r, k, dt); if (w) { w[0] = o.x; w[1] = o.y; } else last.set(o, [o.x, o.y]); }, low = top - 40, L = g.lane, p0 = g.player; if (!(L.down > 0)) { const w = last.get(p0), { kick } = LOOKS$1[art]; if (kick && w) raise(p0, min$3(2.4, .5 + hypot(p0.x - w[0], p0.y - w[1]) / dt / 110) * kick * dt); seen(p0, 21, .85); }
+      for (const f of g.foes) if (f.y > low && !f.gone) seen(f, f === L.boss ? 70 : 17, .7); let n = 0; for (const s of g.shots) if (s.y > low && n++ < 40) seen(s, 9 + (s.wide ? s.r * .6 : 0), .42); n = 0; for (const s of g.bullets) if (s.y > low && n++ < 40) seen(s, 9, .6); for (const o of g.world.wheels || []) if (abs$1(o.x - p0.x) < g.view.w * 2) for (const k of [-1, 1]) push(o.x + k * 26 - 3, o.y, o.x + k * 26 + 3 * o.turn, o.y - k * 8 * o.turn, 24, .16, dt);
+      for (const s of shocks) for (let j = max$3(0, floor$1((s.y - top - s.r) / CELL$1)); j < min$3(ROWS, (s.y - top + s.r) / CELL$1); j++) for (let i = max$3(0, floor$1((s.x - s.r) / CELL$1 - x0)); i < min$3(cols, (s.x + s.r) / CELL$1 - x0); i++) { const ex = (x0 + i + .5) * CELL$1 - s.x, ey = top + (j + .5) * CELL$1 - s.y, e = hypot(ex, ey) || 1; if (e > s.r) continue; const k = (1 - e / s.r) * s.v, m = j * cols + i; u[m] += ex / e * k; v[m] += ey / e * k; } shocks.length = 0;
+    }
+    const show = u => { const { X0, Y0 } = window_(); for (const [k, c] of [[A, pic], [Nn, flat], [E, dim]]) { k.save(); k.globalAlpha = u; k.imageSmoothingEnabled = true; k.imageSmoothingQuality = 'high'; k.drawImage(c.s, x0 * CELL$1 - X0, top - Y0, cols * CELL$1, HIGH); k.restore(); } };
+    return {
+      // Something bursts there.
+      shock(x, y, r) { if (of && y + r * 4 > top && shocks.length < 12) shocks.push({ x, y, r: min$3(150, 34 + r * 4), v: min$3(420, 120 + r * 11) }); },
+      draw(g, time, moving) {
+        const { X0, W } = window_(), look = g.world.lane.theme.art; if (!LOOKS$1[look]) return; const wide = ceil(W / CELL$1) + 8, L = LOOKS$1[look]; if (of !== g.world.lane || cols !== wide || art !== look) begin(g, wide, X0); follow(g, X0); const dt = min$3(1 / 30, max$3(0, time - was)); was = time;
+        if (moving && dt > .001) {
+          aim(time); if (fresh) { for (let r = 0; r < ROWS; r++) for (let i = fresh[0]; i < fresh[1]; i++) d[r * cols + i] = goal[r * cols + i]; fresh = null; } movers(g, dt); stir(time, dt); settle(); carried(u, a, dt); carried(v, b, dt); const slow = exp(-0.9 * dt); for (let m = 0; m < a.length; m++) { u[m] = a[m] * slow; v[m] = b[m] * slow; }
+          carried(d, q, dt, L.sink); const k = L.back * dt; for (let m = 0; m < q.length; m++) { const w = goal[m] - q[m]; d[m] = q[m] + w * (w > 0 ? k : k * 1.5); }
+          for (let r = 0, m = 0; r < ROWS; r++) { const f = min$3(1, r / 8); for (let i = 0; i < cols; i++, m++) pic.q.data[m * 4 + 3] = flat.q.data[m * 4 + 3] = dim.q.data[m * 4 + 3] = 255 * L.thick * (1 - exp(-1.7 * max$3(0, d[m]))) * f; } for (const { k, q } of [pic, flat, dim]) k.putImageData(q, 0, 0);
+        }
+        show(1);
+      },
+      // What little of it there is in front of the ships: they are always well seen.
+      over(g) { if (of === g.world.lane && LOOKS$1[art]) show(FRONT); },
+    };
   }
 
   // The Leviathan: the author's pieces, hung from one another as rules/leviathan-pose.js says. They are never enlarged.
@@ -9669,15 +10257,17 @@ void main(){
     // The currents are painted on a sheet of their own, column by column of the picture, so that no slice covers another; and then all together, as light.
     const sheet = canvas(2, 2), K = sheet.getContext('2d'); let z = 1;
     // A picture bent along the line of a current, in narrow slices that lean with it.
-    function bend(img, sx, sy, sw, sh, line, x0, x1, high, step) { const a0 = Math.round(X(x0) * z), a1 = Math.round(X(x1) * z), n = a1 - a0, by = Math.round(step * z); if (n < 2) return; for (let a = a0; a < a1; a += by) { const w = min$1(by, a1 - a), u = (a - a0) / n, v = (a + w - a0) / n, y = line(x0 + (x1 - x0) * u), e = line(x0 + (x1 - x0) * v); if (y == null || e == null) continue; K.setTransform(1, (Y(e) - Y(y)) * z / w, 0, 1, a, Y(y) * z); K.drawImage(img, sx + sw * u, sy, max$1(.5, sw * (v - u)), sh, 0, -high * z / 2, w, high * z); } }
+    // `near`: how much of it is seen there: it thins out towards an opening, and at its two ends.
+    let near = () => 1; const open = o => x => max$1(0, min$1(1, (o.long / 2 - abs(x - o.x)) / 210, o.gap == null ? 1 : (abs(x - o.gap) - data.CURRENT.gap[0] + 34) / 110)) ** 1.5;
+    function bend(img, sx, sy, sw, sh, line, x0, x1, high, step) { const a0 = Math.round(X(x0) * z), a1 = Math.round(X(x1) * z), n = a1 - a0, by = Math.round(step * z); if (n < 2) return; const full = K.globalAlpha; for (let a = a0, w; a < a1; a += w) { w = min$1(near(x0 + (x1 - x0) * (a - a0 + by) / n) < 1 ? max$1(3, by >> 2) : by, a1 - a); const u = (a - a0) / n, v = (a + w - a0) / n, shown = near(x0 + (x1 - x0) * (u + v) / 2); if (!shown) continue; K.globalAlpha = full * shown; const y = line(x0 + (x1 - x0) * u), e = line(x0 + (x1 - x0) * v); if (y == null || e == null) continue; K.setTransform(1, (Y(e) - Y(y)) * z / w, 0, 1, a, Y(y) * z); K.drawImage(img, sx + sw * u, sy, max$1(.5, sw * (v - u)), sh, 0, -high * z / 2, w, high * z); } K.globalAlpha = full; }
     function current(g, o, P, time, moving) {
-      const { X0, W } = window_(), x0 = o.x - o.long / 2, x1 = o.x + o.long / 2; if (x1 < X0 || x0 > X0 + W) return false; const L = g.lane, mine = L.flow === o.id, was = heat.get(o.id) || 0, h = was + ((mine ? 1 : 0) - was) * .12; heat.set(o.id, h); const line = x => rules.depthOf(o, x, L.t), from = max$1(x0 + 1, X0 - 30), to = min$1(x1 - 1, X0 + W + 30), way = sin$1(o.seed) > 0 ? 1 : -1;
+      const { X0, W } = window_(), x0 = o.x - o.long / 2, x1 = o.x + o.long / 2; if (x1 < X0 || x0 > X0 + W) return false; const L = g.lane, mine = L.flow === o.id, was = heat.get(o.id) || 0, h = was + ((mine ? 1 : 0) - was) * .12; heat.set(o.id, h); const line = x => rules.depthOf(o.gap == null ? o : { ...o, gap: null }, x, L.t); near = open(o); const from = max$1(x0 + 1, X0 - 30), to = min$1(x1 - 1, X0 + W + 30), way = sin$1(o.seed) > 0 ? 1 : -1;
       const [sx, sy, sw, sh] = P.at.corriente, part = x => sx + sw * (x - x0) / o.long, beat = .05 * sin$1(time * 1.9 + o.seed), low = x => { const y = line(x); return y == null ? null : y + 12 * sin$1(time * .8 + o.seed + x * .006); };
       K.globalCompositeOperation = 'screen'; K.globalAlpha = (.3 + beat) * (1 + h * .7); bend(P.sheet, part(from), sy, part(to) - part(from), sh, line, from, to, data.CURRENT.band * 3.1, 16); K.globalAlpha *= .4; bend(P.sheet, part(from), sy, part(to) - part(from), sh, low, from, to, data.CURRENT.band * 2.1, 22);
       // The lines of the current: threads of light that run along it, each one at its own depth.
       const all = thread(); for (let j = 0; j < 17; j++) { const v = 120 + j % 4 * 65, span = o.long + 300, len = 150 + 120 * abs(sin$1(j * 2.3)), head = x0 - 150 + mod(j * 173.7 + o.seed * 90 + way * time * v, span), a = max$1(from, head), b = min$1(to, head + len); if (b - a < 8) continue; const q = sin$1(j * 76.4) * data.CURRENT.band * .95, at = x => { const y = line(x); return y == null ? null : y + q + 7 * sin$1(x * .021 + time * 1.7 + j); }, u = min$1(1, (head + len / 2 - x0) / 110, (x1 - head - len / 2) / 110); if (u <= 0) continue; K.globalAlpha = (.6 + .3 * sin$1(time * 2 + j * 1.9)) * u * min$1(1, .8 + h); bend(all[j % 6], 256 * (a - head) / len, 0, 256 * (b - a) / len, 24, at, a, b, 12, 20); }
-      K.setTransform(z, 0, 0, z, 0, 0); for (let i = 0; i < 34; i++) { const x = x0 + mod(i * 91.7 + way * time * (30 + i % 3 * 34), o.long); if (x < from || x > to) continue; const y = line(x) + data.CURRENT.band * 1.2 * sin$1(i * 141.1) + 6 * sin$1(time * 2 + i); K.globalAlpha = .35 + .5 * abs(sin$1(time * (1 + i % 4) + i)); K.fillStyle = TONES[i % 6]; K.beginPath(); K.arc(X(x), Y(y), .7 + i % 3 * .6, 0, 7); K.fill(); }
-      for (let x = from + 60; x < to; x += 210) lamp(x, line(x), 130, [.35, .95, 1.2], .35 + h * .4);
+      K.setTransform(z, 0, 0, z, 0, 0); for (let i = 0; i < 34; i++) { const x = x0 + mod(i * 91.7 + way * time * (30 + i % 3 * 34), o.long); if (x < from || x > to || near(x) < .5) continue; const y = line(x) + data.CURRENT.band * 1.2 * sin$1(i * 141.1) + 6 * sin$1(time * 2 + i); K.globalAlpha = .35 + .5 * abs(sin$1(time * (1 + i % 4) + i)); K.fillStyle = TONES[i % 6]; K.beginPath(); K.arc(X(x), Y(y), .7 + i % 3 * .6, 0, 7); K.fill(); }
+      for (let x = from + 60; x < to; x += 210) if (near(x) > .5) lamp(x, line(x), 130, [.35, .95, 1.2], .35 + h * .4);
       if (mine && moving) { const p = g.player, fast = L.want > 1; for (let i = 0; i < 2; i++) puff({ look: 'spark', x: p.x + (Math.random() - .5) * 60, y: p.y + (Math.random() - .5) * 50, vx: (fast ? -260 : 30) * Math.random(), vy: (Math.random() - .5) * (fast ? 40 : 90), life: fast ? .35 : .8, c: TONES[floor(Math.random() * 6)] }); } return true;
     }
     function currents(g, P, time, moving) {
@@ -9873,7 +10463,7 @@ void main(){
 
   // The icicles of the ice stage and the spines of rock of the lava stage, with the author's pieces: whole, in three states of breaking (the ice, whole with its cracks shining), in pieces that fall, and the loose crystals or stones of his pictures. They are drawn behind the ground, that hides where they begin. Rules in rules/lane-ice.js.
   // Each one: its pictures, the colours of its dust and its light.
-  const LOOKS = { ice: { file: 'giants/icicle', dust: ['#d8f4ff', '#8fd0ff'], light: [.5, .85, 1.15] }, lava: { file: 'giants/spine', dust: ['#ffb04a', '#ff5a1c'], light: [1.3, .55, .2] } }, names = way => Object.fromEntries(Object.keys(data.HANG).map(k => [k, Object.keys(data.HANG[k]).filter(id => id.startsWith(way))])), SHARDS = names('shard'), CHUNKS = names('chunk');
+  const LOOKS = { ice: { file: 'giants/icicle', dust: ['#d8f4ff', '#8fd0ff'], light: [.5, .85, 1.15] }, lava: { file: 'giants/spine', dust: ['#ffb04a', '#ff5a1c'], light: [1.3, .55, .2] }, crystal: { file: 'giants/icicle-crystal', dust: ['#f4d8ff', '#c08cff'], light: [.95, .6, 1.25] }, rock: { file: 'giants/spine-rock', dust: ['#ffc46a', '#a8794a'], light: [1.15, .75, .35] } }, names = way => Object.fromEntries(Object.keys(data.HANG).map(k => [k, Object.keys(data.HANG[k]).filter(id => id.startsWith(way))])), SHARDS = names('shard'), CHUNKS = names('chunk');
   function createIceShow({ A, Nn, E, lamp, puff, X, Y }) {
     let pics = null, asked = '', skin = 'ice', bits = [], was = 0; const LAYERS = [[A, 'a'], [Nn, 'n'], [E, 'e']], one = list => list[Math.floor(Math.random() * list.length)];
     const piece = (id, x, y, k, flip = 1, a = 0, lit = 0, alpha = 1) => { const q = data.HANG[skin][id]; for (const [c, l] of LAYERS) { c.save(); c.globalAlpha = alpha; c.imageSmoothingQuality = 'high'; c.translate(x, y); if (a) c.rotate(a); c.scale(k * flip, k); c.drawImage(pics[id][l], -q.at[0], -q.at[1]); if (lit && l === 'e') { c.globalAlpha = lit; c.globalCompositeOperation = 'lighter'; c.drawImage(pics[id].a, -q.at[0], -q.at[1]); } c.restore(); } };
@@ -10190,6 +10780,7 @@ void main(){
   // The turrets that are drawn hanging from the ceiling: these are the ones to turn over when they stand on the floor.
   const SEA = new Set(['pop', 'stasis', 'current', 'jaws', 'bitten', 'roar', 'lunge', 'seabreath', 'seacharge']); // sea-show.js
   const HUNG = ['bioturret', 'laserturret'];
+  const LIVES = { '07': 'forest', '11': 'sea' }; // what lives behind the fight (fauna.js)
   // How much of the map fits in the width of the screen, in world units.
   const ZOOMS = [760, 960, 1160, 1360];
   const dim = (l, k) => k > .99 ? l : Object.fromEntries(Object.entries(l).map(([n, v]) => [n, Array.isArray(v) ? v.map((q, i) => i < 3 ? q * k : q) : v]));
@@ -10251,6 +10842,7 @@ void main(){
     function event(g, e) {
       fusions.react(e); evolved.react(e); gains.react(e, g); if (e.type === 'fusion' && e.rank === 1) { wave = { x: e.x, y: e.y, t: 0, k: 1.6, gold: true }; }
       if (e.type === 'drip') for (let i = 0; i < (e.hit ? 12 : 7); i++) puff({ look: 'spark', x: e.x, y: e.y - 2, vx: (Math.random() - .5) * 170, vy: -40 - Math.random() * 130, life: .3 + Math.random() * .2, c: i % 3 ? '#a8ff4a' : '#f4ffd0' }); if (e.type === 'snap' || e.type === 'hangar') cam.shake = Math.max(cam.shake, e.type === 'snap' ? 11 : 4); if (e.type === 'snap') { wave = { x: e.x, y: e.y, t: 0, k: 1 }; } if (e.type === 'retch') cam.shake = Math.max(cam.shake, 12); if (e.type === 'spat') { cam.shake = Math.max(cam.shake, 9); wave = { x: e.x, y: e.y, t: 0, k: 1.3 }; for (let i = 0; i < 26; i++) puff({ look: 'spark', x: e.x, y: e.y, vx: (Math.random() - .5) * 420, vy: (Math.random() - .5) * 300, life: .5, c: e.kind === 'hangar' ? '#ffb347' : '#a8ff4a' }); }
+      if (e.type === 'boom' && g.lane) mist.shock(e.x, e.y, e.r); if (e.type === 'opened') { puff({ look: 'flash', c: 'orange', x: e.x, y: e.y, r: 17, life: .16, a: 0 }); flashLamp(e.x, e.y, 90, [2, .8, .35], .2); }
       if (e.type === 'boom') { const look = data.FOES[e.kind]?.veil ? 'veil' : 'fire', big = data.FOES[e.kind]?.boss || e.kind === 'player' || e.kind === 'devourer'; if (e.kind === 'generator') for (let i = 0; i < 5; i++) explode(e.x + (Math.random() - .5) * 60, e.y + (Math.random() - .5) * 44, 12, 'fire', i * .07); explode(e.x, e.y, e.r, look); if (e.kind === 'wreck') for (let i = 1; i < 4; i++) explode(e.x + (Math.random() - .5) * e.r * 3.4, e.y + (Math.random() - .5) * e.r * 2.4, e.r * (.45 + Math.random() * .4), 'fire', i * .11); if (e.r > (e.kind === 'wreck' ? 30 : 18)) cam.shake = Math.max(cam.shake, big ? 11 : 4); if (big) { for (let i = 0; i < 22; i++) explode(e.x + (Math.random() - .5) * 190, e.y + (Math.random() - .5) * 74, 12 + Math.random() * 16, i % 3 ? look : 'fire', i * .075); wave = { x: e.x, y: e.y, t: 0, k: 1.6 }; } else if (e.r > (e.kind === 'wreck' ? 40 : 14) && !wave) wave = { x: e.x, y: e.y, t: 0, k: .5 }; }
       if (e.type === 'blast' && e.small) { puff({ look: 'flash', c: 'orange', x: e.x, y: e.y, r: e.r * 1.1, life: .16, a: Math.random() * 6 }); puff({ look: 'fire', x: e.x, y: e.y, r: e.r * .55, life: .26 }); } else if (e.type === 'blast') { flashLamp(e.x, e.y, e.r * 4, [2, 1, .4], .22); puff({ look: 'fire', x: e.x, y: e.y, r: e.r * .8, life: .38 }); for (let i = 0; i < 6; i++) puff({ look: 'spark', x: e.x, y: e.y, vx: (Math.random() - .5) * 240, vy: (Math.random() - .5) * 240, life: .3, c: '#ffb347' }); }
       if (e.type === 'spark' || e.type === 'block') for (let i = 0; i < 3; i++) puff({ look: 'spark', x: e.x, y: e.y, vx: (Math.random() - .5) * 170, vy: (Math.random() - .5) * 170, life: .14, c: '#ffe9a0' }); if (e.type === 'number' && numbers.length < 60) numbers.push({ ...e, t: 0, x: e.x + (Math.random() - .5) * 10 });
@@ -10290,7 +10882,7 @@ void main(){
       for (const c of CRACKS.slice(0, n)) for (const [w, col] of [[5, '#2f8a1c'], [2.2, '#b8ff6a'], [.9, '#ffffff']]) { E.globalAlpha = glow; E.strokeStyle = col; E.lineWidth = w; E.beginPath(); c.forEach(([a, b]) => E.lineTo(x + a * f.dir, y + b)); E.stroke(); } E.globalAlpha = 1; if (f.open > 0) energy.burst('green', x + f.dir * 6, y, 40 + Math.sin(time * 12) * 8, time * 3, .9);
     }
 
-    const pic3 = { a: A, n: Nn, e: E }, tools = { A, Nn, E, S, energy, ring, line, disc, box, block, lamp, sprite, puff, X, Y, on, turned, window: () => ({ X0, Y0, W, H }) }, showPower = createPowerShow(tools), showMissions = createMissionShow(tools), fusions = createFusionShow(tools), showPortals = createPortalShow(tools), showDoors = createDoorShow(tools), showWard = createWardShow(tools), queen = createQueenShow(tools), stalks = createStalkShow(tools), avenue = createAvenue({ ...tools, scale: () => R }), strip = createStrip({ ...tools, scale: () => R }), sounder = createSounderShow(tools), leviathan = createLeviathanShow(tools), umbra = createUmbraShow({ ...tools, snap }), sea = createSeaShow({ ...tools, leviathan }), tales = createTaleShow(tools), ice = createIceShow(tools), teeth = createToothShow(tools), rigs = createRigShow(tools), mantis = createMantisShow(tools), wreck = createWreckShow({ ...tools, leviathan: { remains: (...a) => leviathan.remains(...a) }, rigs: { piece: (...a) => rigs.piece(...a) } }), belly = createBellyShow(tools), hangar = createHangarShow(tools), arms = createWeaponShow(tools), arsenal = createArsenalShow(tools), evolved = createEvolutionShow(tools, arsenal.tools), showFleet = createFleetShow(tools, arsenal.tools), showPart = createBossShow(tools), lane = createLaneShow(tools), acts = createActsShow(tools), gains = createGainShow(tools);
+    const pic3 = { a: A, n: Nn, e: E }, tools = { A, Nn, E, S, energy, ring, line, disc, box, block, lamp, sprite, puff, X, Y, on, turned, window: () => ({ X0, Y0, W, H }) }, showPower = createPowerShow(tools), showMissions = createMissionShow(tools), fusions = createFusionShow(tools), showPortals = createPortalShow(tools), showDoors = createDoorShow(tools), showWard = createWardShow(tools), queen = createQueenShow(tools), stalks = createStalkShow(tools), avenue = createAvenue({ ...tools, scale: () => R }), strip = createStrip({ ...tools, scale: () => R }), fauna = createFauna(tools), mist = createMist(tools), sounder = createSounderShow(tools), leviathan = createLeviathanShow(tools), umbra = createUmbraShow({ ...tools, snap }), sea = createSeaShow({ ...tools, leviathan }), tales = createTaleShow(tools), ice = createIceShow(tools), teeth = createToothShow(tools), rigs = createRigShow(tools), mantis = createMantisShow(tools), wreck = createWreckShow({ ...tools, leviathan: { remains: (...a) => leviathan.remains(...a) }, rigs: { piece: (...a) => rigs.piece(...a) } }), belly = createBellyShow(tools), hangar = createHangarShow(tools), arms = createWeaponShow(tools), arsenal = createArsenalShow(tools), evolved = createEvolutionShow(tools, arsenal.tools), showFleet = createFleetShow(tools, arsenal.tools), showPart = createBossShow(tools), lane = createLaneShow(tools), acts = createActsShow(tools), gains = createGainShow(tools);
     const inSight = o => { const x = X(o.x), y = Y(o.y); return x >= 8 && y >= 8 && x <= W - 8 && y <= H - 8; };
     function pointer(t, c, gem) {
       if (inSight(t)) return; const x = X(t.x), y = Y(t.y), m = 34, a = Math.atan2(y - H / 2, x - W / 2), q = Math.min((W / 2 - m) / Math.abs(Math.cos(a) || .001), (H / 2 - m - 14) / Math.abs(Math.sin(a) || .001)) - 3 * U * (.5 + .5 * Math.sin(time * 4)), ax = W / 2 + Math.cos(a) * q, ay = H / 2 + 6 + Math.sin(a) * q;
@@ -10330,7 +10922,7 @@ void main(){
         const next = g.woken && !g.slain ? 'devourer' : L ? L.theme.boss : g.bossOf[leg] < 2 && [rules.home(g).boss].flat().slice(0, 2); for (const k of [next || []].flat()) data.FOES[k]?.rig ? rigs.warm(k) : k === 'hydros' ? leviathan.warm() : S.giants.warm(k); if (next?.includes?.('fosa')) belly.warm(); if (next?.includes?.('goliath')) hangar.warm(); // its boss gets ready while the ship is on its way
         const wide = ((rules.gear(g, 'radar') || 1) - 1) * W / 2; for (let y = Math.floor((Y0 - wide) / 64); y <= (Y0 + H + wide) / 64; y++) for (let x = Math.floor((X0 - wide) / 64); x <= (X0 + W + wide) / 64; x++) if (x >= 0 && y >= 0 && x < WIDE$2) seen[y * WIDE$2 + x] = 1; square(); for (const c of [A, Nn, E]) c.clearRect(0, 0, W, H);
         if (moving) bank += (Math.max(-1, Math.min(1, p.vy / 52)) * (Math.abs(p.vx) > 35 ? 2 / 3 : 1) - bank) * (1 - Math.exp(-11 * dt)); const px = X(p.x), py = Y(p.y), alive = g.state !== 'over' && !(L?.down > 0); if (alive) { if (g.dark) { lamp(p.x, p.y, 210, [.9, .9, 1], g.dark); lamp(p.x + p.dir * 170, p.y, 250, [1.3, 1.25, 1.1], g.dark); } lamp(p.x + p.dir * 10, p.y, 130, [.34, .32, .32]); lamp(p.x - p.dir * 44, p.y, 74, [.3, .85, 1.5], .9 + Math.random() * .25); }
-        let fury = null, glows = 0; const decor = g.world.decor[leg] || []; const prop = d => { if (!on(d.x, d.y, 90)) return; const s = S.decor[d.kind].frames, f = s[Math.floor(time * (S.decor[d.kind].fps || 7) + d.phase * s.length) % s.length], x = X(d.x) - f.w / 2, y = Y(d.y) - (d.side > 0 ? f.h - 1 : d.side < 0 ? 1 : f.h / 2 + Math.sin(time * .5 + d.phase * 6) * 5); stamp(f, x, y); const l = GLOW[d.kind]; if (l && glows++ < 8) lamp(d.x, Y0 + y + f.h * (d.side > 0 ? .45 : .6), l[3] || 90, l, FIRE[d.kind] ? .8 + Math.sin(time * 13 + d.phase * 9) * .12 + Math.sin(time * 31 + d.phase * 5) * .1 : .85 + Math.sin(time * 3 + d.phase * 9) * .2); if (FIRE[d.kind] && moving && Math.random() < .05) puff({ look: 'spark', x: d.x + (Math.random() - .5) * f.w * .5, y: Y0 + y + f.h * .3, vx: (Math.random() - .5) * 26, vy: -30 - Math.random() * 40, life: .9, c: FIRE[d.kind] }); }; arsenal.start(time, moving); arsenal.rifts(g); for (const d of decor) if (!d.side && !I) prop(d); if (I) I.kind === 'hangar' ? hangar.back(I, W, H, time, moving) : belly.back(I, time, moving); else if (L) { const P = S.stage(L.theme.art); if (P) { const city = g.world.lane.city && avenue, street = city && city.back(g, P, time), yard = L.theme.strip && strip; if (yard) yard.back(g, P, time); if (L.theme.sea) { fury = sea.breath(g, time); sea.back(g, time, moving); } if (street) city.cover(g, true); lane.under(g, P, time, moving); if (L.theme.sea) { if (L.boss?.m && !L.boss.gone) leviathan.body(g, L.boss, time, moving); sea.rubble(g, moving); } if (data.ROWS[L.theme.art]) { teeth.ready(data.ROWS[L.theme.art]); for (const f of g.foes) if (f.role === 'tooth' && !f.over && !f.gone && on(f.x0, f.y, 330)) teeth.draw(f, time); for (const o of g.world.jaws) if (o.fang && !(o.from > L.t)) teeth.draw(rules.fangNow(g, o), time); } if (L.theme.has.icicles) { ice.ready(L.theme.art); for (const f of g.foes) if (f.role === 'icicle' && !f.gone && on(f.x0, f.y0, 330)) ice.draw(f, time, moving); } if (street) city.cover(g, false); if (yard) { if (L.theme.bales) yard.bales(g, P); else queen.wall(g); yard.walls(g, P, time, moving); } else modules(g, P); if (city) city.inlays(g, time); if (street) city.street(g, P, time); if (data.ROWS[L.theme.art]) for (const f of g.foes) if (f.role === 'tooth' && f.over && !f.gone && on(f.x0, f.y, 330)) teeth.draw(f, time); if (L.theme.has.stalks) { stalks.ready(L.theme.art); for (const f of g.foes) if (f.role === 'stalk' && !f.gone && on(f.x0, f.y0, 330)) stalks.draw(f, time); } if (L.theme.has.stalks && data.STALK.habits[L.theme.art].includes('spit')) queen.drops(g, g.foes.filter(f => f.load > 0 && !f.gone).map(f => { const [x, y] = rules.limbs(f).at(-1); return [x, y, f.load]; })); if (L.theme.has.icicles) ice.bits(time, moving); lane.over(g, P, time, moving); if (L.theme.sea) sea.bubbles(g, time); } lane.fire(g, time, moving); } else { tiles(g); showDoors.under(g, time, moving, ground); overBack(g); snares(g, moving); } if (g.portals.some(o => o.lane)) S.stage(rules.themeFor(g.world.seed, rules.drifts(g.route)).art);
+        let fury = null, glows = 0; const decor = g.world.decor[leg] || []; const prop = d => { if (!on(d.x, d.y, 90)) return; const s = S.decor[d.kind].frames, f = s[Math.floor(time * (S.decor[d.kind].fps || 7) + d.phase * s.length) % s.length], x = X(d.x) - f.w / 2, y = Y(d.y) - (d.side > 0 ? f.h - 1 : d.side < 0 ? 1 : f.h / 2 + Math.sin(time * .5 + d.phase * 6) * 5); stamp(f, x, y); const l = GLOW[d.kind]; if (l && glows++ < 8) lamp(d.x, Y0 + y + f.h * (d.side > 0 ? .45 : .6), l[3] || 90, l, FIRE[d.kind] ? .8 + Math.sin(time * 13 + d.phase * 9) * .12 + Math.sin(time * 31 + d.phase * 5) * .1 : .85 + Math.sin(time * 3 + d.phase * 9) * .2); if (FIRE[d.kind] && moving && Math.random() < .05) puff({ look: 'spark', x: d.x + (Math.random() - .5) * f.w * .5, y: Y0 + y + f.h * .3, vx: (Math.random() - .5) * 26, vy: -30 - Math.random() * 40, life: .9, c: FIRE[d.kind] }); }; arsenal.start(time, moving); arsenal.rifts(g); for (const d of decor) if (!d.side && !I) prop(d); if (I) I.kind === 'hangar' ? hangar.back(I, W, H, time, moving) : belly.back(I, time, moving); else if (L) { const P = S.stage(L.theme.art); if (P) { const city = g.world.lane.city && avenue, street = city && city.back(g, P, time), yard = L.theme.strip && strip; if (yard) yard.back(g, P, time); if (LIVES[L.theme.art]) fauna.back(LIVES[L.theme.art], { cam: X0, W, H, time, ship: alive ? [px, py] : null, z: R }); if (L.theme.sea) { fury = sea.breath(g, time); sea.back(g, time, moving); } if (street) city.cover(g, true); lane.under(g, P, time, moving); if (L.theme.sea) { if (L.boss?.m && !L.boss.gone) leviathan.body(g, L.boss, time, moving); sea.rubble(g, moving); } if (data.ROWS[L.theme.art]) { teeth.ready(data.ROWS[L.theme.art]); for (const f of g.foes) if (f.role === 'tooth' && !f.over && !f.gone && on(f.x0, f.y, 330)) teeth.draw(f, time); for (const o of g.world.jaws) if (o.fang && !(o.from > L.t)) teeth.draw(rules.fangNow(g, o), time); } if (L.theme.has.icicles) { ice.ready(L.theme.art); for (const f of g.foes) if (f.role === 'icicle' && !f.gone && on(f.x0, f.y0, 330)) ice.draw(f, time, moving); } if (street) city.cover(g, false); if (yard) { if (L.theme.bales) yard.bales(g, P); else queen.wall(g); yard.walls(g, P, time, moving, () => mist.draw(g, time, moving)); } else modules(g, P); if (city) city.inlays(g, time); if (street) city.street(g, P, time); if (data.ROWS[L.theme.art]) for (const f of g.foes) if (f.role === 'tooth' && f.over && !f.gone && on(f.x0, f.y, 330)) teeth.draw(f, time); if (L.theme.has.stalks) { stalks.ready(L.theme.art); for (const f of g.foes) if (f.role === 'stalk' && !f.gone && on(f.x0, f.y0, 330)) stalks.draw(f, time); } if (L.theme.has.stalks && data.STALK.habits[L.theme.art].includes('spit')) queen.drops(g, g.foes.filter(f => f.load > 0 && !f.gone).map(f => { const [x, y] = rules.limbs(f).at(-1); return [x, y, f.load]; })); if (L.theme.has.icicles) ice.bits(time, moving); lane.over(g, P, time, moving); if (L.theme.sea) sea.bubbles(g, time); } lane.fire(g, time, moving); } else { tiles(g); showDoors.under(g, time, moving, ground); overBack(g); snares(g, moving); } if (g.portals.some(o => o.lane)) S.stage(rules.themeFor(g.world.seed, rules.drifts(g.route)).art);
         if (!I) for (let y = Math.floor(Y0 / rules.TILE); y <= (Y0 + H) / rules.TILE; y++) for (let x = Math.floor(X0 / rules.TILE); x <= (X0 + W) / rules.TILE; x++) { if (x < 0 || y < 0 || x >= rules.MAP_W || y >= rules.MAP_H) continue; const i = y * rules.MAP_W + x; if (g.world.back[i] === 2 && !g.world.tiles[i] && x % 3 === 1 && lights.length < 9) lamp(x * rules.TILE + 8, y * rules.TILE + 8, 56, times(MATERIALS[g.world.mat[i]].light, 1 / 255), .55); }
         if (!I) for (const d of decor) if (d.side) prop(d); if (!I) showPortals(g, time, moving, U); if (!L && !I) showDoors.over(g, time, moving);
 
@@ -10354,7 +10946,7 @@ void main(){
         if (g.decoy) { A.globalAlpha = Nn.globalAlpha = .5; sprite(S.ships[g.decoy.lure ? view.ship : 'phantom'].whole, 3, X(g.decoy.x), Y(g.decoy.y), p.dir); A.globalAlpha = Nn.globalAlpha = 1; ring(X(g.decoy.x), Y(g.decoy.y), 30, '#4dff9a', 1.5, 0, 1, .6, .6); }
         if (!I) wreck(g, moving);
         for (const f of g.foes) {
-          if (f.kind === 'node' || f.kind === 'organ') continue; if (f.breed) { queen.bee(f, time); continue; } if (rules.isRig(f)) { rigs.body(g, f, time, moving); continue; } if (!on(f.x, f.y, info0(f))) continue; if (f === L?.boss || data.FOES[f.kind].machine) continue; if (f.kind === 'pillbox') { mantis.turret(g, f, time); continue; } if (f.m && f.kind === 'kryx') mantis.under(g, f, time, moving); else if (data.FOES[f.kind].boss && !L && acts.under(g, f, time, moving)) continue; if (rules.isPart(f)) { showPart(g, f, time, moving); continue; } if (f.kind === 'generator') { const x = X(f.x), y = Y(f.y); for (let i = 0; i < 3; i++) { const a = time * (i % 2 ? -0.5 : .7) + i * .3; ring(x, y, 26 + i * 6, i % 2 ? '#ffb23c' : '#ff5a3c', 2.5, ((a % 1) + 1) % 1, ((a % 1) + 1) % 1 + .45, 1, .9); } energy.burst('orange', x, y, 24 + Math.sin(time * 6) * 4, time, .8); block(x - 25, y - 46, 50, 5, INK); block(x - 24, y - 45, 48 * Math.max(0, f.hp / f.maxHp), 3, '#ff7a3c'); lamp(f.x, f.y, 150, [1.8, .8, .3]); } if (f.kind === 'keeper') { const x = X(f.x), y = Y(f.y); energy.burst('violet', x, y, 92 + Math.sin(time * 5) * 10, time * .6, .55); lamp(f.x, f.y, 260, [1.7, .3, 1.4]); if (moving && Math.random() < .7) puff({ look: 'veil', x: f.x - f.dir * 40 + (Math.random() - .5) * 50, y: f.y + (Math.random() - .5) * 50, r: 9 + Math.random() * 8, life: .8 }); } if (f.kind === 'rift') { const x = X(f.x), y = Y(f.y), k = f.shut ? .45 : 1; for (let i = 0; i < 16; i++) { const u = (time * (f.shut ? .3 : .9) + i / 16) % 1, a = i * 2.4 + (f.shut ? 0 : u * 4), q = (1 - u) * 60 * k + 8; line(E, x + Math.cos(a) * q * .6, y + Math.sin(a) * q, x + Math.cos(a) * (q + 9) * .6, y + Math.sin(a) * (q + 9), i % 2 ? '#c65cff' : '#ff9cf0', 1.8); } energy.burst('violet', x, y, 62 * k + Math.sin(time * 7) * 5, time * .8, f.shut ? .45 : .85); for (const [z, c] of [[1, '#ffffff'], [.62, '#12041f']]) for (const b of [A, E]) { b.fillStyle = c; b.beginPath(); b.ellipse(x, y, (f.shut ? 2 : 13) * z, 34 * z, .12, 0, 6.3); b.fill(); } if (f.shut) ring(x, y, 40, '#8a93c8', 2, 0, 1, 1, .7); if (f.flash > 0) energy.burst('rose', x, y, 50, time, .6); block(x - 27, y - 54, 54, 6, INK); block(x - 26, y - 53, 52 * Math.max(0, f.hp / f.maxHp), 4, f.shut ? '#8a93c8' : '#ff8af0'); lamp(f.x, f.y, 190, times([1.5, .5, 1.9], k)); continue; } if (f.kind === 'courier') { ring(X(f.x), Y(f.y), 30, '#ffc24a', 2, time % 1, time % 1 + .6, .8); energy.fire('gold', X(f.x) - f.dir * 17, Y(f.y), f.dir, f.puff < 0 ? 12 : 48, 6); lamp(f.x, f.y, 120, [1.7, 1.2, .3]); block(X(f.x) - 21, Y(f.y) - 26, 42, 5, INK); block(X(f.x) - 20, Y(f.y) - 25, 40 * Math.max(0, f.hp / f.maxHp), 3, '#ffc24a'); } if (f.kind === 'ace') { const x = X(f.x), y = Y(f.y); energy.fire('rose', x - f.dir * 32, y + 2, f.dir, 52, 7); ring(x, y, 42, '#ff5a7a', 1.6, time * .5 % 1, time * .5 % 1 + .4, .7); block(x - 25, y - 32, 50, 5, INK); block(x - 24, y - 31, 48 * Math.max(0, f.hp / f.maxHp), 3, '#ff5a7a'); lamp(f.x, f.y, 110, [1.6, .5, .8]); } if (f.convoy) { ring(X(f.x), Y(f.y), 34, '#ffc24a', 1.5, time % 1, time % 1 + .6, .7); lamp(f.x, f.y, 80, [1.5, 1.1, .3]); } if (f.asleep) ring(X(f.x), Y(f.y), data.FOES[f.kind].elite ? 80 : 44, '#ff5a3c', 1.5, 0, 1, .7, .35 + Math.sin(time * 4) * .2); if (f.goal && f.name) ring(X(f.x), Y(f.y), 74, '#ffcf6a', 2, time * .2 % 1, time * .2 % 1 + .3, .7); const giant = S.giants.has(f.kind) && (f.kind === 'goliath' && (f.form === 2 || f.bay > 0) ? 'goliath2' : f.kind), s = giant ? S.giants.get(giant) || { w: 400, h: 200 } : S[f.kind], x = X(f.x), y = Y(f.y), info = data.FOES[f.kind], rate = { kraken: 8, titan: 7, sentinel: 7, kryx: 7, heart: 10, devourer: f.dash > 0 ? 18 : 8, xiphos: f.dash > 0 ? 22 : 11, rock: 3, boulder: 2, virus: 3, spikeball: 3, spike: 2, emp: 2, crystalmine: 2, spore: 9 }[f.kind] || (s.alive ? 9.5 : 9), tall = info.boss || info.elite || f.kind === 'devourer'; if (f.kind === 'devourer') showBeast(f, x, y, s, moving); if (f.mark > 0 && info.fixed) { const u = 1 - f.mark / .7; ring(x, y, 12 + u * 34, Math.floor(time * 16) % 2 ? '#ff4433' : '#ffb35a', 2, 0, 1, 1, .9); lamp(f.x, f.y, 90, [1.6, .4, .3]); } else if (f.mark > 0) { const n = 175, u = Math.floor(time * 14) % 2; line(E, x, y, x + Math.cos(f.a) * n, y + Math.sin(f.a) * n, u ? '#ff4433' : '#7a1a2c', 2); }
+          if (f.kind === 'node' || f.kind === 'organ') continue; if (f.breed) { queen.bee(f, time); continue; } if (rules.isRig(f)) { rigs.body(g, f, time, moving); continue; } if (!on(f.x, f.y, info0(f))) continue; if (f === L?.boss || data.FOES[f.kind].machine) continue; if (f.kind === 'pillbox') { mantis.turret(g, f, time); continue; } if (f.m && f.kind === 'kryx') mantis.under(g, f, time, moving); else if (data.FOES[f.kind].boss && !L && acts.under(g, f, time, moving)) continue; if (rules.isPart(f)) { showPart(g, f, time, moving); continue; } if (f.kind === 'generator') { const x = X(f.x), y = Y(f.y); for (let i = 0; i < 3; i++) { const a = time * (i % 2 ? -0.5 : .7) + i * .3; ring(x, y, 26 + i * 6, i % 2 ? '#ffb23c' : '#ff5a3c', 2.5, ((a % 1) + 1) % 1, ((a % 1) + 1) % 1 + .45, 1, .9); } energy.burst('orange', x, y, 24 + Math.sin(time * 6) * 4, time, .8); block(x - 25, y - 46, 50, 5, INK); block(x - 24, y - 45, 48 * Math.max(0, f.hp / f.maxHp), 3, '#ff7a3c'); lamp(f.x, f.y, 150, [1.8, .8, .3]); } if (f.kind === 'keeper') { const x = X(f.x), y = Y(f.y); energy.burst('violet', x, y, 92 + Math.sin(time * 5) * 10, time * .6, .55); lamp(f.x, f.y, 260, [1.7, .3, 1.4]); if (moving && Math.random() < .7) puff({ look: 'veil', x: f.x - f.dir * 40 + (Math.random() - .5) * 50, y: f.y + (Math.random() - .5) * 50, r: 9 + Math.random() * 8, life: .8 }); } if (f.kind === 'rift') { const x = X(f.x), y = Y(f.y), k = f.shut ? .45 : 1; for (let i = 0; i < 16; i++) { const u = (time * (f.shut ? .3 : .9) + i / 16) % 1, a = i * 2.4 + (f.shut ? 0 : u * 4), q = (1 - u) * 60 * k + 8; line(E, x + Math.cos(a) * q * .6, y + Math.sin(a) * q, x + Math.cos(a) * (q + 9) * .6, y + Math.sin(a) * (q + 9), i % 2 ? '#c65cff' : '#ff9cf0', 1.8); } energy.burst('violet', x, y, 62 * k + Math.sin(time * 7) * 5, time * .8, f.shut ? .45 : .85); for (const [z, c] of [[1, '#ffffff'], [.62, '#12041f']]) for (const b of [A, E]) { b.fillStyle = c; b.beginPath(); b.ellipse(x, y, (f.shut ? 2 : 13) * z, 34 * z, .12, 0, 6.3); b.fill(); } if (f.shut) ring(x, y, 40, '#8a93c8', 2, 0, 1, 1, .7); if (f.flash > 0) energy.burst('rose', x, y, 50, time, .6); block(x - 27, y - 54, 54, 6, INK); block(x - 26, y - 53, 52 * Math.max(0, f.hp / f.maxHp), 4, f.shut ? '#8a93c8' : '#ff8af0'); lamp(f.x, f.y, 190, times([1.5, .5, 1.9], k)); continue; } if (f.kind === 'courier') { ring(X(f.x), Y(f.y), 30, '#ffc24a', 2, time % 1, time % 1 + .6, .8); energy.fire('gold', X(f.x) - f.dir * 17, Y(f.y), f.dir, f.puff < 0 ? 12 : 48, 6); lamp(f.x, f.y, 120, [1.7, 1.2, .3]); block(X(f.x) - 21, Y(f.y) - 26, 42, 5, INK); block(X(f.x) - 20, Y(f.y) - 25, 40 * Math.max(0, f.hp / f.maxHp), 3, '#ffc24a'); } if (f.kind === 'ace') { const x = X(f.x), y = Y(f.y); energy.fire('rose', x - f.dir * 32, y + 2, f.dir, 52, 7); ring(x, y, 42, '#ff5a7a', 1.6, time * .5 % 1, time * .5 % 1 + .4, .7); block(x - 25, y - 32, 50, 5, INK); block(x - 24, y - 31, 48 * Math.max(0, f.hp / f.maxHp), 3, '#ff5a7a'); lamp(f.x, f.y, 110, [1.6, .5, .8]); } if (f.convoy) { ring(X(f.x), Y(f.y), 34, '#ffc24a', 1.5, time % 1, time % 1 + .6, .7); lamp(f.x, f.y, 80, [1.5, 1.1, .3]); } if (f.asleep) ring(X(f.x), Y(f.y), data.FOES[f.kind].elite ? 80 : 44, '#ff5a3c', 1.5, 0, 1, .7, .35 + Math.sin(time * 4) * .2); if (f.goal && f.name) ring(X(f.x), Y(f.y), 74, '#ffcf6a', 2, time * .2 % 1, time * .2 % 1 + .3, .7); const giant = S.giants.has(f.kind) && (f.kind === 'goliath' && (f.form === 2 || f.bay > 0) ? 'goliath2' : f.kind), s = giant ? S.giants.get(giant) || { w: 400, h: 200 } : S[f.kind], x = X(f.x), y = Y(f.y), info = data.FOES[f.kind], rate = { kraken: 8, titan: 7, sentinel: 7, kryx: 7, heart: 10, devourer: f.dash > 0 ? 18 : 8, xiphos: f.dash > 0 ? 22 : 11, rock: 3, boulder: 2, virus: 3, spikeball: 3, spike: 2, emp: 2, crystalmine: 2, spore: 9 }[f.kind] || (s.alive ? 9.5 : 9), tall = info.boss || info.elite || f.kind === 'devourer'; if (f.kind === 'devourer') showBeast(f, x, y, s, moving); if (f.mark > 0 && (info.fixed || f.role === 'mine')) { const u = 1 - f.mark / .7; ring(x, y, 12 + u * 34, Math.floor(time * 16) % 2 ? '#ff4433' : '#ffb35a', 2, 0, 1, 1, .9); lamp(f.x, f.y, 90, [1.6, .4, .3]); } else if (f.mark > 0) { const n = 175, u = Math.floor(time * 14) % 2; line(E, x, y, x + Math.cos(f.a) * n, y + Math.sin(f.a) * n, u ? '#ff4433' : '#7a1a2c', 2); }
           // What is about to shoot gathers light at its nose; what gives birth, in its belly.
           if (f.wind > 0 && info.size) { const u = 1 - f.wind / f.full, hue = { gold: 'gold', green: 'green', veil: 'violet' }[info.look] || 'orange', at = info.mind === 'mother' || info.mind === 'burst' || info.mind === 'mines' ? 0 : info.size[0] * .44; energy.burst(hue, x + f.dir * at, y, 5 + u * (at ? 9 : 17), time * 6, .5 + u * .4); lamp(f.x + f.dir * at, f.y, 40 + u * 40, info.veil ? [1.1, .4, 1.4] : [1.6, .8, .3]); }
           if (f.champ) { for (let i = 0; i < 3; i++) { const a = time * .4 + i / 3; ring(x, y, s.w * .58 + 4, '#ff5a3c', 1.6, a % 1, a % 1 + .2, .8, .9); } lamp(f.x, f.y, 70, [1.5, .4, .2]); } else if (!tall && !info.fixed) lamp(f.x, f.y - 16, 34, [.5, .5, .55]);
@@ -10385,10 +10977,10 @@ void main(){
         }
         if (alive) gains.draw(g, { px, py, time, dt, moving, aim: id => { const q = view.glass?.(id); return q && [q[0] / innerWidth * W, q[1] / innerHeight * H]; } });
         if (alive && view.ship === 'umbra') fury = umbra.breath(g, time, !!fury || !!I, moving) || fury;
-        if (alive && !L && !I) queen.coat(g, time); if (alive && L) { queen.coat(g, time); lane.ship(g, time, moving); } const near = L?.theme.strip && S.stage(L.theme.art); if (near) { if (alive) strip.grip(g, near, time); if (alive && L.theme.sea) { sea.numb(g, time, moving); sea.held(g, time); } }
+        if (alive && !L && !I) queen.coat(g, time); if (alive && L) { queen.coat(g, time); lane.ship(g, time, moving); } const near = L?.theme.strip && S.stage(L.theme.art); if (near) { if (alive) strip.grip(g, near, time); mist.over(g); if (LIVES[L.theme.art] === 'forest') fauna.front({ cam: X0, W, H, time, ship: alive ? [px, py] : null, moving, z: R }); if (alive && L.theme.sea) { sea.numb(g, time, moving); sea.held(g, time); } }
         if (alive) evolved.over(g, dt, time, W, H);
         for (const q of g.pearls) { const x = X(q.x), y = Y(q.y); sprite(S.orbs[view.ship] || S.pearl, time * 12, x, y, 1); lamp(q.x, q.y, 56, [.5, .9, 1.4]); }
-        let sparks = 0; for (const b of g.bullets) { if (!on(b.x, b.y, 8)) continue; const l = Math.hypot(b.vx, b.vy), orb = b.brake || l < 40; plasma(b.look, orb, X(b.x), Y(b.y), b.r * 1.35 + .9, orb ? 0 : Math.atan2(b.vy, b.vx), time + b.x * .013); if (sparks++ < 10) lamp(b.x, b.y, 44, BULLET[b.look] || BULLET.ember, 1.3); }
+        let sparks = 0; for (const b of g.bullets) { if (!on(b.x, b.y, 8)) continue; const l = Math.hypot(b.vx, b.vy), orb = b.brake || l < 40; plasma(b.look, orb, X(b.x), Y(b.y), b.r * 1.35 + .9, orb ? 0 : Math.atan2(b.vy, b.vx), time + b.x * .013); if (b.way === 'seek') { const u = (time * 1.9 + b.x * .01) % 1; ring(X(b.x), Y(b.y), b.r * (1.5 + u * 1.5), '#ff8a4a', 1.2, 0, 1, 1, .8 * (1 - u)); if (moving && Math.random() < .55) puff({ look: 'spark', x: b.x - b.vx * .03, y: b.y - b.vy * .03, vx: -b.vx * .25 + (Math.random() - .5) * 30, vy: -b.vy * .25 + (Math.random() - .5) * 30, life: .3, c: '#ff6a3a' }); } if (sparks++ < 10) lamp(b.x, b.y, 44, BULLET[b.look] || BULLET.ember, 1.3); }
         for (const q of parts) {
           if (q.delay > 0) { q.delay -= dt; continue; } if (moving) { q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; if (q.g) q.vy += q.g * dt; if (q.look === 'spark' || q.look === 'chip') { q.vx *= .96; q.vy *= .96; } } const u = q.t / q.life; if (u >= 1) { q.gone = true; continue; } if (!on(q.x, q.y, 50)) continue; const x = X(q.x), y = Y(q.y);
           if (q.look === 'ring') ring(x, y, Math.max(1, q.r * (1 - u)), '#5fdcff', 2, 0, 1, 1, .6 * (1 - u) + .1); else if (q.look === 'flash') energy.burst(q.c, x, y, q.r * (.5 + u * .7), q.a, 1 - u * u); else if (q.look === 'spark') strokes.add(x, y, x - q.vx * .035 * (1 - u), y - q.vy * .035 * (1 - u), q.c, u < .5 ? 1.5 : 1); else if (q.look === 'chip') { const r = snap(q.r * (1 - u * .4)); box(A, x, y, r, r, q.c); } else { const look = F[q.look === 'veil' ? 'veil' : 'fire'], size = q.r < 8 ? 0 : q.r < 15 ? 1 : 2, u2 = q.look === 'smoke' ? .62 + u * .38 : u, s = look[size][q.v || 0][Math.min(FRAMES - 1, Math.floor(u2 * FRAMES))]; const v = u2 > .7 ? (1 - u2) / .3 : 1, d = q.r * 2, sx = snap(x - q.r), sy = snap(y - q.r); if (v < 1) A.globalAlpha = E.globalAlpha = v; A.drawImage(s.a, sx, sy, d, d); E.drawImage(s.e, sx, sy, d, d); if (v < 1) A.globalAlpha = E.globalAlpha = 1; }

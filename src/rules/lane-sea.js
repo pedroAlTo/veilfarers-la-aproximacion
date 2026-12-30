@@ -6,18 +6,18 @@ import { emit, clamp } from './game.js';
 import { ground } from './lane-map.js';
 import { CY, HALF, X0, add, strikeShip, left, right } from './lane.js';
 const { sin, cos, abs, hypot, exp, PI } = Math, B = V.bubble, hash = n => { const v = sin(n * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); }, mix = ([a, b], u) => a + (b - a) * u;
-// The currents of the way: spread from end to end, half way between the floor and the ceiling, and none in the hall.
+// The currents of the way: spread from end to end, and none in the hall. By turns: one half way between the floor and the ceiling, one with an opening and one that leaves free the other side.
 export function currentsOf(w, seed, n = w.lane.theme.has.currents || 0) {
-  const from = X0 + 760, to = X0 + LANE.stop * TILE - 900; return Array.from({ length: n }, (_, i) => { const r = k => hash(seed * 7.3 + i * 13 + k), x = from + (i + .2 + r(1) * .6) / n * (to - from), up = ground(w, x, -1), down = ground(w, x, 1); return { id: i + 1, x, y: up + (down - up) * (.3 + .4 * r(2)), long: mix(C.long, r(3)), amp: mix(C.amp, r(4)), lean: (r(5) - .5) * 2 * C.lean, seed: r(6) * 6.28 }; });
+  const from = X0 + 760, to = X0 + LANE.stop * TILE - 900; return Array.from({ length: n }, (_, i) => { const r = k => hash(seed * 7.3 + i * 13 + k), x = from + (i + .2 + r(1) * .6) / n * (to - from), up = ground(w, x, -1), down = ground(w, x, 1); const high = i % 3 === 2 ? Math.abs((i % 2) - mix(C.side, r(2))) : .3 + .4 * r(2), long = mix(C.long, r(3)); return { id: i + 1, x, y: up + (down - up) * high, long, gap: i % 3 === 1 ? x + (r(7) < .5 ? -1 : 1) * long * .24 : null, amp: mix(C.amp, r(4)), lean: (r(5) - .5) * 2 * C.lean, seed: r(6) * 6.28 }; });
 }
 // How high the middle of a current is there (the author's own curve), or null out of it.
-export function depthOf(o, x, t) { const u = (x - o.x) / o.long + .5; if (u < 0 || u > 1) return null; const a = t * .65 + o.seed, r = 2 * PI * (u - .109) + o.seed; return o.y + o.lean * (x - o.x) + o.amp * (sin(r) + .17 * sin(r * 2.7 + .3 + sin(a)) + .1 * cos(5 * r + a * 2) + .3 * sin(2 * a + .19)); }
+export function depthOf(o, x, t) { const u = (x - o.x) / o.long + .5; if (u < 0 || u > 1 || o.gap != null && abs(x - o.gap) < C.gap[0]) return null; const a = t * .65 + o.seed, r = 2 * PI * (u - .109) + o.seed; return o.y + o.lean * (x - o.x) + o.amp * (sin(r) + .17 * sin(r * 2.7 + .3 + sin(a)) + .1 * cos(5 * r + a * 2) + .3 * sin(2 * a + .19)); }
 export const flows = g => [...g.world.currents ||= currentsOf(g.world, g.world.lane.seed), ...g.lane.sea || []];
 // What is left of the speed of the ship, and of its hands: 1 when nothing holds it.
 export const drag = L => L.stasis ? B.crawl : (L.rush || 1) * (L.numb > 0 ? V.bite.slow : 1), slowed = L => L.stasis ? B.crawl : 1;
 export function calm(L) { L.stasis = L.flow = null; L.numb = 0; L.rush = 1; if (L.done) { L.quake = 0; if (L.sea) L.sea.length = L.fall.length = 0; } }
-// One more current through the hall: it comes in through the floor or the ceiling and leaves by the other side.
-export function current(g) { const L = g.lane, n = L.waves = (L.waves || 0) + 1, way = n % 2 ? -1 : 1; (L.sea ||= []).push({ id: 'h' + n, x: L.x + (hash(n) - .5) * 90, y: CY - way * (HALF + 70), long: g.view.w * 2.5, amp: mix(C.amp, hash(n + 5)), lean: (hash(n + 9) - .5) * 2 * C.lean * 3, seed: hash(n + 3) * 6.28, v: way * C.v }); }
+// One more current through the hall: it comes in through the floor or the ceiling and leaves by the other side. All of them have an opening, never far from that of the one before, so that there is always a way through.
+export function current(g) { const L = g.lane, n = L.waves = (L.waves || 0) + 1, way = n % 2 ? -1 : 1, [a, b] = C.open, to = L.gate = clamp((L.gate ?? mix(C.open, .5)) + (hash(n + 17) < .5 ? -1 : 1) * C.step * (.45 + .55 * hash(n + 21)), a, b); if (to === a || to === b) L.gate = to === a ? a + C.step * .6 : b - C.step * .6; (L.sea ||= []).push({ gap: L.x + L.gate, id: 'h' + n, x: L.x + (hash(n) - .5) * 90, y: CY - way * (HALF + 70), long: g.view.w * 2.5, amp: mix(C.amp, hash(n + 5)), lean: (hash(n + 9) - .5) * 2 * C.lean * 3, seed: hash(n + 3) * 6.28, v: way * C.v }); }
 export function rubble(g, x) { const L = g.lane, F = V.rubble; x = clamp(x ?? L.x + (g.rng() * 1.7 - .95) * g.view.w, left(g) + 30, right(g) - 30); (L.fall ||= []).push({ id: Math.floor(g.rng() * 5), x, y: ground(g.world, x, -1), r: mix(F.r, g.rng()), v: 0, a: g.rng() * 6.28, va: (g.rng() - .5) * 6, flip: g.rng() < .5, wait: F.wait * (.8 + g.rng() * .6) }); }
 export function stepSea(g, dt) {
   const L = g.lane, p = g.player, k = 1 - exp(-C.ease * dt); L.sea ||= []; L.fall ||= []; L.numb = Math.max(0, (L.numb || 0) - dt);

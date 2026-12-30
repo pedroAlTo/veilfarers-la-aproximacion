@@ -1,12 +1,13 @@
 // The four side stages that are one drawing, put together as in the viewers of their author (data/strip.js, rules/strip.js): the backdrop, the floor and the ceiling, painted in slabs for the detail of this screen,
 // and what moves on them: the crusher and its belt, the magnets, the hooks, the nozzles and the wheels of the forge and the saws of the ice. Everything in the pixels of those viewers.
-import { STRIP as S, STRIPS, CLAW as C, MAGNET as M, JET as J, SAW, LANE } from '../data/index.js';
+import { STRIP as S, STRIPS, CLAW as C, MAGNET as M, JET as J, SAW, LANE, RIGS, drawnBy } from '../data/index.js';
 import { magnetAt, lowered, along, jaw } from '../rules/lane-claws.js';
 import { jetAt } from '../rules/lane-jets.js';
 import { LANE_X, TILE, MID, MAP_W } from '../rules/world.js';
 import { canvas, GLOWS } from './pictures.js';
 import { createRigs } from './strip-rigs.js';
 import { createAir } from './strip-air.js';
+import { createLight } from './strip-light.js';
 const L0 = LANE_X * TILE, TOP = (MID - LANE.half) * TILE, K = S.k, HIGH = S.high, rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), mod = (v, n) => (v % n + n) % n;
 // The light of each one: its pictures have their own already. `motes`: what floats in the air: how many, their colours, their size, and how fast they go up (less than 0: down) and across.
 const LOOKS = {
@@ -19,6 +20,11 @@ const LOOKS = {
   '11': { fog: rgb('#0a2844'), amb: [.55, .63, .66], keyc: [.68, .80, .82], motes: { n: 110, tones: ['#8bdeff80', '#ddfff170'], r: [.9, 2.4], up: 14, side: -40, pace: [.38, 1.1] } },
   '12': { fog: rgb('#1c1a24'), amb: [.58, .67, .73], keyc: [.74, .90, .90], motes: { n: 110, tones: ['#c9b8a860', '#ffb98a50'], r: [.6, 1.8], up: 6, side: 14, pace: [.3, .9] } },
 };
+Object.assign(LOOKS, {
+  '02': { fog: rgb('#1a1626'), amb: [.66, .70, .74], keyc: [.90, .94, .92], motes: { n: 64, tones: ['#e8b06a70', '#c9a06a58'], r: [.8, 2.1], up: -10, side: 10, pace: [.3, .84] } },
+  '03': { fog: rgb('#260a10'), amb: [.64, .62, .64], keyc: [.90, .86, .84], motes: { n: 60, tones: ['#ff9a7a48', '#e8d07a5c'], r: [.9, 2.3], up: 12, side: -14, pace: [.25, .76] } },
+  '04': { fog: rgb('#1c1040'), amb: [.62, .60, .66], keyc: [.84, .78, .88], motes: { n: 82, tones: ['#f0c8ffa0', '#b48cff94'], r: [1, 2.5], up: 14, side: -9, pace: [.3, .9] } },
+});
 export const stripLook = (look, art) => { const { fog, amb, keyc } = LOOKS[art]; return { ...look, fog, amb, keyc }; };
 // The refineries, far behind the forge: where each one begins, how wide it is and how much of its foot is out of sight; and then the same ones again.
 const CITY = { pace: .41, every: 10130, list: [[-1170, 2800, 52], [1390, 2750, 13], [3830, 3150, 89], [6680, 2380, 42]] };
@@ -29,30 +35,33 @@ const SPARKS = { destructor: [.61, .66], trituradora: [.66, .63], propulsor: [.5
 const MOUTH = [[96, 228], [176, 150], [314, 150], [330, 168], [365, 168], [385, 150], [515, 150], [596, 227], [596, 258], [544, 317], [446, 317], [399, 367], [299, 367], [252, 317], [152, 317], [96, 263]], ROLLERS = [[615, 555, 32], [708, 528, 20], [1170, 347, 26]];
 // The hook: where the pin of each piece is and its scale (gancho.js), in the size at which scripts/yards.py leaves them.
 const PIN = Object.fromEntries(Object.entries({ soporte: [271, 19, .226, .5], cabezal: [210, 70, .255, .5], izquierda: [206, 93, .25, .5], derecha: [100, 93, .25, .5], eslabon: [155, 248, .131, .3], canto: [97, 560, .051, .2], frontal: [154, 165, .113, .3] }).map(([id, [x, y, k, cut]]) => [id, [x * cut, y * cut, k / cut]]));
+const JOINT = { of: ['raices'], wide: .11 };
 export function createStrip({ A, Nn, E, lamp, puff, energy, window: window_, scale, on }) {
-  const slabs = new Map(); let of = null, sharp = 0, cam = 0, wide = 0, art = '', D = null, parts = null;
+  const slabs = new Map(); let of = null, sharp = 0, cam = 0, wide = 0, art = '', drawn = '', D = null, parts = null;
   const enter = k => { const { X0, Y0 } = window_(); k.save(); k.translate(L0 - X0, TOP - Y0); k.scale(K, K); k.imageSmoothingQuality = 'high'; };
   const seen = (p, more = 0) => p.u - more < cam + wide && p.u + p.w + more > cam;
   // Where a point of a piece is, in parts of its width and of its height.
   const spot = (p, u, v, side) => { const q = STRIPS[art].parts[p.n], h = p.w * q.h / q.w; return [p.u + p.w * (p.rev ? 1 - u : u), (side ? HIGH - p.d : p.d - h) + h * v]; };
   // ── The walls ──
+  // A picture that is cut at its sides (JOINT) comes in little by little over the one before it, or its edge would be seen.
+  const soft = new WeakMap(), melted = (i, rev) => { let all = soft.get(i); if (!all) soft.set(i, all = {}); return all[rev] ||= (() => { const c = canvas(i.width, i.height), k = c.getContext('2d'), far = i.width * JOINT.wide, g = rev ? k.createLinearGradient(i.width, 0, i.width - far, 0) : k.createLinearGradient(0, 0, far, 0); for (const [u, a] of [[0, 0], [.25, .16], [.5, .5], [.75, .84], [1, 1]]) g.addColorStop(u, `rgba(0,0,0,${a})`); k.drawImage(i, 0, 0); k.globalCompositeOperation = 'destination-in'; k.fillStyle = g; k.fillRect(0, 0, i.width, i.height); return c; })(); };
   function piece(k, P, p, side) {
-    const q = STRIPS[art].parts[p.n], h = p.w * q.h / q.w, y = side ? HIGH - p.d : p.d - h; if (!p.rev && !p.flip) { k.drawImage(P.bare[p.n], p.u, y, p.w, h); return; }
-    k.save(); k.translate(p.u + (p.rev ? p.w : 0), y + (p.flip ? h : 0)); k.scale(p.rev ? -1 : 1, p.flip ? -1 : 1); k.drawImage(P.bare[p.n], 0, 0, p.w, h); k.restore();
+    const q = STRIPS[art].parts[p.n], h = p.w * q.h / q.w, y = side ? HIGH - p.d : p.d - h, raw = P.bare[p.n], i = JOINT.of.includes(p.n) ? melted(raw, !!p.rev) : raw; if (!p.rev && !p.flip) { k.drawImage(i, p.u, y, p.w, h); return; }
+    k.save(); k.translate(p.u + (p.rev ? p.w : 0), y + (p.flip ? h : 0)); k.scale(p.rev ? -1 : 1, p.flip ? -1 : 1); k.drawImage(i, 0, 0, p.w, h); k.restore();
   }
   // One stretch of the way, in three pictures. It is made in two turns, so that no image waits for all of it.
   const SLAB = 1024, MORE = 4, PAD = 10;
   function begin(P, n) {
     const a = n * SLAB - PAD, b = a + SLAB + MORE + PAD * 2, c = canvas((b - a) * sharp, HIGH * sharp), k = c.getContext('2d'); k.imageSmoothingQuality = 'high'; k.scale(sharp, sharp); k.translate(-a, 0);
     for (const side of [0, 1]) { k.fillStyle = D.fill[0]; k.fillRect(a, side ? HIGH - D.fill[1] : 0, b - a, D.fill[1]); for (const p of parts[side]) if (p.u < b && p.u + p.w > a) piece(k, P, p, side); }
-    return { raw: c, x: n * SLAB };
+    return { raw: c, x: n * SLAB, hot: drawn === '06' ? light.veins(P, n * SLAB, SLAB + MORE, HIGH, [0, 1].flatMap(side => parts[side].filter(p => p.u < b && p.u + p.w > a).map(p => [p, side])), piece) : null };
   }
   function finish(q) {
     const w = (SLAB + MORE) * sharp, h = HIGH * sharp, make = (f, z = 1) => { const c = canvas(w * z, h * z), k = c.getContext('2d'); k.scale(z, z); f(k, () => k.drawImage(q.raw, -PAD * sharp, 0)); return c; };
     q.a = make((k, put) => put()); q.n = make((k, put) => { put(); k.globalCompositeOperation = 'source-in'; k.fillStyle = '#8080ff'; k.fillRect(0, 0, w, h); }, .5);
     q.e = make((k, put) => { put(); k.globalCompositeOperation = 'multiply'; for (let i = 0; i < 3; i++) put(); k.fillStyle = GLOWS[art]; k.fillRect(0, 0, w, h); k.globalCompositeOperation = 'destination-in'; put(); }, .5); q.raw.width = q.raw.height = 0; q.raw = null;
   }
-  const drop = n => { const q = slabs.get(n); for (const c of [q.raw, q.a, q.n, q.e]) if (c) c.width = c.height = 0; slabs.delete(n); };
+  const drop = n => { const q = slabs.get(n); for (const c of [q.raw, q.a, q.n, q.e, q.hot]) if (c) c.width = c.height = 0; slabs.delete(n); };
   function walls(P) {
     const { X0, Y0 } = window_(), first = Math.floor(cam / SLAB), last = Math.floor((cam + wide) / SLAB), R = sharp / K, at = v => Math.round(v * R) / R; for (const n of [...slabs.keys()]) if (n < first - 1 || n > last + 1) drop(n);
     let made = 0; for (let n = first; n <= last; n++) { let q = slabs.get(n); if (!q) slabs.set(n, q = begin(P, n)), made++; if (!q.a) finish(q), made++; for (const [k, c] of [[A, q.a], [Nn, q.n], [E, q.e]]) k.drawImage(c, at(q.x * K + L0 - X0), at(TOP - Y0), q.a.width / R, q.a.height / R); }
@@ -101,14 +110,20 @@ export function createStrip({ A, Nn, E, lamp, puff, energy, window: window_, sca
     for (const [k] of LAYERS) k.restore(); if (s.hot) lamp(o.x, o.y - o.side * 14, 60 + s.hot * 50, [1.9, .8, .25], s.hot * .7); if (s.out > .1) for (const u of [.3, .7]) lamp(o.x, o.y - o.side * o.long * s.out * u, 120, [2.1, .95, .35], s.out);
     if (moving && s.hot > .2 && Math.random() < s.hot * (s.out ? .9 : .25)) puff({ look: 'spark', x: o.x + (Math.random() - .5) * o.wide * .4, y: o.y - o.side * Math.random() * (10 + o.long * s.out * .8), vx: (Math.random() - .5) * 70, vy: -o.side * (30 + Math.random() * 90), life: .35 + Math.random() * .4, c: Math.random() < .3 ? '#ffce87' : '#ff8b38' });
   }
-  function saw(P, o, time) { const x = (o.x - L0) / K, y = (o.y - TOP) / K, r = SAW.r, b = SAW.base * r; for (const [k, l] of LAYERS) { k.save(); k.translate(x, y); k.drawImage(P.soporte[l], -b / 2, -b * 375 / 1774, b, b / 2); k.rotate(o.turn * SAW.turn * time); k.drawImage(P.sierra[l], -r, -r * 1240 / 1254, r * 2, r * 2); k.restore(); } shine(0 + x, y, r * .42, .23 + .08 * Math.sin(time * 5), '#49e4ff'); lamp(o.x, o.y, 90, [.5, .95, 1.2], .6); }
+  // The saw of the ice; in a stage in other colours, its own one, on the support of its cannons.
+  const SAWS = { '02': ['#ffb33a', [1.3, .85, .35]], '03': ['#ff5a4a', [1.4, .5, .4]], '04': ['#e06cff', [1.15, .55, 1.4]], '05': ['#49e4ff', [.5, .95, 1.2]] };
+  function saw(P, o, time) {
+    const x = (o.x - L0) / K, y = (o.y - TOP) / K, r = SAW.r, b = SAW.base * r, [c, tone] = SAWS[art] || SAWS['05'], own = !P.sierra, [bw, bh, bx, by] = RIGS[art].base, z = r * 2.5 / bw;
+    for (const [k, l] of LAYERS) { k.save(); k.translate(x, y); if (own) k.drawImage(P.base[l], -bx * z, -by * z, bw * z, bh * z); else k.drawImage(P.soporte[l], -b / 2, -b * 375 / 1774, b, b / 2); k.rotate(o.turn * SAW.turn * time); if (own) k.drawImage(P.rotor[l], -r, -r, r * 2, r * 2); else k.drawImage(P.sierra[l], -r, -r * 1240 / 1254, r * 2, r * 2); k.restore(); }
+    shine(0 + x, y, r * .42, .23 + .08 * Math.sin(time * 5), c); lamp(o.x, o.y, 90, tone, .6);
+  }
   const spray = (x, y, n, v, side = 0, c = '#ffcf6a') => { for (let i = 0; i < n; i++) puff({ look: 'spark', x: x + (Math.random() - .5) * 26, y: y + (Math.random() - .5) * 12, vx: (Math.random() - .5) * v * 2, vy: side ? -side * Math.random() * v : (Math.random() - .5) * v * 2, life: .25 + Math.random() * .35, c: i % 3 ? c : '#fff1c4' }); };
   // What is behind the walls of the forge: its refineries, and the wheels that turn in the rings.
   function forge(P, time) {
     const far = cam * CITY.pace, i = P.bare.ciudad; A.save(); A.globalAlpha = .6; for (let n = Math.floor((far - 2000) / CITY.every); n * CITY.every < far + wide + 1200; n++) for (const [x, w, low] of CITY.list) { const at = x + n * CITY.every - far; if (at < wide && at + w > 0) A.drawImage(i, cam + at, HIGH - w * i.height / i.width + low, w, w * i.height / i.width); } A.restore();
     for (const p of parts[1]) if (p.n === WHEEL.piece && seen(p)) { const [x, y] = spot(p, ...WHEEL.at, 1), d = p.w * WHEEL.d; A.save(); A.translate(x, y); A.beginPath(); A.arc(0, 0, d * .464, 0, 7); A.clip(); A.rotate((p.rev ? -1 : 1) * time * WHEEL.turn); A.drawImage(P.bare.aspas, -d * .486, -d * .497, d, d); A.restore(); }
   }
-  const toWorld = (x, y) => [L0 + x * K, TOP + y * K], sparkle = q => { const [x, y] = q.at ? toWorld(...q.at) : [q.x, q.y]; puff({ ...q, x, y }); };
+  const light = createLight({ A, E, shine, lamp }), toWorld = (x, y) => [L0 + x * K, TOP + y * K], sparkle = q => { const [x, y] = q.at ? toWorld(...q.at) : [q.x, q.y]; puff({ ...q, x, y }); };
   const rigs = createRigs({ A, Nn, E, lamp, puff, shine, on, origin: (x, y) => [(x - L0) / K, (y - TOP) / K] }), air = createAir({ A, E, shine, puff: sparkle, spot });
   const api = {
     // What the hooks, the bales and the blocks do, with its sparks. It says how much the screen shakes.
@@ -121,15 +136,19 @@ export function createStrip({ A, Nn, E, lamp, puff, energy, window: window_, sca
     
     // Behind everything: the backdrop, that goes once from end to end in the whole way, what is between it and the walls, and what floats in the air.
     back(g, P, time) {
-      const { X0, W } = window_(), L = g.world.lane, z = scale(); art = L.theme.art; D = S[art]; parts = L.parts; if (of !== L || sharp !== z * K || P !== api.of) { for (const n of [...slabs.keys()]) drop(n); of = L; sharp = z * K; api.of = P; } cam = (X0 - L0) / K; wide = W / K;
+      const { X0, W } = window_(), L = g.world.lane, z = scale(); art = L.theme.art; drawn = drawnBy(art); D = S[art]; parts = L.parts; if (of !== L || sharp !== z * K || P !== api.of) { for (const n of [...slabs.keys()]) drop(n); of = L; sharp = z * K; api.of = P; } cam = (X0 - L0) / K; wide = W / K;
       enter(A); const sky = P.bare.cielo, k = HIGH / sky.height, long = sky.width * k, u = Math.max(0, Math.min(1, cam / (LANE.length * TILE / K - wide))), part = Math.min(wide, long); A.drawImage(sky, u * (long - part) / k, 0, part / k, sky.height, cam - 20, -20, wide + 40, HIGH + 40);
-      if (art === '06') forge(P, time); air.back(g, P, art, cam, wide, time);
+      if (drawn === '06') forge(P, time); air.back(g, P, art, cam, wide, time);
       const q = LOOKS[art].motes, span = wide + 60; for (let j = 0; j < q.n; j++) { const f = mod(j * 3.754, 1), x = mod(j * 743.39 - cam * (q.pace[0] + (q.pace[1] - q.pace[0]) * f) + q.side * time * (.5 + f) + 17 * Math.sin(time * 1.1 + j), span) - 30, y = mod(j * 138.13 - q.up * (.45 + f) * time, HIGH + 20) - 10, r = q.r[0] + (q.r[1] - q.r[0]) * f; A.fillStyle = q.tones[j % 2]; A.beginPath(); A.arc(cam + x, y, r, 0, 7); A.fill(); } A.restore();
     },
-    walls(g, P, time, moving) {
-      walls(P); if (art === '07' || art === '10' || art === '11' || art === '12') { for (const [k] of LAYERS) enter(k); air.front(parts, art, seen, time, moving, (x, y, r, tone, k) => lamp(...toWorld(x, y), r, tone, k)); rigs.show(g, P, art, time, moving); for (const [k] of LAYERS) k.restore(); } if (art === '01') { enter(A); for (const p of parts[1]) if (p.n === 'trituradora' && seen(p)) crusher(P, p, time); A.restore(); }
+    // `veil`: what goes over the ground and behind all that moves (mist.js).
+    walls(g, P, time, moving, veil) {
+      walls(P); if (drawn === '06') { enter(A); enter(E); for (const q of slabs.values()) if (q.hot && q.x < cam + wide && q.x + SLAB > cam) light.run(q.hot, q.x, time); A.restore(); E.restore(); }
+      if (drawn === '05') { enter(E); light.ice(P, art, time, moving, { parts, seen, spot, high: HIGH, world: toWorld, put: piece, slab: (u, w, f) => { for (const q of slabs.values()) if (q.a && q.x < u + w && q.x + SLAB > u) f(q.a, q.x, SLAB + MORE); } }); E.restore(); }
+      veil?.();
+      if (art === '07' || art === '10' || art === '11' || art === '12') { for (const [k] of LAYERS) enter(k); air.front(parts, art, seen, time, moving, (x, y, r, tone, k) => lamp(...toWorld(x, y), r, tone, k)); rigs.show(g, P, art, time, moving); for (const [k] of LAYERS) k.restore(); } if (art === '01') { enter(A); for (const p of parts[1]) if (p.n === 'trituradora' && seen(p)) crusher(P, p, time); A.restore(); }
       if (art === '01' && moving) for (const p of parts[1]) { if (!p.o || !SPARKS[p.n]) continue; const q = (time + p.o.j * 2.35 + 40) % 4, [x, y] = spot(p, ...SPARKS[p.n], 1), X = L0 + x * K, Y = TOP + y * K; if (q < .3 && on(X, Y, 60)) for (let i = 0; i < 3; i++) puff({ look: 'spark', x: X, y: Y, vx: (Math.random() - .5) * 170, vy: -40 - Math.random() * 120, life: .3 + Math.random() * .4, c: i % 3 ? '#ffa23b' : '#ffeea1' }); }
-      if (art === '06') { enter(E); for (const side of [0, 1]) for (const p of parts[side]) { const h = !p.back && HOT[p.n]; if (!h || !seen(p)) continue; const [x, y] = spot(p, h[0], h[1], side), r = h[2] * p.w, a = .44 + .16 * Math.sin(3 * time + x) + .09 * Math.sin(7 * time + y); if (p.n === 'horno' || p.n === 'anillo') shine(x, y, r, a, '#fb360b'); else shine(x, y, r * 1.38, a, '#fb360b', .26); if (p.n === 'anillo') shine(x, y, r * .39, a * .87, '#ff8d48'); lamp(L0 + x * K, TOP + y * K, 90, [1.7, .6, .25], a); } E.restore(); }
+      if (drawn === '06') { enter(E); for (const side of [0, 1]) for (const p of parts[side]) { const h = !p.back && HOT[p.n]; if (!h || !seen(p)) continue; const [x, y] = spot(p, h[0], h[1], side), r = h[2] * p.w, a = .44 + .16 * Math.sin(3 * time + x) + .09 * Math.sin(7 * time + y); if (p.n === 'horno' || p.n === 'anillo') shine(x, y, r, a, '#fb360b'); else shine(x, y, r * 1.38, a, '#fb360b', .26); if (p.n === 'anillo') shine(x, y, r * .39, a * .87, '#ff8d48'); lamp(L0 + x * K, TOP + y * K, 90, [1.7, .6, .25], a); } E.restore(); }
       const near = (o, more) => Math.abs(o.x - g.lane.x) < g.view.w + more, w = g.world; for (const [list, show] of [[w.jets, jet], [w.wheels, (g, P, o, time) => saw(P, o, time)]]) { const all = list.filter(o => near(o, 120)); if (!all.length) continue; for (const [k] of LAYERS) enter(k); for (const o of all) show(g, P, o, time, moving); for (const [k] of LAYERS) k.restore(); }
       for (const o of w.magnets) if (near(o, 120)) magnet(g, P, o, time, moving); for (const o of w.claws) if (near(o, 420)) hook(g, P, o, time, moving);
     },

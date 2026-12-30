@@ -60,5 +60,5 @@ function warn(g, f) { next(f, 'warn'); f.row = S.rows.map(y => CY + y).sort((a, 
 // What happens all over the hall from its second phase on.
 function storm(g, f, dt) {
   const L = g.lane, last = f.phase > 2 ? 1 : 0; L.quake = last ? V.quake.last : V.quake.far; if (f.m.wave > 0) return;
-  if ((f.flow = (f.flow ?? 0) - dt) <= 0) { f.flow = CURRENT.every[last]; current(g); } if ((f.rock = (f.rock ?? .5) - dt) <= 0) { f.rock = V.rubble.every[last]; rubble(g, g.rng() < .35 ? g.player.x + (g.rng() - .5) * 130 : null); }
+  if ((f.flow = (f.flow ?? 0) - dt) <= 0) { current(g); f.flow = CURRENT.every[last] + (g.lane.waves % CURRENT.lull[0] ? 0 : CURRENT.lull[1]); } if ((f.rock = (f.rock ?? .5) - dt) <= 0) { f.rock = V.rubble.every[last]; rubble(g, g.rng() < .35 ? g.player.x + (g.rng() - .5) * 130 : null); }
 }
