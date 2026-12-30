@@ -60,7 +60,7 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
     return { html: () => `<div class="deck">${bar(lang.tr('Hangar'), lang.tr('{n} / {all} ships available', { n: FLEET.filter(log.open).length, all: FLEET.length }), 'home', log.totals.cores)}<div class="split"><div class="grid bays" data-scroll role="group" aria-label="${lang.tr('Ship')}">${FLEET.map(tile).join('')}</div><aside class="glass dossier"${!log.open(ui.shown) && data.SHIPS[ui.shown].secret ? '' : ` data-tier="${data.SHIPS[ui.shown].tier}"`}>${sheet(ui.shown)}</aside></div></div>` };
   }
 
-  const version = "0.61.1";
+  const version = "0.61.2";
 
   // The first screen, over the hangar, and how to play.
   function createTitle(ui) {
@@ -665,9 +665,7 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
     ['places', [...data.STAGES, ...data.THEMES, data.DEEP], ['name', 'text']], ['places', data.DARES, ['name', 'text']], ['places', all(data.MISSIONS), ['name', 'text', 'goal']], ['places', all(data.EVENTS), ['name']], ['places', all(data.FOES), ['boss']],
     ['words', [data.FOUND_WORDS, data.WRECK_WORDS, ...all(data.LOGS).map(l => [l].flat()), data.LOGS], null], ['people', all(story.CAST), ['name']], ['people', [story.VOICES], null], ['people', story.CHAPTERS, null],
   ];
-  // The ship of House Valerius and an evolution share their name in English and not in Spanish: the note tells them apart.
-  const NOTES = new Map([[data.SHIPS.valerius, '§ship']]);
-  const slots = []; for (const [section, list, keys] of LIST) for (const o of list) if (o) for (const k of keys || Object.keys(o)) if (typeof o[k] === 'string' && o[k]) slots.push({ section, o, k, en: o[k] + (k === 'name' && NOTES.get(o) || ''), proper: k === 'name' || !keys });
+  const slots = []; for (const [section, list, keys] of LIST) for (const o of list) if (o) for (const k of keys || Object.keys(o)) if (typeof o[k] === 'string' && o[k]) slots.push({ section, o, k, en: o[k], proper: k === 'name' || !keys });
   // The words of the page itself (index.html): those marked with `data-tr`, and the labels.
   let fixed = null; const page = () => fixed ||= [...document.querySelectorAll('[data-tr]')].map(e => [e, null, e.textContent]).concat([...document.body.querySelectorAll('[aria-label],[title]')].flatMap(e => ['aria-label', 'title'].filter(a => e.hasAttribute(a)).map(a => [e, a, e.getAttribute(a)])));
   // The letters with marks come apart from the others, and what is drawn on the game itself does not wait for them: they are asked for beforehand.

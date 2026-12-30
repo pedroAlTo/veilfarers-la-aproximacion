@@ -665,7 +665,7 @@ export default {
   "Diadem": "Diadema",
   "House Solari": "Casa Solari",
   "+{1}% damage while its shield is whole": "+{1} % de daño mientras tenga el escudo entero",
-  "Pearl Crown§ship": "Ensoñación",
+  "Reverie": "Ensoñación",
   "House Valerius": "Casa Valerius",
   "+{1}% damage for every {2} credits gathered in the run, up to +{3}%": "+{1} % de daño por cada {2} créditos recogidos en la partida, hasta +{3} %",
   "Wolf Fang": "Colmillo",

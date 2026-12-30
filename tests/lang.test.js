@@ -63,8 +63,8 @@ test('Las traducciones que hay encajan con sus textos', async () => {
     assert.ok(all.has(text), `${id}: ya no está en el juego: ${text}`); if (!said) continue; const has = gaps(text); for (const g of gaps(said)) assert.ok(has.has(g) || STORY.includes(g), `${id}: {${g}} no existe en: ${text}`); for (const g of has) assert.ok(gaps(said).has(g), `${id}: falta {${g}} en: ${said}`); assert.equal(tags(said), tags(text), `${id}: etiquetas de: ${text}`); assert.ok(!said.includes('"'), `${id}: comillas rectas en: ${said}`);
   }
 });
-test('La nave de la Casa Valerius y la evolución se llaman igual en inglés y distinto en español', () => {
-  const names = () => [D.SHIPS.valerius.name, D.WEAPONS.pearl.evolution.name]; dress('es'); try { assert.deepEqual(names(), ['Ensoñación', 'Corona de perlas']); } finally { dress('en'); } assert.deepEqual(names(), ['Pearl Crown', 'Pearl Crown']);
+test('La nave de la Casa Valerius y la evolución Pearl Crown tienen cada una su nombre', () => {
+  const names = () => [D.SHIPS.valerius.name, D.WEAPONS.pearl.evolution.name]; dress('es'); try { assert.deepEqual(names(), ['Ensoñación', 'Corona de perlas']); } finally { dress('en'); } assert.deepEqual(names(), ['Reverie', 'Pearl Crown']);
 });
 test('El español tiene todo menos la historia', async () => assert.deepEqual([...await collect()].filter(([t, q]) => q.section !== 'story' && !es[t]).map(([t]) => t), []));
 test('Una lengua solo se ofrece cuando está entera', async () => { const all = await collect(); for (const id of READY) { assert.ok(id in LANGS); if (id !== 'en') assert.deepEqual([...all.keys()].filter(t => !TABLES[id][t]), [], id); } assert.ok(READY.includes('en')); });
