@@ -5,8 +5,8 @@ import { morrow } from '../src/rules/tale-four.js';
 import { arena, LANE_X, TILE } from '../src/rules/world.js';
 import { finish } from '../src/rules/lane.js';
 import { LANE } from '../src/data/index.js';
-// `say`: which answer it gives, or a function (options, S) => which one. `break_`: whether it shoots at what may be broken. `call`: whether it picks up. `until`: when it stops.
-export function walk(g, { say = 0, break_ = false, call = true, door = 0, until = () => false, secs = 900 } = {}) {
+// `say`: which answer it gives, or a function (options, S) => which one. `break_`: whether it shoots at what may be broken. `call`: whether it picks up. `give`: whether it hands over what it is asked for; if not, it goes past, or holds the button down. `until`: when it stops.
+export function walk(g, { say = 0, break_ = false, call = true, give = true, door = 0, until = () => false, secs = 900 } = {}) {
   const log = { lines: [], asks: [], steps: [], doors: [] }; let S = g.tale, last = '', was = null; const hear = () => { const l = g.talk?.line; if (l && l !== was) { was = l; log.lines.push({ ...l, step: S.at, chapter: S.chapter, chat: g.talk.chat }); } };
   for (let i = 0; i < secs * 60 && g.state !== 'told' && g.state !== 'win' && !until(g); i++) {
     if (g.state === 'dawn') { g = morrow(g); S = g.tale; }
@@ -18,9 +18,10 @@ export function walk(g, { say = 0, break_ = false, call = true, door = 0, until 
     if (g.lane?.boss && !g.lane.done) { finish(g, g.lane.boss); } else if (S.at === 'dropped' && g.places.light) { const o = break_ ? g.portals[0] : g.places.light; if (o) { p.x = o.x; p.y = o.y; } } else if (b) fell(g, b); else if (g.portals.length && !g.talk && !g.talks.length) { const o = g.portals[Math.min(door, g.portals.length - 1)]; p.x = o.x; p.y = o.y; }
     else if (/hall|boss/.test(S.at)) { const a = arena(g.here); p.x = a.x0 + 300; p.y = (a.y0 + a.y1) / 2; }
     else if (S.at === 'light' && !break_ && S.part === 0) { p.x = g.places.cousin.x; p.y = g.places.cousin.y; } else if (S.at === 'plug' && !break_) p.x = g.places.cousin.x - 900;
+    else if (S.at === 'deposit' && !give && S.part === 1 && g.places.deposit.met) p.x = g.places.deposit.x + 900;
     else { const L = g.places?.[S.at]; if (L && S.part === 1 && L.need !== undefined) { if (break_) { L.sore = .3; L.hurt += .1; p.x = L.x - 100; } else p.x = L.x + (L.met ? 900 : 0); } else if (L && S.part === 1 && L.met && !break_) p.x = L.x + 900; else if (g.aim) { p.x = g.aim.x; p.y = g.aim.y; } if (L && S.part === 1 && break_ && L.on) { L.sore = .3; L.hurt += .05; } }
     if (S.at === 'swirl' && !S.flags.swirl) S.flags.swirl = true;
-    if (g.ring && call) press(g); step(g, {}); hear();
+    if (g.ring && call) press(g); step(g, S.at === 'button' && !give && S.part === 0 ? (p.x += 400, { hold: true }) : {}); hear();
   }
   log.g = g; return log;
 }

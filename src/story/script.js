@@ -23,7 +23,7 @@ const one = t => {
 };
 export const cond = text => { const all = text.trim().split(/\s+/).filter(Boolean).map(one); return S => all.every(f => f(S)); };
 const change = t => {
-  let m; if ((m = /^board:(\w+)$/.exec(t))) return S => S.board(id(m[1])); if ((m = /^leave:(\w+)$/.exec(t))) return S => S.leave(id(m[1])); if ((m = /^all([+-]\d+)(?:\/(.+))?$/.exec(t))) { const but = (m[2] || '').split('/').map(id); return S => S.all(+m[1], but); }
+  let m; if ((m = /^board:(\w+)$/.exec(t))) return S => S.board(id(m[1])); if ((m = /^leave:(\w+)$/.exec(t))) return S => S.leave(id(m[1])); if ((m = /^all([+-]\d+)(?:\/(.+))?$/.exec(t))) { const but = (m[2] || '').split('/').map(id); return S => S.all(+m[1], but.map(w => w === 'other' ? other(S.me) : w)); }
   if ((m = /^(\w+)([+-]\d+)$/.exec(t))) return S => S.rel(m[1] === 'other' ? other(S.me) : id(m[1]), +m[2]); if ((m = /^(\w+)=(.*)$/.exec(t))) return S => { S.flags[m[1]] = value(m[2]); }; throw new Error('act? ' + t);
 };
 export const acts = text => { const all = text.trim().split(/\s+/).filter(Boolean).map(change); return S => all.forEach(f => f(S)); };

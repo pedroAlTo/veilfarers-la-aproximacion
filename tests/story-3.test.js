@@ -5,7 +5,8 @@ import { step } from '../src/rules/game.js';
 import { skipTo } from '../src/rules/tale.js';
 import { fallBack, pack, unpack } from '../src/rules/tale-save.js';
 import { morrow } from '../src/rules/tale-four.js';
-import { best, FUEL } from '../src/rules/tale-hydros.js';
+import { FUEL } from '../src/rules/tale-hydros.js';
+import { best } from '../src/rules/tale-way.js';
 import { PIECE } from '../src/rules/tale-way.js';
 import { TILE, MAP_W } from '../src/rules/world.js';
 import { paths, CHAPTERS } from '../src/story/paths.js';
@@ -30,11 +31,11 @@ for (const [me, stay] of [['hero', false], ['heroine', true]]) test(`capítulo 4
   const n = L.lines.findIndex(l => l.step === 'night'); assert.ok(n > 0 && L.lines.slice(n).some(l => l.step === 'six'), 'después de medianoche son otra vez las seis');
 });
 for (const leave of [false, true]) test(`Hydros Prime: las duchas, la perla y la baliza ${leave ? 'que se queda' : 'que se recoge'}`, () => {
-  const g = skipTo(4.5, 'A', 'hero', ''); assert.equal(g.tale.fuel, FUEL.most[0]); const had = best(g), L = walk(g, { break_: leave }), S = L.g.tale; assert.equal(L.g.state, 'told'); assert.equal(S.flags.beacon, leave ? 'left' : 'picked'); assert.deepEqual(L.doors.map(o => o.end), ['vault', 'garden']); if (had && !leave) assert.ok(!(L.g[had.kind][had.id] > 0), 'la mejora mejor se ha quemado'); if (had && leave) assert.ok(L.g[had.kind][had.id] > 0);
+  const g = skipTo(4.5, 'A', 'hero', ''); assert.equal(g.tale.fuel, FUEL.most[0]); const had = best(g), L = walk(g, { break_: leave, until: to(4.5) }), S = L.g.tale; assert.equal(S.chapter, 5); assert.equal(S.flags.beacon, leave ? 'left' : 'picked'); assert.deepEqual(L.doors.map(o => o.chap + o.way), ['5A', '5B']); if (had && !leave) assert.ok(!(L.g[had.kind][had.id] > 0), 'la mejora mejor se ha quemado'); if (had && leave) assert.ok(L.g[had.kind][had.id] > 0);
 });
 test('cada corriente gasta una ducha, y sin ninguna es un golpe', () => { const g = skipTo(4.5, 'A', 'hero', ''); g.talks.length = 0; const hit = () => { g.talk = null; g.talks.length = 0; g.state = 'play'; g.events.push({ type: 'current' }); step(g, {}); }; for (let i = 0; i < 3; i++) hit(); assert.ok(g.tale.fuel <= FUEL.most[0] - 1); assert.ok(g.tale.flags.swirl); });
 test('caer en el capítulo 4 devuelve al mismo día, y la caída del primero se recuerda en el segundo', () => { const g = walk(skipTo(4, 'A', 'hero', ''), { until: q => q.tale.at === 'cups' && !q.talk && !!q.saved, secs: 400 }).g, b = fallBack(g); assert.equal(b.tale.chapter, 4); assert.equal(b.tale.deaths, 1); assert.ok(b.tale.past.falls.length >= 1); });
-test('el árbol de decisiones y el diario llegan hasta Hydros', () => { const g = walk(skipTo(4.5, 'A', 'hero', ''), {}).g, all = paths(g.tale); for (const id of ['line4', 'petition', 'cousin', 'beacon', 'fifth']) if (id !== 'fifth') assert.ok(all.some(q => q.id === id), id); for (const q of all) { assert.ok(CHAPTERS[q.chapter], q.id); assert.ok(q.ways.filter(w => w.on).length <= 1, q.id); } const S = g.tale, q = { me: 'Kai', mate: 'Juno', who: S.me, crew: '', S }; for (const n of [3, 4, 4.5]) assert.ok(PAGES[n](q).rows.length > 2, String(n)); });
+test('el árbol de decisiones y el diario llegan hasta Hydros', () => { const g = walk(skipTo(4.5, 'A', 'hero', ''), { until: to(4.5) }).g, all = paths(g.tale); for (const id of ['line4', 'petition', 'cousin', 'beacon', 'fifth']) if (id !== 'fifth') assert.ok(all.some(q => q.id === id), id); for (const q of all) { assert.ok(CHAPTERS[q.chapter], q.id); assert.ok(q.ways.filter(w => w.on).length <= 1, q.id); } const S = g.tale, q = { me: 'Kai', mate: 'Juno', who: S.me, crew: '', S }; for (const n of [3, 4, 4.5]) assert.ok(PAGES[n](q).rows.length > 2, String(n)); });
 test('el guion de los capítulos 3 en adelante: retratos, gestos, largos, y siempre se puede callar', () => {
   for (const [n, T] of [...Object.entries(SCRIPTS), ['taller', BENCH_TALKS]]) { assert.ok(T.texts.length > 30, n); for (const [scene, who, mood, text] of T.texts) { const at = `${n} ${scene}: ${text}`; const w = WHO[who] || who; if (!['note', 'answer', 'me', 'other'].includes(w)) { assert.ok(CAST[w] || VOICES[w], at); if (CAST[w]) assert.ok(GESTURES.includes(mood), `${mood} ${at}`); } assert.ok(!/ailuran/i.test(text), at); assert.ok(!/will remember/i.test(text), at); if (who === 'note') assert.ok(!/\b(Kai|Juno)\b/.test(text), at); } }
 });

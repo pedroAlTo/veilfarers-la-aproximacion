@@ -2701,7 +2701,14 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   "letter:thornbind": [["letra_triangulo",0.13,0.62],["letra_ruido",0.025,0.8]],
   "shower": [["slime",0.26,1.35,0,0.1],["glass_001",0.12,1.5]],
   "burn": [["thruster",0.5,0.6,1.4],["exp_submarina",0.3,0.8,1.2],["minimize_005",0.25,0.45,0,0,0.3]],
-  "dawn": [["bong_001",0.34,0.42],["maximize_005",0.14,0.4,0,0,0.4]]
+  "dawn": [["bong_001",0.34,0.42],["maximize_005",0.14,0.4,0,0,0.4]],
+  "kettle": [["hist_tetera",0.3,1]],
+  "knock": [["golpe_roca",0.3,0.9],["golpe_roca",0.26,0.93,0,0,0.36],["golpe_roca",0.3,0.88,0,0,0.72]],
+  "lull": [["hist_tarareo",0.24,1]],
+  "dial": [["hist_telefono",0.1,1]],
+  "crowd": [["hist_multitud",0.34,1]],
+  "gift": [["maximize_007",0.3,0.7],["glass_002",0.1,1.2,0,0,0.2]],
+  "beastby": [["thruster",0.6,0.3,0],["exp_submarina",0.4,0.45,0,0,0.4]]
   }
   ;
 

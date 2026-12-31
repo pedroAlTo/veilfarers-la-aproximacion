@@ -379,6 +379,17 @@ Entre dos corrientes hay ahora un tramo en calma; unas se abren por el medio (`g
 - **Peces, pájaros y luciérnagas:** `src/draw/fauna.js`. **Lava y reflejos:** `src/draw/strip-light.js`.
 - **Solo en las fases laterales.** Las regiones normales de hielo, piedra, bosque y agua siguen como estaban.
 
+## La historia, del capítulo 5 a los finales (0.70.0, EN CURSO)
+
+Segunda entrega de «Vamos a acabar la historia y meterla en el juego». **Hecho y recorrido:** capítulos 5 y 6. **Falta:** 7, 8, los tres finales con sus naves (`src/data/endings.js`: el capítulo 8 tiene que sumar `end_home`, `end_order` o `end_box` a los totales) y el español de la historia. Mientras tanto la historia acaba en las puertas del 7 (*To be continued*).
+
+- **5, *The Signature*:** 5A, el archivo (`datavault`) o 5B, el jardín (`garden`). En los dos, **la deriva** (`DRIFT` en `tale-five.js`): se apagan los motores, la nave no se puede llevar (`g.adrift`), la sombra del Devorador pasa por debajo y silba la tetera. La música calla.
+- **6, *A Favor*:** 6A, el templo: dan a elegir entre entregar la mejor mejora o quedársela (`give` en `tale-way.js`: quedarse al lado entrega, irse es quedársela); y el faro. 6B, el arrecife: seguir a quien lleva la luz, y **un botón verde que se mantiene pulsado** (tecla E, botón 3 del mando o el dedo; `#green` en `visor.js`, `HOLD` en `tale-six.js`) para abrir la cápsula, o entregar la mejora a la luz de la roca. Después, los dos por la Vía del Eclipse (`zone: 'C'`), con Celestia.
+- **Zonas:** un capítulo puede tener varias regiones seguidas (`S.zone`; la puerta lleva `zone`). El taller y el cuaderno solo salen al abrir capítulo.
+- **Ventaja sobre el Devorador:** `S.flags.lead` y `nearer(g, S, minutos)`.
+- **Sonidos nuevos hechos por mí** con `scripts/voices.py` (tetera, tarareo, teléfono, multitud: `art/sonidos/hist_*.ogg`), sin problema de licencia; el autor puede cambiarlos.
+- **Pruebas:** `tests/story-5.test.js` (los dos capítulos por los dos caminos, la deriva y el botón).
+
 ## La historia, del capítulo 3 a Hydros Prime (0.69.0)
 
 Petición del autor (31-12): «Vamos a acabar la historia y meterla en el juego». **Entra en dos entregas:** esta, con los capítulos 3 (*A Name for It*), 4 (*Day One*) y Hydros Prime (*Fumes*, «4 y medio»); la siguiente, 5 a 8 y los tres finales. Los textos del juego están en inglés, hechos a partir de los guiones en español de `docs/propuestas/`; **el español de la historia, dentro del juego, está por hacer** (`src/lang/es.js`).

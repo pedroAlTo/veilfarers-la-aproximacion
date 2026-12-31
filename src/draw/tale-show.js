@@ -3,7 +3,7 @@ import { WAKING, BEACON } from '../rules/tale-two.js';
 import { POST } from '../rules/tale-posts.js';
 import { createTalePlaces } from './tale-places.js';
 const COLD = '#7fc8ff', GREEN = '#7dffb0';
-export function createTaleShow({ A, Nn, E, S, energy, ring, line, disc, lamp, sprite, puff, X, Y, on }) {
+export function createTaleShow({ A, Nn, E, S, energy, ring, line, disc, lamp, sprite, puff, X, Y, on, window: window_ }) {
   const faint = (k, draw) => { for (const c of [A, Nn, E]) c.globalAlpha = k; draw(); for (const c of [A, Nn, E]) c.globalAlpha = 1; };
   // A still ship: whole, with nobody at the controls, and one small blue light.
   function still(q, time, { alpha = .82, z = 1, lit = 1, dir = q.seed % 2 < 1 ? 1 : -1 } = {}) {
@@ -42,7 +42,7 @@ export function createTaleShow({ A, Nn, E, S, energy, ring, line, disc, lamp, sp
     if (o.on) { beam('#5fdcff', 11, POST.tall, 1); for (let i = 0; i < 3; i++) { const u = (time * .45 + i / 3) % 1; ring(x, y - 10 - u * 70, 9 + u * 7, '#8be6ff', 1.4, 0, 1, .3, (1 - u) * .8); } }
     energy.burst('cyan', x, y - 9, o.on ? 16 + beat * 3 : 10, time, o.on ? 1 : .7); lamp(o.x, o.y - 12, o.on ? 190 : 100, [.35, 1.1, 1.5], o.on ? 1 : .6);
   }
-  const places = createTalePlaces({ A, Nn, E, S, energy, ring, line, disc, lamp, sprite, puff, X, Y, on }, { still, faint, pods });
+  const places = createTalePlaces({ A, Nn, E, S, energy, ring, line, disc, lamp, sprite, puff, X, Y, on, window: window_ }, { still, faint, pods });
   return {
     draw(g, time, moving) {
       for (const o of g.items) if (o.kind === 'post') post(o, time);

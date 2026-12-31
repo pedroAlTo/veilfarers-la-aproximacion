@@ -104,7 +104,7 @@ export function stepDone(g, x, y, n = g.beacons[g.here] + 1) { const whole = n >
 // A region has just been reached, by a portal of the story (`o`: which chapter it opens, and by which of its two ways), or the run starts there.
 export function land(g, leg, o) {
   const S = g.tale; Object.assign(g, { talks: [], talk: null, ring: null, breath: .4, hold: true, hush: 1, still: false, aim: null, goal: '', places: {}, slain: true, chat: null }); g.round[leg] = 1; g.missions[leg] = null; S.paid = 0; S.path.length = Math.min(S.path.length, leg + (o ? 0 : 1)); if (o) S.path.push(STAGES[o.to].id + (o.theme ? ':' + o.theme : ''));
-  if (o?.chap) { S.chapter = o.chap; S.ways[o.chap] = o.way || 'A'; if (o.chap === 2) S.route = STAGES[o.to].id; else { S.at = ''; S.part = 0; S.opening = true; } } if (home(g, leg).lane) enterLane(g); firstLook(g);
+  if (o?.chap) { S.chapter = o.chap; S.zone = o.zone || ''; if (!o.zone) S.ways[o.chap] = o.way || 'A'; if (o.chap === 2) S.route = STAGES[o.to].id; else { S.at = ''; S.part = 0; S.opening = !o.zone; } } if (home(g, leg).lane) enterLane(g); firstLook(g);
   if (leg === 1) { one.inside(g, S); return; } S.said = false; chapter(S).enter(g, S); if (!home(g, leg).lane) setPosts(g);
 }
 export function stepTale(g, dt) {

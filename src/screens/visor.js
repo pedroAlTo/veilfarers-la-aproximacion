@@ -10,6 +10,8 @@ export function createVisor(ui) {
   const root = document.createElement('div'); root.id = 'visor'; root.hidden = true; document.body.append(root);
   root.innerHTML = `<div class="ways" role="group"></div><div class="console" style="background-image:url(${comm('console')})"><canvas class="face"></canvas><b class="who"></b><i class="tie"></i><canvas class="signal"></canvas><p class="said" role="status"></p><kbd class="call"></kbd></div>`;
   const missed = document.createElement('p'); missed.id = 'missed'; missed.hidden = true; document.body.append(missed);
+  // A green light on the panel that does something if it is held down. It is all that there is to it.
+  const green = document.createElement('div'); green.id = 'green'; green.hidden = true; green.innerHTML = '<i></i><kbd></kbd>'; document.body.append(green); green.addEventListener('pointerdown', e => { e.preventDefault(); ui.input.answer(true); }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { if (!green.hidden) ui.input.answer(false); });
   const part = c => root.querySelector('.' + c), face = part('face'), sig = part('signal'), pen = face.getContext('2d'), ink = sig.getContext('2d'), ways = part('ways'), calm = matchMedia('(prefers-reduced-motion:reduce)'), letters = createLetters(ui.audio);
   let time = 0, line = null, shown = 0, seen = { name: null, holo: false, t: 9 }, asked = null, sel = 0, big = null, tied = null, was = '';
   const put = (c, text) => { const e = part(c); if (e.textContent !== text) e.textContent = text; }, key = () => ui.usingPad ? ui.pad.name(3) : 'E';
@@ -18,13 +20,14 @@ export function createVisor(ui) {
   const mark = () => [...ways.children].forEach((b, i) => b.classList.toggle('on', i === sel));
   root.addEventListener('pointerdown', e => { const b = e.target.closest('[data-say]'); e.preventDefault(); ui.answer(b ? +b.dataset.say : 0, !!b); });
   return {
-    warm, clear() { root.hidden = missed.hidden = true; line = asked = big = null; seen = { name: null, holo: false, t: 9 }; document.body.classList.remove('talking', 'calling'); $hud(false); },
+    warm, clear() { root.hidden = missed.hidden = green.hidden = true; line = asked = big = null; seen = { name: null, holo: false, t: 9 }; document.body.classList.remove('talking', 'calling'); $hud(false); },
     get choosing() { return !!asked; }, move(d) { if (!asked) return; sel = sel < 0 ? (d > 0 ? 0 : asked.length - 1) : (sel + d + asked.length) % asked.length; mark(); ui.audio.play({ type: 'hover' }); },
     // What a button does here before the rules hear of it: the letters that were left, all at once. `i`: which answer, or -1 for the one with the light. Returns the answer, or null when there is nothing to press yet.
     ready(g, i, exact) { const T = g.talk; if (g.ring || T?.ring) return 0; if (!T) return null; if (T.ask) return asked ? exact ? i : sel >= 0 ? sel : null : null; if (!T.line) return null; if (T.stop && shown < T.line.text.length) { if (T.t > .12) shown = 1e4; return null; } return T.stop || T.t > REST ? 0 : null; },
     frame(g, dt) {
       const S = g?.tale; document.getElementById('hud').classList.toggle('dead', S?.at === 'dark'); if (!S) { if (!root.hidden || !missed.hidden) this.clear(); return; } time += dt; const T = g.talk, call = g.ring ? { who: g.ring.who } : T?.ring ? { who: 'devourer' } : null;
       const lost = S.missed && !S.has('kryx') && g.state !== 'told'; missed.hidden = !lost; if (lost && missed.textContent !== tr('1 missed call')) missed.textContent = tr('1 missed call'); if (lost) missed.className = S.at === 'table' ? 'blink' : '';
+      const lit = !!S.flags.button && !T?.stop && g.state === 'play'; if (green.hidden === lit) green.hidden = !lit; if (lit) { green.style.setProperty('--held', S.held || 0); const k = green.lastChild; if (k.textContent !== key()) k.textContent = key(); }
       const on = !!(T || call) && g.state !== 'over'; root.hidden = !on; document.body.classList.toggle('talking', on); document.body.classList.toggle('calling', !!call); $hud(!!T?.stop); if (!on) { line = asked = null; seen.name = null; return; }
       const size = T?.stop ? 'big' : 'small'; if (size !== big) { big = size; face.z = 0; } root.className = `${size}${T?.dim ? ' dim' : ''}${T?.line?.who === 'note' && !call ? ' note' : ''}${call ? ' ring' : ''}`; fit();
       // A new line. Whoever comes from another ship enters through the static, and so does whoever is cut.

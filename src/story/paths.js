@@ -2,7 +2,7 @@
 // A branch is [value, words]. `asked`: who was there. `rare`: a branch that nobody has told the player about, so it is a question mark until it is taken.
 import { other } from './cast.js';
 import { tr } from '../lang/index.js';
-export const CHAPTERS = { 1: ['One', 'One Box'], 2: ['Two', 'Dead Reckoning'], 3: ['Three', 'A Name for It'], 4: ['Four', 'Day One'], 4.5: ['Four and a Half', 'Fumes'] };
+export const CHAPTERS = { 1: ['One', 'One Box'], 2: ['Two', 'Dead Reckoning'], 3: ['Three', 'A Name for It'], 4: ['Four', 'Day One'], 4.5: ['Four and a Half', 'Fumes'], 5: ['Five', 'The Signature'], 6: ['Six', 'A Favor'] };
 export const chapters = () => Object.keys(CHAPTERS).map(Number).sort((a, b) => a - b);
 // «Chapter Three», and its title.
 export const headOf = n => [tr('Chapter {n}', { n: CHAPTERS[n][0] }), CHAPTERS[n][1]];
@@ -26,6 +26,17 @@ const STEPS = [
   { id: 'cousin', chapter: 4, hour: '23:31', title: () => tr('The box of the Prosperity'), asked: 'lisa-park', took: S => S.flags.cousin, ways: () => [['plugged', tr('Plugged it in')], ['left', tr('Left it alone')]] },
   { id: 'beacon', chapter: 4.5, hour: '14:27', title: () => tr('Two credits'), asked: 'contact-holo', took: S => S.flags.beacon, ways: () => [['picked', tr('Went down for it')], ['left', tr('Left it calling')]] },
   { id: 'fifth', chapter: 4.5, hour: '14:27', title: () => tr('Two portals'), asked: 'static', took: S => S.ways[5], ways: () => [['A', tr('Floating archive')], ['B', tr('Garden in orbit')]] },
+  { id: 'signature', chapter: 5, hour: '14:27', title: () => tr('Whose signature it is'), asked: 'synthetic', took: S => S.ways[5] === 'A' ? S.flags.signature : undefined, ways: S => [['blamed', tr("Somebody else's")], ['shared', tr('Both of ours')], ['quiet', quiet()]] },
+  { id: 'index', chapter: 5, hour: '14:27', title: () => tr('The index'), asked: 'contact-holo', took: S => S.flags.index, ways: () => [['burned', tr('Burned it')], ['whole', tr('Left it whole')]] },
+  { id: 'promise', chapter: 5, hour: '14:27', title: () => tr('A door, further on'), asked: 'thornbind-holo', took: S => S.flags.promise, ways: () => [['yes', tr('Promised to close it')], ['no', tr('Refused')], ['quiet', quiet()]] },
+  { id: 'whoami', chapter: 5, hour: '14:27', title: () => tr('A question he owes'), asked: 'contact-holo', took: S => S.flags.whoami, ways: () => [['asked', tr('Asked it')], ['no', tr('Kept it')], ['quiet', quiet()]] },
+  { id: 'line5', chapter: 5, hour: '14:27', title: () => tr('An open line'), asked: 'devourer-holo', took: S => S.flags.line5, ways: CALL },
+  { id: 'sixth', chapter: 5, hour: '14:27', title: () => tr('Two portals'), asked: 'static', took: S => S.ways[6], ways: () => [['A', tr('A very polite beacon')], ['B', tr('A favor')]] },
+  { id: 'varga', chapter: 6, hour: '14:27', title: () => tr('A hundred and twelve'), asked: 'solari', took: S => S.flags.varga, ways: () => [['paid', tr('Gave the best thing on board')], ['kept', tr('Kept it')]] },
+  { id: 'beam', chapter: 6, hour: '14:27', title: () => tr('Somebody is home'), asked: 'static', took: S => S.flags.beam, ways: () => [['off', tr('Turned it off')], ['on', tr('Left it on')]] },
+  { id: 'capsule', chapter: 6, hour: '14:27', title: () => tr('It is not for you'), asked: 'contact-holo', took: S => S.flags.capsule, ways: () => [['open', tr('Opened it')], ['shut', tr('Did not look')]] },
+  { id: 'row', chapter: 6, hour: '14:27', title: () => tr('Over the intercom'), asked: 'synthetic', took: S => S.flags.row, ways: () => [['truth', tr('Said their own')], ['cover', tr('Changed the subject')], ['on', tr('Let it go on')]] },
+  { id: 'line6', chapter: 6, hour: '14:27', title: () => tr('At dinner time'), asked: 'devourer-holo', took: S => S.flags.line6, ways: CALL },
 ];
 const faceFor = (S, a) => typeof a === 'function' ? a(S) : a === 'other' ? other(S.me) : a;
 export const paths = S => STEPS.flatMap(q => { const took = q.took(S); return took == null ? [] : [{ id: q.id, chapter: q.chapter, hour: q.hour, title: q.title(S), asked: faceFor(S, q.asked), ways: q.ways(S).map(([v, say]) => ({ say: v === q.rare && v !== took ? null : say, on: v === took })) }]; });

@@ -32,7 +32,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
     devourer: { name: '', c: '#d8e6ea' },
   };
   // Voices that nobody sees: the visor shows a figure of static.
-  const VOICES = { station: 'Station', miner: 'Beacon', buoy: 'Beacon', carrier: 'Beacon', cutter: 'Beacon', lamp: 'Lamp', launch: 'Launch', crystal: 'Crystal', prosperity: 'Beacon', beacon: 'Beacon', archive: 'Beacon', garden: 'Beacon' };
+  const VOICES = { station: 'Station', miner: 'Beacon', buoy: 'Beacon', carrier: 'Beacon', cutter: 'Beacon', lamp: 'Lamp', launch: 'Launch', crystal: 'Crystal', prosperity: 'Beacon', beacon: 'Beacon', archive: 'Beacon', garden: 'Beacon', chamberlain: 'Chamberlain', emergency: 'Beacon' };
   // The two of the ship. The player is one, and the other one sits beside.
   const TWINS = ['hero', 'heroine'], other = me => me === 'hero' ? 'heroine' : 'hero';
   const DEFAULT_NAME = { hero: 'Kai', heroine: 'Juno' }, NAME_MOST = 12;
@@ -561,7 +561,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   };
   const cond = text => { const all = text.trim().split(/\s+/).filter(Boolean).map(one); return S => all.every(f => f(S)); };
   const change = t => {
-    let m; if ((m = /^board:(\w+)$/.exec(t))) return S => S.board(id(m[1])); if ((m = /^leave:(\w+)$/.exec(t))) return S => S.leave(id(m[1])); if ((m = /^all([+-]\d+)(?:\/(.+))?$/.exec(t))) { const but = (m[2] || '').split('/').map(id); return S => S.all(+m[1], but); }
+    let m; if ((m = /^board:(\w+)$/.exec(t))) return S => S.board(id(m[1])); if ((m = /^leave:(\w+)$/.exec(t))) return S => S.leave(id(m[1])); if ((m = /^all([+-]\d+)(?:\/(.+))?$/.exec(t))) { const but = (m[2] || '').split('/').map(id); return S => S.all(+m[1], but.map(w => w === 'other' ? other(S.me) : w)); }
     if ((m = /^(\w+)([+-]\d+)$/.exec(t))) return S => S.rel(m[1] === 'other' ? other(S.me) : id(m[1]), +m[2]); if ((m = /^(\w+)=(.*)$/.exec(t))) return S => { S.flags[m[1]] = value(m[2]); }; throw new Error('act? ' + t);
   };
   const acts = text => { const all = text.trim().split(/\s+/).filter(Boolean).map(change); return S => all.forEach(f => f(S)); };
@@ -2005,6 +2005,1522 @@ lisa: Fourteen twenty-seven again.
 lisa complicity: But it isn't Tuesday. Good.
 `);
 
+  // Chapter Five, The Signature. The script is docs/propuestas/guion-capitulo-5.md. A, the archive; B, the garden. How it is written: script.js.
+  const FIVE = script(`
+# bulb stop
+contact: He follows you at {min} minutes.
+juno: Say it again.
+contact: He follows you at…
+juno: Stop. When I clap, say "now."
+* {J} claps, once.
+contact: Now.
+juno: There's no delay on this line.
+contact: No.
+kai: And is that bad? Maybe it's a good line today.
+juno: In the storm there was thunder. Only once. It was here, and at that very moment you turned your head.
+kai: Well, it was a very loud…
+.gap
+juno: You're right next to us.
+contact embarrassment: …That one was free as well.
+.gap
+kai: How right next to us?
+.gap
+contact: You have a navigation light burned out. The one on the left.
+kai surprise: Since when?
+contact: Since the dock.
+kai: And why didn't you say anything?
+contact: Because you were going to ask how I knew.
+.gap
+juno fury: You have a ship. All this time, you've had a ship. You could have picked us up.
+contact: Yes.
+juno: So why didn't you?
+contact: That one costs.
+kai: How much?
+contact: I do not know. I have never had it for sale.
+.gap
+juno: And when we hang up? Do you hear us when we hang up?
+contact: I hear you.
+.gap
+contact: You shout a lot.
+.cut
+* {K} gets up, goes off down the corridor and comes back with a bulb. Nobody says anything while he changes it.
+
+# archive
+archive: WELCOME. SILENCE, PLEASE.
+.thud
+kai surprise: They're the ones shooting at us!
+archive: NOISE MADE BY STAFF DOES NOT COUNT.
+fourteen: Everything that was known at 14:27 is here. In alphabetical order.
+juno surprise: *Everything* everything?
+fourteen: There is an entire shelf about how to fold a sheet.
+kai: So how do you fold it?
+fourteen: They do not agree.
+
+# cards stop
+archive: IDENTIFY YOURSELVES FOR YOUR CARD.
+kai: Marrow. {K} Marrow.
+archive: ALREADY EXISTS. LOAN OVERDUE.
+kai: Overdue on what?
+archive: "HOW TO DRAW BOATS." ILLUSTRATED. AGES SIX TO NINE.
+juno laughter: You never gave it back?
+kai embarrassment: It was missing a page.
+archive: ONE CREDIT FOR EACH DAY LATE.
+fourteen: Twenty years, and then a hundred and three. Forty-four thousand nine hundred and twenty-five.
+archive: UNTIL THEN YOU MAY NOT TAKE OUT ANOTHER.
+kai: He took it out for me. They wouldn't lend him any more. He had three he hadn't given back.
+* {J} has stopped laughing.
+archive: MARROW, {J}. ALREADY EXISTS. NO LOANS. THREE COMPLAINTS.
+kai: Three?
+juno: There were typos.
+.gap
+fourteen: And me?
+archive: RESCUE UNIT. SEE "OFFICE SUPPLIES."
+* Fourteen says nothing. He looks toward the shelf with the O.
+kai fury: Open a card for him.
+archive: NAME?
+fourteen: Fourteen.
+archive: THAT IS A NUMBER.
+fourteen complicity: It is mine.
+.gap
+archive: OPEN.
+* A little card comes out. Fourteen takes it with both hands.
+
+# foundA
+fourteen: There are two asleep, at the same table. One has her finger on a line, so as not to lose her place. The other one has taken her lamp apart.
+
+# awakeA stop
+vashti: …and therefore it cannot have been in the spring.
+* She looks up.
+vashti: Who has turned off my lamp?
+setsu: Nobody touch it. I'm using it.
+vashti: I was using it.
+setsu: You'd been on the same page for four years.
+vashti: It's a difficult page.
+kai surprise: Four *years*?
+setsu: I got here in a hundred and one. She was already here. She didn't ask questions. Good company.
+vashti complicity: I wake up, and I already have a review.
+= board:vashti board:setsu
+.gap
+setsu: Pilot. The one who checks things. Unit. Who put those staples in you?
+fourteen: I do not know.
+setsu: It's badly done.
+* She looks at them again.
+setsu: Very carefully. But badly.
+* She stops in front of the box.
+setsu: Nobody touch it.
+kai: Nobody's touching it.
+setsu: Good. Me neither.
+.gap
+setsu embarrassment: …I touched it.
+[with:linden]
+  * Linden sees the badge on Setsu's coat. She picks up her lantern and goes somewhere else. Setsu goes on looking at the floor where she was.
+[end]
+[with:bram]
+  vashti: Bram what else?
+  bram: Bram.
+  vashti: It's just that I have a feeling I've read it.
+  bram embarrassment: It's a very common name, ma'am.
+[end]
+
+# seat stop
+kai: And in your time, how do you call somebody?
+setsu: You don't. You go to the temple. There are two hundred of them, in the whole galaxy. One line in each temple. You queue.
+kai: Long?
+setsu: Three days. You pay by the word. A month's wages a word.
+juno surprise: A *word*?
+setsu: People take words out. First the small ones. Then the name, because they already know who it is.
+vashti: The most sent message of the century is "fine." It's published. The second one is "fine?"
+.gap
+.gap
+setsu: There's a bench in the hall. People used to sleep on it, so as not to lose their place, and it looked bad. They ordered a new one from me.
+kai: You made it?
+setsu: Eleven degrees. Forward. You don't fall off. But you don't fall asleep.
+juno: Why eleven?
+setsu: Because at ten the old women fell asleep.
+kai: And how do you know that?
+setsu: At ten *I* fell asleep. I tried it for three nights.
+* She looks at her hands. They are covered in cuts.
+setsu sadness: It won a prize.
+
+# record stop
+vashti: Everything that was written down about that minute is here. Some stations say that the network burned. Others, that it was turned off in order, the way one closes a shop. For thirty years I have been saying that it is cycles.
+kai: Cycles of what?
+vashti: Of everything. It happens every few thousand years, like the tides, and it is nobody's fault.
+setsu: How convenient.
+vashti: It is rigorous.
+setsu: It can be both.
+.gap
+contact: How is it written?
+kai: Can't you see it? You're right next to us.
+contact: I see that there is light. What light?
+juno: Amber.
+.gap
+juno: Except the last line. The last one's red.
+vashti: Amber is what the machines do by themselves. Red is what somebody signs by hand.
+.gap
+contact: In my copy it is all the same.
+juno surprise: You have a copy?
+contact fear: I have had it for years. It is all the same.
+.gap
+* Vashti has put on her glasses. She is following the line with her finger.
+vashti: "Fourteen twenty-six. Order for general shutdown. Authorized by…"
+.gap
+vashti: It doesn't match any post. It isn't anybody from the Network, or from Emergencies, or anybody with an office. It says "the captain."
+kai: What captain?
+vashti: There are forty thousand. Underneath there is a signature.
+juno: Whose?
+* Vashti moves closer. She looks at the line. She looks at the two of them. She closes the book.
+vashti fear: Illegible.
+setsu: Illegible according to whom?
+vashti embarrassment: According to me. Source: myself.
+
+# under stop dim
+* The others have gone out. Fourteen is beside you, because he forgot to leave. In red, very small:
+[box=hero]
+  * There is a boat drawn inside the box.
+  .gap
+  kai fear: …
+[end]
+[box=heroine]
+  * Marrow, with two Rs. The second one gone over again, so that it is quite clear that there are two.
+  .gap
+  juno fear: …
+[end]
+[box=captain]
+  * There is no signature. Only two words, in very square handwriting.
+  fourteen surprise: That handwriting is mine.
+[end]
+archive: SEE ALSO: THRESHOLD STATION. DOCK NINE. CARGO FORM. 14:02.
+.gap
+kai: It slipped in with theirs.
+juno: What did?
+kai: Our piece of paper. It'd be on top of the desk. Everything went off at once, and when they tidied up it got mixed in with the rest.
+.gap
+kai: It got misfiled.
+juno: …Of course. That happens.
+fourteen: I do not misfile.
+kai fear: Today you do, Fourteen.
+.gap
+fourteen: Somebody is going to ask whose signature it is. What do I say?
+{
+>play:juno box=hero neutral: That it's {K}'s. I didn't put anything. | signature=blamed other-2
+>play:kai box=heroine neutral: That it's {J}'s. I didn't put anything. | signature=blamed other-2
+>play:juno box=heroine fury: That I signed, because all my brother wanted was to blow the horn. | signature=blamed other-2
+>play:kai box=hero fury: That I signed, because my sister was going to take an hour to read it. | signature=blamed other-2
+>play:juno box=captain fury: That my brother laughed, and that's why nobody put a name. | signature=blamed other-2
+>play:kai box=captain fury: That my sister said that was nobody. Well, look. | signature=blamed other-2
+>play:juno neutral: Say it's ours. | signature=shared other+1
+>play:kai neutral: Say it belongs to both of us. | signature=shared other+1
+>: - | signature=quiet
+}
+[signature=blamed]
+  other sadness: Okay.
+  .gap
+[end]
+[signature=shared]
+  fourteen: Both of you? It does not fit.
+  other complicity: Then write small.
+[end]
+[signature=quiet]
+  fourteen: Then I will say that I am looking for it.
+  .gap
+  fourteen: It is not a lie. I do not like it.
+[end]
+
+# index
+vashti: On shelf nine are the navigation charts. In the first year four thousand ships were lost looking for routes that are *there*. On shelf nine.
+vashti fear: Those charts will save thousands. I know it. I buried the ones who didn't have them. They took notes on everything.
+.gap
+contact fear: Burn it.
+juno surprise: Why?
+contact sadness: That one I cannot sell you.
+setsu: What else is in that index?
+vashti: Everything. Every place where somebody lives.
+.gap
+vashti: There are forty-one that asked not to be in it.
+kai: Well, then they won't be.
+vashti: They're on a separate list. The one of those who don't want to be on the list.
+.gap
+vashti embarrassment: …It gives the address.
+.gap
+(kai): Those people asked to be left in peace. It was the only thing they asked for.
+(juno): Four thousand ships, {K}. At six people a ship. And that's just the *first* year.
+
+# burned
+archive: SILENCE, PL… SILENCE, PL…
+vashti sadness: I saved the A.
+kai: All of it?
+vashti: Up to "abacus."
+.gap
+contact sadness: …Thank you.
+kai: How much does that one cost?
+contact: I do not know. I had never said it.
+
+# whole
+vashti: Thank you. You won't regret it.
+.gap
+contact: Understood.
+.cut
+
+# beforeA
+fourteen: Something large has turned on. It is what winds the clocks here.
+vashti: It has been running since before there were hours. Please don't touch it. It's heritage.
+setsu: Nobody's going to…
+.thud
+setsu surprise: Touch it.
+
+# afterA stop
+archive: IT IS FOURTEEN TWENTY-SEVEN. THE LIBRARY IS ABOUT TO CLOSE.
+kai: Close until when?
+archive: SILENCE, PLEASE.
+
+# gate
+kai: It says to close it.
+juno: Then close it.
+.thud
+fourteen: There are some marks on the door.
+juno: What of?
+fourteen: Knuckles.
+.gap
+fourteen: On the outside.
+.gap
+sorrel boredom: You come in late and you come in crooked. Close.
+kai: It's closed already, ma'am.
+sorrel: Close it properly. Noise gets in.
+kai: What noise?
+sorrel: You.
+
+# foundB
+fourteen: There are two capsules. The first one has told me it is sorry. I have not opened it yet.
+
+# awakeB stop
+eventide: Sorry.
+kai: What for?
+eventide: For the foot.
+.thud
+kai surprise: Ow!
+juno surprise: How did you know?
+eventide: I didn't. It was the most likely one.
+.gap
+eventide: It's nearly always the foot.
+.gap
+imani: What time is it?
+kai: 14:27.
+imani: On what day?
+.gap
+imani: What you're telling me is that I'm late.
+juno: Where for?
+imani: A place that I can't mention, to deliver a piece of paper that says that they are protected.
+kai: And does that work?
+imani complicity: It's a wonderful piece of paper. It's in triplicate: one copy for them, another for us, and another for whoever is going to hurt them.
+* She looks at the folder.
+imani sadness: The third one has to be delivered by hand. You need an appointment for that.
+= board:imani board:eventide
+.gap
+* Eventide sits down in the galley, through the table. He tells the table he is sorry.
+eventide: Yes.
+kai: I haven't asked you anything yet.
+eventide: Whether I want coffee.
+kai: …Do you want coffee?
+eventide: Yes.
+[with:odile]
+  odile: Delighted. Odile.
+  eventide sadness: I know. You and I have a fight next month.
+[end]
+[with:bram]
+  bram: House Joric, at your service.
+  imani complicity: We've already met, in a way. I write asking for help, and you people answer.
+  bram embarrassment: And how do we answer?
+  imani: In very clear handwriting.
+[end]
+
+# form stop
+contact: He follows you at…
+* He sees Imani, and stops. Imani has seen him. One second. Then she looks down at the floor.
+kai: Do you two know each other?
+imani: I can't answer that.
+kai: Is that a yes?
+imani: That's an "I can't answer that."
+juno: Who's stopping you?
+imani: Me. There's a form. You sign it before you know what it is that you won't be able to say.
+fourteen surprise: I do not have that one.
+imani: Of course you don't. I can't tell you it exists.
+.gap
+contact fear: …He follows you at {min} minutes.
+.cut
+
+# five stop
+sorrel: You sow five where one fits.
+kai: What about the other four?
+sorrel: You pull them up.
+kai: Which ones?
+sorrel: Whichever four it takes for one to be left.
+kai fury: That's not an answer.
+sorrel boredom: With all five, there is earth for three weeks. With one, there is a tree. A tree gives shade to a thousand. You always ask about the four. Nobody asks about the thousand.
+.gap
+fourteen: And if more earth is brought?
+.gap
+sorrel sadness: …It does not get there in time.
+.gap
+juno: There's something following us. Do you know what it is?
+sorrel: How many times a day do you people talk?
+juno: On the network? Forty billion calls.
+sorrel: And what do you say?
+kai: Well… to get bread. That you'll be late. How are you doing.
+sorrel: From near, it is a woman asking for bread. From far, it is a scream. The one who hears it does not tell them apart. It is hungry, and it comes.
+.gap
+sorrel sadness: Before you there are others. They talk the same way. They sing, as well. It comes, and they close the door from the inside. They all go quiet at once. It goes by.
+kai: All of them? Was there time for everybody to get in?
+sorrel: The ones inside go on.
+kai fear: And the ones outside?
+sorrel: They stay outside.
+juno: How long ago was that?
+sorrel: They are still knocking.
+.gap
+juno fear: The network. It didn't break. They closed it.
+sorrel: Somebody closes. They do well.
+kai: Who?
+sorrel: The name does not matter to me. They have cold hands tonight. That I know.
+[with:linden]
+  .gap
+  linden: Good afternoon. Do you mind if I look? It's been a long time since I saw a garden of ours.
+  sorrel: Those seeds are not from here.
+  linden: My teacher gave them to me. And hers gave them to her. The first one, they say, picked them off a fence. On the outside.
+  .gap
+  * Sorrel says nothing. One of the two buds trembles. It does not open.
+  linden: Are you all right?
+  sorrel sadness: Close it on your way out.
+[end]
+
+# promise stop
+sorrel: You reach a door. Not yet. When you do, close it. Promise me, and I open the way there.
+kai: Close it with who inside?
+sorrel: With whoever is there.
+.gap
+(kai): Don't promise anything about a door we haven't seen.
+(juno): She's the only one who's seen this happen. Maybe we should listen to her.
+{
+>play:juno neutral: I promise. | promise=yes sorrel+2 juno+1 kai-1
+>play:kai neutral: Okay. We'll close it. | promise=yes sorrel+2 juno+1 kai-1
+>play:juno neutral: I'm not closing the door on anybody. | promise=no sorrel-2 kai+1 juno-1
+>play:kai complicity: Ma'am, me and doors, I open them. | promise=no sorrel-2 kai+1 juno-1
+>: - | promise=quiet sorrel+1
+}
+[promise=yes]
+  sorrel: Good.
+[end]
+[promise=no]
+  sorrel fury: Then you stay outside.
+[end]
+[promise=quiet]
+  .gap
+  sorrel complicity: The noise is learning.
+[end]
+.cut
+
+# twig
+kai complicity: Look at that. She's given us a plant. On the left wing.
+fourteen: It is facing inward.
+
+# beforeB
+.thud
+kai: What's that?
+sorrel: The four.
+kai: What four?
+.gap
+kai fear: The ones you pull up.
+sorrel: They are thrown there. Not all of them die.
+
+# afterB stop
+sorrel sadness: It comes up again.
+kai: Well, of course it does. It only wanted a place.
+.cut
+imani: What she said is that she's sorry.
+kai: She didn't say that.
+imani: No.
+.gap
+imani: That's why she hung up.
+
+# waiting stop
+juno: So when do you sleep?
+contact: When you sleep. In pieces.
+kai: And what do you have for dinner?
+[with:hask]
+  contact: What the cook sends me. I send him the invoice. He does not understand it and he sends me more.
+[else]
+  contact: I eat alone.
+[end]
+.gap
+juno: Is anybody waiting for you?
+.gap
+.gap
+contact sadness: That one is expensive.
+* His ears have dropped. Not back, the way they go when he is afraid. They have folded down, slowly, first one and then the other, without his doing anything.
+* {K} opens his mouth to say something funny. He stays with it open. He closes it.
+juno: Costumes don't do that.
+kai: No.
+.gap
+kai: They don't.
+fourteen: Do I write it down?
+kai: No.
+.gap
+* He is still there, with his head down. He owes you a question, and he knows which one it is.
+{
+>play:juno neutral: What are you? | whoami=asked contact-2
+>play:kai neutral: Who are you? Really. | whoami=asked contact-2
+>play:juno complicity: I have a question about you. I've decided not to ask it. | whoami=no contact+2
+>play:kai complicity: Hey. That costume really suits you. | whoami=no contact+2
+>: - | whoami=quiet contact+1
+}
+[whoami=asked]
+  [with:imani]
+    * Imani gets up from the table and leaves the galley before he answers.
+  [end]
+  .gap
+  contact sadness: My name is Kel. It is not a costume.
+  kai sadness: …I know.
+  contact: We are not in your calendar. There are a hundred years to go before we are found.
+  juno: And if somebody finds you sooner?
+  contact fear: They make a list.
+  * He straightens up. He fixes the clasp of his cloak. The ears go back to their place, and it shows what it costs.
+  contact: With this we are even. You owe me nothing, and I owe you nothing.
+  .cut
+[end]
+[whoami=no]
+  contact: …
+  contact embarrassment: I do not know how that is written down.
+  me: Then don't write it down.
+  contact: Then I owe you one.
+  me complicity: Yes.
+  .gap
+  me: Keep it.
+[end]
+[whoami=quiet]
+  .gap
+  .gap
+  contact: He follows you at {min} minutes.
+  * He had already said so.
+[end]
+
+# plan stop
+juno: Step one, we turn off the engines. Step two, nobody talks.
+kai: Step three?
+juno boredom: You just ruined step two.
+[with:odile]
+  odile: I put the odds at one in nine.
+[end]
+[with:hask]
+  hask: First, eat. Then, odds.
+[end]
+[with:ivo]
+  ivo complicity: Ten credits says the one who talks is {K}.
+[end]
+[with:thread]
+  thread: It went very well. Congratulations, everyone.
+  .gap
+  thread: Except for the kettle.
+  [with:bram]
+    bram: What kettle?
+  [else]
+    kai: What kettle?
+  [end]
+  [with:eventide]
+    eventide: Sorry.
+  [end]
+[end]
+fourteen: I have a question about step one.
+juno fear: What did you do?
+fourteen embarrassment: It is more about step zero.
+
+# kettle
+fourteen embarrassment: It was for afterward. I thought that you would like some.
+
+# above
+devourer complicity: Counteroffer. No.
+kai surprise: …Okay. That was a good one.
+juno fury: *{K}!*
+
+# mixA stop dim
+corvane: Good evening. I'll go up to fourteen thousand.
+* Everybody looks at the radio. The radio in Odile's bunk.
+juno: Fourteen thousand *what*?
+corvane: For the box. The ad said "precursor, good condition, purrs." If it's still available, I'd like to see it up close.
+kai surprise: What ad?
+odile fear: …
+odile: I was going to tell you as soon as there was a serious offer.
+kai: And is fourteen thousand serious?
+odile: It's an insult.
+.gap
+odile embarrassment: No. That isn't it.
+odile sadness: To leave my House there is a fee. They set it. I've been saving all my life, and every year they raise it.
+juno fury: You told Corvane where we are.
+odile: I told him what we have.
+juno: It's the same thing.
+* Odile picks up the radio.
+odile: The item has been withdrawn.
+corvane: What a pity. Was there another offer?
+odile: No.
+.gap
+odile sadness: It's that it wasn't mine.
+.cut
+= odile-1
+
+# mixB stop dim
+.thud
+.thud
+.thud
+* Every door on the ship has closed at the same time.
+caelis: Nobody leaves until I know who turned it off.
+kai: Caelis, now?
+caelis fury: *Now*, with all of us quiet, one can hear very well.
+[A5]
+  caelis: When you came out of that room, something stopped in you. In both of you. At the same time.
+[else]
+  caelis: When you came out of that garden, something stopped in you. In both of you. At the same time.
+[end]
+caelis fear: Was it you?
+kai: No.
+.gap
+.gap
+caelis: That's true.
+caelis: You think it wasn't.
+juno fear: Isn't that the same thing?
+caelis sadness: No.
+.gap
+* There are some very polite little knocks on the other side.
+fourteen: The door says no. I would like to ask it again.
+* Caelis laughs without meaning to, and opens them.
+caelis embarrassment: Sorry. It's just that it had to be somebody. And if it was nobody, I don't know what to do with this.
+= caelis-1
+
+# line stop dim
+devourer: Is anybody waiting for you?
+.ring line5
+[line5]
+  = gap5=true
+  [play:juno]
+    juno surprise: That one's mine.
+    devourer sadness: Is anybody waiting for you?
+    juno embarrassment: …No. Not anymore.
+    devourer: I hear you.
+    .cut
+    * {K} is at the door, with a glass of water in his hand.
+    kai fear: {J}. No. {J}. *No.*
+    juno: What?
+    kai: Nothing.
+    .gap
+    kai: Just no.
+    [echo line3 line4]
+      = devourer+1
+    [end]
+  [else]
+    kai: Me? Yeah. Right here, snoring.
+    devourer: I hear you.
+    kai fear: …Right, right. I can imagine.
+    .cut
+  [end]
+[else]
+  .gap
+  * It looks until the very last second. It goes dark.
+  .cut
+[end]
+
+# tableA stop
+vashti: Minutes of the previous session. "Mr. Marrow maintains that a sheet is folded in four. Ms. Marrow maintains that it is in three. Mr. Fourteen contributes a shelf."
+kai: Did you write it all down?
+vashti: Everything that has been said.
+* Setsu is taking the faucet apart. Nobody asked her to.
+[with:hask]
+  hask: Eat.
+  setsu: Is that an order, cook?
+  hask: It is soup.
+[end]
+.gap
+[box=hero]
+  * Somebody has spilled a little salt. {K}, while he talks about something else, draws a tiny boat in it with his finger. He does it without looking.
+[end]
+[box=heroine]
+  * {J}, while she talks about something else, goes over an R again on the shopping list, so that it is quite clear.
+[end]
+[box=captain]
+  * Fourteen has left his new card on the table, with his name in very square handwriting.
+[end]
+* Vashti is looking at it. She closes the book very slowly.
+kai: Is something wrong?
+vashti: Nothing.
+.gap
+vashti fear: I have to check a source.
+
+# tableB stop
+imani: The hearing is open. Subject: the last dessert. Who wants to speak first?
+fourteen: I do not eat dessert.
+imani complicity: Then you're the perfect witness.
+[with:hask]
+  hask: Me.
+  imani: You what?
+  hask: I ate it.
+  imani embarrassment: …We are adjourned.
+[end]
+* Eventide passes {J} the salt. {J} hasn't asked for it yet.
+kai: Eventide. Do we get home?
+.gap
+eventide sadness: Sorry.
+kai fear: Is that a no?
+eventide: That's a "your soup is getting cold."
+.gap
+* Later there is light through the crack of the door. Imani is writing. At the top of the page it says "{K} Marrow," and underneath there is a list.
+
+# ahead stop
+beacon: ECLIPSE TEMPLE. TWO ASLEEP. ONE OF THEM IS HIS EXCELLENCY.
+.gap
+contact: There is a capsule. At the bottom of the reef.
+juno: There's no beacon.
+contact: It does not have one.
+kai: So how do you know it's there?
+contact: …
+[whoami=asked]
+  contact: I offer you a deal. You bring it, and you do not open it. I pay.
+  .gap
+  contact: Whatever you say.
+[else]
+  contact fear: I am asking you a favor. Bring it. And do not open it.
+[end]
+juno: What's inside?
+contact: That is what I am asking you. Not to know.
+.gap
+(kai): He's the one who asked. Come on, how many times has he asked us for anything?
+(juno): There are two people in the temple. In that capsule we don't know what there is.
+
+# backvashti
+vashti: We died. Source: everyone present.
+
+# backsetsu
+setsu: Cause: the pilot. Solution: the pilot. Again.
+
+# backeventide
+eventide: Sorry. I saw that one. I didn't know which of the four it was.
+
+# backimani
+imani: How did that make you feel?
+kai: Dead!
+imani: Thank you for sharing that.
+
+# backcard
+fourteen: 14:27. I still have a card.
+`);
+
+  // Chapter Six, A Favor. The script is docs/propuestas/guion-capitulo-6.md. A, the temple; B, the capsule of the reef; and the way out, that is the same for both. How it is written: script.js.
+  const SIX = script(`
+# coffee stop
+* Next to the airlock there is a clean cup, upside down, with a folded piece of paper inside.
+juno: What's this?
+kai: I left him a coffee outside last night. Since he's right next to us…
+juno: You left him a coffee *in space*?
+kai: With a lid.
+* {J} unfolds the paper.
+[whoami=asked]
+  juno: "Not applicable."
+  * The cup is not empty. It has come back full, cold and with the lid on.
+  kai sadness: …
+  .gap
+  * He takes it out again, just as full. He leaves it a little closer.
+[else]
+  juno: "One coffee. Received, 14:27. Returning cup. I owe you a coffee."
+  kai laughter: See? He liked it.
+  juno: It's an invoice backwards.
+  * {K} picks up a pencil. Under "one coffee" he writes *and another*, fills the cup and takes it outside.
+[end]
+
+# cloak stop
+chamberlain: WELCOME. WHOM DO I HAVE THE PLEASURE OF ANNOUNCING?
+kai: {K}.
+chamberlain: OF?
+kai: Of… nothing. {K}.
+chamberlain: {K} OF NOTHING. WOULD YOU BE SO KIND AS TO LEAVE YOUR COATS.
+* By the entrance there is a wall of bronze hooks. A lot of them, in very straight rows, each one with its number.
+juno: Two hundred and fourteen.
+kai: Why are they so low?
+* He bends down to hang up his jacket. The hook is at the height of his waist.
+kai: They must have had very short guests.
+fourteen: They were all hung up on the same day. Nobody has collected.
+.gap
+* There is a scarf left on seventy-one. It is very short. {K} touches it, and leaves it the way it was.
+kai: Well, his neck must have got cold.
+
+# foundA
+fourteen: There are two, side by side. One is fine.
+juno: And the other one?
+fourteen: The other one has been giving power to the one that is fine.
+
+# awakeA stop
+leandro: Who has the honor of waking me?
+kai: {K}.
+chamberlain: OF NOTHING.
+leandro surprise: That jacket. Is it from *before*?
+kai: Before what?
+leandro laughter: Before! When people talked! I have read everything that was ever written about you. The dinners. The night trains. How you telephoned to say that you were not going to be late.
+.gap
+leandro: You are missing a button.
+kai: Yeah, it's just that…
+leandro: Say no more. It was worn that way.
+= board:leandro
+* Fourteen is looking at the other capsule. The light is flickering.
+juno: Who's that?
+fourteen: It says "Guard. House Volkov." And underneath, "Deposit. One hundred and twelve."
+* Leandro stops smiling. He looks at the wall of hooks. He looks at the capsule.
+leandro fear: The court is beautiful.
+kai: Huh?
+leandro fear: The court is beautiful. The court is very beautiful.
+
+# deposit stop
+fourteen: He is going out. He needs a source that does not run dry. We have one.
+juno: Which one?
+fourteen: {BEST}. If I take it out, I cannot put it back. The capsule keeps it.
+kai: And how long does he have?
+fourteen: As long as it takes you to decide. I did not want to say it like that. It is just that it is like that.
+(kai) fear: He's right there. I can see him breathing.
+(juno): That thing has saved five people, and it would save the next ones. Somebody has to say it. I don't like it always being me.
+.gap
+* Leandro says nothing. He opens his mouth twice.
+
+# paid stop
+* The piece leaves your ship, and the second capsule opens. A black wolf, with a scar from one side to the other and an armor that has seen things.
+varga: Permission to get up.
+juno: Permission from who?
+varga: From whoever is in command.
+kai: Me.
+juno: Me.
+* Varga looks at one. Looks at the other. Stays sitting.
+fourteen: We have been like this from the beginning. You can get up while they discuss it.
+= board:varga
+
+# kept stop
+* The light goes out. It makes no noise.
+.gap
+leandro sadness: …I should have asked you to.
+kai: Asked us to what?
+leandro sadness: To do it. I said nothing. I have been standing here, very well dressed.
+
+# lamp stop
+kai: What does that say?
+chamberlain: IT ANNOUNCES THAT SOMEBODY IS HOME. ONCE AN HOUR.
+juno: Since when?
+chamberlain: SINCE 14:27. NINE HUNDRED AND TWO THOUSAND EIGHT HUNDRED TIMES.
+kai: And has anybody come?
+chamberlain: THREE. ONE HAD THE WRONG ADDRESS.
+.gap
+juno fear: And every hour it tells that thing that follows us where there are people.
+chamberlain: I MAKE NO DISTINCTION BETWEEN VISITORS, MISS. IT WOULD NOT BE PROPER.
+(kai): Three. {J}, *three* came. And one of them wasn't even coming here.
+(juno): Nine hundred thousand times, shouting into the dark that somebody's home. Would you do it? With that out there?
+
+# beamoff stop
+chamberlain: DO I SAY THEN THAT THERE IS NOBODY?
+juno: Don't say anything.
+.gap
+chamberlain: …I DO NOT KNOW THAT I WILL KNOW HOW.
+
+# beamon
+chamberlain: SOMEBODY IS HOME.
+kai complicity: That's right, sir. Go get 'em.
+
+# beforeA
+chamberlain: HIS EXCELLENCY WILL RECEIVE YOU NOW.
+kai: What excellency?
+leandro surprise: It is from the *good period*! I did not remember it having hands.
+
+# afterA
+chamberlain: WHOM DO I ANNOUNCE AS LEAVING?
+kai: Nobody.
+chamberlain: NOBODY IS LEAVING.
+.gap
+chamberlain: IT HAS BEEN A PLEASURE HAVING YOU.
+
+# deposited stop
+* Leandro has dressed for dinner, and one of his epaulettes has come loose. He is sewing it on himself, with his head very low.
+[with:varga]
+  * Varga is standing behind the chair.
+  varga: Permission to eat.
+  [with:hask]
+    hask: No.
+    varga surprise: …
+    hask: Nobody gives permission here. Sit down.
+    varga: It has my name on it.
+    kai embarrassment: It's got fur on it too. That's how you know it's yours.
+  [else]
+    fourteen: I have set a plate for you. I have written your name on it. I did not know if it was with a V or with a W.
+    varga: I don't know.
+    .gap
+    varga: I had never seen it written.
+  [end]
+  * No sitting down yet. Varga is looking at the crest that Leandro wears on his chest.
+  varga: House Solari.
+  leandro: At your service.
+  varga: I'm looking for a name. There was a war, and a treaty. Eleven years of war. The treaty was signed in one afternoon.
+  * Leandro cuts the thread with his teeth. He puts down the jacket. He stands up and holds himself very straight, which is how he does everything.
+  leandro: Forty thousand were dying a month. In eleven years that is five million and something. Of both sides; they were counted together, so that it would come out a round number.
+  leandro: And one afternoon they brought us a paper that stopped it *that very night*. It had ninety articles. All ninety were beautiful.
+  varga: The name.
+  leandro: Article forty had some small print. "Each pack shall hand over one cub, on deposit."
+  .gap
+  * Nobody chews.
+  kai: On deposit? Like a coat?
+  leandro: That is what I asked. I asked until when. They told me that would go in the regulations.
+  juno: And the regulations?
+  leandro sadness: They were never written.
+  .gap
+  leandro: There were two hundred and fourteen packs. Two hundred and fourteen, against five million. Do the sum. It comes out. I have done it every night, and it always comes out.
+  varga: The name.
+  leandro: I read it. That is what I want on the record. Nobody hid it from me. I read it twice.
+  leandro sadness: And then I asked where I had to sign.
+  .gap
+  * Varga looks at him. Reaches in through the neck of the armor, takes out a little bronze tag with a number on it, and leaves it on the table.
+  varga: I thought it was the number of my unit.
+  .gap
+  .gap
+  varga: Permission to…
+  * It doesn't get finished. Varga looks at the chair, and sits down without asking. Beside Leandro, because it is the one that was free.
+  varga: Pass me the salt.
+  leandro: …Yes. Yes, of course.
+[else]
+  * Before you jump, he asks for the line to the temple to be opened.
+  leandro: Is anybody there?
+  chamberlain: ONE HUNDRED AND TWELVE, EXCELLENCY. NOT IN A CONDITION TO RECEIVE.
+  leandro: Read this out. "Article forty. Each pack shall hand over one cub, on deposit." It was signed by Leandro Solari. Read it slowly.
+  chamberlain: DO YOU EXPECT AN ANSWER?
+  leandro: No.
+  .gap
+  leandro sadness: No, it is late for that now.
+  * He goes back to the table. He leaves room on the bench, and nobody sits there.
+[end]
+
+# follow stop
+[index=whole]
+  contact: Follow the light.
+  .cut
+  .gap
+  contact fear: Follow the light. Please.
+[else]
+  juno: Which way?
+  contact: Follow the light.
+[end]
+kai: What light?
+* Ahead, far away, a navigation light comes on. Only one, the left one. It waits.
+kai complicity: Hey! You're tiny!
+contact embarrassment: It seats one.
+juno: Your right one's burned out.
+contact: It is not burned out. It is off. With both of them on, I can be seen.
+
+# foundB
+kai: There! Tied to that rock.
+fourteen: With old rope. Somebody has hung a label on it.
+kai: What does it say?
+fourteen: "It is not for you."
+kai: For *me*?
+fourteen: For whoever reads it.
+
+# hold stop
+* They haul it up. Contact has not turned off the light.
+[beacon=picked]
+  contact: Leave it in the hold. Please, do not open it.
+[else]
+  contact: Leave it in the hold. Do not open it.
+  .gap
+  contact fear: Please.
+[end]
+* He had never said "please" before. Fourteen writes it down, and then rubs it out.
+
+# kilos stop
+* The hold. The two of them, sitting on the floor in front of the capsule. The button that opens it is lit. It is green, and quite big.
+kai: It could be furniture.
+juno: It weighs forty-one kilos, not counting the machine.
+kai: Small furniture.
+juno: It's four foot eleven. It's at a hundred and one point three. It uses air sixteen times a minute.
+.gap
+kai: It isn't furniture.
+juno: No.
+kai: So he already knows that we know there's somebody.
+juno: He didn't ask us not to know. He asked us not to *look*.
+kai: And what's the difference?
+juno: That they're asleep. They can't say no.
+.gap
+* {K} looks at the button. He sits on his hands.
+.cut
+fourteen: The capsule is losing strength. There are two ways of fixing it. One is to open it. It does not cost anything.
+juno: And the other one?
+fourteen: Giving it {BEST}. It keeps it forever.
+kai: So it costs us the best thing we've got, and it's for *not* doing something.
+fourteen: Yes. I checked, because I also thought it was strange.
+(kai) sadness: He's asked us for *one* thing.
+(juno): He's asked us to carry somebody without knowing who. If they die in there because we were too embarrassed to look, what do we say to them?
+
+# call1
+contact: He follows you at seven minutes.
+
+# call2
+contact: He follows you at seven minutes and eleven seconds.
+kai: Since when do you do seconds?
+
+# call3
+contact: Seven minutes and four seconds.
+contact: Three.
+juno: Do you want to ask us something?
+contact fear: No. Two.
+
+# opened stop
+* It opens slowly. White hair with black flecks, green eyes, a gold ring and a scarf the color of rust. And two very long ears that end in a point.
+= board:nyx
+* A yawn, with a lot of teeth in it. And a look at {K}, who has his mouth open.
+nyx: What?
+kai surprise: The…
+* He points at his own head.
+nyx surprise: And are yours real?
+nyx sadness: Poor thing. Can you hear anything with those?
+.gap
+nyx: Nyx, of the Closed Hand. Deliveries. I don't look, I don't ask and I don't run late. What time is it?
+kai: 14:27.
+nyx: Then I'm right on time.
+* The visor turns on by itself.
+contact fear: …
+* His ears are so flat that they hardly show. Nyx looks at him, first with curiosity, and then in a different way.
+nyx: And who's that one, so stiff? He's got his clasp on backwards.
+nyx complicity: Honey, that clasp goes on *the other side*.
+* Contact's hand goes up to his cloak. It stays there.
+contact: In my house it is worn like this.
+nyx: Since when?
+contact: Since always.
+nyx: Since always, it's been worn the way I wear it.
+.gap
+contact sadness: I asked you for one thing.
+kai: They were dying.
+contact: No.
+.gap
+contact sadness: There was another way. It was expensive.
+.cut
+
+# shut stop
+* The piece leaves your ship, and the green light on the panel goes out. Inside, somebody turns over and goes on sleeping.
+fourteen: It is done. Nothing has changed. I say so because it has cost us a lot, and it does not show.
+* The visor turns on.
+contact: You did not look.
+juno: No.
+contact: Not even a little.
+kai embarrassment: I looked at the button. For a good while.
+* He lowers his head. His ears too, but in a different way.
+contact sadness: In my house there is a chair that nobody sits in. My grandmother varnished it every year. I asked her whose it was. She said, "It belongs to the one who went out to deliver a box."
+kai: And never came back?
+contact: It is a very well varnished chair.
+.gap
+* Nobody has paid him to tell it. He doesn't seem to have noticed.
+juno: Are you taking them with you?
+contact: I have no room. Mine seats one.
+.gap
+contact: Can they stay?
+kai: Of course they can stay.
+contact: Then I owe you…
+.gap
+contact embarrassment: Never mind. I cannot count that high.
+
+# cup stop
+* The next morning, if there is such a thing, there is a clean cup in the airlock. Inside it there is a button. It is another color, and a little bigger than the ones on {K}'s jacket.
+kai: It isn't mine.
+juno: No. He's looked for one like it.
+.gap
+* He sews it on that same night. It looks awful. He doesn't take it off again.
+
+# beforeB
+fourteen: There is a very pretty light down there.
+kai: Is that Contact?
+contact fear: No.
+juno fear: {K}, *back*.
+
+# afterB
+contact: It had spent nine years fishing with that light. Almost always small ships. They seat one.
+juno: Is that why you keep one of yours off?
+contact: At first I had both of them on.
+
+# warm stop
+* Dinner. Nyx is sitting on top of the table. Nobody saw it happen.
+juno: The door was closed.
+nyx: It was open.
+fourteen: I closed it.
+nyx: Then you left it very nicely closed.
+* {K} gets his watch back.
+nyx: This was on the floor.
+.gap
+* Then, through the door, at the back of the hold, the box can be seen. Nyx's feet stop swinging.
+nyx: Oh. You still have it.
+juno: You know it?
+nyx: I delivered it. From… I didn't ask. To dock nine. I signed here, I left, and that was that. Nice weather, isn't it?
+kai: Do you know what's inside?
+nyx: I don't look. It's what I'm known for. Three years delivering boxes and I haven't opened a single one.
+juno: But.
+.gap
+nyx embarrassment: But I don't need to open them. I see heat. It's not my fault, it just shows.
+nyx: Almost every box is cold. There are people who send the saddest things.
+juno: And this one?
+* Nyx puts both hands together, the way you do to hold water.
+nyx: Like this. More or less. And it turned over.
+kai fear: What do you mean, it *turned over*?
+nyx: Like when you're woken up and it's still early.
+.gap
+nyx sadness: I signed the delivery. I didn't say anything. It wasn't my box.
+* Everybody looks at the box. The box purrs.
+nyx: What's for dessert?
+
+# hum
+kai: Is that you?
+juno: I don't hum.
+fourteen: There is a launch adrift. With curtains. Inside there is somebody who sleeps and sings.
+kai: At the same time?
+fourteen: Quite in tune.
+[with:caelis]
+  caelis fear: That note.
+  kai: What about it?
+  caelis: …Nothing. It can't be.
+[end]
+
+# curtains stop
+* Fourteen wakes her without anybody having to get off. Silver hair up in a braid, skin crossed with veins of gold, and a purple cape without a single crease. She is sitting very straight, with a cardboard box on her lap.
+celestia: …and everything else.
+.gap
+celestia: Forgive me. Did I finish the sentence?
+kai: We didn't hear it start.
+celestia: So much the better. It was a long one.
+juno: What have you got in the box?
+celestia: Mail. What I haven't sent.
+kai: Is it a lot?
+celestia: One letter a year. The first one has fourteen pages. The second, nine. The one for year twenty already fits on one sheet. The one for year forty says, "It has rained."
+* She looks for it. She has them in order.
+celestia: Year sixty: "It has rained again."
+juno: And the last one?
+celestia: "Still here."
+.gap
+* She folds the box shut, carefully.
+kai: Who are they for?
+celestia: For my brother. One morning he closed, and I never heard him again. I have thought for a hundred and three years that it was because he died, and that the last thing I said to him was something rude.
+kai: What did you say?
+celestia sadness: To turn the music down.
+= board:celestia
+
+# party
+devourer complicity: Are you at a party?
+kai fear: That's mine. I said that.
+celestia surprise: It isn't mocking you.
+juno: What?
+celestia: It liked it. Of everything it has heard, that is what it liked best, and it has kept it to one side. It is…
+.gap
+celestia: Waiting. The way you wait for somebody to laugh.
+juno: A trap waits too.
+celestia: Yes.
+celestia: From outside it feels just the same. I'm sorry. That is what there is.
+[line5]
+  celestia: Somebody has answered it. It remembers. That had never happened to it before.
+[else]
+  [line4]
+    celestia: Somebody has answered it. It remembers. That had never happened to it before.
+  [end]
+[end]
+
+# row
+[A3 A5]
+  linden: That metal on your head. What's the cable made of?
+  setsu: Fiber.
+  linden: Fiber of what, sprout?
+  setsu: Live. Grade one. One meter does the work of six of copper. It doesn't break. If it breaks, it grows.
+  linden: It grows if you water it.
+  setsu: Yes.
+  linden: And who were you people watering?
+  .gap
+  setsu: The order said "live fiber." I asked what grade.
+  linden fury: And *nothing else*?
+  setsu: I asked what grade, cook.
+  .gap
+  setsu sadness: I didn't ask anything else, because they were going to tell me.
+[end]
+[B3 A5]
+  vashti: Now I know where I read it. Year eighty-eight. "The vessel *Good Hour* did not answer the order to stop. Fire was opened at 06:10. Four hundred and twelve people."
+  bram: Four hundred and eleven.
+  vashti: The archive says…
+  bram: One girl never got on. She had a fever. I checked.
+  vashti: "Order confirmed by sentinel B."
+  .gap
+  vashti fear: B.
+  bram: I asked for it twice. I said, "Repeat the order." They repeated it. In good handwriting.
+  vashti fury: And you fired!
+  bram: Yes, ma'am. They had already repeated it.
+[end]
+[A3 B5]
+  odile: Is it next month already?
+  eventide: A little early. Sorry.
+  odile: Then let's begin. A ship asked me for a pearl. I said nine thousand. They said four. I said eight. Eleven minutes like that. It's a good time; it's almost a record. They accepted at seven. I said "done," and by then nobody was answering.
+  odile sadness: Eleven minutes.
+  eventide: It wasn't the eleven minutes.
+  odile: Of course it was the eleven minutes.
+  eventide: They called me. While you were wondering about eight. They asked me whether they were going to make it home.
+  odile: And what did you tell them?
+  eventide sadness: It's just that I always answer.
+  odile fury: I would have *given* it to them! At minute twelve, I would have…!
+[end]
+[B3 B5]
+  imani: I asked House Joric for help on a Monday. There were sixty people, in a place that I can't say. You answered: "Received. We leave on Tuesday."
+  bram: I remember the report.
+  imani: On Wednesday you answered: "We leave on Tuesday."
+  bram: The supplies had to be counted. There's a form. You can't leave without the form.
+  imani: How many supplies were there?
+  bram sadness: …The same as on Monday.
+  imani: You got there on Thursday. With food for sixty. You had me sign for it. I have the receipt. It says "delivered."
+[end]
+
+# answer stop
+* You are flying, and they can all hear you.
+{
+>play:juno sadness: I signed a paper once. I knew what it didn't say. I signed it anyway. | row=truth
+>play:kai sadness: An alarm went off on me once, and I switched it off. I always say I didn't hear it. I heard it. | row=truth
+>play:juno neutral: Not here. Not now. Everybody to their stations. | row=cover
+>play:kai laughter: Hey, hey. Who wants dinner? | row=cover
+>: - | row=on
+}
+
+# truth
+[A3 A5]
+  = linden+1 setsu+1
+[end]
+[B3 A5]
+  = bram+1 vashti+1
+[end]
+[A3 B5]
+  = odile+1 eventide+1
+[end]
+[B3 B5]
+  = bram+1 imani+1
+[end]
+.gap
+other surprise: …
+.gap
+[A3 A5]
+  linden: Does it hurt when it's cold?
+[end]
+[B3 A5]
+  vashti: What was the girl's name?
+[end]
+[A3 B5]
+  odile: Did they say anything else?
+[end]
+[B3 B5]
+  imani: Did you eat anything yourself, that Thursday?
+[end]
+
+# cover
+.gap
+fourteen: Two doors have closed. In two different corridors.
+.gap
+fourteen: It has worked.
+
+# goon
+[A3 A5]
+  = linden-1 setsu-1
+[end]
+[B3 A5]
+  = bram-1 vashti-1
+[end]
+[A3 B5]
+  = odile-1 eventide-1
+[end]
+[B3 B5]
+  = bram-1 imani-1
+[end]
+.thud
+fourteen: They have run out of things to say. It is not the same as finishing.
+
+# alone stop dim
+[play:kai]
+  * {K} has gone to bed. {J} stays in the seat, in the dark, with the line open.
+  juno: Are you still there?
+  contact: Forty meters away. On the left.
+  juno: {K} snores.
+  contact: I know. The first night I thought it was the engine. I was going to warn you.
+  * She laughs. She covers her mouth, so as not to wake him.
+  .gap
+  juno: If we get out of here, where are you going?
+  contact: I have been behind you for so long that I had not thought about it.
+  juno: You're beside us.
+  .gap
+  contact: …Yes. Now I go beside you.
+[else]
+  * {J} has gone to bed. {K} stays in the seat, in the dark, with the line open.
+  kai: Do you have any brothers or sisters?
+  contact: I had a house with sixty people. In the morning there was a line for the bathroom.
+  kai: And what number were you?
+  contact: Fifty-eight.
+  kai laughter: Cold water, always!
+  contact: Always.
+  .gap
+  contact sadness: Today I would give it to anybody. The hot water.
+  * {K} looks at the shower, at the end of the corridor. He says nothing. The next day there is a towel in the airlock, beside the cup.
+[end]
+
+# mess stop dim
+[A5]
+  * Night. Setsu is kneeling in front of the box, with a screwdriver. The lid has moved by the width of a finger. There is light coming out of the crack.
+  juno fear: Nobody touch it.
+  setsu: My House is building a machine. It eats. I know what it eats. I thought this was the same thing, and that it was better if I was the one who opened it.
+  juno: And is it the same?
+  * She puts one eye to the crack. She stays like that for a very, very long time.
+  setsu: No. There's a door.
+  kai: Inside the box there's a *door*?
+  setsu: A small one. Closed.
+  .gap
+  setsu surprise: It's closed from the inside.
+  * She puts the lid back. She tightens the screws one by one, and the last one gets half a turn less.
+  kai: That one's loose.
+  setsu: Yes.
+  setsu: In case somebody wants to come out.
+[else]
+  * {K} is looking for a napkin. He finds a folder.
+  kai: "Bram. Has slept with his back to the door since day eight." "Lisa Park. Asks twice about what she already knows, to see if they give her the same answer." "{J} Marrow. Corrects out of fear."
+  .gap
+  kai: "{K} Marrow. Always answers. Leaves the corridor light on and says that he forgot."
+  * Imani is in the doorway.
+  kai fury: Who do you send this to?
+  imani: To my office. It's what we do. You write down what people are like, so that you can look after them.
+  juno: And who else reads it?
+  * She takes the folder. She closes it. She opens it. She closes it again.
+  imani sadness: I wrote one like this once. About some very private neighbors. How they lined up for the bathroom. What day they took the rugs out.
+  .gap
+  imani: It's the best one I've ever written. You could see them. You could see them *perfectly*.
+  * The line was open. On the visor, Contact doesn't move.
+  contact sadness: …
+  .cut
+  * Imani tears out the pages, one by one, and drops them in the soup.
+  kai: The soup!
+  imani: It's rice paper. They taught me to do it like this.
+  .gap
+  imani: I don't know why I didn't find that strange.
+[end]
+
+# morning stop
+[A5]
+  [index=burned]
+    * In the morning Vashti leaves a napkin in front of the two of them, and goes away without a word. There is something drawn on it.
+    kai embarrassment: …
+    juno fear: She knows.
+  [else]
+    vashti: I do not quote until I have two sources.
+    * She leaves a napkin on the table.
+    [box=hero]
+      * Somebody has drawn a boat on it with a finger, in salt.
+    [end]
+    [box=heroine]
+      * Somebody has corrected an R on it.
+    [end]
+    [box=captain]
+      * Somebody has written something on it in very square handwriting.
+    [end]
+    vashti: Now I have two.
+    juno fear: Have you told anybody?
+    vashti sadness: Once I waited until I was sure, and twenty-six students left without some letters that I had in a drawer. I promised myself that I would never wait again.
+    .gap
+    vashti: I am sure. And I am waiting. I do not know what is wrong with me.
+    kai: It got misfiled on us.
+    vashti: You must be the ones to say it, children. If a book says it, it does not count.
+  [end]
+[else]
+  juno: We're two degrees off.
+  eventide: Sorry.
+  juno: Did you change the heading? *You*?
+  eventide: The other way went well for you. In almost all of them.
+  .gap
+  eventide sadness: But you didn't go by the launch with the curtains, and she went on singing.
+[end]
+
+# dinner stop
+* Dinner. They are all there, for once. Celestia, who has been given a seat, folds her napkin in four. The visor in the galley turns on.
+* It had never called at dinner time before.
+[years=hidden]
+  [play:kai]
+    devourer neutral: We've known for five minutes, and we're already deciding who else gets to.
+  [else]
+    devourer sadness: It'll still be a hundred and three tomorrow.
+  [end]
+  .gap
+  * Nobody moves. One by one, they look at the two of them.
+  [with:odile]
+    odile: You knew?
+  [end]
+  [with:bram]
+    bram: You knew?
+  [end]
+  juno: …Yes.
+  [with:odile]
+    odile: Since when?
+  [end]
+  [with:bram]
+    bram: Since when?
+  [end]
+  kai embarrassment: Since before dinner.
+  * A spoon is put down beside a plate, very straight. It makes no noise.
+  [with:hask]
+    = hask-3
+  [end]
+  [with:tikka]
+    = tikka-3
+  [end]
+  [with:thread]
+    = thread-3
+  [end]
+  [with:ivo]
+    = ivo-3
+  [end]
+  [with:linden]
+    = linden-3
+  [end]
+  [with:odile]
+    = odile-3
+  [end]
+  [with:bram]
+    = bram-3
+  [end]
+  [with:caelis]
+    = caelis-3
+  [end]
+[end]
+[years=quiet]
+  [play:kai]
+    devourer neutral: We've known for five minutes, and we're already deciding who else gets to.
+  [else]
+    devourer sadness: It'll still be a hundred and three tomorrow.
+  [end]
+  .gap
+  fourteen: I left the gap blank. You have all seen it. Nobody asked.
+  .gap
+  * They are right, and so are the others, and it shows.
+  = all-1/fourteen/other
+[end]
+[years=told]
+  [play:kai]
+    devourer sadness: I don't want them reading it alone.
+  [else]
+    devourer: Every digit.
+  [end]
+  .gap
+  [with:odile]
+    odile: Right. We've already been told that.
+  [end]
+  [with:bram]
+    bram: Yes. We've already been told that.
+  [end]
+  * And dinner goes on. On the visor it seems a little lost for words. Or it looks that way.
+  = all+1
+[end]
+.gap
+* It doesn't hang up. In front of everybody, it says its own one, the one it likes best.
+devourer complicity: Are you at a party?
+.ring line6
+[line6]
+  = gap6=true
+  [play:kai]
+    kai embarrassment: …Sort of. There's soup.
+    devourer fear: Is that allowed?
+    .gap
+    * Nobody knows what to say. Whoever cooked looks at the pot. Looks at how much is left.
+    celestia fear: It's really asking.
+    juno: Hang up, {K}.
+    .cut
+  [else]
+    juno: It isn't a party. It's dinner.
+    devourer: Is anybody waiting for you?
+    juno embarrassment: They're *all* here. Don't ask me that with everybody here.
+    .cut
+    * {K} stops chewing. He looks at the visor. He looks at his sister.
+    kai fear: What do you mean, "don't ask me that"? How many *times* has it asked you?
+  [end]
+[else]
+  * The whole table listens to the soup boil. After a while, it goes dark.
+  .cut
+[end]
+
+# brother stop
+* They meet in the corridor. Both of them stand very straight.
+celestia: Brother.
+caelis: Sister. You look well.
+celestia: Thank you. You look the same.
+caelis: For me it's been a month.
+celestia: For me, somewhat longer.
+* They shake hands. They shake *hands*.
+kai: I think that's a hug.
+juno: That's the signing of a contract.
+.cut
+celestia: Would you pass me the bread, if you'd be so kind?
+caelis: With great pleasure.
+celestia: Thank you so very much.
+caelis: Not at all.
+celestia: Always so…
+.gap
+* She drops the bread. The gold on her face has lit up.
+celestia fury: YOU CLOSED!
+.thud
+celestia fury: I asked you to turn the music down and you *closed*! In my face! A hundred and three YEARS! I have buried forty-one ambassadors thinking that I had killed you with something RUDE!
+caelis fury: IT WAS MY SONG!
+celestia fury: IT WAS AWFUL!
+caelis fury: I KNOW!
+.gap
+* They are both on their feet, crying, and breathing at the same time.
+celestia sadness: …How did it go?
+.gap
+* Caelis hums it. It is the note from the launch. She had been falling asleep with it for a century.
+
+# others stop
+celestia: Has nobody here heard a note like this one?
+* Nobody has. She goes to bed, and she can be heard singing all over the ship.
+fourteen: Do I tell her that we can hear her?
+kai: No.
+.cut
+[with:vashti]
+  vashti: In year thirty there was no winter. It is documented.
+  celestia: We burned the chairs.
+  vashti: The archive says that it was mild.
+  celestia: That would be somebody who had chairs.
+[end]
+[with:nyx with:odile]
+  odile: Where's my key?
+  nyx: It's round your neck.
+  odile: *Now.*
+[end]
+[with:leandro with:lisa]
+  leandro: Is it true that in your day people used to embrace on station platforms?
+  lisa: Yeah. And then you'd miss the train.
+  leandro sadness: That was not in there.
+[end]
+
+# threshold stop
+emergency: THIS IS THE THRESHOLD EMERGENCY ROOM. I AM STILL ON DUTY. REQUESTING RELIEF.
+kai surprise: Threshold? That's *home*!
+fourteen: It was. The signal comes from inside what is following us.
+.gap
+.gap
+contact: It swallowed it a long time ago. The whole room, with the light on.
+juno: Is she alive?
+contact: She is standing. She has not sat down in all this time.
+* Fourteen raises a hand to the staples.
+fourteen: I know that voice. I do not know what from. I do not like not knowing what from.
+
+# backleandro
+leandro: A dignified ending. Does it happen often?
+
+# backvarga
+varga: One down. Own ship. Permission to repeat.
+
+# backnyx
+nyx: Well, it wasn't that way. I'm not saying anything.
+
+# backcelestia
+celestia: Easy. Breathe. Next time, a little to the left.
+
+# backfourteen
+fourteen: 14:27. There are the same number of us. I counted again, for fun.
+`);
+
   // What those who come aboard from the third chapter on say in flight (src/story/flight.js, and docs/propuestas/guion-en-vuelo.md, where it comes from).
   const CREW = {
     bloomstrider: {
@@ -2451,11 +3967,11 @@ lisa complicity: But it isn't Tuesday. Good.
   const STAR = [['lisa-park', 'surprise', 'Has that always been there?'], ['hero', 'neutral', 'The star?'], ['lisa-park', 'surprise', '…There are more?']];
 
   // The chapters written with script.js, from the third on: for their portraits (screens/story.js) and for the languages (scripts/textos.mjs).
-  const SCRIPTS = { 3: THREE, 4: FOUR, 4.5: HYDROS };
+  const SCRIPTS = { 3: THREE, 4: FOUR, 4.5: HYDROS, 5: FIVE, 6: SIX };
 
   // What the player has decided, in order, to be looked at on the pause as a tree. Only what is already behind: nothing here says what is still to come, what each thing brought or whether it was right.
   // A branch is [value, words]. `asked`: who was there. `rare`: a branch that nobody has told the player about, so it is a question mark until it is taken.
-  const CHAPTERS = { 1: ['One', 'One Box'], 2: ['Two', 'Dead Reckoning'], 3: ['Three', 'A Name for It'], 4: ['Four', 'Day One'], 4.5: ['Four and a Half', 'Fumes'] };
+  const CHAPTERS = { 1: ['One', 'One Box'], 2: ['Two', 'Dead Reckoning'], 3: ['Three', 'A Name for It'], 4: ['Four', 'Day One'], 4.5: ['Four and a Half', 'Fumes'], 5: ['Five', 'The Signature'], 6: ['Six', 'A Favor'] };
   const chapters = () => Object.keys(CHAPTERS).map(Number).sort((a, b) => a - b);
   // «Chapter Three», and its title.
   const headOf = n => [lang.tr('Chapter {n}', { n: CHAPTERS[n][0] }), CHAPTERS[n][1]];
@@ -2479,6 +3995,17 @@ lisa complicity: But it isn't Tuesday. Good.
     { id: 'cousin', chapter: 4, hour: '23:31', title: () => lang.tr('The box of the Prosperity'), asked: 'lisa-park', took: S => S.flags.cousin, ways: () => [['plugged', lang.tr('Plugged it in')], ['left', lang.tr('Left it alone')]] },
     { id: 'beacon', chapter: 4.5, hour: '14:27', title: () => lang.tr('Two credits'), asked: 'contact-holo', took: S => S.flags.beacon, ways: () => [['picked', lang.tr('Went down for it')], ['left', lang.tr('Left it calling')]] },
     { id: 'fifth', chapter: 4.5, hour: '14:27', title: () => lang.tr('Two portals'), asked: 'static', took: S => S.ways[5], ways: () => [['A', lang.tr('Floating archive')], ['B', lang.tr('Garden in orbit')]] },
+    { id: 'signature', chapter: 5, hour: '14:27', title: () => lang.tr('Whose signature it is'), asked: 'synthetic', took: S => S.ways[5] === 'A' ? S.flags.signature : undefined, ways: S => [['blamed', lang.tr("Somebody else's")], ['shared', lang.tr('Both of ours')], ['quiet', quiet()]] },
+    { id: 'index', chapter: 5, hour: '14:27', title: () => lang.tr('The index'), asked: 'contact-holo', took: S => S.flags.index, ways: () => [['burned', lang.tr('Burned it')], ['whole', lang.tr('Left it whole')]] },
+    { id: 'promise', chapter: 5, hour: '14:27', title: () => lang.tr('A door, further on'), asked: 'thornbind-holo', took: S => S.flags.promise, ways: () => [['yes', lang.tr('Promised to close it')], ['no', lang.tr('Refused')], ['quiet', quiet()]] },
+    { id: 'whoami', chapter: 5, hour: '14:27', title: () => lang.tr('A question he owes'), asked: 'contact-holo', took: S => S.flags.whoami, ways: () => [['asked', lang.tr('Asked it')], ['no', lang.tr('Kept it')], ['quiet', quiet()]] },
+    { id: 'line5', chapter: 5, hour: '14:27', title: () => lang.tr('An open line'), asked: 'devourer-holo', took: S => S.flags.line5, ways: CALL },
+    { id: 'sixth', chapter: 5, hour: '14:27', title: () => lang.tr('Two portals'), asked: 'static', took: S => S.ways[6], ways: () => [['A', lang.tr('A very polite beacon')], ['B', lang.tr('A favor')]] },
+    { id: 'varga', chapter: 6, hour: '14:27', title: () => lang.tr('A hundred and twelve'), asked: 'solari', took: S => S.flags.varga, ways: () => [['paid', lang.tr('Gave the best thing on board')], ['kept', lang.tr('Kept it')]] },
+    { id: 'beam', chapter: 6, hour: '14:27', title: () => lang.tr('Somebody is home'), asked: 'static', took: S => S.flags.beam, ways: () => [['off', lang.tr('Turned it off')], ['on', lang.tr('Left it on')]] },
+    { id: 'capsule', chapter: 6, hour: '14:27', title: () => lang.tr('It is not for you'), asked: 'contact-holo', took: S => S.flags.capsule, ways: () => [['open', lang.tr('Opened it')], ['shut', lang.tr('Did not look')]] },
+    { id: 'row', chapter: 6, hour: '14:27', title: () => lang.tr('Over the intercom'), asked: 'synthetic', took: S => S.flags.row, ways: () => [['truth', lang.tr('Said their own')], ['cover', lang.tr('Changed the subject')], ['on', lang.tr('Let it go on')]] },
+    { id: 'line6', chapter: 6, hour: '14:27', title: () => lang.tr('At dinner time'), asked: 'devourer-holo', took: S => S.flags.line6, ways: CALL },
   ];
   const faceFor = (S, a) => typeof a === 'function' ? a(S) : a === 'other' ? other(S.me) : a;
   const paths = S => STEPS.flatMap(q => { const took = q.took(S); return took == null ? [] : [{ id: q.id, chapter: q.chapter, hour: q.hour, title: q.title(S), asked: faceFor(S, q.asked), ways: q.ways(S).map(([v, say]) => ({ say: v === q.rare && v !== took ? null : say, on: v === took })) }]; });
@@ -2797,6 +4324,7 @@ tikka: Well. Once more.
   exports.DREAM = DREAM;
   exports.DUOS = DUOS;
   exports.FITTED = FITTED;
+  exports.FIVE = FIVE;
   exports.FLIGHT = FLIGHT;
   exports.FOUR = FOUR;
   exports.GESTURES = GESTURES;
@@ -2808,6 +4336,7 @@ tikka: Well. Once more.
   exports.PLACES = PLACES;
   exports.SCRIPTS = SCRIPTS;
   exports.SHORT = SHORT;
+  exports.SIX = SIX;
   exports.STAR = STAR;
   exports.THREE = THREE;
   exports.TWINS = TWINS;
