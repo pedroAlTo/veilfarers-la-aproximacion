@@ -1,6 +1,6 @@
 # Veilfarers Survivors: The Approach (0.69)
 
-Juego de naves en 2D con exploración y mejoras al estilo de *Vampire Survivors*. Se juega en local. **Los textos del juego están en inglés, y en español todo menos la historia**; esta documentación, en español. Está previsto que salga también en español, polaco, alemán, francés y japonés.
+Juego de naves en 2D con exploración y mejoras al estilo de *Vampire Survivors*. Se juega en local. **El juego está en inglés y en español**, con la historia incluida; se cambia en la portada. Está previsto que salga también en polaco, alemán, francés y japonés. Esta documentación, en español.
 
 ## Jugar
 
@@ -88,11 +88,11 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 | `src/story/` | El guion que se juega: personajes, capítulos, frases en vuelo y charlas del taller. Para cambiar un diálogo se toca solo aquí |
 | `src/draw/` | Dibujo con WebGL2: naves, enemigos, energía, fuego, paredes, luces e iconos |
 | `src/screens/` | Título, taller, colección, mejoras, marcador, avisos, pausa y mando |
-| `src/lang/` | Los idiomas: el motor y una tabla por cada uno. El juego está en inglés; el español, hecho menos la historia (borrador); polaco, alemán, francés y japonés, preparados y vacíos |
+| `src/lang/` | Los idiomas: el motor y una tabla por cada uno. Inglés y español, enteros (el español, borrador por corregir); polaco, alemán, francés y japonés, preparados y vacíos |
 | `src/controls/`, `src/sound/`, `src/styles/` | Mando y teclado, sonido, estilos |
 | `src/art/` | Dibujos ya recortados. Los escriben `scripts/cut.py` y, los de la fase lateral, `scripts/modules.py`, y, los jefes por piezas, `scripts/rigs.py`, y los adornos de los muros, `scripts/walls.py`; los cañones láser de las regiones, `scripts/cannons.py`; la miel y las abejas, `scripts/honey.py`; los tentáculos (panal, carne y lava), `scripts/stalk.py`; los carámbanos, `scripts/icicle.py`; la avenida del eclipse y su templo, `scripts/avenue.py`; el hielo, la forja, la colmena y el desguace con su gancho, `scripts/yards.py`; las dos fases que toman el dibujo de otra con otros colores, `scripts/dress.py`; la garganta de carne, `scripts/gullet.py`; la ciudad del cielo, `scripts/cenit.py`; las espinas de lava, `scripts/spine.py`; las naves que alabean, `scripts/wings.py`; los mid-bosses, `scripts/midboss.py`; los retratos del visor, `scripts/comms.py` |
 | `art/` | Láminas, naves, entornos e iconos originales |
-| `docs/propuestas/` | Ideas por aprobar y guiones; también lo encargado para más adelante, como la fase del desierto de cristal (`fase-desierto-de-cristal.md`), y el prompt con el que se generó la canción del menú (`cancion-del-menu.md`). De ahí, en el juego están los capítulos 1 a 6, Hydros Prime y las frases en vuelo. `guion-historia.md` es el borrador del modo historia, para que lo edite el autor, `guion-capitulo-1.md` a `guion-capitulo-8.md` la historia entera en español, con `guion-hydros-prime.md` entre el 4 y el 5 y `guion-finales.md` con los tres finales, para corregirlos (el juego lleva el mismo texto en inglés hasta Hydros Prime; del 5 en adelante no están dentro), `guion-personajes.md` las fichas de los personajes y el tono y `guion-en-vuelo.md` lo que dice cada uno durante la partida |
+| `docs/propuestas/` | Ideas por aprobar y guiones; también lo encargado para más adelante, como la fase del desierto de cristal (`fase-desierto-de-cristal.md`), y el prompt con el que se generó la canción del menú (`cancion-del-menu.md`). De ahí, en el juego está la historia entera y las frases en vuelo. `guion-historia.md` es el borrador del modo historia, para que lo edite el autor, `guion-capitulo-1.md` a `guion-capitulo-8.md` la historia entera en español, con `guion-hydros-prime.md` entre el 4 y el 5 y `guion-finales.md` con los tres finales, para corregirlos (el juego lleva el mismo texto, en español y en inglés), `guion-personajes.md` las fichas de los personajes y el tono y `guion-en-vuelo.md` lo que dice cada uno durante la partida |
 | `docs/imprimir/` | Para revisar en papel: en `pdf/`, el guion en español (completo, hasta el 7, o hasta el 8 sin los finales), el árbol de decisiones y las hojas de jefes, todos con sitio para escribir; al lado, lo que hace falta para rehacerlos |
 | `docs/objetos/` | Lista de todo lo que se recoge y se mejora, con lo que hace, cuándo no hace nada y en qué se gasta (abrir `index.html`). La escribe `npm run objetos` con los datos del juego |
 | `docs/evoluciones/` | Kit para diseñar armas, módulos y evoluciones (abrir `index.html`). No forma parte del juego |
@@ -111,9 +111,9 @@ Naves del autor con alabeo, nuevas o para cambiar el dibujo de una: `python3 -I 
 
 `node tests/bot.js 1 8 1 1 vanguard`: el piloto automático juega las semillas 1 a 8. Con el cuarto número a 0 elige las mejoras al azar; el último dato es la nave.
 
-**Textos e idiomas.** Todo lo que se lee en una pantalla se escribe dentro de `tr('…')`, con la frase entera. `npm run textos` cuenta lo que falta en cada idioma y `npm run textos es` prepara su tabla para rellenarla. **El español está hecho menos la historia:** se pone en *Developer → Language → Español* y se corrige en `src/lang/es.js`. Un texto nuevo necesita también su frase en español, o `npm test` avisa. Si una misma palabra inglesa es dos cosas, se separan con una nota que no se ve: `tr('Open§region')`. Para ver qué se escapa y si cabe, *Developer → Language → Test*. Los detalles, en [HANDOVER.md](HANDOVER.md), en *Idiomas*.
+**Textos e idiomas.** Todo lo que se lee en una pantalla se escribe dentro de `tr('…')`, con la frase entera. `npm run textos` cuenta lo que falta en cada idioma y `npm run textos es` prepara su tabla para rellenarla. **El español está entero:** se elige en la portada y se corrige en `src/lang/es.js`. Un texto nuevo necesita también su frase en español, o `npm test` avisa. Si una misma palabra inglesa es dos cosas, se separan con una nota que no se ve: `tr('Open§region')`. Para ver qué se escapa y si cabe, *Developer → Language → Test*. Los detalles, en [HANDOVER.md](HANDOVER.md), en *Idiomas*.
 
-Un objeto nuevo necesita su dibujo en `src/draw/`. Si le falta, la partida sigue y el error sale en la consola del navegador; la imagen ya no se congela.
+Un objeto nuevo necesita su dibujo en `src/draw/`. Si le falta, la partida sigue y el error sale en la consola del navegador; la imagen ya no se congela. Si al navegador se le cae la tarjeta gráfica (pantalla en blanco), el juego se pone en pausa y se vuelve a pintar solo (`src/draw/stage.js`).
 
 ## Origen
 

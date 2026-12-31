@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.71.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.72.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con quince escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), 24 mid-bosses del autor repartidos por fases laterales y regiones (0.64.0), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 96 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), el modo historia completo (ocho capítulos, Hydros Prime y tres finales), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -15,7 +15,7 @@ No se cambian sin que lo pida.
 **Qué es**
 - Fusión de juego de naves y *Vampire Survivors*, en 2D. Es un proyecto aparte del VTT.
 - Se juega en local con doble clic, sin servidor. No se sube a Netlify.
-- **El juego está en inglés.** La documentación y el trato con el autor, en español. **Saldrá en seis idiomas:** inglés, español, polaco, alemán, francés y japonés (autor, 30-12). **El español ya está hecho menos la historia (0.61.0)**, como borrador, y de momento solo se pone desde *Developer*. Los otros cuatro, preparados y vacíos. Ver «Idiomas».
+- **El juego está en inglés y en español.** La documentación y el trato con el autor, en español. **Saldrá en seis idiomas:** inglés, español, polaco, alemán, francés y japonés (autor, 30-12). **El español ya está entero, con la historia (0.72.0)**, como borrador para que lo corrija el autor: se elige en la portada, y sale solo si el navegador está en español. Los otros cuatro, preparados y vacíos. Ver «Idiomas».
 - **Ordenado en carpetas**, tanto el código como el juego terminado. Nada de meterlo todo en un HTML (sustituye al `juego.html` único de antes).
 - Quiere pasarlo a Godot y venderlo en Steam. No empezar el paso sin que lo pida.
 
@@ -379,9 +379,21 @@ Entre dos corrientes hay ahora un tramo en calma; unas se abren por el medio (`g
 - **Peces, pájaros y luciérnagas:** `src/draw/fauna.js`. **Lava y reflejos:** `src/draw/strip-light.js`.
 - **Solo en las fases laterales.** Las regiones normales de hielo, piedra, bosque y agua siguen como estaban.
 
+## El español de la historia, y la pantalla en blanco (0.72.0)
+
+**La historia se lee en español dentro del juego**, con todo lo demás. Los detalles, en «Idiomas». Medido en el navegador con el visor de verdad, a 1280 × 720: caben los 4 428 textos; el único que roza el borde llega igual de lejos en inglés. Las comillas de la ficha de Kai y Juno siguen al idioma (« »).
+
+**La pantalla en blanco (autor, 31-12):** «it starts with a white screen and I can't see anything», con el icono de lienzo roto de Chrome; «al resetear el navegador funciona bien». **No era la historia:** al navegador se le había caído el proceso que habla con la tarjeta gráfica, y con él se pierde *todo* lo pintado en un lienzo, no solo la luz: las naves, los muros y los iconos se recortan una vez, al arrancar. El juego seguía, sin imagen, hasta reiniciar.
+
+- **`src/draw/stage.js`** envuelve la vista. Si la imagen se pierde, la partida se pone en pausa y sale un aviso; cuando el navegador devuelve la tarjeta, se vuelven a hacer los dibujos y la vista (mapa descubierto, cámara, nave y calidad se conservan) y se sigue donde estaba. Las pantallas no se enteran: el objeto `view` es el mismo. Por eso **un módulo de `src/draw` no debe guardar dibujos fuera de lo que crean `createArt` y `createView`**; si lo hace, tiene que poder olvidarlos, como `forget()` en `pictures.js`.
+- Si en 20 s no vuelve, el aviso pide cerrar el navegador entero y abrirlo otra vez. No se recarga la página sola: una partida libre no se guarda.
+- **Probado** matando de verdad el proceso gráfico del navegador en mitad del capítulo 3, en desarrollo y en el juego terminado abierto con doble clic: antes, los 1 405 lienzos grandes se quedaban vacíos; ahora vuelven todos y la partida continúa. **Sin probar** en una tarjeta real, ni por qué se le cayó al autor: medida la memoria, la historia gasta lo mismo que la partida libre. Si le vuelve a pasar, hay que mirar cuánto lleva jugando y qué más tiene abierto.
+
+**Borrar el progreso borra también la historia** (`tales.wipe()` en `src/screens/story.js`; `tests/reset.test.js`). Antes se llevaba las fichas, el banco y los finales, pero la partida guardada se quedaba. Al hacerlo se vio que la pregunta en español enseñaba un hueco sin rellenar: un hueco dentro de otro no vale, y `tests/lang.test.js` ya lo vigila.
+
 ## El final de la historia: capítulo 8, los tres finales y las dos canciones (0.71.0)
 
-Tercera y última entrega de «Vamos a acabar la historia y meterla en el juego». **La historia se puede jugar entera, del capítulo 1 a cualquiera de los tres finales.** Falta su español dentro del juego (hoy está en los documentos).
+Tercera y última entrega de «Vamos a acabar la historia y meterla en el juego». **La historia se puede jugar entera, del capítulo 1 a cualquiera de los tres finales.** Su español está dentro del juego desde la 0.72.0.
 
 **Las canciones del autor (31-12):** «Louder than the dark (la que irá al inicio del juego) y The harmony in dissonance créditos finales». Puestas: `MENU` y `CREDITS` en `src/data/music.js`, con el bucle en `src/data/loops.json`. El taller y las pantallas que salen a mitad de partida siguen con *Alien Abduction* (`INTERLUDE`), para que una letra cantada no compita con lo que se lee. Origen y licencia, en `docs/licencias/canciones.txt`.
 
@@ -1164,7 +1176,7 @@ Pedida por el autor punto por punto. Entre paréntesis, dónde se ajusta.
   - *Poder de la nave:* se carga con las bajas y tiene **su propio botón** (X o Mayús; X o RT en el mando; el botón pequeño en pantalla), aparte del disparo cargado. Lo que está anclado al suelo no se deja arrastrar.
   - *Pasivas:* daño y crítico, cadencia, velocidad, reparación, casco y blindaje (quitan parte de cada golpe, hasta un 40 %) y escudos (cada dos celdas de más, un golpe más, hasta tres, y vuelve antes: hasta 36 s). El daño va suavizado (`soft`) para que una nave muy mejorada no barra la fase. Cuánto pesa cada cosa es decisión mía.
 - **Disparo (fase lateral):** Intro, Espacio o A dispara; mantenerlo carga el especial, distinto en cada nave (`src/data/lane-shots.js`, reglas en `src/rules/lane-shots.js`).
-- **Reset progress**, en la portada: borra naves, taller, núcleos, misiones y marcas, con confirmación. **Es provisional**: el autor dirá cuándo quitarlo (`wipeask`/`wipe` en `main.js`, `title.js`, `log.wipe`).
+- **Reset progress**, en la portada: borra naves, taller, núcleos, misiones, marcas y, desde la 0.72.0, **la historia** (la partida guardada, a quién llevas y los nombres; el autor: «reseting does not reset the story»), con confirmación. Quedan el idioma, el volumen, el mando y la imagen. **Es provisional**: el autor dirá cuándo quitarlo (`wipeask`/`wipe` en `main.js`, `title.js`, `log.wipe`).
 
 ## Dirección de arte (0.21)
 
@@ -1495,7 +1507,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - **Plan del autor antes de Godot (24-12).** Hecho en la 0.20: fase lateral y jefes. Las oleadas están bien como están: no añadir más. **Arte (0.21):** revisión aplicada. La dirección de arte está cerrada desde la 0.22.1; ahora el autor rehace las naves con ese estilo.
 - **Evaluar la 0.23.0 con el autor:** si el arranque sin taller es demasiado duro, si los once jefes por piezas agobian lo justo. Quitar *Reset progress* cuando lo diga.
 - Los textos de desbloqueo de naves que nombran a un jefe cuentan por región, así que valen con cualquiera de los dos.
-- **Modo historia:** el autor tiene la historia entera en papel, en español, para corregirla. **Pidió meterla en el juego (31-12).** Dentro está entera (0.71.0). Falta: su español en el juego, y que quien ya despertó siga despierto en la siguiente vuelta.
+- **Modo historia:** el autor tiene la historia entera en papel, en español, para corregirla. **Pidió meterla en el juego (31-12).** Dentro está entera (0.71.0) y en español (0.72.0). Lo que corrija a mano se pasa a `src/lang/es.js` y a los documentos, y el inglés de `src/story/` se cambia para que siga a su texto. Falta que quien ya despertó siga despierto en la siguiente vuelta.
 - **Arte de las naves:** las 72 antiguas ya están reemplazadas (0.34.0), pero el autor volverá a mandar las que tienen mal la animación. Su idea: «ir coleccionando y desbloqueando naves haciendo cosas especiales».
 - **Sonidos:** el autor los irá asignando con `docs/sonidos` y devolverá la lista; se aplica con `node scripts/sounds.mjs <lista.json>`.
 - **Naves con condición propia:** el autor dirá qué hay que hacer para descubrir algunas.
@@ -1552,9 +1564,9 @@ Inventos míos, por mirar (cada guion acaba con su lista): para qué sirve la ca
 - Siguen solo en inglés lo que dicen los demás en vuelo (`guion-en-vuelo.md`) y las charlas de siempre del taller (`src/story/bench.js`).
 - **El autor corregirá los capítulos 1 a 3 en español;** el inglés del juego se rehace a partir de lo que devuelva.
 
-### Idiomas (preparado en la 0.60.0; español sin la historia en la 0.61.0)
+### Idiomas (preparado en la 0.60.0; español en la 0.61.0 y, con la historia, en la 0.72.0)
 
-El juego irá en **inglés, español, polaco, alemán, francés y japonés**. El autor pidió «Preparar los idiomas» (0.60.0) y después «Traducir menús» (0.61.0). **La historia no se traduce todavía:** los textos en español de los capítulos van en los documentos, donde el autor los corrige, y no en el juego.
+El juego irá en **inglés, español, polaco, alemán, francés y japonés**. El autor pidió «Preparar los idiomas» (0.60.0) y después «Traducir menús» (0.61.0). **El 31-12 pidió poder revisar la historia también dentro del juego, en español:** entró en la 0.72.0. Los documentos siguen siendo el sitio donde la corrige.
 
 **Cómo funciona**
 - `src/lang/index.js` es el motor y `src/lang/<id>.js`, una tabla por idioma: `'texto en inglés': 'traducción'`. **La clave es el propio texto en inglés**, así que se escribe como siempre y no hay códigos que inventar. Lo que falta se ve en inglés.
@@ -1562,12 +1574,14 @@ El juego irá en **inglés, español, polaco, alemán, francés y japonés**. El
 - **Los números de los datos van aparte**: `+12 hull` y `+20 hull` son un solo texto, `+{1} hull`. `stat()` traduce lo que da un nivel, frase por frase. Los números y porcentajes se escriben como en cada idioma (`num`, `pct`).
 - **Los datos y el reparto** se traducen en su sitio con `dress(id)` (`src/screens/texts.js`), que guarda el inglés y lo devuelve. Un arma, nave o región nueva entra sola; **un tipo de texto nuevo hay que añadirlo a `LIST`** (la prueba avisa).
 - **La historia** se queda como está en `src/story/`. Lo que se ha dicho se guarda sin traducir en la partida, y se lee en el idioma que haya puesto (`words()` en `rules/tale.js`). Así el Devorador repite siempre la misma frase: se traduce una vez.
-- **El idioma** se guarda. La primera vez se mira el del ordenador. El botón de la portada **solo aparece cuando hay más de uno en `READY`** (`src/lang/index.js`); hoy, solo inglés.
+- **El idioma** se guarda. La primera vez se mira el del ordenador. El botón de la portada **solo aparece cuando hay más de uno en `READY`** (`src/lang/index.js`); hoy, inglés y español.
 - **Letras:** añadidos los signos polacos y franceses que faltaban (`latin-ext`), con `unicode-range` para que cada fichero sirva solo para lo suyo.
 
-**El español (0.61.0): 2 108 textos de 2 925.** Está todo menos la historia: menús, armas, módulos, evoluciones, naves, poderes, regiones, misiones y frases sueltas. **Es un borrador para que lo corrija el autor:** se cambia la frase en `src/lang/es.js` y listo.
-- **No está en `READY`**, porque la historia sigue en inglés y un idioma se ofrece entero. Para verlo: *Developer → Language → Español*; se queda guardado, y aparece en la portada un botón para volver a cambiarlo.
-- `tests/lang.test.js` exige que siga completo: **un texto nuevo en inglés necesita ya su frase en español**, salvo en la historia.
+**El español (0.72.0): los 6 641 textos.** Menús, armas, módulos, evoluciones, naves, poderes, regiones, misiones y la historia entera. **Es un borrador para que lo corrija el autor:** se cambia la frase en `src/lang/es.js` y listo.
+- **La historia (4 428 textos) no está traducida del inglés:** es lo que escribió el autor o se escribió con él en `docs/propuestas/guion-*.md`, emparejado frase por frase. Donde el inglés del juego y el documento no iban igual, manda el español del documento. Las frases en vuelo de la tripulación y los rótulos del árbol de decisiones, que solo existían en inglés, los he pasado yo.
+- **Tratamiento:** de tú y de vosotros. De usted hablan al jugador Bram, Leandro, Corvane y Okoro. Kai llama «vieja» a la nave. Fourteen dice «esta unidad» hasta que despierta.
+- **Está en `READY`** desde la 0.72.0: hay un botón en la portada, y con el navegador en español el juego empieza en español.
+- `tests/lang.test.js` exige que siga completo: **un texto nuevo en inglés necesita ya su frase en español**, también en la historia. La cursiva (`*así*`) puede caer en otra palabra.
 - **Nombres del autor, que se respetan:** los de sus veinte naves de casas, ancestros y facciones (*Palimpsesto, Atalaya, Filo Rojo, Diadema, Colmillo, Corola, Alción, Tenaza, Rastro, Urdimbre, Estela, Albor, Fiel*…), los de sus jefes (*Bastión IX, Sístole, Véspera, Dionea, Meridiano, Vespa real, Fosa, Almirante Rojo*), *Falla Glacial*, y los de armas y módulos que ya había en `docs/evoluciones/`.
 - **No se traducen:** las naves con matrícula (*VF-07 Tempest*, *USC Forge*), *Crimson Skarrh*, los nombres propios (*Threshold, Star-Eater, Prosperity, Hydros Prime, Quebranta*) y los linajes (*Ailuran, Kryllian, Celestiari*…).
 - **Vocabulario fijo:** *Hope*, Esperanza (como en el VTT); *cores*, núcleos; *gate tokens*, fichas de portal; *Slipstream*, la Corriente; *Wingmen*, Escoltas; *Reaper*, el Segador; *kill*, baja; *run*, partida; *reload*, recarga. El botón de la portada dice «Empezar» porque «Empezar partida» se salía del metal.
@@ -1575,7 +1589,7 @@ El juego irá en **inglés, español, polaco, alemán, francés y japonés**. El
 - **De paso, para que quepan los textos** (también en inglés): la ficha del hangar va algo más apretada, porque antes no cabía entera la de ninguna nave y ahora caben 82 de 96 en inglés y 62 en español (a las demás les falta una o dos líneas, y se desplazan); la de las evoluciones se cortaba en 57 de 86 y ya no; un nombre largo del taller baja de tamaño (`label()` en `screens/common.js`).
 
 **Herramientas**
-- `npm run textos`: cuántos textos hay y cuántos faltan en cada idioma. Hoy, **2 925 textos y unas 15 000 palabras** (historia 817, naves 795, armas y mejoras 711, menús 432).
+- `npm run textos`: cuántos textos hay y cuántos faltan en cada idioma. Hoy, **6 641 textos**, dos tercios de ellos de la historia.
 - `npm run textos es`: escribe `src/lang/es.js` con todo lo que hay, por secciones, con `''` en lo que falta, y en la historia, quién lo dice y con qué gesto. Respeta lo ya traducido y avisa de lo que ya no se usa.
 - *Developer → Language*: ponerse cualquier idioma sin abrirlo a los jugadores, y **Test**, una lengua inventada un 35 % más larga y con marcas `⟦ ⟧`: lo que salga sin marcas no se puede traducir.
 - `tests/lang.test.js` falla si hay un texto escrito fuera de `tr`, si una traducción pierde un hueco o una etiqueta, o si un idioma de `READY` no está entero.

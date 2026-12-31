@@ -1,4 +1,4 @@
-define(['exports', './data', './lang', './rules', './story'], (function (exports, data, lang, rules, story) { 'use strict';
+define(['exports', './rules', './data', './lang', './story'], (function (exports, rules, data, lang, story) { 'use strict';
 
   // Tileable noise, computed once: smooth clouds.
   const N = 256;
@@ -9408,7 +9408,7 @@ define(['exports', './data', './lang', './rules', './story'], (function (exports
   const FLESH = [...Object.keys(data.GULLET.pieces), ...data.GULLET.far, ...new Set(data.GULLET.arena.links.map(l => l.n)), 'escombros', 'ojo', 'ojo-iris', ...Object.keys(data.GULLET.skins).map(n => 'parpado-' + n)];
   // The sky city (zenith-show.js): its buildings, its towers and what flies between them, only in colour.
   const SKY = [...Object.keys(data.ZENITH.pieces), ...data.ZENITH.far];
-  let held = null; const PALE = '#c4c2ca';
+  let held = null; const forget = () => { held = null; }; const PALE = '#c4c2ca';
   function stages(art) {
     if (held?.art === art) return held.list; const now = held = { art, list: null }, names = art === '03' ? [...FEW, ...EYE] : art === '13' ? FEW : data.STRIPS[art] ? [...new Set([...FEW, ...OWN$1[art]])] : NAMES, bare = art === '03' ? FLESH : art === '13' ? SKY : art === '08' ? CITY$1 : data.STRIPS[art] ? ['cielo', ...Object.keys(data.STRIPS[art].parts), ...BARE[art] || []] : [], path = n => `stages/${art}/${n}`;
     const bring = !loose || loose[path('core')] ? Promise.resolve() : script('stages/' + art);
@@ -12835,6 +12835,19 @@ void main(){
     S.badges = createBadges(badges); S.bit = createBits(sheet); return S;
   }
 
+  // The picture of the game, and a second one when the graphics card drops the first. It happens when the program of the browser that speaks with the card falls, and everything that was painted on a canvas goes with it: the light, but also the ships. All of it is made again, and the screens never notice, because they always hold the same object.
+  async function createStage(canvas) {
+    let now = createView(canvas, await createArt()), lost = false, turn = 0;
+    // `lost`: there is nothing to draw on. `told`: what main.js does when it is lost and when it is back.
+    const own = { told: null, get lost() { return lost; }, draw: (...q) => { if (!lost) now.draw(...q); } };
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); turn++; lost = true; own.told?.(false); });
+    canvas.addEventListener('webglcontextrestored', async () => {
+      const mine = ++turn, was = now; forget(); const art = await createArt(); if (mine !== turn) return; // it has fallen again in the meantime
+      now = createView(canvas, art); now.turn(was.quality - now.quality); now.setZoom(was.zoom); now.seen.set(was.seen); for (const k of ['ship', 'glass', 'lean']) now[k] = was[k]; lost = false; own.told?.(true);
+    });
+    return new Proxy(own, { get: (_, k) => k in own ? own[k] : now[k], set: (_, k, v) => { (k in own ? own : now)[k] = v; return true; } });
+  }
+
   // The portraits of the visor (src/art/comms): one sheet for each voice, with its ten gestures. They come as loose files, only when somebody is about to speak.
   const CELL = 384, WIDE = 2160;
   const comm = name => `${globalThis.ART ? 'art/comms/' : '/src/art/comms/'}${name}.webp`;
@@ -12878,8 +12891,7 @@ void main(){
   exports.backdrop = backdrop;
   exports.bust = bust;
   exports.comm = comm;
-  exports.createArt = createArt;
-  exports.createView = createView;
+  exports.createStage = createStage;
   exports.faceOf = faceOf;
   exports.frame = frame;
   exports.nameOf = nameOf$1;

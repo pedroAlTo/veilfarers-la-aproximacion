@@ -10,7 +10,7 @@ import ja from './ja.js';
 const TABLES = { en: {}, es, pl, de, fr, ja, xx: {} };
 export const LANGS = { en: 'English', es: 'Español', pl: 'Polski', de: 'Deutsch', fr: 'Français', ja: '日本語' };
 // The ones that the player can choose: only what is whole (tests/lang.test.js). To open a language, add it here.
-export const READY = ['en'];
+export const READY = ['en', 'es'];
 // Not a language: every text longer, with accents and between marks. What is seen without marks is not translated, and what does not fit will not fit in German.
 export const TRIAL = 'xx';
 let now = 'en', table = TABLES.en, plural = new Intl.PluralRules('en'), number = new Intl.NumberFormat('en-US'), share = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 1 });

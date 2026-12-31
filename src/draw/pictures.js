@@ -51,7 +51,7 @@ const FEW = ['base', 'barrel', 'core', 'rotor', 'gate'], YARD = ['iman', 'cuchil
 const FLESH = [...Object.keys(GULLET.pieces), ...GULLET.far, ...new Set(GULLET.arena.links.map(l => l.n)), 'escombros', 'ojo', 'ojo-iris', ...Object.keys(GULLET.skins).map(n => 'parpado-' + n)];
 // The sky city (zenith-show.js): its buildings, its towers and what flies between them, only in colour.
 const SKY = [...Object.keys(ZENITH.pieces), ...ZENITH.far];
-let held = null; const PALE = '#c4c2ca';
+let held = null; export const forget = () => { held = null; }; const PALE = '#c4c2ca';
 export function stages(art) {
   if (held?.art === art) return held.list; const now = held = { art, list: null }, names = art === '03' ? [...FEW, ...EYE] : art === '13' ? FEW : STRIPS[art] ? [...new Set([...FEW, ...OWN[art]])] : NAMES, bare = art === '03' ? FLESH : art === '13' ? SKY : art === '08' ? CITY : STRIPS[art] ? ['cielo', ...Object.keys(STRIPS[art].parts), ...BARE[art] || []] : [], path = n => `stages/${art}/${n}`;
   const bring = !loose || loose[path('core')] ? Promise.resolve() : script('stages/' + art);
