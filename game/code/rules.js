@@ -19,7 +19,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   // The avenue of the eclipse: its districts, one after the other, and the line of its ground. Numbers in data/avenue.js; how it looks, in draw/avenue.js.
   const CELL$1 = 5, OFF = data.LANE.half * 32 * (1 - data.AVENUE.size * 2);
   // Where a height of the viewer is, in units from the upper edge of the way.
-  const down$1 = y => OFF + y * data.AVENUE.size;
+  const down$2 = y => OFF + y * data.AVENUE.size;
   // Where each part of a district begins, in pixels: street, arches, stairs, square, stairs down, and its end.
   const partsOf$2 = (o, u) => { const v = u + data.AVENUE.run, w = v + o.n * data.AVENUE.bay, s = data.AVENUE.stairs[o.level], q = w + s, r = q + data.AVENUE.plaza; return [u, v, w, q, r, r + s]; };
   function avenue(seed) {
@@ -27,7 +27,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
     const r = rng(seed * 6151 + 23), end = data.AVENUE.gate * data.MODULE.step / data.AVENUE.size, zones = []; let u = 0; for (let n = 0; n < 3; n++) for (const o of shuffle([...data.AVENUE.districts], r)) { const at = partsOf$2(o, u); if (at[5] > end - data.AVENUE.door || zones.at(-1)?.parts === o.parts) continue; zones.push({ ...o, at, high: data.AVENUE.street - data.AVENUE.rise[o.level] }); u = at[5]; }
     // `line`: the points where the ground turns; it comes from behind the edge of the screen, and its last stretch is the street that leads to the gates.
     const line = [[-1024, data.AVENUE.street], ...zones.flatMap(({ at: [, , w, q, r, e], high }) => high === data.AVENUE.street ? [] : [[w, data.AVENUE.street], [q, high], [r, high], [e, data.AVENUE.street]]), [end, data.AVENUE.street], [end + data.AVENUE.steps, data.AVENUE.floor]];
-    const street = new Float32Array(Math.ceil((end + data.AVENUE.steps) * data.AVENUE.size / CELL$1)); let k = 0; for (let i = 0; i < street.length; i++) { const x = (i + .5) * CELL$1 / data.AVENUE.size; while (k < line.length - 2 && x > line[k + 1][0]) k++; const [x0, y0] = line[k], [x1, y1] = line[k + 1]; street[i] = down$1(y0 + (y1 - y0) * Math.min(1, Math.max(0, (x - x0) / (x1 - x0)))); }
+    const street = new Float32Array(Math.ceil((end + data.AVENUE.steps) * data.AVENUE.size / CELL$1)); let k = 0; for (let i = 0; i < street.length; i++) { const x = (i + .5) * CELL$1 / data.AVENUE.size; while (k < line.length - 2 && x > line[k + 1][0]) k++; const [x0, y0] = line[k], [x1, y1] = line[k + 1]; street[i] = down$2(y0 + (y1 - y0) * Math.min(1, Math.max(0, (x - x0) / (x1 - x0)))); }
     return { zones, line, end, last: u, street, gate: data.AVENUE.gate };
   }
 
@@ -107,7 +107,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
     const rows = o.rows, u = ((dx * o.c + dy * o.s) / o.w + .5) * 254; return u >= rows[r * 2] && u <= rows[r * 2 + 1] && rows[r * 2 + 1] > 0;
   }
   const inHung = (L, x, y) => { const list = L.hung.bins[floor$5((x - L.x0) / 80)]; if (!list) return false; for (const o of list) if (hits(o, x - L.x0, y - L.top, L.t || 0)) return true; return false; };
-  function gullet(theme, seed) {
+  function gullet$1(theme, seed) {
     const r = rng(seed * 769 + 41), first = theme.id === '03', heart = !!theme.heart, order = data.GULLET.order.filter(k => k !== data.GULLET.arena.section).concat('09'), count = ceil$1((data.LANE.length * TILE_ - START$2) / WIDE$3) + 1, atHall = round((data.LANE.stop * TILE_ - HALL$1 / 2 - START$2) / WIDE$3), n = ceil$1(data.LANE.length * TILE_ / COL$2), rows = [], own = k => k === '05';
     // Its way, stretch by stretch: [ceiling, floor]. The one with something in the middle keeps both.
     const pairs = first ? order.map(k => [k, k]) : [[data.GULLET.order[0], data.GULLET.order[0]]]; while (pairs.length < count) { const up = shuffle(order, r), down = shuffle(order, r); for (const [i, k] of up.entries()) { const last = pairs.at(-1), below = own(k) ? k : own(down[i]) ? down[(i + 1) % down.length] : down[i]; if (k !== last[0] && below !== last[1]) pairs.push([k, below]); } }
@@ -267,7 +267,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   const reach$2 = (art, side, n) => read[art + side + n] ||= Array.from({ length: WIDE$1 }, (_, u) => { const m = masksOf(art)[side][n]; let far = 0; for (let v = 0; v < HIGH; v++) if (bit(m, u, v)) far = Math.max(far, side === 'top' ? v + 1 : HIGH - v); return far * data.MODULE.cell; });
   function buildLane(w, region, seed = 1) {
     const { X0, CY, HALF } = span$2();
-    const theme = w.theme ? [...data.THEMES, data.DEEP].find(t => t.id === w.theme) : themeFor(seed, drifts$1(w.kinds.slice(0, region))), art = theme.art, r = rng(seed * 977 + region * 13 + 1), city = theme.open ? avenue(seed + region * 7) : null, whole = theme.flesh ? gullet(theme, seed + region * 7) : theme.zenith ? zenith(seed + region * 7) : theme.strip ? strip(art, seed + region * 7, Math.ceil(data.LANE.length * TILE / data.stepOf(art) / data.STRIP.k / data.STRIP.wall)) : null, first = city?.gate || 0, cols = [], pick = n => Math.floor(r() * n); let has = { ...data.MACHINES, ...theme.has };
+    const theme = w.theme ? [...data.THEMES, data.DEEP].find(t => t.id === w.theme) : themeFor(seed, drifts$1(w.kinds.slice(0, region))), art = theme.art, r = rng(seed * 977 + region * 13 + 1), city = theme.open ? avenue(seed + region * 7) : null, whole = theme.flesh ? gullet$1(theme, seed + region * 7) : theme.zenith ? zenith(seed + region * 7) : theme.strip ? strip(art, seed + region * 7, Math.ceil(data.LANE.length * TILE / data.stepOf(art) / data.STRIP.k / data.STRIP.wall)) : null, first = city?.gate || 0, cols = [], pick = n => Math.floor(r() * n); let has = { ...data.MACHINES, ...theme.has };
     // Floor and ceiling go each on its own, and the room between them is always enough. The first ones and the hall of the boss are low.
     const total = Math.ceil(data.LANE.length * TILE / data.MODULE.step), hall = Math.floor((data.LANE.stop * TILE - 480) / data.MODULE.wide), last = Math.floor((data.LANE.stop * TILE - 480) / data.MODULE.step), room = (a, b) => { const p = reach$2(art, 'top', a), q = reach$2(art, 'bottom', b); return 2 * HALF - Math.max(...p.map((v, i) => v + Math.max(...q.slice(Math.max(0, i - 4), i + 5)))); };
     const low = side => whole ? [] : [...Array(12).keys()].filter(n => Math.max(...reach$2(art, side, n)) <= data.MODULE.quiet * data.MODULE.cell / 5), calm = [low('top'), low('bottom')];
@@ -295,7 +295,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
     // Blocks of 2 × 2 tiles, from the floor to the ceiling.
     if (theme.bales) put(has.walls, 120, x => bales(w, x)); else put(has.walls, 120, x => { const thick = Math.round(mix(data.GROWTH.thick)), bx = Math.floor(x / TILE / 2) * 2; w.growths.push(x); for (let y = MID - data.LANE.half; y < MID + data.LANE.half; y += 2) for (let q = 0; q < thick; q++) { const tx = bx + (q + (Math.sin(y * .5 + seed) > .3 ? 1 : 0)) * 2; if ([0, 1, 2, 3].some(k => !solidAt(w, (tx + (k & 1) + .5) * TILE, (y + (k >> 1) + .5) * TILE))) for (let k = 0; k < 4; k++) { const at = (y + (k >> 1)) * MAP_W + tx + (k & 1); w.tiles[at] = CRACKED; w.hp.set(at, data.GROWTH.hp); } } });
     put(theme.tusk.length ? has.jaws : 0, 190, (x, up, down, n) => { for (let i = 0; i < data.JAWS.rows; i++) for (const side of [-1, 1]) { const at = x + (i - (data.JAWS.rows - 1) / 2) * data.JAWS.gap + side * 14, a = ground$1(w, at, -1), b = ground$1(w, at, 1); if (b - a > 200) w.jaws.push(tusk(w, theme, at, side, a, b, { phase: n * .3 + i * .16 + (side > 0 ? 0 : .5) }, i)); } });
-    for (let i = 0, step = (to - from) / Math.max(1, has.stalks); i < has.stalks; i++) for (let k = 0, size = data.STALK.turn[(i + seed) % data.STALK.turn.length]; k < 40; k++) { const o = plant(w, from + (k > 11 ? r() * has.stalks : i + .1 + r() * .8) * step, (i + (k > 11 ? 1 : 0)) % 2 ? -1 : 1, size, (i >> 1) % 2 === 1 && k < 18); if (!o || used.some(([q, d]) => Math.abs(q - o.x) < d + 60)) continue; used.push([o.x, 60]); w.stalks.push(o); w.machines.push({ role: 'stalk', ...o, up: o.y, down: o.y, phase: r() * 5 }); break; }
+    for (let i = 0, step = (to - from) / Math.max(1, has.stalks); i < has.stalks; i++) for (let k = 0, size = data.STALK.turn[(i + seed) % data.STALK.turn.length]; k < 40; k++) { const o = plant$1(w, from + (k > 11 ? r() * has.stalks : i + .1 + r() * .8) * step, (i + (k > 11 ? 1 : 0)) % 2 ? -1 : 1, size, (i >> 1) % 2 === 1 && k < 18); if (!o || used.some(([q, d]) => Math.abs(q - o.x) < d + 60)) continue; used.push([o.x, 60]); w.stalks.push(o); w.machines.push({ role: 'stalk', ...o, up: o.y, down: o.y, phase: r() * 5 }); break; }
     const bag = []; for (let i = 0, step = (to - from) / Math.max(1, has.icicles), fate; i < has.icicles; i++) { if (!bag.length) bag.push(...data.ICICLE.fates); fate = bag.splice(pick(bag.length), 1)[0]; for (let k = 0; k < 24; k++) { const o = hangIce(w, from + (i + .1 + r() * .8) * step, data.ICICLE.share[(i + (k >> 3)) % data.ICICLE.share.length], (i + seed) % 3); if (!o || used.some(([q, d]) => Math.abs(q - o.x) < d + 45)) continue; used.push([o.x, 45]); w.icicles.push(o); w.machines.push({ role: 'icicle', ...o, up: o.y, down: o.y, flip: r() < .5 ? -1 : 1, near: mix(data.ICICLE.near), fate, stay: fate === 'stay' }); break; } }
     put(has.claws, 165, (x, up, down, i) => { const o = mountClaw(w, x, i % 2 ? 1 : -1, r() * 6); if (!o || used.some(([q, d]) => Math.abs(q - o.x) < d + 120)) return false; w.claws.push(o); return o; }, 270);
     put(has.magnets, 100, x => { const o = mountMagnet(w, x, r() * 6); if (!o || used.some(([q, d]) => Math.abs(q - o.x) < d + 70)) return false; w.magnets.push(o); return o; }, 270);
@@ -400,7 +400,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   }
   // The connector of the honeycomb stage (lane-stalks.js), near `x`. As the author asked, its root goes either on the very edge of the screen, below or above, where the ground is lowest,
   // or, with `lean`, on a slope and turned like it (`tilt`), on thick ground. The largest size that fits, from the one that was asked, with as many links as the room allows. Null when there is no place.
-  function plant(w, x, side, size, lean = false) {
+  function plant$1(w, x, side, size, lean = false) {
     const S = data.STALK, P = data.STALK_PIECES, STEP = Math.hypot(P.link.to[0] - P.link.at[0], P.link.to[1] - P.link.at[1]), TIP = Math.hypot(...S.body.spike.at(-1).slice(0, 2)), { CY, HALF } = span$2(), edge = CY * side + HALF, deep = x => surface(w, x, side) * side;
     for (let q = size; q >= 0; q--) {
       const [k, most, least] = S.sizes[q], us = Array.from({ length: 21 }, (_, i) => (i - 10) * (lean ? 35 : 20) * k); let best = null;
@@ -466,7 +466,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   function bore(w, region) { const X0 = region * REGION_W, end = data.THROAT.to + data.THROAT.out + 9; for (let x = 4; x < end; x++) { const m = middle(x), h = half(x) - Math.max(0, x - end + 5, 9 - x) ** 1.5; for (let y = Math.round(m - h); y < m + h; y++) if (w.tiles[y * MAP_W + X0 + x] === SOLID) w.tiles[y * MAP_W + X0 + x] = EMPTY; } }
   const wayOut$1 = leg => ({ x: (leg * REGION_W + data.THROAT.to + data.THROAT.out) * TILE, y: MID * TILE });
   // `front`: up to where the teeth have shut; null until the ship is in. `lead`: how far ahead of it they already tremble. `speed`: that of the ship, and `pace`, that of the clock of the teeth.
-  function chase$1(g, dt, tunnel, speed, pace) {
+  function chase$2(g, dt, tunnel, speed, pace) {
     const B = g.snares, p = g.player, from = (g.here * REGION_W + data.THROAT.from) * TILE; if (!tunnel) { B.front = null; return; } const v = speed * data.THROAT.share; B.lead = v / pace;
     if (B.front == null) { if (p.x < from) return; B.front = from - data.THROAT.lead; } B.front = Math.max(B.front, Math.min(p.x, B.front + v * dt));
   }
@@ -1814,9 +1814,9 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
     const turn = c => floor$1(c * data.FLESH.pulse / 6.2832); if (turn(f.clock) !== turn(was)) emit(g, 'beat', { x: f.x, y: f.y, k: .35 + .65 * lost });
     if (!f.dying) return; f.dying = min$5(1, f.dying + dt / data.HEART.die); g.world.lane.life = lifeOf(f); const u = f.dying;
     if ((f.next -= dt) <= 0) { const n = ++f.n; f.next = data.HEART.every[0] + (data.HEART.every[1] - data.HEART.every[0]) * u ** .5; let x = f.x, y = f.y; for (let i = 0; i < 9; i++) { x = f.x + (luck(n * 9 + i) - .5) * f.wide; y = f.y + (luck(n * 9 + i + 500) - .5) * f.high; if (on(g, x, y)) break; } emit(g, 'boom', { x, y, r: (data.HEART.size[0] + (data.HEART.size[1] - data.HEART.size[0]) * u * u) * (.8 + .4 * luck(n + 9)), kind: 'wreck' }); }
-    if (u < 1) return; f.gone = true; g.kills++; g.world.lane.life = 0; g.world.lane.line[1] = g.world.lane.heart.under; g.lane.rays.length = g.lane.queue.length = 0; g.lane.charge = 0; wake$2(g); g.shots.length = 0; const w = f.wide * .3, h = f.high * .2;
+    if (u < 1) return; f.gone = true; g.kills++; g.world.lane.life = 0; g.world.lane.line[1] = g.world.lane.heart.under; g.lane.rays.length = g.lane.queue.length = 0; g.lane.charge = 0; wake$3(g); g.shots.length = 0; const w = f.wide * .3, h = f.high * .2;
     emit(g, 'boom', { x: f.x, y: f.y, r: 46, kind: 'wreck' }); emit(g, 'perish', { x: f.x, y: f.y, kind: 'heart', at: [[f.x, f.y, w, h], [f.x - w * .8, f.y + h, w, h], [f.x + w * .8, f.y + h, w, h], [f.x, f.y + h * 1.6, w * 1.6, h * .6]] });
-    const t = data.THEMES.find(t => t.id === data.HEART.to); // at a height where the ones in front leave the way clear
+    if (g.tale) return; const t = data.THEMES.find(t => t.id === data.HEART.to); // at a height where the ones in front leave the way clear
     g.portals.push({ to: data.STAGE.slipstream, theme: t.id, name: t.name, look: data.STAGE[t.place], inside: true, x: f.x, y: g.portals.length > 1 ? CY + 15 : f.y, leg: g.here, t: 0 }); emit(g, 'rift', { x: f.x, y: f.y });
   }
 
@@ -1887,7 +1887,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   };
   // Who comes in the place of each one: the nth time that a role comes in a stage, the nth of its row, and each stage begins at another point of it. So every stage has its own script, and always the same one.
   function whom(g, who) { const row = data.MIX[who]; if (!row) return who; const n = g.lane.turns ||= {}, i = n[who] = (n[who] ?? -1) + 1; return row[(i + Math.max(0, data.THEMES.findIndex(t => t.art === g.lane.theme.art))) % row.length]; }
-  const crew = (who, n) => Math.max(1, Math.round(n * (data.FLIERS[who].part || 1)));
+  const crew$1 = (who, n) => Math.max(1, Math.round(n * (data.FLIERS[who].part || 1)));
 
   // What the ship fires in the Slipstream when it lets go of a charge: the parts of each one are in data/lane-shots.js.
   const chargedOf = g => data.CHARGED[g.ship];
@@ -1949,7 +1949,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   const lucky = (g, s = stats(g)) => g.rng() < s.crit ? Math.min(3, s.critical) : 1;
   // The whole arsenal goes to sleep, the main weapon too, and comes back when the stage ends in any way: here only what is picked up fires.
   function sleep(g) { const L = g.lane; if (L.kept || L.done) return; L.kept = Object.fromEntries(KEPT$1.map(k => [k, g[k]])); Object.assign(g, { weapons: {}, evolved: {}, turret: null, options: [], pearls: [], shots: [], beams: [], lines: [] }); }
-  function wake$2(g) { const L = g.lane; if (!L?.kept) return; Object.assign(g, L.kept, { special: null, decoy: null, allies: [] }); L.kept = null; }
+  function wake$3(g) { const L = g.lane; if (!L?.kept) return; Object.assign(g, L.kept, { special: null, decoy: null, allies: [] }); L.kept = null; }
 
   // ── What the ship fires ────────────────────────────────────────────────────────────────────
   const wingman = (g, i) => { const t = g.lane.trail, q = t[Math.min(t.length - 1, (i + 1) * data.LANE.option.gap)] || [-30, 0]; return { x: g.lane.x + q[0], y: q[1] }; };
@@ -2007,7 +2007,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   function enter$1(g, w) {
     const id = ++g.lane.ids, who = whom(g, w.who), s = data.FLIERS[who]; let x = X0 + (w.at + .5) * TILE, side = w.y; if (side < 0 && (streetAt(g.world, x) || openAt(g.world, x))) { side = 1; x += OPEN.aside; } // In the open air there is no ceiling to hang from: it stands on the street, and never on another's place. A whole squadron leaves a capsule.
     if (STANDS.includes(s.way) && streetAt(g.world, x)) for (let k = 0; k < 20 && g.foes.some(f => STANDS.includes(f.way) && Math.abs(f.x - x) < OPEN.apart); k++) x += 20;
-    const all = w.n > 2 ? Math.ceil(w.n * (1 + (g.lane.theme.deep?.more || 0))) : w.n, n = crew(who, all); g.lane.groups[id] = { n, down: 0, gives: all > 3 };
+    const all = w.n > 2 ? Math.ceil(w.n * (g.lane.thin || 1) * (1 + (g.lane.theme.deep?.more || 0))) : w.n, n = crew$1(who, all); g.lane.groups[id] = { n, down: 0, gives: all > 3 };
     for (let i = 0; i < n; i++) { const more = { squad: id, red: w.red && i === n - 1, i }; if (STANDS.includes(s.way)) g.world.guests = g.foes.filter(f => !f.gone && STANDS.includes(f.way)); if (s.way === 'aimer') { place$2(g, who, x, side, more, [40, 220]); continue; } if (s.way === 'ground' || s.way === 'hatch') { const seat = data.FOES[g.lane.theme.cast[w.who] || w.who].seat || 10; const at = seat$2(g.world, x + i * 70, side, 40, 340, seat * 1.6); more.side = side; more.tilt = at.tilt; add(g, who, at.x + Math.sin(at.tilt) * seat, at.y - side * Math.cos(at.tilt) * seat, more); } else { const y = CY + w.y * (HALF$1 - 60) + (s.way === 'drift' ? i * 90 * (w.y > 0 ? -1 : 1) : 0); add(g, who, right(g) + 30 + i * (s.way === 'hold' ? 60 : 34), y, more); } }
   }
   const fire = (g, x, y, a, v = 150, r = 4) => { v *= data.LANE.pace.shot * swift(g) * deep(g, 'haste'); if (g.bullets.length >= 60) return null; const b = { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r, look: 'ember', t: 0, from: g.shooter, big: g.shooter === g.lane.boss?.kind || (data.FOES[g.shooter]?.r || 0) > 15 }; g.bullets.push(b); return b; };
@@ -2032,7 +2032,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   // Without losing a ship: one of the lost ships of the hangar, whichever is still missing. With none left, cores.
   function spoils(g) { const all = Object.keys(data.SHIPS).filter(id => data.SHIPS[id].found != null && !g.found.includes(id)), id = all[Math.floor(g.rng() * all.length)], p = g.player; if (!id) { earn(g, data.CORES.boss, p.x, p.y); return; } g.found = [...g.found, id]; emit(g, 'found', { ship: id, x: p.x, y: p.y }); emit(g, 'unveil', { ship: id, x: p.x, y: p.y }); }
   function finish$1(g, f) {
-    const L = g.lane; f.gone = true; g.kills++; for (const o of g.foes) if (!o.gone && o !== f) { o.gone = true; emit(g, 'boom', { x: o.x, y: o.y, r: 8, kind: o.kind }); } g.bullets.length = g.lashes.length = 0; fall(g, f); emit(g, 'boom', { x: f.x, y: f.y, r: 28, kind: 'plate' }); L.done = true; if (!bare(g, f)) wake$2(g); g.player.mire = 0; g.shots.length = 0; calm(L);
+    const L = g.lane; f.gone = true; g.kills++; for (const o of g.foes) if (!o.gone && o !== f) { o.gone = true; emit(g, 'boom', { x: o.x, y: o.y, r: 8, kind: o.kind }); } g.bullets.length = g.lashes.length = 0; fall(g, f); emit(g, 'boom', { x: f.x, y: f.y, r: 28, kind: 'plate' }); L.done = true; if (!bare(g, f)) wake$3(g); g.player.mire = 0; g.shots.length = 0; calm(L);
     g.bossOf[g.here] = 2; emit(g, 'beaten', { kind: f.kind }); mend(g, 1e6); const D = L.theme.deep; earn(g, data.CORES.boss * 1.5 * (D?.cores || 1), f.x, f.y); if (g.classic) cleared(g); else { g.credits += D?.credits || 60; g.pending.push(...D?.prize || ['elite', 'relic']); } if (!L.fell && !g.tale) spoils(g); if (g.tale) return; const all = g.classic ? [wayOn(g)] : choices(g), W = g.world.lane, x = Math.min(L.x + g.view.w * .5, W.heart ? W.x0 + W.heart.at - W.heart.wide / 2 - 62 : 1e9); /* never inside the heart, that is solid */ all.forEach((o, i) => g.portals.push({ ...o, x, y: CY + (all.length > 1 ? i ? 118 : -88 : 0), leg: g.here, t: 0 })); /* the upper one leaves room for its name under the board */ emit(g, 'gate', { region: g.here, kind: g.route[g.here] });
   }
 
@@ -2051,8 +2051,8 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   // Between two ships. The next one comes in from the left, by the nearest free row; with none left, the stream lets the run go.
   function reborn(g, dt) {
     const L = g.lane, p = g.player; p.x = left(g) + 60; if ((L.down -= dt) > 0) return; L.down = 0;
-    if (L.lives <= 0 && (g.classic || g.tale)) { wake$2(g); g.state = 'over'; if (g.classic) g.classic.ships = 0; emit(g, 'over'); return; }
-    if (L.lives <= 0) { wake$2(g); L.done = L.lost = true; p.inv = 2; p.hull = Math.max(1, Math.min(L.was, stats(g).hull * data.LANE.thrown)); g.bossOf[g.here] = 2; emit(g, 'thrown'); cross(g, choices(g)[0]); return; }
+    if (L.lives <= 0 && (g.classic || g.tale)) { wake$3(g); g.state = 'over'; if (g.classic) g.classic.ships = 0; emit(g, 'over'); return; }
+    if (L.lives <= 0) { wake$3(g); L.done = L.lost = true; p.inv = 2; p.hull = Math.max(1, Math.min(L.was, stats(g).hull * data.LANE.thrown)); g.bossOf[g.here] = 2; emit(g, 'thrown'); cross(g, choices(g)[0]); return; }
     p.hull = stats(g).hull; if (g.classic) { L.guard = Math.max(1, L.guard); L.back ||= worth(g).mend; } for (let d = 0; d < HALF$1 * 2; d += 4) { const at = [CY - d, CY + d].find(q => Math.abs(q - CY) < HALF$1 && !boxHits(g.world, p.x, q, 22, 12)); if (at != null) { p.y = at; break; } } p.inv = data.LANE.safe; L.trail.length = 0;
   }
   // What the ship runs into breaks, if it is one of those that shots break.
@@ -2075,9 +2075,9 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
     const L = g.lane, p = g.player; if (g.pending.length) { openShop(g); return g; } sleep(g); const pace = tempo((data.LANE.speed + data.LANE.faster * lv$1(g, 'speed')) * worth(g).speed, data.FAIR.lane), beat = g.tempo = L.boss && !L.done ? pace : 1; L.t += dt * pace; g.world.lane.t = L.heart ? g.world.lane.t + dt * pace * (g.world.lane.life ?? 1) : L.t; g.away += dt; g.doom += dt; // What stands on the way always goes at the pace of the ship; who flies, only while there is a boss. The clocks of the run wait.
     if (L.down > 0) { reborn(g, dt); if (g.lane !== L || g.state === 'over') return g; }
     if (L.done) { const on = engaged(L), up = !(L.down > 0); if (on && up && ask.power) usePower(g); if (up) fly$1(g, ask, dt); else if (g.special) g.special = g.decoy = null; if (on) { if (up) { shoot$1(g, dt, ask); stepAboard(g, dt, L.open > 0 || L.round > 0); } stepShots(g, dt); stepHeart(g, dt); } stepScraps(g, dt, on); if (g.lane !== L) return g; if (g.classic) gather$1(g, dt); stepPortals(g, dt); tidy(g); return g; } // with the heart of the beast in front the ship can still fire
-    const mid = g.foes.some(f => f.way === 'mid' && !f.mid?.leaves), stop = X0 + data.LANE.stop * TILE, goal = L.x >= stop ? 0 : mid ? data.LANE.scroll * data.LANE.mid.slow : data.LANE.scroll; L.scroll += (goal - L.scroll) * Math.min(1, dt * 2.4); if (L.x >= stop) L.scroll = 0; L.x += L.scroll * dt;
+    const mid = g.foes.some(f => f.way === 'mid' && !f.mid?.leaves), stop = X0 + data.LANE.stop * TILE, goal = L.x >= stop || L.pause ? 0 : mid ? data.LANE.scroll * data.LANE.mid.slow : data.LANE.scroll; L.scroll += (goal - L.scroll) * Math.min(1, dt * 2.4); if (L.x >= stop) L.scroll = 0; L.x += L.scroll * dt;
     for (const [i, x] of g.world.growths.entries()) if (x + 190 < right(g)) { g.world.growths.splice(i, 1); g.items.push({ x: x + 190, y: (ground$1(g.world, x + 190, -1) + ground$1(g.world, x + 190, 1)) / 2, ...(g.classic ? { kind: 'power', ...nextCapsule(g) } : { kind: 'repair' }), value: 1, t: 0, lane: true }); break; }
-    while (L.next < data.SCRIPT.length && X0 + data.SCRIPT[L.next].at * TILE < right(g) + 30) enter$1(g, data.SCRIPT[L.next++]); if (L.x >= stop && !L.boss) bringBoss(g);
+    while (L.next < data.SCRIPT.length && X0 + data.SCRIPT[L.next].at * TILE < right(g) + 30) { const w = data.SCRIPT[L.next++]; if (!g.still) enter$1(g, w); } if (L.x >= stop && !L.boss) bringBoss(g);
     if (!(L.down > 0)) { const own = dt * slowed(L); if (ask.power && !L.stasis) usePower(g); fly$1(g, ask, dt); shoot$1(g, own, ask); stepAboard(g, own, L.open > 0 || L.round > 0); } else if (g.special) g.special = g.decoy = null; stepShots(g, dt); const hush = frozen(g) ? 0 : 1;
     for (const f of [...g.foes]) { if (f.gone || f.role === 'heart') continue; const s = data.FLIERS[f.role], still = f.way === 'ground' || f.way === 'hatch' || s?.still; const slow = dt * (MACHINE[f.way] || f.way === 'mid' ? f.pace = pace : beat) * (f === L.boss ? data.LANE.pace.boss : f.way === 'mid' ? data.MID.pace * deep(g, 'haste') : WAYS[f.way] || NEW[f.way] ? data.LANE.pace.fly * deep(g, 'haste') : 1) * (f === L.boss ? hush || .4 : f.frozen > 0 || f.snag > 0 ? 0 : hush * (f.slow > 0 ? .5 : 1)); f.slow -= dt; f.frozen -= dt; f.snag -= dt; f.pearl = (f.pearl || 0) - dt; f.t += slow; f.flash -= dt; g.shooter = f.kind; if (!still) f.x += L.scroll * dt; if (f === L.boss) LANE_BOSS[f.kind].think(g, f, slow); else (WAYS[f.way] || NEW[f.way] || MACHINE[f.way].think)(g, f, slow, s); if (f.gone) continue; if (!still && f !== L.boss && !MACHINE[f.way] && f.way !== 'mid') over(g, f, data.FOES[f.kind].r + OPEN.over); if (f !== L.boss && MACHINE[f.way]) { if (f.x < left(g) - 260) f.gone = true; else if (MACHINE[f.way].bumps(f, p)) { if (f.role === 'tooth' || f.role === 'icicle') smash(g, f.kind); else strikeShip(g, data.LANE.hit.normal, f.kind); } } else if (f === L.boss) { if (LANE_BOSS[f.kind].bumps(f, p)) strikeShip(g, data.LANE.hit.strong, f.kind); } else if (f.way !== 'mid' && (f.x < left(g) - 70 || Math.abs(f.y - CY) > HALF$1 + 60)) f.gone = true; else if (f.way !== 'mid' && touchesShip(f, p) && strikeShip(g, s.hp < 40 ? data.LANE.hit.minor : data.LANE.hit.normal, f.kind)) wound(g, f, 60, { x: f.x, y: f.y, r: 0 }); else if (f.way === 'mid' && meetsMid(f, p.x, p.y, 7)) strikeShip(g, data.LANE.hit.strong, f.kind); }
     intercept(g); for (const b of g.bullets) { if (b.gone) continue; b.t += dt; if (b.way) steer(g, b, p, dt * beat * hush); b.x += b.vx * dt * beat * hush + L.scroll * dt; b.y += b.vy * dt * beat * hush; if (b.x < left(g) - 20 || b.x > right(g) + 60 || solidAt(g.world, b.x, b.y)) fizzle(g, b); else if (Math.abs(b.x - p.x) < b.r + 8 && Math.abs(b.y - p.y) < b.r + 3 && strikeShip(g, b.big ? data.LANE.hit.normal : data.LANE.hit.minor, 'bullet:' + (b.from || ''))) b.gone = true; }
@@ -2085,7 +2085,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
     for (const t of g.world.traps) if (Math.abs(p.x - t.x) < 15 && p.y > t.y0 - 4 && p.y < t.y1 + 4 && trapState(g, t)[0] === 2) strikeShip(g, data.LANE.hit.strong, 'trap');
     for (const v of g.world.tongues) if (Math.abs(v.x - p.x) < v.span + 40 && tongue(g, v)?.path.some(([x, y]) => (x - p.x) ** 2 + ((y - p.y) * 1.3) ** 2 < (data.TONGUE.r + 8) ** 2)) strikeShip(g, data.LANE.hit.normal, 'flare');
     for (const o of g.world.jaws) if (Math.abs(o.x - p.x) < 140 && pricks(g, o, p.x, p.y, 13, 5)) smash(g, 'jaws'); stepThings(g, dt, pace); if (g.world.trains.length) stepTrains(g, dt * pace); stepDrops(g, dt); if (L.theme.sea) stepSea(g, dt); if (g.world.jaws.some(o => o.from != null && L.t - o.from > 2.6)) g.world.jaws = g.world.jaws.filter(o => o.from == null || L.t - o.from < 2.6);
-    gather$1(g, dt); if (g.state !== 'play') wake$2(g); tidy(g); return g;
+    gather$1(g, dt); if (g.state !== 'play') wake$3(g); tidy(g); return g;
   }
   // What is there to pick up.
   function gather$1(g, dt) {
@@ -2241,8 +2241,9 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
     furnish(w, s, q, r); emit(g, 'uncover', { x: (q.plug[0] % MAP_W + .5) * TILE, y: q.plug.reduce((t, i) => t + Math.floor(i / MAP_W) + .5, 0) / q.plug.length * TILE });
     if (s.gate) { w.doors.push(s.gate); s.who = pick$1(data.LURKERS.filter(k => !data.STAGES[g.route[s.region]].boss.includes(k)), r); return; }
     if (!last) { hoard(5); put('core', 0, 0, { value: data.SECRET.cores }); return; }
-    g.secretTotal++; const ship = Object.keys(data.HIDDEN).filter(id => !g.found.includes(id)), rooms = data.STAGES.map((t, i) => i).filter(i => data.STAGES[i].room && !data.STAGES[i].tunnel && !g.route.includes(i)), way = to => g.portals.push({ to, secret: true, hid: true, ...mid, leg: s.region, t: 0 });
-    if (s.holds === 'throat') way(data.STAGE.throat); else if (s.holds === 'ship' && ship.length) put('hulk', 0, 0, { ship: pick$1(ship, r), secret: true }); else if (s.holds === 'portal' && rooms.length && g.route.length < LEGS - 3) way(pick$1(rooms, r));
+    g.secretTotal++; const ship = Object.keys(data.HIDDEN).filter(id => !g.found.includes(id)), told = g.tale, rooms = told ? [] : data.STAGES.map((t, i) => i).filter(i => data.STAGES[i].room && !data.STAGES[i].tunnel && !g.route.includes(i)), way = (to, more) => g.portals.push({ to, secret: true, hid: true, ...more, ...mid, leg: s.region, t: 0 });
+    // In a story a portal would lead out of it. Only one is part of it (rules/tale-seven.js), and only once.
+    if (s.holds === 'throat' && told?.chapter === 7 && !told.flags.throat) way(data.STAGE.throat, { chap: 7, zone: 'L' }); else if (s.holds === 'throat' && !told) way(data.STAGE.throat); else if (s.holds === 'ship' && ship.length) put('hulk', 0, 0, { ship: pick$1(ship, r), secret: true }); else if (s.holds === 'portal' && rooms.length && g.route.length < LEGS - 3) way(pick$1(rooms, r));
     else { const list = data.SECRET.prize[s.rooms.length - 1]; list.forEach((kind, i) => put(kind, (i - (list.length - 1) / 2) * 4, 0, i ? {} : { secret: true })); hoard(6); }
   }
   const pick$1 = (list, r) => list[Math.floor(r() * list.length)];
@@ -2349,7 +2350,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
       get steps() { return all_(); },
       // A chapter starts at its first step; whoever comes back does it further on.
       enter(g, S) {
-        S.min = S.cap = setup.min ?? HOUR; const chief = setup.boss; g.want = typeof chief === 'function' ? chief(S) : chief; g.slain = false; g.woken = false; g.doom = g.time + lead(S) * 60;
+        S.min = S.cap = setup.min ?? HOUR; S.truce = 0; const chief = setup.boss; g.want = typeof chief === 'function' ? chief(S) : chief; g.slain = false; g.woken = false; g.doom = g.time + lead(S) * 60;
         const p = g.player; let map; const spot = (x, y, w, h) => { const q = at(g, x, y); return clear$1(g, q.x, q.y, map ||= flow(g.world, Math.floor(p.x / TILE), Math.floor(p.y / TILE), REGION_W, MAP_H), w, h) || q; };
         const floor = q => { if (!q.piece || g.lane) return null; const c = at(g, ...q.at); return stand(g, c.x, c.y, map ||= flow(g.world, Math.floor(p.x / TILE), Math.floor(p.y / TILE), REGION_W, MAP_H), q.piece); };
         for (const q of all_()) if (q.at) g.places[q.id] = { ...(floor(q) || spot(...q.at, ...(q.room || [60, 34]))), look: q.look || '', charge: 0, hurt: 0, on: true, t: 0 }; for (const q of all_()) if (q.beside) { const o = g.places[q.beside[0]]; g.places[q.id] = { x: o.x + q.beside[1], y: o.y, base: o.base, look: q.look || '', charge: 0, hurt: 0, on: true, t: 0 }; } setup.enter?.(g, S, spot); if (!of(S)) go(g, S, first(S));
@@ -2357,7 +2358,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
       back(g, S) { const list = setup.back(S); say(g, list[(S.deaths - 1) % list.length]); },
       busy: S => { const q = of(S); return !q || q.mute || q.id === 'boss' || S.said || S.opening; },
       step(g, S, dt) {
-        const q = of(S); g.aim = null; g.goal = ''; g.adrift = false; for (const o of Object.values(g.places)) if (o && typeof o === 'object' && 't' in o) o.t += dt; setup.step?.(g, S, dt); if (!q) return; const o = g.places[q.id]; const far = q.tile != null && g.lane ? q.tile - (g.lane.x - X0) / TILE : 0; g.still = !!q.calm && far < 30 && (!o || g.lane || away$4(g, o) < CALM$1); if (q.goal) { g.goal = q.goal(S, g); if (o) g.aim = { x: o.x, y: o.y, kind: 'story' }; }
+        const q = of(S); g.aim = null; g.goal = ''; g.adrift = false; for (const o of Object.values(g.places)) if (o && typeof o === 'object' && 't' in o) o.t += dt; setup.step?.(g, S, dt); if (!q) return; const o = g.places[q.id]; const far = q.tile != null && g.lane ? q.tile - (g.lane.x - X0) / TILE : 0; g.still = S.truce > 0 || !!q.calm && far < 30 && (!o || g.lane || away$4(g, o) < CALM$1); if (q.goal) { g.goal = q.goal(S, g); if (o) g.aim = { x: o.x, y: o.y, kind: 'story' }; }
         if (S.said) return; if (q.run) { if (q.run(g, S, dt, o)) finish(g, S, q); return; }
         if (S.wait > 0 || far > 0 || q.hour != null && S.min < q.hour || !idle(g) || o && away$4(g, o) > (q.reach || REACH)) return;
         const all = list$1(q.say?.(S)); if (!all.length) { finish(g, S, q); return; } S.said = true; all.forEach((s, i) => say(g, s, i < all.length - 1 ? null : () => finish(g, S, q)));
@@ -2369,7 +2370,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
 
   // ── What can be done in a place ──
   // Those who sleep: found, and then it takes a while beside them, with a lot of noise.
-  const wake$1 = (found, awake) => (g, S, dt, o) => {
+  const wake$2 = (found, awake) => (g, S, dt, o) => {
     const d = away$4(g, o); g.goal = lang.tr('Follow the beacon'); g.aim = { x: o.x, y: o.y, kind: 'story' };
     if (!S.part) { if (d < 400 && idle(g) && !S.wait) { S.part = 1; list$1(found(S)).forEach(s => say(g, s)); } return false; } if (S.part === 2) return true;
     o.near = d < WAKE.reach; if (o.near) { o.charge = Math.min(1, o.charge + dt / WAKE.time); g.noise = WAKE.noise; } g.goal = o.charge ? lang.tr('Waking them {n}%', { n: Math.floor(o.charge * 100) }) : lang.tr('Stay close to them');
@@ -2415,7 +2416,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   const steps$3 = A => [
     { id: 'arrive', wait: .4, say: () => story$1.THREE.arrive },
     { id: 'look', wait: 5, say: () => A ? story$1.THREE.hive : story$1.THREE.hollow },
-    { id: 'waking', at: A ? [62, 122] : [66, 40], look: A ? 'wax' : 'ice', piece: A ? 'p09_3' : 'p05_1', run: wake$1(() => A ? story$1.THREE.foundA : story$1.THREE.foundB, () => A ? story$1.THREE.awakeA : story$1.THREE.awakeB), step: 1 },
+    { id: 'waking', at: A ? [62, 122] : [66, 40], look: A ? 'wax' : 'ice', piece: A ? 'p09_3' : 'p05_1', run: wake$2(() => A ? story$1.THREE.foundA : story$1.THREE.foundB, () => A ? story$1.THREE.awakeA : story$1.THREE.awakeB), step: 1 },
     { id: 'system', wait: 6, at: A ? [124, 48] : [122, 116], room: [96, 62], look: A ? 'cells' : 'voices', piece: A ? 'p09_1' : 'p04_3', step: 2, run: mark$1(A
       ? { flag: 'hive', first: () => story$1.THREE.sysA, broken: () => story$1.THREE.brokeA, left: () => story$1.THREE.leftA, rel: { valerius: 1, hero: 1, bloomstrider: -1, heroine: -1 }, goal: () => lang.tr('Follow the warmth') }
       : { flag: 'crystal', first: () => story$1.THREE.sysB, broken: () => story$1.THREE.brokeB, left: () => story$1.THREE.leftB, rel: { joric: 1, heroine: 1, celestiari: -1, hero: -1 }, goal: () => lang.tr('Follow the voices'), chant: () => story$1.THREE.hollow.lines[0] }) },
@@ -2545,7 +2546,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   const DRIFT = { under: 2.4, stop: 8.6, kettle: 8.2, above: 13.2, past: 22 };
   const follow$1 = () => lang.tr('Follow the light');
   // What is asked when the boss is no longer there, whoever they are.
-  const after = A => [
+  const after$1 = A => [
     { id: 'after', mute: true, wait: .8, say: () => A ? story$1.FIVE.afterA : story$1.FIVE.afterB },
     { id: 'waiting', calm: true, mute: true, wait: 5, say: () => story$1.FIVE.waiting },
     { id: 'plan', calm: true, mute: true, wait: 4, say: () => story$1.FIVE.plan },
@@ -2559,24 +2560,24 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
     { id: 'arrive', wait: .4, say: () => story$1.FIVE.bulb },
     { id: 'look', wait: 5, say: () => story$1.FIVE.archive },
     { id: 'cards', wait: 9, say: () => story$1.FIVE.cards },
-    { id: 'waking', at: [62, 122], look: 'desk', piece: 'p10_3', run: wake$1(() => story$1.FIVE.foundA, () => story$1.FIVE.awakeA), step: 1 },
+    { id: 'waking', at: [62, 122], look: 'desk', piece: 'p10_3', run: wake$2(() => story$1.FIVE.foundA, () => story$1.FIVE.awakeA), step: 1 },
     { id: 'seat', wait: 8, calm: true, say: () => story$1.FIVE.seat },
     { id: 'record', at: [66, 40], look: 'record', piece: 'p10_1', calm: true, goal: () => lang.tr('Follow the amber light'), say: () => [story$1.FIVE.record, story$1.FIVE.under], step: 2 },
     { id: 'index', wait: 6, at: [124, 60], room: [96, 62], look: 'index', piece: 'p10_2', step: 3, run: mark$1({ flag: 'index', names: ['burned', 'whole'], first: () => story$1.FIVE.index, broken: () => story$1.FIVE.burned, left: () => story$1.FIVE.whole, rel: { contact: [2, -2], hero: 1, amaranth: [-3, 2], heroine: -1 }, goal: follow$1 }) },
     { id: 'hall', mute: true, run: hall(() => story$1.FIVE.beforeA) },
     { id: 'boss', run: fight },
-    ...after(true),
+    ...after$1(true),
   ];
   const garden = () => [
     { id: 'arrive', wait: .4, say: () => story$1.FIVE.bulb },
     { id: 'gate', wait: 6, say: () => story$1.FIVE.gate },
-    { id: 'waking', at: [62, 122], look: 'bed', piece: 'p07_2', run: wake$1(() => story$1.FIVE.foundB, () => story$1.FIVE.awakeB), step: 1 },
+    { id: 'waking', at: [62, 122], look: 'bed', piece: 'p07_2', run: wake$2(() => story$1.FIVE.foundB, () => story$1.FIVE.awakeB), step: 1 },
     { id: 'form', wait: 9, say: () => story$1.FIVE.form },
     { id: 'five', at: [124, 52], room: [96, 62], look: 'five', piece: 'p07_3', calm: true, goal: () => lang.tr('Go to the clearing'), say: () => [story$1.FIVE.five, story$1.FIVE.promise], then: (g, S) => { if (S.flags.promise === 'yes') S.flags.twig = true; }, step: 3 },
     { id: 'twig', when: S => S.flags.promise === 'yes', wait: 2.5, say: () => story$1.FIVE.twig },
     { id: 'hall', mute: true, run: hall(() => story$1.FIVE.beforeB) },
     { id: 'boss', run: fight },
-    ...after(false),
+    ...after$1(false),
   ];
   function drift(g, S, dt) {
     const D = DRIFT, p = g.player, P = g.places, was = S.adrift || 0; if (S.part === 1) return true; g.adrift = true; if (!was) emit(g, 'burnt', { x: p.x, y: p.y, r: 40 }); const t = S.adrift = was + dt, now = k => was < k && t >= k;
@@ -2597,7 +2598,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   const temple = () => [
     { id: 'coffee', wait: .4, say: () => story$1.SIX.coffee },
     { id: 'cloak', at: [56, 118], look: 'hooks', piece: 'p08_3', calm: true, goal: follow, say: () => story$1.SIX.cloak },
-    { id: 'waking', at: [68, 44], look: 'guest', piece: 'p08_1', run: wake$1(() => story$1.SIX.foundA, () => story$1.SIX.awakeA), step: 1 },
+    { id: 'waking', at: [68, 44], look: 'guest', piece: 'p08_1', run: wake$2(() => story$1.SIX.foundA, () => story$1.SIX.awakeA), step: 1 },
     { id: 'deposit', beside: ['waking', 34], look: 'guard', run: give({ flag: 'varga', names: ['paid', 'kept'], first: () => story$1.SIX.deposit, given: () => story$1.SIX.paid, kept: () => story$1.SIX.kept, rel: { solari: [1, -2], hero: 1 }, goal: () => lang.tr('The capsule that is going out') }), step: 2 },
     { id: 'beam', wait: 5, at: [126, 62], room: [96, 62], look: 'house', piece: 'p08_4', run: mark$1({ flag: 'beam', names: ['off', 'on'], first: () => story$1.SIX.lamp, broken: () => story$1.SIX.beamoff, left: () => story$1.SIX.beamon, rel: { heroine: 1, hero: -1, solari: -1 }, after: (g, S, off) => nearer(g, S, off ? -5 : 3) }), step: 3 },
     { id: 'hall', mute: true, run: hall(() => story$1.SIX.beforeA) },
@@ -2610,9 +2611,9 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
     { id: 'coffee', wait: .4, say: () => story$1.SIX.coffee },
     { id: 'follow', wait: 2.5, calm: true, say: () => story$1.SIX.follow },
     { id: 'guide', run: guide },
-    { id: 'waking', at: [68, 44], look: 'tied', piece: 'p11_2', run: wake$1(() => story$1.SIX.foundB, () => story$1.SIX.hold), step: 1 },
+    { id: 'waking', at: [68, 44], look: 'tied', piece: 'p11_2', run: wake$2(() => story$1.SIX.foundB, () => story$1.SIX.hold), step: 1 },
     { id: 'kilos', wait: 7, calm: true, mute: true, say: (S, g) => story$1.SIX.kilos, then: (g, S) => { S.flags.button = true; } },
-    { id: 'button', at: [126, 62], room: [96, 62], look: 'socket', piece: 'p11_1', run: choose$1, step: 3 },
+    { id: 'button', at: [126, 62], room: [96, 62], look: 'socket', piece: 'p11_1', run: choose$2, step: 3 },
     { id: 'hall', mute: true, run: hall(() => story$1.SIX.beforeB) },
     { id: 'boss', run: fight },
     { id: 'after', mute: true, wait: .8, say: () => story$1.SIX.afterB },
@@ -2627,14 +2628,14 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   }
   // Two ways of keeping it alive, and both of them take a while on purpose: holding down the button that is lit on the panel, or staying beside the light on the rock, that takes the best that there is on board.
   const HOLD$1 = 1.2, CALLS = [9, 26, 44];
-  function choose$1(g, S, dt, o) {
+  function choose$2(g, S, dt, o) {
     g.goal = lang.tr('The button, or the light on the rock'); g.aim = { x: o.x, y: o.y, kind: 'story' }; if (S.part === 2) return true; if (!o.priced) { o.priced = true; price(g, S); } o.asks = true; if (!idle(g)) { S.held = 0; return false; }
     S.rang = (S.rang || 0) + dt; const n = S.calls || 0; if (n < 3 && S.rang > CALLS[n]) { S.calls = n + 1; say(g, story$1.SIX['call' + (n + 1)]); return false; }
     S.held = g.pressing ? Math.min(1, (S.held || 0) + dt / HOLD$1) : Math.max(0, (S.held || 0) - dt * 2); const d = away$4(g, o); o.near = d < GIVE.reach; o.charge = o.near ? Math.min(1, o.charge + dt / GIVE.time) : Math.max(0, o.charge - dt / GIVE.time * .5); if (o.charge) g.goal = lang.tr('Handing it over {n}%', { n: Math.floor(o.charge * 100) });
     const open = S.held >= 1, shut = o.charge >= 1; if (!open && !shut) return false; o.asks = o.near = false; o.charge = 0; o.on = shut; S.held = 0; S.flags.button = false; S.flags.capsule = open ? 'open' : 'shut'; if (shut) pay$1(g, o); else emit(g, 'pickup');
     S.rel('contact', open ? -3 : 3); S.rel('heroine', open ? 1 : -1); S.rel('hero', open ? -1 : 1); tell(g, S, open ? story$1.SIX.opened : story$1.SIX.shut, 2); if (open) { S.board('nyx'); S.rel('nyx', 1); } return false;
   }
-  const back = S => { const now = backs(story$1.SIX, S); return [...now, story$1.SIX.backfourteen]; };
+  const back$1 = S => { const now = backs(story$1.SIX, S); return [...now, story$1.SIX.backfourteen]; };
   // The way out: a launch with curtains, what the Devourer liked best, an argument that nobody stops flying for, and a whole evening.
   const OUT = { hum: 30, curtains: 84, row: 260 };
   const way_out = () => [
@@ -2654,20 +2655,130 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
     { id: 'doors', run: doors(() => [[data.STAGE.eater, 0, { chap: 7, way: 'A', call: 'emergency' }]]) },
   ];
   const six = {
-    A: way(temple, { boss: 'meridiano', back }),
-    B: way(reef, { boss: 'fosa', back, enter(g, S, spot) { const path = GUIDE.path.map(q => spot(...q)); g.places.guide = { ...path[0], path, leg: 0, look: 'guide', on: false, t: 0 }; } }),
+    A: way(temple, { boss: 'meridiano', back: back$1 }),
+    B: way(reef, { boss: 'fosa', back: back$1, enter(g, S, spot) { const path = GUIDE.path.map(q => spot(...q)); g.places.guide = { ...path[0], path, leg: 0, look: 'guide', on: false, t: 0 }; } }),
     C: way(way_out, {
-      back,
+      back: back$1,
       enter(g) { g.places.singer = { x: X0 + (OUT.curtains + 14) * TILE, y: CY - 24, look: 'curtains', t: 0, on: true }; },
       // Somebody hums in her sleep, until she is woken.
       step(g, S, dt) { const o = g.places.singer; if (!o || o.leaving) { if (o) o.x += dt * 46; return; } S.lull = (S.lull || 0) - dt; if (S.lull <= 0 && o.x - g.lane.x < 1100 && !g.talk?.stop) { S.lull = 6.2; emit(g, 'lull', { x: o.x, y: o.y }); } },
     }),
   };
 
+  // Chapter Seven, Two Chairs. There is only one way, in several regions: inside the Star-Eater, with the emergency room and the fight; Red Wake, with whoever sits in the second seat; the ship of Corvane, for whoever goes after him; the way out of the beast, and a night.
+  const inner = () => [
+    { id: 'room', wait: 1, at: [62, 122], room: [96, 62], look: 'sos', piece: 'p03_1', calm: true, goal: () => lang.tr('Follow the beacon'), say: () => [story$1.SEVEN.room, story$1.SEVEN.tenths], step: 1 },
+    { id: 'strip', wait: 4, at: [66, 40], look: 'lull', calm: true, goal: () => lang.tr('Look for somewhere quieter'), say: () => story$1.SEVEN.strip, step: 2 },
+    { id: 'yet', wait: 6, at: [124, 60], room: [96, 62], look: 'pulse', calm: true, goal: () => lang.tr('Follow the beat'), say: () => [story$1.SEVEN.yet, story$1.SEVEN.whose], step: 3 },
+    { id: 'bridge', calm: true, mute: true, run: hall(() => [story$1.SEVEN.fight, story$1.SEVEN.behind]) },
+    { id: 'board', calm: true, mute: true, wait: 3, say: () => story$1.SEVEN.board },
+    { id: 'doors', run: doors(() => [[data.STAGE.slipstream, 0, { chap: 7, zone: 'B', theme: '12', call: 'corvane' }]]) },
+  ];
+  // Behind a wall that breaks: a long way with teeth, that comes back to where it was, and leaves the other one farther behind.
+  const AHEAD = 5;
+  const long = () => [{ id: 'doors', run: (g, S) => { g.goal = lang.tr('Enter the portal'); if (!g.portals.length) g.portals.push({ to: data.STAGE.eater, chap: 7, way: 'A', back: true, secret: true, ...wayOut$1(g.here), leg: g.here, t: 0 }); return false; } }];
+
+  // ── Red Wake ──
+  const WAKE_ = { passage: 190, receipt: 400, release: 520, truce: 17, near: 86, apart: 230, flank: 2.4 };
+  const crew = S => S.has('pilot') ? 'pilot' : S.has('volkov') ? 'volkov' : '', took = v => S => S.flags.pods === v;
+  const chase$1 = () => [
+    { id: 'seat', wait: 1, say: () => story$1.SEVEN.seatA },
+    { id: 'passage', when: S => crew(S) === 'pilot', tile: WAKE_.passage, say: () => [story$1.SEVEN.passage, story$1.SEVEN.clear], then: (g, S) => { S.truce = WAKE_.truce; if (g.places.lure) g.places.lure.on = false; } },
+    { id: 'aft', when: S => !crew(S), tile: WAKE_.passage, say: () => story$1.SEVEN.aft },
+    { id: 'receipt', when: S => !!S.flags.receipt, tile: WAKE_.receipt, calm: true, say: () => story$1.SEVEN.receipt },
+    { id: 'release', tile: WAKE_.release, calm: true, mute: true, say: () => story$1.SEVEN.release },
+    { id: 'pods', calm: true, mute: true, run: choose$1 },
+    { id: 'boss', when: took('picked'), run: fight },
+    { id: 'doors', when: took('picked'), run: doors(() => [[data.STAGE.slipstream, 0, { chap: 7, zone: 'C', theme: '03', call: 'down' }]]) },
+    { id: 'hunt', when: took('chase'), run: (g, S) => { if (!g.lane.done) stop(g); return after(g, S); } },
+  ];
+  const after = doors(() => [[data.STAGE.graveyard, 0, { chap: 7, zone: 'R', call: 'corvane' }]]);
+  // A side stage that ends before its boss: nobody else comes, and the ship has all of its own again.
+  function stop(g) { const L = g.lane; L.done = true; L.held = false; for (const f of g.foes) f.gone = true; g.bullets.length = g.lashes.length = g.shots.length = 0; g.bossOf[g.here] = 2; wake$3(g); }
+  // Those who are let go drift to one side, and he goes to the other. Flying to either of them is the answer.
+  function choose$1(g, S, dt) {
+    const L = g.lane, P = g.places, p = g.player, o = P.flock, k = P.corvane; if (S.part === 2) return true; L.pause = true; if (!o || S.part) return false; o.x += (L.x - g.view.w * .3 - o.x) * Math.min(1, dt * .8); o.y = Math.min(CY + 120, o.y + 26 * dt); g.goal = lang.tr('The lights, or Corvane'); g.aim = { x: o.x, y: o.y, kind: 'story', other: k }; if (!idle(g) || Math.hypot(o.x - k.x, o.y - k.y) < WAKE_.apart) return false;
+    const picked = Math.hypot(o.x - p.x, o.y - p.y) < WAKE_.near, gone = !picked && p.x > L.x + g.view.w * .42 && p.y < CY + 60; if (!picked && !gone) return false; const n = picked ? 1 : -1; S.flags.pods = picked ? 'picked' : 'chase'; o.way = S.flags.pods; o.u = 0; k.off = true; S.rel('hero', n); S.rel('heroine', -n); if (S.has('kryx')) S.rel('kryx', picked ? 1 : -2); if (S.has('rift-spinner') && picked) S.rel('rift-spinner', 1);
+    emit(g, picked ? 'gift' : 'lampout', { x: o.x, y: o.y, to: { x: p.x, y: p.y } }); S.wait = 1.4; S.said = true; say(g, picked ? story$1.SEVEN.picked : story$1.SEVEN.chased, () => { S.said = false; S.part = 2; L.pause = false; }); return false;
+  }
+  const wake$1 = {
+    back,
+    enter(g, S) { if (S.flags.lamp === 'broken') g.lane.thin = .5; g.places.corvane = { x: right(g) + 400, y: CY - 96, look: 'corvane', t: 0, on: true, u: 0 }; if (crew(S) === 'pilot') g.places.lure = { x: X0 + (WAKE_.passage + 34) * TILE, y: CY, look: 'lure', t: 0, on: true }; },
+    step(g, S, dt) {
+      const L = g.lane, P = g.places, k = P.corvane, here = ['receipt', 'release', 'pods'].includes(S.at) && L.x > X0 + (WAKE_.receipt - 40) * TILE && !k.off; k.u += ((here ? 1 : 0) - k.u) * Math.min(1, dt * (k.off ? .7 : 1.1)); k.x = L.x + g.view.w * (1.9 - 1.28 * k.u); k.y = CY - 96 + Math.sin(k.t * .7) * 7; if (S.truce > 0) S.truce -= dt;
+      if (S.at === 'release' && S.said && !P.flock) P.flock = { x: k.x - 60, y: CY - 40, look: 'flock', t: 0, on: true, n: 11 }; if (S.at === 'pods' && !P.flock) P.flock = { x: L.x, y: CY + 60, look: 'flock', t: 0, on: true, n: 11 }; if (P.flock?.way) { P.flock.u += dt; if (P.flock.way === 'chase') P.flock.x -= 60 * dt; }
+      // Whoever has the flank says nothing: whatever gets behind the ship is not there any more.
+      if (crew(S) === 'volkov' && !L.done && (S.flank = (S.flank || 0) - dt) <= 0) { const f = g.foes.find(f => !f.gone && f !== L.boss && !f.still && f.way !== 'mid' && f.hp < 200 && f.x < g.player.x - 20 && f.x > left(g) + 10 && ['sine', 'loop', 'dive', 'chase', 'drift'].includes(f.way)); if (f) { S.flank = WAKE_.flank; f.gone = true; g.kills++; emit(g, 'boom', { x: f.x, y: f.y, r: 10, kind: f.kind }); } }
+    },
+  };
+
+  // ── After him ──
+  const ship = () => [
+    { id: 'defend', run: hall(() => story$1.SEVEN.defend) },
+    { id: 'boss', run: fight },
+    { id: 'tea', mute: true, wait: 1.8, say: () => story$1.SEVEN.tea },
+    { id: 'doors', run: doors(() => [[data.STAGE.slipstream, 0, { chap: 7, zone: 'C', theme: '03', call: 'down' }]]) },
+  ];
+
+  // ── The way out ──
+  // Thorns, from the floor and from the ceiling: `up`, how closed they are. Whoever promised finds them open; whoever refused shoots at them for a while, and the ship waits in front of them.
+  const THORNS = { tile: 44, need: 5, most: 1, half: .52, open: .16, apart: 44, front: 74 };
+  function plant(g, S) {
+    const w = g.world, x0 = X0 + THORNS.tile * TILE, roots = [], tall = data.ROOTS.root4.tall; for (const side of [1, -1]) for (let i = 0; i < 4; i++) { const x = x0 + (i - 1.5) * THORNS.apart + (side > 0 ? 0 : 20), out = ground$1(w, x, side) + side * 14, high = Math.abs(out - CY) + 8, k = Math.min(.95, Math.max(.4, high / tall)); roots.push({ skin: true, s: 'up', old: 9, x0: x, x, y: out, out, side, k, high: tall * k, tilt: (i - 1.5) * .05 * side, flip: i % 2 ? 1 : -1, wind: 0, flash: 0 }); }
+    const how = S.ways[5] === 'A' ? 'no' : S.flags.promise || 'no'; return { x: x0, y: CY, look: 'thorns', t: 0, on: true, how, up: how === 'quiet' ? THORNS.half : THORNS.most, hurt: 0, sore: 0, roots };
+  }
+  function pass(g, S, dt) {
+    const L = g.lane, p = g.player, o = g.places.briar, F = THORNS; if (!o) return true; const near = o.x - L.x < g.view.w * .55, past = L.x > o.x + g.view.w; if (past) { delete g.places.briar; return true; } if (o.how === 'yes' && near) o.up = Math.max(F.open, o.up - dt * .55);
+    if (o.how === 'no') { const shut = o.hurt < F.need; L.pause = shut && near; o.sore = Math.max(0, o.sore - dt); if (shut) { g.goal = lang.tr('Clear the way'); g.aim = { x: o.x, y: o.y, kind: 'story' }; for (const q of g.shots) if (!q.gone && Math.abs(q.x - o.x + F.front * .4) < 26) { q.gone = true; o.sore = .3; emit(g, 'spark', { x: q.x, y: q.y }); } if (o.sore) o.hurt += dt; if (o.hurt >= F.need) emit(g, 'crumble', { x: o.x, y: o.y }); p.x = Math.min(p.x, o.x - F.front); } else o.up = Math.max(F.open, o.up - dt * .8); }
+    for (const r of o.roots) { r.up = o.up; r.flash = o.sore > .2 ? .1 : 0; r.y = r.out - r.side * r.high * o.up * .6; } if (!L.down && o.roots.some(r => touchesTooth(r, p.x, p.y, 15, 5))) smash(g, 'tooth'); return false;
+  }
+  const gullet = () => [
+    { id: 'thorns', wait: .8, say: () => story$1.SEVEN.thorns },
+    { id: 'pass', run: pass },
+    { id: 'near', tile: data.LANE.stop - 30, mute: true, say: () => story$1.SEVEN.near },
+    { id: 'boss', run: fight },
+    { id: 'heart', mute: true, run: spare },
+    { id: 'doors', run: doors(() => [[data.STAGE.hour, 0, { chap: 7, zone: 'N', call: 'night' }]]) },
+  ];
+  // The heart is there, and so is the way out. Going out is sparing it.
+  function spare(g, S, dt) {
+    const L = g.lane, p = g.player; if (S.part === 2) return true; if (!S.part) { if (!S.wait && idle(g)) tell(g, S, story$1.SEVEN.heart, 1); return false; } if (!L.heart && !S.flags.heart) { S.flags.heart = 'left'; }
+    if (S.flags.heart) return true; if (!g.portals.length) { g.portals.push({ to: data.STAGE.hour, x: gate(g), y: CY, leg: g.here, t: 0, mute: true, name: lang.tr('The way out') }); emit(g, 'open'); }
+    const o = g.portals[0], dead = L.heart.gone, out = !L.heart.dying && !dead && o.t > 1.1 && Math.hypot(o.x - p.x, o.y - p.y) < 44; g.goal = L.heart.dying ? '' : lang.tr('The way out, or the heart'); g.aim = L.heart.dying ? null : { x: o.x, y: o.y, kind: 'story', other: L.heart }; if (!dead && !out || !idle(g)) return false;
+    g.portals.length = 0; S.flags.heart = dead ? 'killed' : 'left'; S.rel(dead ? 'heroine' : 'hero', 1); if (dead) nearer(g, S, -AHEAD); else { L.heart = null; wake$3(g); g.shots.length = 0; } S.said = true; say(g, dead ? story$1.SEVEN.killed : story$1.SEVEN.spared, () => { S.said = false; S.part = 2; }); return false;
+  }
+  const gate = g => { const W = g.world.lane; return Math.min(g.lane.x + g.view.w * .5, W.heart ? W.x0 + W.heart.at - W.heart.wide / 2 - 62 : 1e9); };
+  const down$1 = {
+    back,
+    enter(g, S) { g.places.briar = plant(g, S); },
+    // With the lamp of the temple still on, it is so near that it can be heard through the walls.
+    step(g, S, dt) { if (S.flags.beam !== 'on' || g.lane.done || boss(g) || g.talk?.stop) return; S.steps = (S.steps ?? 16) - dt; if (S.steps <= 0) { S.steps = 38; emit(g, 'beastby'); } },
+  };
+
+  // ── The night ──
+  const night = () => [
+    { id: 'plates', wait: 1.4, mute: true, say: () => story$1.SEVEN.plates },
+    { id: 'letters', wait: 3, mute: true, say: () => story$1.SEVEN.letters },
+    { id: 'line', wait: 4, mute: true, say: () => story$1.SEVEN.line },
+    { id: 'goodnight', wait: 4, mute: true, say: () => story$1.SEVEN.goodnight },
+    { id: 'door', wait: 2, mute: true, at: [78, 80], look: 'ajar', reach: 260, goal: () => lang.tr('Go to the door'), say: () => story$1.SEVEN.door },
+    { id: 'doors', run: doors(() => [[data.STAGE.maw, 0, { chap: 8, way: 'A', call: 'last' }]]) },
+  ];
+  function back(S) { const F = S.flags; return [...backs(story$1.SEVEN, S), F.fight ? story$1.SEVEN.backfourteen : story$1.SEVEN.backany]; }
+  const quiet$1 = g => { g.foes.length = g.items.length = 0; g.bossOf[g.here] = 2; g.beacons[g.here] = 3; };
+  const seven = {
+    A: way(inner, { boss: 'sistole', back }),
+    L: way(long, { back, enter: g => { g.bossOf[g.here] = 2; g.beacons[g.here] = 3; } }),
+    B: way(chase$1, wake$1),
+    R: way(ship, { boss: 'almirante', back, enter(g) { const a = arena(g.here), p = g.player; g.beacons[g.here] = 3; p.x = a.x0 - 250; p.y = (a.y0 + a.y1) / 2; } }),
+    C: way(gullet, down$1),
+    N: way(night, { back, enter(g) { quiet$1(g); }, step(g, S, dt) { g.still = true; g.dark = S.at === 'line' || S.at === 'goodnight' ? Math.min(.55, (g.dark || 0) + dt * .5) : Math.max(0, (g.dark || 0) - dt * .4); if (['door', 'doors'].includes(S.at) && (S.murmur = (S.murmur || 0) - dt) <= 0) { S.murmur = 7.4; emit(g, 'crowd'); } } }),
+  };
+
   // The chapters of the story, one after another: who plays each one, and what is left behind when it has been played.
   // A chapter with two regions has two ways, A and B, and `S.ways` says which. 4.5 is Hydros Prime, between the fourth and the fifth.
   // The list is made when it is asked for, because the chapters and the story know each other.
-  const book = () => ({ 1: one$1, 2: two, 3: three, 4: four, 4.5: hydros, 5: five, 6: six });
+  const book = () => ({ 1: one$1, 2: two, 3: three, 4: four, 4.5: hydros, 5: five, 6: six, 7: seven });
   const last = () => Math.max(...Object.keys(book()));
   // A chapter that goes on in another region has more lists, with a name of their own: `S.zone`.
   const chapter = S => { const c = book()[S.chapter]; return c.step ? c : c[S.zone] || c[S.ways[S.chapter]] || c.A; };
@@ -2680,6 +2791,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
     4.5: { path: () => ['slipstream:11'], done: S => { Object.assign(S.flags, { beacon: 'picked' }); S.meet('contact'); S.rel('contact', 2); } },
     5: { path: A => [A ? 'datavault' : 'garden'], done: (S, A) => { Object.assign(S.flags, A ? { signature: 'shared', index: 'burned' } : { promise: 'no' }, { whoami: 'no', line5: false }); for (const w of A ? ['amaranth', 'kurogane'] : ['kaelen', 'ethereal']) S.board(w); S.rel('contact', 2); } },
     6: { path: A => [A ? 'temple' : 'reef', 'slipstream:08'], done: (S, A) => { Object.assign(S.flags, A ? { varga: 'paid', beam: 'on' } : { capsule: 'shut' }, { row: 'truth', line6: false }); for (const w of [...A ? ['solari', 'volkov'] : [], 'celestia']) S.board(w); S.rel('contact', A ? 0 : 3); } },
+    7: { path: () => ['eater', 'slipstream:12', 'slipstream:03', 'hour'], done: S => { Object.assign(S.flags, { signature: S.flags.signature || 'shared', fight: 'yield', pods: 'picked', heart: 'left', line7: false }); S.board('captain'); S.rel(story$1.other(S.me), 3); if (!S.has('rift-spinner')) S.board('rift-spinner'); else S.board('kryllian'); } },
   };
   // Where a chapter starts, by its name.
   const placeOf$1 = (n, way) => { const [id, theme] = PAST[n].path(way !== 'B')[0].split(':'); return theme ? [...data.THEMES, data.DEEP].find(t => t.id === theme).name : data.STAGES[data.STAGE[id]].name; };
@@ -2938,7 +3050,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   // Any chapter without having played those before it: what a ship would carry by then, and what was done, as if nothing had been left undone (`PAST`). Those before it go by the same way, A or B.
   function skipTo(n, way, me, name, { perks = {}, reach = 0, bench } = {}, more = {}) {
     const S = newTale(me, name), list = Object.keys(PAST).map(Number).filter(c => c < n).sort((a, b) => a - b), A = way !== 'B'; S.path = ['threshold', 'hour'];
-    for (const c of list) { const q = PAST[c]; S.chapter = c; if (c > 1) { S.ways[c] = way; S.path.push(...q.path(A)); } q.done(S, A); } S.ways[n] = way; S.path.push(PAST[n].path(A)[0]); Object.assign(S.flags, more);
+    for (const c of list) { const q = PAST[c]; S.chapter = c; if (c > 1) { S.ways[c] = forks(c) ? way : 'A'; S.path.push(...q.path(A)); } q.done(S, A); } S.ways[n] = forks(n) ? way : 'A'; S.path.push(PAST[n].path(A)[0]); Object.assign(S.flags, more);
     if (n === 2 || way) S.route = S.ways[2] === 'B' ? 'graveyard' : 'belt'; Object.assign(S, { chapter: n, at: n === 2 ? 'debt' : '', opening: n > 2, min: HOUR, cap: HOUR }); const far = S.path.length - 3, level = Math.round(16 + far * 6.5), g = unpack({ leg: S.path.length - 1, tale: S }, { perks, reach, bench });
     equip(g, { ...NOTHING(), ...draft({ ...PLAN(), level, depth: 1 + far }, { seed: SEED, perks }) }); Object.assign(g, { level, time: 420 + far * 400, credits: 60 + far * 30, pending: [] }); g.doom += g.time; g.tier = Math.max(g.tier, 2); const s = stats(g); g.player.hull = s.hull; g.player.charges = s.charges; return g;
   }
@@ -3000,14 +3112,15 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   // ── The run ──
   const at = (g, x, y) => ({ x: (g.here * REGION_W + x) * TILE, y: y * TILE }), away$4 = (g, o) => Math.hypot(o.x - g.player.x, o.y - g.player.y);
   // A door to a chapter that is not in the game yet is where it ends for now.
-  const doorway = (g, to, y, more = {}) => g.portals.push({ to, ...more.chap > last() ? { end: data.STAGES[to].id } : {}, x: g.lane ? g.lane.x + g.view.w * .5 : (g.here * REGION_W + (g.here === 1 ? ROOM.x1 - 7 : END - 9)) * TILE, y: (MID + y) * TILE, leg: g.here, t: 0, ...more });
+  const inFront = g => { const W = g.world.lane; return Math.min(g.lane.x + g.view.w * .5, W.heart ? W.x0 + W.heart.at - W.heart.wide / 2 - 62 : 1e9); };
+  const doorway = (g, to, y, more = {}) => g.portals.push({ to, ...more.chap > last() ? { end: data.STAGES[to].id } : {}, x: g.lane ? inFront(g) : (g.here * REGION_W + (home(g).room ? ROOM.x1 - 7 : END - 9)) * TILE, y: (MID + y) * TILE, leg: g.here, t: 0, ...more });
   // A step of the region is done: the third one opens the hall of its boss.
   function stepDone(g, x, y, n = g.beacons[g.here] + 1) { const whole = n > g.beacons[g.here] + 1; mint(g, whole ? data.TOKENS.mission : data.TOKENS.step, x, y); bank(g, whole ? data.CORES.mission : data.CORES.step, x, y); g.beacons[g.here] = Math.min(3, n); g.credits += 5; g.tale.earned = (g.tale.earned || 0) + 5; emit(g, 'beacon', { x, y, count: n, mission: 'story' }); }
   // A region has just been reached, by a portal of the story (`o`: which chapter it opens, and by which of its two ways), or the run starts there.
   function land(g, leg, o) {
     const S = g.tale; Object.assign(g, { talks: [], talk: null, ring: null, breath: .4, hold: true, hush: 1, still: false, aim: null, goal: '', places: {}, slain: true, chat: null }); g.round[leg] = 1; g.missions[leg] = null; S.paid = 0; S.path.length = Math.min(S.path.length, leg + (o ? 0 : 1)); if (o) S.path.push(data.STAGES[o.to].id + (o.theme ? ':' + o.theme : ''));
-    if (o?.chap) { S.chapter = o.chap; S.zone = o.zone || ''; if (!o.zone) S.ways[o.chap] = o.way || 'A'; if (o.chap === 2) S.route = data.STAGES[o.to].id; else { S.at = ''; S.part = 0; S.opening = !o.zone; } } if (home(g, leg).lane) enterLane(g); firstLook(g);
-    if (leg === 1) { one$1.inside(g, S); return; } S.said = false; chapter(S).enter(g, S); if (!home(g, leg).lane) setPosts(g);
+    if (o?.chap) { S.chapter = o.chap; S.zone = o.zone || ''; if (!o.zone) S.ways[o.chap] = o.way || 'A'; if (o.chap === 2) S.route = data.STAGES[o.to].id; else { if (o.zone === 'L') S.detour = { at: S.at, lit: g.beacons[leg - 1] }; S.at = o.back ? S.detour.at : ''; S.part = 0; S.opening = !o.zone && !o.back; } } if (home(g, leg).lane) enterLane(g); firstLook(g);
+    if (leg === 1) { one$1.inside(g, S); return; } S.said = false; chapter(S).enter(g, S); if (o?.back) { g.beacons[leg] = S.detour.lit; S.flags.throat = true; S.flags.lead = (S.flags.lead || 0) + AHEAD; g.doom += AHEAD * 60; keep$1(g); } if (!home(g, leg).lane) setPosts(g);
   }
   function stepTale(g, dt) {
     if (g.state !== 'play') return; const S = g.tale;
@@ -3201,7 +3314,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   function stepPortals(g, dt) { const p = g.player; for (const o of g.portals) { o.t += dt; if (o.mute) continue; const inside = o.t > PORTAL.wait && ((p.x - o.x) / PORTAL.w) ** 2 + ((p.y - o.y) / PORTAL.h) ** 2 < .9; o.held = inside ? (o.held || 0) + dt : Math.max(0, (o.held || 0) - dt * 2); if (o.held > PORTAL.hold) { cross(g, o); return; } } }
   // Everything of the leg that is left behind disappears, and the next one is built.
   function cross(g, o) {
-    const p = g.player; if (o.to === 'win') { g.state = 'win'; emit(g, 'win'); return; } if (o.end) { g.state = 'told'; g.tale.next = o.end; emit(g, 'told'); return; } if (!extra$1(g.route[g.here])) shake(g); wake$2(g); if (g.classic) pack$1(g, o); g.lane = null; const old = g.here, leg = old + 1, beast = g.beast; g.route.push(o.to); g.depths = depthsOf(g.route); const s = data.STAGES[o.to];
+    const p = g.player; if (o.to === 'win') { g.state = 'win'; emit(g, 'win'); return; } if (o.end) { g.state = 'told'; g.tale.next = o.end; emit(g, 'told'); return; } if (!extra$1(g.route[g.here])) shake(g); wake$3(g); if (g.classic) pack$1(g, o); g.lane = null; const old = g.here, leg = old + 1, beast = g.beast; g.route.push(o.to); g.depths = depthsOf(g.route); const s = data.STAGES[o.to];
     const usual = g.world.theme; g.world.theme = o.theme || usual; buildRegion(g.world, leg, o.to); g.world.theme = usual; wipe(g.world, old); g.here = leg; g.stage = leg; g.pass = null; g.portals.length = 0; g.foes.length = g.shots.length = g.bullets.length = g.items.length = g.lines.length = g.beams.length = g.lashes.length = g.snares.near.length = g.snares.drops.length = g.rays.length = g.zones.length = g.darks.length = 0;
     g.cover = g.snares.front = null; p.x = (leg * REGION_W + (s.room ? ROOM.x0 + 4 : 12)) * TILE; p.y = MID * TILE; p.dir = 1; p.vx = 27; p.kx = p.ky = 0; p.vy = 0; p.inv = Math.max(p.inv, 1.4); p.trail.length = 0; g.past = []; for (const q of [...g.options, ...g.allies]) { q.x = p.x - 20; q.y = p.y; } g.shards = g.shards.filter(q => q.pulled); for (const q of g.shards) { q.x = p.x - 60 - g.rng() * 60; q.y = p.y + (g.rng() - .5) * 90; }
     Object.assign(g, { stay: 0, eventWait: 16, event: null, dark: 0, cargo: 0, load: null, hauler: null, depot: null, decoy: null, pull: 0, warned: false, note: 0, spawnWait: 1.2 }); g.round[leg] = g.beacons[leg] = g.bossOf[leg] = 0; g.flow = flow(g.world, Math.floor(p.x / TILE), MID, 46, 34); g.flowWait = .22;
@@ -3258,7 +3371,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
     for (const key in B.moods) if (!seen.has(key) && (B.moods[key].off += dt) > W.secs) delete B.moods[key];
   }
   function stepSnares(g, dt) {
-    if (!g.world.snares?.length) return; const p = g.player, B = g.snares, pace = tempo(stats(g).speed, data.SNARE.pace.full, data.SNARE.pace.least); B.t += dt * pace; chase$1(g, dt, home(g).tunnel, stats(g).speed, pace); minds(g, dt); stepDrops(g, dt); B.near = snaresNear(g); B.rest = Math.max(0, (B.rest || 0) - dt);
+    if (!g.world.snares?.length) return; const p = g.player, B = g.snares, pace = tempo(stats(g).speed, data.SNARE.pace.full, data.SNARE.pace.least); B.t += dt * pace; chase$2(g, dt, home(g).tunnel, stats(g).speed, pace); minds(g, dt); stepDrops(g, dt); B.near = snaresNear(g); B.rest = Math.max(0, (B.rest || 0) - dt);
     for (const f of B.near) {
       f.t += dt; f.flash = Math.max(0, f.flash - dt); f.away = 0; if (!g.lane) f.free = true; f.pace = pace; MOVE[f.role](g, f, dt * pace); if (!B.rest && p.inv <= 0 && g.state === 'play' && TOUCH$1[f.role](g, f, p.x, p.y, 12, 4)) if (CATCH[f.role](f)) { if (maul(g, data.SNARE.grab, 'snare')) B.rest = data.SNARE.rest; } else hurt(g, data.SNARE.dmg[0] + grade(g) * data.SNARE.dmg[1], 'trap');
     }
@@ -5280,7 +5393,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   exports.crest = crest;
   exports.depthOf = depthOf;
   exports.domeOf = domeOf;
-  exports.down = down$1;
+  exports.down = down$2;
   exports.draft = draft;
   exports.dread = dread;
   exports.drifts = drifts$1;

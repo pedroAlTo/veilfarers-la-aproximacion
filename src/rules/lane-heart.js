@@ -29,6 +29,6 @@ export function stepHeart(g, dt) {
   if ((f.next -= dt) <= 0) { const n = ++f.n; f.next = H.every[0] + (H.every[1] - H.every[0]) * u ** .5; let x = f.x, y = f.y; for (let i = 0; i < 9; i++) { x = f.x + (luck(n * 9 + i) - .5) * f.wide; y = f.y + (luck(n * 9 + i + 500) - .5) * f.high; if (on(g, x, y)) break; } emit(g, 'boom', { x, y, r: (H.size[0] + (H.size[1] - H.size[0]) * u * u) * (.8 + .4 * luck(n + 9)), kind: 'wreck' }); }
   if (u < 1) return; f.gone = true; g.kills++; g.world.lane.life = 0; g.world.lane.line[1] = g.world.lane.heart.under; g.lane.rays.length = g.lane.queue.length = 0; g.lane.charge = 0; wake(g); g.shots.length = 0; const w = f.wide * .3, h = f.high * .2;
   emit(g, 'boom', { x: f.x, y: f.y, r: 46, kind: 'wreck' }); emit(g, 'perish', { x: f.x, y: f.y, kind: 'heart', at: [[f.x, f.y, w, h], [f.x - w * .8, f.y + h, w, h], [f.x + w * .8, f.y + h, w, h], [f.x, f.y + h * 1.6, w * 1.6, h * .6]] });
-  const t = THEMES.find(t => t.id === H.to); // at a height where the ones in front leave the way clear
+  if (g.tale) return; const t = THEMES.find(t => t.id === H.to); // at a height where the ones in front leave the way clear
   g.portals.push({ to: STAGE.slipstream, theme: t.id, name: t.name, look: STAGE[t.place], inside: true, x: f.x, y: g.portals.length > 1 ? CY + 15 : f.y, leg: g.here, t: 0 }); emit(g, 'rift', { x: f.x, y: f.y });
 }

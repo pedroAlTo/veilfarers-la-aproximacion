@@ -60,7 +60,7 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
     return { html: () => `<div class="deck">${bar(lang.tr('Hangar'), lang.tr('{n} / {all} ships available', { n: FLEET.filter(log.open).length, all: FLEET.length }), 'home', log.totals.cores)}<div class="split"><div class="grid bays" data-scroll role="group" aria-label="${lang.tr('Ship')}">${FLEET.map(tile).join('')}</div><aside class="glass dossier"${!log.open(ui.shown) && data.SHIPS[ui.shown].secret ? '' : ` data-tier="${data.SHIPS[ui.shown].tier}"`}>${sheet(ui.shown)}</aside></div></div>` };
   }
 
-  const version = "0.69.0";
+  const version = "0.70.0";
 
   // The first screen, over the hangar, and how to play.
   function createTitle(ui) {
@@ -723,6 +723,15 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
     };
   }
 
+  // What is said with a stress is written *between stars* and shown in italics. The letters appear one by one, and those still to come already have their place, so that nothing moves.
+  const parts = text => text.split(/\*([^*]+)\*/).map((t, i) => [t, i % 2]).filter(([t]) => t);
+  // `n`: how many letters are seen; without it, all of them.
+  function spell(root, text, n = 1e9) {
+    const all = document.createElement('span'); for (const [t, slanted] of parts(text)) { const box = slanted ? document.createElement('i') : all, k = Math.max(0, Math.min(t.length, n)); n -= t.length; if (k) box.append(t.slice(0, k)); if (k < t.length) { const rest = document.createElement('span'); rest.textContent = t.slice(k); rest.style.visibility = 'hidden'; box.append(rest); } if (slanted) all.append(box); } root.replaceChildren(all);
+  }
+  // The same in a page: `html` is safe already.
+  const slant = html => html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+
   // The story so far, from the pause: everything that has been said, to be read again, and the tree of what has been decided. It tells what happened and nothing else.
   const HOLO$1 = 1, MINE = 2, safe = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
   const clock = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
@@ -731,7 +740,7 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
     // The button that plays one conversation, or a whole chapter: replay.js.
     const again = (key, what) => `<button class="tile again" data-go="replay" data-scene="${key}" aria-label="${lang.tr('Play {what}', { what })}"></button>`;
     // A line that was the answer of the player has a mark of its own. A call without words is one that nobody picked up.
-    const line = S => ([who, mood, text, k]) => { const l = { who, holo: !!(k & HOLO$1) }; if (who === 'note') return `<li class="aside"><span>${safe(rules.words(S, text))}</span></li>`; return `<li class="${k & MINE ? 'mine' : ''}${text ? '' : ' lost'}"><i style="${draw.bust(text ? draw.faceOf(l) : 'static', mood || 'neutral')}"></i><b style="color:${story.CAST[who]?.c || '#cfe6ee'}">${safe(draw.nameOf$1(l, S))}</b><span>${text ? safe(rules.words(S, text)) : lang.tr('Missed call')}</span></li>`; };
+    const line = S => ([who, mood, text, k]) => { const l = { who, holo: !!(k & HOLO$1) }; if (who === 'note') return `<li class="aside"><span>${slant(safe(rules.words(S, text)))}</span></li>`; return `<li class="${k & MINE ? 'mine' : ''}${text ? '' : ' lost'}"><i style="${draw.bust(text ? draw.faceOf(l) : 'static', mood || 'neutral')}"></i><b style="color:${story.CAST[who]?.c || '#cfe6ee'}">${safe(draw.nameOf$1(l, S))}</b><span>${text ? slant(safe(rules.words(S, text))) : lang.tr('Missed call')}</span></li>`; };
     const talks = S => { let n = 0; return (S.log || []).map((q, i) => { const head = q.c === n ? '' : act(n = q.c, again('c' + q.c, lang.tr('the whole chapter'))), said = q.l.filter(l => l[0]); return said.length ? `${head}<section><h3>${again(i, clock(q.m))}${clock(q.m)}</h3><ul>${said.map(line(S)).join('')}</ul></section>` : head; }).join(''); };
     // The conversations are walked one by one, and what does not fit of one is moved first. True when it has done something.
     function walk(way) {
@@ -779,7 +788,7 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
         const pad = root?.querySelector('.face'); if (!pad || !line) return; const $ = c => root.querySelector('.' + c), was = typed; time += dt; face.t += dt; face.hiss = Math.max(0, face.hiss - dt * 3.4); typed += dt * (calm.matches ? 1e4 : PACE); root.querySelector('.console').classList.toggle('note', line.who === 'note'); if (line.who && line.who !== 'note') letters(line.who, line.text, was, typed, dt);
         const sig = $('signal'), z = $('console').clientWidth / draw.WIDE * Math.min(2, devicePixelRatio || 1), full = typed >= line.text.length; if (Math.abs(z - (pad.z || 0)) > 1e-4) { pad.z = z; pad.width = Math.round(draw.SHOT[2] * z); pad.height = Math.round(draw.SHOT[3] * z); sig.width = Math.round(255 * z); sig.height = Math.round(50 * z); }
         put($('who'), line.name || '').style.color = story.CAST[line.who]?.c || '#cfe6ee';
-        const said = $('said'), stamp = line.text + Math.min(typed | 0, line.text.length); if (said.stamp !== stamp) { said.stamp = stamp; const rest = document.createElement('span'); rest.textContent = line.text.slice(typed | 0); rest.style.visibility = 'hidden'; said.replaceChildren(line.text.slice(0, typed | 0), rest); }
+        const said = $('said'), stamp = line.text + Math.min(typed | 0, line.text.length); if (said.stamp !== stamp) { said.stamp = stamp; spell(said, line.text, typed | 0); }
         const cap = $('call'); cap.hidden = !more || !full; if (more) put(cap, ui.usingPad ? ui.pad.name(0) : '›');
         const mark = $('tie'), n = line.tie ?? null; if (mark.n !== n) { mark.n = n; mark.style.cssText = n == null ? 'display:none' : draw.tie(n); }
         draw.portrait(pad.getContext('2d'), { name: face.name, mood: face.mood, holo: face.holo, t: face.t, noise: face.hiss }, time, pad.z || .1); draw.signal(sig.getContext('2d'), sig.width, sig.height, time, line.text ? full ? .22 : 1 : .05);
@@ -889,7 +898,7 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
     let time = 0, line = null, shown = 0, seen = { name: null, holo: false, t: 9 }, asked = null, sel = 0, big = null, tied = null, was = '';
     const put = (c, text) => { const e = part(c); if (e.textContent !== text) e.textContent = text; }, key = () => ui.usingPad ? ui.pad.name(3) : 'E';
     function fit() { const w = part('console').clientWidth, z = w / draw.WIDE * Math.min(2, devicePixelRatio || 1); if (Math.abs(z - (face.z || 0)) < 1e-4 || !w) return; face.z = z; face.width = Math.round(draw.SHOT[2] * z); face.height = Math.round(draw.SHOT[3] * z); sig.width = Math.round(255 * z); sig.height = Math.round(50 * z); }
-    function choices(T) { ways.setAttribute('aria-label', lang.tr('Answers')); ways.innerHTML = T.ask.map((o, i) => `<button class="plain" data-say="${i}"><small>${i + 1}</small><span>${o.say || '…'}</span></button>`).join(''); sel = -1; }
+    function choices(T) { ways.setAttribute('aria-label', lang.tr('Answers')); ways.innerHTML = T.ask.map((o, i) => `<button class="plain" data-say="${i}"><small>${i + 1}</small><span>${slant(o.say || '…')}</span></button>`).join(''); sel = -1; }
     const mark = () => [...ways.children].forEach((b, i) => b.classList.toggle('on', i === sel));
     root.addEventListener('pointerdown', e => { const b = e.target.closest('[data-say]'); e.preventDefault(); ui.answer(b ? +b.dataset.say : 0, !!b); });
     return {
@@ -907,7 +916,7 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
         const l = call ? null : T.line; if (l !== line) { line = l; shown = 0; if (l) { const name = l.who === 'note' ? seen.name : draw.faceOf(l); if (l.who === 'note') ; else if (name !== seen.name) { seen = { name, holo: l.holo, t: 0, hiss: l.holo ? 1 : 0 }; } else if (l.mood !== seen.mood && !l.holo) seen.t = Math.max(seen.t, .37); if (l.who !== 'note') seen.mood = l.mood; } }
         if (call && seen.name !== 'static') seen = { name: 'static', holo: true, t: 0, hiss: 0 }; seen.t += dt; seen.hiss = T?.off && !call ? 1 : Math.max(0, (seen.hiss || 0) - dt * 3.4); if (T?.off && !call) { seen.name = 'static'; seen.holo = true; line = undefined; }
         if (l) { const from = shown; shown += dt * (calm.matches ? 1e4 : T.stop ? PACE : PACE * 1.5); if (l.who !== 'note') letters(l.who, l.text, from, shown, dt); } const text = l?.text || '', full = shown >= text.length, who = call ? { who: call.who} : l; if (who) put('who', draw.nameOf$1(who, S)); else if (!T?.ask) put('who', ''); part('who').style.color = story.CAST[who?.who]?.c || '#cfe6ee';
-        const said = part('said'), body = call ? (call.who === 'devourer' ? '' : lang.tr('calling')) : text; const stamp = body + '|' + Math.min(shown | 0, body.length) + !!call; if (stamp !== was) { was = stamp; said.textContent = ''; if (call || full) said.textContent = body; else { const rest = document.createElement('span'); rest.textContent = body.slice(shown | 0); rest.style.visibility = 'hidden'; said.append(body.slice(0, shown | 0), rest); } }
+        const said = part('said'), body = call ? (call.who === 'devourer' ? '' : lang.tr('calling')) : text; const stamp = body + '|' + Math.min(shown | 0, body.length) + !!call; if (stamp !== was) { was = stamp; spell(said, body, call || full ? undefined : shown | 0); }
         const cap = part('call'), press = !!call || T?.stop && l && full && !T.ask; cap.hidden = !press; if (press) { if (cap.textContent !== key()) cap.textContent = key(); cap.className = 'call' + (call ? ' now' : ''); }
         const n = l && l.who !== S.me ? S.ties[l.who] : undefined, box = part('tie'); if (n !== tied) { tied = n; box.style.cssText = n == null ? 'display:none' : draw.tie(n); box.classList.remove('new'); void box.offsetWidth; if (n != null) box.classList.add('new'); }
         const ask = T?.ask || null; if (ask !== asked) { asked = ask; if (ask) choices(T); else ways.innerHTML = ''; } root.classList.toggle('ask', !!ask);

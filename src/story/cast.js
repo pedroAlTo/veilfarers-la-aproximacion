@@ -30,7 +30,7 @@ export const CAST = {
   devourer: { name: '', c: '#d8e6ea' },
 };
 // Voices that nobody sees: the visor shows a figure of static.
-export const VOICES = { station: 'Station', miner: 'Beacon', buoy: 'Beacon', carrier: 'Beacon', cutter: 'Beacon', lamp: 'Lamp', launch: 'Launch', crystal: 'Crystal', prosperity: 'Beacon', beacon: 'Beacon', archive: 'Beacon', garden: 'Beacon', chamberlain: 'Chamberlain', emergency: 'Beacon' };
+export const VOICES = { station: 'Station', miner: 'Beacon', buoy: 'Beacon', carrier: 'Beacon', cutter: 'Beacon', lamp: 'Lamp', launch: 'Launch', crystal: 'Crystal', prosperity: 'Beacon', beacon: 'Beacon', archive: 'Beacon', garden: 'Beacon', chamberlain: 'Chamberlain', emergency: 'Beacon', lighthouse: 'Beacon' };
 // The two of the ship. The player is one, and the other one sits beside.
 export const TWINS = ['hero', 'heroine'], other = me => me === 'hero' ? 'heroine' : 'hero';
 export const DEFAULT_NAME = { hero: 'Kai', heroine: 'Juno' }, NAME_MOST = 12;

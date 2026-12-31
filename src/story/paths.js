@@ -2,7 +2,7 @@
 // A branch is [value, words]. `asked`: who was there. `rare`: a branch that nobody has told the player about, so it is a question mark until it is taken.
 import { other } from './cast.js';
 import { tr } from '../lang/index.js';
-export const CHAPTERS = { 1: ['One', 'One Box'], 2: ['Two', 'Dead Reckoning'], 3: ['Three', 'A Name for It'], 4: ['Four', 'Day One'], 4.5: ['Four and a Half', 'Fumes'], 5: ['Five', 'The Signature'], 6: ['Six', 'A Favor'] };
+export const CHAPTERS = { 1: ['One', 'One Box'], 2: ['Two', 'Dead Reckoning'], 3: ['Three', 'A Name for It'], 4: ['Four', 'Day One'], 4.5: ['Four and a Half', 'Fumes'], 5: ['Five', 'The Signature'], 6: ['Six', 'A Favor'], 7: ['Seven', 'Two Chairs'] };
 export const chapters = () => Object.keys(CHAPTERS).map(Number).sort((a, b) => a - b);
 // «Chapter Three», and its title.
 export const headOf = n => [tr('Chapter {n}', { n: CHAPTERS[n][0] }), CHAPTERS[n][1]];
@@ -37,6 +37,12 @@ const STEPS = [
   { id: 'capsule', chapter: 6, hour: '14:27', title: () => tr('It is not for you'), asked: 'contact-holo', took: S => S.flags.capsule, ways: () => [['open', tr('Opened it')], ['shut', tr('Did not look')]] },
   { id: 'row', chapter: 6, hour: '14:27', title: () => tr('Over the intercom'), asked: 'synthetic', took: S => S.flags.row, ways: () => [['truth', tr('Said their own')], ['cover', tr('Changed the subject')], ['on', tr('Let it go on')]] },
   { id: 'line6', chapter: 6, hour: '14:27', title: () => tr('At dinner time'), asked: 'devourer-holo', took: S => S.flags.line6, ways: CALL },
+  { id: 'signed', chapter: 7, hour: '14:27', title: () => tr('Whose signature it is'), asked: 'synthetic', took: S => S.ways[5] === 'B' ? S.flags.signature : undefined, ways: () => [['blamed', tr("Somebody else's")], ['shared', tr('Both of ours')], ['quiet', quiet()]] },
+  { id: 'fight', chapter: 7, hour: '14:27', title: () => tr('What gets said'), asked: 'other', took: S => S.flags.fight, ways: () => [['struck', tr('Said the worst thing')], ['yield', tr('Took it')], ['quiet', quiet()]] },
+  { id: 'pods', chapter: 7, hour: '14:27', title: () => tr('Eleven lights'), asked: 'corsair-holo', took: S => S.flags.pods, ways: () => [['picked', tr('Went for the capsules')], ['chase', tr('Went after Corvane')]] },
+  { id: 'thirtytwo', chapter: 7, hour: '14:27', title: () => tr('The other thirty-two'), asked: 'corsair', took: S => S.flags.thirtytwo, ways: () => [['up', tr('Woke them')], ['left', tr('Left them asleep')]] },
+  { id: 'heart', chapter: 7, hour: '14:27', title: () => tr('The way out'), asked: 'other', took: S => S.flags.heart, ways: () => [['left', tr('Left it beating')], ['killed', tr('Stopped it')]] },
+  { id: 'line7', chapter: 7, hour: '14:27', title: () => tr('An open line'), asked: 'devourer-holo', took: S => S.flags.line7, ways: CALL },
 ];
 const faceFor = (S, a) => typeof a === 'function' ? a(S) : a === 'other' ? other(S.me) : a;
 export const paths = S => STEPS.flatMap(q => { const took = q.took(S); return took == null ? [] : [{ id: q.id, chapter: q.chapter, hour: q.hour, title: q.title(S), asked: faceFor(S, q.asked), ways: q.ways(S).map(([v, say]) => ({ say: v === q.rare && v !== took ? null : say, on: v === took })) }]; });

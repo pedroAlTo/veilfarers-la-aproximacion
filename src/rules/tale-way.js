@@ -36,7 +36,7 @@ export function way(list_, setup = {}) {
     get steps() { return all_(); },
     // A chapter starts at its first step; whoever comes back does it further on.
     enter(g, S) {
-      S.min = S.cap = setup.min ?? HOUR; const chief = setup.boss; g.want = typeof chief === 'function' ? chief(S) : chief; g.slain = false; g.woken = false; g.doom = g.time + lead(S) * 60;
+      S.min = S.cap = setup.min ?? HOUR; S.truce = 0; const chief = setup.boss; g.want = typeof chief === 'function' ? chief(S) : chief; g.slain = false; g.woken = false; g.doom = g.time + lead(S) * 60;
       const p = g.player; let map; const spot = (x, y, w, h) => { const q = at(g, x, y); return clear(g, q.x, q.y, map ||= flow(g.world, Math.floor(p.x / TILE), Math.floor(p.y / TILE), REGION_W, MAP_H), w, h) || q; };
       const floor = q => { if (!q.piece || g.lane) return null; const c = at(g, ...q.at); return stand(g, c.x, c.y, map ||= flow(g.world, Math.floor(p.x / TILE), Math.floor(p.y / TILE), REGION_W, MAP_H), q.piece); };
       for (const q of all_()) if (q.at) g.places[q.id] = { ...(floor(q) || spot(...q.at, ...(q.room || [60, 34]))), look: q.look || '', charge: 0, hurt: 0, on: true, t: 0 }; for (const q of all_()) if (q.beside) { const o = g.places[q.beside[0]]; g.places[q.id] = { x: o.x + q.beside[1], y: o.y, base: o.base, look: q.look || '', charge: 0, hurt: 0, on: true, t: 0 }; } setup.enter?.(g, S, spot); if (!of(S)) go(g, S, first(S));
@@ -44,7 +44,7 @@ export function way(list_, setup = {}) {
     back(g, S) { const list = setup.back(S); say(g, list[(S.deaths - 1) % list.length]); },
     busy: S => { const q = of(S); return !q || q.mute || q.id === 'boss' || S.said || S.opening; },
     step(g, S, dt) {
-      const q = of(S); g.aim = null; g.goal = ''; g.adrift = false; for (const o of Object.values(g.places)) if (o && typeof o === 'object' && 't' in o) o.t += dt; setup.step?.(g, S, dt); if (!q) return; const o = g.places[q.id]; const far = q.tile != null && g.lane ? q.tile - (g.lane.x - X0) / TILE : 0; g.still = !!q.calm && far < 30 && (!o || g.lane || away(g, o) < CALM); if (q.goal) { g.goal = q.goal(S, g); if (o) g.aim = { x: o.x, y: o.y, kind: 'story' }; }
+      const q = of(S); g.aim = null; g.goal = ''; g.adrift = false; for (const o of Object.values(g.places)) if (o && typeof o === 'object' && 't' in o) o.t += dt; setup.step?.(g, S, dt); if (!q) return; const o = g.places[q.id]; const far = q.tile != null && g.lane ? q.tile - (g.lane.x - X0) / TILE : 0; g.still = S.truce > 0 || !!q.calm && far < 30 && (!o || g.lane || away(g, o) < CALM); if (q.goal) { g.goal = q.goal(S, g); if (o) g.aim = { x: o.x, y: o.y, kind: 'story' }; }
       if (S.said) return; if (q.run) { if (q.run(g, S, dt, o)) finish(g, S, q); return; }
       if (S.wait > 0 || far > 0 || q.hour != null && S.min < q.hour || !idle(g) || o && away(g, o) > (q.reach || REACH)) return;
       const all = list(q.say?.(S)); if (!all.length) { finish(g, S, q); return; } S.said = true; all.forEach((s, i) => say(g, s, i < all.length - 1 ? null : () => finish(g, S, q)));

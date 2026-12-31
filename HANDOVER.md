@@ -4,8 +4,8 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.69.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
-- Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con quince escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), 24 mid-bosses del autor repartidos por fases laterales y regiones (0.64.0), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 96 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), los capítulos 1 a 4 del modo historia y Hydros Prime, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
+- **Versión 0.70.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con quince escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), 24 mid-bosses del autor repartidos por fases laterales y regiones (0.64.0), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 96 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), los capítulos 1 a 7 del modo historia y Hydros Prime, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
 ## Decisiones del autor
@@ -379,16 +379,29 @@ Entre dos corrientes hay ahora un tramo en calma; unas se abren por el medio (`g
 - **Peces, pájaros y luciérnagas:** `src/draw/fauna.js`. **Lava y reflejos:** `src/draw/strip-light.js`.
 - **Solo en las fases laterales.** Las regiones normales de hielo, piedra, bosque y agua siguen como estaban.
 
-## La historia, del capítulo 5 a los finales (0.70.0, EN CURSO)
+## La historia, capítulos 5, 6 y 7 (0.70.0)
 
-Segunda entrega de «Vamos a acabar la historia y meterla en el juego». **Hecho y recorrido:** capítulos 5 y 6. **Falta:** 7, 8, los tres finales con sus naves (`src/data/endings.js`: el capítulo 8 tiene que sumar `end_home`, `end_order` o `end_box` a los totales) y el español de la historia. Mientras tanto la historia acaba en las puertas del 7 (*To be continued*).
+Segunda entrega de «Vamos a acabar la historia y meterla en el juego». **Hecho y recorrido:** 5, 6 y 7. **Falta (0.71.0):** el 8 y los tres finales con sus naves (`src/data/endings.js`: el capítulo 8 tiene que sumar `end_home`, `end_order` o `end_box` a los totales) y, después, el español de la historia. Mientras tanto la historia acaba en la última puerta del 7 (*To be continued*).
 
 - **5, *The Signature*:** 5A, el archivo (`datavault`) o 5B, el jardín (`garden`). En los dos, **la deriva** (`DRIFT` en `tale-five.js`): se apagan los motores, la nave no se puede llevar (`g.adrift`), la sombra del Devorador pasa por debajo y silba la tetera. La música calla.
 - **6, *A Favor*:** 6A, el templo: dan a elegir entre entregar la mejor mejora o quedársela (`give` en `tale-way.js`: quedarse al lado entrega, irse es quedársela); y el faro. 6B, el arrecife: seguir a quien lleva la luz, y **un botón verde que se mantiene pulsado** (tecla E, botón 3 del mando o el dedo; `#green` en `visor.js`, `HOLD` en `tale-six.js`) para abrir la cápsula, o entregar la mejora a la luz de la roca. Después, los dos por la Vía del Eclipse (`zone: 'C'`), con Celestia.
+- **7, *Two Chairs*** (`tale-seven.js`), un solo camino en varias zonas:
+  - **A, dentro del Star-Eater:** la sala de emergencias encajada en la carne, un sitio más tranquilo, la pelea de los hermanos en la arena, y Corvane. No hay jefe: la puerta está pasada la arena.
+  - **L, *The Long Throat*:** la pared escondida de la garganta abre el pasillo de los dientes **como desvío, una vez**; al salir se vuelve al mismo paso de A con el Devorador 5 min más lejos (`AHEAD`, `S.detour`).
+  - **B, *Red Wake*:** quién se sienta en la segunda silla cambia el tramo. Con Ivo, una luz falsa que apagar de memoria y un rato de calma (`S.truce`); con Varga, cae lo que se ponga detrás; sin nadie, una escena. Luego, el recibo del capítulo 4 si se tiene, y **se elige volando:** acercarse a las once cápsulas o seguir a la nave de Corvane por la derecha (`choose`; el avance espera con `L.pause`). Si en el 2 se rompió la luz, sus escuadrones van a la mitad (`L.thin`).
+  - **R, su cementerio** (solo si se le persigue): empieza a la entrada de la arena, con *The Red Admiral*, el té y los otros treinta y dos.
+  - **C, *The Gullet*:** los espinos (`THORNS`): se abren solos si se prometió en el 5B, dejan un hueco si se calló, y si no, hay que dispararles unos segundos con el avance parado. Después Systole y **el corazón: irse o pararlo** (`spare`). En la historia, matar el corazón no abre portal a *The Craw*. Si el faro del 6A sigue encendido, se oye al Devorador por las paredes.
+  - **N, la noche:** cinco escenas en calma y la última puerta.
 - **Zonas:** un capítulo puede tener varias regiones seguidas (`S.zone`; la puerta lleva `zone`). El taller y el cuaderno solo salen al abrir capítulo.
 - **Ventaja sobre el Devorador:** `S.flags.lead` y `nearer(g, S, minutos)`.
+- **Lo que se ve del 7** (`tale-places.js`) son piezas del autor: el edificio con cúpula de Threshold Station torcido (sala de emergencias), el casco del *Red Admiral* visto por detrás (nave de Corvane), las cápsulas de siempre y las raíces del bosque (espinos). Lo demás es luz.
+- **Cursivas en los diálogos** (`src/screens/slant.js`): lo escrito `*entre asteriscos*` sale en cursiva en el visor, en el taller y en la pausa. Antes se veían los asteriscos. De paso, **el texto ya no se recoloca mientras se escribe**.
+- **Arreglado:** en la historia, una sala secreta podía guardar un portal que sacaba de ella (se vio en el capítulo 4). Ahora guarda un premio.
 - **Sonidos nuevos hechos por mí** con `scripts/voices.py` (tetera, tarareo, teléfono, multitud: `art/sonidos/hist_*.ogg`), sin problema de licencia; el autor puede cambiarlos.
-- **Pruebas:** `tests/story-5.test.js` (los dos capítulos por los dos caminos, la deriva y el botón).
+- **Decisiones mías, por mirar:** cuánto se tarda en abrir los espinos, los 5 min del pasillo, dónde cae cada escena de *Red Wake* (`WAKE_`), y que los 32 dormidos solo se cuenten si se sube a su nave.
+- **Pruebas:** `tests/story-5.test.js` (los tres capítulos por sus caminos, la deriva, el botón, el desvío, las salas secretas y los espinos). En el navegador, cada sitio del 7. **Sin probar:** una partida a mano, el ritmo, los sonidos de oído y el mando en las decisiones nuevas.
+
+**El guion para llevar sin el final (31-12).** El autor pidió «el documento con todos los capítulos excepto el final». `docs/imprimir/pdf/Guion-capitulos-1-a-7.pdf` y `Guion-capitulos-1-a-8-sin-finales.pdf` (con el 8, sin los tres finales). Se rehacen con `node docs/imprimir/guion.mjs <pdf> 7` u `8`; sin número, sale entero. Las notas «Debajo» y alguna tabla nombran consecuencias de más adelante.
 
 ## La historia, del capítulo 3 a Hydros Prime (0.69.0)
 
@@ -1465,7 +1478,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - **Plan del autor antes de Godot (24-12).** Hecho en la 0.20: fase lateral y jefes. Las oleadas están bien como están: no añadir más. **Arte (0.21):** revisión aplicada. La dirección de arte está cerrada desde la 0.22.1; ahora el autor rehace las naves con ese estilo.
 - **Evaluar la 0.23.0 con el autor:** si el arranque sin taller es demasiado duro, si los once jefes por piezas agobian lo justo. Quitar *Reset progress* cuando lo diga.
 - Los textos de desbloqueo de naves que nombran a un jefe cuentan por región, así que valen con cualquiera de los dos.
-- **Modo historia:** el autor tiene la historia entera en papel, en español, para corregirla. **Pidió meterla en el juego (31-12).** Dentro están los capítulos 1 a 4 y Hydros Prime. Falta: capítulos 5 a 8, los tres finales (con sus naves) y el español de toda la historia en el juego.
+- **Modo historia:** el autor tiene la historia entera en papel, en español, para corregirla. **Pidió meterla en el juego (31-12).** Dentro están los capítulos 1 a 7 y Hydros Prime (0.70.0). Falta: el capítulo 8, los tres finales (con sus naves) y el español de toda la historia en el juego.
 - **Arte de las naves:** las 72 antiguas ya están reemplazadas (0.34.0), pero el autor volverá a mandar las que tienen mal la animación. Su idea: «ir coleccionando y desbloqueando naves haciendo cosas especiales».
 - **Sonidos:** el autor los irá asignando con `docs/sonidos` y devolverá la lista; se aplica con `node scripts/sounds.mjs <lista.json>`.
 - **Naves con condición propia:** el autor dirá qué hay que hacer para descubrir algunas.

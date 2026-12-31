@@ -8,10 +8,11 @@ import { emit, stats, boss, clamp, bank, mint, home } from './game.js';
 import { enterLane } from './lane.js';
 import { equip, draft, NOTHING, PLAN } from './trial.js';
 import { one } from './tale-one.js';
-import { chapter, last, PAST } from './tale-book.js';
+import { chapter, last, PAST, forks } from './tale-book.js';
 import { boxes } from '../story/script.js';
 import { stepChatter } from './chatter.js';
-import { SEED, unpack, firstLook, turnLeaf } from './tale-save.js';
+import { AHEAD } from './tale-seven.js';
+import { SEED, unpack, firstLook, turnLeaf, keep } from './tale-save.js';
 import { setPosts, stepPosts } from './tale-posts.js';
 import { tr } from '../lang/index.js';
 
@@ -36,7 +37,7 @@ export const story = (me, name, how) => Object.assign(unpack({ tale: newTale(me,
 // Any chapter without having played those before it: what a ship would carry by then, and what was done, as if nothing had been left undone (`PAST`). Those before it go by the same way, A or B.
 export function skipTo(n, way, me, name, { perks = {}, reach = 0, bench } = {}, more = {}) {
   const S = newTale(me, name), list = Object.keys(PAST).map(Number).filter(c => c < n).sort((a, b) => a - b), A = way !== 'B'; S.path = ['threshold', 'hour'];
-  for (const c of list) { const q = PAST[c]; S.chapter = c; if (c > 1) { S.ways[c] = way; S.path.push(...q.path(A)); } q.done(S, A); } S.ways[n] = way; S.path.push(PAST[n].path(A)[0]); Object.assign(S.flags, more);
+  for (const c of list) { const q = PAST[c]; S.chapter = c; if (c > 1) { S.ways[c] = forks(c) ? way : 'A'; S.path.push(...q.path(A)); } q.done(S, A); } S.ways[n] = forks(n) ? way : 'A'; S.path.push(PAST[n].path(A)[0]); Object.assign(S.flags, more);
   if (n === 2 || way) S.route = S.ways[2] === 'B' ? 'graveyard' : 'belt'; Object.assign(S, { chapter: n, at: n === 2 ? 'debt' : '', opening: n > 2, min: HOUR, cap: HOUR }); const far = S.path.length - 3, level = Math.round(16 + far * 6.5), g = unpack({ leg: S.path.length - 1, tale: S }, { perks, reach, bench });
   equip(g, { ...NOTHING(), ...draft({ ...PLAN(), level, depth: 1 + far }, { seed: SEED, perks }) }); Object.assign(g, { level, time: 420 + far * 400, credits: 60 + far * 30, pending: [] }); g.doom += g.time; g.tier = Math.max(g.tier, 2); const s = stats(g); g.player.hull = s.hull; g.player.charges = s.charges; return g;
 }
@@ -98,14 +99,15 @@ export function press(g, i = 0) {
 // ── The run ──
 export const at = (g, x, y) => ({ x: (g.here * REGION_W + x) * TILE, y: y * TILE }), away = (g, o) => Math.hypot(o.x - g.player.x, o.y - g.player.y);
 // A door to a chapter that is not in the game yet is where it ends for now.
-export const doorway = (g, to, y, more = {}) => g.portals.push({ to, ...more.chap > last() ? { end: STAGES[to].id } : {}, x: g.lane ? g.lane.x + g.view.w * .5 : (g.here * REGION_W + (g.here === 1 ? ROOM.x1 - 7 : END - 9)) * TILE, y: (MID + y) * TILE, leg: g.here, t: 0, ...more });
+const inFront = g => { const W = g.world.lane; return Math.min(g.lane.x + g.view.w * .5, W.heart ? W.x0 + W.heart.at - W.heart.wide / 2 - 62 : 1e9); };
+export const doorway = (g, to, y, more = {}) => g.portals.push({ to, ...more.chap > last() ? { end: STAGES[to].id } : {}, x: g.lane ? inFront(g) : (g.here * REGION_W + (home(g).room ? ROOM.x1 - 7 : END - 9)) * TILE, y: (MID + y) * TILE, leg: g.here, t: 0, ...more });
 // A step of the region is done: the third one opens the hall of its boss.
 export function stepDone(g, x, y, n = g.beacons[g.here] + 1) { const whole = n > g.beacons[g.here] + 1; mint(g, whole ? TOKENS.mission : TOKENS.step, x, y); bank(g, whole ? CORES.mission : CORES.step, x, y); g.beacons[g.here] = Math.min(3, n); g.credits += 5; g.tale.earned = (g.tale.earned || 0) + 5; emit(g, 'beacon', { x, y, count: n, mission: 'story' }); }
 // A region has just been reached, by a portal of the story (`o`: which chapter it opens, and by which of its two ways), or the run starts there.
 export function land(g, leg, o) {
   const S = g.tale; Object.assign(g, { talks: [], talk: null, ring: null, breath: .4, hold: true, hush: 1, still: false, aim: null, goal: '', places: {}, slain: true, chat: null }); g.round[leg] = 1; g.missions[leg] = null; S.paid = 0; S.path.length = Math.min(S.path.length, leg + (o ? 0 : 1)); if (o) S.path.push(STAGES[o.to].id + (o.theme ? ':' + o.theme : ''));
-  if (o?.chap) { S.chapter = o.chap; S.zone = o.zone || ''; if (!o.zone) S.ways[o.chap] = o.way || 'A'; if (o.chap === 2) S.route = STAGES[o.to].id; else { S.at = ''; S.part = 0; S.opening = !o.zone; } } if (home(g, leg).lane) enterLane(g); firstLook(g);
-  if (leg === 1) { one.inside(g, S); return; } S.said = false; chapter(S).enter(g, S); if (!home(g, leg).lane) setPosts(g);
+  if (o?.chap) { S.chapter = o.chap; S.zone = o.zone || ''; if (!o.zone) S.ways[o.chap] = o.way || 'A'; if (o.chap === 2) S.route = STAGES[o.to].id; else { if (o.zone === 'L') S.detour = { at: S.at, lit: g.beacons[leg - 1] }; S.at = o.back ? S.detour.at : ''; S.part = 0; S.opening = !o.zone && !o.back; } } if (home(g, leg).lane) enterLane(g); firstLook(g);
+  if (leg === 1) { one.inside(g, S); return; } S.said = false; chapter(S).enter(g, S); if (o?.back) { g.beacons[leg] = S.detour.lit; S.flags.throat = true; S.flags.lead = (S.flags.lead || 0) + AHEAD; g.doom += AHEAD * 60; keep(g); } if (!home(g, leg).lane) setPosts(g);
 }
 export function stepTale(g, dt) {
   if (g.state !== 'play') return; const S = g.tale;

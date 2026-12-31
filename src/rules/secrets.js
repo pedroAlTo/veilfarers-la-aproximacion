@@ -14,8 +14,9 @@ export function uncover(g, s, n) {
   furnish(w, s, q, r); emit(g, 'uncover', { x: (q.plug[0] % MAP_W + .5) * TILE, y: q.plug.reduce((t, i) => t + Math.floor(i / MAP_W) + .5, 0) / q.plug.length * TILE });
   if (s.gate) { w.doors.push(s.gate); s.who = pick(LURKERS.filter(k => !STAGES[g.route[s.region]].boss.includes(k)), r); return; }
   if (!last) { hoard(5); put('core', 0, 0, { value: SECRET.cores }); return; }
-  g.secretTotal++; const ship = Object.keys(HIDDEN).filter(id => !g.found.includes(id)), rooms = STAGES.map((t, i) => i).filter(i => STAGES[i].room && !STAGES[i].tunnel && !g.route.includes(i)), way = to => g.portals.push({ to, secret: true, hid: true, ...mid, leg: s.region, t: 0 });
-  if (s.holds === 'throat') way(STAGE.throat); else if (s.holds === 'ship' && ship.length) put('hulk', 0, 0, { ship: pick(ship, r), secret: true }); else if (s.holds === 'portal' && rooms.length && g.route.length < LEGS - 3) way(pick(rooms, r));
+  g.secretTotal++; const ship = Object.keys(HIDDEN).filter(id => !g.found.includes(id)), told = g.tale, rooms = told ? [] : STAGES.map((t, i) => i).filter(i => STAGES[i].room && !STAGES[i].tunnel && !g.route.includes(i)), way = (to, more) => g.portals.push({ to, secret: true, hid: true, ...more, ...mid, leg: s.region, t: 0 });
+  // In a story a portal would lead out of it. Only one is part of it (rules/tale-seven.js), and only once.
+  if (s.holds === 'throat' && told?.chapter === 7 && !told.flags.throat) way(STAGE.throat, { chap: 7, zone: 'L' }); else if (s.holds === 'throat' && !told) way(STAGE.throat); else if (s.holds === 'ship' && ship.length) put('hulk', 0, 0, { ship: pick(ship, r), secret: true }); else if (s.holds === 'portal' && rooms.length && g.route.length < LEGS - 3) way(pick(rooms, r));
   else { const list = SECRET.prize[s.rooms.length - 1]; list.forEach((kind, i) => put(kind, (i - (list.length - 1) / 2) * 4, 0, i ? {} : { secret: true })); hoard(6); }
 }
 const pick = (list, r) => list[Math.floor(r() * list.length)];
