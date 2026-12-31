@@ -3,11 +3,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { GIANTS, LIMBS } from '../src/draw/limbs.js';
-import { FOES, GUARDIAN, LANE } from '../src/data/index.js';
+import { FOES, GUARDIAN, LANE, TWIN } from '../src/data/index.js';
 import { TILE } from '../src/rules/world.js';
 const sizeOf = art => { const b = readFileSync(new URL(`../src/art/giants/${art}.webp`, import.meta.url)), kind = b.toString('latin1', 12, 16); return kind === 'VP8X' ? [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1] : kind === 'VP8L' ? [(b.readUInt32LE(21) & 0x3fff) + 1, (b.readUInt32LE(21) >> 14 & 0x3fff) + 1] : [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff]; };
 test('todos los jefes finales son grandes y ninguno se dibuja más grande que su lámina', () => {
-  for (const [kind, f] of Object.entries(FOES)) if (f.boss && !f.rig && kind !== 'hydros') assert.ok(GIANTS[kind], kind + ' no tiene lámina grande');
+  for (const [kind, f] of Object.entries(FOES)) if (f.boss && !f.rig && !TWIN[kind] && kind !== 'hydros') assert.ok(GIANTS[kind], kind + ' no tiene lámina grande');
   const sharp = 1080 / (LANE.half * 2 * TILE); for (const [kind, g] of Object.entries(GIANTS)) { assert.ok(g.w >= 340, kind); if (g.art) assert.ok(sizeOf(g.art)[0] / g.w >= sharp, `${kind} se amplía`); if (GUARDIAN[kind]) assert.equal(GUARDIAN[kind].size[0], g.w, kind); }
 });
 test('cada jefe con lámina está despiezado, y cada pieza cuelga de otra que existe', () => {

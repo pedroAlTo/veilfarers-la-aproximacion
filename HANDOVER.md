@@ -4,8 +4,8 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.65.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
-- Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con trece escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), 24 mid-bosses del autor repartidos por fases laterales y regiones (0.64.0), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 96 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), los dos primeros capítulos del modo historia, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
+- **Versión 0.66.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con catorce escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), 24 mid-bosses del autor repartidos por fases laterales y regiones (0.64.0), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 96 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), los dos primeros capítulos del modo historia, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
 ## Decisiones del autor
@@ -24,6 +24,7 @@ No se cambian sin que lo pida.
 - **La interfaz es el kit del autor** (`art/interfaz-kit/`): metal, cristal oscuro, cian para lo encendido y ámbar para lo elegido, igual fuera y dentro de la partida. Sigue sus ejemplos de menú, hangar, taller, mejoras, marcador y pausa. **Única excepción: la elección de objetos** (cartas azul, morada, dorada y diamante, con su ruleta) se queda como estaba. Lo pidió dos veces. Sustituye a los dos estilos de la 0.9.2 y la 0.10.
 - **Letras:** *Cinzel* en los títulos, *Michroma* en los botones y *Smooch Sans* en el resto. Smooch Sans sustituye a Sansation, que pidió antes.
 - **Fases laterales (0.63.0):** «las fases antiguas que ya tienen elementos nuevos, no las uses, puedes usar algunos elementos si no desentonan de calidad. Ten cuidado porque algunos de los viejos parecían achatados. Quiero mantener una coherencia con el estilo». Tentáculos enormes, «de vez en cuando, pero no abuses de ello». Al Leviatán, «zonas sin corrientes de agua de vez en cuando».
+- **La fase de carne es la *Garganta* del autor (0.66.0),** con sus piezas al 50 %, «puedes variarlo si lo ves apropiado en alguna ocasión». Ver «La Garganta del autor».
 - **Suelo y techo de las fases laterales, un 40 % más pequeños (0.65.0):** «ahora mismo ocupan mucho; te lo pasé a alta resolución por si queremos usar algo como primer plano». Ver «Suelo y techo más pequeños».
 - **Mid-bosses (0.64.0):** los 24 del autor, «para las fases laterales y normales», con sus ataques tal cual. Ver «Los mid-bosses del autor».
 - **Enemigos normales variados (0.63.0):** unos disparan y otros se lanzan; rutas y disparos distintos (perseguidores que se estrellan contra las paredes, zigzag, triples, minas…). Ver «Enemigos que vuelan y disparan de otra manera».
@@ -206,6 +207,21 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - Las naves que salen con el arma evolucionada tienen el efecto desde el principio.
 - Se explica en el hangar, al desbloquear la nave y en la carta de mejora. Primeros números: el autor los afinará.
 
+## La Garganta del autor (0.66.0)
+
+«Aquí te paso el reemplazo de la fase de carne; recuerda que en realidad los ítems van al 50 % del tamaño (puedes variarlo si lo ves apropiado en alguna ocasión)» (`VeilFarers-Garganta-03`). Sustituye al panal teñido de carne de la 0.63.0 en *The Gullet* y en la fase secreta *The Under-Gullet*. **Ya solo quedan recoloreadas la 02 y la 04.**
+
+- **Lo del autor, tal cual:** los diez tramos, primero en su orden y después mezclados (el techo de uno con el suelo de otro; nunca en espejo); sus tres panoramas; los órganos que se balancean con sus dos vaivenes; lo que late; los ojos que siguen a la nave y parpadean; la bifurcación con su isla en medio; los hilos y las gotas; y la sala del corazón con sus vasos.
+- **Tamaño:** todo al 50 % de su visor. Lo que varía, y solo de vez en cuando: algunas piezas entre 1,3 y 1,66 veces más, la isla a 1,5, el terreno bajo las bocas de dientes a 1,6 (la encía), y **la sala del corazón al 100 %**, para que imponga. Ninguna pieza pasa de su tamaño real (`most`).
+- **Lo que cuelga es sólido y se mueve.** Se choca con ello donde se ve, con su balanceo; si alcanza a la nave, la empuja y cuenta como un choque con la pared. Se cuenta con el balanceo al dejar sitio: siempre quedan al menos 160 unidades, y 80 por encima y por debajo de la isla.
+- **Se quedan** las bocas de dientes, los tentáculos de carne, los cañones con ojo y los dos mid-bosses. Se van las ruedas y las sierras, que en carne no pegaban.
+- **Systole es la jefa de *The Gullet*** (`ventricle`), como en la lámina del autor, colgada delante del corazón. Sigue su patrón: cabecea con el latido, se vuelve hacia la nave, y en cada mordisco lanza cinco gotas de sangre en abanico. **Solo le duele el cristal alargado de la frente;** el hueso para lo demás. Al morir cae a pedazos y el corazón se para.
+- **La Systole de *The Star-Eater* no cambia.** Vencer a cualquiera de las dos da su nave (`TWIN`).
+- **The Gorger no se pierde:** se queda en *The Under-Gullet* y tiene fase propia, ***The Craw*** (*El Buche*, `id: 'craw'`), con las mismas piezas en otro orden y otros fondos. Es la fase catorce: en *Classic* va la undécima.
+- **Dónde:** `python3 -I scripts/gullet.py <carpeta del paquete>` escribe `src/art/stages/03` y `src/data/gullet-map.js` (no tocar a mano). Números en `src/data/gullet.js` (`FLESH`, `KEEPER`), reglas en `src/rules/gullet.js` y `lane-systole.js`, dibujo en `src/draw/gullet-show.js`, pruebas en `tests/gullet.test.js`. En `THEMES`, `flesh` elige este terreno, `heart` pone la sala del corazón y `far` ordena los fondos.
+- **Huecos en las piezas:** muchas dejan ver el fondo bajo su borde. `deep` y `thin` dicen dónde, para que ningún cañón, tentáculo o diente enseñe el corte de su base por un agujero.
+- **Decisiones mías, por comentar:** la fase *The Craw* con su nombre y su texto; que el corazón, y con él los ataques de Systole, vaya un 25 % más deprisa en cada fase del combate; su vida (6400, `FOES.ventricle`); qué piezas crecen y cuándo (`large`); y el primer plano en rojo oscuro.
+
 ## Suelo y techo más pequeños (0.65.0)
 
 «Para las fases 2D reduce el tamaño de los elementos (suelo y techo) un 40 %, ahora mismo ocupan mucho (te lo pasé a alta resolución por si queremos usar algo como primer plano).» Vale para las doce fases, la secreta (*The Under-Gullet*) y sus salas de jefe. El hueco libre pasa, en mediana, de 389 a 444 unidades de 544.
@@ -266,13 +282,13 @@ Solo *The Undermine* (02), *The Gullet* (03) y *The Hollow Choir* (04) seguían 
 | Fase | Dibujo | Lo que hay en ella |
 |---|---|---|
 | The Undermine | *Solar Forge* (06), fría y en ocre de mina | Espinas de roca, ruedas, sierras, boquillas |
-| The Gullet | *Amber Combs* (09), en carne | Las bocas y los tentáculos de carne de siempre, ruedas |
+| The Gullet (hasta la 0.65.0) | *Amber Combs* (09), en carne | Las bocas y los tentáculos de carne de siempre, ruedas |
 | The Hollow Choir | *Glacier Throat* (05), en cristal violeta | Carámbanos de cristal, serpientes, ruedas, sierras |
 
-- **Es una decisión mía, y tiene vuelta atrás:** el autor no ha mandado dibujos propios para esas tres. Si los manda, sustituyen a estos. Los nombres, los jefes y quién vuela en cada una no cambian. El arte viejo está en git (`dc1127d`).
+- **Es una decisión mía, y tiene vuelta atrás:** el autor no había mandado dibujos propios para esas tres. Si los manda, sustituyen a estos: **ya ha pasado con *The Gullet* (0.66.0).** Los nombres, los jefes y quién vuela en cada una no cambian. El arte viejo está en git (`dc1127d`).
 - **De lo viejo queda lo que no desentona:** cañón, núcleo, compuerta y sierra de cada una, el ojo de los cañones de la 03, los dientes y los tentáculos de carne.
 - **The Eclipse Way conserva su segunda mitad con techo** (módulos 08): es del paquete modular del templo, no de los viejos.
-- **Dónde:** `python3 scripts/dress.py [02 03 04]` lee los de 06, 09 y 05 y escribe `src/art/stages/02|03|04`, `icicle-crystal.webp` y `spine-rock.webp`. **No pasar `scripts/modules.py` para ellas:** volvería a escribir lo viejo. Sus máscaras y piezas se han quitado de `lane-masks.js` y `lane-solid.js`; quedan las de 01 (el hangar del Goliath) y 08.
+- **Dónde:** `python3 scripts/dress.py [02 04]` lee los de 06 y 05 y escribe `src/art/stages/02|04`, `icicle-crystal.webp` y `spine-rock.webp`. **No pasar `scripts/modules.py` para ellas:** volvería a escribir lo viejo. Sus máscaras y piezas se han quitado de `lane-masks.js` y `lane-solid.js`; quedan las de 01 (el hangar del Goliath) y 08.
 - **Tentáculos:** uno de cada diez es enorme; la mayoría, pequeños (`sizes` y `turn` en `STALK`). Nunca se amplía el dibujo.
 - **Corte del bosque:** la pieza `raices` acababa a pico y se veía la junta. Ese borde se funde (`JOINT` en `src/draw/strip.js`). Las demás encajan justas y no lo necesitan.
 
@@ -401,7 +417,7 @@ El autor: «no metiste leviatán como boss en dev mode» y «no sustituye al pez
 
 - **Abyssal Trench vuelve como fase propia, la trece,** con *The Lurker*: el arrecife del autor (0.54.0), sin corrientes. *Hydros Prime* se queda con las corrientes y el Leviatán. Comparten piezas (`art: '11'`), así que cada fase tiene ahora un `id` (`'11'` y `'trench'` en `THEMES`); se busca por `id`, no por `art`.
 - **La nave *Abyss* se gana otra vez con The Lurker.** Quien la ganó con el Leviatán (0.55 y 0.56) la conserva (`HEIRS`). El Leviatán da la suya, *Umbra*, desde la 0.59.0.
-- **Modo Classic:** trece fases. *Abyssal Trench* va la sexta, donde estaba hasta la 0.54, y *Hydros Prime* cierra el recorrido: ninguna otra cambia de número ni de dureza. El último escalón de `tough` y `hard` sigue la misma progresión. En la clasificación, `all` dice si se llegó al final; las partidas de cuando eran doce se siguen leyendo bien.
+- **Modo Classic:** trece fases (catorce desde la 0.66.0, con *The Craw* la undécima). *Abyssal Trench* va la sexta, donde estaba hasta la 0.54, y *Hydros Prime* cierra el recorrido: ninguna otra cambia de número ni de dureza. El último escalón de `tough` y `hard` sigue la misma progresión. En la clasificación, `all` dice si se llegó al final; las partidas de cuando eran doce se siguen leyendo bien.
 - **Pantalla *Developer*:** el Leviatán ya estaba en la lista, pero con la cara del pez abisal y debajo solo «Slipstream». Ahora los jefes van en tres grupos (regiones, laterales, otros), cada lateral dice su fase y el Leviatán tiene su retrato (`boss-hydros.webp`, sus propias piezas montadas por `leviathan-show.js` y reducidas).
 - El texto de llegada de *Abyssal Trench* es nuevo («There is one light down here, and it is moving.»), porque el suyo lo usa Hydros Prime.
 
@@ -703,7 +719,7 @@ Pedido por el autor: «empezar juego → seleccionas nave → seleccionas fase (
 - **Disparo cargado según el arma** (`LANE.wave.force` y `size`): con el arma a nivel 1 hace el 20 % de su daño y mide el 60 %; a nivel 15, lo de antes. Vale para los 92 disparos, rayos incluidos.
 
 **Modo Classic** (`CLASSIC` en `src/data/modes.js`, reglas en `src/rules/classic.js`, `g.classic`)
-- Trece fases laterales (doce hasta la 0.57) en orden fijo, con un solo portal entre una y la siguiente. Sin pantallas de mejora y sin el taller, para que las puntuaciones se puedan comparar. Los núcleos y las naves que se ganan sí se guardan.
+- Catorce fases laterales (doce hasta la 0.57, trece hasta la 0.65) en orden fijo, con un solo portal entre una y la siguiente. Sin pantallas de mejora y sin el taller, para que las puntuaciones se puedan comparar. Los núcleos y las naves que se ganan sí se guardan.
 - **Naves:** tres. Cualquier impacto sin escudo destruye una; el escudo aguanta los suyos. Al perderla se conserva todo y vuelve con un golpe de escudo.
 - **Mejoras que solo están aquí:** *Option* (hasta 4 bolas que siguen la estela y disparan con la nave, a la mitad), *Barrier* (un golpe más de escudo, hasta 3), *Capacitor* (el disparo cargado se llena antes, hasta 4) y nave extra (la insignia del corazón, hasta 9). Sus insignias son la dorada del autor con uno de sus iconos (`scripts/badges.py`).
 - **Enemigos:** aguantan cada vez más de una fase a otra (`tough`, `hard`) porque el arsenal no se pierde. Desde la segunda fase solo una de cada dos presas deja insignia; la otra deja lingotes, que son puntos.
@@ -1115,7 +1131,8 @@ Datos en `src/data/lane.js` (números, guion, `THEMES`, jefes), siluetas en `lan
 |---|---|---|---|
 | Drowned Docks | 01 | Desguace orbital (0.51.0 y 0.53.0, secciones propias): ganchos, electroimanes, balas de chatarra | The Harvester (compuertas y embestida) |
 | The Undermine | 02 | La forja en ocre (0.63.0): espinas de roca, ruedas, sierras, boquillas; lava y polvo | The Old Shaft (escupe rocas) |
-| The Gullet | 03 | La colmena en carne (0.63.0): bocas de dientes y tentáculos; su torreta tiene un ojo que mira y parpadea | The Gorger (aspira) |
+| The Gullet | 03 | La *Garganta* del autor (0.66.0, sección propia): órganos que se balancean, isla, bocas de dientes y tentáculos; su torreta tiene un ojo que mira y parpadea | Systole, ante el corazón (abanico de sangre) |
+| The Craw | 03 (`craw`) | Las mismas piezas en otro orden (0.66.0) | The Gorger (aspira) |
 | The Hollow Choir | 04 | El hielo en cristal violeta (0.63.0): carámbanos, serpientes; neblina | The Oracle (espiral de luz) |
 | Glacier Throat | 05 | Falla glacial (0.53.0, sección propia): carámbanos que cuelgan, caen y cierran el paso, sierras | The Glacier Lance (saca torretas) |
 | Solar Forge | 06 | Forja solar (0.53.0, sección propia): boquillas de fuego, espinas y tentáculos de lava, lenguas de fuego | The Crucible (llamaradas) |
@@ -1320,6 +1337,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 
 - En la 0.53.0: las cinco fases en navegador comparadas con los visores del autor (forma y color), sus salas de jefe, la rotura de un carámbano, las llamas, y el juego terminado abierto con doble clic; dibujarlas cuesta menos que *The Gullet*, que no ha cambiado. Los 51 grupos de pruebas. Sin comprobar: partida a mano, tarjeta gráfica real y sonidos de oído.
 - En la 0.55.0: las tres fases del Leviatán, el aliento dentro y fuera de la burbuja, el cruce, la sombra del fondo, la muerte y las corrientes del camino, en navegador; el juego terminado abierto con doble clic. 53 archivos de pruebas, 358 pruebas. El piloto automático llega al jefe en 2 de 8 partidas: las corrientes lo estrellan más que antes (el piloto no es un jugador).
+- En la 0.66.0: *The Gullet*, *The Craw* y *The Under-Gullet* en varios tramos, en navegador, junto al visor del autor; la isla, las bocas abiertas y cerradas, los tres fondos, el primer plano; el combate con Systole, su muerte y el del Gorger; el juego terminado abierto como con doble clic. Todos los caminos se pueden cruzar (medido) y ningún diente enseña su corte (medido). 62 ficheros y 428 pruebas. El piloto automático aguanta en la carne algo menos que antes (147 s de media, frente a 189); el piloto no es un jugador. Sin comprobar: partida a mano, tarjeta gráfica real y sonidos de oído.
 - En la 0.65.0: las doce fases y la secreta en varios tramos y seis salas de jefe, en navegador; un carámbano que cierra el paso, una boca cerrada, la avenida con sus puertas, el primer plano que se desvanece delante de una sierra; el juego terminado abierto como con doble clic. La cantidad de mecanismos es la misma que en la 0.64.0 (contados con 8 semillas). Todos los caminos se pueden cruzar (medido). 61 ficheros y 419 pruebas. **El piloto automático termina menos veces: 4 de 28 partidas, frente a 8 de 28 antes.** Casi todo lo que lo derriba son los mid-bosses, igual que en la 0.64.0; no se ha tocado la dificultad. Sin comprobar: partida a mano y fluidez en una tarjeta gráfica real.
 - En la 0.64.0: los 24 mid-bosses en su fase lateral y 12 en su región, en navegador; dos cayendo por piezas; la pantalla *Developer* y un combate empezado desde ella con el juego terminado abierto con doble clic. En cada turno de los 24 hay siempre sitio donde no dan, con una nave normal y con una lenta (medido). 61 ficheros de pruebas. Sin comprobar: partida a mano, tarjeta gráfica real y sonidos de oído.
 - En la 0.63.0: las tres fases rehechas en varios tramos y en la sala de su jefe; neblina, polvo, lava, reflejos, luciérnagas, bandada y bancos de peces; corrientes con huecos; un disparo perseguidor y una mina; una región normal con los vuelos nuevos, en navegador. 60 ficheros y 409 pruebas. Con el piloto automático la dificultad queda igual o algo más alta. Sin comprobar: partida a mano y fluidez en una tarjeta gráfica real.
@@ -1336,6 +1354,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 
 ## Pendiente
 
+- **Evaluar la 0.66.0 con el autor:** el combate con Systole (`KEEPER`, `FOES.ventricle`), cuánto molestan los órganos que se balancean (`sway`), qué piezas crecen (`large`), y si *The Craw* le vale como sitio del Gorger.
 - **Evaluar la 0.65.0 con el autor:** si el 60 % es el tamaño que quería (`STRIP.wall`), si los mecanismos deben encoger también, y la cantidad de primer plano (`FORE`).
 - **Evaluar la 0.64.0 con el autor:** el ritmo de los mid-bosses (`MID.pace`), su vida (`first` y `second` en `FLIERS`; `hp` en `MID_FOES`), el daño, cuántos por fase y los nombres en inglés.
 - **Evaluar la 0.63.0 con el autor:** si las tres fases recoloreadas le valen o prefiere mandar dibujos propios; el reparto de vuelos y disparos (`MIX`, `HABITS`); la densidad de la neblina (`LOOKS`); los huecos de las corrientes.

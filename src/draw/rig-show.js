@@ -1,11 +1,12 @@
 // The bosses in pieces: their drawings, one piece at a time as rules/rigs.js places them, and what warns of each blow.
 // The pieces are the author's, never enlarged. Lights, lines and sparks are made here. Each one is brought when the ship reaches its region.
+import { TWIN } from '../data/index.js';
 import { RIG } from '../data/rig-frames.js';
 import { bringAll } from './pictures.js';
 const HUE = { hot: 'orange', red: 'rose', pink: 'rose', ice: 'cyan', green: 'green', gold: 'gold', amber: 'gold', rock: 'orange' };
 export function createRigShow({ A, Nn, E, S, turned, energy, ring, line, box, disc, lamp, puff, X, Y }) {
   const held = new Map(), blink = time => Math.floor(time * 13) % 2 ? '#ff4433' : '#ffa64d', LAYERS = [[A, 'a'], [Nn, 'n'], [E, 'e']];
-  function get(kind) { let s = held.get(kind); if (!s) { s = { pics: null }; held.set(kind, s); while (held.size > 3) held.delete(held.keys().next().value); bringAll('giants/rig-' + kind).then(p => { s.pics = p; }, e => { console.error(e); held.delete(kind); }); } return s.pics; }
+  function get(kind) { let s = held.get(kind); if (!s) { s = { pics: null }; held.set(kind, s); while (held.size > 3) held.delete(held.keys().next().value); bringAll('giants/rig-' + (TWIN[kind] || kind)).then(p => { s.pics = p; }, e => { console.error(e); held.delete(kind); }); } return s.pics; }
   // The same piece in the shade, for what is behind: made once.
   const shades = new WeakMap(); function shaded(pics, key) { let all = shades.get(pics); if (!all) shades.set(pics, all = {}); if (!all[key]) { const q = pics[key]; if (!q) return null; const dark = (img, tone, how) => { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const k = c.getContext('2d'); k.drawImage(img, 0, 0); k.globalCompositeOperation = how; k.fillStyle = tone; k.fillRect(0, 0, c.width, c.height); return c; }; all[key] = { a: dark(q.a, 'rgba(10,6,20,.56)', 'source-atop'), n: q.n, e: dark(q.e, 'rgba(0,0,0,.6)', 'destination-out') }; } return all[key]; }
   function stamp(f, pics, s, glow, cut) {

@@ -8,12 +8,12 @@ export const PLACES = {
 // The side-scrolling stages, each one by its boss.
 export const CURRENTS = {
   harvester: 'flight-risk', oldshaft: 'assault-and-battery', gorger: 'cybernetic-organism', oracle: 'red-alert', observatory: 'alien-ice', crucible: 'android-army',
-  nightbloom: 'critical-conditions', orrery: 'gridwalker', mandible: 'red-alert', archivist: 'robot-invasion', hydros: 'alien-ice', shellback: 'alien-ice', turbine: 'critical-conditions',
+  nightbloom: 'critical-conditions', orrery: 'gridwalker', mandible: 'red-alert', archivist: 'robot-invasion', hydros: 'alien-ice', shellback: 'alien-ice', turbine: 'critical-conditions', ventricle: 'cybernetic-organism',
 };
 export const DUELS = {
   bastion: 'brawler', kryx: 'guerrilla-warfare', quebranta: 'thunderhead', goliath: 'guerrilla-warfare', sistole: 'scourge', titan: 'monster-slayer', kraken: 'high-seas-mutiny', vespera: 'darkest-dawn', sentinel: 'awakening',
   almirante: 'high-seas-mutiny', colossus: 'brawler', boreal: 'thunderhead', quartz: 'awakening', caldera: 'meteor-storm', engine: 'meteor-storm', heart: 'darkest-dawn', dionea: 'scourge', vespa: 'adventurama', fosa: 'monster-slayer', meridiano: 'awakening',
-  harvester: 'guerrilla-warfare', oldshaft: 'brawler', gorger: 'monster-slayer', oracle: 'darkest-dawn', observatory: 'thunderhead', crucible: 'meteor-storm', nightbloom: 'scourge', orrery: 'awakening', mandible: 'adventurama', archivist: 'guerrilla-warfare', hydros: 'high-seas-mutiny', shellback: 'high-seas-mutiny', turbine: 'adventurama',
+  harvester: 'guerrilla-warfare', oldshaft: 'brawler', gorger: 'monster-slayer', oracle: 'darkest-dawn', observatory: 'thunderhead', crucible: 'meteor-storm', nightbloom: 'scourge', orrery: 'awakening', mandible: 'adventurama', archivist: 'guerrilla-warfare', hydros: 'high-seas-mutiny', shellback: 'high-seas-mutiny', turbine: 'adventurama', ventricle: 'scourge',
 };
 // The last minute before the Devourer, by the seconds left: the music dies away, silence, a clock, and its theme.
 export const DREAD = { fade: 60, silence: 50, clock: 30, theme: 10 };

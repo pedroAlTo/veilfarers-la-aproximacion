@@ -65,12 +65,12 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
     { id: 'hard', name: 'Hard', text: 'Walls hurt. Enemies hit 50% harder and hold 75% more. The threat rises 50% faster.', foes: 1.5, hold: 1.5, threat: 1.5, walls: true },
     { id: 'extreme', name: 'Extreme', text: 'Walls hurt. Enemies hit twice as hard and hold more than twice as much. The threat rises twice as fast.', foes: 2, hold: 2, threat: 2, walls: true },
   ];
-  // The Classic mode: the thirteen side-scrolling stages in a row, one hit for each ship, and points.
+  // The Classic mode: the fourteen side-scrolling stages in a row, one hit for each ship, and points.
   const CLASSIC = {
     // The way, by the `id` of THEMES. What asks for more hands goes last.
-    order: ['01', '02', '04', '07', '03', 'trench', '08', '09', '06', '05', '12', '10', '11'], ships: 3, most: 9,
+    order: ['01', '02', '04', '07', '03', 'trench', '08', '09', '06', '05', 'craw', '12', '10', '11'], ships: 3, most: 9,
     // What the ship picks up is kept to the end, so its enemies go on from where those of the stage before were. For each stage, how much they hold where it starts; the next number is where it ends. `hard`: the same for its bosses.
-    tough: [1.4, 3.4, 5.4, 7, 8.3, 9.4, 10.4, 11.3, 12.2, 13, 13.8, 14.6, 15.4, 16.2], hard: [1, 1.7, 2.4, 3, 3.5, 3.9, 4.3, 4.6, 4.9, 5.2, 5.5, 5.8, 6.1], shots: .035, // and what their shots gain in speed with each stage
+    tough: [1.4, 3.4, 5.4, 7, 8.3, 9.4, 10.4, 11.3, 12.2, 13, 13.8, 14.6, 15.4, 16.2, 17], hard: [1, 1.7, 2.4, 3, 3.5, 3.9, 4.3, 4.6, 4.9, 5.2, 5.5, 5.8, 6.1, 6.4], shots: .035, // and what their shots gain in speed with each stage
     coil: .18, // how much sooner the charged shot is full with each capacitor
     // What the badges bring, by turns. A `life` is one more ship here. As nothing is lost on the way, from the second stage on only one of each `spare` is a badge, and the others leave ingots.
     bag: ['gun', 'missile', 'gun', 'option', 'shield', 'gun', 'missile', 'speed', 'gun', 'barrier', 'missile', 'gun', 'life', 'gun', 'missile', 'option', 'gun', 'coil', 'missile', 'gun', 'shield', 'missile'], spare: 2,
@@ -505,6 +505,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
     // The boss of the Slipstream (data/lane.js): there its life is another.
     harvester: { hp: 9000, at: 0, r: 56, dmg: 20, speed: 0, xp: 0, boss: 'The Harvester', lane: true, parts: [-30, 30, 90, 140], veil: true },
     gorger: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Gorger', lane: true, parts: [-50, 0, 50], veil: true },
+    ventricle: { hp: 6400, at: 0, r: 60, dmg: 20, speed: 0, xp: 0, boss: 'Systole', lane: true, parts: [-120, -60, 0], veil: true },
     mandible: { hp: 8600, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Hive Queen', lane: true, parts: [-50, 0, 50], veil: true },
     shellback: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Lurker', lane: true, parts: [-50, 0, 50], veil: true },
     hydros: { hp: 7400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Leviathan', lane: true, parts: [-50, 0, 50], veil: true },
@@ -585,21 +586,21 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   //   `dye`: how much of them it takes, from 0 to 1. `foes` and `props`: who takes them (`p11_` and the like never do: they are already from there).
   //   `wall`, `sky`: light of the walls and of the backdrop (1 is as drawn). `paint`: how much colour the walls keep.
   const list = s => s.split(' '), BEASTS = 'swarmer parasite finned beetle mosquito carapace reaper xiphos weaver carrier plasma cannon bioturret spike behemoth leviathan', FLEET = 'blade disk mechabug wasp stalker sentry skimmer strike barrier bomber dart rail artillery laserturret emp barrel walker dread';
-  const FLESH = { body: '#b98f6e', light: '#ff8a3c', dye: .8, foes: list(BEASTS + ' brooder'), props: list('glands drip geyser cellviolet cellgold isle isle2 clutch') }, MARBLE = { body: '#cdb996', light: '#ffc04a', dye: .82, wall: .72, foes: list('brood parasite shardling iris geode golem pillarlaser laserturret crystalmine barrel'), props: [] };
+  const FLESH$1 = { body: '#b98f6e', light: '#ff8a3c', dye: .8, foes: list(BEASTS + ' brooder'), props: list('glands drip geyser cellviolet cellgold isle isle2 clutch') }, MARBLE = { body: '#cdb996', light: '#ffc04a', dye: .82, wall: .72, foes: list('brood parasite shardling iris geode golem pillarlaser laserturret crystalmine barrel'), props: [] };
   const AMBER = { body: '#a8713c', light: '#ffc02e', dye: .82, wall: .85, foes: list(BEASTS + ' brooder brood hunter'), props: [] }, DATA = { body: '#6a72c4', light: '#4dffc0', dye: .66, wall: .85, foes: list(FLEET), props: list('cube debris') };
   const STYLE = {
     threshold: { body: '#c8bca6', light: '#46e0ff', dye: .7, props: list('cube crateface debris') },
     belt: { body: '#9a7350', light: '#ffc24a', dye: .75, props: list('rubble rockmid rockbig') },
-    eater: { ...FLESH, wall: .78, paint: .9 },
+    eater: { ...FLESH$1, wall: .78, paint: .9 },
     storm: { body: '#8a62c4', light: '#d06bff', dye: .72, wall: .85, props: list('gemceil icicles gemfloat glasspillar glasspillar2 bluecube islemid islebig pedestal pedestal2 gemrock arch spikes gemfloor') },
     graveyard: { body: '#96604e', light: '#ff9a4a', dye: .7, props: list('debris cube rubble rockmid') },
     hollow: { body: '#7fb0dc', light: '#6fe6ff', dye: .78, wall: .7, paint: .8, foes: list(BEASTS + ' spinner2 hunter fang'), props: [] },
     forge: { body: '#b07a48', light: '#ff8a2e', dye: .6, foes: list(FLEET), props: list('debris cube') },
-    maw: { ...FLESH, wall: .82 },
+    maw: { ...FLESH$1, wall: .82 },
     vault: DATA,
     hour: MARBLE,
     cradle: { ...AMBER, wall: 1 },
-    throat: { ...FLESH, wall: .82, paint: .9 },
+    throat: { ...FLESH$1, wall: .82, paint: .9 },
     garden: { body: '#7d9c42', light: '#ff5c9a', dye: .8, wall: .82, paint: .9, foes: list(BEASTS + ' brooder'), props: [] },
     hive: AMBER,
     reef: { body: '#3f98a0', light: '#ffa03c', dye: .8, wall: .85, foes: list(BEASTS + ' spinner2 fang cruiser'), props: [] },
@@ -631,16 +632,16 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
     hit: { minor: 1 / 4, normal: 1 / 3, strong: 1 / 2 }, pause: 1.2, mend: 120, deeper: .14, // and how much more life its enemies have for each step of the run
     mid: { from: [322, 452], room: [900, 330], keep: [700, 300], slow: .22 }, // where the two of midbosses.js come in, in tiles; how far before and after it the floor and the ceiling are low, and nothing stands; and what is left of the current while one is there
   };
-  // The thirteen places it can go through: one for the whole stage, with its own creatures, its own machines and its own boss.
-  //   `id`: its name in the code, the same as `art` unless two of them share their pieces: the reef has two, with the Leviathan and with the Lurker.
+  // The fourteen places it can go through: one for the whole stage, with its own creatures, its own machines and its own boss.
+  //   `id`: its name in the code, the same as `art` unless two of them share their pieces: the reef has two, with the Leviathan and with the Lurker, and so does the flesh, with Systole and its heart and with the Gorger.
   //   `art`: its modules and pieces (art/stages, lane-masks.js, lane-solid.js, lane-rigs.js). `place`: region whose sky and light it uses.
   //   `tusk`: what comes out of its floor and ceiling. `has`: how many of each thing, over MACHINES. `cast`: who plays each part of SCRIPT there.
-  //   `strip`: its floor and its ceiling are one drawing from end to end (strip.js); `swarm`: which bee plays each part of SCRIPT; `bales`: its walls are bales of scrap.
+  //   `strip`: its floor and its ceiling are one drawing from end to end (strip.js); `flesh`: they are those of the flesh (gullet.js), and with `heart` its last hall has one; `far`: in which order its three backdrops come; `swarm`: which bee plays each part of SCRIPT; `bales`: its walls are bales of scrap.
   //   `open`: it begins in the open air, over an avenue (avenue.js), with these things; `has` is then for what is left, under a roof.
   const THEMES = [
     { art: '01', place: 'threshold', name: 'Drowned Docks', text: 'A shipyard that kept growing after its builders died.', boss: 'harvester', tusk: [], strip: true, bales: true, has: { claws: 7, magnets: 5, walls: 2, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: {} },
     { art: '02', place: 'belt', name: 'The Undermine', text: 'Somebody dug here for too long. The digging goes on.', boss: 'oldshaft', tusk: ['colmillo-jefe'], strip: true, has: { icicles: 14, wheels: 9, saws: 4, jets: 4, walls: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { scout: 'crusher', dart: 'auger', blade: 'crusher', redeye: 'sentry', ironclad: 'quarry' } },
-    { art: '03', place: 'eater', name: 'The Gullet', text: 'Everything here is alive, and all of it is hungry.', boss: 'gorger', tusk: [], strip: true, has: { teeth: 5, stalks: 14, wheels: 3, saws: 1, serpents: 0, jaws: 0, pistons: 0, walls: 0, presses: 0, isles: 0 }, cast: { mine: 'spike', scout: 'rasp', dart: 'parasite', wasp: 'mosquito', blade: 'bonemaw', redeye: 'iris', disk: 'carapace', ironclad: 'hatchery', barrier: 'bonemaw', flak: 'bioturret', rock: 'spikeball', boulder: 'virus' } },
+    { art: '03', place: 'eater', name: 'The Gullet', text: 'Everything here is alive, and all of it is hungry.', boss: 'ventricle', tusk: [], strip: true, flesh: true, heart: true, has: { teeth: 5, stalks: 14, saws: 0, serpents: 0, jaws: 0, pistons: 0, walls: 0, presses: 0, isles: 0 }, cast: { mine: 'spike', scout: 'rasp', dart: 'parasite', wasp: 'mosquito', blade: 'bonemaw', redeye: 'iris', disk: 'carapace', ironclad: 'hatchery', barrier: 'bonemaw', flak: 'bioturret', rock: 'spikeball', boulder: 'virus' } },
     { art: '04', place: 'storm', name: 'The Hollow Choir', text: 'The stones remember a song. Do not listen.', boss: 'oracle', tusk: ['colmillo-jefe'], strip: true, has: { icicles: 12, wheels: 7, serpents: 5, saws: 3, walls: 0, jaws: 0, pistons: 0, presses: 0, isles: 0 }, cast: { mine: 'crystalmine', scout: 'shardling', dart: 'brood', wasp: 'finned', blade: 'fang', redeye: 'umbra', disk: 'iris', ironclad: 'geode', barrier: 'fang', rock: 'spikeball' } },
     { art: '05', place: 'hollow', name: 'Glacier Throat', text: 'It is not the cold that moves the ice.', boss: 'observatory', tusk: ['colmillo-jefe'], strip: true, has: { icicles: 18, wheels: 12, walls: 0, saws: 4, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { mine: 'crystalmine', scout: 'glider', dart: 'shears', wasp: 'finned', blade: 'shears', redeye: 'glider', ironclad: 'iceberg' } },
     { art: '06', place: 'forge', name: 'Solar Forge', text: 'The star is awake. Fly through its flares, or under them.', boss: 'crucible', tusk: ['colmillo-jefe'], strip: true, has: { jets: 14, icicles: 6, stalks: 7, tongues: 6, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { scout: 'saw', dart: 'lancet', blade: 'lancet', redeye: 'kiln', disk: 'kiln', ironclad: 'smelter' } },
@@ -651,11 +652,12 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
     { art: '11', place: 'reef', name: 'Hydros Prime', text: 'The coral opens as you pass. It is not for you.', boss: 'hydros', tusk: ['espina'], strip: true, sea: true, has: { currents: 9, morays: 8, stars: 7, combs: 5, blocks: 4, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { mine: 'spike', scout: 'finned', dart: 'urchin', wasp: 'finned', blade: 'lure', redeye: 'urchin', disk: 'iris', ironclad: 'helix', barrier: 'lure', flak: 'bioturret', rock: 'spikeball', boulder: 'virus' } },
     { id: 'trench', art: '11', place: 'reef', name: 'Abyssal Trench', text: 'There is one light down here, and it is moving.', boss: 'shellback', tusk: ['espina'], strip: true, has: { morays: 8, stars: 7, combs: 5, blocks: 4, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { mine: 'spike', scout: 'finned', dart: 'urchin', wasp: 'finned', blade: 'lure', redeye: 'urchin', disk: 'iris', ironclad: 'helix', barrier: 'lure', flak: 'bioturret', rock: 'spikeball', boulder: 'virus' } },
     { art: '12', place: 'graveyard', name: 'Red Wake', text: 'The crew left. The engines did not.', boss: 'turbine', tusk: ['mandibula'], strip: true, has: { arms: 3, orbits: 4, rams: 3, combs: 2, mills: 3, beams: 2, blocks: 3, wrecks: 4, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { scout: 'mauler', dart: 'hook', blade: 'mauler', redeye: 'sentry', ironclad: 'mutiny' } },
+    { id: 'craw', art: '03', place: 'eater', name: 'The Craw', text: 'What the Gullet swallows waits here to be sorted.', boss: 'gorger', tusk: [], strip: true, flesh: true, far: [1, 0, 2], has: { teeth: 5, stalks: 16, saws: 0, serpents: 0, jaws: 0, pistons: 0, walls: 0, presses: 0, isles: 0 }, cast: { mine: 'spike', scout: 'rasp', dart: 'parasite', wasp: 'mosquito', blade: 'bonemaw', redeye: 'iris', disk: 'carapace', ironclad: 'hatchery', barrier: 'bonemaw', flak: 'bioturret', rock: 'spikeball', boulder: 'virus' } },
   ];
   for (const t of THEMES) t.id ??= t.art;
   // The other Gullet, at the end of the long throat (throat.js), and much harder. `deep`: how many times more life has all of it (`hold`), how much larger its squadrons are (`more`) and how much faster its ships and its shots go (`haste`); what stands on the way keeps to the pace of the ship, as everywhere.
   // Its tentacles are never at rest. What it leaves when its boss falls: `prize`, `cores` (times those of any other) and `credits`.
-  const DEEP = { ...THEMES.find(t => t.art === '03'), id: 'deep', name: 'The Under-Gullet', text: 'What gets this far is not chewed any more.', has: { ...THEMES.find(t => t.art === '03').has, teeth: 8, stalks: 18, saws: 3 }, deep: { hold: 1.8, more: .5, haste: 1.3, prize: ['jewel', 'elite', 'relic'], cores: 3, credits: 200 } };
+  const DEEP = { ...THEMES.find(t => t.id === 'craw'), id: 'deep', far: [2, 2, 0], name: 'The Under-Gullet', text: 'What gets this far is not chewed any more.', has: { ...THEMES.find(t => t.id === 'craw').has, teeth: 8, stalks: 18 }, deep: { hold: 1.8, more: .5, haste: 1.3, prize: ['jewel', 'elite', 'relic'], cores: 3, credits: 200 } };
   // What moves in a stage, unless its place says otherwise. `walls`: blocks that shut the way until they are shot. `isles`: loose ground in the middle.
   // `claws`: hooks that are shot from the floor or the ceiling and drag the ship; `magnets`: they come down and go back (strip.js, lane-claws.js).
   // `presses`: two columns with a saw at each end; they never break, and the way between them moves. `heat`: modules whose edges burn. `stalks`: tentacles that look for the ship (stalks.js). `icicles`: they hang and fall, of ice or of lava rock (icicles.js). `teeth`: mouths, open or closed, of teeth or of roots; `columns`: of energy, from the ground (teeth.js).
@@ -962,8 +964,8 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
     '11': { rank: { costilla: 4, venera: 3, terrazas: 1, nautilo: 4, chimeneas: 2, gorgonia: 3 }, hall: [215, 215], fill: ['#06132a', 39], every: [1616, 1616], base: along('lecho', 1616, () => 1616, -113, () => 138), bridge: (i, s) => [round(512 + 100 * sin(1.35 * i + 3 * s)), round(116 + 49 * cos(i * 3.78 + s * 2.7) + i % 3 * 26), 8] },
     '12': { step: 960, quiet: [1, 27], rank: { quilla: 3, turbina: 3, puente: 4, cuadernas: 4, reactor: 3, esclusa: 1 }, hall: [215, 215], fill: ['#160f17', 36], every: [1032, 1032], base: along('conducto', 1032, () => 1066, -147, () => 147, true), bridge: (i, s) => [round(619 + 93 * sin(1.37 * i + 3 * s)), round(142 + 34 * cos(i * 3.65 + s * 2.7) + i % 3 * 26), 8] },
   };
-  // The Undermine, The Gullet and The Hollow Choir are three of them in other colours (scripts/dress.py): the forge gone cold, the honeycomb made flesh and the ice turned to crystal. `of`: whose pieces they are, and `back`: they begin from the other end, as in a mirror.
-  for (const [art, of, fill] of [['02', '06', '#1d1713'], ['03', '09', '#2c0c14'], ['04', '05', '#2a1450']]) { STRIP[art] = { ...STRIP[of], of, back: true, fill: [fill, STRIP[of].fill[1]] }; STRIPS[art] = STRIPS[of]; const tusk = SHAPES[of + '/colmillo-jefe']; if (tusk) SHAPES[art + '/colmillo-jefe'] = tusk; }
+  // The Undermine and The Hollow Choir are two of them in other colours (scripts/dress.py): the forge gone cold and the ice turned to crystal. `of`: whose pieces they are, and `back`: they begin from the other end, as in a mirror.
+  for (const [art, of, fill] of [['02', '06', '#1d1713'], ['04', '05', '#2a1450']]) { STRIP[art] = { ...STRIP[of], of, back: true, fill: [fill, STRIP[of].fill[1]] }; STRIPS[art] = STRIPS[of]; const tusk = SHAPES[of + '/colmillo-jefe']; if (tusk) SHAPES[art + '/colmillo-jefe'] = tusk; }
   // Whose drawing a stage is.
   const drawnBy = art => STRIP[art]?.of || art;
   const stepOf = art => STRIP[art].step || STRIP.step;
@@ -981,6 +983,213 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   };
   // The magnet: `cycle` seconds; it waits, comes down, holds and goes up, as in the viewer. `free`: units always left under it. Half its width, its height and half that of its cable, in units.
   const MAGNET = { cycle: 6, down: [1.6, 2.8], up: [3.6, 5.4], low: 235, free: 118, half: 43, high: 50, cable: 6, light: [.55, 3.8] };
+
+  // The stage of the flesh as its author left it (scripts/gullet.py): do not edit. In the pixels of his viewer, 1920 × 960 for each stretch.
+  //   `pieces`: size, where each one is held (`at`, in parts of it) and its outline: `out`, how far it comes out at each of 96 columns, and `from`, down to where it has no hole there; `rows`, for what hangs, where each of 64 rows begins and ends; `bits`, 48 × 48. `orbits`: the three holes where its eyes go.
+  //   `joints`: what hides where two stretches meet, once at each. `sections`: `n` piece, `s` 0 ceiling, 1 floor, 2 in the middle, `x`, `y`, `w`, `layer` 1 (behind) to 4, `tilt` in degrees, `way`: it sways or beats. `eyes`: on which piece (`of`).
+  //   `skins`: the four kinds of eyelids and their opening. `arena`: the heart, what holds it and the outlines of its keeper, 48 × 48.
+  const GULLET = {
+    far: ["ciudad","bosque","pozo"], order: ["01","04","07","02","08","05","03","06","10"],
+    pieces: {
+      alveolos: {"w":607,"h":600,"at":[0.5,1],"out":"AAAKCw0PEXOxvcTJz9LW2t3f4uPm5+nr7O3u8PDx8fLy8vLy8vHx8PDu7ezs7vH09fb3+fn5+fn59/b29fLx7uvn3s/Mx8bExMTDwsLBv727urm2tLGtqKOclAsKCQAA","from":"AAAHBwcHB2ehmZOOjFVUUU07ODY1NAYGBgcGBgYGBgYGBgYGBgYGBwcHBwcHBgYGBgYGBgYGBjAvBgYGBgYHBwcH1wYGBgYHBlpbXSwtW19gYmNmaGttcnmDjQcHBwAA"},
+      arterias: {"w":1254,"h":308,"at":[0.5,1],"out":"DBkmME5zgISKjMO8vtTe5uvu8PDw8O7r7vDw6+Ha2trU0tTSzci+rKWgmJSUlpaWkY6MhH12c3NsZGJfXFxiZGlpZmRcWFVORkRGSEhIRD46NDQ0Mi0oIyAeICAcFBIM","from":"BwcHBwcHBwcHB6wHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcK"},
+      bulbo: {"w":610,"h":601,"at":[0.5,1],"out":"AAAKDQ8RERITFhodISQlJSYoKi0wTE9UWWNhgH7S19rd4ubo6+3w8vT19/f5+fr6+vr6+vn59/b19PLw7uvn49/adXl8WVlTS0dEQT48OzgyKiUgHRwbGhgWExEPDQoA","from":"AAAHBwcHBwYGBgYGBgYGBwcHBwYGSAYGBgZLfHfNyLu6t7Oppa8GmQZ5BgUFBQUGBgYGBgYGoFCAf6eus7e6vL3JRkR3PjkHBgYGBjEtBQYGBgYGBgYGBwcHBwcHBwcA"},
+      capullo: {"w":324,"h":1023,"at":[0.5,0],"rows":"S7NZrGCpZadnsGe3ZcZlzWWlWaJgolKiRKI7njiZY5ljmWCXYItgj16XV5lVqVWeV55cok6lValXulC+Md8t4irkKuIt5BDrEO4T9xj1HPAQ7hrwIfIM7hDkH90t2y/NL9svyku+S7xOvD28PbxSvHqsbKxSrFKsf65/hH2G/wA="},
+      colmillos: {"w":1254,"h":267,"at":[0.5,1],"out":"ABEXHTRIX9Hf6O7x9PT08e7o5d3X1M7GwLq3t7evo5uVko+VmJubm5WPioqEh4qSmJuenp6em5iYkoyEgXtqXFNQU1ZWUEpISlBWVlZZWVlWTUg/OTYuIiAgGhcXFBEA","from":"AAgICDBEW87U1tzc3NnWzsW0CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA"},
+      costillas: {"w":618,"h":609,"at":[0.5,1],"out":"AAALj5ScorG1t7u/wcXIy87T2dze4eLj5ufq7e/w8PHy8vT19fb39/f5+fn5+fn5+fn5+ff39vX19PLwr7CwsK+vr62skpOTk5OSkpB7fHx8fHx7aGpra2trFBAOAAAA","from":"AAAIiHZaV01LSEJGRUEmBwcGp6yBp6i3vcLGys7QxdDW2drd4OPk5ejp6uzt7u7v7/Hx8fHx8fHv7+/up6ipqaqqqqqpioyNjY+Pj49zdnd4eXl5YWRlZ2hoCAgIAAAA"},
+      cresta: {"w":766,"h":390,"at":[0.5,1],"out":"AA4SEhYYGx8hIyMjISEhJSUpLS01MUdJSUlJR0NBXF5gYGBgXmhoZmJidnRuaGh2cmyAfJmdn6Gjo6Ojr7GytLTExsje3uDg4O/z9ff5+ff39fHt6+/r6/Pv8fXx8fMA","from":"AAMBAQEBAQEBAQEBAQEBAQEBAQEBAUJCQj4BAQEBWFhaWAEBAWYBAQEBcQEBAQEBAQF5AZeZmpqamQEBrK6srAHAwsLZ2dnX1e3t7+/t6+cBAQEBAQEBAQEBAQEBAekA"},
+      espina: {"w":888,"h":299,"at":[0.5,1],"out":"AAgKCg0PEhUVFRcaGhwkJCEsKSkxLj4+OzlLTVBNS1pdXVpYamxqZ3l5doaGlZibm5itra2/wcHT2Nvb2+3y9ff39fLt6OPq5ePg29PGt46BalJGOzYxLCQcFRINCggA","from":"AAUFBQUCAgICAgICAgICAgICAgICAjgCAgJISAICAldVAgICZ2ECAnNuAoB7kpKQAgKnpAK5ubbQ09DOyOrs7OrlAgICAgICAgICAgICAgICAgICAgICAgICAgIFBQUA"},
+      espolon: {"w":422,"h":990,"at":[0.5,0],"rows":"YLRmrmmpaadpp2fLZ75Mty+yLbIsyyzAMb01vTbENdIt1CTaLeYz7zPzM88xyzHJMcsxzzPaNtpp0WnLZ8lnyWfIachpxmbGZMZixGDEYMRgxG3EbcZgo2uhaaBmnmKeXp5dnleeU3hQcEppR2JBWzxTNkwvQyg6ITEZJg8Y/wA="},
+      glandulas: {"w":2172,"h":249,"at":[0.5,0],"out":"JURHYnWTh5eKgWx1jYF4dXiQoLXLuKyakIqKl6OvuK+go5OQkId7e5qdr8jCrLWsqaOdo4eTkIRvX3WKh4qBeFNfX3KEh42sxbKdkJOTo6OXo6CBdXt1YlNcbHJfUz0l","from":"AwMDAwMDAwMDAwMDAwMDAwMDAwOlA6gDigMDAwMDAwMDAwMDhwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwOoAwMDAwMDmQMDAwMDAwMDAwMDAwMDAwMD"},
+      haz: {"w":882,"h":278,"at":[0.5,1],"out":"AAgLDg4RExYcHh4eHiEkJywyOkNFS0tOTlBWWWFsdH2ChYiIjZaboaSxvMLFyMrKyNDb4+nu7vH09PHx7Onj3t7b08jCvLesnoJ6dG9nWUtDPTcyKiQeGRYTEQ4LCwgA","from":"AAUFBQUFAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgUFBQUA"},
+      intestino: {"w":383,"h":1004,"at":[0.5,0],"rows":"SLBMrk6sTqxOrE6sTqxMrki4KMYc0hbWEtoQ5hLqFuwS6grkBOYC6gLuBvQO9hb2FvYS9g72DPYM9g70EvIW8hjwGO4Y7BTqEuYS5BTkGOAe2irSLs4uyi7KLspGzEikQqBCoEKcQpZYkEKQQopchFaCVIRYbmJubG5sbmpw/wA="},
+      laguna: {"w":766,"h":363,"at":[0.5,1],"out":"AOTq7PDy9PT09PT08vDy8vLw7uzo5N/h5Obo6uzu7vDw8vL09MzP0cTExsbGxsbGxMLAvryYmpygoqSmqamriX6BgXh6fH6Bg4WFhYVydHR2dnZ2dnRbXV1dYWFZVlAA","from":"AAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBATf4+Xn6ezu8PDy8sjMzgQEBATBwcHBv7+9u7kEBASVm6CipKaoBAQEBAQEBAR8foCCgoIEBG9xc3Nzc3EEBAQEBAQEBAQA"},
+      membrana: {"w":1254,"h":210,"at":[0.5,1],"out":"DxIaHSEoN0JMV2Jth5Jqam14g7a6vcHBvb3B0MjX1+bQ0+LMxb2yr6ikoJ2dnZ2olYqDfHhtamZqbXF8ipWdoJ2ZnZ2ZmZ2knZmOgG1iV1BMTFBQX0k+LyghHRoaGhIP","from":"CgoKCgoKCgoKCgoKCooKCgpmbaN7fwcHCgoKCgoKCpWZkXgKCrKugwoKCgoKXgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCnBwYgppWwoKCgoKCgoKCgoKCgoKCgoKCgoK"},
+      paladar: {"w":2172,"h":239,"at":[0.5,0],"out":"KkdafnSoiJF3Z3SEdGR0jouYsp6Efn6OiNWrq6Gri4GBhKWLpY6Lm5SIiKGbspSl0uLSyL7v28KUq5GllKGImKuBhIiRpcjbmIR+dHdxi5GRa2FhZ2eBpZF+a15hUT0q","from":"AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA9UDAwPeAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMD"},
+      pliegue: {"w":765,"h":390,"at":[0.5,1],"out":"AIud1N7k5+vt8fHz8/Pz8/Pz8/Hx7+/r6ebi3NbY2NbU0s7KyMjGwsC8tq+joaGhoZ+dmZWVlZORj4uFfnJsaGZmZmRiYF5cWlZSUlJQTEdDPz07NzMtLSsnJSMjIR8O","from":"AIl7sAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQED"},
+      puente: {"w":766,"h":363,"at":[0.5,1],"out":"DVlZXYmYpK+5wMbM0+Hm5ujs8PT3+fv54ers7Ozs6ujm5ubm5ujq6uzu8PDw8vL09/f5+fn5+ff39PLw7Ojm5uTh393d3d3d29vZ19HKxsC5r6minJiUkY+LiYN6cmse","from":"CD0EBAQEBAQEj5WVBLW5vcMEBATbBO7yBATQBATZ290EBFRSXF5eZ2ttZ1prc3h4gISGi42Rk5OXm5mZl4+TkY+LhHp2iH6AfnNza15QP0FQQUlFPQQEBAQEBAQEBAQb"},
+      sacro: {"w":884,"h":304,"at":[0.5,1],"out":"AAoNEhccJj1JUYGxu8rZ4ebr7fDy8vLy8PDt6+jm5uHKysfHx7a4u73AwMLCwsC9p6ekop+dmpWQi21vcnJycm9vWFhWU0RCQkRERERCMjAtLS0tLSscGRcUEhIPDwoA","from":"AAcHBwcFBQU/BQUFBQUFBQUFBQUFBQUFBQUFBQUF4N4FBQXCxAUFsLW4ur29vbq6n5+cnJqXlI+KiAUFZ2psbGxqBQUFBQUFBQUFBQU/BQUFBQUFBQUFBQUFBwcHBwcA"},
+      tabique: {"w":653,"h":320,"at":[0.5,0.5],"bits":"AAAAAAAAAAAAAAAAAAAAADgAAAAAAAwAAAAABg4AAAAAA4cAAAAAAcMAAAAACcOgAAAAD/uQAAAAL/+YAAAAP/+YAAAAv//IAAAH///IAAAN///4AAAJ///8ABgP///8AP/////8Pw/////8H//////8D//////8A//////8Af/////8AH/////8AC/////8AAf9///8AAP4///8AAPwv//8AAGwP//8AACwN//8AACAYP/8AABAYH/8AAAAIH/8AAAAIH/8AAAAAH/wAAAAAH/wAAAAAB/wAAAAAA/oAAAAAC/gAAAAACvwAAAAAAfAAAAAAB3AAAAAAAvAAAAAAAGAAAAAAAGAAAAAAAGAAAAAAAAAAAAAAAAAAAAAAAAA"},
+      tendon: {"w":888,"h":292,"at":[0.5,1],"out":"AAsQEBASFRgdICIlJSclJSUlJSotMjc8P0RHSkpMSkpMT1FUV1xkaXF5gYaLkZabnqCmq7C1uL3AxcrQ1djd3+Ll5+fq7e/v7/Ly7+/t6uVfWU9CNy0nJR0YEhAQDQsA","from":"AAcHBwcHBwUFBQUFBQUFBQUFBQUFBQUFBQU/QQUFBQUFBQUFBQUFBQUFBX6DBQUFBZMFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBcLP1Nrc398FBQUFBQUFBQUFBQcHBwcA"},
+      triada: {"w":1610,"h":977,"at":[0.5,1],"out":"ABFvdXp+gHN2gYyDiYWHipWZm52Jgn/Bw8bP1dzgv9HN3dfY3+bs8fX3+eng3t7h5unr3uDk5dvg9u/O0MHCxOnl4NmssLCzuH2RmIqJjoqIh4aHgpOQjHBwc4F9dBIA","from":"AA5sbm9wfmdtfVdWeHx/f39/mZxOS1W9wL29ubTboczH1dDQ0YBm5fD098nMzc/Pz+XqzMjg5LyteuF8yXi2uObhwsGloaerrkyLcnp9f39/fnuFVJCDiGdqa29vbAoA","orbits":[[266,564,76],[800,331,151],[1337,562,76]]},
+      ventriculo: {"w":1059,"h":993,"at":[0.5,1],"out":"AAoLDA8SEhQVF7rIz9XZ3uLl6Ort7/Dz9PX39/j5+vr6+/v8/Pv7+vn49vPx7urk5ujq7O3w8vT29/j5+vr6+vr6+vn49/b08/Hv7evo5uLe2tXRy8GyFRQTEhEODAsA","from":"AAkJCQkKCgoKCqeQgmtxWlhLU7jAxcrN0NPU1tbX1tbU0gMDAwMDBAQFBQUEAwMEBQUEBAMDAwMD0dPT1dXW1tXV09PRz8zJw70FBQZSV1pbcWl6f4ShCQoKCQkICAkA"},
+      vertebras: {"w":2172,"h":212,"at":[0.5,0],"out":"NzdieJl8laTMspWVioN8iqCVjoOHnavBstDp0LKgjpJ4amZfZoCyqKDByLa609fFtqS6r46KfHiOmaC2sqiknbrXspnBxcG9nXyDg2pmioernZ2oxcWrqIN8h2JmUDco","from":"AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDjgMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMD"},
+      vesicula: {"w":421,"h":1019,"at":[0.5,0],"rows":"WbVdsl6wXq5erl6uXa5brlmwV7RTt1C9Tr5JwkPIPM0z0i/YKt8h5RvoFO8Q8w/3EPkP+gv6B/kH9wv5DfoN+gv6CfkJ+Qv3EPUU8RnuH+gq3C/UM888yz7IR8JJuUmuYKtJq0epdpVik2KpYqt7j3uEfY99j3+BfYF9gXuD/wA="},
+    },
+    skins: {
+      abierto: {"w":621,"h":613,"at":[0.4895,0.5237],"r":156,"turn":0,"opening":[[0.9728,0],[0.9435,0.0992],[0.9029,0.1919],[0.8627,0.2803],[0.8125,0.3618],[0.7592,0.4383],[0.7027,0.5105],[0.6431,0.5791],[0.5758,0.6395],[0.504,0.6936],[0.4231,0.7328],[0.3429,0.7701],[0.2585,0.7956],[0.1719,0.8089],[0.0858,0.816],[0,0.8349],[-0.0903,0.8591],[-0.1826,0.859],[-0.2778,0.855],[-0.3709,0.833],[-0.4559,0.7897],[-0.5313,0.7312],[-0.6069,0.6741],[-0.6836,0.6155],[-0.7494,0.5445],[-0.8022,0.4631],[-0.8521,0.3794],[-0.8992,0.2922],[-0.939,0.1996],[-0.9738,0.1024],[-0.9888,0],[-0.9834,-0.1034],[-0.9625,-0.2046],[-0.9312,-0.3026],[-0.893,-0.3976],[-0.8397,-0.4848],[-0.7753,-0.5633],[-0.6991,-0.6295],[-0.6037,-0.6705],[-0.4926,-0.6781],[-0.4095,-0.7092],[-0.335,-0.7525],[-0.2526,-0.7773],[-0.1669,-0.7853],[-0.0826,-0.7857],[0,-0.7853],[0.0814,-0.7746],[0.1643,-0.7728],[0.2506,-0.7712],[0.3455,-0.7759],[0.4479,-0.7758],[0.5454,-0.7507],[0.6391,-0.7098],[0.7181,-0.6466],[0.7909,-0.5746],[0.8577,-0.4952],[0.9092,-0.4048],[0.9739,-0.3164],[0.9891,-0.2102],[0.9913,-0.1042]]},
+      oblicuo: {"w":627,"h":610,"at":[0.445,0.518],"r":174,"turn":32,"opening":[[0.6351,0],[0.6702,0.0704],[0.7224,0.1535],[0.8267,0.2686],[0.9162,0.4079],[0.922,0.5323],[0.8346,0.6064],[0.6577,0.5922],[0.5192,0.5766],[0.4147,0.5707],[0.3233,0.5599],[0.2443,0.5487],[0.1767,0.5439],[0.115,0.5411],[0.0553,0.5258],[0,0.5129],[-0.0517,0.4915],[-0.1013,0.4764],[-0.1478,0.455],[-0.1923,0.4318],[-0.2356,0.4081],[-0.2762,0.3801],[-0.3182,0.3534],[-0.3566,0.3211],[-0.401,0.2914],[-0.4442,0.2565],[-0.4909,0.2186],[-0.5425,0.1763],[-0.6001,0.1276],[-0.6587,0.0692],[-0.7227,0],[-0.7816,-0.0822],[-0.825,-0.1754],[-0.8609,-0.2797],[-0.886,-0.3945],[-0.917,-0.5295],[-0.8497,-0.6173],[-0.6663,-0.5999],[-0.4865,-0.5403],[-0.3513,-0.4836],[-0.2601,-0.4504],[-0.1893,-0.4253],[-0.1296,-0.399],[-0.081,-0.3809],[-0.0383,-0.3644],[0,-0.3491],[0.0353,-0.3358],[0.0687,-0.3232],[0.1012,-0.3116],[0.1321,-0.2966],[0.1631,-0.2825],[0.1959,-0.2697],[0.2298,-0.2552],[0.2637,-0.2375],[0.3034,-0.2204],[0.3459,-0.1997],[0.3925,-0.1747],[0.4468,-0.1452],[0.5087,-0.1081],[0.5844,-0.0614]]},
+      oseo: {"w":622,"h":595,"at":[0.545,0.5966],"r":157,"turn":24,"opening":[[0.7803,0],[0.8599,0.0904],[0.919,0.1953],[0.9374,0.3046],[0.899,0.4003],[0.7847,0.453],[0.6312,0.4586],[0.529,0.4763],[0.4464,0.4958],[0.3716,0.5114],[0.2978,0.5158],[0.2312,0.5193],[0.1688,0.5194],[0.1089,0.5124],[0.0538,0.5115],[0,0.5064],[-0.0524,0.4988],[-0.1026,0.4828],[-0.1525,0.4695],[-0.1995,0.448],[-0.2468,0.4275],[-0.292,0.4019],[-0.3356,0.3728],[-0.381,0.3431],[-0.4277,0.3107],[-0.4785,0.2763],[-0.531,0.2364],[-0.5831,0.1894],[-0.6355,0.1351],[-0.6905,0.0726],[-0.7357,0],[-0.7807,-0.0821],[-0.8302,-0.1765],[-0.8768,-0.2849],[-0.9528,-0.4242],[-0.8908,-0.5143],[-0.7253,-0.5269],[-0.5775,-0.52],[-0.4603,-0.5112],[-0.3669,-0.505],[-0.2882,-0.4992],[-0.217,-0.4873],[-0.156,-0.4801],[-0.1006,-0.4735],[-0.0483,-0.4593],[0,-0.4443],[0.0454,-0.4323],[0.0887,-0.4174],[0.1314,-0.4044],[0.1723,-0.3869],[0.2102,-0.3641],[0.2471,-0.3401],[0.2887,-0.3207],[0.3302,-0.2973],[0.3787,-0.2752],[0.433,-0.25],[0.4917,-0.2189],[0.5497,-0.1786],[0.6199,-0.1318],[0.7015,-0.0737]]},
+      rasgado: {"w":626,"h":591,"at":[0.4904,0.4958],"r":218,"turn":-17,"opening":[[0.6594,0],[0.471,0.0495],[0.3657,0.0777],[0.2923,0.095],[0.241,0.1073],[0.1957,0.113],[0.1651,0.12],[0.1406,0.1266],[0.1205,0.1338],[0.1004,0.1382],[0.0826,0.143],[0.0658,0.1477],[0.0496,0.1527],[0.0339,0.1593],[0.017,0.162],[0,0.1674],[-0.018,0.1711],[-0.0384,0.1806],[-0.0613,0.1887],[-0.0877,0.197],[-0.1233,0.2135],[-0.1712,0.2357],[-0.2325,0.2582],[-0.3111,0.2801],[-0.4073,0.2959],[-0.5115,0.2953],[-0.6852,0.3051],[-1.0001,0.325],[-0.756,0.1607],[-0.3136,0.033],[-0.2328,0],[-0.1905,-0.02],[-0.1627,-0.0346],[-0.1407,-0.0457],[-0.1268,-0.0564],[-0.1102,-0.0636],[-0.0974,-0.0708],[-0.0861,-0.0775],[-0.0752,-0.0835],[-0.0634,-0.0872],[-0.0539,-0.0934],[-0.0438,-0.0985],[-0.0347,-0.1069],[-0.0241,-0.1133],[-0.0122,-0.1163],[0,-0.1216],[0.0135,-0.1289],[0.0293,-0.138],[0.0471,-0.1451],[0.0681,-0.153],[0.0952,-0.1649],[0.1294,-0.1781],[0.1773,-0.1969],[0.248,-0.2233],[0.3526,-0.2561],[0.5164,-0.2982],[0.7585,-0.3377],[0.962,-0.3126],[0.9243,-0.1965],[0.8508,-0.0894]]},
+    },
+    joints: [{"n":"vertebras","s":0,"x":-40,"y":-6,"w":1110,"layer":4},{"n":"membrana","s":1,"x":-140,"y":987,"w":1010,"layer":4}],
+    sections: {
+      '01': { items: [
+        {"n":"paladar","s":0,"x":970,"y":-9,"w":1816,"layer":3},
+        {"n":"colmillos","s":1,"x":572,"y":982,"w":1060,"layer":3},
+        {"n":"membrana","s":1,"x":1275,"y":982,"w":1120,"layer":3},
+        {"n":"arterias","s":1,"x":1552,"y":982,"w":645,"layer":1},
+        {"n":"capullo","s":0,"x":590,"y":26,"w":69,"layer":2,"tilt":-4,"way":"sway","phase":0.6},
+        {"n":"vesicula","s":0,"x":393,"y":46,"w":74,"layer":2,"tilt":6,"way":"sway","phase":2.4},
+        {"n":"intestino","s":0,"x":1560,"y":5,"w":104,"layer":2,"tilt":2,"way":"sway","phase":1},
+        {"n":"costillas","s":1,"x":244,"y":971,"w":326,"layer":1},
+        {"n":"alveolos","s":1,"x":1751.6,"y":951,"w":244,"layer":2,"way":"beat","phase":1},
+        {"n":"pliegue","s":1,"x":1250,"y":978,"w":921,"layer":2},
+        {"n":"haz","s":1,"x":693,"y":971,"w":1020,"layer":1},
+      ], eyes: [{"of":9,"skin":"abierto","u":0.375,"v":0.506,"w":148,"roll":-12,"phase":1}] },
+      '04': { items: [
+        {"n":"glandulas","s":0,"x":970,"y":-9,"w":1816,"layer":3},
+        {"n":"arterias","s":1,"x":653,"y":982,"w":1075,"layer":3},
+        {"n":"membrana","s":1,"x":1416,"y":982,"w":866,"layer":3},
+        {"n":"intestino","s":0,"x":750,"y":6,"w":154,"layer":2,"tilt":-9,"way":"sway","phase":0.3},
+        {"n":"capullo","s":0,"x":1375,"y":48,"w":153,"layer":2,"tilt":-8,"way":"sway","phase":4},
+        {"n":"vesicula","s":0,"x":1188,"y":29,"w":229,"layer":2,"tilt":-4,"way":"sway","phase":3},
+        {"n":"espolon","s":0,"x":1668,"y":10,"w":166,"layer":2,"tilt":10},
+        {"n":"espolon","s":0,"x":988,"y":25,"w":196,"layer":2,"tilt":-6},
+        {"n":"bulbo","s":1,"x":367,"y":922,"w":385,"layer":3,"way":"beat","phase":0.78},
+        {"n":"paladar","s":0,"x":1223,"y":-9,"w":1310,"layer":4},
+      ], eyes: [] },
+      '07': { items: [
+        {"n":"vertebras","s":0,"x":950,"y":-9,"w":1816,"layer":3},
+        {"n":"membrana","s":1,"x":647,"y":982,"w":1210,"layer":3},
+        {"n":"colmillos","s":1,"x":1278,"y":982,"w":1200,"layer":3},
+        {"n":"arterias","s":1,"x":880,"y":982,"w":990,"layer":1},
+        {"n":"costillas","s":1,"x":550,"y":940,"w":535,"layer":2},
+        {"n":"alveolos","s":1,"x":443,"y":965,"w":249,"layer":2,"way":"beat","phase":0},
+        {"n":"intestino","s":0,"x":1210,"y":15,"w":181,"layer":2,"tilt":-5,"way":"sway","phase":0},
+        {"n":"espolon","s":0,"x":1516,"y":6,"w":235,"layer":2,"tilt":5},
+        {"n":"capullo","s":0,"x":1637,"y":26,"w":141,"layer":2,"tilt":7,"way":"sway","phase":1},
+        {"n":"sacro","s":1,"x":687,"y":961,"w":1120,"layer":2},
+        {"n":"arterias","s":1,"x":377,"y":970,"w":555,"layer":3},
+      ], eyes: [{"of":6,"skin":"oblicuo","u":0.58,"v":0.472,"w":91,"roll":-8,"phase":3}] },
+      '02': { items: [
+        {"n":"glandulas","s":0,"x":986,"y":-9,"w":1760,"layer":3},
+        {"n":"membrana","s":1,"x":575,"y":982,"w":1066,"layer":3},
+        {"n":"arterias","s":1,"x":1328,"y":982,"w":1100,"layer":3},
+        {"n":"vesicula","s":0,"x":292,"y":12,"w":143,"layer":2,"tilt":-7,"way":"sway","phase":1},
+        {"n":"capullo","s":0,"x":468,"y":4,"w":91,"layer":2,"tilt":5,"way":"sway","phase":2},
+        {"n":"vesicula","s":0,"x":616,"y":28,"w":68,"layer":2,"tilt":2,"way":"sway","phase":3},
+        {"n":"capullo","s":0,"x":901,"y":47,"w":63,"layer":2,"tilt":4,"way":"sway","phase":1},
+        {"n":"vesicula","s":0,"x":1652,"y":2,"w":119,"layer":2,"tilt":1,"way":"sway","phase":5},
+        {"n":"alveolos","s":1,"x":566,"y":955,"w":332,"layer":2,"way":"beat","phase":1.8},
+        {"n":"bulbo","s":1,"x":1416,"y":930,"w":318,"layer":3,"way":"beat","phase":0.43},
+        {"n":"puente","s":1,"x":899,"y":965,"w":750,"layer":1},
+      ], eyes: [] },
+      '08': { items: [
+        {"n":"paladar","s":0,"x":904,"y":-9,"w":1700,"layer":3},
+        {"n":"arterias","s":1,"x":656,"y":982,"w":1038,"layer":3},
+        {"n":"membrana","s":1,"x":1265,"y":982,"w":1226,"layer":3},
+        {"n":"espolon","s":0,"x":737,"y":9,"w":192,"layer":2,"tilt":5},
+        {"n":"espolon","s":0,"x":553,"y":6,"w":138,"layer":2,"tilt":4},
+        {"n":"intestino","s":0,"x":952,"y":-2,"w":118,"layer":2,"tilt":5,"way":"sway","phase":3},
+        {"n":"espolon","s":0,"x":1387,"y":3,"w":121,"layer":2,"tilt":-7},
+        {"n":"costillas","s":1,"x":1382,"y":966,"w":539,"layer":2},
+        {"n":"costillas","s":1,"x":342,"y":984,"w":354,"layer":2},
+        {"n":"haz","s":1,"x":1304,"y":978,"w":939,"layer":1},
+        {"n":"alveolos","s":1,"x":924,"y":951,"w":248,"layer":2,"way":"beat","phase":3},
+      ], eyes: [{"of":1,"skin":"oseo","u":0.305,"v":0.57,"w":115,"roll":5,"phase":4}] },
+      '05': { items: [
+        {"n":"vertebras","s":0,"x":889,"y":-9,"w":1500,"layer":3},
+        {"n":"membrana","s":1,"x":558,"y":982,"w":1009,"layer":3},
+        {"n":"membrana","s":1,"x":1469,"y":982,"w":818,"layer":3},
+        {"n":"capullo","s":0,"x":333,"y":13,"w":91,"layer":2,"tilt":7,"way":"sway","phase":3},
+        {"n":"vesicula","s":0,"x":1642,"y":2,"w":96,"layer":2,"way":"sway","phase":2},
+        {"n":"alveolos","s":1,"x":444,"y":975,"w":254,"layer":2,"way":"beat","phase":1},
+        {"n":"costillas","s":1,"x":1708,"y":971,"w":289,"layer":2},
+        {"n":"tabique","s":2,"x":1033,"y":474,"w":546,"layer":2},
+        {"n":"arterias","s":1,"x":1136,"y":1007,"w":705,"layer":1},
+      ], eyes: [] },
+      '03': { items: [
+        {"n":"paladar","s":0,"x":1068,"y":-9,"w":1620,"layer":3},
+        {"n":"colmillos","s":1,"x":1195,"y":982,"w":1250,"layer":3},
+        {"n":"arterias","s":1,"x":634.5,"y":982,"w":1185,"layer":3},
+        {"n":"membrana","s":1,"x":1244,"y":982,"w":1267,"layer":4},
+        {"n":"costillas","s":1,"x":1661,"y":973,"w":326,"layer":2},
+        {"n":"triada","s":1,"x":1222,"y":935,"w":985,"layer":3},
+        {"n":"alveolos","s":1,"x":530,"y":952,"w":280,"layer":2,"way":"beat","phase":2},
+        {"n":"capullo","s":0,"x":1634,"y":15,"w":99,"layer":2,"tilt":5,"way":"sway","phase":1},
+        {"n":"espina","s":1,"x":652,"y":973,"w":1137,"layer":2},
+        {"n":"haz","s":1,"x":1267,"y":971,"w":1014,"layer":1},
+      ], eyes: [] },
+      '06': { items: [
+        {"n":"glandulas","s":0,"x":918,"y":-9,"w":1710,"layer":3},
+        {"n":"membrana","s":1,"x":514.5,"y":982,"w":945,"layer":3},
+        {"n":"arterias","s":1,"x":1535.5,"y":982,"w":685,"layer":3},
+        {"n":"capullo","s":0,"x":365,"y":21,"w":111,"layer":2,"tilt":3,"way":"sway","phase":1},
+        {"n":"intestino","s":0,"x":589,"y":2,"w":188,"layer":2,"tilt":-4,"way":"sway","phase":2},
+        {"n":"espolon","s":0,"x":859,"y":4,"w":143,"layer":2,"tilt":1},
+        {"n":"capullo","s":0,"x":1700,"y":32,"w":63,"layer":2,"tilt":-7,"way":"sway","phase":5},
+        {"n":"alveolos","s":1,"x":1332,"y":963,"w":528,"layer":2,"way":"beat","phase":2},
+        {"n":"costillas","s":1,"x":1584,"y":963,"w":365,"layer":2},
+        {"n":"sacro","s":1,"x":1348,"y":972,"w":1015,"layer":3},
+        {"n":"espina","s":1,"x":674,"y":971,"w":920,"layer":4},
+      ], eyes: [{"of":9,"skin":"rasgado","u":0.302,"v":0.442,"w":184,"roll":9,"phase":0}] },
+      '10': { items: [
+        {"n":"vertebras","s":0,"x":950,"y":-9,"w":1816,"layer":3},
+        {"n":"membrana","s":1,"x":651,"y":982,"w":1107,"layer":3},
+        {"n":"membrana","s":1,"x":1306,"y":982,"w":1144,"layer":3},
+        {"n":"arterias","s":1,"x":414,"y":982,"w":701,"layer":1},
+        {"n":"espolon","s":0,"x":348,"y":3,"w":141,"layer":2},
+        {"n":"vesicula","s":0,"x":1673,"y":2,"w":53,"layer":2,"tilt":-2,"way":"sway","phase":0},
+        {"n":"capullo","s":0,"x":1789,"y":19,"w":46,"layer":2,"tilt":4,"way":"sway","phase":3},
+        {"n":"costillas","s":1,"x":312,"y":971,"w":359,"layer":2},
+        {"n":"ventriculo","s":1,"x":1470,"y":947,"w":679,"layer":4,"way":"beat","phase":0},
+        {"n":"costillas","s":1,"x":1685,"y":973,"w":329,"layer":1},
+        {"n":"haz","s":1,"x":1318,"y":985,"w":1086,"layer":2},
+        {"n":"tendon","s":1,"x":1020,"y":993,"w":783,"layer":3},
+      ], eyes: [] },
+      '09': { items: [
+        {"n":"glandulas","s":0,"x":970,"y":-9,"w":1816,"layer":3},
+        {"n":"arterias","s":1,"x":961,"y":982,"w":1115,"layer":3},
+        {"n":"colmillos","s":1,"x":520,"y":982,"w":930,"layer":3},
+        {"n":"membrana","s":1,"x":1344,"y":982,"w":1068,"layer":3},
+        {"n":"espolon","s":0,"x":371,"y":4,"w":225,"layer":2,"tilt":-4},
+        {"n":"intestino","s":0,"x":675,"y":1,"w":145,"layer":2,"tilt":-6,"way":"sway","phase":1},
+        {"n":"vesicula","s":0,"x":917,"y":15,"w":125,"layer":2,"tilt":2,"way":"sway","phase":2},
+        {"n":"alveolos","s":1,"x":1170,"y":919,"w":309,"layer":2,"way":"beat","phase":1},
+        {"n":"pliegue","s":1,"x":1384,"y":977,"w":988,"layer":2},
+        {"n":"tendon","s":1,"x":732,"y":972,"w":1040,"layer":4},
+      ], eyes: [{"of":8,"skin":"abierto","u":0.391,"v":0.457,"w":141,"roll":8,"phase":2}] },
+    },
+    arena: { section: '10', heart: 8, links: [{"n":"aorta","to":[0.29,0.4],"from":[930,-96]},{"n":"vena","to":[0.56,0.36],"from":[1424,-96]},{"n":"aorta","to":[0.79,0.49],"from":[2016,255]}],
+      guard: {"skull":"AAAAAAAAAAAAAD8AAAAAAPwAAAAAAfgAAAAAB/AAAAAA7+AAAAAP/+/gAAA////wAAB///94AAD////YAAH////sAAP////MAAP////sAAf////2AAf////+AB/////+AB/////8AD/////+AH/////+AH/////+AP/////+AP//////AP//////Af/////+Af/////8A//////8B//////8D//////8D//////8H//////8P//////sf//////of//////gf//////4f///f//4f//8P4/4f/+oHwfw/9soAABw/9gAAAAw/JgAAAAgfJgAAAAAXIAAAAAAGAAAAAAAGAAAAAAACAAAAAAACAAAAAAACAAAAAAAAAAAAAAA","jaw":"AAAAAAAAAAAAAABgAAAAAAHwAAAAAAH4AAAAAAP8AAAAAAP8AAAAAAP+AAAAAAP+AAAAAAP+AAAAAAP+CAAAAAf+CAAAAAf/GAAAAAf/EAAAAA//EQAAAA//EQAABB//MwAABD/+MwAAJH/+MwCAL//+MwGBL//+OyGpP//+PyGpP//8P2Ht///4P2nv///4P2v////4P2v////4f+v////wf//////wf//////wf//////wf//////gf//////Af/////+Af/////8A//////4A//////4Af/////wAf////4AAP//8+AAAP//4AAAAH//wAAAAH8fwAAAAD4PgAAAADwDAAAAABwAAAAAABwAAAAAAAwAAAAAAAAAAAAAA"} },
+  };
+
+  // Written by scripts/rigs.py from the author's kit: size, pivot and points of each piece, in pixels of its picture. `k`: units for each of those pixels, at most.
+  const RIG = {
+    bastion: {"pieces":{"body":{"w":575,"h":623,"k":0.5,"at":[287.5,311.5],"socket":[290,415]},"door":{"w":203,"h":418,"k":0.5,"at":[101,412]},"port":{"w":304,"h":296,"k":0.2632,"at":[152,148]},"core":{"w":215,"h":217,"k":0.3041,"at":[107.5,108.5]},"weapon":{"w":281,"h":180,"k":0.3843,"at":[239,96],"tip":[4,92],"muzzles":[[18,56],[18,129]]},"truss":{"w":424,"h":161,"k":0.3538,"at":[212,80.5]}}},
+    quebranta: {"pieces":{"factory":{"w":335,"h":324,"k":0.5,"at":[167.5,162]},"chunk":{"w":300,"h":296,"k":0.5,"at":[150,148]},"rock":{"w":317,"h":258,"k":0.5,"at":[158.5,129]},"core":{"w":217,"h":225,"k":0.2578,"at":[108.5,112.5]},"ore":{"w":152,"h":138,"k":0.2763,"at":[76,69]}}},
+    sistole: {"pieces":{"skull":{"w":440,"h":333,"k":0.5,"at":[361,221],"crystal":[148,88],"crystalRadii":[59,20],"axis":-0.86},"jaw":{"w":436,"h":197,"k":0.5,"at":[397,55]},"upper":{"w":312,"h":141,"k":0.4167,"at":[253,78],"end":[58,78]}},"mouth":{"closed":[-0.01,0.004],"open":[0.17,-0.37],"scale":[1,0.885]}},
+    vespera: {"pieces":{"wingL":{"w":316,"h":310,"k":0.5,"at":[292,210]},"wingR":{"w":312,"h":306,"k":0.5,"at":[24,210]},"thorax":{"w":128,"h":292,"k":0.5,"at":[64,146]},"prism":{"w":172,"h":249,"k":0.1767,"at":[86,124.5]},"core":{"w":231,"h":227,"k":0.2338,"at":[115.5,113.5]}}},
+    boreal: {"pieces":{"crest":{"w":615,"h":621,"k":0.2512,"at":[274,352]},"mantle":{"w":578,"h":502,"k":0.2561,"at":[282,275]},"ice":{"w":177,"h":413,"k":0.2857,"at":[87,38]},"skull":{"w":459,"h":372,"k":0.5,"at":[371,247]},"ring":{"w":569,"h":361,"k":0.2074,"at":[268,190]},"spear":{"w":642,"h":300,"k":0.2212,"at":[87,166]},"jaw":{"w":446,"h":257,"k":0.5,"at":[406,63]},"core":{"w":240,"h":254,"k":0.1811,"at":[120,127]}},"mouth":{"closed":[-0.01,0],"open":[0.17,-0.37],"scale":[1,0.91]},"spine":{"pieces":["crest","mantle","crest","mantle","mantle","crest","mantle","mantle","ring","mantle","ring","ring","ring","ring"],"widths":[172,163,158,153,148,142,136,129,130,114,117,107,99,91],"tip":158,"head":242,"period":5.4,"amplitude":101,"wave":7.85},"mounts":[[493,79],[711,110],[929,58]]},
+    caldera: {"pieces":{"skull":{"w":486,"h":396,"k":0.5,"at":[381,245]},"scale":{"w":324,"h":313,"k":0.4259,"at":[162,156.5]},"core":{"w":243,"h":245,"k":0.3184,"at":[121.5,122.5]},"jaw":{"w":455,"h":222,"k":0.5,"at":[420,65]}},"mouth":{"closed":[-0.01,0.03],"open":[0.17,-0.37],"scale":[1,0.906]}},
+    dionea: {"pieces":{"bud":{"w":363,"h":323,"k":0.5,"at":[181.5,161.5]},"skull":{"w":422,"h":315,"k":0.5,"at":[340,219]},"core":{"w":245,"h":254,"k":0.2283,"at":[122.5,127]},"jaw":{"w":401,"h":195,"k":0.5,"at":[371,68]},"upper":{"w":364,"h":160,"k":0.3022,"at":[297,86],"end":[72,86]}},"mouth":{"closed":[-0.01,0.067],"open":[0.17,-0.37],"scale":[1,0.925]}},
+    meridiano: {"pieces":{"body":{"w":606,"h":642,"k":0.5,"at":[303,321],"socket":[300,301],"mounts":[[300,121],[300,481]]},"port":{"w":321,"h":309,"k":0.324,"at":[160.5,154.5]},"lockL":{"w":153,"h":302,"k":0.2781,"at":[151,151]},"lockR":{"w":154,"h":302,"k":0.2781,"at":[2,151]},"core":{"w":252,"h":265,"k":0.2943,"at":[126,132.5]},"weapon":{"w":319,"h":265,"k":0.3699,"at":[294,127],"tip":[8,133]},"joint":{"w":230,"h":250,"k":0.232,"at":[115,125]},"upper":{"w":360,"h":193,"k":0.3,"at":[289,99],"end":[72,99]},"forearm":{"w":301,"h":145,"k":0.3056,"at":[253,75],"end":[24,75]}}},
+    vespa: {"pieces":{"thorax":{"w":294,"h":356,"k":0.5,"at":[143,146],"neck":[33,157],"waist":[249,159],"wingHinge":[153,61]},"wing":{"w":375,"h":343,"k":0.5,"at":[25,320]},"skull":{"w":414,"h":327,"k":0.5,"at":[324,208]},"bee":{"w":372,"h":298,"k":0.2043,"at":[186,149]},"abdomen":{"w":359,"h":230,"k":0.5,"at":[15,109]},"core":{"w":218,"h":218,"k":0.5,"at":[109,109]},"jaw":{"w":371,"h":178,"k":0.5,"at":[334,53]}},"mouth":{"closed":[-0.01,0.027],"open":[0.17,-0.37],"scale":[1,0.92]}},
+    fosa: {"pieces":{"shellL":{"w":187,"h":379,"k":0.1478,"at":[187,189]},"shellR":{"w":187,"h":379,"k":0.1478,"at":[0,189]},"tail":{"w":428,"h":365,"k":0.5,"at":[214,182.5]},"skull":{"w":433,"h":310,"k":0.5,"at":[343,213],"bulb":[29,110],"eye":[193,139]},"jaw":{"w":382,"h":222,"k":0.5,"at":[348,54]}},"mouth":{"closed":[-0.01,0.093],"open":[0.17,-0.37],"scale":[1,0.96]}},
+    almirante: {"pieces":{"body":{"w":1484,"h":1060,"k":0.3261,"at":[742,521],"socket":[1018,642],"muzzles":[[152,471],[341,433],[529,394],[733,353]],"mounts":[[180,598],[871,870]]},"lockL":{"w":152,"h":306,"k":0.2745,"at":[150,153]},"lockR":{"w":152,"h":306,"k":0.2745,"at":[2,153]},"port":{"w":307,"h":289,"k":0.3388,"at":[153.5,144.5]},"weapon":{"w":324,"h":252,"k":0.3765,"at":[305,131],"tip":[5,131]},"joint":{"w":239,"h":244,"k":0.2705,"at":[119.5,122]},"core":{"w":229,"h":230,"k":0.3391,"at":[114.5,115]},"forearm":{"w":285,"h":148,"k":0.3719,"at":[241,80],"end":[24,86]},"upper":{"w":305,"h":142,"k":0.3672,"at":[251,80],"end":[56,80]}}},
+  };
+
+  // The stage of the flesh: «Garganta», the ten stretches of the author (gullet-map.js) put one after another (rules/gullet.js) and what moves on them (draw/gullet-show.js).
+  const K = 544 / 1920;
+  const FLESH = {
+    // The author asked for its pieces at half the size of his viewer, larger now and then: two of his screens fit in the height of the way. `hall`: the last stretch is one of those times, at the size of the viewer, as in his picture of the heart. `most`: no piece is drawn larger than this, or it would lose its detail.
+    k: K, step: 1920, deep: 960, hall: K * 2, most: 544 / 1152,
+    room: 172, around: 92, // least height left between the floor and what hangs, and over and under what floats
+    // Where a ship of the middle waits, and in front of a boss that has no heart: `low`, how far the floor and the ceiling come out, and what hangs; a piece that would be smaller than `least` of itself is not there. Those of `base` only sink.
+    low: [58, 82], least: .34, base: ['colmillos', 'membrana', 'arterias', 'paladar', 'glandulas', 'vertebras'],
+    // Under a mouth nothing hangs, its floor and its ceiling are `gums` times larger, as gums are, and nothing stands higher than this,
+    bare: 78, gums: 1.6, holes: ['triada', 'bulbo', 'puente', 'costillas'], crest: 40, // nor any of those, that are open under their crest; `crest`: units under the ground that have to be whole for something to stand on it
+    // Now and then, in this part of the stretches, one of these is larger, between these two times.
+    large: { share: .42, by: [1.3, 1.66], of: ['bulbo', 'costillas', 'alveolos', 'triada', 'espolon', 'vesicula', 'intestino', 'capullo'], island: 1.5 },
+    // How it sways, as in the viewer: degrees and pace of its two swings. `beat`: how much what beats grows; `pulse`: beats a second, in radians.
+    sway: [[3.4, 1.41], [.7, 2.7]], beat: .027, pulse: 5.25,
+  };
+  // Systole, before its heart (rules/lane-systole.js), as in the viewer: where its neck is, in the pixels of that stretch, a little further to the right than there, for the ship needs room; `hold`: where its two chains end, and `links`: the pieces of each one (three there; one more here, so that none is drawn larger than it is); `maw`: units from the neck to its mouth.
+  // `k`: units for each pixel of its pieces, never larger than they are. `fan`: the blood of each bite, as in its viewer of the bosses. `beat`: how fast its heart goes in each phase; `share`: the life where each one ends; `come`: seconds to come out; `pace`: that of the bosses of these stages, that here does not count.
+  const KEEPER = { at: [1206, 439], hold: [[1368, -46], [1319, 1005]], links: 4, k: .5, fan: { n: 5, apart: .25, v: 187, r: 5 }, beat: [1, 1.25, 1.5], share: [.66, .33], come: 1.8, pace: .85 };
+  // One boss in two places: what the second one is made of, and what beating it counts as.
+  const TWIN = { ventricle: 'sistole' }; for (const [kind, of] of Object.entries(TWIN)) RIG[kind] = RIG[of];
 
   // What stands on the ground and moves in the last four side stages of the author: «Jardín orbital», «Archivo criogénico», «Arrecife abisal» and «Pecio partido» (rules/lane-mounts.js, draw/strip-rigs.js).
   // All in the pixels of his viewers (STRIP.k units each) and in seconds, with his cycles. Only its head can be broken, and it holds what FLIERS says; its foot stays there.
@@ -1287,7 +1496,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   // `n` teeth in each mouth, or some of `few` where so many do not fit, `step` apart, one from below and the next from above; closed, each one reaches almost to the other side (`gap`). `k`: most units for each pixel of its picture. Mouths are open or closed by turns.
   // Closed: they are up. When one has taken as much as it holds (FLIERS, in lane.js) it goes down in `sink` seconds, to a part `left` of its height; it stays there `low`, trembles `warn`, and shuts at once, in `snap`.
   // Open: only their tips are seen (`rest`). Each one trembles when the ship is `near` from it, and shuts `trap` seconds later: the ship has time to leave it behind if it does not stop.
-  const TOOTH = { n: 8, few: [6, 5], step: 62, gap: 34, spare: 40, k: .5, holes: .08, sink: .28, low: 3, warn: .8, snap: .08, left: .1, rest: .17, near: 45, trap: 1 };
+  const TOOTH = { n: 8, few: [6, 5], step: 62, gap: 34, spare: 40, wide: 168, k: .5, holes: .08, sink: .28, low: 3, warn: .8, snap: .08, left: .1, rest: .17, near: 45, trap: 1 };
   // What the boss of the garden makes come out is a root: a stump, turned like the ground up to `tilt`, that goes behind it and `sunk` in it, so that it hides the feet; and a spike of wood that comes out of it. They are never out of sight: down, the stump is left.
   // `poses`: its pictures (ROOTS) while it grows; and then `vines` more of them, `fps` each second. `rough`: how uneven the ground may be under it. `half`: half of its base, in pixels of the picture.
   const ROOT = { k: [.38, .95], tilt: .3, rough: 135, sunk: 20, half: 78, left: .23, rest: .23, poses: [0, 1, 2, 3, 4], vines: 11, fps: 10 };
@@ -1982,12 +2191,12 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   // The side-scrolling stages, each one by its boss.
   const CURRENTS = {
     harvester: 'flight-risk', oldshaft: 'assault-and-battery', gorger: 'cybernetic-organism', oracle: 'red-alert', observatory: 'alien-ice', crucible: 'android-army',
-    nightbloom: 'critical-conditions', orrery: 'gridwalker', mandible: 'red-alert', archivist: 'robot-invasion', hydros: 'alien-ice', shellback: 'alien-ice', turbine: 'critical-conditions',
+    nightbloom: 'critical-conditions', orrery: 'gridwalker', mandible: 'red-alert', archivist: 'robot-invasion', hydros: 'alien-ice', shellback: 'alien-ice', turbine: 'critical-conditions', ventricle: 'cybernetic-organism',
   };
   const DUELS = {
     bastion: 'brawler', kryx: 'guerrilla-warfare', quebranta: 'thunderhead', goliath: 'guerrilla-warfare', sistole: 'scourge', titan: 'monster-slayer', kraken: 'high-seas-mutiny', vespera: 'darkest-dawn', sentinel: 'awakening',
     almirante: 'high-seas-mutiny', colossus: 'brawler', boreal: 'thunderhead', quartz: 'awakening', caldera: 'meteor-storm', engine: 'meteor-storm', heart: 'darkest-dawn', dionea: 'scourge', vespa: 'adventurama', fosa: 'monster-slayer', meridiano: 'awakening',
-    harvester: 'guerrilla-warfare', oldshaft: 'brawler', gorger: 'monster-slayer', oracle: 'darkest-dawn', observatory: 'thunderhead', crucible: 'meteor-storm', nightbloom: 'scourge', orrery: 'awakening', mandible: 'adventurama', archivist: 'guerrilla-warfare', hydros: 'high-seas-mutiny', shellback: 'high-seas-mutiny', turbine: 'adventurama',
+    harvester: 'guerrilla-warfare', oldshaft: 'brawler', gorger: 'monster-slayer', oracle: 'darkest-dawn', observatory: 'thunderhead', crucible: 'meteor-storm', nightbloom: 'scourge', orrery: 'awakening', mandible: 'adventurama', archivist: 'guerrilla-warfare', hydros: 'high-seas-mutiny', shellback: 'high-seas-mutiny', turbine: 'adventurama', ventricle: 'scourge',
   };
   // The last minute before the Devourer, by the seconds left: the music dies away, silence, a clock, and its theme.
   const DREAD = { fade: 60, silence: 50, clock: 30, theme: 10 };
@@ -2061,21 +2270,6 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
     ['    ############    ', '   ##  ## ########  ', '          # ####### ', '             #####  ', '             ###### ', '######      ####### ', '  #####      ####   ', '   #####            ', '  #####             ', ' #######            ', '  ###### #########  ', '    ############    '],
     ['    ############    ', '  ########  #####   ', '     ####    ##     ', '     ####    ###    ', '      ##            ', '                    ', '                    ', '            ###     ', '    ###    ##       ', '  #####    ###      ', '  ################  ', '    ############    '],
   ];
-
-  // Written by scripts/rigs.py from the author's kit: size, pivot and points of each piece, in pixels of its picture. `k`: units for each of those pixels, at most.
-  const RIG = {
-    bastion: {"pieces":{"body":{"w":575,"h":623,"k":0.5,"at":[287.5,311.5],"socket":[290,415]},"door":{"w":203,"h":418,"k":0.5,"at":[101,412]},"port":{"w":304,"h":296,"k":0.2632,"at":[152,148]},"core":{"w":215,"h":217,"k":0.3041,"at":[107.5,108.5]},"weapon":{"w":281,"h":180,"k":0.3843,"at":[239,96],"tip":[4,92],"muzzles":[[18,56],[18,129]]},"truss":{"w":424,"h":161,"k":0.3538,"at":[212,80.5]}}},
-    quebranta: {"pieces":{"factory":{"w":335,"h":324,"k":0.5,"at":[167.5,162]},"chunk":{"w":300,"h":296,"k":0.5,"at":[150,148]},"rock":{"w":317,"h":258,"k":0.5,"at":[158.5,129]},"core":{"w":217,"h":225,"k":0.2578,"at":[108.5,112.5]},"ore":{"w":152,"h":138,"k":0.2763,"at":[76,69]}}},
-    sistole: {"pieces":{"skull":{"w":440,"h":333,"k":0.5,"at":[361,221],"crystal":[148,88],"crystalRadii":[59,20],"axis":-0.86},"jaw":{"w":436,"h":197,"k":0.5,"at":[397,55]},"upper":{"w":312,"h":141,"k":0.4167,"at":[253,78],"end":[58,78]}},"mouth":{"closed":[-0.01,0.004],"open":[0.17,-0.37],"scale":[1,0.885]}},
-    vespera: {"pieces":{"wingL":{"w":316,"h":310,"k":0.5,"at":[292,210]},"wingR":{"w":312,"h":306,"k":0.5,"at":[24,210]},"thorax":{"w":128,"h":292,"k":0.5,"at":[64,146]},"prism":{"w":172,"h":249,"k":0.1767,"at":[86,124.5]},"core":{"w":231,"h":227,"k":0.2338,"at":[115.5,113.5]}}},
-    boreal: {"pieces":{"crest":{"w":615,"h":621,"k":0.2512,"at":[274,352]},"mantle":{"w":578,"h":502,"k":0.2561,"at":[282,275]},"ice":{"w":177,"h":413,"k":0.2857,"at":[87,38]},"skull":{"w":459,"h":372,"k":0.5,"at":[371,247]},"ring":{"w":569,"h":361,"k":0.2074,"at":[268,190]},"spear":{"w":642,"h":300,"k":0.2212,"at":[87,166]},"jaw":{"w":446,"h":257,"k":0.5,"at":[406,63]},"core":{"w":240,"h":254,"k":0.1811,"at":[120,127]}},"mouth":{"closed":[-0.01,0],"open":[0.17,-0.37],"scale":[1,0.91]},"spine":{"pieces":["crest","mantle","crest","mantle","mantle","crest","mantle","mantle","ring","mantle","ring","ring","ring","ring"],"widths":[172,163,158,153,148,142,136,129,130,114,117,107,99,91],"tip":158,"head":242,"period":5.4,"amplitude":101,"wave":7.85},"mounts":[[493,79],[711,110],[929,58]]},
-    caldera: {"pieces":{"skull":{"w":486,"h":396,"k":0.5,"at":[381,245]},"scale":{"w":324,"h":313,"k":0.4259,"at":[162,156.5]},"core":{"w":243,"h":245,"k":0.3184,"at":[121.5,122.5]},"jaw":{"w":455,"h":222,"k":0.5,"at":[420,65]}},"mouth":{"closed":[-0.01,0.03],"open":[0.17,-0.37],"scale":[1,0.906]}},
-    dionea: {"pieces":{"bud":{"w":363,"h":323,"k":0.5,"at":[181.5,161.5]},"skull":{"w":422,"h":315,"k":0.5,"at":[340,219]},"core":{"w":245,"h":254,"k":0.2283,"at":[122.5,127]},"jaw":{"w":401,"h":195,"k":0.5,"at":[371,68]},"upper":{"w":364,"h":160,"k":0.3022,"at":[297,86],"end":[72,86]}},"mouth":{"closed":[-0.01,0.067],"open":[0.17,-0.37],"scale":[1,0.925]}},
-    meridiano: {"pieces":{"body":{"w":606,"h":642,"k":0.5,"at":[303,321],"socket":[300,301],"mounts":[[300,121],[300,481]]},"port":{"w":321,"h":309,"k":0.324,"at":[160.5,154.5]},"lockL":{"w":153,"h":302,"k":0.2781,"at":[151,151]},"lockR":{"w":154,"h":302,"k":0.2781,"at":[2,151]},"core":{"w":252,"h":265,"k":0.2943,"at":[126,132.5]},"weapon":{"w":319,"h":265,"k":0.3699,"at":[294,127],"tip":[8,133]},"joint":{"w":230,"h":250,"k":0.232,"at":[115,125]},"upper":{"w":360,"h":193,"k":0.3,"at":[289,99],"end":[72,99]},"forearm":{"w":301,"h":145,"k":0.3056,"at":[253,75],"end":[24,75]}}},
-    vespa: {"pieces":{"thorax":{"w":294,"h":356,"k":0.5,"at":[143,146],"neck":[33,157],"waist":[249,159],"wingHinge":[153,61]},"wing":{"w":375,"h":343,"k":0.5,"at":[25,320]},"skull":{"w":414,"h":327,"k":0.5,"at":[324,208]},"bee":{"w":372,"h":298,"k":0.2043,"at":[186,149]},"abdomen":{"w":359,"h":230,"k":0.5,"at":[15,109]},"core":{"w":218,"h":218,"k":0.5,"at":[109,109]},"jaw":{"w":371,"h":178,"k":0.5,"at":[334,53]}},"mouth":{"closed":[-0.01,0.027],"open":[0.17,-0.37],"scale":[1,0.92]}},
-    fosa: {"pieces":{"shellL":{"w":187,"h":379,"k":0.1478,"at":[187,189]},"shellR":{"w":187,"h":379,"k":0.1478,"at":[0,189]},"tail":{"w":428,"h":365,"k":0.5,"at":[214,182.5]},"skull":{"w":433,"h":310,"k":0.5,"at":[343,213],"bulb":[29,110],"eye":[193,139]},"jaw":{"w":382,"h":222,"k":0.5,"at":[348,54]}},"mouth":{"closed":[-0.01,0.093],"open":[0.17,-0.37],"scale":[1,0.96]}},
-    almirante: {"pieces":{"body":{"w":1484,"h":1060,"k":0.3261,"at":[742,521],"socket":[1018,642],"muzzles":[[152,471],[341,433],[529,394],[733,353]],"mounts":[[180,598],[871,870]]},"lockL":{"w":152,"h":306,"k":0.2745,"at":[150,153]},"lockR":{"w":152,"h":306,"k":0.2745,"at":[2,153]},"port":{"w":307,"h":289,"k":0.3388,"at":[153.5,144.5]},"weapon":{"w":324,"h":252,"k":0.3765,"at":[305,131],"tip":[5,131]},"joint":{"w":239,"h":244,"k":0.2705,"at":[119.5,122]},"core":{"w":229,"h":230,"k":0.3391,"at":[114.5,115]},"forearm":{"w":285,"h":148,"k":0.3719,"at":[241,80],"end":[24,86]},"upper":{"w":305,"h":142,"k":0.3672,"at":[251,80],"end":[56,80]}}},
-  };
 
   const LOOPS = {
    "adventurama": 117.8,
@@ -2357,6 +2551,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   exports.FAIR = FAIR;
   exports.FAR = FAR;
   exports.FIGHT = FIGHT;
+  exports.FLESH = FLESH;
   exports.FLIERS = FLIERS;
   exports.FOES = FOES;
   exports.FOUND_WORDS = FOUND_WORDS;
@@ -2365,6 +2560,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   exports.GLEAM = GLEAM;
   exports.GROWTH = GROWTH;
   exports.GUARDIAN = GUARDIAN;
+  exports.GULLET = GULLET;
   exports.GUNS = GUNS;
   exports.HANG = HANG;
   exports.HANGAR = HANGAR;
@@ -2377,6 +2573,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   exports.ITEMS = ITEMS;
   exports.JAWS = JAWS;
   exports.JET = JET;
+  exports.KEEPER = KEEPER;
   exports.LANE = LANE;
   exports.LANE_ARMS = LANE_ARMS;
   exports.LATE = LATE;
@@ -2464,6 +2661,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   exports.TOOTH = TOOTH;
   exports.TOP_RANK = TOP_RANK;
   exports.TRAPPED = TRAPPED;
+  exports.TWIN = TWIN;
   exports.UNVEIL = UNVEIL;
   exports.WALL = WALL;
   exports.WAY = WAY;

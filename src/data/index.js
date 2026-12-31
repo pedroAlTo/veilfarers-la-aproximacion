@@ -12,6 +12,8 @@ export * from './lane.js';
 export * from './avenue.js';
 export * from './strip-map.js';
 export * from './strip.js';
+export * from './gullet-map.js';
+export * from './gullet.js';
 export * from './mounts.js';
 export * from './brambles.js';
 export * from './leviathan.js';

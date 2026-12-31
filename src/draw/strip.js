@@ -117,7 +117,7 @@ export function createStrip({ A, Nn, E, lamp, puff, energy, window: window_, sca
     if (moving && s.hot > .2 && Math.random() < s.hot * (s.out ? .9 : .25)) puff({ look: 'spark', x: o.x + (Math.random() - .5) * o.wide * .4, y: o.y - o.side * Math.random() * (10 + o.long * s.out * .8), vx: (Math.random() - .5) * 70, vy: -o.side * (30 + Math.random() * 90), life: .35 + Math.random() * .4, c: Math.random() < .3 ? '#ffce87' : '#ff8b38' });
   }
   // The saw of the ice; in a stage in other colours, its own one, on the support of its cannons.
-  const SAWS = { '02': ['#ffb33a', [1.3, .85, .35]], '03': ['#ff5a4a', [1.4, .5, .4]], '04': ['#e06cff', [1.15, .55, 1.4]], '05': ['#49e4ff', [.5, .95, 1.2]] };
+  const SAWS = { '02': ['#ffb33a', [1.3, .85, .35]], '04': ['#e06cff', [1.15, .55, 1.4]], '05': ['#49e4ff', [.5, .95, 1.2]] };
   function saw(P, o, time) {
     const x = (o.x - L0) / K, y = (o.y - TOP) / K, r = SAW.r, b = SAW.base * r, [c, tone] = SAWS[art] || SAWS['05'], own = !P.sierra, [bw, bh, bx, by] = RIGS[art].base, z = r * 2.5 / bw;
     for (const [k, l] of LAYERS) { k.save(); k.translate(x, y); if (own) k.drawImage(P.base[l], -bx * z, -by * z, bw * z, bh * z); else k.drawImage(P.soporte[l], -b / 2, -b * 375 / 1774, b, b / 2); k.rotate(o.turn * SAW.turn * time); if (own) k.drawImage(P.rotor[l], -r, -r, r * 2, r * 2); else k.drawImage(P.sierra[l], -r, -r * 1240 / 1254, r * 2, r * 2); k.restore(); }

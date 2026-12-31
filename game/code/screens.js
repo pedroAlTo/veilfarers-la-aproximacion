@@ -60,7 +60,7 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
     return { html: () => `<div class="deck">${bar(lang.tr('Hangar'), lang.tr('{n} / {all} ships available', { n: FLEET.filter(log.open).length, all: FLEET.length }), 'home', log.totals.cores)}<div class="split"><div class="grid bays" data-scroll role="group" aria-label="${lang.tr('Ship')}">${FLEET.map(tile).join('')}</div><aside class="glass dossier"${!log.open(ui.shown) && data.SHIPS[ui.shown].secret ? '' : ` data-tier="${data.SHIPS[ui.shown].tier}"`}>${sheet(ui.shown)}</aside></div></div>` };
   }
 
-  const version = "0.65.0";
+  const version = "0.66.0";
 
   // The first screen, over the hangar, and how to play.
   function createTitle(ui) {
@@ -258,7 +258,7 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
       boss: e => alarm.ring(e.kind), over: () => alarm.clear(),
       stage: e => { if (ui.g.classic) return; const s = data.STAGES[e.kind], all = ui.log.totals; count('regions', 1); if (s.lane) { count('drifts', 1); return; } if (s.room) { count('rooms', 1); return; } const life = e.depth + 1 - ui.g.from; if (life > all.reach) count('reach', life - all.reach); if (e.depth + 1 > all.deepest) count('deepest', e.depth + 1 - all.deepest); },
       slain: () => count('devourer', 1), missiondone: e => { if (!ui.log.totals['done_' + e.id]) count('kinds', 1); count('done_' + e.id, 1); count('missions', 1); }, cores: e => count('cores', e.n), win: () => { if (!ui.g.classic) count('wins', 1); },
-      gate: e => { count('boss' + e.kind, 1); if (ui.g.dare > 0) count('hard' + e.kind, 1); if (ui.g.dare > 1) count('extreme' + e.kind, 1); count('bosses', 1); }, beaten: e => { if (e.hidden) { count('bosses', 1); count('secrets', 1); } if ('beat_' + e.kind in ui.log.totals) count('beat_' + e.kind, 1); },
+      gate: e => { count('boss' + e.kind, 1); if (ui.g.dare > 0) count('hard' + e.kind, 1); if (ui.g.dare > 1) count('extreme' + e.kind, 1); count('bosses', 1); }, beaten: e => { if (e.hidden) { count('bosses', 1); count('secrets', 1); } const kind = 'beat_' + (data.TWIN[e.kind] || e.kind); if (kind in ui.log.totals) count(kind, 1); },
       found: e => { if (!e.ship || ui.log.trial) return; ui.log.add('ship_' + e.ship, 1); ui.won.push(e.ship); ui.unlock.add(e.ship, data.UNVEIL.at + data.UNVEIL.leave + .4); }, unveil: e => speak(say(e.ship ? data.FOUND_WORDS : data.WRECK_WORDS), 5),
       item: e => { if (e.secret) count('secrets', 1); if (e.text) speak(e.text); },
     };
@@ -689,7 +689,7 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
 
   // For the author: choose a boss or a stage, the ship, what it carries and how things stand, and go straight there. The rules are in rules/trial.js.
   // The face of each boss: the ship that it gives; those that give none have their own.
-  const FACE = { ...Object.fromEntries(Object.entries(data.PRIZES).map(([ship, kind]) => [kind, ship])), hydros: 'hydros', devourer: 'devourer' }, GROUPS = [['Bosses of the regions', r => r.kind && !r.side && !r.holds && r.kind !== 'devourer'], ['Bosses of the side-scrolling stages', r => r.side], ['Others', r => !r.kind || r.holds || r.kind === 'devourer']], wrap = (n, top) => (n + top + 1) % (top + 1), next = (list, now, d) => list[(list.indexOf(now) + d + list.length) % list.length], clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+  const FACE = { ...Object.fromEntries(Object.entries(data.PRIZES).map(([ship, kind]) => [kind, ship])), hydros: 'hydros', devourer: 'devourer', ventricle: 'systole' }, GROUPS = [['Bosses of the regions', r => r.kind && !r.side && !r.holds && r.kind !== 'devourer'], ['Bosses of the side-scrolling stages', r => r.side], ['Others', r => !r.kind || r.holds || r.kind === 'devourer']], wrap = (n, top) => (n + top + 1) % (top + 1), next = (list, now, d) => list[(list.indexOf(now) + d + list.length) % list.length], clamp = (n, a, b) => Math.min(b, Math.max(a, n));
   const EVOLVED = Object.keys(data.WEAPONS).filter(id => data.WEAPONS[id].evolution);
   const SHELVES = [['weapons', 'Weapons', Object.keys(data.WEAPONS), data.MAX_LEVEL, id => data.WEAPONS[id].name], ['modules', 'Modules', Object.keys(data.MODULES), data.MAX_LEVEL, id => data.MODULES[id].name], ['evolved', 'Evolved', EVOLVED, data.TOP_RANK, id => data.WEAPONS[id].evolution.name, 'evo-'], ['fused', 'Evolutions', Object.keys(data.FUSIONS), data.TOP_RANK, id => data.FUSIONS[id].name], ['amps', 'Amplifiers', Object.keys(data.AMPS), data.AMP_TOP, id => data.AMPS[id].name]], TABS = ['Boss', 'Stages', 'Ship', ...SHELVES.map(s => s[1]), 'Language'], TALK = TABS.length - 1;
   function createDeveloper(ui) {

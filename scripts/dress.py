@@ -1,8 +1,8 @@
-"""The three side stages that had no drawing of their own in the last version of the author's: they take one of his and change its colours. Nothing is drawn here.
+"""The two side stages that have no drawing of their own in the last version of the author's: they take one of his and change its colours. Nothing is drawn here.
 
-    python3 scripts/dress.py [02 03 04]
+    python3 scripts/dress.py [02 04]
 
-02, The Undermine: the Solar Forge (06), gone cold, in the ochre of a mine. 03, The Gullet: the Amber Combs (09), in flesh. 04, The Hollow Choir: the Glacier Throat (05), in violet crystal.
+02, The Undermine: the Solar Forge (06), gone cold, in the ochre of a mine. 04, The Hollow Choir: the Glacier Throat (05), in violet crystal.
 Each picture keeps its name, its size and its light; only its hues move, along `hue` (from, to, in degrees, without going back to 0 at 360), and how strong they are. Its cannons, saws, cores and gates are the ones it always had."""
 import json, sys
 from pathlib import Path
@@ -13,7 +13,6 @@ STAGES = Path(__file__).resolve().parent.parent / 'src/art/stages'
 LOOKS = {
   '02': {'of': '06', 'hue': [(0, 20), (12, 27), (30, 37), (60, 46), (180, 30), (230, 26), (300, 22), (345, 18), (360, 20)], 'cold': (180, 338, .5, .10), 'warm': (.88, 0), 'light': 1.06,
          'sky': {'hue': [(0, 262), (60, 262), (180, 236), (300, 254), (360, 262)], 'cold': (0, 360, .8, .06), 'warm': (.8, .04), 'light': .92}},
-  '03': {'of': '09', 'hue': [(0, 354), (8, 366), (18, 404), (30, 417), (45, 422), (60, 426), (200, 346), (250, 349), (290, 352), (330, 354), (360, 354)], 'cold': (200, 345, 1.2, .14), 'warm': (.92, 0), 'light': 1},
   '04': {'of': '05', 'hue': [(0, 318), (30, 316), (60, 306), (110, 262), (160, 232), (190, 262), (215, 270), (240, 284), (290, 300), (330, 314), (360, 318)], 'cold': (120, 330, 1.12, .03), 'warm': (1.05, .06), 'light': .97},
 }
 SKIES = ('cielo', 'ciudad') # with `sky`, what is behind has other colours, so that the rock stands out
@@ -31,7 +30,7 @@ def main():
     for art in sys.argv[1:] or LOOKS:
         look = LOOKS[art]; to = STAGES / art; done = 0
         for old in to.glob('*.webp'):
-            if old.stem not in OWN and old.stem not in KEEP.get(art, ()): old.unlink()
+            if old.stem not in OWN: old.unlink()
         for f in sorted((STAGES / look['of']).glob('*.webp')):
             if f.stem in OWN: continue
             im = Image.open(f); flat = im.mode != 'RGBA'; a = recolour(np.asarray(im.convert('RGBA')), look.get('sky', look) if f.stem in SKIES else look); im = Image.fromarray(a); im = im.convert('RGB') if flat else im; im.save(to / f.name, quality=90, method=6, alpha_quality=100); done += f.stat().st_size and (to / f.name).stat().st_size
@@ -44,5 +43,4 @@ def sheet(art):
     for n in (0, 2): a[n * h:(n + 1) * h] = recolour(a[n * h:(n + 1) * h], LOOKS[art])
     Image.fromarray(a).save(art_ / f'giants/{name}.webp', quality=92, method=6, alpha_quality=100, exact=True)
     where = json.loads((art_ / 'pieces.json').read_text()); where[f'giants/{name}'] = where[f'giants/{of}']; (art_ / 'pieces.json').write_text(json.dumps(where, indent=0, separators=(',', ':')))
-KEEP = {'03': ('iris', 'lid', 'pupil')} # the eye of its cannon
 if __name__ == '__main__': main()

@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, step, spawn, strike, stats, maul } from '../src/rules/game.js';
-import { FOES, STAGE, STAGES, MODULAR } from '../src/data/index.js';
+import { FOES, STAGE, STAGES, MODULAR, TWIN } from '../src/data/index.js';
 import { RIG } from '../src/data/rig-frames.js';
 import { arena, MID, TILE } from '../src/rules/world.js';
 import { swallow } from '../src/rules/belly.js';
@@ -14,7 +14,7 @@ const run = (g, s, each, ask = {}) => { for (let i = 0; i < s * 60; i++) { g.pen
 const trench = (g, f) => { if (g.den) { if (g.den.s === 'in') strike(g, g.den.foe, 1e9, 'cannon'); } else if (f.m.s === 'brood') for (const o of f.m.brood) strike(g, o, 1e9, 'cannon'); else if (f.m.s === 'feast' && f.sink.k > .5) { g.player.inv = g.player.mauled = 0; swallow(g, f); } };
 const open = f => Object.values(f.nodes || {}).filter(n => !n.gone && !n.shy);
 test('los once tienen sus piezas, su región y su dibujo sin ampliar', () => {
-  assert.deepEqual(ALL.sort(), Object.keys(RIG).sort()); assert.deepEqual(ALL.sort(), Object.keys(FOES).filter(k => FOES[k].rig).sort());
+  assert.deepEqual(ALL.sort(), Object.keys(RIG).filter(k => !TWIN[k]).sort()); assert.deepEqual(ALL.sort(), Object.keys(FOES).filter(k => FOES[k].rig).sort());
   for (const kind of ALL) { assert.ok(STAGES.some(s => [s.boss].flat()[0] === kind), kind); const [g, f] = meet(kind); let most = 0; run(g, 6, safe(g)); for (const s of f.shapes) { const p = RIG[kind].pieces[s.key]; assert.ok(p, kind + ' ' + s.key); if (['skull', 'body', 'factory', 'scale', 'thorax', 'mantle'].includes(s.key)) assert.ok(s.k <= .51, `${kind} ${s.key} se amplía`); most = Math.max(most, s.k * Math.max(p.w, p.h)); } assert.ok(most > 120, kind); assert.ok(weakOf(g, f)); }
 });
 test('el cuerpo no recibe nada, y ningún golpe se salta la mecánica: todos caen, por sus tres fases', () => {

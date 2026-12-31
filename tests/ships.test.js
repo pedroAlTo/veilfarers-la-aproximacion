@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, step, spawn, hurt, mend, fell, stats, openShop, makeOffers, unveiling } from '../src/rules/game.js';
-import { FOES, PRIZES, HOUSES, SHIPS, PERKS, MISSIONS, RICH, WEAPONS, STAGES, UNVEIL, CORES, FOUND_WORDS, WRECK_WORDS } from '../src/data/index.js';
+import { FOES, PRIZES, HOUSES, SHIPS, PERKS, MISSIONS, RICH, WEAPONS, STAGES, UNVEIL, CORES, FOUND_WORDS, WRECK_WORDS, TWIN } from '../src/data/index.js';
 import { arena, boxHits, MID, TILE } from '../src/rules/world.js';
 import { createLog } from '../src/rules/hangar.js';
 import { TOTALS, BESTS, clean } from '../src/rules/deeds.js';
@@ -72,7 +72,7 @@ test('ningún salto lleva la nave detrás de una puerta cerrada, y nadie queda e
   const g = quiet({ ship: 'chronos' }), p = g.player, a = arena(0), x = p.x; run(g, .5); g.past = [{ x: a.x0 + 200, y: MID * TILE, hull: 1 }]; g.hope = 100; step(g, { nova: true }); assert.ok(Math.abs(p.x - x) < 200); p.x = a.x0 + 200; p.y = MID * TILE; step(g, {}); assert.ok(g.world.doors.find(d => d.kind === 'arena' && d.region === 0).open); assert.equal(g.bossOf[0], 0, 'el jefe sigue esperando a las misiones');
 });
 test('cada jefe es una nave: se gana al vencerlo, y ninguna está perdida por el mapa', () => {
-  const bosses = Object.keys(FOES).filter(k => FOES[k].boss && !FOES[k].idle && k !== 'devourer').sort(); assert.deepEqual(Object.values(PRIZES).sort(), bosses); assert.equal(SHIPS.devourer.unlock.stat, 'devourer');
+  const bosses = Object.keys(FOES).filter(k => FOES[k].boss && !FOES[k].idle && k !== 'devourer' && !TWIN[k]).sort(); assert.deepEqual(Object.values(PRIZES).sort(), bosses); assert.equal(SHIPS.devourer.unlock.stat, 'devourer');
   for (const [id, kind] of Object.entries(PRIZES)) { const log = memory(); assert.ok(SHIPS[id].found == null && !log.open(id), id); assert.ok(log.add('beat_' + kind, 1).includes(id), id); }
   const g = quiet({ seed: 4, route: [0] }), f = spawn(g, 'kryx', g.player.x + 120, g.player.y, { region: 0 }); g.events = []; fell(g, f); assert.ok(f.gone); assert.equal(g.events.filter(e => e.type === 'beaten' && e.kind === 'kryx').length, 1);
 });

@@ -2,6 +2,7 @@
 // because a page opened with a double click cannot read the pixels of a loose picture.
 import where from '../art/pieces.json';
 import { STRIPS } from '../data/strip-map.js';
+import { GULLET } from '../data/gullet-map.js';
 const loose = globalThis.ART; export const load = async name => { const i = new Image(); i.src = loose ? loose[name] : `/src/art/${name}.webp`; await i.decode(); return i; };
 // One that may not be needed: it comes, but it is not opened until it is drawn. There are ninety-two ships.
 const closed = name => new Promise((done, fail) => { const i = new Image(); i.onload = () => done(i); i.onerror = fail; i.src = loose ? loose[name] : `/src/art/${name}.webp`; });
@@ -42,12 +43,14 @@ const NAMES = [...['top', 'bottom'].flatMap(s => Array.from({ length: 12 }, (_, 
 const CITY = ['sky', 'inner', 'portal', ...[4, 'torre', 4, 'templo', 3, 'hito', 4, 'ruina', 3, 'distrito'].flatMap((n, i, all) => typeof n === 'number' ? Array.from({ length: n }, (_, k) => all[i + 1] + k) : []), 'transito', 'muro', 'vano', 'inicio', 'fin', 'escalera', 'cornisa', 'base0', 'base2'];
 // The stages that are one drawing (strip.js): their floor and their ceiling are not modules. Of the walls and the backdrop only the colour is used. `OWN`: what moves in each one, by the same author; `BARE`: the same, only its colour.
 const FEW = ['base', 'barrel', 'core', 'rotor', 'gate'], YARD = ['iman', 'cuchilla', 'bala', 'recurso', 'eslabon', 'rodillo', ...['soporte', 'cabezal', 'izquierda', 'derecha', 'eslabon', 'canto', 'frontal'].map(n => 'gancho-' + n)], OWN = {
-  '02': ['boca', 'colmillo-jefe'], '03': EYE, '04': ['colmillo-jefe'], // three that are others in new colours (data/strip.js)
+  '02': ['boca', 'colmillo-jefe'], '04': ['colmillo-jefe'], // two that are others in new colours (data/strip.js)
   '01': YARD, '05': ['sierra', 'soporte', 'colmillo-jefe'], '06': ['boca', 'colmillo-jefe'], '09': [], '07': ['rotor', 'roseta', 'nudo', 'mandibula', 'zarza0', 'zarza1', 'garfio', 'cepa', 'corte', 'rama0', 'rama1', 'rama2'], '10': ['rotor', 'dedo', 'zocalo', 'vastago', 'emisor', 'prensa', 'cartucho', 'colmillo-jefe'],
   '11': ['rotor', 'sifon', 'morena', 'vertebra', 'bloque', 'espina'], '12': ['rotor', 'soporte', 'vastago', 'piston', 'pinza', 'eslabon', 'emisor', 'bloque', 'mandibula', 'esquirla', 'fragmento'] }, BARE = { '02': ['ciudad', 'aspas', 'plasma0', 'plasma1', 'plasma2', 'plasma3'], '06': ['ciudad', 'aspas', 'plasma0', 'plasma1', 'plasma2', 'plasma3'], '07': ['glicinia', 'hoja', 'arboleda'], '10': ['arca', 'reliquia', 'bateria'], '11': ['algas'] };
+// The flesh (gullet-show.js): its pieces, its backdrops, what holds its heart and its eyes, all only in colour; and its cannon, with its own eye.
+const FLESH = [...Object.keys(GULLET.pieces), ...GULLET.far, ...new Set(GULLET.arena.links.map(l => l.n)), 'ojo', 'ojo-iris', ...Object.keys(GULLET.skins).map(n => 'parpado-' + n)];
 let held = null; const PALE = '#c4c2ca';
 export function stages(art) {
-  if (held?.art === art) return held.list; const now = held = { art, list: null }, names = STRIPS[art] ? [...new Set([...FEW, ...OWN[art]])] : NAMES, bare = art === '08' ? CITY : STRIPS[art] ? ['cielo', ...Object.keys(STRIPS[art].parts), ...BARE[art] || []] : [], path = n => `stages/${art}/${n}`;
+  if (held?.art === art) return held.list; const now = held = { art, list: null }, names = art === '03' ? [...FEW, ...EYE] : STRIPS[art] ? [...new Set([...FEW, ...OWN[art]])] : NAMES, bare = art === '03' ? FLESH : art === '08' ? CITY : STRIPS[art] ? ['cielo', ...Object.keys(STRIPS[art].parts), ...BARE[art] || []] : [], path = n => `stages/${art}/${n}`;
   const bring = !loose || loose[path('core')] ? Promise.resolve() : script('stages/' + art);
   bring.then(() => Promise.all([...names, ...bare].map(n => load(path(n))))).then(list => { if (loose) for (const n of [...names, ...bare]) delete loose[path(n)]; now.list = Object.fromEntries(names.map((n, i) => [n, threefold(list[i], art === '08' && /^(top|bottom|prop|tiles)/.test(n), art, !!STRIPS[art] && !OWN[art].includes(n))])); now.list.bare = Object.fromEntries(bare.map((n, i) => [n, list[names.length + i]])); }, () => { if (held === now) held = null; }); return null;
 }

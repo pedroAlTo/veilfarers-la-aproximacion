@@ -2004,6 +2004,8 @@ export default {
   "There is one light down here, and it is moving.": "Aquí abajo solo hay una luz, y se está moviendo.",
   "Red Wake": "Estela Roja",
   "The crew left. The engines did not.": "La tripulación se fue. Los motores, no.",
+  "The Craw": "El Buche",
+  "What the Gullet swallows waits here to be sorted.": "Lo que traga el Gaznate espera aquí a que lo clasifiquen.",
   "The Under-Gullet": "Bajo el Gaznate",
   "What gets this far is not chewed any more.": "Lo que llega hasta aquí ya no se mastica.",
   "Normal": "Normal",

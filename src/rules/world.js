@@ -8,6 +8,7 @@ import { bore } from './throat.js';
 import { setSnares } from './snares-map.js';
 import { PASSAGES } from '../data/passages.js';
 import { MODULE } from '../data/lane.js';
+import { inHung } from './gullet.js';
 import { layout, COLS, CELL_W, CELL_H } from './layout.js';
 // A region is REGION_W × MAP_H tiles. Its arena goes from ARENA to END, HALL tiles over and under the middle.
 export const LEGS = 24, TILE = 16, REGION_W = 240, MAP_W = REGION_W * (LEGS + 4), MAP_H = 160, MID = MAP_H / 2, ARENA = 168, END = REGION_W - 4, HALL = 29;
@@ -146,6 +147,7 @@ export const tile = (w, tx, ty) => tx < 0 || ty < 0 || tx >= MAP_W || ty >= MAP_
 const LANE_AT = LANE_X * TILE, rough = (w, x, y) => {
   const L = w.lane, u = Math.floor((x - LANE_AT) / CELL), v = Math.floor((y - L.top) / CELL), n = Math.floor((x - LANE_AT) / MODULE.step); if (v < 0 || v >= L.high || n >= L.wide) return true;
   if (w.tiles[Math.floor(y / TILE) * MAP_W + Math.floor(x / TILE)] === CRACKED) return true; for (const o of L.isles) if (Math.abs(x - o.x) < o.wide / 2 && Math.abs(y - o.y) < o.high / 2) { const a = Math.floor(((o.flip ? o.x - x : x - o.x) / o.wide + .5) * 48), b = Math.floor(((y - o.y) / o.high + .5) * 48); if (o.bits[b * 6 + (a >> 3)] >> (7 - (a & 7)) & 1) return true; }
+  if (L.hung && inHung(L, x, y)) return true; // what hangs and sways in the flesh (rules/gullet.js)
   if (L.street && y - L.top >= L.street[u]) return true; // the avenue (rules/avenue.js)
   if (L.line) return y - L.top < L.line[0][u] || L.high * CELL - y + L.top < L.line[1][u]; // the stages that are one drawing (rules/strip.js)
   // `low`, whole: the height of the way is no exact number of cells.
