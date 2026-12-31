@@ -17,6 +17,8 @@ export function createLog(read, write) {
     totals: log, bench: createBench(log, keep), open, progress: id => { const u = SHIPS[id].unlock; return u ? [Math.min(u.need, log[u.stat]), u.need] : [1, 1]; },
     // Adds to a total and returns the ships that this has just opened.
     add(stat, n = 1) { if (trial) return []; const before = Object.keys(SHIPS).filter(open); log[stat] += n; const now = Object.keys(SHIPS).filter(id => open(id) && !before.includes(id)); keep(); return now; },
+    // The cores of the story, that count for the workshop although nothing else of it is written down.
+    bank(n) { log.cores += n; keep(); },
     // Notes the special things done in a run since the last time, and returns the ships that they open.
     deeds(g) { if (trial) return []; const d = g.deeds || {}, more = []; for (const k of TOTALS) if (d[k]) { more.push([k, d[k]]); d[k] = 0; } for (const [k, f] of Object.entries(BESTS)) if (f(g) > log[k]) more.push([k, f(g) - log[k]]); if (!more.length) return []; const before = Object.keys(SHIPS).filter(open); for (const [k, n] of more) log[k] += n; keep(); return Object.keys(SHIPS).filter(id => open(id) && !before.includes(id)); },
     // Notes what the ship of a run carries, and returns what had never been carried before.

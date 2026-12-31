@@ -39,6 +39,9 @@ test('cada sonido de la lista está bien escrito, y los que eligió el autor est
 test('lo que cuelga de un techo se rompe como lo que es: la piedra suena a piedra, y solo el hielo y el cristal a cristal', () => {
   for (const type of ['icecrack', 'loose', 'shatter']) for (const skin of new Set(Object.values(ICICLE.skins))) { const files = LIST[keyOf({ type, skin })].flatMap(l => l[0]), glass = files.some(f => f.startsWith('glass')); assert.equal(glass, skin === 'ice' || skin === 'crystal', `${type} ${skin}`); if (skin === 'rock') assert.equal(files[0], 'roca_rota', 'la del autor'); }
 });
+test('la Hive Queen: cada abeja que sale suena a huevo que se rompe, y sus pasadas con su propio soplo', () => {
+  const first = e => LIST[keyOf(e)][0][0]; assert.equal(first({ type: 'burst', egg: true, look: 'orange' }), 'huevo_roto'); assert.equal(first({ type: 'swoop' }), 'pasada_veloz'); assert.notEqual(first({ type: 'burst', look: 'orange' }), 'huevo_roto');
+});
 test('la mesa de sonidos conoce todo lo que suena, y va al día con el juego', () => {
   const box = {}; new Function('window', readFileSync('docs/sonidos/sucesos.js', 'utf8'))(box); new Function('window', readFileSync('docs/sonidos/datos.js', 'utf8'))(box); const known = box.SUCESOS.flatMap(([, l]) => l.map(e => e[0])); assert.equal(new Set(known).size, known.length);
   for (const k in LIST) assert.ok(known.includes(k), k); assert.deepEqual(box.SONIDOS.list, LIST); assert.equal(box.SONIDOS.music.MENU, MENU); assert.equal(box.SONIDOS.music['duels/bastion'], DUELS.bastion);

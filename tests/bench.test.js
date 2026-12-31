@@ -19,13 +19,13 @@ const fly = g => { for (let i = 0; i < 400 && !g.saved; i++) { g.player.inv = 9;
 const alone = l => Array.isArray(l[0]) ? l : [['kryllian', ...l]];
 const lines = l => Array.isArray(l) ? [l] : l.lines.flatMap(lines), read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 
-test('las fichas solo existen en la historia, y allí ocupan el sitio de los núcleos', () => {
-  const g = story('hero', 'Ada'); earn(g, 3); assert.equal(g.tokens, 3); assert.equal(g.cores, 0); assert.ok(g.events.some(e => e.type === 'token' && e.n === 3)); assert.ok(!g.events.some(e => e.type === 'cores'));
+test('las fichas solo existen en la historia, que da además los núcleos de siempre', () => {
+  const g = story('hero', 'Ada'); earn(g, 3); assert.equal(g.tokens, 3); assert.equal(g.cores, 3); assert.ok(g.events.some(e => e.type === 'token' && e.n === 3)); assert.ok(g.events.some(e => e.type === 'cores' && e.n === 3));
   const h = newGame({ seed: 3 }); earn(h, 3); assert.equal(h.cores, 3); assert.equal(h.tokens, 0); assert.ok(!h.events.some(e => e.type === 'token'));
 });
 test('las dan las misiones, los jefes, las élites y algún enemigo corriente', () => {
-  const g = skipTo('belt', 'hero', 'Ada'), was = g.tokens; stepDone(g, 0, 0); assert.equal(g.tokens - was, TOKENS.step); const q = skipTo('belt', 'hero', 'Ada'); stepDone(q, 0, 0, 3); assert.equal(q.tokens, TOKENS.mission); assert.ok(TOKENS.mission > TOKENS.step);
-  const fall = (g, n = 3000) => { let k = 0; for (let i = 0; i < n; i++) { const f = spawn(g, 'rasp', g.player.x + 400, g.player.y); if (!f) continue; fell(g, f); g.foes.length = g.shards.length = 0; k += g.items.filter(o => o.kind === 'core').length; g.items.length = 0; } return k; };
+  const g = skipTo('belt', 'hero', 'Ada'), was = g.tokens; stepDone(g, 0, 0); assert.equal(g.tokens - was, TOKENS.step); assert.equal(g.cores, CORES.step); const q = skipTo('belt', 'hero', 'Ada'); stepDone(q, 0, 0, 3); assert.equal(q.tokens, TOKENS.mission); assert.ok(TOKENS.mission > TOKENS.step);
+  const fall = (g, n = 3000) => { let k = 0; for (let i = 0; i < n; i++) { const f = spawn(g, 'rasp', g.player.x + 400, g.player.y); if (!f) continue; fell(g, f); g.foes.length = g.shards.length = 0; k += g.items.filter(o => o.kind === 'token').length; g.items.length = 0; } return k; };
   const n = fall(skipTo('belt', 'hero', 'Ada')); assert.ok(n > 15 && n < 70, `${n} de 3000`); assert.equal(fall(newGame({ seed: 3 })), 0, 'en los otros modos, no'); assert.ok(CORES.boss > CORES.elite);
 });
 test('lo que se gana y lo que se compra dura entre partidas, también al empezar otra historia', () => {
@@ -68,4 +68,15 @@ test('Tikka solo coquetea con las máquinas, y no a todas horas', () => {
   let caught = 0; for (const t of [...talks, ...Object.values(FITTED).flat().map(alone)]) t.forEach((l, i) => { if (l[1] !== 'flirtation' || !t[i + 1] || t[i + 1][0] === 'kryllian') return; const next = t.slice(i + 2).find(q => q[0] === 'kryllian'); if (next) { caught++; assert.notEqual(next[1], 'flirtation', next[2]); } }); assert.ok(caught >= 6, String(caught));
   const air = Object.values(FLIGHT.kryllian); assert.ok(air.every(t => t.filter(l => l[0] === 'flirtation').length <= 1 && t[2][0] !== 'flirtation'), 'nunca la que se le escapa'); for (const [k, list] of Object.entries(FITTED)) { const n = list.map(alone).filter(t => t[0][1] === 'flirtation').length; assert.ok(n && n < list.length, k); } assert.ok(FITTED.arm.flatMap(alone).some(l => l[2].includes('{W}')), 'nombra lo que ha puesto');
   const jokes = Object.keys(TWO).filter(k => JSON.stringify(TWO[k]).includes('"kryllian","flirtation"')); assert.deepEqual(jokes, ['awake', 'day', 'crate', 'ahead', 'backkryllian'], 'en las escenas que duelen no hay bromas');
+});
+test('en la historia el núcleo y sus fichas caen juntos y se recogen por separado', () => {
+  const g = fly(skipTo('belt', 'hero', 'Ada')), f = spawn(g, 'gunner', g.player.x + 400, g.player.y); g.items = []; const was = [g.cores, g.tokens]; fell(g, f); const by = k => g.items.filter(o => o.kind === k); assert.equal(by('core').length, 1); assert.equal(by('token').length, 1); assert.equal(by('core')[0].value, by('token')[0].value);
+  const grab = k => { const o = by(k)[0]; o.x = g.player.x; o.y = g.player.y; step(g, {}); }; const n = by('core')[0].value; by('token')[0].x += 900; grab('core'); assert.equal(g.cores, was[0] + n); assert.equal(g.tokens, was[1]); grab('token'); assert.equal(g.cores, was[0] + n); assert.equal(g.tokens, was[1] + n);
+  const h = newGame({ seed: 3 }); h.items = []; fell(h, spawn(h, 'gunner', h.player.x + 400, h.player.y)); assert.ok(!h.items.some(o => o.kind === 'token'), 'en los otros modos, no hay fichas');
+});
+test('los núcleos de la historia pagan el taller normal; lo comprado con fichas no sale de la historia', () => {
+  const disk = shelf(); let log = createLog(...disk); log.trial = true; log.bank(40); log.bench.earn(60); assert.ok(log.bench.buy('damage')); assert.ok(log.bench.buy('saw')); log.trial = false; log = createLog(...disk);
+  assert.equal(log.totals.cores, 40); assert.ok(log.buy('damage')); assert.equal(log.level('damage'), 1); assert.equal(log.bench.level('damage'), 1, 'cada taller lleva su cuenta');
+  const g = newGame({ seed: 3, perks: log.perks, reach: log.totals.reach }); assert.equal(g.opened.length, 0); assert.equal(g.due.length, 0); assert.equal(log.totals.reach, 0); assert.ok(!makeOffers(g, 200).some(o => o.id === 'saw'), 'el arma comprada no se ofrece fuera');
+  for (const k of ['weapon_saw', 'evolution_saw', 'kills', 'bosses']) assert.equal(log.totals[k], 0, k);
 });

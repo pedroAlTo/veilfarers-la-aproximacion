@@ -13,7 +13,7 @@ export const SEED = 1427; // the map
 export const TOLL = n => 2 ** n;
 const ALL = Object.keys(SHIPS), WAY = { belt: STAGE.belt, graveyard: STAGE.graveyard }, AGAIN = 6; // seconds before what follows them is on them again
 const GEAR = ['weapons', 'modules', 'evolved', 'fused', 'amps', 'power', 'spent', 'pending'], KEEP = ['level', 'xp', 'credits', 'cores', 'tier', 'time', 'away', 'kills', 'free', 'hope', 'secrets'];
-const FLOWN = ['rerolls', 'extras', 'steps', 'healed', 'dust', 'secretTotal', 'revived', 'doom', 'woken', 'slain', 'crateWait', 'eventWait', 'pass', 'stay', 'over', 'fever', 'auto'];
+const FLOWN = ['rerolls', 'extras', 'steps', 'healed', 'dust', 'grit', 'secretTotal', 'revived', 'doom', 'woken', 'slain', 'crateWait', 'eventWait', 'pass', 'stay', 'over', 'fever', 'auto'];
 const TOLD = ['beacons', 'bossOf', 'missions', 'hold', 'want', 'still'], OWN = new Set(['mast', 'clearance']); // what goes with the story, and not with the ship
 export const copy = o => JSON.parse(JSON.stringify(o)), some = (g, list) => Object.fromEntries(list.map(k => [k, g[k]]));
 

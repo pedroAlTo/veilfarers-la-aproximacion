@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.66.2**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.67.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con catorce escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), 24 mid-bosses del autor repartidos por fases laterales y regiones (0.64.0), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 96 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), los dos primeros capítulos del modo historia, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -26,6 +26,9 @@ No se cambian sin que lo pida.
 - **Fases laterales (0.63.0):** «las fases antiguas que ya tienen elementos nuevos, no las uses, puedes usar algunos elementos si no desentonan de calidad. Ten cuidado porque algunos de los viejos parecían achatados. Quiero mantener una coherencia con el estilo». Tentáculos enormes, «de vez en cuando, pero no abuses de ello». Al Leviatán, «zonas sin corrientes de agua de vez en cuando».
 - **La fase de carne es la *Garganta* del autor (0.66.0),** con sus piezas al 50 %, «puedes variarlo si lo ves apropiado en alguna ocasión». Ver «La Garganta del autor».
 - **Matar o perdonar a la bestia (0.66.1):** «en la fase final, cuando muere el jefe puedes atacar el corazón (matar a la bestia) o escapar perdonándole la vida (matar el corazón abre otro portal)». Ver «La Garganta del autor».
+- **Núcleos también en la historia (0.67.0):** «en el modo historia permita que se recojan cores normales para la tienda normal también», y «the unlocks of the story mode for evolutions and weapons (buyed with the story mode currency) doesn't stick to the normal game». Se recogen los dos: los núcleos pagan el taller normal; lo comprado con fichas no sale de la historia. Ver «El taller de Tikka».
+- **Sonidos de la Hive Queen (0.67.0),** los dos del autor: un huevo que se rompe por cada abeja que sale («dará mucho mayor inmersión») y un zumbido grave en cada pasada rápida.
+- **Papel antes que pantalla (31-12):** el autor revisa la historia y los jefes impresos, a mano. Las hojas y el guion en PDF se hacen en `docs/imprimir/`. Ver «Para imprimir».
 - **Golpear el corazón (0.66.2):** «cada golpe al corazón hace vibrar fuertemente toda la pantalla y escombros de carne y huesos caen del techo». Ver «La Garganta del autor».
 - **La piedra suena a piedra (0.66.2):** «las estalagmitas de piedra tienen el mismo sonido cristalino de las de hielo, tienen que sonar como piedra rompiéndose», con el sonido que mandó el autor. Solo el hielo y el cristal suenan a cristal.
 - **Suelo y techo de las fases laterales, un 40 % más pequeños (0.65.0):** «ahora mismo ocupan mucho; te lo pasé a alta resolución por si queremos usar algo como primer plano». Ver «Suelo y techo más pequeños».
@@ -365,9 +368,10 @@ Pedido por el autor el 30-12: que en el modo historia, **cada vez que te matan, 
 
 **Cuándo abre.** Al caer: el reloj de las 14:27, el taller y la vuelta. Al pasar de región: al salir de la hora sin señal, antes del diario del capítulo 2, y al acabar el capítulo 2, antes de *To be continued*. Entre Threshold y la puerta no abre, porque cortaría la escena del apagón. No se llega desde el menú.
 
-**Las fichas (*gate tokens*).** Ocupan en la historia el sitio de los núcleos, que allí no valían para nada.
+**Las fichas (*gate tokens*).** Se ganan en la historia además de los núcleos (hasta la 0.67.0, en su lugar).
 - Élites 3, jefes 12, algunos campeones 1, uno de cada 80 enemigos 1, cada paso de lo que te piden 4, y 7 si se resuelve de una vez (`TOKENS` y `CORES`). Una región da entre 16 y 22 con el piloto, sin caer: dos o tres compras.
 - Se guardan en el momento de cogerlas, así que **ni morir ni empezar otra historia las quita**. Solo las borra *Reset progress*.
+- **Núcleos y fichas, juntos (0.67.0, del autor):** lo que deja núcleos en otro modo los deja también aquí, con las mismas fichas al lado; caen separados y cada uno se recoge por su cuenta (`drop`, `bank` y `mint` en `game.js`). Los pasos de la historia dan los núcleos de una misión normal. Los núcleos van al taller normal en el momento de cogerlos (`log.bank`), aunque de la historia no se apunte nada más: ni récords, ni naves, ni colección. **Lo comprado con fichas se queda en la historia**; hay una prueba que lo vigila. El marcador enseña los dos contadores.
 - El dibujo es el icono 154 de la hoja del autor, que no se usaba; en vuelo es el mismo, reducido, como los créditos.
 
 **Lo que se vende** (`src/data/bench.js`).
@@ -380,6 +384,14 @@ Pedido por el autor el 30-12: que en el modo historia, **cada vez que te matan, 
 - Las mejoras se pueden mirar y comprar mientras habla. Con mando o teclado, el primer foco está en la conversación.
 
 **Dónde está.** Reglas en `src/rules/bench.js`; se guarda en `createLog` (`tokens`, `bench_*`, `arm_*`: 1 comprada, 2 ya ofrecida), que escribe aunque la historia no cuente para los récords. Pantalla en `src/screens/bench.js`. `S.visits` (en el relato) recuerda qué charlas han salido. Pruebas en `tests/bench.test.js`.
+
+## Para imprimir (31-12)
+
+Pedido por el autor para revisar en papel, de viaje: «quiero tener el borrador completo, y el árbol de decisiones en pdf para poder hacer anotaciones a mano» y «una hoja de contacto con cada jefe con la imagen del jefe, como se ve en la pantalla y un hueco grande donde escribir las mecánicas».
+
+- **`docs/imprimir/pdf/Hojas-de-jefes.pdf`:** 48 páginas A4. Una hoja por cada uno de los 35 jefes: tres capturas de su combate, lo que hace hoy y trece líneas o más para escribir. Al final, los 24 mid-bosses, dos por hoja.
+- **Solo dice lo que hay en el juego,** sin propuestas: los jefes los diseña él. Los textos están en `docs/imprimir/jefes.mjs`; si cambia una mecánica, se corrige ahí.
+- **Para rehacerlas:** `fotos.mjs` fotografía los combates con el servidor de desarrollo en marcha y `hojas.mjs` monta el PDF. Las fotos no se guardan en el repositorio.
 
 ## Umbra, tiers, escenas repetidas y pitidos (0.59.0)
 
@@ -1348,6 +1360,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 
 - En la 0.53.0: las cinco fases en navegador comparadas con los visores del autor (forma y color), sus salas de jefe, la rotura de un carámbano, las llamas, y el juego terminado abierto con doble clic; dibujarlas cuesta menos que *The Gullet*, que no ha cambiado. Los 51 grupos de pruebas. Sin comprobar: partida a mano, tarjeta gráfica real y sonidos de oído.
 - En la 0.55.0: las tres fases del Leviatán, el aliento dentro y fuera de la burbuja, el cruce, la sombra del fondo, la muerte y las corrientes del camino, en navegador; el juego terminado abierto con doble clic. 53 archivos de pruebas, 358 pruebas. El piloto automático llega al jefe en 2 de 8 partidas: las corrientes lo estrellan más que antes (el piloto no es un jugador).
+- En la 0.67.0: los dos contadores de la historia y las recogidas, en navegador; los 35 jefes y los 24 mid-bosses fotografiados en combate. **Al hacerlo apareció un fallo real, ya corregido:** los rayos de la Precursor Mantis podían pedir un dibujo que no existe al empezar el combate y parar el dibujo de la pantalla (`src/draw/energy.js`). 62 ficheros y 439 pruebas. Sin comprobar: partida a mano, tarjeta gráfica real y los sonidos de oído.
 - En la 0.66.2: el corazón golpeado con cinco armas, los escombros en navegador (detrás del techo al salir, delante al caer) y el juego terminado abierto como con doble clic. 62 ficheros y 436 pruebas. Sin comprobar: partida a mano, tarjeta gráfica real y los sonidos de oído.
 - En la 0.66.1: la muerte de Systole, el corazón solo, golpeado, muriendo y ya muerto con su portal, en navegador; con cinco armas distintas, cuánto aguanta; volar hasta cada uno de los tres portales; una partida *Classic* matándolo y otra perdonándolo (reglas, sin pantalla). El tramo entero con el juego terminado abierto como con doble clic, a tiros, en partida corriente y en *Classic*. 62 ficheros y 433 pruebas. Sin comprobar: partida a mano, tarjeta gráfica real y cómo suena el latido.
 - En la 0.66.0: *The Gullet*, *The Craw* y *The Under-Gullet* en varios tramos, en navegador, junto al visor del autor; la isla, las bocas abiertas y cerradas, los tres fondos, el primer plano; el combate con Systole, su muerte y el del Gorger; el juego terminado abierto como con doble clic. Todos los caminos se pueden cruzar (medido) y ningún diente enseña su corte (medido). 62 ficheros y 428 pruebas. El piloto automático aguanta en la carne algo menos que antes (147 s de media, frente a 189); el piloto no es un jugador. Sin comprobar: partida a mano, tarjeta gráfica real y sonidos de oído.
@@ -1367,6 +1380,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 
 ## Pendiente
 
+- **Evaluar la 0.67.0 con el autor:** el volumen del huevo y del zumbido de la reina, y cuántos núcleos da la historia (los mismos que los otros modos).
 - **Evaluar la 0.66.2 con el autor:** cuánto aguanta el corazón y si la sacudida es la que quería.
 - **Evaluar la 0.66.0 con el autor:** el combate con Systole (`KEEPER`, `FOES.ventricle`), cuánto molestan los órganos que se balancean (`sway`), qué piezas crecen (`large`), y si *The Craw* le vale como sitio del Gorger.
 - **Evaluar la 0.65.0 con el autor:** si el 60 % es el tamaño que quería (`STRIP.wall`), si los mecanismos deben encoger también, y la cantidad de primer plano (`FORE`).

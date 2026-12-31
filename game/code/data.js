@@ -2133,7 +2133,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   const BENCH = { hull: [5, 5], armour: [2, 10], shield: [1, 24], regen: [2, 11], damage: [5, 6], haste: [5, 6], crit: [3, 6], area: [3, 5], speed: [3, 6], magnet: [3, 4], learn: [4, 6], luck: [2, 11] }, BENCH_RISE = .6;
   // The weapons that the way opens in the other modes, one by one. What each one costs, by its Mark.
   const ARMS_COST = [0, 0, 8, 12, 18];
-  // Where the tokens come from. In the story, what would be cores in another mode are tokens; besides, any enemy may carry one (`odds`), and so does each thing that is done for somebody.
+  // Where the tokens come from. In the story everything that leaves cores leaves the same tokens; besides, any enemy may carry one (`odds`), and so does each thing that is done for somebody.
   const TOKENS = { odds: .012, step: 4, mission: 7 };
 
   const ITEMS = {
@@ -2312,6 +2312,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   "missile": [["thruster",0.22,1.5,0.5,0.12]],
   "arc": [[["scratch_002","scratch_003"],0.15,1.2,0,0.15]],
   "burst": [["boom",0.24,1.98,0.66,0.12]],
+  "burst:egg": [["huevo_roto",0.5,1.05,0,0.16]],
   "burst:bolt": [[["scratch_004","scratch_005"],0.2,1.1,0,0.1]],
   "rail": [["laser4",0.5,0.6],["boom",0.43,1.46,1.26,0.12]],
   "slash": [[["minimize_003","maximize_003"],0.16,1.2,0,0.1]],
@@ -2343,6 +2344,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   "impact": [["boom",1,0.7],["clank",0.7,0.6],["laser4",0.4,0.35,0,0.08,0.05]],
   "beams": [["laser4",0.4,0.4,0,0.05],["maximize_006",0.3,0.5]],
   "clank": [["clank",1,0.92],["boom",0.3,1.4,0.5]],
+  "swoop": [["pasada_veloz",0.8,1,0,0.05]],
   "slam": [["boom",0.6,0.9,0.9],["error_006",0.35,0.45]],
   "lash": [["laser4",0.35,0.5,0,0.08],["boom",0.25,1.6,0.6]],
   "warn": [["error_004",0.14,1.5]],

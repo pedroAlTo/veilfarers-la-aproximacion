@@ -20,3 +20,5 @@ premio_especial       floraphonic-playful-casino-slot-machine-jackpot-3-183921
 com_vibracion         pwlpl-phone-vibration-377314
 com_estatica          dragon-studio-radio-static-323621
 roca_rota             yodguard-earth-magic-3-378600 (0.66.2; solo su primer segundo, el resto es silencio)
+huevo_roto            freesound_community-egg-cracking-6844 (0.67.0; del segundo 0,98 al 2,73)
+pasada_veloz          dragon-studio-boom-swoosh-04-416168 (0.67.0; del segundo 0,55 al 2,65, para que lo más fuerte coincida con la nave)

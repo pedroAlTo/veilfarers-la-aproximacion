@@ -1,10 +1,10 @@
 // The story mode: a run like the others, with its regions, missions and talks written by hand (src/story), that goes on by what the player decides.
 // `g.tale` is what the story remembers, plain data with a few verbs. What is being said, and the things of the place, live in `g`. Saving and coming back are in rules/tale-save.js.
 // Nobody ever says that something will be remembered, nor what a button is for.
-import { STAGE, STAGES, TOKENS } from '../data/index.js';
+import { STAGE, STAGES, TOKENS, CORES } from '../data/index.js';
 import { TWINS, DEFAULT_NAME, other } from '../story/cast.js';
 import { TILE, MID, REGION_W, END, ROOM } from './world.js';
-import { emit, stats, boss, clamp, earn } from './game.js';
+import { emit, stats, boss, clamp, bank, mint } from './game.js';
 import { equip, draft, NOTHING, PLAN } from './trial.js';
 import { one } from './tale-one.js';
 import { two } from './tale-two.js';
@@ -88,7 +88,7 @@ export function press(g, i = 0) {
 export const at = (g, x, y) => ({ x: (g.here * REGION_W + x) * TILE, y: y * TILE }), away = (g, o) => Math.hypot(o.x - g.player.x, o.y - g.player.y);
 export const doorway = (g, to, y, more = {}) => g.portals.push({ to, x: (g.here * REGION_W + (g.here === 1 ? ROOM.x1 - 7 : END - 9)) * TILE, y: (MID + y) * TILE, leg: g.here, t: 0, ...more });
 // A step of the region is done: the third one opens the hall of its boss.
-export function stepDone(g, x, y, n = g.beacons[g.here] + 1) { earn(g, n > g.beacons[g.here] + 1 ? TOKENS.mission : TOKENS.step, x, y); g.beacons[g.here] = Math.min(3, n); g.credits += 5; g.tale.earned = (g.tale.earned || 0) + 5; emit(g, 'beacon', { x, y, count: n, mission: 'story' }); }
+export function stepDone(g, x, y, n = g.beacons[g.here] + 1) { const whole = n > g.beacons[g.here] + 1; mint(g, whole ? TOKENS.mission : TOKENS.step, x, y); bank(g, whole ? CORES.mission : CORES.step, x, y); g.beacons[g.here] = Math.min(3, n); g.credits += 5; g.tale.earned = (g.tale.earned || 0) + 5; emit(g, 'beacon', { x, y, count: n, mission: 'story' }); }
 const chapter = n => n === 1 ? one : two;
 // A region has just been reached, or the run starts there.
 export function land(g, leg) {
