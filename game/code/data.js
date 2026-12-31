@@ -663,7 +663,8 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
     // Those of mounts.js: arms of the wreck and morays of the reef, saws that go round, stars on their stem, saws and grippers on a rod, rams, mouths and wheels of thorns; blades or spines by threes (`combs`), presses (`mills`, `claps`), walls of blocks, brambles that grow (`vines`) and pieces of hull that float (`wrecks`). `currents`: of the sea (leviathan.js).
     arms: 0, morays: 0, orbits: 0, stars: 0, rods: 0, rams: 0, grips: 0, snaps: 0, thorns: 0, combs: 0, mills: 0, claps: 0, blocks: 0, vines: 0, wrecks: 0, currents: 0 };
   // A module of the author, of floor or of ceiling, is 200 units long. `room`: least height left between the two. Pieces are drawn at `scale` units for each pixel.
-  const MODULE = { wide: 200, room: 165, quiet: 128, scale: .5 };
+  // `step`, `cell`, `size`: those of the temple, a floor and a ceiling 40 % smaller (STRIP.wall): how far one module is from the next, what each point of its mask is, and units for each pixel.
+  const MODULE = { wide: 200, room: 165, quiet: 128, scale: .5, step: 120, cell: 3, size: .3 };
   // The cannons that aim: seconds of each part of their cycle. From `lock` on it does not turn any more: the ship can leave its line.
   const AIMER = { scale: .2, turn: 2.6, warn: .55, lock: 1.15, fire: 1.5, stop: 1.95, cycle: 3.4, reach: 760, r: 7 };
   const PISTON = { period: 4.4, warn: .9, high: .62, stem: 11 }, SERPENT = { period: 6, warn: 1, parts: 15, long: 250, sway: 62 }, PRESS = { half: 27, gap: 66, swing: 34 };
@@ -744,16 +745,17 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   ];
 
   // «La vía del eclipse»: the avenue over the ruined city, up to the gates of the temple where The Ouroboros waits. It has no ceiling, and its amber line is the ground.
-  // Measured as in the viewer of the author: pixels, two for each unit, from the upper edge of the screen. The map is made in rules/avenue.js and drawn in draw/avenue.js.
+  // Measured in the pixels of the viewer of the author, from the upper edge of its screen. `size`: units for each one: the author asked for the street 40 % smaller than there, and the lower edge is what stays in its place. The map is made in rules/avenue.js and drawn in draw/avenue.js.
   const AVENUE = {
-    gate: 52, street: 849, rise: [0, 132, 205], // its line at street level, and how much higher each kind of square is
+    size: .3, door: 1800, // `door`: what the gates take, at the end
+    gate: 87, street: 849, rise: [0, 132, 205], // its line at street level, and how much higher each kind of square is
     run: 440, bay: 150, stairs: [318, 318, 493], plaza: 650, // a district: a stretch of street, `n` arches, stairs, as long as they are high, a square and stairs again
     floor: 1020, steps: 412, // the floor of the temple, and the stairs that go down to it
     // The six of the author and another one, with pieces of the same package; each run crosses them in another order.
     districts: [...DISTRICTS, { n: 3, level: 1, parts: [6, 0, 1, 12], sizes: [1, 1, 1, 1] }],
   };
   // What stands in front of the action there: how wide the monuments of the temple are, in units, what is always left free over them, and which of its loose pieces they are.
-  const MONUMENT = { wide: [170, 235], free: 172, pieces: [0, 1, 2, 4, 5, 6] };
+  const MONUMENT = { wide: [120, 165], free: 172, pieces: [0, 1, 2, 4, 5, 6] };
 
   // The stretches of the eight side stages that are one drawing, as the author left them: [ceiling, floor, mirrored, mirrored, size, size] and, in the last four that he made, how far each one is from its place (two) and which piece hides its joint with the one before (two; -1: none).
   // `techo` and `suelo`: their pieces, with how far each of its three sizes comes out and, if they are not the same, how wide each one is.
@@ -945,12 +947,14 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   const { sin, cos, round } = Math, along = (n, every, wide, from, seen, turns) => [0, 1].map(floor => q => [n, wide(q), q * every + from, seen(q), turns && q % 2 !== 0, !floor]);
   // Measured as in those viewers, in pixels: the way is `high` of them, that is, `k` units for each. A stretch is `step` long. Every picture has one scale for its two axes: a piece that comes out less is only deeper in the ground.
   const STRIP = {
-    step: 1024, high: 1152, k: 544 / 1152, room: 360, quiet: [1, 25], // `room`: least height left between floor and ceiling. The first stretch and those of the hall of the boss are low
+    // `wall`: how large the floor and the ceiling are, in parts of that (the author asked for them 40 % smaller). What stands on them, the backdrop and the air keep `k`.
+    step: 1024, high: 1152, k: 544 / 1152, wall: .6, neck: 274, room: 360, quiet: [1, 25], // `room`: least height left between floor and ceiling. The first stretch and those of the hall of the boss are low
     // `shift`: how much further its ceiling and its floor begin; `lean`: the same for one piece, towards where it looks. `rank`: which pieces of the floor go under the others (less than 0) and over them.
     // `step`, `quiet`: those of a place whose stretches are shorter. `bridge`: what hides each joint, behind the two pieces: how wide it is and how much of it is seen (strip-map.js says which one).
+    // `tight`: in how many stretches, one far from another, the ceiling and the floor have a large outcrop, until what is left is `neck` units: those that an icicle shuts, for it is never drawn larger than it is. The pieces are never larger than they are either (1 / `wall`).
     // `hall`: what is seen there of the ceiling and of the floor. `fill`: the rock of the very edge. `every`, `base`: what goes behind the joints of the ceiling and of the floor, all along: [picture, wide, from, how much is seen, mirrored, upside down].
-    '05': { shift: [0, 32], hall: [215, 215], fill: ['#13344c', 30], every: [205, 205], base: [q => ['boveda', 560 + 150 * Math.cos(q * 2.1), q * 205 - 162, 122 + 24 * Math.cos(q * 1.9), q % 2 !== 0], q => ['enlace2', 492, q * 205 - 162, 94 - 5 * Math.cos(q * 2.7)]] },
-    '06': { rank: { colada: -1, cuchilla: 1 }, lean: { cuchilla: 58 }, hall: [215, 215], fill: ['#191321', 8], every: [637, 637], base: [0, 1].map(floor => q => { const w = 960 + Math.round(63 * Math.cos(q * 2.37)); return ['fallas', w, q * 637 - 155, w / 2 - 18 + 13 * Math.sin(q * 2.24), q % 2 !== 0, floor === 1]; }) },
+    '05': { tight: 5, shift: [0, 32], hall: [215, 215], fill: ['#13344c', 30], every: [205, 205], base: [q => ['boveda', 560 + 150 * Math.cos(q * 2.1), q * 205 - 162, 122 + 24 * Math.cos(q * 1.9), q % 2 !== 0], q => ['enlace2', 492, q * 205 - 162, 94 - 5 * Math.cos(q * 2.7)]] },
+    '06': { tight: 4, rank: { colada: -1, cuchilla: 1 }, lean: { cuchilla: 58 }, hall: [215, 215], fill: ['#191321', 8], every: [637, 637], base: [0, 1].map(floor => q => { const w = 960 + Math.round(63 * Math.cos(q * 2.37)); return ['fallas', w, q * 637 - 155, w / 2 - 18 + 13 * Math.sin(q * 2.24), q % 2 !== 0, floor === 1]; }) },
     '09': { hall: [215, 215], fill: ['#341328', 23], every: [318, 318], base: ['celdas', 'cascada'].map(n => q => [n, 544, q * 318 - 50, 116 + 9 * Math.cos(q * 2.35)]) },
     '01': { rank: { destructor: 1, trituradora: -1 }, hall: [215, 215], calm: 'propulsor', fill: ['#2c1c22', 35], every: [1024, 887], base: [q => ['viga', 1024, q * 1024, 54], q => ['muelle', 887, q * 887, 48]] },
     '07': { rank: { biodomo: 1, helecho: 2, reloj: 1, estanque: 3, torre: 1 }, hall: [215, 215], fill: ['#132526', 5], every: [843, 843], base: along('raices', 843, q => 1048 + round(72 * sin(2.7 * q)), -426, q => (1048 + round(72 * sin(2.7 * q))) * 103 / 1048 - 19 - round(14 * cos(2.3 * q)), true) },
@@ -1220,7 +1224,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   // `near`: how far ahead of the ship, least and most, the others stir. `fates`: what becomes of each four of them, in any order: it falls, it only trembles and lets some rubble go, or nothing (`stay`). `warn`: seconds that it trembles, while small splinters fall that do no harm; `g`, `top`: how it falls.
   // `cracks`: the parts of its strength at which its drawing breaks a little more; with none left, each piece falls on its own. `lag`: seconds between one piece and the next, from the tip up.
   const HANG = { ice: ICE, lava: SPINE, crystal: ICE, rock: SPINE }; // the last two, the same in other colours (scripts/dress.py)
-  const ICICLE = { skins: { '02': 'rock', '04': 'crystal', '05': 'ice', '06': 'lava' }, share: [.36, .62, .47, .72, .3, .55], k: [.146, .35], free: 78, bury: .12, holes: .04, walls: { ice: 5, lava: 3, crystal: 4, rock: 4 }, shut: -6, wide: .46, near: [80, 210], fates: ['fall', 'fall', 'scare', 'stay'], warn: 1, g: 620, top: 470, cracks: [.8, .5, .25], lag: .07 };
+  const ICICLE = { skins: { '02': 'rock', '04': 'crystal', '05': 'ice', '06': 'lava' }, share: [.36, .62, .47, .72, .3, .55], k: [.146, .35], free: 78, bury: .12, holes: .04, walls: { ice: 5, lava: 3, crystal: 4, rock: 4 }, shut: -6, wide: .5, near: [80, 210], fates: ['fall', 'fall', 'scare', 'stay'], warn: 1, g: 620, top: 470, cracks: [.8, .5, .25], lag: .07 };
 
   // Written by scripts/tooth.py from the author's teeth, in pixels: size, tip, length and solid strips from the tip down.
   const TEETH = {
@@ -1283,7 +1287,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   // `n` teeth in each mouth, or some of `few` where so many do not fit, `step` apart, one from below and the next from above; closed, each one reaches almost to the other side (`gap`). `k`: most units for each pixel of its picture. Mouths are open or closed by turns.
   // Closed: they are up. When one has taken as much as it holds (FLIERS, in lane.js) it goes down in `sink` seconds, to a part `left` of its height; it stays there `low`, trembles `warn`, and shuts at once, in `snap`.
   // Open: only their tips are seen (`rest`). Each one trembles when the ship is `near` from it, and shuts `trap` seconds later: the ship has time to leave it behind if it does not stop.
-  const TOOTH = { n: 8, few: [6, 5], step: 62, gap: 34, k: .46, holes: .08, sink: .28, low: 3, warn: .8, snap: .08, left: .1, rest: .17, near: 45, trap: 1 };
+  const TOOTH = { n: 8, few: [6, 5], step: 62, gap: 34, spare: 40, k: .5, holes: .08, sink: .28, low: 3, warn: .8, snap: .08, left: .1, rest: .17, near: 45, trap: 1 };
   // What the boss of the garden makes come out is a root: a stump, turned like the ground up to `tilt`, that goes behind it and `sunk` in it, so that it hides the feet; and a spike of wood that comes out of it. They are never out of sight: down, the stump is left.
   // `poses`: its pictures (ROOTS) while it grows; and then `vines` more of them, `fps` each second. `rough`: how uneven the ground may be under it. `half`: half of its base, in pixels of the picture.
   const ROOT = { k: [.38, .95], tilt: .3, rough: 135, sunk: 20, half: 78, left: .23, rest: .23, poses: [0, 1, 2, 3, 4], vines: 11, fps: 10 };

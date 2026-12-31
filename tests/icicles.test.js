@@ -12,7 +12,7 @@ test('cuelgan en el hielo y en la lava, muchos, a alturas bien distintas, del te
   for (const t of THEMES) assert.equal(!!t.has.icicles, !!ICICLE.skins[t.art]);
   for (const [art, skin] of Object.entries(ICICLE.skins))
   for (let seed = 1; seed < 9; seed++) { const w = enter(seed, art).world, list = w.icicles, long = list.map(o => HANG[skin]['body' + o.shape].long * o.k); assert.ok(list.length >= (skin === 'ice' ? 11 : 8), `${art} ${seed}: ${list.length}`); assert.ok(Math.max(...long) > Math.min(...long) * 1.7, `${art} ${seed}: ${long.map(Math.round)}`); assert.ok(list.filter(o => o.shut).length >= 2, `${art} ${seed}: shut`); assert.equal(new Set(list.map(o => o.shape)).size, 3);
-    list.forEach((o, i) => { for (const u of [-70, -35, 0, 35, 70]) assert.ok(surface(w, o.x + u * o.k, -1) >= o.y + long[i] * ICICLE.bury - 1, 'its upper end is behind the rock'); assert.ok(surface(w, o.x, 1) - o.y - long[i] >= (o.shut ? -20 : ICICLE.free - 12), `${art} ${seed} ${i}`); assert.ok(o.k <= .46, 'never enlarged'); }); }
+    list.forEach((o, i) => { for (const u of [-70, -35, 0, 35, 70]) assert.ok(surface(w, o.x + u * o.k, -1) >= o.y + long[i] * ICICLE.bury - 1, 'its upper end is behind the rock'); assert.ok(surface(w, o.x, 1) - o.y - long[i] >= (o.shut ? -20 : ICICLE.free - 12), `${art} ${seed} ${i}`); assert.ok(o.k <= .5, 'never enlarged'); }); }
 });
 test('al acercarse la nave avisa, se suelta, cae cada vez más deprisa y se hace pedazos contra el suelo', () => {
   const { g, f } = upTo(3); assert.equal(f.s, 'hang'); const seen = [], said = []; let last = 0;

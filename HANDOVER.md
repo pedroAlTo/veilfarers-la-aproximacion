@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.64.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.65.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con trece escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), 24 mid-bosses del autor repartidos por fases laterales y regiones (0.64.0), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 96 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), los dos primeros capítulos del modo historia, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -24,6 +24,7 @@ No se cambian sin que lo pida.
 - **La interfaz es el kit del autor** (`art/interfaz-kit/`): metal, cristal oscuro, cian para lo encendido y ámbar para lo elegido, igual fuera y dentro de la partida. Sigue sus ejemplos de menú, hangar, taller, mejoras, marcador y pausa. **Única excepción: la elección de objetos** (cartas azul, morada, dorada y diamante, con su ruleta) se queda como estaba. Lo pidió dos veces. Sustituye a los dos estilos de la 0.9.2 y la 0.10.
 - **Letras:** *Cinzel* en los títulos, *Michroma* en los botones y *Smooch Sans* en el resto. Smooch Sans sustituye a Sansation, que pidió antes.
 - **Fases laterales (0.63.0):** «las fases antiguas que ya tienen elementos nuevos, no las uses, puedes usar algunos elementos si no desentonan de calidad. Ten cuidado porque algunos de los viejos parecían achatados. Quiero mantener una coherencia con el estilo». Tentáculos enormes, «de vez en cuando, pero no abuses de ello». Al Leviatán, «zonas sin corrientes de agua de vez en cuando».
+- **Suelo y techo de las fases laterales, un 40 % más pequeños (0.65.0):** «ahora mismo ocupan mucho; te lo pasé a alta resolución por si queremos usar algo como primer plano». Ver «Suelo y techo más pequeños».
 - **Mid-bosses (0.64.0):** los 24 del autor, «para las fases laterales y normales», con sus ataques tal cual. Ver «Los mid-bosses del autor».
 - **Enemigos normales variados (0.63.0):** unos disparan y otros se lanzan; rutas y disparos distintos (perseguidores que se estrellan contra las paredes, zigzag, triples, minas…). Ver «Enemigos que vuelan y disparan de otra manera».
 - **La niebla, apagada (0.63.0):** «no hagas la niebla tan brillante». Vela, no luce, y va casi toda detrás de las naves.
@@ -204,6 +205,19 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - El efecto no actúa en el Slipstream, como las evoluciones; el daño extra sí.
 - Las naves que salen con el arma evolucionada tienen el efecto desde el principio.
 - Se explica en el hangar, al desbloquear la nave y en la carta de mejora. Primeros números: el autor los afinará.
+
+## Suelo y techo más pequeños (0.65.0)
+
+«Para las fases 2D reduce el tamaño de los elementos (suelo y techo) un 40 %, ahora mismo ocupan mucho (te lo pasé a alta resolución por si queremos usar algo como primer plano).» Vale para las doce fases, la secreta (*The Under-Gullet*) y sus salas de jefe. El hueco libre pasa, en mediana, de 389 a 444 unidades de 544.
+
+- **Qué encoge:** solo el terreno (`STRIP.wall: .6` en `src/data/strip.js`; `MODULE.step/cell/size` y `AVENUE.size` para *The Eclipse Way*). Caben más tramos en el mismo camino, así que el terreno cambia más a menudo. Mandan los mismos números para lo que se ve y para lo que choca.
+- **Qué no encoge:** la nave, los enemigos, los jefes, los fondos y los mecanismos (garras, sierras, llamas, prensas, tentáculos, columnas). **A propósito:** si encogieran con el terreno, las fases perderían peligro, y el autor las quiere peligrosas.
+- **Salientes grandes, cuatro o cinco por fase** (`STRIP.tight`, `neck`; fases 02, 04, 05 y 06): ahí el suelo y el techo crecen, sin pasar nunca del tamaño real del dibujo, para que un carámbano o una espina de lava pueda seguir cerrando el paso sin ampliarse.
+- **Bocas de dientes:** el diente llega a su tamaño real (`TOOTH.k: .5`) y puede quedarse hasta 40 unidades corto (`spare`). Siguen siendo cuatro o cinco bocas, de seis u ocho dientes. De paso, corregido un fallo antiguo: junto a un montículo, algún diente (58 de 444 en la 0.64.0) y los colmillos del jefe enseñaban el corte de su base; ahora se hunden según el ancho real (`foot` en `lane-map.js`) y una prueba lo vigila.
+- **Primer plano** (`FORE` en `src/draw/strip.js`): piezas del propio suelo de cada fase a su tamaño grande, en sombra, asomando por el borde de abajo y pasando 1,5 veces más deprisa. **Nunca tapan un peligro:** si detrás está la nave, un enemigo o una trampa, se desvanecen. Solo por abajo: por arriba se confundirían con colmillos o carámbanos. En la avenida son sus propios escombros, a tamaño completo.
+- **La avenida** (`src/rules/avenue.js`): la calle encoge anclada al borde de abajo; la ciudad del fondo, el cielo y las puertas siguen grandes. Los siete barrios se repiten en otro orden hasta llegar a las puertas, nunca dos iguales seguidos. Los monumentos pasan de 170–235 a 120–165 unidades de ancho.
+- **Neblina** (`src/draw/mist.js`): dos arreglos que el terreno bajo dejó a la vista. Donde era muy espesa se veía una mancha de borde duro (el sombreado la tomaba por pared), y bajo una roca inclinada se cortaba en vertical.
+- **Decisiones mías, por comentar:** los mecanismos a su tamaño, los salientes, y qué piezas van en primer plano y cuántas (`every`).
 
 ## Los mid-bosses del autor (0.64.0)
 
@@ -548,7 +562,7 @@ El autor, en el capítulo 1: «el mapa no avanza pero oigo los disparos y los en
 
 El autor rehízo la fase lateral del templo y mandó dos paquetes: *VeilFarers-Templo-Modular* («Templo del Eclipse») y *VeilFarers-Avenida-Vuelo* («La vía del eclipse»). «Esto es mucho mejor para las fases laterales.» Y después: «en realidad la vía del eclipse es la mejor, pero algo de la anterior creo que se puede usar».
 
-- **La avenida es la fase** (tres cuartos del camino, 52 de los módulos). Cielo con el eclipse, dos planos de ciudad en ruinas, las torres y la calle, cada uno a su ritmo y con la sombra del visor del autor. No hay techo; el suelo es la línea ámbar.
+- **La avenida es la fase** (tres cuartos del camino, 87 módulos de 120 unidades desde la 0.65.0). Cielo con el eclipse, dos planos de ciudad en ruinas, las torres y la calle, cada uno a su ritmo y con la sombra del visor del autor. No hay techo; el suelo es la línea ámbar.
 - **Del templo se usan dos cosas:** seis piezas sueltas, como monumentos sólidos sobre la calle, y su sala con techo para el último tramo, tras las puertas. Allí espera The Ouroboros, **sin ningún cambio en su mecánica**.
 - **Qué es sólido se distingue por la luz:** a plena luz, lo que choca (calle, escaleras, monumentos); en sombra, el decorado, también el arco de las puertas.
 - **Siete distritos** en distinto orden en cada partida: los seis del autor y otro hecho con sus mismas piezas (idea mía; hasta la 0.53.0 eran ocho).
@@ -1306,6 +1320,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 
 - En la 0.53.0: las cinco fases en navegador comparadas con los visores del autor (forma y color), sus salas de jefe, la rotura de un carámbano, las llamas, y el juego terminado abierto con doble clic; dibujarlas cuesta menos que *The Gullet*, que no ha cambiado. Los 51 grupos de pruebas. Sin comprobar: partida a mano, tarjeta gráfica real y sonidos de oído.
 - En la 0.55.0: las tres fases del Leviatán, el aliento dentro y fuera de la burbuja, el cruce, la sombra del fondo, la muerte y las corrientes del camino, en navegador; el juego terminado abierto con doble clic. 53 archivos de pruebas, 358 pruebas. El piloto automático llega al jefe en 2 de 8 partidas: las corrientes lo estrellan más que antes (el piloto no es un jugador).
+- En la 0.65.0: las doce fases y la secreta en varios tramos y seis salas de jefe, en navegador; un carámbano que cierra el paso, una boca cerrada, la avenida con sus puertas, el primer plano que se desvanece delante de una sierra; el juego terminado abierto como con doble clic. La cantidad de mecanismos es la misma que en la 0.64.0 (contados con 8 semillas). Todos los caminos se pueden cruzar (medido). 61 ficheros y 419 pruebas. **El piloto automático termina menos veces: 4 de 28 partidas, frente a 8 de 28 antes.** Casi todo lo que lo derriba son los mid-bosses, igual que en la 0.64.0; no se ha tocado la dificultad. Sin comprobar: partida a mano y fluidez en una tarjeta gráfica real.
 - En la 0.64.0: los 24 mid-bosses en su fase lateral y 12 en su región, en navegador; dos cayendo por piezas; la pantalla *Developer* y un combate empezado desde ella con el juego terminado abierto con doble clic. En cada turno de los 24 hay siempre sitio donde no dan, con una nave normal y con una lenta (medido). 61 ficheros de pruebas. Sin comprobar: partida a mano, tarjeta gráfica real y sonidos de oído.
 - En la 0.63.0: las tres fases rehechas en varios tramos y en la sala de su jefe; neblina, polvo, lava, reflejos, luciérnagas, bandada y bancos de peces; corrientes con huecos; un disparo perseguidor y una mina; una región normal con los vuelos nuevos, en navegador. 60 ficheros y 409 pruebas. Con el piloto automático la dificultad queda igual o algo más alta. Sin comprobar: partida a mano y fluidez en una tarjeta gráfica real.
 - En la 0.62.0: ida y vuelta desde cada pantalla en navegador (portada, hangar, taller, colección, regiones, historia, mejoras, pausa y las pantallas que se abren desde ella, final, clásico sin firmar, taller de Tikka y diario); 59 ficheros y 400 pruebas.
@@ -1321,6 +1336,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 
 ## Pendiente
 
+- **Evaluar la 0.65.0 con el autor:** si el 60 % es el tamaño que quería (`STRIP.wall`), si los mecanismos deben encoger también, y la cantidad de primer plano (`FORE`).
 - **Evaluar la 0.64.0 con el autor:** el ritmo de los mid-bosses (`MID.pace`), su vida (`first` y `second` en `FLIERS`; `hp` en `MID_FOES`), el daño, cuántos por fase y los nombres en inglés.
 - **Evaluar la 0.63.0 con el autor:** si las tres fases recoloreadas le valen o prefiere mandar dibujos propios; el reparto de vuelos y disparos (`MIX`, `HABITS`); la densidad de la neblina (`LOOKS`); los huecos de las corrientes.
 - **Evaluar la 0.59.0 con el autor:** el reparto de tiers de las naves, la fuerza de *Umbra* (`SPINES`), y las voces y el volumen de los pitidos, que nadie ha escuchado aún.

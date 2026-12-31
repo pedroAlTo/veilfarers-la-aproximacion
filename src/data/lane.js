@@ -52,7 +52,8 @@ export const MACHINES = { saws: 2, pistons: 2, serpents: 1, presses: 1, isles: 4
   // Those of mounts.js: arms of the wreck and morays of the reef, saws that go round, stars on their stem, saws and grippers on a rod, rams, mouths and wheels of thorns; blades or spines by threes (`combs`), presses (`mills`, `claps`), walls of blocks, brambles that grow (`vines`) and pieces of hull that float (`wrecks`). `currents`: of the sea (leviathan.js).
   arms: 0, morays: 0, orbits: 0, stars: 0, rods: 0, rams: 0, grips: 0, snaps: 0, thorns: 0, combs: 0, mills: 0, claps: 0, blocks: 0, vines: 0, wrecks: 0, currents: 0 };
 // A module of the author, of floor or of ceiling, is 200 units long. `room`: least height left between the two. Pieces are drawn at `scale` units for each pixel.
-export const MODULE = { wide: 200, room: 165, quiet: 128, scale: .5 };
+// `step`, `cell`, `size`: those of the temple, a floor and a ceiling 40 % smaller (STRIP.wall): how far one module is from the next, what each point of its mask is, and units for each pixel.
+export const MODULE = { wide: 200, room: 165, quiet: 128, scale: .5, step: 120, cell: 3, size: .3 };
 // The cannons that aim: seconds of each part of their cycle. From `lock` on it does not turn any more: the ship can leave its line.
 export const AIMER = { scale: .2, turn: 2.6, warn: .55, lock: 1.15, fire: 1.5, stop: 1.95, cycle: 3.4, reach: 760, r: 7 };
 export const PISTON = { period: 4.4, warn: .9, high: .62, stem: 11 }, SERPENT = { period: 6, warn: 1, parts: 15, long: 250, sway: 62 }, PRESS = { half: 27, gap: 66, swing: 34 };

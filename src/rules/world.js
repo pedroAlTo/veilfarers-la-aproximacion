@@ -7,6 +7,7 @@ import { hide } from './burrows.js';
 import { bore } from './throat.js';
 import { setSnares } from './snares-map.js';
 import { PASSAGES } from '../data/passages.js';
+import { MODULE } from '../data/lane.js';
 import { layout, COLS, CELL_W, CELL_H } from './layout.js';
 // A region is REGION_W × MAP_H tiles. Its arena goes from ARENA to END, HALL tiles over and under the middle.
 export const LEGS = 24, TILE = 16, REGION_W = 240, MAP_W = REGION_W * (LEGS + 4), MAP_H = 160, MID = MAP_H / 2, ARENA = 168, END = REGION_W - 4, HALL = 29;
@@ -143,12 +144,12 @@ export function wipe(w, region) { const x0 = region * REGION_W; for (let y = 0; 
 export const tile = (w, tx, ty) => tx < 0 || ty < 0 || tx >= MAP_W || ty >= MAP_H ? SOLID : w.tiles[ty * MAP_W + tx];
 // In the side-scrolling stage what is solid has the shape of the drawing: small cells of CELL units instead of tiles (rules/lane-map.js).
 const LANE_AT = LANE_X * TILE, rough = (w, x, y) => {
-  const L = w.lane, u = Math.floor((x - LANE_AT) / CELL), v = Math.floor((y - L.top) / CELL), n = Math.floor(u / 40); if (v < 0 || v >= L.high || n >= L.wide) return true;
+  const L = w.lane, u = Math.floor((x - LANE_AT) / CELL), v = Math.floor((y - L.top) / CELL), n = Math.floor((x - LANE_AT) / MODULE.step); if (v < 0 || v >= L.high || n >= L.wide) return true;
   if (w.tiles[Math.floor(y / TILE) * MAP_W + Math.floor(x / TILE)] === CRACKED) return true; for (const o of L.isles) if (Math.abs(x - o.x) < o.wide / 2 && Math.abs(y - o.y) < o.high / 2) { const a = Math.floor(((o.flip ? o.x - x : x - o.x) / o.wide + .5) * 48), b = Math.floor(((y - o.y) / o.high + .5) * 48); if (o.bits[b * 6 + (a >> 3)] >> (7 - (a & 7)) & 1) return true; }
   if (L.street && y - L.top >= L.street[u]) return true; // the avenue (rules/avenue.js)
   if (L.line) return y - L.top < L.line[0][u] || L.high * CELL - y + L.top < L.line[1][u]; // the stages that are one drawing (rules/strip.js)
   // `low`, whole: the height of the way is no exact number of cells.
-  const low = Math.floor((y - L.top) / CELL - L.high + 42), m = v < 42 ? L.tops[L.cols[n].top] : low >= 0 ? L.bottoms[L.cols[n].bottom] : null; if (!m) return false; const i = (v < 42 ? v : Math.min(41, low)) * 40 + u % 40; return m[i >> 3] >> (7 - (i & 7)) & 1;
+  const deep = Math.floor((y - L.top) / MODULE.cell), low = Math.floor((y - L.top - L.high * CELL) / MODULE.cell + 42), m = deep < 42 ? L.tops[L.cols[n].top] : low >= 0 ? L.bottoms[L.cols[n].bottom] : null; if (!m) return false; const i = (deep < 42 ? deep : Math.min(41, low)) * 40 + Math.floor((x - LANE_AT) / MODULE.cell) % 40; return m[i >> 3] >> (7 - (i & 7)) & 1;
 };
 export const CELL = 5;
 // `inside`: the line of the place where the ship is, when it is not the map (rules/belly.js).

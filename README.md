@@ -1,4 +1,4 @@
-# Veilfarers Survivors: The Approach (0.64)
+# Veilfarers Survivors: The Approach (0.65)
 
 Juego de naves en 2D con exploración y mejoras al estilo de *Vampire Survivors*. Se juega en local. **Los textos del juego están en inglés, y en español todo menos la historia**; esta documentación, en español. Está previsto que salga también en español, polaco, alemán, francés y japonés.
 
@@ -61,6 +61,7 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 - **Obstáculos propios de cada fase lateral.** Bocas de dientes en la carne, abiertas o cerradas; columnas de energía en el templo; tentáculos que crecen y persiguen (carne y lava), y en el panal unos atacan como un aguijón y otros escupen miel; estalactitas de hielo y espinas de lava. Chocar con el terreno quita todo el escudo, o la nave si no queda.
 - **The Eclipse Way.** La fase lateral del templo es una avenida al aire libre sobre una ciudad en ruinas, con siete distritos que cambian de orden en cada partida, monumentos de mármol que hay que sobrevolar y, al final, las puertas del templo donde espera *The Ouroboros*.
 - **Glacier Throat.** La fase lateral del hielo: carámbanos que tiemblan antes de caer, otros que cierran el paso hasta que los rompes, y sierras medio enterradas en el suelo que hay que sobrevolar.
+- **Fases laterales más abiertas.** El suelo y el techo ocupan un 40 % menos, con algún saliente grande donde el paso se estrecha, y piezas de cada fase pasan en sombra por delante de la cámara, sin tapar nunca un peligro.
 - **Fases vivas.** Neblina en el hielo que se aparta al paso de la nave, reflejos, lava que fluye bajo un manto de polvo, luciérnagas y bandadas de pájaros en el bosque, y bancos de peces en el mar.
 - **Enemigos que no van en línea recta.** Serpentean, avanzan a tirones, te adelantan y disparan desde detrás, revolotean a tu alrededor o se lanzan contra ti. Sus disparos persiguen, van en zigzag, esperan en el aire o se abren en abanico; algunos dejan minas. **Los que persiguen se estrellan contra las paredes, y también caen a tiros.**
 - **Solar Forge.** La fase lateral del fuego: boquillas en el suelo y el techo que avisan con una llama pequeña antes de la llamarada, espinas y tentáculos de lava, y lenguas de fuego.

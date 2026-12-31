@@ -15,7 +15,8 @@ function footing(w, x, side, half) {
 // The best place near `x` for something that stands on the floor (side 1), on the ceiling (-1) or on both (0), with at least `least` pixels of way. Null when there is none.
 function spot(w, x, side, half, room, least, look = 150) {
   let best = null; const sides = side ? [side] : [-1, 1]; for (let d = 0; d <= look; d += 8) for (const q of d ? [x + d, x - d] : [x]) {
-    const feet = sides.map(s => footing(w, q, s, half)); if (feet.some(f => f.rough > 34)) continue; const [a, b] = limits(w, q, room), gap = (b - a) / K; if (gap < least) continue; const cost = feet.reduce((n, f) => n + f.rough * 1.8, 0) + d * .2 + max(0, 465 - gap) * .12; if (!best || cost < best.cost) best = { cost, x: q, feet, up: a, down: b, gap };
+    const feet = sides.map(s => footing(w, q, s, half)); if (feet.some((f, i) => f.rough > 34 || abs(f.y - edge(w, q, sides[i])) > 24)) continue; // nor where a crest would hide its foot
+    const [a, b] = limits(w, q, room), gap = (b - a) / K; if (gap < least) continue; const cost = feet.reduce((n, f) => n + f.rough * 1.8, 0) + d * .2 + max(0, 465 - gap) * .12; if (!best || cost < best.cost) best = { cost, x: q, feet, up: a, down: b, gap };
   } return best;
 }
 export function mountRig(w, kind, x, side, phase, i) {

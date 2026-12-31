@@ -9,6 +9,7 @@ const LOOKS = {
   '05': { tone: [122, 146, 166], thick: .52, own: .4, lift: 86, wisp: 48, film: .22, back: .3, sink: 3, wind: -11, kick: 0 }, '04': { tone: [122, 106, 160], thick: .5, own: .4, lift: 86, wisp: 48, film: .22, back: .3, sink: 3, wind: 10, kick: 0 },
   '06': { tone: [124, 92, 78], thick: .44, own: .42, lift: 44, wisp: 30, film: .3, back: .2, sink: 13, wind: 7, kick: 1.5 }, '02': { tone: [134, 108, 76], thick: .44, own: .42, lift: 46, wisp: 32, film: .3, back: .2, sink: 13, wind: -7, kick: 1.5 },
 };
+const PLAIN = .8; // how much of it goes to the normals: from half on (shaders.js) they would count as those of a wall, with a hard edge
 const FRONT = .22, LOW = 44, EVEN = 16; // `FRONT`: of it, how much is in front of the ships; and how far the low places are looked for, and how much its top is evened, in cells
 export const misty = art => !!LOOKS[art];
 export function createMist({ A, Nn, E, window: window_ }) {
@@ -18,11 +19,11 @@ export function createMist({ A, Nn, E, window: window_ }) {
   // The ground under each column, and the height of the low places near it.
   const deep = [], ground = (g, k) => { let y = land.get(k); if (y === undefined) { if (land.size > 6000) land.clear(); land.set(k, y = edge(g.world, (k + .5) * CELL, 1)); } return y; };
   const lowest = (g, k) => { const n = floor(k / 4) * 4, key = 'low' + n; let y = land.get(key); if (y === undefined) { y = 0; for (let j = -LOW; j <= LOW; j += 2) y = max(y, ground(g, n + j)); land.set(key, y); } return y; };
-  function column(g, i) { const y = ground(g, x0 + i); let sum = 0; for (let k = -EVEN; k < EVEN; k++) sum += lowest(g, x0 + i + k); deep[i] = [y, min(sum / EVEN / 2, top + HIGH - 26)]; for (let r = 0; r < ROWS; r++) solid[r * cols + i] = top + (r + .5) * CELL > y + 5 ? 1 : 0; }
+  function column(g, i) { const y = ground(g, x0 + i); let sum = 0, foot = y; for (let j = -7; j <= 7; j++) foot = max(foot, ground(g, x0 + i + j)); /* `foot`: under what leans out there is air */ for (let k = -EVEN; k < EVEN; k++) sum += lowest(g, x0 + i + k); deep[i] = [y, min(sum / EVEN / 2, top + HIGH - 26), foot]; for (let r = 0; r < ROWS; r++) solid[r * cols + i] = top + (r + .5) * CELL > foot + 5 ? 1 : 0; }
   // Where it wants to be: banks with clear places between them, that go slowly with the wind.
   function aim(t) {
     const L = LOOKS[art], field = (x, y) => soft[(floor(y) & N - 1) * N + (floor(x) & N - 1)], sharp = (v, a, b) => { const q = max(0, min(1, (v - a) / (b - a))); return q * q * (3 - 2 * q); };
-    for (let i = 0; i < cols; i++) { const [y, low] = deep[i], x = (x0 + i) * CELL - t * L.wind, m = field(x * .34, 37), peak = low - L.lift - (m - .5) * 2.4 * L.wisp; for (let r = 0; r < ROWS; r++) { const h = top + (r + .5) * CELL, bank = sharp(field(x * .42 + h * .2, h * .95 + t * 1.6), .34, .62), over = y - h, pool = sharp(h, peak, peak + L.lift * 1.1) * (1 - .4 * sharp(-over, 0, 34)), film = L.film * exp(-(((over - 3) / 11) ** 2)); goal[r * cols + i] = max(pool * (.3 + 1.2 * bank), film * (.2 + bank)); } }
+    for (let i = 0; i < cols; i++) { const [y, low, foot] = deep[i], x = (x0 + i) * CELL - t * L.wind, m = field(x * .34, 37), peak = low - L.lift - (m - .5) * 2.4 * L.wisp; for (let r = 0; r < ROWS; r++) { const h = top + (r + .5) * CELL, bank = sharp(field(x * .42 + h * .2, h * .95 + t * 1.6), .34, .62), over = y - h, pool = sharp(h, peak, peak + L.lift * 1.1) * (1 - .4 * sharp(h - foot, 0, 34)), film = L.film * exp(-(((over - 3) / 11) ** 2)); goal[r * cols + i] = max(pool * (.3 + 1.2 * bank), film * (.2 + bank)); } }
   }
   // The grid goes with the screen, a whole cell each time.
   function follow(g, X0) { const to = floor(X0 / CELL) - 3, n = to - x0; if (!n) return; if (abs(n) >= cols) { begin(g, cols, X0); return; } x0 = to; for (const l of [u, v, d, p, solid]) for (let r = 0; r < ROWS; r++) { const row = at(l, r); if (n > 0) { row.copyWithin(0, n); row.fill(0, cols - n); } else { row.copyWithin(-n, 0); row.fill(0, 0, -n); } } if (n > 0) { deep.splice(0, n); for (let i = cols - n; i < cols; i++) column(g, i); } else { deep.length = cols; deep.unshift(...Array(-n)); deep.length = cols; for (let i = 0; i < -n; i++) column(g, i); } fresh = n > 0 ? [cols - n, cols] : [0, -n]; }
@@ -56,7 +57,7 @@ export function createMist({ A, Nn, E, window: window_ }) {
       if (moving && dt > .001) {
         aim(time); if (fresh) { for (let r = 0; r < ROWS; r++) for (let i = fresh[0]; i < fresh[1]; i++) d[r * cols + i] = goal[r * cols + i]; fresh = null; } movers(g, dt); stir(time, dt); settle(); carried(u, a, dt); carried(v, b, dt); const slow = exp(-.9 * dt); for (let m = 0; m < a.length; m++) { u[m] = a[m] * slow; v[m] = b[m] * slow; }
         carried(d, q, dt, L.sink); const k = L.back * dt; for (let m = 0; m < q.length; m++) { const w = goal[m] - q[m]; d[m] = q[m] + w * (w > 0 ? k : k * 1.5); }
-        for (let r = 0, m = 0; r < ROWS; r++) { const f = min(1, r / 8); for (let i = 0; i < cols; i++, m++) pic.q.data[m * 4 + 3] = flat.q.data[m * 4 + 3] = dim.q.data[m * 4 + 3] = 255 * L.thick * (1 - exp(-1.7 * max(0, d[m]))) * f; } for (const { k, q } of [pic, flat, dim]) k.putImageData(q, 0, 0);
+        for (let r = 0, m = 0; r < ROWS; r++) { const f = min(1, r / 8); for (let i = 0; i < cols; i++, m++) { const w = 255 * L.thick * (1 - exp(-1.7 * max(0, d[m]))) * f; pic.q.data[m * 4 + 3] = dim.q.data[m * 4 + 3] = w; flat.q.data[m * 4 + 3] = w * PLAIN; } } for (const { k, q } of [pic, flat, dim]) k.putImageData(q, 0, 0);
       }
       show(1);
     },
