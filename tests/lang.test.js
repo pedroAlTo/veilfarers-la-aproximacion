@@ -53,7 +53,7 @@ test('Lo que se ha dicho se guarda sin traducir, y se lee en la lengua de ahora'
 test('Ningún texto escrito en las pantallas se salta las lenguas', () => { assert.deepEqual(loose(), []); assert.deepEqual(looseIn('x(`<p>${a} ships left</p>`)', 'f').length, 1); assert.deepEqual(looseIn("x(tr('Ships left'), 'tile', a ? 'left' : 'right')", 'f'), []); });
 test('Los textos de los datos que se ven están todos en la lista', async () => {
   // A new ship, weapon or region comes into the lists by itself; a new kind of text has to be added to screens/texts.js. These ones are never seen.
-  const all = await collect(), UNSEEN = /^(DOORS|MODULAR|BOSSES|ITEMS|HELP|ACES|ELEMENTS|OWN|RIVALS)\b|^FOES\.\w+\.name|^EVENTS\.\w+\.text|^MISSIONS\.\w+\.done|\.(bits|out|thin|top|bottom|code)\b/, seen = new Set(), missing = [];
+  const all = await collect(), UNSEEN = /^(DOORS|MODULAR|BOSSES|ITEMS|HELP|ACES|ELEMENTS|OWN|RIVALS|MIDS|MID_FOES)\b|^FOES\.\w+\.name|^EVENTS\.\w+\.text|^MISSIONS\.\w+\.done|\.(bits|out|thin|top|bottom|code)\b/, seen = new Set(), missing = [];
   (function walk(o, path) { if (typeof o === 'string') { const t = o.trim(); if (/[a-z]{3,}/.test(t) && /^[A-Z+−]/.test(t) && !/[=/]|^[A-Za-z+/]{40,}/.test(t) && !UNSEEN.test(path) && !path.includes('.say.') && !all.has(t) && !all.has(mould(t))) missing.push(`${path}: ${t.slice(0, 60)}`); return; } if (!o || typeof o !== 'object' || seen.has(o)) return; seen.add(o); for (const k of Object.keys(o)) walk(o[k], path ? `${path}.${k}` : k); })({ ...D }, '');
   assert.deepEqual(missing, []); assert.ok(all.size > 2500, String(all.size));
 });

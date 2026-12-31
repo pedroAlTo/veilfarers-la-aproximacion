@@ -8712,6 +8712,486 @@ define(['exports', './data', './lang', './rules', './story'], (function (exports
   12,
   13
   ]
+  },
+  "giants/mid-01":{
+  "p0":[
+  0,
+  0,
+  284,
+  155
+  ],
+  "p1":[
+  0,
+  159,
+  230,
+  124
+  ],
+  "p2":[
+  0,
+  287,
+  116,
+  116
+  ]
+  },
+  "giants/mid-02":{
+  "p0":[
+  0,
+  0,
+  297,
+  203
+  ],
+  "p2":[
+  0,
+  207,
+  110,
+  110
+  ],
+  "p1":[
+  0,
+  321,
+  240,
+  84
+  ]
+  },
+  "giants/mid-03":{
+  "p0":[
+  0,
+  0,
+  294,
+  151
+  ],
+  "p1":[
+  0,
+  155,
+  151,
+  148
+  ],
+  "p2":[
+  155,
+  155,
+  131,
+  49
+  ]
+  },
+  "giants/mid-04":{
+  "p0":[
+  0,
+  0,
+  344,
+  145
+  ],
+  "p1":[
+  0,
+  149,
+  182,
+  141
+  ],
+  "p2":[
+  186,
+  149,
+  112,
+  115
+  ]
+  },
+  "giants/mid-05":{
+  "p0":[
+  0,
+  0,
+  309,
+  160
+  ],
+  "p1":[
+  0,
+  164,
+  163,
+  147
+  ],
+  "p2":[
+  167,
+  164,
+  99,
+  40
+  ]
+  },
+  "giants/mid-06":{
+  "p0":[
+  0,
+  0,
+  284,
+  184
+  ],
+  "p1":[
+  0,
+  188,
+  201,
+  85
+  ],
+  "p2":[
+  205,
+  188,
+  68,
+  69
+  ]
+  },
+  "giants/mid-07":{
+  "p0":[
+  0,
+  0,
+  350,
+  168
+  ],
+  "p1":[
+  0,
+  172,
+  218,
+  150
+  ],
+  "p2":[
+  222,
+  172,
+  99,
+  58
+  ]
+  },
+  "giants/mid-08":{
+  "p1":[
+  0,
+  0,
+  213,
+  217
+  ],
+  "p0":[
+  0,
+  221,
+  297,
+  206
+  ],
+  "p2":[
+  0,
+  431,
+  115,
+  125
+  ]
+  },
+  "giants/mid-09":{
+  "p0":[
+  0,
+  0,
+  341,
+  168
+  ],
+  "p1":[
+  0,
+  172,
+  184,
+  147
+  ],
+  "p2":[
+  188,
+  172,
+  153,
+  55
+  ]
+  },
+  "giants/mid-10":{
+  "p1":[
+  0,
+  0,
+  208,
+  172
+  ],
+  "p0":[
+  0,
+  176,
+  300,
+  153
+  ],
+  "p2":[
+  0,
+  333,
+  122,
+  134
+  ]
+  },
+  "giants/mid-11":{
+  "p0":[
+  0,
+  0,
+  322,
+  179
+  ],
+  "p1":[
+  0,
+  183,
+  229,
+  90
+  ],
+  "p2":[
+  233,
+  183,
+  76,
+  72
+  ]
+  },
+  "giants/mid-12":{
+  "p0":[
+  0,
+  0,
+  281,
+  202
+  ],
+  "p1":[
+  0,
+  206,
+  204,
+  107
+  ],
+  "p2":[
+  0,
+  317,
+  102,
+  103
+  ]
+  },
+  "giants/mid-13":{
+  "p0":[
+  0,
+  0,
+  300,
+  185
+  ],
+  "p1":[
+  0,
+  189,
+  166,
+  122
+  ],
+  "p2":[
+  170,
+  189,
+  109,
+  109
+  ]
+  },
+  "giants/mid-14":{
+  "p0":[
+  0,
+  0,
+  312,
+  162
+  ],
+  "p1":[
+  0,
+  166,
+  157,
+  161
+  ],
+  "p2":[
+  161,
+  166,
+  107,
+  66
+  ]
+  },
+  "giants/mid-15":{
+  "p1":[
+  0,
+  0,
+  229,
+  196
+  ],
+  "p0":[
+  0,
+  200,
+  384,
+  151
+  ],
+  "p2":[
+  0,
+  355,
+  149,
+  38
+  ]
+  },
+  "giants/mid-16":{
+  "p0":[
+  0,
+  0,
+  281,
+  228
+  ],
+  "p1":[
+  0,
+  232,
+  232,
+  227
+  ],
+  "p2":[
+  0,
+  463,
+  136,
+  115
+  ]
+  },
+  "giants/mid-17":{
+  "p0":[
+  0,
+  0,
+  278,
+  168
+  ],
+  "p1":[
+  0,
+  172,
+  169,
+  147
+  ],
+  "p2":[
+  0,
+  323,
+  137,
+  109
+  ]
+  },
+  "giants/mid-18":{
+  "p1":[
+  0,
+  0,
+  176,
+  162
+  ],
+  "p0":[
+  0,
+  166,
+  316,
+  150
+  ],
+  "p2":[
+  0,
+  320,
+  123,
+  104
+  ]
+  },
+  "giants/mid-19":{
+  "p0":[
+  0,
+  0,
+  338,
+  151
+  ],
+  "p1":[
+  0,
+  155,
+  160,
+  92
+  ],
+  "p2":[
+  164,
+  155,
+  103,
+  72
+  ]
+  },
+  "giants/mid-20":{
+  "p0":[
+  0,
+  0,
+  281,
+  216
+  ],
+  "p2":[
+  0,
+  220,
+  102,
+  104
+  ],
+  "p1":[
+  0,
+  328,
+  180,
+  61
+  ]
+  },
+  "giants/mid-21":{
+  "p1":[
+  0,
+  0,
+  195,
+  202
+  ],
+  "p0":[
+  0,
+  206,
+  372,
+  158
+  ],
+  "p2":[
+  0,
+  368,
+  115,
+  93
+  ]
+  },
+  "giants/mid-22":{
+  "p0":[
+  0,
+  0,
+  319,
+  212
+  ],
+  "p1":[
+  0,
+  216,
+  225,
+  128
+  ],
+  "p2":[
+  229,
+  216,
+  75,
+  75
+  ]
+  },
+  "giants/mid-23":{
+  "p0":[
+  0,
+  0,
+  356,
+  181
+  ],
+  "p1":[
+  0,
+  185,
+  196,
+  110
+  ],
+  "p2":[
+  200,
+  185,
+  120,
+  67
+  ]
+  },
+  "giants/mid-24":{
+  "p0":[
+  0,
+  0,
+  300,
+  161
+  ],
+  "p1":[
+  0,
+  165,
+  166,
+  157
+  ],
+  "p2":[
+  170,
+  165,
+  104,
+  104
+  ]
   }
   };
 
@@ -8769,13 +9249,13 @@ define(['exports', './data', './lang', './rules', './story'], (function (exports
   // A flat surface, because the drawing already has its light, and the glow of what is brightest in it. Of `pale` marble, only its lamps shine, and it is a little darker, so that it keeps its detail.
   // How much what is brightest shines in the stages of strip.js: with more, their amber would turn red.
   // What is left there of the old set has the tint of the new pieces (TINT, in scripts/yards.py).
-  const TINT$1 = { '01': [.94, .92, .9], '09': [.84, 1, 1], '12': [.98, .92, .92] }, calm = art => k => { const d = k.getImageData(0, 0, k.canvas.width, k.canvas.height), q = d.data; for (let n = 0; n < q.length; n += 4) for (let c = 0; c < 3; c++) q[n + c] *= TINT$1[art][c]; k.putImageData(d, 0, 0); };
+  const TINT$2 = { '01': [.94, .92, .9], '09': [.84, 1, 1], '12': [.98, .92, .92] }, calm = art => k => { const d = k.getImageData(0, 0, k.canvas.width, k.canvas.height), q = d.data; for (let n = 0; n < q.length; n += 4) for (let c = 0; c < 3; c++) q[n + c] *= TINT$2[art][c]; k.putImageData(d, 0, 0); };
   const GLOWS = { '02': '#3a3634', '03': '#3a3434', '04': '#343034', '05': '#303234', '06': '#3a3634', '09': '#363636', '01': '#3c4040', '07': '#363a36', '10': '#363638', '11': '#363a3a', '12': '#3c3a3a' };
-  function threefold(i, pale, art, old) { const make = paint => { const c = canvas(i.width, i.height), k = c.getContext('2d'); k.drawImage(i, 0, 0); paint?.(k); return c; }; return { a: make(pale ? k => { k.globalCompositeOperation = 'multiply'; k.fillStyle = PALE; k.fillRect(0, 0, i.width, i.height); k.globalCompositeOperation = 'destination-in'; k.drawImage(i, 0, 0); } : TINT$1[art] && old ? calm(art) : null), n: make(k => { k.globalCompositeOperation = 'source-in'; k.fillStyle = '#8080ff'; k.fillRect(0, 0, i.width, i.height); }), e: make(pale ? k => { const d = k.getImageData(0, 0, i.width, i.height), q = d.data; for (let n = 0; n < q.length; n += 4) { const u = Math.max(0, (q[n] * .3 + q[n + 1] * .59 + q[n + 2] * .11 - 228) / 27) * .6; q[n] *= u; q[n + 1] *= u; q[n + 2] *= u; } k.putImageData(d, 0, 0); } : k => { k.globalCompositeOperation = 'multiply'; for (let n = 0; n < 3; n++) k.drawImage(i, 0, 0); k.fillStyle = GLOWS[art] || '#a0a0a0'; k.fillRect(0, 0, i.width, i.height); k.globalCompositeOperation = 'destination-in'; k.drawImage(i, 0, 0); }) }; }
+  function threefold(i, pale, art, old) { const make = paint => { const c = canvas(i.width, i.height), k = c.getContext('2d'); k.drawImage(i, 0, 0); paint?.(k); return c; }; return { a: make(pale ? k => { k.globalCompositeOperation = 'multiply'; k.fillStyle = PALE; k.fillRect(0, 0, i.width, i.height); k.globalCompositeOperation = 'destination-in'; k.drawImage(i, 0, 0); } : TINT$2[art] && old ? calm(art) : null), n: make(k => { k.globalCompositeOperation = 'source-in'; k.fillStyle = '#8080ff'; k.fillRect(0, 0, i.width, i.height); }), e: make(pale ? k => { const d = k.getImageData(0, 0, i.width, i.height), q = d.data; for (let n = 0; n < q.length; n += 4) { const u = Math.max(0, (q[n] * .3 + q[n + 1] * .59 + q[n + 2] * .11 - 228) / 27) * .6; q[n] *= u; q[n + 1] *= u; q[n + 2] *= u; } k.putImageData(d, 0, 0); } : k => { k.globalCompositeOperation = 'multiply'; for (let n = 0; n < 3; n++) k.drawImage(i, 0, 0); k.fillStyle = GLOWS[art] || '#a0a0a0'; k.fillRect(0, 0, i.width, i.height); k.globalCompositeOperation = 'destination-in'; k.drawImage(i, 0, 0); }) }; }
 
   // Movement for the scenery: fire that burns, energy that runs, crystals with a light inside, and flesh that breathes.
   // The frames are painted once at the start from the still drawing, and they repeat without a jump.
-  const TURN$1 = Math.PI * 2, clamp = v => v < 0 ? 0 : v > 1 ? 1 : v;
+  const TURN$1 = Math.PI * 2, clamp$1 = v => v < 0 ? 0 : v > 1 ? 1 : v;
   // `boxes`: where the flames are, as parts of the picture: left, right, bottom. `sway`: how much they move.
   const LIFE = {
     torch: { kind: 'fire', boxes: [[.13, .5, .77], [.54, .92, .62]], sway: 5 }, bluetorch: { kind: 'fire', boxes: [[.12, .5, .8], [.54, .92, .66]], sway: 5 },
@@ -8795,7 +9275,7 @@ define(['exports', './data', './lang', './rules', './story'], (function (exports
   const read = c => c.getContext('2d').getImageData(0, 0, c.width, c.height), write = d => { const c = canvas(d.width, d.height); c.getContext('2d').putImageData(d, 0, 0); return c; };
   const copy = d => new ImageData(new Uint8ClampedArray(d.data), d.width, d.height);
   // How much of each point is light: vivid blue, violet or cyan paint, or what already shines.
-  function vivid(a, e) { const n = a.data.length / 4, out = new Float32Array(n); for (let i = 0; i < n; i++) { const p = i * 4, r = a.data[p], g = a.data[p + 1], b = a.data[p + 2], top = Math.max(r, g, b), sat = top - Math.min(r, g, b); out[i] = a.data[p + 3] > 90 ? clamp((sat - 48) / 50) * clamp((top - 110) / 70) * (b >= r - 8 && b > g - 30 ? 1 : 0) : 0; out[i] = Math.max(out[i], clamp((Math.max(e.data[p], e.data[p + 1], e.data[p + 2]) - 70) / 90) * (e.data[p + 2] > e.data[p] - 20 ? 1 : 0)); } return out; }
+  function vivid(a, e) { const n = a.data.length / 4, out = new Float32Array(n); for (let i = 0; i < n; i++) { const p = i * 4, r = a.data[p], g = a.data[p + 1], b = a.data[p + 2], top = Math.max(r, g, b), sat = top - Math.min(r, g, b); out[i] = a.data[p + 3] > 90 ? clamp$1((sat - 48) / 50) * clamp$1((top - 110) / 70) * (b >= r - 8 && b > g - 30 ? 1 : 0) : 0; out[i] = Math.max(out[i], clamp$1((Math.max(e.data[p], e.data[p + 1], e.data[p + 2]) - 70) / 90) * (e.data[p + 2] > e.data[p] - 20 ? 1 : 0)); } return out; }
   const add = (d, p, r, g, b) => { d[p] += r; d[p + 1] += g; d[p + 2] += b; d[p + 3] = Math.max(d[p + 3], Math.min(255, Math.max(r, g, b))); };
   const PAINT = {
     // Each row of the flame slides sideways, more the higher it is, and the wave climbs.
@@ -9021,13 +9501,13 @@ void main(){
   }
 
   // A thin line of light around the player's ship, so that it is found at once in any region.
-  const TINT = '#a8d9f0', PAD = 6;
+  const TINT$1 = '#a8d9f0', PAD = 6;
   const sheet$1 = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
   function createRim() {
     const lines = new WeakMap();
     function line(f) {
       let c = lines.get(f); if (c) return c; const w = f.a.width + PAD * 2, h = f.a.height + PAD * 2, solid = sheet$1(w, h), s = solid.getContext('2d'), k = f.a.width / f.w * .62;
-      s.drawImage(f.a, PAD, PAD); s.globalCompositeOperation = 'source-in'; s.fillStyle = TINT; s.fillRect(0, 0, w, h);
+      s.drawImage(f.a, PAD, PAD); s.globalCompositeOperation = 'source-in'; s.fillStyle = TINT$1; s.fillRect(0, 0, w, h);
       c = sheet$1(w, h); const x = c.getContext('2d'); x.globalAlpha = .5; x.filter = `blur(${k * 2}px)`; x.drawImage(solid, 0, 0); x.filter = 'none'; x.globalAlpha = 1;
       for (let i = 0; i < 12; i++) x.drawImage(solid, Math.cos(i * Math.PI / 6) * k, Math.sin(i * Math.PI / 6) * k); x.globalCompositeOperation = 'destination-out'; x.drawImage(f.a, PAD, PAD); lines.set(f, c); return c;
     }
@@ -9336,6 +9816,62 @@ void main(){
     };
   }
 
+  // The ships of the middle (rules/midboss.js): the author's pieces, hung as rules/mid-pose.js says and never enlarged, and what they throw. Lights, rays and lines are made here, with the light of the game.
+  // Its weak point has no mark: it lights up when it is hit.
+  const { sin: sin$7, cos: cos$5, min: min$8, max: max$7, hypot: hypot$2, atan2: atan2$1, random: random$1, floor: floor$3 } = Math, BEHIND = new Set(['guide', 'link', 'target', 'gravity']), clamp = (v, a, b) => max$7(a, min$8(b, v));
+  const TINT = { cyan: '#5fdcff', violet: '#b48bff', orange: '#ffa04a', gold: '#ffcf5a', rose: '#ff7ad8', green: '#8dffa0', red: '#ff6a50' };
+  // How the tendril of the Bramblemaw is drawn: from its pin to its tip, in parts of its picture.
+  const TENDRIL = [.09, .77, .78, .06];
+  function createMidShow({ A, Nn, E, energy, ring, line, block, lamp, puff, X, Y, INK }) {
+    const held = new Map(), LAYERS = [[A, 'a'], [Nn, 'n'], [E, 'e']], loose = [];
+    function get(n) { let s = held.get(n); if (!s) { s = { pics: null }; held.set(n, s); while (held.size > 5) held.delete(held.keys().next().value); bringAll('giants/' + data.MIDS[n].id.replace('mid', 'mid-')).then(p => { s.pics = p; }, e => { console.error(e); held.delete(n); }); } return s.pics; }
+    const blink = time => floor$3(time * 13) % 2 ? '#ff4433' : '#ffa64d';
+    function dash(x0, y0, x1, y1, time, c, w, alpha) { const L = hypot$2(x1 - x0, y1 - y0) || 1, u = (x1 - x0) / L, v = (y1 - y0) / L; E.globalAlpha = alpha; for (let d = time * 90 % 16 - 8; d < L; d += 16) { const a = max$7(0, d), b = min$8(L, d + 8); if (b > a) line(E, x0 + u * a, y0 + v * a, x0 + u * b, y0 + v * b, c, w); } E.globalAlpha = 1; }
+    // One piece on the three layers. `at`: what places it. `glow`: how lit it is, over its own light.
+    function lay(q, at, u, v, w, h, alpha, glow) { for (const [c, l] of LAYERS) { c.save(); at(c); c.globalAlpha = alpha; c.imageSmoothingQuality = 'high'; c.drawImage(q[l], -u * w, -v * h, w, h); if (glow > 0 && l === 'e') { c.globalCompositeOperation = 'lighter'; c.globalAlpha = glow * alpha; c.drawImage(q.a, -u * w, -v * h, w, h); } c.restore(); } }
+    function hull(f, pics, b, side, glow) { const x = X(f.x), y = Y(f.y); for (const p of b.stack) { if (p.alpha < .01) continue; lay(pics['p' + p.part], c => { c.translate(x, y); c.scale(side, 1); c.rotate(b.rot); c.scale(b.scale, b.scale); c.translate(p.x, p.y); c.rotate(p.r); c.scale(1, p.side); }, p.pivot[0], p.pivot[1], p.w, p.h, p.alpha, glow); } }
+    const segment = (o, h, ray, time) => { const a = atan2$1(o.y2 - o.y, o.x2 - o.x), L = hypot$2(o.x2 - o.x, o.y2 - o.y); for (const c of [A, E]) { c.save(); c.translate(X(o.x), Y(o.y)); c.rotate(a); if (c === A) { c.globalAlpha = .5 * o.alpha; c.fillStyle = '#1a1028'; c.fillRect(0, -h * .32, L, h * .64); } else { c.globalAlpha = o.alpha; energy.beam(ray, 0, 0, 1, L, h, time); } c.restore(); } };
+    const area = (x, y, r, c, a, b) => { const t = E.createRadialGradient(x, y, 0, x, y, r); t.addColorStop(0, c + a); t.addColorStop(.78, c + b); t.addColorStop(1, c + '00'); E.fillStyle = t; E.beginPath(); E.arc(x, y, r, 0, 7); E.fill(); };
+    function thing(o, s, pics, time, moving, b) {
+      const x = X(o.x), y = Y(o.y), k = o.alpha ?? 1, L = s.light, tone = s.tone, tint = TINT[tone]; switch (o.kind) {
+        case 'sprite': { const [w, h] = s.parts[o.j], W = o.w, H = W * h / w; if (o.glow && k > .05) energy.burst(tone, x, y, W * (o.hit > 0 ? .8 : .55), time * 5 + o.x * .01, k * (o.hit > 0 ? .5 : .22)); lay(pics['p' + o.j], c => { c.translate(x, y); c.scale(o.side, 1); c.rotate(o.r); }, .5, .5, W, H, k, 0); if (o.hit > 0) { lamp(o.x, o.y, W * 1.5, L, k * .8); if (moving && random$1() < .3) puff({ look: 'spark', x: o.x + (random$1() - .5) * W * .6, y: o.y + (random$1() - .5) * H * .6, vx: o.side * (30 + random$1() * 40), vy: (random$1() - .5) * 40, life: .35, c: tint }); } break; }
+        case 'dot': energy.burst(tone, x, y, o.w * 1.7, time * 8, 1); energy.burst(tone, x, y, o.w * .9, -time * 9, 1); lamp(o.x, o.y, 80, L); break;
+        case 'beam': { const h = max$7(1, o.hit) * (o.thin ? 2.5 : 3.1) * (.94 + .06 * sin$7(time * 41)); segment(o, h, s.ray, time); energy.burst(tone, x, y, h * 1.5, time * 9, k); if (!o.thin) energy.burst(tone, X(o.x2), Y(o.y2), h * (o.wall ? 1.7 : 1.2), -time * 8, k); const n = min$8(6, 1 + floor$3(hypot$2(o.x2 - o.x, o.y2 - o.y) / 110)); for (let i = 0; i <= n; i++) lamp(o.x + (o.x2 - o.x) * i / n, o.y + (o.y2 - o.y) * i / n, 120, L, k); if (o.wall && moving && random$1() < .6) puff({ look: 'spark', x: o.x2, y: o.y2, vx: (random$1() - .5) * 160, vy: (random$1() - .5) * 160, life: .3, c: tint }); break; }
+        case 'guide': dash(x, y, X(o.x2), Y(o.y2), time, blink(time), 2, clamp(k, 0, 1)); break;
+        case 'target': { E.globalAlpha = .13 * k; E.fillStyle = tint; E.beginPath(); E.arc(x, y, o.r, 0, 7); E.fill(); E.globalAlpha = 1; for (let i = 0; i < 8; i++) { const a = i / 8 + time * .12; ring(x, y, o.r, blink(time), 2, a % 1, a % 1 + .07, 1, k); } ring(x, y, o.r * (1.9 - b.Q), tint, 1, 0, 1, 1, .5 * k); break; }
+        case 'link': { const u = X(o.x2), v = Y(o.y2); line(A, x, y, u, v, INK, o.w + 3); line(A, x, y, u, v, '#7f8896', o.w); line(Nn, x, y, u, v, '#8080ff', o.w + 3); line(E, x, y, u, v, INK, o.w + 3); E.globalAlpha = .35; line(E, x, y, u, v, tint, o.w * .8); E.globalAlpha = 1; break; }
+        // Each stretch of the bramble is its own tendril.
+        case 'vine': { const [w, h] = s.parts[1], [a, c, d, e] = TENDRIL, L2 = hypot$2(o.x2 - o.x, o.y2 - o.y), long = hypot$2((d - a) * w, (e - c) * h), z = L2 / long * 1.12, lean = atan2$1((e - c) * h, (d - a) * w), q = atan2$1(o.y2 - o.y, o.x2 - o.x); lay(pics.p1, g => { g.translate(x, y); g.rotate(q - lean); }, a, c, w * z, h * z, 1, 0); break; }
+        case 'flare': energy.burst(tone, x, y, o.r * 1.1, time * 4 + o.x, k * .8); break;
+        case 'pulse': energy.burst('orange', x, y, o.r * 1.35, time * 5, .85 * k); ring(x, y, o.r, '#ffeecc', 3, 0, 1, 1, k); ring(x, y, o.r * .82, '#ff7953', 5, 0, 1, 1, .7 * k); lamp(o.x, o.y, 210, [2, .9, .5], k); break;
+        case 'acid': area(x, y, o.r * 1.15, '#8fe83a', '40', '55'); E.globalAlpha = 1; for (let i = 0; i < 5; i++) { const q = .62 * sin$7(i * 983 + time), a = i * 4 + time * .8; energy.burst('green', x + q * o.r * cos$5(a), y + q * o.r * sin$7(a), o.r * (.5 + .1 * sin$7(time * 3 + i)), time * (i % 2 ? .7 : -0.6), .3 * k); } for (let i = 0; i < 9; i++) { const q = .84 * sin$7(i * 983 + b.a), a = i * 4 + time; ring(x + q * o.r * cos$5(a), y + q * o.r * sin$7(a), 3 + 2 * sin$7(i * 2 + time * 5), '#dcff8a', 1.4, 0, 1, 1, .7 * k); } lamp(o.x, o.y, o.r * 2, L, k); break;
+        case 'honey': area(x, y, o.r, '#ffb52e', '26', '3c'); lamp(o.x, o.y, o.r * 1.6, L, k * .7); break;
+        case 'gravity': area(x, y, o.r, '#2fe0b0', '30', '14'); for (let i = 0; i < 4; i++) { const u = ((i / 4 - time * .55) % 1 + 1) % 1, a = time * .7 + i * .3; for (const q of [0, .5]) ring(x, y, max$7(1, o.r * u), tint, 3.4 - 2.6 * u, (a + q) % 1, (a + q) % 1 + .32, 1, .5 * k * (1 - u * .6)); } lamp(o.x, o.y, o.r, L, k * .7); break;
+        case 'edge': if (moving && random$1() < .4) puff({ look: 'spark', x: o.x, y: o.y, vx: (random$1() - .3) * 150, vy: (random$1() - .5) * 120, life: .3, c: tint }); break;
+      }
+    }
+    return {
+      warm: list => { for (const id of list) get(data.FOES[id].mid); },
+      draw(g, f, time, moving) {
+        const n = data.FOES[f.kind].mid, s = data.MIDS[n], pics = get(n), m = f.mid, side = m ? m.side : f.dir < 0 ? 1 : -1, b = m?.pose || rules.rig(s, 5.9, data.MID.size); if (!pics) return; f.seen = { b, side };
+        if (m) for (const o of m.acts) if (BEHIND.has(o.kind)) thing(o, s, pics, time, moving, b); hull(f, pics, b, side, f.flash > .03 ? .14 : 0);
+        // The light of its weapons, which grows with the warning, and what lights it.
+        const L = s.light, q = b.Q * .92 + b.F * .49, spot = p => { const c = cos$5(b.rot), z = sin$7(b.rot), u = p[0] * b.scale, v = p[1] * b.scale; return [f.x + side * (u * c - v * z), f.y + u * z + v * c]; }; if (m && q > .03) for (const p of b.tips) { const [x, y] = spot(p); energy.burst(s.tone, X(x), Y(y), 8 + 13 * q, time * 6, q * .85); lamp(x, y, 70, L, q); }
+        lamp(f.x, f.y - 34, 150, [.75, .72, .75]); lamp(f.x - side * 60, f.y + 10, 110, L.map(v => v * .35)); if (m && b.U > .05) { const [x, y] = rules.spotOf(f); lamp(x, y, 64, [1.7, 1.2, .6], b.U * .9); if (m.lit > 0) { const u = min$8(1, m.lit / .1); energy.burst('gold', X(x), Y(y), 15 + 9 * u, time * 5, .55 + .45 * u); lamp(x, y, 110, [2, 1.7, 1.2], .5 + .5 * u); } }
+        if (m) for (const o of m.acts) if (!BEHIND.has(o.kind)) thing(o, s, pics, time, moving, b);
+        if (moving && m && f.hp < f.maxHp / 2 && random$1() < .28) puff({ look: random$1() < .5 ? 'fire' : 'smoke', x: f.x + (random$1() - .5) * b.scale * 70, y: f.y + (random$1() - .5) * b.scale * 26, r: 4 + random$1() * 6, life: .7, vy: -18 });
+        if (f.hp < f.maxHp) { const x = X(f.x), top = Y(f.y) - b.scale * 39 * s.parts[0][1] / s.parts[0][0] - 24; block(x - 27, top, 54, 5, INK); block(x - 26, top + 1, 52 * max$7(0, f.hp / f.maxHp), 3, '#ff4433'); }
+      },
+      // When it falls, its pieces come loose, each on its own, and burn on the way down.
+      fell(f) { const n = data.FOES[f.kind].mid, seen = f.seen; if (!n || !seen) return; const { b, side } = seen; for (const p of b.stack) { if (p.alpha < .2) continue; const c = cos$5(b.rot), z = sin$7(b.rot), u = p.x * b.scale, v = p.y * b.scale; loose.push({ n, p, side, scale: b.scale, x: f.x + side * (u * c - v * z), y: f.y + u * z + v * c, a: b.rot + p.r, vx: side * p.x * .9 + (random$1() - .5) * 50, vy: p.y * 1.4 - 46 - random$1() * 40, spin: (random$1() - .5) * 3.4, t: 0, life: 1.3 + random$1() * .5 }); } },
+      pieces(dt, moving) {
+        for (const q of loose) { if (moving) { q.t += dt; q.vy += 170 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.a += q.spin * dt; if (random$1() < .5) puff({ look: random$1() < .6 ? 'fire' : 'smoke', x: q.x + (random$1() - .5) * 20, y: q.y + (random$1() - .5) * 14, r: 4 + random$1() * 6, life: .6, vy: -12 }); } const pics = get(q.n); if (!pics || q.t > q.life) continue; const { p } = q; lay(pics['p' + p.part], c => { c.translate(X(q.x), Y(q.y)); c.scale(q.side, 1); c.rotate(q.a); c.scale(q.scale, q.scale * p.side); }, p.pivot[0], p.pivot[1], p.w, p.h, min$8(1, (q.life - q.t) * 3), .1); lamp(q.x, q.y, 80, [1.6, .8, .3], .7); }
+        for (let i = loose.length; i--;) if (loose[i].t > loose[i].life) loose.splice(i, 1);
+      },
+      clear() { loose.length = 0; },
+    };
+  }
+
   // The Precursor Mantis: how its claws open, its two beams, its run, the turrets that hold its shield up and the thread of energy of each one, and the plasma that goes along a wall when it hits it. Rules in rules/mantis.js.
   const TIP = 98, REAR = [[-184, -26], [-184, 12]], TURN = { bottom: 0, top: Math.PI, left: Math.PI / 2, right: -Math.PI / 2 }, IN = { top: [0, 1], bottom: [0, -1], left: [1, 0], right: [-1, 0] }, FAST = 950, GLOW$1 = .55;
   function createMantisShow({ A, Nn, E, S, energy, line, block, lamp, sprite, puff, X, Y }) {
@@ -9640,7 +10176,7 @@ void main(){
         const open = !n && f.open > 0; energy.burst(open ? 'cyan' : 'violet', x + H.heart, y, open ? 38 + Math.sin(time * 14) * 6 : 20, time * (open ? 5 : 1), open ? 1 : .6); if (!n && !open) { block(x + H.heart - 28, y - 21, 11, 42, INK); block(x + H.heart - 26, y - 19, 7, 38, '#8a93c8'); } if (f.mark > 0) for (const q of [-100, 100]) for (let i = 0; i < x - 200; i += 18) box(E, i, y + q, 9, 2, Math.floor(time * 12) % 2 ? '#ff4433' : '#ffa64d'); lamp(f.x, f.y, 230, open ? [.6, 1.8, 2.2] : [1.3, .5, 1.5]); if (f.sweep > 0) energy.burst('rose', x - H.long, y, 40 + Math.random() * 8, time * 9);
       },
       // The way, instead of the map: how far the boss is.
-      map(target, u, boss) { const x = target.getContext('2d'); target.width = 108; target.height = 32; x.fillStyle = '#0b0911'; x.fillRect(0, 0, 108, 32); x.fillStyle = '#26304a'; x.fillRect(8, 14, 92, 4); x.fillStyle = '#5fdcff'; x.fillRect(8, 14, 92 * u, 4); for (const q of [.074, .519, .593]) { x.fillStyle = u > q ? '#5fdcff' : '#5a6890'; x.fillRect(8 + 92 * q, 11, 1, 10); } x.fillStyle = boss ? '#ff4433' : '#ff8ad8'; x.fillRect(98, 9, 5, 14); x.fillStyle = '#ffffff'; x.fillRect(7 + 92 * u, 12, 4, 8); },
+      map(target, u, boss) { const x = target.getContext('2d'); target.width = 108; target.height = 32; x.fillStyle = '#0b0911'; x.fillRect(0, 0, 108, 32); x.fillStyle = '#26304a'; x.fillRect(8, 14, 92, 4); x.fillStyle = '#5fdcff'; x.fillRect(8, 14, 92 * u, 4); for (const q of [.074, .37, .519, .593]) { x.fillStyle = u > q ? '#5fdcff' : '#5a6890'; x.fillRect(8 + 92 * q, 11, 1, 10); } x.fillStyle = boss ? '#ff4433' : '#ff8ad8'; x.fillRect(98, 9, 5, 14); x.fillStyle = '#ffffff'; x.fillRect(7 + 92 * u, 12, 4, 8); },
     };
   }
 
@@ -10843,6 +11379,7 @@ void main(){
       fusions.react(e); evolved.react(e); gains.react(e, g); if (e.type === 'fusion' && e.rank === 1) { wave = { x: e.x, y: e.y, t: 0, k: 1.6, gold: true }; }
       if (e.type === 'drip') for (let i = 0; i < (e.hit ? 12 : 7); i++) puff({ look: 'spark', x: e.x, y: e.y - 2, vx: (Math.random() - .5) * 170, vy: -40 - Math.random() * 130, life: .3 + Math.random() * .2, c: i % 3 ? '#a8ff4a' : '#f4ffd0' }); if (e.type === 'snap' || e.type === 'hangar') cam.shake = Math.max(cam.shake, e.type === 'snap' ? 11 : 4); if (e.type === 'snap') { wave = { x: e.x, y: e.y, t: 0, k: 1 }; } if (e.type === 'retch') cam.shake = Math.max(cam.shake, 12); if (e.type === 'spat') { cam.shake = Math.max(cam.shake, 9); wave = { x: e.x, y: e.y, t: 0, k: 1.3 }; for (let i = 0; i < 26; i++) puff({ look: 'spark', x: e.x, y: e.y, vx: (Math.random() - .5) * 420, vy: (Math.random() - .5) * 300, life: .5, c: e.kind === 'hangar' ? '#ffb347' : '#a8ff4a' }); }
       if (e.type === 'boom' && g.lane) mist.shock(e.x, e.y, e.r); if (e.type === 'opened') { puff({ look: 'flash', c: 'orange', x: e.x, y: e.y, r: 17, life: .16, a: 0 }); flashLamp(e.x, e.y, 90, [2, .8, .35], .2); }
+      if (e.type === 'boom' && data.FOES[e.kind]?.mid && e.foe) { mids.fell(e.foe); for (let i = 1; i < 7; i++) explode(e.x + (Math.random() - .5) * 110, e.y + (Math.random() - .5) * 46, 9 + Math.random() * 12, 'fire', i * .11); }
       if (e.type === 'boom') { const look = data.FOES[e.kind]?.veil ? 'veil' : 'fire', big = data.FOES[e.kind]?.boss || e.kind === 'player' || e.kind === 'devourer'; if (e.kind === 'generator') for (let i = 0; i < 5; i++) explode(e.x + (Math.random() - .5) * 60, e.y + (Math.random() - .5) * 44, 12, 'fire', i * .07); explode(e.x, e.y, e.r, look); if (e.kind === 'wreck') for (let i = 1; i < 4; i++) explode(e.x + (Math.random() - .5) * e.r * 3.4, e.y + (Math.random() - .5) * e.r * 2.4, e.r * (.45 + Math.random() * .4), 'fire', i * .11); if (e.r > (e.kind === 'wreck' ? 30 : 18)) cam.shake = Math.max(cam.shake, big ? 11 : 4); if (big) { for (let i = 0; i < 22; i++) explode(e.x + (Math.random() - .5) * 190, e.y + (Math.random() - .5) * 74, 12 + Math.random() * 16, i % 3 ? look : 'fire', i * .075); wave = { x: e.x, y: e.y, t: 0, k: 1.6 }; } else if (e.r > (e.kind === 'wreck' ? 40 : 14) && !wave) wave = { x: e.x, y: e.y, t: 0, k: .5 }; }
       if (e.type === 'blast' && e.small) { puff({ look: 'flash', c: 'orange', x: e.x, y: e.y, r: e.r * 1.1, life: .16, a: Math.random() * 6 }); puff({ look: 'fire', x: e.x, y: e.y, r: e.r * .55, life: .26 }); } else if (e.type === 'blast') { flashLamp(e.x, e.y, e.r * 4, [2, 1, .4], .22); puff({ look: 'fire', x: e.x, y: e.y, r: e.r * .8, life: .38 }); for (let i = 0; i < 6; i++) puff({ look: 'spark', x: e.x, y: e.y, vx: (Math.random() - .5) * 240, vy: (Math.random() - .5) * 240, life: .3, c: '#ffb347' }); }
       if (e.type === 'spark' || e.type === 'block') for (let i = 0; i < 3; i++) puff({ look: 'spark', x: e.x, y: e.y, vx: (Math.random() - .5) * 170, vy: (Math.random() - .5) * 170, life: .14, c: '#ffe9a0' }); if (e.type === 'number' && numbers.length < 60) numbers.push({ ...e, t: 0, x: e.x + (Math.random() - .5) * 10 });
@@ -10882,7 +11419,7 @@ void main(){
       for (const c of CRACKS.slice(0, n)) for (const [w, col] of [[5, '#2f8a1c'], [2.2, '#b8ff6a'], [.9, '#ffffff']]) { E.globalAlpha = glow; E.strokeStyle = col; E.lineWidth = w; E.beginPath(); c.forEach(([a, b]) => E.lineTo(x + a * f.dir, y + b)); E.stroke(); } E.globalAlpha = 1; if (f.open > 0) energy.burst('green', x + f.dir * 6, y, 40 + Math.sin(time * 12) * 8, time * 3, .9);
     }
 
-    const pic3 = { a: A, n: Nn, e: E }, tools = { A, Nn, E, S, energy, ring, line, disc, box, block, lamp, sprite, puff, X, Y, on, turned, window: () => ({ X0, Y0, W, H }) }, showPower = createPowerShow(tools), showMissions = createMissionShow(tools), fusions = createFusionShow(tools), showPortals = createPortalShow(tools), showDoors = createDoorShow(tools), showWard = createWardShow(tools), queen = createQueenShow(tools), stalks = createStalkShow(tools), avenue = createAvenue({ ...tools, scale: () => R }), strip = createStrip({ ...tools, scale: () => R }), fauna = createFauna(tools), mist = createMist(tools), sounder = createSounderShow(tools), leviathan = createLeviathanShow(tools), umbra = createUmbraShow({ ...tools, snap }), sea = createSeaShow({ ...tools, leviathan }), tales = createTaleShow(tools), ice = createIceShow(tools), teeth = createToothShow(tools), rigs = createRigShow(tools), mantis = createMantisShow(tools), wreck = createWreckShow({ ...tools, leviathan: { remains: (...a) => leviathan.remains(...a) }, rigs: { piece: (...a) => rigs.piece(...a) } }), belly = createBellyShow(tools), hangar = createHangarShow(tools), arms = createWeaponShow(tools), arsenal = createArsenalShow(tools), evolved = createEvolutionShow(tools, arsenal.tools), showFleet = createFleetShow(tools, arsenal.tools), showPart = createBossShow(tools), lane = createLaneShow(tools), acts = createActsShow(tools), gains = createGainShow(tools);
+    const pic3 = { a: A, n: Nn, e: E }, tools = { A, Nn, E, S, energy, ring, line, disc, box, block, lamp, sprite, puff, X, Y, on, turned, window: () => ({ X0, Y0, W, H }) }, showPower = createPowerShow(tools), showMissions = createMissionShow(tools), fusions = createFusionShow(tools), showPortals = createPortalShow(tools), showDoors = createDoorShow(tools), showWard = createWardShow(tools), queen = createQueenShow(tools), stalks = createStalkShow(tools), avenue = createAvenue({ ...tools, scale: () => R }), strip = createStrip({ ...tools, scale: () => R }), fauna = createFauna(tools), mist = createMist(tools), sounder = createSounderShow(tools), leviathan = createLeviathanShow(tools), umbra = createUmbraShow({ ...tools, snap }), sea = createSeaShow({ ...tools, leviathan }), tales = createTaleShow(tools), ice = createIceShow(tools), teeth = createToothShow(tools), rigs = createRigShow(tools), mids = createMidShow({ ...tools, INK }), mantis = createMantisShow(tools), wreck = createWreckShow({ ...tools, leviathan: { remains: (...a) => leviathan.remains(...a) }, rigs: { piece: (...a) => rigs.piece(...a) } }), belly = createBellyShow(tools), hangar = createHangarShow(tools), arms = createWeaponShow(tools), arsenal = createArsenalShow(tools), evolved = createEvolutionShow(tools, arsenal.tools), showFleet = createFleetShow(tools, arsenal.tools), showPart = createBossShow(tools), lane = createLaneShow(tools), acts = createActsShow(tools), gains = createGainShow(tools);
     const inSight = o => { const x = X(o.x), y = Y(o.y); return x >= 8 && y >= 8 && x <= W - 8 && y <= H - 8; };
     function pointer(t, c, gem) {
       if (inSight(t)) return; const x = X(t.x), y = Y(t.y), m = 34, a = Math.atan2(y - H / 2, x - W / 2), q = Math.min((W / 2 - m) / Math.abs(Math.cos(a) || .001), (H / 2 - m - 14) / Math.abs(Math.sin(a) || .001)) - 3 * U * (.5 + .5 * Math.sin(time * 4)), ax = W / 2 + Math.cos(a) * q, ay = H / 2 + 6 + Math.sin(a) * q;
@@ -10917,9 +11454,9 @@ void main(){
       },
       paint(g, dt, moving) {
         const room_ = g.den?.kind === 'hangar' ? hangar : belly, I = g.den && g.den.s !== 'gulp' && room_.ready ? g.den : null, form = g.lane ? 'lane' : I ? 'belly' : ''; opened += dt; if (inner !== !!I) { inner = !!I; opened = 0; empty(); parts.length = numbers.length = lamps.length = 0; } if (narrow !== form) { narrow = form; view.resize(innerWidth, innerHeight); cam.set = false; }
-        if (world !== g.world) { world = g.world; leg = -1; empty(); } if (leg !== g.here) { leg = g.here; S.wake(data.STAGES[g.route[leg]]); if (g.world.lane) for (const id of Object.values(g.world.lane.theme.cast)) S[id]; for (const key of chunks.keys()) if (key % 1000 >= leg * rules.REGION_W / CHUNK) drop(key); S.rest(new Set((g.world.decor[leg] || []).map(d => d.kind))); cam.set = false; } if (moving) { time += dt; for (const e of g.events) event(g, e); } lights = []; g.view.w = W / 2; g.view.h = H / 2; const p = g.player, k = cam.set ? 1 - Math.exp(-5 * dt) : 1, gx = p.x + p.dir * W * .1, L = g.lane; if (moving || !cam.set) { cam.x += (gx - cam.x) * k; cam.y += (p.y - cam.y) * (cam.set ? 1 - Math.exp(-8 * dt) : 1); cam.set = true; } if (I) { cam.x = I.x + INSIDE[0] / 2; cam.y = I.y + INSIDE[1] / 2; } if (L) { cam.x = L.x; cam.y = rules.MID * rules.TILE; } cam.shake = Math.max(L?.quake || 0, cam.shake - dt * 18);
+        if (world !== g.world) { world = g.world; leg = -1; empty(); mids.clear(); } if (leg !== g.here) { leg = g.here; S.wake(data.STAGES[g.route[leg]]); if (g.world.lane) for (const id of Object.values(g.world.lane.theme.cast)) S[id]; for (const key of chunks.keys()) if (key % 1000 >= leg * rules.REGION_W / CHUNK) drop(key); S.rest(new Set((g.world.decor[leg] || []).map(d => d.kind))); cam.set = false; } if (moving) { time += dt; for (const e of g.events) event(g, e); } lights = []; g.view.w = W / 2; g.view.h = H / 2; const p = g.player, k = cam.set ? 1 - Math.exp(-5 * dt) : 1, gx = p.x + p.dir * W * .1, L = g.lane; if (moving || !cam.set) { cam.x += (gx - cam.x) * k; cam.y += (p.y - cam.y) * (cam.set ? 1 - Math.exp(-8 * dt) : 1); cam.set = true; } if (I) { cam.x = I.x + INSIDE[0] / 2; cam.y = I.y + INSIDE[1] / 2; } if (L) { cam.x = L.x; cam.y = rules.MID * rules.TILE; } cam.shake = Math.max(L?.quake || 0, cam.shake - dt * 18);
         const jolt = () => cam.shake && moving ? (Math.random() - .5) * cam.shake * 1.3 : 0; X0 = snap((L || I ? cam.x - W / 2 : Math.max(leg * rules.REGION_W * rules.TILE, Math.min((leg + 1) * rules.REGION_W * rules.TILE - W, cam.x - W / 2))) + jolt()); Y0 = snap(Math.max(0, Math.min(rules.WORLD_H - H, cam.y - H / 2)) + jolt()); const kind = L ? data.STAGE[L.theme.place] : g.route[leg], place = PLACES[kind], st = rules.stats(g); if (gl && !gl.hasLayer(kind)) gl.layer(kind, S.behind[kind]);
-        const next = g.woken && !g.slain ? 'devourer' : L ? L.theme.boss : g.bossOf[leg] < 2 && [rules.home(g).boss].flat().slice(0, 2); for (const k of [next || []].flat()) data.FOES[k]?.rig ? rigs.warm(k) : k === 'hydros' ? leviathan.warm() : S.giants.warm(k); if (next?.includes?.('fosa')) belly.warm(); if (next?.includes?.('goliath')) hangar.warm(); // its boss gets ready while the ship is on its way
+        const next = g.woken && !g.slain ? 'devourer' : L ? L.theme.boss : g.bossOf[leg] < 2 && [rules.home(g).boss].flat().slice(0, 2); for (const k of [next || []].flat()) data.FOES[k]?.rig ? rigs.warm(k) : k === 'hydros' ? leviathan.warm() : S.giants.warm(k); if (next?.includes?.('fosa')) belly.warm(); if (next?.includes?.('goliath')) hangar.warm(); mids.warm(L ? L.boss ? [] : data.midsOf(L.theme.art) : (rules.home(g).elites || []).filter(k => data.FOES[k].mid)); // its boss gets ready while the ship is on its way
         const wide = ((rules.gear(g, 'radar') || 1) - 1) * W / 2; for (let y = Math.floor((Y0 - wide) / 64); y <= (Y0 + H + wide) / 64; y++) for (let x = Math.floor((X0 - wide) / 64); x <= (X0 + W + wide) / 64; x++) if (x >= 0 && y >= 0 && x < WIDE$2) seen[y * WIDE$2 + x] = 1; square(); for (const c of [A, Nn, E]) c.clearRect(0, 0, W, H);
         if (moving) bank += (Math.max(-1, Math.min(1, p.vy / 52)) * (Math.abs(p.vx) > 35 ? 2 / 3 : 1) - bank) * (1 - Math.exp(-11 * dt)); const px = X(p.x), py = Y(p.y), alive = g.state !== 'over' && !(L?.down > 0); if (alive) { if (g.dark) { lamp(p.x, p.y, 210, [.9, .9, 1], g.dark); lamp(p.x + p.dir * 170, p.y, 250, [1.3, 1.25, 1.1], g.dark); } lamp(p.x + p.dir * 10, p.y, 130, [.34, .32, .32]); lamp(p.x - p.dir * 44, p.y, 74, [.3, .85, 1.5], .9 + Math.random() * .25); }
         let fury = null, glows = 0; const decor = g.world.decor[leg] || []; const prop = d => { if (!on(d.x, d.y, 90)) return; const s = S.decor[d.kind].frames, f = s[Math.floor(time * (S.decor[d.kind].fps || 7) + d.phase * s.length) % s.length], x = X(d.x) - f.w / 2, y = Y(d.y) - (d.side > 0 ? f.h - 1 : d.side < 0 ? 1 : f.h / 2 + Math.sin(time * .5 + d.phase * 6) * 5); stamp(f, x, y); const l = GLOW[d.kind]; if (l && glows++ < 8) lamp(d.x, Y0 + y + f.h * (d.side > 0 ? .45 : .6), l[3] || 90, l, FIRE[d.kind] ? .8 + Math.sin(time * 13 + d.phase * 9) * .12 + Math.sin(time * 31 + d.phase * 5) * .1 : .85 + Math.sin(time * 3 + d.phase * 9) * .2); if (FIRE[d.kind] && moving && Math.random() < .05) puff({ look: 'spark', x: d.x + (Math.random() - .5) * f.w * .5, y: Y0 + y + f.h * .3, vx: (Math.random() - .5) * 26, vy: -30 - Math.random() * 40, life: .9, c: FIRE[d.kind] }); }; arsenal.start(time, moving); arsenal.rifts(g); for (const d of decor) if (!d.side && !I) prop(d); if (I) I.kind === 'hangar' ? hangar.back(I, W, H, time, moving) : belly.back(I, time, moving); else if (L) { const P = S.stage(L.theme.art); if (P) { const city = g.world.lane.city && avenue, street = city && city.back(g, P, time), yard = L.theme.strip && strip; if (yard) yard.back(g, P, time); if (LIVES[L.theme.art]) fauna.back(LIVES[L.theme.art], { cam: X0, W, H, time, ship: alive ? [px, py] : null, z: R }); if (L.theme.sea) { fury = sea.breath(g, time); sea.back(g, time, moving); } if (street) city.cover(g, true); lane.under(g, P, time, moving); if (L.theme.sea) { if (L.boss?.m && !L.boss.gone) leviathan.body(g, L.boss, time, moving); sea.rubble(g, moving); } if (data.ROWS[L.theme.art]) { teeth.ready(data.ROWS[L.theme.art]); for (const f of g.foes) if (f.role === 'tooth' && !f.over && !f.gone && on(f.x0, f.y, 330)) teeth.draw(f, time); for (const o of g.world.jaws) if (o.fang && !(o.from > L.t)) teeth.draw(rules.fangNow(g, o), time); } if (L.theme.has.icicles) { ice.ready(L.theme.art); for (const f of g.foes) if (f.role === 'icicle' && !f.gone && on(f.x0, f.y0, 330)) ice.draw(f, time, moving); } if (street) city.cover(g, false); if (yard) { if (L.theme.bales) yard.bales(g, P); else queen.wall(g); yard.walls(g, P, time, moving, () => mist.draw(g, time, moving)); } else modules(g, P); if (city) city.inlays(g, time); if (street) city.street(g, P, time); if (data.ROWS[L.theme.art]) for (const f of g.foes) if (f.role === 'tooth' && f.over && !f.gone && on(f.x0, f.y, 330)) teeth.draw(f, time); if (L.theme.has.stalks) { stalks.ready(L.theme.art); for (const f of g.foes) if (f.role === 'stalk' && !f.gone && on(f.x0, f.y0, 330)) stalks.draw(f, time); } if (L.theme.has.stalks && data.STALK.habits[L.theme.art].includes('spit')) queen.drops(g, g.foes.filter(f => f.load > 0 && !f.gone).map(f => { const [x, y] = rules.limbs(f).at(-1); return [x, y, f.load]; })); if (L.theme.has.icicles) ice.bits(time, moving); lane.over(g, P, time, moving); if (L.theme.sea) sea.bubbles(g, time); } lane.fire(g, time, moving); } else { tiles(g); showDoors.under(g, time, moving, ground); overBack(g); snares(g, moving); } if (g.portals.some(o => o.lane)) S.stage(rules.themeFor(g.world.seed, rules.drifts(g.route)).art);
@@ -10944,9 +11481,9 @@ void main(){
         // The power of the ship while it lasts.
         if (g.special) { showPower(g, g.special, { px, py, time, W, moving }); showFleet(g, g.special, { px, py, time, W }); }
         if (g.decoy) { A.globalAlpha = Nn.globalAlpha = .5; sprite(S.ships[g.decoy.lure ? view.ship : 'phantom'].whole, 3, X(g.decoy.x), Y(g.decoy.y), p.dir); A.globalAlpha = Nn.globalAlpha = 1; ring(X(g.decoy.x), Y(g.decoy.y), 30, '#4dff9a', 1.5, 0, 1, .6, .6); }
-        if (!I) wreck(g, moving);
+        if (!I) wreck(g, moving); mids.pieces(dt, moving);
         for (const f of g.foes) {
-          if (f.kind === 'node' || f.kind === 'organ') continue; if (f.breed) { queen.bee(f, time); continue; } if (rules.isRig(f)) { rigs.body(g, f, time, moving); continue; } if (!on(f.x, f.y, info0(f))) continue; if (f === L?.boss || data.FOES[f.kind].machine) continue; if (f.kind === 'pillbox') { mantis.turret(g, f, time); continue; } if (f.m && f.kind === 'kryx') mantis.under(g, f, time, moving); else if (data.FOES[f.kind].boss && !L && acts.under(g, f, time, moving)) continue; if (rules.isPart(f)) { showPart(g, f, time, moving); continue; } if (f.kind === 'generator') { const x = X(f.x), y = Y(f.y); for (let i = 0; i < 3; i++) { const a = time * (i % 2 ? -0.5 : .7) + i * .3; ring(x, y, 26 + i * 6, i % 2 ? '#ffb23c' : '#ff5a3c', 2.5, ((a % 1) + 1) % 1, ((a % 1) + 1) % 1 + .45, 1, .9); } energy.burst('orange', x, y, 24 + Math.sin(time * 6) * 4, time, .8); block(x - 25, y - 46, 50, 5, INK); block(x - 24, y - 45, 48 * Math.max(0, f.hp / f.maxHp), 3, '#ff7a3c'); lamp(f.x, f.y, 150, [1.8, .8, .3]); } if (f.kind === 'keeper') { const x = X(f.x), y = Y(f.y); energy.burst('violet', x, y, 92 + Math.sin(time * 5) * 10, time * .6, .55); lamp(f.x, f.y, 260, [1.7, .3, 1.4]); if (moving && Math.random() < .7) puff({ look: 'veil', x: f.x - f.dir * 40 + (Math.random() - .5) * 50, y: f.y + (Math.random() - .5) * 50, r: 9 + Math.random() * 8, life: .8 }); } if (f.kind === 'rift') { const x = X(f.x), y = Y(f.y), k = f.shut ? .45 : 1; for (let i = 0; i < 16; i++) { const u = (time * (f.shut ? .3 : .9) + i / 16) % 1, a = i * 2.4 + (f.shut ? 0 : u * 4), q = (1 - u) * 60 * k + 8; line(E, x + Math.cos(a) * q * .6, y + Math.sin(a) * q, x + Math.cos(a) * (q + 9) * .6, y + Math.sin(a) * (q + 9), i % 2 ? '#c65cff' : '#ff9cf0', 1.8); } energy.burst('violet', x, y, 62 * k + Math.sin(time * 7) * 5, time * .8, f.shut ? .45 : .85); for (const [z, c] of [[1, '#ffffff'], [.62, '#12041f']]) for (const b of [A, E]) { b.fillStyle = c; b.beginPath(); b.ellipse(x, y, (f.shut ? 2 : 13) * z, 34 * z, .12, 0, 6.3); b.fill(); } if (f.shut) ring(x, y, 40, '#8a93c8', 2, 0, 1, 1, .7); if (f.flash > 0) energy.burst('rose', x, y, 50, time, .6); block(x - 27, y - 54, 54, 6, INK); block(x - 26, y - 53, 52 * Math.max(0, f.hp / f.maxHp), 4, f.shut ? '#8a93c8' : '#ff8af0'); lamp(f.x, f.y, 190, times([1.5, .5, 1.9], k)); continue; } if (f.kind === 'courier') { ring(X(f.x), Y(f.y), 30, '#ffc24a', 2, time % 1, time % 1 + .6, .8); energy.fire('gold', X(f.x) - f.dir * 17, Y(f.y), f.dir, f.puff < 0 ? 12 : 48, 6); lamp(f.x, f.y, 120, [1.7, 1.2, .3]); block(X(f.x) - 21, Y(f.y) - 26, 42, 5, INK); block(X(f.x) - 20, Y(f.y) - 25, 40 * Math.max(0, f.hp / f.maxHp), 3, '#ffc24a'); } if (f.kind === 'ace') { const x = X(f.x), y = Y(f.y); energy.fire('rose', x - f.dir * 32, y + 2, f.dir, 52, 7); ring(x, y, 42, '#ff5a7a', 1.6, time * .5 % 1, time * .5 % 1 + .4, .7); block(x - 25, y - 32, 50, 5, INK); block(x - 24, y - 31, 48 * Math.max(0, f.hp / f.maxHp), 3, '#ff5a7a'); lamp(f.x, f.y, 110, [1.6, .5, .8]); } if (f.convoy) { ring(X(f.x), Y(f.y), 34, '#ffc24a', 1.5, time % 1, time % 1 + .6, .7); lamp(f.x, f.y, 80, [1.5, 1.1, .3]); } if (f.asleep) ring(X(f.x), Y(f.y), data.FOES[f.kind].elite ? 80 : 44, '#ff5a3c', 1.5, 0, 1, .7, .35 + Math.sin(time * 4) * .2); if (f.goal && f.name) ring(X(f.x), Y(f.y), 74, '#ffcf6a', 2, time * .2 % 1, time * .2 % 1 + .3, .7); const giant = S.giants.has(f.kind) && (f.kind === 'goliath' && (f.form === 2 || f.bay > 0) ? 'goliath2' : f.kind), s = giant ? S.giants.get(giant) || { w: 400, h: 200 } : S[f.kind], x = X(f.x), y = Y(f.y), info = data.FOES[f.kind], rate = { kraken: 8, titan: 7, sentinel: 7, kryx: 7, heart: 10, devourer: f.dash > 0 ? 18 : 8, xiphos: f.dash > 0 ? 22 : 11, rock: 3, boulder: 2, virus: 3, spikeball: 3, spike: 2, emp: 2, crystalmine: 2, spore: 9 }[f.kind] || (s.alive ? 9.5 : 9), tall = info.boss || info.elite || f.kind === 'devourer'; if (f.kind === 'devourer') showBeast(f, x, y, s, moving); if (f.mark > 0 && (info.fixed || f.role === 'mine')) { const u = 1 - f.mark / .7; ring(x, y, 12 + u * 34, Math.floor(time * 16) % 2 ? '#ff4433' : '#ffb35a', 2, 0, 1, 1, .9); lamp(f.x, f.y, 90, [1.6, .4, .3]); } else if (f.mark > 0) { const n = 175, u = Math.floor(time * 14) % 2; line(E, x, y, x + Math.cos(f.a) * n, y + Math.sin(f.a) * n, u ? '#ff4433' : '#7a1a2c', 2); }
+          if (f.kind === 'node' || f.kind === 'organ') continue; if (data.FOES[f.kind].mid) { if (on(f.x, f.y, 520)) mids.draw(g, f, time, moving); continue; } if (f.breed) { queen.bee(f, time); continue; } if (rules.isRig(f)) { rigs.body(g, f, time, moving); continue; } if (!on(f.x, f.y, info0(f))) continue; if (f === L?.boss || data.FOES[f.kind].machine) continue; if (f.kind === 'pillbox') { mantis.turret(g, f, time); continue; } if (f.m && f.kind === 'kryx') mantis.under(g, f, time, moving); else if (data.FOES[f.kind].boss && !L && acts.under(g, f, time, moving)) continue; if (rules.isPart(f)) { showPart(g, f, time, moving); continue; } if (f.kind === 'generator') { const x = X(f.x), y = Y(f.y); for (let i = 0; i < 3; i++) { const a = time * (i % 2 ? -0.5 : .7) + i * .3; ring(x, y, 26 + i * 6, i % 2 ? '#ffb23c' : '#ff5a3c', 2.5, ((a % 1) + 1) % 1, ((a % 1) + 1) % 1 + .45, 1, .9); } energy.burst('orange', x, y, 24 + Math.sin(time * 6) * 4, time, .8); block(x - 25, y - 46, 50, 5, INK); block(x - 24, y - 45, 48 * Math.max(0, f.hp / f.maxHp), 3, '#ff7a3c'); lamp(f.x, f.y, 150, [1.8, .8, .3]); } if (f.kind === 'keeper') { const x = X(f.x), y = Y(f.y); energy.burst('violet', x, y, 92 + Math.sin(time * 5) * 10, time * .6, .55); lamp(f.x, f.y, 260, [1.7, .3, 1.4]); if (moving && Math.random() < .7) puff({ look: 'veil', x: f.x - f.dir * 40 + (Math.random() - .5) * 50, y: f.y + (Math.random() - .5) * 50, r: 9 + Math.random() * 8, life: .8 }); } if (f.kind === 'rift') { const x = X(f.x), y = Y(f.y), k = f.shut ? .45 : 1; for (let i = 0; i < 16; i++) { const u = (time * (f.shut ? .3 : .9) + i / 16) % 1, a = i * 2.4 + (f.shut ? 0 : u * 4), q = (1 - u) * 60 * k + 8; line(E, x + Math.cos(a) * q * .6, y + Math.sin(a) * q, x + Math.cos(a) * (q + 9) * .6, y + Math.sin(a) * (q + 9), i % 2 ? '#c65cff' : '#ff9cf0', 1.8); } energy.burst('violet', x, y, 62 * k + Math.sin(time * 7) * 5, time * .8, f.shut ? .45 : .85); for (const [z, c] of [[1, '#ffffff'], [.62, '#12041f']]) for (const b of [A, E]) { b.fillStyle = c; b.beginPath(); b.ellipse(x, y, (f.shut ? 2 : 13) * z, 34 * z, .12, 0, 6.3); b.fill(); } if (f.shut) ring(x, y, 40, '#8a93c8', 2, 0, 1, 1, .7); if (f.flash > 0) energy.burst('rose', x, y, 50, time, .6); block(x - 27, y - 54, 54, 6, INK); block(x - 26, y - 53, 52 * Math.max(0, f.hp / f.maxHp), 4, f.shut ? '#8a93c8' : '#ff8af0'); lamp(f.x, f.y, 190, times([1.5, .5, 1.9], k)); continue; } if (f.kind === 'courier') { ring(X(f.x), Y(f.y), 30, '#ffc24a', 2, time % 1, time % 1 + .6, .8); energy.fire('gold', X(f.x) - f.dir * 17, Y(f.y), f.dir, f.puff < 0 ? 12 : 48, 6); lamp(f.x, f.y, 120, [1.7, 1.2, .3]); block(X(f.x) - 21, Y(f.y) - 26, 42, 5, INK); block(X(f.x) - 20, Y(f.y) - 25, 40 * Math.max(0, f.hp / f.maxHp), 3, '#ffc24a'); } if (f.kind === 'ace') { const x = X(f.x), y = Y(f.y); energy.fire('rose', x - f.dir * 32, y + 2, f.dir, 52, 7); ring(x, y, 42, '#ff5a7a', 1.6, time * .5 % 1, time * .5 % 1 + .4, .7); block(x - 25, y - 32, 50, 5, INK); block(x - 24, y - 31, 48 * Math.max(0, f.hp / f.maxHp), 3, '#ff5a7a'); lamp(f.x, f.y, 110, [1.6, .5, .8]); } if (f.convoy) { ring(X(f.x), Y(f.y), 34, '#ffc24a', 1.5, time % 1, time % 1 + .6, .7); lamp(f.x, f.y, 80, [1.5, 1.1, .3]); } if (f.asleep) ring(X(f.x), Y(f.y), data.FOES[f.kind].elite ? 80 : 44, '#ff5a3c', 1.5, 0, 1, .7, .35 + Math.sin(time * 4) * .2); if (f.goal && f.name) ring(X(f.x), Y(f.y), 74, '#ffcf6a', 2, time * .2 % 1, time * .2 % 1 + .3, .7); const giant = S.giants.has(f.kind) && (f.kind === 'goliath' && (f.form === 2 || f.bay > 0) ? 'goliath2' : f.kind), s = giant ? S.giants.get(giant) || { w: 400, h: 200 } : S[f.kind], x = X(f.x), y = Y(f.y), info = data.FOES[f.kind], rate = { kraken: 8, titan: 7, sentinel: 7, kryx: 7, heart: 10, devourer: f.dash > 0 ? 18 : 8, xiphos: f.dash > 0 ? 22 : 11, rock: 3, boulder: 2, virus: 3, spikeball: 3, spike: 2, emp: 2, crystalmine: 2, spore: 9 }[f.kind] || (s.alive ? 9.5 : 9), tall = info.boss || info.elite || f.kind === 'devourer'; if (f.kind === 'devourer') showBeast(f, x, y, s, moving); if (f.mark > 0 && (info.fixed || f.role === 'mine')) { const u = 1 - f.mark / .7; ring(x, y, 12 + u * 34, Math.floor(time * 16) % 2 ? '#ff4433' : '#ffb35a', 2, 0, 1, 1, .9); lamp(f.x, f.y, 90, [1.6, .4, .3]); } else if (f.mark > 0) { const n = 175, u = Math.floor(time * 14) % 2; line(E, x, y, x + Math.cos(f.a) * n, y + Math.sin(f.a) * n, u ? '#ff4433' : '#7a1a2c', 2); }
           // What is about to shoot gathers light at its nose; what gives birth, in its belly.
           if (f.wind > 0 && info.size) { const u = 1 - f.wind / f.full, hue = { gold: 'gold', green: 'green', veil: 'violet' }[info.look] || 'orange', at = info.mind === 'mother' || info.mind === 'burst' || info.mind === 'mines' ? 0 : info.size[0] * .44; energy.burst(hue, x + f.dir * at, y, 5 + u * (at ? 9 : 17), time * 6, .5 + u * .4); lamp(f.x + f.dir * at, f.y, 40 + u * 40, info.veil ? [1.1, .4, 1.4] : [1.6, .8, .3]); }
           if (f.champ) { for (let i = 0; i < 3; i++) { const a = time * .4 + i / 3; ring(x, y, s.w * .58 + 4, '#ff5a3c', 1.6, a % 1, a % 1 + .2, .8, .9); } lamp(f.x, f.y, 70, [1.5, .4, .2]); } else if (!tall && !info.fixed) lamp(f.x, f.y - 16, 34, [.5, .5, .55]);

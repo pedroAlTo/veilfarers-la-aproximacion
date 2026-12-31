@@ -4,8 +4,8 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.63.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
-- Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con trece escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 96 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), los dos primeros capítulos del modo historia, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
+- **Versión 0.64.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con trece escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), 24 mid-bosses del autor repartidos por fases laterales y regiones (0.64.0), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 96 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), los dos primeros capítulos del modo historia, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
 ## Decisiones del autor
@@ -24,6 +24,7 @@ No se cambian sin que lo pida.
 - **La interfaz es el kit del autor** (`art/interfaz-kit/`): metal, cristal oscuro, cian para lo encendido y ámbar para lo elegido, igual fuera y dentro de la partida. Sigue sus ejemplos de menú, hangar, taller, mejoras, marcador y pausa. **Única excepción: la elección de objetos** (cartas azul, morada, dorada y diamante, con su ruleta) se queda como estaba. Lo pidió dos veces. Sustituye a los dos estilos de la 0.9.2 y la 0.10.
 - **Letras:** *Cinzel* en los títulos, *Michroma* en los botones y *Smooch Sans* en el resto. Smooch Sans sustituye a Sansation, que pidió antes.
 - **Fases laterales (0.63.0):** «las fases antiguas que ya tienen elementos nuevos, no las uses, puedes usar algunos elementos si no desentonan de calidad. Ten cuidado porque algunos de los viejos parecían achatados. Quiero mantener una coherencia con el estilo». Tentáculos enormes, «de vez en cuando, pero no abuses de ello». Al Leviatán, «zonas sin corrientes de agua de vez en cuando».
+- **Mid-bosses (0.64.0):** los 24 del autor, «para las fases laterales y normales», con sus ataques tal cual. Ver «Los mid-bosses del autor».
 - **Enemigos normales variados (0.63.0):** unos disparan y otros se lanzan; rutas y disparos distintos (perseguidores que se estrellan contra las paredes, zigzag, triples, minas…). Ver «Enemigos que vuelan y disparan de otra manera».
 - **La niebla, apagada (0.63.0):** «no hagas la niebla tan brillante». Vela, no luce, y va casi toda detrás de las naves.
 - **Salida siempre a la vista (0.62.0):** «siempre, desde cualquier sitio, se tiene que poder volver a la pantalla principal». Ver «Volver a la pantalla principal».
@@ -203,6 +204,46 @@ Mecánicas dictadas por el autor probándolos; aplicarlas tal cual y no añadir 
 - El efecto no actúa en el Slipstream, como las evoluciones; el daño extra sí.
 - Las naves que salen con el arma evolucionada tienen el efecto desde el principio.
 - Se explica en el hangar, al desbloquear la nave y en la carta de mejora. Primeros números: el autor los afinará.
+
+## Los mid-bosses del autor (0.64.0)
+
+«Te paso unos cuantos mid bosses para las fases laterales y normales» (`VeilFarers-Midboss.zip`): **24 naves y criaturas, dos por cada uno de los doce entornos**, con sus piezas, su coreografía y sus ataques. **Sus ataques y sus movimientos se han pasado tal cual:** comparados con sus propias funciones cada 0,0137 s, la diferencia es 0. No cambiar mecánicas ni tiempos sin que lo pida.
+
+| Entorno | Fase lateral y región | Primero | Segundo |
+|---|---|---|---|
+| 01 | Drowned Docks / Threshold Station | Kestrel (*Cernícalo*) | Castellan (*Alcaide*) |
+| 02 | The Undermine / Asteroid Belt | Sawset (*Triscador*) | Hawser (*Estacha*) |
+| 03 | The Gullet / Star-Eater y The Maw | Marrowsplitter (*Partemédulas*) | Vesicle (*Vesícula*) |
+| 04 | The Hollow Choir / Veil Storm | Silicate (*Silicato*) | Diapason (*Diapasón*) |
+| 05 | Glacier Throat / Crystal Hollow | Moraine (*Morrena*) | Rime (*Cencellada*) |
+| 06 | Solar Forge / Precursor Forge | Firebrand (*Tizón*) | Inductor (*Inductor*) |
+| 07 | The Overgrowth / Orbital Garden | Bramblemaw (*Zarzafauce*) | Sepal (*Sépalos*) |
+| 08 | The Eclipse Way / Eclipse Temple | Golden Ibis (*Ibis áureo*) | Antumbra (*Antumbra*) |
+| 09 | Amber Combs / Amber Hive | Prefect (*Prefecta*) | Mellifera (*Melífera*) |
+| 10 | Cold Storage / Data Vault | Custodian K (*Custodio K*) | Hexcode (*Hexacódigo*) |
+| 11 | Hydros Prime y Abyssal Trench / Abyssal Reef | Undertow (*Resaca*) | Nacreon (*Nacarón*) |
+| 12 | Red Wake / Ship Graveyard | Redoubt (*Reducto*) | Claimant (*Reclamante*) |
+
+**Un turno dura 6 s de su reloj:** se coloca, avisa (líneas que parpadean o círculos), ataca y, solo después, **abre su punto débil**. El casco recibe la mitad del golpe y el punto débil 2,8 veces (5,6 veces más, como en su prueba). **Sin círculo dorado sobre el punto débil**, que su demo sí lleva: se ilumina al golpearlo, como pidió para los jefes.
+
+- **Fases laterales:** dos en cada una, el primero a mitad de camino del que había y el segundo donde estaba el cañonero (`LANE.mid.from`). La corriente casi se para mientras están. Aguantan seis turnos (unos 45 s); si no caen, se van sin premio. Donde esperan, el suelo y el techo están bajos (`still` en `strip.js`) y no hay máquinas al empezar (`keep`).
+- **Regiones normales:** entre los élites de su región, **sin quitar a ninguno de los que había**. Salen en las emboscadas, de guardia en las puertas y en las cacerías. Buscan sitio a la altura de la nave, por cualquiera de los dos lados, y despliegan ahí su escenario: ni ellos ni sus disparos entran en las paredes (`rooms` y `band`). Nunca llegan dos por sorpresa a la vez. Las salas secretas siguen como estaban.
+- **Modo historia:** en sus regiones no salen por sorteo, porque sus encuentros están escritos.
+
+**Dónde**
+- `src/rules/mid-pose.js` (movimiento) y `src/rules/mid-acts.js` (ataques): los del autor. `src/rules/midboss.js`: los mete en el juego (sitio, paredes, daño, casco, región o lateral).
+- `src/data/midbosses.js`: `MID` tiene todos los números que se pueden afinar (tamaño, ritmo, daño, turnos, distancia); `MIDS`, nombre, color, rayo y sonido de cada uno.
+- `src/draw/mid-show.js`: piezas, rayos y luces. Al caer se despiezan y arden.
+- Piezas: `python3 -I scripts/midboss.py <carpeta del paquete>` (unos 15 s) escribe `src/art/giants/mid-NN.webp`, `src/art/previews/midNN.webp` y `src/data/midboss-frames.js`.
+- *Developer → Boss → Mid-bosses*: los 24, y *Where* elige la fase lateral o la región. Pruebas en `tests/midboss.test.js`.
+
+**Decisiones mías, por confirmar**
+- **El reloj va al 72 %** (`MID.pace`), y además sigue a la velocidad de la nave como el de los jefes: la nave de su prueba corre casi el triple que las del juego. Con las naves más lentas queda siempre sitio libre en todos los ataques (medido).
+- Los nombres en inglés; los suyos, en español, están en la tabla.
+- El *Iron Gunship* deja las fases laterales y pasa a ser élite de Threshold y del cementerio.
+- En *The Gullet*, algunas bocas tienen 5 o 6 dientes en vez de 8 (`TOOTH.few`): con el terreno bajo de los dos combates no cabían las cinco. En *Solar Forge* hay una lengua de fuego menos de media.
+- **Dos fallos viejos corregidos:** la avenida del eclipse barajaba su propia lista de barrios y el mismo número de partida daba mapas distintos; y dos cañones podían nacer casi encima uno de otro ante un monumento (`guests` en `seat`).
+- **No confundir** `f.mid` de estos con el de los dientes y el Leviatán, que es otra cosa: se pregunta por `FOES[f.kind].mid` o `f.way === 'mid'`.
 
 ## Sin fases laterales viejas (0.63.0)
 
@@ -746,6 +787,7 @@ El autor: «podemos usar estos elementos en las zonas normales también?», «Po
 - **Arreglo:** `square()` en `src/draw/view.js` fija escala y estado de los tres al empezar cada imagen; con `contextrestored` se repintan los trozos del mapa. No volver a poner nada de esto solo en `resize`.
 
 ## Modo desarrollador y amenaza (0.29.0)
+- **Mid-bosses (0.64.0):** al final de la pestaña *Boss*; *Where* elige fase lateral o región (`MIDDLES`, `plan.where`).
 - **Fases (0.38.3):** pestaña *Stages*, junto a *Boss*: las 13 laterales (cada una con su aspecto) y todas las regiones normales, secretas incluidas, desde su comienzo (`PHASES`). En las laterales, *Begin at* permite empezar al principio, a un cuarto, a la mitad o a tres cuartos (`STARTS`); lo que queda atrás se quita. Se juegan enteras, con su jefe al final, y con las mismas opciones de nave, nivel y equipo.
 - **Dónde:** botón *Developer* de la portada (junto a *Reset progress*; los dos se quitarán antes de vender). Pantalla en `src/screens/developer.js`, reglas en `src/rules/trial.js`, pruebas en `tests/trial.test.js`.
 - **Qué permite:** elegir jefe (`RIVALS`: los de región, los 13 del Slipstream, el Devorador, o ninguno), cualquier nave aunque esté bloqueada, y nivel de cada arma, módulo, arma evolucionada, evolución y amplificador (cada pulsación sube uno; tras el último, vuelve a cero). Una evolución trae sus piezas. *Random kit* sube la nave nivel a nivel con las ofertas del propio juego. Condiciones: regiones ya pasadas, minuto, nivel, taller (nada, el tuyo, entero), arma y misiles en el Slipstream, y si la nave puede morir (`g.safe`: recibe los golpes, pero al llegar a cero se rellena).
@@ -1264,6 +1306,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 
 - En la 0.53.0: las cinco fases en navegador comparadas con los visores del autor (forma y color), sus salas de jefe, la rotura de un carámbano, las llamas, y el juego terminado abierto con doble clic; dibujarlas cuesta menos que *The Gullet*, que no ha cambiado. Los 51 grupos de pruebas. Sin comprobar: partida a mano, tarjeta gráfica real y sonidos de oído.
 - En la 0.55.0: las tres fases del Leviatán, el aliento dentro y fuera de la burbuja, el cruce, la sombra del fondo, la muerte y las corrientes del camino, en navegador; el juego terminado abierto con doble clic. 53 archivos de pruebas, 358 pruebas. El piloto automático llega al jefe en 2 de 8 partidas: las corrientes lo estrellan más que antes (el piloto no es un jugador).
+- En la 0.64.0: los 24 mid-bosses en su fase lateral y 12 en su región, en navegador; dos cayendo por piezas; la pantalla *Developer* y un combate empezado desde ella con el juego terminado abierto con doble clic. En cada turno de los 24 hay siempre sitio donde no dan, con una nave normal y con una lenta (medido). 61 ficheros de pruebas. Sin comprobar: partida a mano, tarjeta gráfica real y sonidos de oído.
 - En la 0.63.0: las tres fases rehechas en varios tramos y en la sala de su jefe; neblina, polvo, lava, reflejos, luciérnagas, bandada y bancos de peces; corrientes con huecos; un disparo perseguidor y una mina; una región normal con los vuelos nuevos, en navegador. 60 ficheros y 409 pruebas. Con el piloto automático la dificultad queda igual o algo más alta. Sin comprobar: partida a mano y fluidez en una tarjeta gráfica real.
 - En la 0.62.0: ida y vuelta desde cada pantalla en navegador (portada, hangar, taller, colección, regiones, historia, mejoras, pausa y las pantallas que se abren desde ella, final, clásico sin firmar, taller de Tikka y diario); 59 ficheros y 400 pruebas.
 - En la 0.61.2: la nave *Reverie* / *Ensoñación* en el hangar del juego terminado, en los dos idiomas; 58 ficheros y 398 pruebas.
@@ -1278,6 +1321,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 
 ## Pendiente
 
+- **Evaluar la 0.64.0 con el autor:** el ritmo de los mid-bosses (`MID.pace`), su vida (`first` y `second` en `FLIERS`; `hp` en `MID_FOES`), el daño, cuántos por fase y los nombres en inglés.
 - **Evaluar la 0.63.0 con el autor:** si las tres fases recoloreadas le valen o prefiere mandar dibujos propios; el reparto de vuelos y disparos (`MIX`, `HABITS`); la densidad de la neblina (`LOOKS`); los huecos de las corrientes.
 - **Evaluar la 0.59.0 con el autor:** el reparto de tiers de las naves, la fuerza de *Umbra* (`SPINES`), y las voces y el volumen de los pitidos, que nadie ha escuchado aún.
 - **Evaluar la 0.55.0 con el autor:** lo que frenan y empujan las corrientes (`CURRENT.rush`), el Leviatán entero (`src/data/leviathan.js`).

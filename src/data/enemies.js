@@ -1,4 +1,5 @@
 import { BESTIARY } from './bestiary.js';
+import { MID_FOES } from './midbosses.js';
 // Threat: enemies grow stronger with the clock. One level every THREAT seconds.
 export const THREAT = 45, REGION_TIME = 150; // strength that a region adds, in seconds of this clock
 // The regions are mazes and take longer than that: the clock of the enemies goes this much slower than that of the run.
@@ -29,7 +30,7 @@ export const BLOW = 1.5, CELL = 26, TRAPPED = .5;
 // Sentinel: seconds between hourglasses, until the sand falls, dazed when it breaks, and what it wins over what it had. Heart: what each artery mends in a second.
 export const WEAK = { share: { pillbox: .04, pylon: .04, plate: .035, scrap: .02, tentacle: .04, mirror: .06, hourglass: .045, sphere: .025, artery: .03 }, open: 9, stun: 1.6, shut: 6, gape: 6.5, snap: 1.2, chest: [2, 7, 54, 34], inside: 2, outside: .12, front: .25, back: 1.5, rear: .8, bare: .45, scrap: 10, gain: .035, glass: 11, fall: 8, daze: 4.5, rewind: .03, mend: .0025 };
 export const FOES = {
-  ...BESTIARY,
+  ...BESTIARY, ...MID_FOES,
   // Machines: the station and the belt.
   scout: { hp: 7, r: 8, dmg: 7, speed: 46, xp: 1, mind: 'brood' }, wasp: { hp: 15, r: 9, dmg: 9, speed: 72, xp: 2, mind: 'spurt' }, blade: { hp: 11, r: 11, dmg: 10, speed: 104, xp: 1, mind: 'dart', group: 3 },
   ironclad: { hp: 40, r: 14, dmg: 11, speed: 46, xp: 3, mind: 'gunship', gun: { n: 2, fan: .14, v: 104, wait: 2.5, gap: 170 } }, stalker: { hp: 62, r: 13, dmg: 13, speed: 62, xp: 5, mind: 'gunship', gun: { n: 3, fan: .2, v: 122, wait: 2.3, way: 'zig', gap: 150 } },

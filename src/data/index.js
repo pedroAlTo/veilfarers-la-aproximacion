@@ -4,6 +4,7 @@ export * from './modes.js';
 export * from './weapons.js';
 export * from './modules.js';
 export * from './bestiary.js';
+export * from './midbosses.js';
 export * from './enemies.js';
 export * from './regions.js';
 export * from './style.js';
