@@ -1,11 +1,12 @@
 // The heart of The Gullet when its keeper has fallen, as the author asked: the way on is open, and the ship may leave and spare the beast, or shoot at its heart until it dies. Then one more portal opens, where the heart was.
-// Nothing says so, and nothing attacks any more: it goes on beating, it lights up with each hit and it beats faster the less it has left. Its numbers are in data/gullet.js (HEART).
+// Nothing says so, and nothing attacks any more: it goes on beating, it lights up with each hit and it beats faster the less it has left; and each hit shakes everything and makes bones and flesh fall from the ceiling (lane-scraps.js). Its numbers are in data/gullet.js (HEART).
 //   `L.heart`: its place among the foes, so that whatever the ship fires knows how to find it. `clock`: that of its beat, in the seconds of the viewer. `dying`: from 0 to 1 while it goes; `gone` after that. `g.world.lane.life`: 1 while the beast lives; everything that sways slows down with it.
 import { HEART as H, KEEPER, THEMES, STAGE, FLESH } from '../data/index.js';
 import { CELL, LEGS } from './world.js';
 import { tall } from './gullet.js';
 import { emit } from './game.js';
 import { add, wake, CY } from './lane.js';
+import { loosen } from './lane-scraps.js';
 const { floor, min, abs, sin } = Math, luck = n => { const v = sin(n * 91.7 + 4.3) * 43758.5453; return v - floor(v); };
 export const heartOf = L => L?.heart && !L.heart.gone ? L.heart : null;
 // Whether the ship has something to shoot at.
@@ -18,7 +19,7 @@ export function bare(g, keeper) {
 // Whether something is on it. It is as solid as the ground, and what is under its crest is the heart down to the floor that was there without it.
 const on = (g, x, y) => { const w = g.world.lane, o = w.heart, c = floor((x - w.x0) / CELL), up = w.top + w.high * CELL - y; return abs(x - w.x0 - o.at) < o.wide / 2 && up <= w.line[1][c] && up >= o.under[c]; };
 export const meetsHeart = (g, f, { x, y, r = 0 }) => !f.dying && [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([a, b]) => on(g, x + a, y + b));
-export function hurtHeart(g, f, dmg) { if (f.dying) return false; f.hp -= dmg; f.flash = .08; if (f.hp <= 0) { f.hp = 0; f.dying = 1e-6; } return true; }
+export function hurtHeart(g, f, dmg) { if (f.dying) return false; f.hp -= dmg; f.flash = .08; loosen(g, f.x, f.y, min(1, dmg / f.maxHp / H.hard)); if (f.hp <= 0) { f.hp = 0; f.dying = 1e-6; } return true; }
 export const lifeOf = f => f.gone ? 0 : f.dying ? (1 - f.dying) ** 2 : 1;
 export function stepHeart(g, dt) {
   const f = g.lane.heart, was = f.clock, lost = 1 - f.hp / f.maxHp; f.t += dt; f.flash -= dt; f.clock += dt * f.pace * (1 + H.rush * lost) * lifeOf(f);

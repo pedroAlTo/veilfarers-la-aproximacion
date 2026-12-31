@@ -19,6 +19,7 @@ export const FLESH = {
 export const KEEPER = { at: [1206, 439], hold: [[1368, -46], [1319, 1005]], links: 4, k: .5, maw: 118, fan: { n: 5, apart: .25, v: 187, r: 5 }, beat: [1, 1.25, 1.5], share: [.66, .33], come: 1.8, pace: .85 };
 // That heart once Systole has fallen, as the author asked: it goes on beating, and the ship leaves and spares it or shoots at it until the beast dies (rules/lane-heart.js). `life`: what it holds, in parts of what its keeper held. `rush`: how much faster it beats at its last. `die`: seconds that it takes to go,
 // with explosions as those of a boss (WRECK): `every`, from the first ones to the last, and their `size`. `to`: the stage behind the portal that opens where it was.
-export const HEART = { life: .15, rush: 1.2, die: 4.6, every: [.42, .09], size: [9, 26], to: 'craw' };
+// Each blow to it shakes the whole screen, `shake`, from the least one to the one that takes `hard` of its life, and makes `scraps` fall from the ceiling (rules/lane-scraps.js): `bits` small ones with each blow, or twice as many, and a large one, at least `every` seconds apart, that trembles `wait` seconds first. `r`, `bit`: their sizes; `g`, `top`: how they fall; `most`: how many there are at once.
+export const HEART = { life: .15, rush: 1.2, die: 4.6, every: [.42, .09], size: [9, 26], to: 'craw', shake: [11, 19], hard: .05, scraps: { bits: 2, every: .34, wait: .5, r: [20, 35], bit: [6, 12], g: 560, top: 640, most: 48 } };
 // One boss in two places: what the second one is made of, and what beating it counts as.
 export const TWIN = { ventricle: 'sistole' }; for (const [kind, of] of Object.entries(TWIN)) RIG[kind] = RIG[of];

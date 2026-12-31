@@ -30,8 +30,9 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
   // The effects: recorded sounds, and which ones each event uses. The list is data/sounds.json, made to be changed: docs/sonidos is a page to hear them
   // all and choose others. Each event is a list of layers that sound together:
   // [file or takes, volume, pitch, seconds that sound (0: all), how much the pitch changes each time, seconds it waits]
-  // Some events sound different depending on what has happened: `event:kind` in the list.
-  const KIND = { letter: e => e.who, current: e => !e.fast && 'slow', spin: e => e.rare && 'rare', burst: e => e.look === 'bolt' && 'bolt', item: e => e.kind === 'credit' && 'credit', drip: e => e.hit && 'hit', levelup: e => e.tier === 3 && 'diamond', land: e => String(e.tier || 0), unveil: e => !e.ship && 'wreck', inside: e => e.kind === 'hangar' && 'hangar', clamp: e => e.look !== 'grip' && 'plant', blockfall: e => e.look === 'vine' && 'vine', icecrack: e => e.skin === 'lava' && 'lava', loose: e => e.skin === 'lava' && 'lava', shatter: e => e.skin === 'lava' && 'lava' };
+  // Some events sound different depending on what has happened: `event:kind` in the list. What hangs from a ceiling breaks as what it is made of: only ice and crystal sound as glass.
+  const STONE = { lava: 'lava', rock: 'rock' };
+  const KIND = { letter: e => e.who, current: e => !e.fast && 'slow', spin: e => e.rare && 'rare', burst: e => e.look === 'bolt' && 'bolt', item: e => e.kind === 'credit' && 'credit', drip: e => e.hit && 'hit', levelup: e => e.tier === 3 && 'diamond', land: e => String(e.tier || 0), unveil: e => !e.ship && 'wreck', inside: e => e.kind === 'hangar' && 'hangar', clamp: e => e.look !== 'grip' && 'plant', blockfall: e => e.look === 'vine' && 'vine', icecrack: e => STONE[e.skin], loose: e => STONE[e.skin], shatter: e => STONE[e.skin], scrapfall: e => e.big ? e.kind === 'bone' && 'bone' : 'bit' };
   const keyOf = e => { const k = KIND[e.type]?.(e); return k ? `${e.type}:${k}` : e.type; };
   // And some change with a number of theirs: the smaller the blast, the higher and the shorter; crystals go up a scale; the roulette rises; each letter has a height of its own. [volume, pitch, seconds]
   const SCALE = [1, 1.122, 1.26, 1.498]; let note = 0;
@@ -97,7 +98,7 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
       sampler = createSampler(ctx, master); tap = new Context(); desk = tap.createGain(); desk.connect(tap.destination); click = createSampler(tap, desk, PRESS); mix();
     }
     data.retune(config().music); globalThis.addEventListener?.('focus', () => reread().then(fresh => { if (!fresh) return; data.retune(config().music); sampler?.read(); click?.read(); }));
-    const last = {}, GAP = { fell: .1, stalk: .6, ember: .15, called: .5, rattle: .075, shot: .06, hull: .1, crash: .12, drip: .08, xp: .045, boom: .04, block: .06, blast: .06, item: .05, crumble: .05, arc: .1, burst: .07, cores: .12, slash: .1, pulsing: .12, reflect: .1, courier: 1 };
+    const last = {}, GAP = { fell: .1, stalk: .6, ember: .15, called: .5, rattle: .075, shot: .06, hull: .1, crash: .12, drip: .08, xp: .045, boom: .04, block: .06, blast: .06, item: .05, crumble: .05, arc: .1, burst: .07, cores: .12, slash: .1, pulsing: .12, reflect: .1, courier: 1, throb: .1, scrapfall: .06 };
     return {
       start, play(e) { if (PRESS.has(e.type)) { if (click && tap.state === 'running') click(e); return; } if (!ctx || ctx.state !== 'running' ) return; const now = ctx.currentTime; if (now - (last[e.type] ?? -1) < (GAP[e.type] || 0)) return; last[e.type] = now; sampler(e); },
       music, pause() { ctx?.suspend(); music.hold(true); }, resume() { ctx?.resume(); music.hold(false); },

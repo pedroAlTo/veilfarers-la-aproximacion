@@ -1155,6 +1155,9 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
       guard: {"skull":"AAAAAAAAAAAAAD8AAAAAAPwAAAAAAfgAAAAAB/AAAAAA7+AAAAAP/+/gAAA////wAAB///94AAD////YAAH////sAAP////MAAP////sAAf////2AAf////+AB/////+AB/////8AD/////+AH/////+AH/////+AP/////+AP//////AP//////Af/////+Af/////8A//////8B//////8D//////8D//////8H//////8P//////sf//////of//////gf//////4f///f//4f//8P4/4f/+oHwfw/9soAABw/9gAAAAw/JgAAAAgfJgAAAAAXIAAAAAAGAAAAAAAGAAAAAAACAAAAAAACAAAAAAACAAAAAAAAAAAAAAA","jaw":"AAAAAAAAAAAAAABgAAAAAAHwAAAAAAH4AAAAAAP8AAAAAAP8AAAAAAP+AAAAAAP+AAAAAAP+AAAAAAP+CAAAAAf+CAAAAAf/GAAAAAf/EAAAAA//EQAAAA//EQAABB//MwAABD/+MwAAJH/+MwCAL//+MwGBL//+OyGpP//+PyGpP//8P2Ht///4P2nv///4P2v////4P2v////4f+v////wf//////wf//////wf//////wf//////gf//////Af/////+Af/////8A//////4A//////4Af/////wAf////4AAP//8+AAAP//4AAAAH//wAAAAH8fwAAAAD4PgAAAADwDAAAAABwAAAAAABwAAAAAAAwAAAAAAAAAAAAAA"} },
   };
 
+  // The bones and the lumps of flesh that fall from the ceiling of The Gullet (scripts/scraps.py): do not edit. Where each one is in escombros.webp: [x, y, width, height].
+  const SCRAPS = {bone: [[0, 0, 210, 127], [214, 0, 77, 210], [295, 0, 205, 210], [504, 0, 185, 190], [693, 0, 152, 210], [0, 214, 204, 209], [208, 214, 184, 111], [396, 214, 139, 210]], flesh: [[539, 214, 131, 210], [674, 214, 208, 210], [0, 428, 210, 152], [214, 428, 210, 155], [428, 428, 210, 103], [642, 428, 198, 170], [844, 428, 168, 210], [0, 642, 194, 188]]};
+
   // Written by scripts/rigs.py from the author's kit: size, pivot and points of each piece, in pixels of its picture. `k`: units for each of those pixels, at most.
   const RIG = {
     bastion: {"pieces":{"body":{"w":575,"h":623,"k":0.5,"at":[287.5,311.5],"socket":[290,415]},"door":{"w":203,"h":418,"k":0.5,"at":[101,412]},"port":{"w":304,"h":296,"k":0.2632,"at":[152,148]},"core":{"w":215,"h":217,"k":0.3041,"at":[107.5,108.5]},"weapon":{"w":281,"h":180,"k":0.3843,"at":[239,96],"tip":[4,92],"muzzles":[[18,56],[18,129]]},"truss":{"w":424,"h":161,"k":0.3538,"at":[212,80.5]}}},
@@ -1190,7 +1193,8 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   const KEEPER = { at: [1206, 439], hold: [[1368, -46], [1319, 1005]], links: 4, k: .5, fan: { n: 5, apart: .25, v: 187, r: 5 }, beat: [1, 1.25, 1.5], share: [.66, .33], come: 1.8, pace: .85 };
   // That heart once Systole has fallen, as the author asked: it goes on beating, and the ship leaves and spares it or shoots at it until the beast dies (rules/lane-heart.js). `life`: what it holds, in parts of what its keeper held. `rush`: how much faster it beats at its last. `die`: seconds that it takes to go,
   // with explosions as those of a boss (WRECK): `every`, from the first ones to the last, and their `size`. `to`: the stage behind the portal that opens where it was.
-  const HEART = { life: .15, rush: 1.2, die: 4.6, every: [.42, .09], size: [9, 26], to: 'craw' };
+  // Each blow to it shakes the whole screen, `shake`, from the least one to the one that takes `hard` of its life, and makes `scraps` fall from the ceiling (rules/lane-scraps.js): `bits` small ones with each blow, or twice as many, and a large one, at least `every` seconds apart, that trembles `wait` seconds first. `r`, `bit`: their sizes; `g`, `top`: how they fall; `most`: how many there are at once.
+  const HEART = { life: .15, rush: 1.2, die: 4.6, every: [.42, .09], size: [9, 26], to: 'craw', shake: [11, 19], hard: .05, scraps: { bits: 2, every: .34, wait: .5, r: [20, 35], bit: [6, 12], g: 560, top: 640, most: 48 } };
   // One boss in two places: what the second one is made of, and what beating it counts as.
   const TWIN = { ventricle: 'sistole' }; for (const [kind, of] of Object.entries(TWIN)) RIG[kind] = RIG[of];
 
@@ -2385,6 +2389,12 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   "icecrack:lava": [["golpe_roca",0.3,0.8,0,0.12]],
   "loose:lava": [["golpe_roca",0.4,0.55]],
   "shatter:lava": [["exp_escombros",0.35,1.1,1.2,0.12],["golpe_roca",0.3,0.7,0,0.15]],
+  "icecrack:rock": [["roca_rota",0.4,1.15,0.34,0.1]],
+  "loose:rock": [["roca_rota",0.42,0.7,0,0.08]],
+  "shatter:rock": [["roca_rota",0.75,1,0,0.12],["golpe_roca",0.2,0.6,0,0.15]],
+  "throb": [["golpe_viscoso",0.5,0.45,0,0.08],["boom",0.34,0.5,0.7,0.06]],
+  "scrapfall": [["golpe_viscoso",0.34,0.85,0,0.15]],
+  "scrapfall:bone": [["golpe_roca",0.3,1.35,0,0.15],["golpe_viscoso",0.16,1.1,0,0.1]],
   "toothdown": [["golpe_viscoso",0.4,0.8,0,0.12]],
   "toothwarn": [["scratch_003",0.2,0.45,0,0.15]],
   "toothsnap": [["golpe_roca",0.45,1.25,0,0.1],["clank",0.25,0.7,0.4]],
@@ -2635,6 +2645,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   exports.ROOTS = ROOTS;
   exports.ROWS = ROWS;
   exports.SAW = SAW;
+  exports.SCRAPS = SCRAPS;
   exports.SCRIPT = SCRIPT;
   exports.SECRET = SECRET;
   exports.SECRETS = SECRETS;

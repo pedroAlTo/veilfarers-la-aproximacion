@@ -24,6 +24,7 @@ import { nova as usePower, frozen } from './game.js';
 import { gain, downed, squad, thrifty, broken, holds, chief, swift, cleared, wayOn, unpack } from './classic.js';
 import { midLane, meetsMid, felt } from './midboss.js';
 import { engaged, bare, stepHeart, meetsHeart, hurtHeart } from './lane-heart.js';
+import { stepScraps } from './lane-scraps.js';
 import { NEW, gun, whom, crew, aloft } from './lane-ways.js';
 import { steer, intercept, fizzle } from './shots.js';
 import { release, guide, burst, stepCharged } from './lane-shots.js';
@@ -137,7 +138,7 @@ export function finish(g, f) {
 // ── The ship ───────────────────────────────────────────────────────────────────────────────
 // The shield takes one blow, whatever it is, and is gone until it comes back. Then each blow takes its part of the hull, and with no hull left that ship is lost: the next one comes with half of its pieces.
 export function strikeShip(g, share, why) {
-  const p = g.player, L = g.lane; if (p.inv > 0 || L.down > 0 || L.done) return false; const W = worth(g); if (L.guard > 0) { if (L.guard-- >= W.hits) L.back = W.mend; p.inv = LANE.pause; emit(g, 'shield', { x: p.x, y: p.y, out: !L.guard }); return true; }
+  const p = g.player, L = g.lane; if (p.inv > 0 || L.down > 0 || L.done && why !== 'scrap') return false; const W = worth(g); if (L.guard > 0) { if (L.guard-- >= W.hits) L.back = W.mend; p.inv = LANE.pause; emit(g, 'shield', { x: p.x, y: p.y, out: !L.guard }); return true; }
   if (g.classic) share = 1; else if (share < 1) share *= W.bears * rough(g);
   p.hull -= stats(g).hull * share; if (g.safe && p.hull <= .5) p.hull = stats(g).hull; if (p.hull > .5) { p.inv = LANE.pause; emit(g, 'hull', { x: p.x, y: p.y, why, amount: stats(g).hull * share }); return true; }
   p.hull = 0; L.lives--; L.fell++; lose(g); broken(g); L.charge = 0; L.round = 0; L.queue.length = L.rays.length = 0; L.down = LANE.down; calm(L); p.inv = LANE.down + LANE.safe; p.vx = p.vy = 0; for (const b of g.bullets) b.gone = true;
@@ -164,7 +165,7 @@ function fly(g, ask, dt) {
   // Caught between a wall and the edge of the screen: it goes to the nearest free place.
   if (p.x < left(g) + 34) { p.x = left(g) + 34; if (boxHits(g.world, p.x, p.y, 17, 6)) { plough(g, p.x, p.y); smash(g); for (let d = 0; d < HALF * 2; d += 4) { const at = [p.y - d, p.y + d].find(q => Math.abs(q - CY) < HALF && !boxHits(g.world, p.x, q, 19, 8)); if (at != null) { p.y = at; p.inv = Math.max(p.inv, 1.2); break; } } } }
   if (Math.hypot(p.vx, p.vy) > 20 || !L.trail.length) { L.trail.unshift([p.x - L.x, p.y]); L.trail.length = Math.min(L.trail.length, (LANE.option.most + 1) * LANE.option.gap + 2); }
-  if (L.guard < W.hits && !L.done && (L.back -= dt) <= 0) { L.guard++; L.back = W.mend; emit(g, 'recharge'); }
+  if (L.guard < W.hits && engaged(L) && (L.back -= dt) <= 0) { L.guard++; L.back = W.mend; emit(g, 'recharge'); }
   const s = stats(g); if (s.regen && !(L.down > 0)) mend(g, Math.min(LANE.aboard.mend, s.regen) * dt); p.trail.unshift([p.x, p.y]); if (p.trail.length > 90) p.trail.length = 90;
 }
 // Over the avenue nothing that flies goes into the ground: it follows it.
@@ -172,7 +173,7 @@ const OPEN = { aside: 96, over: 8, apart: 100 }, over = (g, o, r) => { const y =
 export function stepLane(g, ask, dt) {
   const L = g.lane, p = g.player; if (g.pending.length) { openShop(g); return g; } sleep(g); const pace = tempo((LANE.speed + LANE.faster * lv(g, 'speed')) * worth(g).speed, FAIR.lane), beat = g.tempo = L.boss && !L.done ? pace : 1; L.t += dt * pace; g.world.lane.t = L.heart ? g.world.lane.t + dt * pace * (g.world.lane.life ?? 1) : L.t; g.away += dt; g.doom += dt; // What stands on the way always goes at the pace of the ship; who flies, only while there is a boss. The clocks of the run wait.
   if (L.down > 0) { reborn(g, dt); if (g.lane !== L || g.state === 'over') return g; }
-  if (L.done) { const on = engaged(L); if (on && ask.power) usePower(g); fly(g, ask, dt); if (on) { shoot(g, dt, ask); stepAboard(g, dt, L.open > 0 || L.round > 0); stepShots(g, dt); stepHeart(g, dt); } if (g.classic) gather(g, dt); stepPortals(g, dt); tidy(g); return g; } // with the heart of the beast in front the ship can still fire
+  if (L.done) { const on = engaged(L), up = !(L.down > 0); if (on && up && ask.power) usePower(g); if (up) fly(g, ask, dt); else if (g.special) g.special = g.decoy = null; if (on) { if (up) { shoot(g, dt, ask); stepAboard(g, dt, L.open > 0 || L.round > 0); } stepShots(g, dt); stepHeart(g, dt); } stepScraps(g, dt, on); if (g.lane !== L) return g; if (g.classic) gather(g, dt); stepPortals(g, dt); tidy(g); return g; } // with the heart of the beast in front the ship can still fire
   const mid = g.foes.some(f => f.way === 'mid' && !f.mid?.leaves), stop = X0 + LANE.stop * TILE, goal = L.x >= stop ? 0 : mid ? LANE.scroll * LANE.mid.slow : LANE.scroll; L.scroll += (goal - L.scroll) * Math.min(1, dt * 2.4); if (L.x >= stop) L.scroll = 0; L.x += L.scroll * dt;
   for (const [i, x] of g.world.growths.entries()) if (x + 190 < right(g)) { g.world.growths.splice(i, 1); g.items.push({ x: x + 190, y: (ground(g.world, x + 190, -1) + ground(g.world, x + 190, 1)) / 2, ...(g.classic ? { kind: 'power', ...nextCapsule(g) } : { kind: 'repair' }), value: 1, t: 0, lane: true }); break; }
   while (L.next < SCRIPT.length && X0 + SCRIPT[L.next].at * TILE < right(g) + 30) enter(g, SCRIPT[L.next++]); if (L.x >= stop && !L.boss) bringBoss(g);

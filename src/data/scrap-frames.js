@@ -1,0 +1,2 @@
+// The bones and the lumps of flesh that fall from the ceiling of The Gullet (scripts/scraps.py): do not edit. Where each one is in escombros.webp: [x, y, width, height].
+export const SCRAPS = {bone: [[0, 0, 210, 127], [214, 0, 77, 210], [295, 0, 205, 210], [504, 0, 185, 190], [693, 0, 152, 210], [0, 214, 204, 209], [208, 214, 184, 111], [396, 214, 139, 210]], flesh: [[539, 214, 131, 210], [674, 214, 208, 210], [0, 428, 210, 152], [214, 428, 210, 155], [428, 428, 210, 103], [642, 428, 198, 170], [844, 428, 168, 210], [0, 642, 194, 188]]};

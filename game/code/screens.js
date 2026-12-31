@@ -60,7 +60,7 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
     return { html: () => `<div class="deck">${bar(lang.tr('Hangar'), lang.tr('{n} / {all} ships available', { n: FLEET.filter(log.open).length, all: FLEET.length }), 'home', log.totals.cores)}<div class="split"><div class="grid bays" data-scroll role="group" aria-label="${lang.tr('Ship')}">${FLEET.map(tile).join('')}</div><aside class="glass dossier"${!log.open(ui.shown) && data.SHIPS[ui.shown].secret ? '' : ` data-tier="${data.SHIPS[ui.shown].tier}"`}>${sheet(ui.shown)}</aside></div></div>` };
   }
 
-  const version = "0.66.1";
+  const version = "0.66.2";
 
   // The first screen, over the hangar, and how to play.
   function createTitle(ui) {
@@ -337,8 +337,10 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
       if (b) return ''; if (n >= rules.BEACONS) return lang.tr('Go to the end of the region');
       const way = shut(g), now = g.load ? lang.tr('The charge blows in {n} s', { n: Math.ceil(g.load.life - g.load.t) }) : near ? lang.tr({ relay: 'Transmitting {n}%', mast: 'Repeater {n}%', probe: 'Probe {n}%', console: 'Unlocking {n}%' }[near.kind], { n: pct }) : g.cargo ? lang.tr('Aboard {n}. {score}', { n: g.cargo, score }) : way ? `${way}. ${score}` : score; return lang.tr('Mission {n} of 2. {now}', { n: g.round[g.here] + 1, now });
     }
+    // The glass shakes with the rest of the screen when the heart of the beast is hit.
+    const tremble = k => { const most = 5 + 5 * k, n = 7; $('hud').animate?.(Array.from({ length: n + 1 }, (_, i) => ({ translate: i < n ? `${((Math.random() * 2 - 1) * most * (1 - i / n)).toFixed(1)}px ${((Math.random() * 2 - 1) * most * (1 - i / n)).toFixed(1)}px` : '0 0' })), { duration: 280 }); };
     return {
-      reset() { lastKit = ''; gleam.clear(); $('coin').innerHTML = ui.g.tale ? ui.icon('token') : `<i class="gem" title="${lang.tr('Cores')}"></i>`; }, react: gleam.react, spot: gleam.spot,
+      reset() { lastKit = ''; gleam.clear(); $('coin').innerHTML = ui.g.tale ? ui.icon('token') : `<i class="gem" title="${lang.tr('Cores')}"></i>`; }, react(e) { gleam.react(e); if (e.type === 'throb') tremble(e.k); }, spot: gleam.spot,
       frame(dt) {
         const g = ui.g, p = g.player, C = g.classic, s = rules.stats(g), I = g.den, b = I ? I.by : rules.boss(g);
         $('xp').firstChild.style.width = (C ? 0 : g.xp / rules.needFor(g.level) * 100) + '%'; put('level', C ? lang.tr('Stage {n}', { n: C.stage + 1 }) : lang.tr('Lv {n}', { n: g.level })); const ships = C && (g.lane?.lives ?? C.ships); $('hull').style.width = (C ? Math.min(1, ships / data.CLASSIC.ships) : p.hull / s.hull) * 100 + '%'; put('hulltext', C ? fleetOf(ships) : `${Math.ceil(p.hull)}/${s.hull}`); $('fear').style.width = g.fear + '%'; $('hud').classList.toggle('classic', !!C); put('money', C ? lang.tr('Best {n}', { n: Math.max(ui.ranking.best(), C.score) }) : lang.tr('{n} {n:credit|credits}', { n: g.credits })); put('corenum', String(g.tale ? g.tokens : g.cores)); put('clock', g.tale ? hour(g.tale) : time(g.time)); put('threat', String(g.threat)); $('hud').classList.toggle('drift', !!g.lane); $('hud').classList.toggle('fight', !!b); if (C) put('place', `${lang.num(C.score)} · ×${C.chain}`); else if (!g.lane || g.lane.done) put('place', g.lane ? lang.tr('Slipstream: {name}', { name: g.lane.theme.name }) : g.tale && g.here === 1 ? lang.tr('No signal') : rules.home(g).name);

@@ -797,7 +797,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   const resting = o => data.CLAW.rest[o.side > 0 ? 1 : 0] * data.CLAW.link * data.CLAW.k;
   // The angle, from its rest, to look at a point.
   const facing = (o, x, y) => clamp(Math.atan2(x - o.x, Math.max(1, (o.y - y) * o.side)), -0.95, data.CLAW.turn);
-  const put$2 = (o, s) => { o.s = s; o.t = 0; }, drop$1 = (g, o, slip) => { if (g.lane.caught === o) g.lane.caught = null; put$2(o, 'reel'); o.ready = slip ? data.CLAW.spare + 1 : data.CLAW.wait; g.lane.spare = data.CLAW.spare; };
+  const put$2 = (o, s) => { o.s = s; o.t = 0; }, drop$2 = (g, o, slip) => { if (g.lane.caught === o) g.lane.caught = null; put$2(o, 'reel'); o.ready = slip ? data.CLAW.spare + 1 : data.CLAW.wait; g.lane.spare = data.CLAW.spare; };
   function stepClaw(g, o, dt, real) {
     const L = g.lane, p = g.player, near = o.x < right(g) + 20 && o.x > left(g) - 60; o.t += dt; if (!near && o.s === 'rest') return; const calm = Math.sin(L.t * 1.7 + o.phase) * (o.side < 0 ? .09 : .04), free = !(L.down > 0) && !L.done && !(L.ward > 0) && !(L.spare > 0) && !(p.inv > 0);
     if (o.s === 'rest') { o.a += (calm - o.a) * Math.min(1, dt * 5); o.open += (.2 - o.open) * Math.min(1, dt * 4); o.ready -= dt; const d = o.x - p.x; if (o.ready <= 0 && !L.caught && !(L.down > 0) && !L.done && d > data.CLAW.near[0] && d < data.CLAW.near[1]) { put$2(o, 'aim'); emit(g, 'clawaim', { x: o.x, y: o.y, side: o.side }); } return; }
@@ -805,9 +805,9 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
       o.open += (1 - o.open) * Math.min(1, dt * 7); const d = Math.hypot(p.x - o.x, p.y - o.y); if (o.t < data.CLAW.aim - data.CLAW.lock) o.a += clamp(facing(o, p.x + L.scroll * (data.CLAW.lock + d / data.CLAW.v), p.y) - o.a, -4.4 * dt, 4.4 * dt); if (o.t >= data.CLAW.aim) { put$2(o, 'fly'); emit(g, 'clawshot', { x: o.x, y: o.y, side: o.side }); } return; }
     if (o.s === 'fly') {
       o.len += data.CLAW.v * dt; const [x, y] = jaw(o), [u, v] = along(o, BASE + o.len + HEAD); if (free && !L.caught && Math.abs(x - p.x) < data.CLAW.r[0] && Math.abs(y - p.y) < data.CLAW.r[1]) { put$2(o, 'hold'); o.strain = 0; o.age = 0; L.caught = o; emit(g, 'clawgrab', { x, y }); return; }
-      if (o.len > data.CLAW.reach || solidAt(g.world, u, v)) { if (o.len <= data.CLAW.reach) emit(g, 'clawmiss', { x: u, y: v }); drop$1(g, o); L.spare = 0; } return; }
+      if (o.len > data.CLAW.reach || solidAt(g.world, u, v)) { if (o.len <= data.CLAW.reach) emit(g, 'clawmiss', { x: u, y: v }); drop$2(g, o); L.spare = 0; } return; }
     if (o.s === 'hold') { // where it is, the ship says (`dragged`)
-      if (L.caught !== o || L.down > 0 || L.done) { drop$1(g, o); return; } o.age += real; const dx = p.x - o.x, dy = (o.y - p.y) * o.side, d = Math.hypot(dx, dy); o.a = Math.atan2(dx, dy); o.len = d - BASE - PALM; o.open += (.08 + .5 * o.strain - o.open) * Math.min(1, dt * 12); if (o.strain >= 1) { drop$1(g, o, true); emit(g, 'clawslip', { x: p.x, y: p.y }); } else if (o.len > data.CLAW.reach + 90) drop$1(g, o, true); return; }
+      if (L.caught !== o || L.down > 0 || L.done) { drop$2(g, o); return; } o.age += real; const dx = p.x - o.x, dy = (o.y - p.y) * o.side, d = Math.hypot(dx, dy); o.a = Math.atan2(dx, dy); o.len = d - BASE - PALM; o.open += (.08 + .5 * o.strain - o.open) * Math.min(1, dt * 12); if (o.strain >= 1) { drop$2(g, o, true); emit(g, 'clawslip', { x: p.x, y: p.y }); } else if (o.len > data.CLAW.reach + 90) drop$2(g, o, true); return; }
     // It winds its chain back.
     o.open += (.45 - o.open) * Math.min(1, dt * 5); o.len += clamp(resting(o) - o.len, -230 * dt, data.CLAW.back * dt); if (Math.abs(o.len - resting(o)) < 1) put$2(o, 'rest');
   }
@@ -816,7 +816,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
     const o = g.lane.caught; if (!o) return null; const p = g.player, dx = o.x - p.x, dy = o.y + o.side * 14 - p.y, d = Math.hypot(dx, dy) || 1, away = clamp(-(x * dx + y * dy) / d, 0, 1), eff = away > .3 ? away : 0; o.effort = eff; o.strain = Math.max(0, o.strain + (eff ? eff / data.CLAW.free : -0.45) * dt); const v = Math.min(data.CLAW.most, data.CLAW.pull + data.CLAW.more * o.age) * (1 - eff) + data.CLAW.grip * eff; return { slow: data.CLAW.slow, x: dx / d * v, y: dy / d * v };
   }
   // The ship has hit the ground: whatever held it has done its work.
-  const crashed = g => { const o = g.lane.caught; if (o) { drop$1(g, o); emit(g, 'clawslam', { x: g.player.x, y: g.player.y, side: o.side }); } };
+  const crashed = g => { const o = g.lane.caught; if (o) { drop$2(g, o); emit(g, 'clawslam', { x: g.player.x, y: g.player.y, side: o.side }); } };
   // How far down the magnet is, from 0 to 1.
   const ease$5 = u => .5 - .5 * Math.cos(Math.PI * u);
   const lowered = (g, o) => { const q = (g.lane.t + o.phase) % data.MAGNET.cycle; return q < data.MAGNET.down[0] ? 0 : q < data.MAGNET.down[1] ? ease$5((q - data.MAGNET.down[0]) / (data.MAGNET.down[1] - data.MAGNET.down[0])) : q < data.MAGNET.up[0] ? 1 : q < data.MAGNET.up[1] ? ease$5((data.MAGNET.up[1] - q) / (data.MAGNET.up[1] - data.MAGNET.up[0])) : 0; };
@@ -1131,10 +1131,10 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   }
   // The honey, as in the author's kit «Lluvia de miel»: each blow brings six drops of six kinds out of the ceiling, and pieces of honeycomb that only fall.
   // A drop swells, stretches and comes loose. Its bulb takes no life: it leaves the ship covered in honey, very slow for a while. A second one starts the time again, it does not slow it more.
-  const KINDS = ['ambar', 'espiral', 'gema', 'doble', 'hilo', 'esfera'], BITS = ['panal', 'arco', 'astilla', 'cera'], hash = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
+  const KINDS$1 = ['ambar', 'espiral', 'gema', 'doble', 'hilo', 'esfera'], BITS = ['panal', 'arco', 'astilla', 'cera'], hash = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
   function shed(g, f) {
     const H = Q.honey, L = g.lane, p = g.player, from = L.x - g.view.w * .9, to = f.x - Q.size[0] * .42, lanes = H.lanes.map(u => from + (to - from) * u), turn = f.blow = (f.blow || 0) + 1, here = clamp(p.x, from, to); let near = 0; lanes.forEach((x, i) => { if (Math.abs(x - here) < Math.abs(lanes[near] - here)) near = i; }); lanes[near] = here;
-    lanes.forEach((x, i) => { const k = (i + turn) % 6; f.rain.push({ id: KINDS[k], x, y: ground$1(g.world, x, -1), r: H.r[k], v: 30, t: 0, wait: H.wait[i], delay: H.wait[i] }); });
+    lanes.forEach((x, i) => { const k = (i + turn) % 6; f.rain.push({ id: KINDS$1[k], x, y: ground$1(g.world, x, -1), r: H.r[k], v: 30, t: 0, wait: H.wait[i], delay: H.wait[i] }); });
     for (let i = 0; i < 24; i++) { const u = n => hash(turn * 97 + i * 7 + n) - .5, x = i < 8 ? f.x + u(1) * 230 : lanes[i % 6] + u(1) * 70; f.bits.push({ id: BITS[i % 4], x, y: ground$1(g.world, x, -1), vx: u(2) * 170, vy: u(3) * 80, a: u(4) * 6.28, va: u(5) * 12, size: 7 + (u(6) + .5) * 13, t: -(u(7) + .5) * .22 }); }
   }
   function honey(g, f, dt) {
@@ -1247,7 +1247,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   //   3. The rubble, the currents and the Leviathan, that now and then lets out a huge breath: only inside a bubble of time does the ship come through: no shield stops it.
   // Only its eye can be hurt, and the inside of its mouth while it is open, twice as much; while it crosses, all of its body. The sea is in lane-sea.js, its body in leviathan-pose.js and its numbers in data/leviathan.js.
   const { sin: sin$b, hypot: hypot$9, abs: abs$8, min: min$9, max: max$7 } = Math, ease$3 = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, ramp$1 = (t, a, b) => ease$3((t - a) / (b - a)), pulse = (t, a, b, c, d) => ramp$1(t, a, b) * (1 - ramp$1(t, c, d));
-  const J$1 = data.LEVIATHAN.bite, W$2 = data.LEVIATHAN.breath, S$1 = data.LEVIATHAN.pass, at$2 = (q, x, y, r) => hypot$9(q.x - x, q.y - y) < r, body = f => f.pose ||= poseOf(f), OUT = J$1.open + J$1.out, SHUT = OUT + J$1.hold, BACK = SHUT + J$1.back;
+  const J$1 = data.LEVIATHAN.bite, W$2 = data.LEVIATHAN.breath, S$2 = data.LEVIATHAN.pass, at$2 = (q, x, y, r) => hypot$9(q.x - x, q.y - y) < r, body = f => f.pose ||= poseOf(f), OUT = J$1.open + J$1.out, SHUT = OUT + J$1.hold, BACK = SHUT + J$1.back;
   // The breath goes by the clock of the bubble that saves from it, whatever the speed of the ship.
   const clock$1 = g => data.LANE.pace.boss * (g.tempo || 1);
   const next$2 = (f, s) => Object.assign(f, { s, t0: 0, did: 0 });
@@ -1269,7 +1269,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
         if (f.phase > 1) storm$1(g, f, dt); const t = f.t0, idle = .34 + .048 * sin$b(m.a * 3); let x = home + data.LEVIATHAN.sway * sin$b(m.a - .36); m.swim += ((f.s === 'cross' || f.s === 'leave' ? 1 : 0) - m.swim) * min$9(1, dt * 3); if (f.s !== 'breath') m.charge = max$7(0, m.charge - dt * 1.4), m.aim = max$7(0, m.aim - dt * 1.4), m.wave = 0; m.strike = m.pull = 0; m.gape += (idle - m.gape) * min$9(1, dt * 5);
         // It looks for the row of the ship, with its mouth in front of it.
         const seek = v => { f.row = clamp(f.row + clamp(clamp(p.y - 14, CY - data.LEVIATHAN.range, CY + data.LEVIATHAN.range) - f.row, -v * dt, v * dt), CY - data.LEVIATHAN.range, CY + data.LEVIATHAN.range); };
-        if (f.s === 'come') { const u = min$9(1, t / S$1.back); x = home + (1 - (1 - u) ** 2 - 1) * -(g.view.w + 260); if (u >= 1) { next$2(f, 'rest'); f.wait = .6; } }
+        if (f.s === 'come') { const u = min$9(1, t / S$2.back); x = home + (1 - (1 - u) ** 2 - 1) * -(g.view.w + 260); if (u >= 1) { next$2(f, 'rest'); f.wait = .6; } }
         else if (f.s === 'rest') { seek(data.LEVIATHAN.follow); if ((f.wait -= dt) <= 0) { const all = data.LEVIATHAN.turns[last ? 2 : 0]; next$2(f, all[f.turn++ % all.length]); if (f.s === 'bite') emit(g, 'growl', { x: f.x, y: f.y }); } }
         else if (f.s === 'bite') {
           if (t < J$1.lock) seek(data.LEVIATHAN.follow * 1.5); m.strike = ramp$1(t, J$1.open, OUT) * (1 - ramp$1(t, SHUT, BACK)); m.pull = .5 * pulse(t, .1, J$1.open * .9, J$1.open, J$1.open + .3); m.gape = .34 + .58 * pulse(t, .1, J$1.open, OUT - .06, OUT + .1) - .3 * pulse(t, OUT, OUT + .12, SHUT, BACK); x += data.LEVIATHAN.sway * .4 * m.pull - J$1.reach * m.strike;
@@ -1280,10 +1280,10 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
           if (t < W$2.load) seek(data.LEVIATHAN.follow * .5); f.blow = t < W$2.bubble ? t / W$2.bubble : 0; if (!f.did && t > W$2.bubble) { f.did = 1; f.burnt = false; spit(g, f); } if (f.did === 1 && t > W$2.load) { f.did = 2; emit(g, 'seacharge', { x: f.x, y: f.y }); } if (f.did === 2 && t > W$2.fire) { f.did = 3; emit(g, 'seabreath', { x: f.x, y: f.y }); }
           m.charge = pulse(t, W$2.load, W$2.fire - .2, W$2.end, W$2.rest); m.wave = pulse(t, W$2.fire, W$2.fire + .22, W$2.end - .25, W$2.end); m.pull = pulse(t, W$2.load, W$2.fire - .3, W$2.fire - .1, W$2.fire + .25); m.gape = max$7(m.gape, .34 + .4 * pulse(t, .1, W$2.bubble, W$2.bubble + .2, W$2.bubble + .8), .34 + 1.5 * pulse(t, W$2.load + .8, W$2.fire - .1, W$2.end - .1, W$2.rest)); m.aim = pulse(t, W$2.load + .2, W$2.fire - .3, W$2.end, W$2.rest); x += 52 * m.pull + 21 * m.wave;
           if (m.wave > .1) { L.quake = data.LEVIATHAN.quake.breath * m.wave; L.fall.forEach(o => { o.gone = true; }); for (const o of g.foes) if (o.role === 'bubble') o.hp = 0, o.gone = true; if (m.wave > .4 && !f.burnt && !L.stasis && !(L.down > 0) && !(p.inv > 0)) { f.burnt = true; L.guard = 0; strikeShip(g, 1, 'breath'); } } if (t > W$2.rest) { next$2(f, 'rest'); f.wait = data.LEVIATHAN.rest[1]; }
-        } else if (f.s === 'leave') { const u = min$9(1, t / S$1.leave); x = f.x; f.x0 ??= f.x; x = f.x0 + (g.view.w + 420) * u * u; m.gape = .34 + .5 * pulse(t, 0, .3, .8, 1.3); if (u >= 1) { f.x0 = null; warn(g, f); } }
-        else if (f.s === 'warn') { x = L.x + g.view.w + 240; m.swim = 1; f.lane = { y: f.row, u: min$9(1, t / S$1.warn) }; if (t > S$1.warn) { f.lane = null; next$2(f, 'cross'); emit(g, 'roar', { x: L.x + g.view.w, y: f.row }); } }
-        else if (f.s === 'cross') { x = f.x - S$1.v * dt; L.quake = data.LEVIATHAN.quake.pass; m.gape = .55 + .3 * sin$b(t * 2.6); if (x < L.x - g.view.w - S$1.long) { if (f.phase > 2) { f.was = 3; f.row = CY; next$2(f, 'come'); f.turn = 0; x = home + g.view.w + 260; m.swim = 0; } else { next$2(f, 'far'); f.far = 0; } } }
-        else if (f.s === 'far') { x = L.x - g.view.w - S$1.long; f.far = min$9(1, t / S$1.far); if (f.phase > 2 && f.far > .5) { f.far = null; f.was = 3; f.row = CY; next$2(f, 'come'); f.turn = 0; } else if (f.far >= 1) { f.far = null; warn(g, f); } }
+        } else if (f.s === 'leave') { const u = min$9(1, t / S$2.leave); x = f.x; f.x0 ??= f.x; x = f.x0 + (g.view.w + 420) * u * u; m.gape = .34 + .5 * pulse(t, 0, .3, .8, 1.3); if (u >= 1) { f.x0 = null; warn(g, f); } }
+        else if (f.s === 'warn') { x = L.x + g.view.w + 240; m.swim = 1; f.lane = { y: f.row, u: min$9(1, t / S$2.warn) }; if (t > S$2.warn) { f.lane = null; next$2(f, 'cross'); emit(g, 'roar', { x: L.x + g.view.w, y: f.row }); } }
+        else if (f.s === 'cross') { x = f.x - S$2.v * dt; L.quake = data.LEVIATHAN.quake.pass; m.gape = .55 + .3 * sin$b(t * 2.6); if (x < L.x - g.view.w - S$2.long) { if (f.phase > 2) { f.was = 3; f.row = CY; next$2(f, 'come'); f.turn = 0; x = home + g.view.w + 260; m.swim = 0; } else { next$2(f, 'far'); f.far = 0; } } }
+        else if (f.s === 'far') { x = L.x - g.view.w - S$2.long; f.far = min$9(1, t / S$2.far); if (f.phase > 2 && f.far > .5) { f.far = null; f.was = 3; f.row = CY; next$2(f, 'come'); f.turn = 0; } else if (f.far >= 1) { f.far = null; warn(g, f); } }
         if (f.s !== 'far') f.far = null; f.x = x; f.y = f.row + 11 * sin$b(m.a * 2) * (1 - m.swim) + 7 * m.strike - 13 * m.wave; f.away = f.s === 'far' || f.s === 'warn';
         // Between its jaws.
         if (f.s === 'bite' && !(f.did & 4) && t > J$1.open + .12 && t < SHUT) { const b = body(f).bite; if (p.x > b.x - 40 && p.x < f.x + 40 && abs$8(p.y - b.y + 8) < J$1.half && strikeShip(g, data.LANE.hit.strong, 'bite')) { f.did |= 4; if (!(L.down > 0)) { L.numb = J$1.secs; if (!L.stasis) p.kx = -190; } emit(g, 'bitten', { x: p.x, y: p.y }); } }
@@ -1293,7 +1293,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   }
   const spit = (g, f) => { const o = body(f).mouth; bubble(g, o.x - 10, o.y, data.LEVIATHAN.bubble.v[f.phase > 2 ? 1 : 0]); };
   // The row that it is going to take: the one nearer to the ship.
-  function warn(g, f) { next$2(f, 'warn'); f.row = S$1.rows.map(y => CY + y).sort((a, b) => abs$8(a - g.player.y) - abs$8(b - g.player.y))[0]; emit(g, 'warn'); }
+  function warn(g, f) { next$2(f, 'warn'); f.row = S$2.rows.map(y => CY + y).sort((a, b) => abs$8(a - g.player.y) - abs$8(b - g.player.y))[0]; emit(g, 'warn'); }
   // What happens all over the hall from its second phase on.
   function storm$1(g, f, dt) {
     const L = g.lane, last = f.phase > 2 ? 1 : 0; L.quake = last ? data.LEVIATHAN.quake.last : data.LEVIATHAN.quake.far; if (f.m.wave > 0) return;
@@ -1303,7 +1303,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   // Systole, before the heart of The Gullet: as in the viewer of its author (garganta.js, `guardian`), and nothing else. Its head goes round with the beat of the heart, follows the ship a little and turns towards it; its mouth opens and shuts at the same pace,
   // and each bite throws a fan of blood. Only the long crystal of its brow can be hurt, and it is always there. With each phase the heart beats faster, and all of it with the heart.
   // `clock`: that of the heart, in the seconds of the viewer. Its numbers are in data/gullet.js (KEEPER); its pieces, those of the Systole of the map (rig-frames.js), at their own size.
-  const { sin: sin$a, cos: cos$7, atan2: atan2$2, hypot: hypot$8, max: max$6, min: min$8, floor: floor$2, PI: PI$5 } = Math, R = data.RIG.sistole, SIZE$1 = R.mouth.scale, U = data.FLESH.hall, ease$2 = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, S = R.pieces.skull, J = R.pieces.jaw;
+  const { sin: sin$a, cos: cos$7, atan2: atan2$2, hypot: hypot$8, max: max$6, min: min$8, floor: floor$2, PI: PI$5 } = Math, R = data.RIG.sistole, SIZE$1 = R.mouth.scale, U = data.FLESH.hall, ease$2 = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, S$1 = R.pieces.skull, J = R.pieces.jaw;
   const turned = (f, a, x, y) => [f.x + x * cos$7(a) - y * sin$a(a), f.y + x * sin$a(a) + y * cos$7(a)], oval = (x, y, [cx, cy], a, rx, ry) => { const dx = x - cx, dy = y - cy; return ((dx * cos$7(a) + dy * sin$a(a)) / rx) ** 2 + ((dy * cos$7(a) - dx * sin$a(a)) / ry) ** 2; };
   const opening = c => ease$2((sin$a(2.625 * c - 1.6) + .5) / 1.4);
   // Where all of it is: the neck, in units, and its pieces, for draw/rig-show.js.
@@ -1314,16 +1314,16 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
     for (const way of [-1, 1]) { const to = data.KEEPER.hold[way < 0 ? 0 : 1]; let bx = px, by = py; for (let j = 1; j <= data.KEEPER.links; j++) { const u = j / data.KEEPER.links, x = px + (to[0] - px) * u + sin$a(PI$5 * u) * (25 * sin$a(cycle * 2 + way - 1.3) - 30), y = py + (to[1] - py) * u; f.shapes.push({ key: 'upper', free: true, face: -1, x: x0 + bx * U, y: L.top + by * U, a: atan2$2(y - by, x - bx) - PI$5, k: hypot$8(x - bx, y - by) * U / 195, alpha: a }); bx = x; by = y; } }
     for (const [key, turn, n] of [['jaw', jaw, 1], ['skull', skull, 0]]) f.shapes.push({ key, free: true, face: -1, x: f.x, y: f.y, a: turn, k: data.KEEPER.k * M.scale[n], alpha: a });
   }
-  const crystal = f => turned(f, f.turn, (S.crystal[0] - S.at[0]) * data.KEEPER.k, (S.crystal[1] - S.at[1]) * data.KEEPER.k);
+  const crystal = f => turned(f, f.turn, (S$1.crystal[0] - S$1.at[0]) * data.KEEPER.k, (S$1.crystal[1] - S$1.at[1]) * data.KEEPER.k);
   const maw = f => turned(f, (f.turn + f.chin) / 2, -118, 14);
   // Its crystal, from in front; and the bone of its skull and its jaw, that stop everything else.
-  const onCrystal$1 = (f, q) => { const [x, y] = crystal(f), r = (q.r || 0) * .5 + 4, a = f.turn + S.axis; return [0, 10, 20].some(u => oval(q.x + u, q.y, [x, y], a, S.crystalRadii[0] * data.KEEPER.k + r, S.crystalRadii[1] * data.KEEPER.k + r) < 1); };
+  const onCrystal$1 = (f, q) => { const [x, y] = crystal(f), r = (q.r || 0) * .5 + 4, a = f.turn + S$1.axis; return [0, 10, 20].some(u => oval(q.x + u, q.y, [x, y], a, S$1.crystalRadii[0] * data.KEEPER.k + r, S$1.crystalRadii[1] * data.KEEPER.k + r) < 1); };
   const MASKS = Object.fromEntries(Object.entries(data.GULLET.arena.guard).map(([k, s]) => [k, Uint8Array.from(atob(s), c => c.charCodeAt(0))]));
   const on$1 = (f, key, P, a, k, x, y) => { const dx = x - f.x, dy = y - f.y, u = floor$2(((dx * cos$7(a) + dy * sin$a(a)) / k + P.at[0]) / P.w * 48), v = floor$2(((dy * cos$7(a) - dx * sin$a(a)) / k + P.at[1]) / P.h * 48); return u >= 0 && v >= 0 && u < 48 && v < 48 && !!(MASKS[key][v * 6 + (u >> 3)] & 128 >> (u & 7)); };
-  const onBone = (f, x, y, r) => [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([u, v]) => on$1(f, 'skull', S, f.turn, data.KEEPER.k * SIZE$1[0], x + u, y + v) || on$1(f, 'jaw', J, f.chin, data.KEEPER.k * SIZE$1[1], x + u, y + v));
+  const onBone = (f, x, y, r) => [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([u, v]) => on$1(f, 'skull', S$1, f.turn, data.KEEPER.k * SIZE$1[0], x + u, y + v) || on$1(f, 'jaw', J, f.chin, data.KEEPER.k * SIZE$1[1], x + u, y + v));
   function createSystole({ bleed }) {
     return {
-      spot: crystal, make: f => Object.assign(f, { clock: 0, in: 0, lean: 0, open: 0, turn: 0, chin: 0, size: [S.w * data.KEEPER.k, S.h * data.KEEPER.k], tip: 0, began: false }),
+      spot: crystal, make: f => Object.assign(f, { clock: 0, in: 0, lean: 0, open: 0, turn: 0, chin: 0, size: [S$1.w * data.KEEPER.k, S$1.h * data.KEEPER.k], tip: 0, began: false }),
       meets: (g, f, q) => f.in > .6 && (onCrystal$1(f, q) || onBone(f, q.x, q.y, q.r * .4)),
       wound: (g, f, dmg, q) => f.in > .6 && onCrystal$1(f, q) && bleed(g, f, dmg, q, data.KEEPER.share),
       think(g, f, dt) {
@@ -1721,8 +1721,29 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   // Out of the wall that its dance has left it in.
   function free$1(w, f) { if (!boxHits(w, f.x, f.y, 14, 12)) return; for (let r = 12; r < 260; r += 12) for (let i = 0; i < 16; i++) { const a = i * .3927, x = f.x + cos$4(a) * r, y = f.y + sin$7(a) * r; if (!boxHits(w, x, y, 14, 12)) { f.x = x; f.y = y; return; } } }
 
+  // What the beast loses each time that its heart is hit, as the author asked: the whole screen shakes hard, and bones and lumps of flesh come loose from the ceiling. The numbers are in data/gullet.js (HEART.scraps).
+  //   `L.scraps`: `kind` and `n`, which of the author's pieces it is (data/scrap-frames.js); `big`: it trembles for a while first, letting small bits go, and then it hurts, as the rocks of the Leviathan do. The small ones fall at once and harm nobody.
+  const S = data.HEART.scraps, KINDS = Object.keys(data.SCRAPS);
+  function drop$1(g, x, big, more = {}) {
+    const L = g.lane, r = big ? S.r : S.bit; if (L.scraps.length >= S.most) return null; x = clamp(x, left(g) + 24, right(g) - 24); const kind = KINDS[(L.dropped = (L.dropped || 0) + 1) % KINDS.length], size = r[0] + (r[1] - r[0]) * g.rng(), o = { kind, n: Math.floor(g.rng() * data.SCRAPS[kind].length), big, x, y: ground$1(g.world, x, -1) - size, r: size, vx: (g.rng() - .5) * 24, v: 0, a: g.rng() * 6.28, va: (g.rng() - .5) * (big ? 4 : 9), flip: g.rng() < .5, t: 0, wait: big ? S.wait * (.8 + g.rng() * .5) : g.rng() * .16, ...more }; o.sink = o.wait > 0 ? size * .9 / o.wait : 0; L.scraps.push(o); return o;
+  }
+  // One blow. `k`, from 0 to 1: how much of what the heart holds it has taken. The large ones go from one side of the hall to the other, never two in a row at the same place, and they keep some distance in time, so that the ship can go between them.
+  function loosen(g, x, y, k) {
+    const L = g.lane; L.scraps ||= []; emit(g, 'throb', { x, y, k }); for (let i = 0, n = S.bits + Math.round(S.bits * k); i < n; i++) drop$1(g, L.x + (g.rng() * 2 - 1) * g.view.w, false);
+    if (L.t < (L.loosened || 0)) return; L.loosened = L.t + S.every; L.along = ((L.along ?? g.rng()) + .618) % 1; drop$1(g, L.x + ((L.along + (g.rng() - .5) * .12) * 2 - 1) * g.view.w, true);
+  }
+  function stepScraps(g, dt, hurts) {
+    const L = g.lane, p = g.player; if (!L.scraps?.length) return;
+    for (const o of [...L.scraps]) {
+      o.t += dt; if ((o.wait -= dt) > 0) { o.y += o.sink * dt; continue; } o.v = Math.min(S.top, o.v + S.g * dt); o.y += o.v * dt; o.x += o.vx * dt; o.a += o.va * dt;
+      const hit = o.big && hurts && !(L.down > 0) && Math.hypot(o.x - p.x, o.y - p.y) < o.r * .8 + 8; if (hit) strikeShip(g, data.LANE.hit.normal, 'scrap'); if (!hit && (o.v < 0 || o.y + o.r * .5 < ground$1(g.world, o.x, 1))) continue;
+      o.gone = true; emit(g, 'scrapfall', { x: o.x, y: o.y, r: o.r, kind: o.kind, big: o.big }); if (o.big) for (const side of [-1, 1]) drop$1(g, o.x + side * 6, false, { kind: o.kind, y: o.y - 6, v: -90 - g.rng() * 90, vx: side * (30 + g.rng() * 60), wait: 0, r: S.bit[1] });
+    }
+    L.scraps = L.scraps.filter(o => !o.gone);
+  }
+
   // The heart of The Gullet when its keeper has fallen, as the author asked: the way on is open, and the ship may leave and spare the beast, or shoot at its heart until it dies. Then one more portal opens, where the heart was.
-  // Nothing says so, and nothing attacks any more: it goes on beating, it lights up with each hit and it beats faster the less it has left. Its numbers are in data/gullet.js (HEART).
+  // Nothing says so, and nothing attacks any more: it goes on beating, it lights up with each hit and it beats faster the less it has left; and each hit shakes everything and makes bones and flesh fall from the ceiling (lane-scraps.js). Its numbers are in data/gullet.js (HEART).
   //   `L.heart`: its place among the foes, so that whatever the ship fires knows how to find it. `clock`: that of its beat, in the seconds of the viewer. `dying`: from 0 to 1 while it goes; `gone` after that. `g.world.lane.life`: 1 while the beast lives; everything that sways slows down with it.
   const { floor: floor$1, min: min$5, abs: abs$5, sin: sin$6 } = Math, luck = n => { const v = sin$6(n * 91.7 + 4.3) * 43758.5453; return v - floor$1(v); };
   const heartOf = L => L?.heart && !L.heart.gone ? L.heart : null;
@@ -1736,7 +1757,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   // Whether something is on it. It is as solid as the ground, and what is under its crest is the heart down to the floor that was there without it.
   const on = (g, x, y) => { const w = g.world.lane, o = w.heart, c = floor$1((x - w.x0) / CELL), up = w.top + w.high * CELL - y; return abs$5(x - w.x0 - o.at) < o.wide / 2 && up <= w.line[1][c] && up >= o.under[c]; };
   const meetsHeart = (g, f, { x, y, r = 0 }) => !f.dying && [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([a, b]) => on(g, x + a, y + b));
-  function hurtHeart(g, f, dmg) { if (f.dying) return false; f.hp -= dmg; f.flash = .08; if (f.hp <= 0) { f.hp = 0; f.dying = 1e-6; } return true; }
+  function hurtHeart(g, f, dmg) { if (f.dying) return false; f.hp -= dmg; f.flash = .08; loosen(g, f.x, f.y, min$5(1, dmg / f.maxHp / data.HEART.hard)); if (f.hp <= 0) { f.hp = 0; f.dying = 1e-6; } return true; }
   const lifeOf = f => f.gone ? 0 : f.dying ? (1 - f.dying) ** 2 : 1;
   function stepHeart(g, dt) {
     const f = g.lane.heart, was = f.clock, lost = 1 - f.hp / f.maxHp; f.t += dt; f.flash -= dt; f.clock += dt * f.pace * (1 + data.HEART.rush * lost) * lifeOf(f);
@@ -1969,7 +1990,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   // ── The ship ───────────────────────────────────────────────────────────────────────────────
   // The shield takes one blow, whatever it is, and is gone until it comes back. Then each blow takes its part of the hull, and with no hull left that ship is lost: the next one comes with half of its pieces.
   function strikeShip(g, share, why) {
-    const p = g.player, L = g.lane; if (p.inv > 0 || L.down > 0 || L.done) return false; const W = worth(g); if (L.guard > 0) { if (L.guard-- >= W.hits) L.back = W.mend; p.inv = data.LANE.pause; emit(g, 'shield', { x: p.x, y: p.y, out: !L.guard }); return true; }
+    const p = g.player, L = g.lane; if (p.inv > 0 || L.down > 0 || L.done && why !== 'scrap') return false; const W = worth(g); if (L.guard > 0) { if (L.guard-- >= W.hits) L.back = W.mend; p.inv = data.LANE.pause; emit(g, 'shield', { x: p.x, y: p.y, out: !L.guard }); return true; }
     if (g.classic) share = 1; else if (share < 1) share *= W.bears * rough(g);
     p.hull -= stats(g).hull * share; if (g.safe && p.hull <= .5) p.hull = stats(g).hull; if (p.hull > .5) { p.inv = data.LANE.pause; emit(g, 'hull', { x: p.x, y: p.y, why, amount: stats(g).hull * share }); return true; }
     p.hull = 0; L.lives--; L.fell++; lose$1(g); broken$1(g); L.charge = 0; L.round = 0; L.queue.length = L.rays.length = 0; L.down = data.LANE.down; calm(L); p.inv = data.LANE.down + data.LANE.safe; p.vx = p.vy = 0; for (const b of g.bullets) b.gone = true;
@@ -1996,7 +2017,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
     // Caught between a wall and the edge of the screen: it goes to the nearest free place.
     if (p.x < left(g) + 34) { p.x = left(g) + 34; if (boxHits(g.world, p.x, p.y, 17, 6)) { plough(g, p.x, p.y); smash(g); for (let d = 0; d < HALF$1 * 2; d += 4) { const at = [p.y - d, p.y + d].find(q => Math.abs(q - CY) < HALF$1 && !boxHits(g.world, p.x, q, 19, 8)); if (at != null) { p.y = at; p.inv = Math.max(p.inv, 1.2); break; } } } }
     if (Math.hypot(p.vx, p.vy) > 20 || !L.trail.length) { L.trail.unshift([p.x - L.x, p.y]); L.trail.length = Math.min(L.trail.length, (data.LANE.option.most + 1) * data.LANE.option.gap + 2); }
-    if (L.guard < W.hits && !L.done && (L.back -= dt) <= 0) { L.guard++; L.back = W.mend; emit(g, 'recharge'); }
+    if (L.guard < W.hits && engaged(L) && (L.back -= dt) <= 0) { L.guard++; L.back = W.mend; emit(g, 'recharge'); }
     const s = stats(g); if (s.regen && !(L.down > 0)) mend(g, Math.min(data.LANE.aboard.mend, s.regen) * dt); p.trail.unshift([p.x, p.y]); if (p.trail.length > 90) p.trail.length = 90;
   }
   // Over the avenue nothing that flies goes into the ground: it follows it.
@@ -2004,7 +2025,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   function stepLane(g, ask, dt) {
     const L = g.lane, p = g.player; if (g.pending.length) { openShop(g); return g; } sleep(g); const pace = tempo((data.LANE.speed + data.LANE.faster * lv$1(g, 'speed')) * worth(g).speed, data.FAIR.lane), beat = g.tempo = L.boss && !L.done ? pace : 1; L.t += dt * pace; g.world.lane.t = L.heart ? g.world.lane.t + dt * pace * (g.world.lane.life ?? 1) : L.t; g.away += dt; g.doom += dt; // What stands on the way always goes at the pace of the ship; who flies, only while there is a boss. The clocks of the run wait.
     if (L.down > 0) { reborn(g, dt); if (g.lane !== L || g.state === 'over') return g; }
-    if (L.done) { const on = engaged(L); if (on && ask.power) usePower(g); fly$1(g, ask, dt); if (on) { shoot$1(g, dt, ask); stepAboard(g, dt, L.open > 0 || L.round > 0); stepShots(g, dt); stepHeart(g, dt); } if (g.classic) gather$1(g, dt); stepPortals(g, dt); tidy(g); return g; } // with the heart of the beast in front the ship can still fire
+    if (L.done) { const on = engaged(L), up = !(L.down > 0); if (on && up && ask.power) usePower(g); if (up) fly$1(g, ask, dt); else if (g.special) g.special = g.decoy = null; if (on) { if (up) { shoot$1(g, dt, ask); stepAboard(g, dt, L.open > 0 || L.round > 0); } stepShots(g, dt); stepHeart(g, dt); } stepScraps(g, dt, on); if (g.lane !== L) return g; if (g.classic) gather$1(g, dt); stepPortals(g, dt); tidy(g); return g; } // with the heart of the beast in front the ship can still fire
     const mid = g.foes.some(f => f.way === 'mid' && !f.mid?.leaves), stop = X0 + data.LANE.stop * TILE, goal = L.x >= stop ? 0 : mid ? data.LANE.scroll * data.LANE.mid.slow : data.LANE.scroll; L.scroll += (goal - L.scroll) * Math.min(1, dt * 2.4); if (L.x >= stop) L.scroll = 0; L.x += L.scroll * dt;
     for (const [i, x] of g.world.growths.entries()) if (x + 190 < right(g)) { g.world.growths.splice(i, 1); g.items.push({ x: x + 190, y: (ground$1(g.world, x + 190, -1) + ground$1(g.world, x + 190, 1)) / 2, ...(g.classic ? { kind: 'power', ...nextCapsule(g) } : { kind: 'repair' }), value: 1, t: 0, lane: true }); break; }
     while (L.next < data.SCRIPT.length && X0 + data.SCRIPT[L.next].at * TILE < right(g) + 30) enter$1(g, data.SCRIPT[L.next++]); if (L.x >= stop && !L.boss) bringBoss(g);

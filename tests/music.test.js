@@ -5,7 +5,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { newGame, step, spawn } from '../src/rules/game.js';
 import { score, dread } from '../src/rules/score.js';
-import { STAGES, THEMES, FOES, DEVOURER, STAGE, MENU, HUNT, CLOCK, PLACES, CURRENTS, DUELS } from '../src/data/index.js';
+import { STAGES, THEMES, FOES, DEVOURER, STAGE, MENU, HUNT, CLOCK, PLACES, CURRENTS, DUELS, ICICLE } from '../src/data/index.js';
 registerHooks({ load: (url, ctx, next) => url.endsWith('.json') ? { format: 'module', source: 'export default ' + readFileSync(new URL(url), 'utf8'), shortCircuit: true } : next(url, ctx) });
 const { createMusic } = await import('../src/sound/music.js'), { FILES, LIST, keyOf, stillHolds } = await import('../src/sound/samples.js'), LOOPS = JSON.parse(readFileSync('src/data/loops.json', 'utf8'));
 const quiet = o => { const g = newGame({ seed: 5, ...o }); g.pending = []; g.spawnWait = g.crateWait = g.eventWait = 1e9; return g; };
@@ -35,6 +35,9 @@ test('los temas se cruzan, vuelven a empezar sobre su último acorde y paran con
 test('cada sonido de la lista está bien escrito, y los que eligió el autor están en su sitio', () => {
   for (const [k, layers] of Object.entries(LIST)) { assert.ok(layers.length, k); for (const [file, volume, pitch = 1, secs = 0, loose = 0, late = 0] of layers) assert.ok([file].flat().every(n => FILES.includes(n)) && volume > 0 && volume <= 1 && pitch >= .25 && pitch < 3 && secs >= 0 && loose < .6 && late >= 0, k); }
   assert.equal(LIST.levelup[0][0], 'jingle_hit10'); assert.equal(LIST.over[0][0], 'jingle_hit15'); assert.equal(LIST[keyOf({ type: 'item', kind: 'credit' })][0][0], 'jingle_steel00'); assert.equal(LIST.clank[0][0], 'clank'); assert.equal(LIST.rattle[0][0], 'arma_ametralladora'); assert.equal(LIST[keyOf({ type: 'spin' })][0][0], 'premio_ruleta'); assert.equal(LIST[keyOf({ type: 'spin', rare: true })][0][0], 'premio_especial');
+});
+test('lo que cuelga de un techo se rompe como lo que es: la piedra suena a piedra, y solo el hielo y el cristal a cristal', () => {
+  for (const type of ['icecrack', 'loose', 'shatter']) for (const skin of new Set(Object.values(ICICLE.skins))) { const files = LIST[keyOf({ type, skin })].flatMap(l => l[0]), glass = files.some(f => f.startsWith('glass')); assert.equal(glass, skin === 'ice' || skin === 'crystal', `${type} ${skin}`); if (skin === 'rock') assert.equal(files[0], 'roca_rota', 'la del autor'); }
 });
 test('la mesa de sonidos conoce todo lo que suena, y va al día con el juego', () => {
   const box = {}; new Function('window', readFileSync('docs/sonidos/sucesos.js', 'utf8'))(box); new Function('window', readFileSync('docs/sonidos/datos.js', 'utf8'))(box); const known = box.SUCESOS.flatMap(([, l]) => l.map(e => e[0])); assert.equal(new Set(known).size, known.length);
