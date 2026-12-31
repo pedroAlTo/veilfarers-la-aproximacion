@@ -2361,7 +2361,8 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
 
   // Which theme sounds in each place. The files are in src/sound/music; loops.json (scripts/sound.py) says where each one starts again.
   // Sci-Fi Action is for the places and Epic Adventure for the bosses, as the author asked.
-  exports.MENU = 'alien-abduction'; exports.HUNT = 'unimatrix-zero'; exports.CLOCK = 'clock';
+  // The game opens with a song of the author's, and the story ends with another one. Between two moments of a run (`INTERLUDE`) the one that sounds has no words: there is something to read there.
+  exports.MENU = 'louder-than-the-dark'; exports.CREDITS = 'harmony-in-dissonance'; exports.INTERLUDE = 'alien-abduction'; exports.HUNT = 'unimatrix-zero'; exports.CLOCK = 'clock';
   const PLACES = {
     threshold: 'robot-invasion', belt: 'flight-risk', eater: 'cybernetic-organism', storm: 'critical-conditions', graveyard: 'assault-and-battery', hollow: 'alien-ice', forge: 'android-army', maw: 'cybernetic-organism',
     garden: 'flight-risk', hive: 'red-alert', reef: 'alien-ice', temple: 'gridwalker', datavault: 'gridwalker', vault: 'gridwalker', hour: 'alien-ice', cradle: 'cybernetic-organism', throat: 'red-alert',
@@ -2379,8 +2380,8 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   // The last minute before the Devourer, by the seconds left: the music dies away, silence, a clock, and its theme.
   const DREAD = { fade: 60, silence: 50, clock: 30, theme: 10 };
   // Other themes for some of those places, by `MENU`, `places/belt`…; without them, the ones above.
-  const GROUPS = { places: PLACES, currents: CURRENTS, duels: DUELS }, WAS = { MENU: exports.MENU, HUNT: exports.HUNT, CLOCK: exports.CLOCK }; for (const g in GROUPS) for (const k in GROUPS[g]) WAS[`${g}/${k}`] = GROUPS[g][k];
-  function retune(more = {}) { const now = { ...WAS, ...more }; exports.MENU = now.MENU; exports.HUNT = now.HUNT; exports.CLOCK = now.CLOCK; for (const g in GROUPS) for (const k in GROUPS[g]) GROUPS[g][k] = now[`${g}/${k}`]; }
+  const GROUPS = { places: PLACES, currents: CURRENTS, duels: DUELS }, WAS = { MENU: exports.MENU, CREDITS: exports.CREDITS, INTERLUDE: exports.INTERLUDE, HUNT: exports.HUNT, CLOCK: exports.CLOCK }; for (const g in GROUPS) for (const k in GROUPS[g]) WAS[`${g}/${k}`] = GROUPS[g][k];
+  function retune(more = {}) { const now = { ...WAS, ...more }; exports.MENU = now.MENU; exports.CREDITS = now.CREDITS; exports.INTERLUDE = now.INTERLUDE; exports.HUNT = now.HUNT; exports.CLOCK = now.CLOCK; for (const g in GROUPS) for (const k in GROUPS[g]) GROUPS[g][k] = now[`${g}/${k}`]; }
 
   // The weapon of each ship: the one it leaves with at the highest level. It goes up to the twentieth level when the others stop at the
   // tenth, and from the tenth it does something more, which depends on the weapon and on the colour of the ship. The rules are in rules/own.js.
@@ -2464,7 +2465,9 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
    "flight-risk": 113.9,
    "gridwalker": 116.1,
    "guerrilla-warfare": 117.2,
+   "harmony-in-dissonance": 256.6,
    "high-seas-mutiny": 118.5,
+   "louder-than-the-dark": 222.9,
    "meteor-storm": 114.7,
    "monster-slayer": 118.6,
    "red-alert": 116.2,
@@ -2706,6 +2709,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   "knock": [["golpe_roca",0.3,0.9],["golpe_roca",0.26,0.93,0,0,0.36],["golpe_roca",0.3,0.88,0,0,0.72]],
   "lull": [["hist_tarareo",0.24,1]],
   "dial": [["hist_telefono",0.1,1]],
+  "help": [["maximize_007",0.22,1.05],["glass_002",0.07,1.5,0,0,0.12]],
   "crowd": [["hist_multitud",0.34,1]],
   "gift": [["maximize_007",0.3,0.7],["glass_002",0.1,1.2,0,0,0.2]],
   "beastby": [["thruster",0.6,0.3,0],["exp_submarina",0.4,0.45,0,0,0.4]]

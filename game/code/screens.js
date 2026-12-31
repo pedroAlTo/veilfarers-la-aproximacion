@@ -60,7 +60,7 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
     return { html: () => `<div class="deck">${bar(lang.tr('Hangar'), lang.tr('{n} / {all} ships available', { n: FLEET.filter(log.open).length, all: FLEET.length }), 'home', log.totals.cores)}<div class="split"><div class="grid bays" data-scroll role="group" aria-label="${lang.tr('Ship')}">${FLEET.map(tile).join('')}</div><aside class="glass dossier"${!log.open(ui.shown) && data.SHIPS[ui.shown].secret ? '' : ` data-tier="${data.SHIPS[ui.shown].tier}"`}>${sheet(ui.shown)}</aside></div></div>` };
   }
 
-  const version = "0.70.0";
+  const version = "0.71.0";
 
   // The first screen, over the hangar, and how to play.
   function createTitle(ui) {
@@ -275,6 +275,7 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
   // Straight to any chapter, by either of its two ways: [name of the button, chapter, way]. Like the Developer screen, it is for the author: before the game is sold only those already reached will be here.
   const LEAVES = story.chapters().slice(1).flatMap(n => (rules.forks(n) ? ['A', 'B'] : ['A']).map(way => [`tale-${n}${way}`, n, way]));
   const hour = S => `${Math.floor(S.min / 60)}:${String(Math.floor(S.min % 60)).padStart(2, '0')}`;
+  const ENDED = { home: () => lang.tr('Home'), order: () => lang.tr("The Captain's Order"), box: () => lang.tr('One Box') };
   function createStory(ui) {
     let me = read('story-who') === 'heroine' ? 'heroine' : 'hero'; const names = () => Object.fromEntries(story.TWINS.map(w => [w, read('name-' + w) || story.DEFAULT_NAME[w]]));
     const kept = () => { try { const q = JSON.parse(read('story') || 'null'); return q?.tale?.me ? q : null; } catch { return null; } }, how = () => { const B = ui.log.bench; return { perks: B.perks(ui.log.perks), reach: ui.log.totals.reach, bench: { tokens: B.tokens, opened: B.opened, due: B.due } }; };
@@ -300,7 +301,7 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
       abort: () => `<div class="shade"><div class="card"><h1>${lang.tr('Leave the story?')}</h1><p>${lang.tr('It goes on from this very point.')}</p><div class="go"><button data-go="resume">${lang.tr('Keep playing')}</button><button data-go="abort" class="plain">${lang.tr('Leave')}</button></div></div></div>`,
       // What it costs, and what there is: under the hour, in ingots.
       clock: () => { if (ui.g.state === 'dawn') return '<div class="rest"><p class="hour">06:00</p></div>'; const t = rules.toll(ui.g); return `<div class="rest"><p class="hour">${ui.g.tale.chapter === 4 && ui.g.tale.pace ? '06:00' : '14:27'}</p>${t ? `<p class="toll${t.can ? '' : ' short'}">${ui.icon('credit')}<b>${t.purse}</b><i>${t.can ? '−' : '/'}</i><b>${t.cost}</b></p>` : ''}</div>`; },
-      told: () => { const g = ui.g; return `<div class="scene"><img src="${draw.frame('paint-expedition.webp')}" alt=""></div><div class="card"><h1>${lang.tr('To be continued')}</h1>${crew(g.tale)}<ul class="stats"><li><b>14:27</b>${lang.tr('hour')}</li><li><b>${time(g.time)}</b>${lang.tr('flown')}</li><li><b>${g.tale.aboard.length}</b>${lang.tr('aboard')}</li></ul><div class="go"><button data-go="stories">${lang.tr('Story mode')}</button><button data-go="paths" class="plain">${lang.tr('Decisions')}</button><button data-go="home" class="plain">${lang.tr('Main screen')}</button></div></div>`; },
+      told: () => { const g = ui.g; return `<div class="scene"><img src="${draw.frame('paint-expedition.webp')}" alt=""></div><div class="card"><h1>${g.tale.done ? ENDED[g.tale.done]() : lang.tr('To be continued')}</h1>${crew(g.tale)}<ul class="stats"><li><b>${g.tale.done ? hour(g.tale) : '14:27'}</b>${lang.tr('hour')}</li><li><b>${time(g.time)}</b>${lang.tr('flown')}</li><li><b>${g.tale.aboard.length}</b>${lang.tr('aboard')}</li></ul><div class="go"><button data-go="stories">${lang.tr('Story mode')}</button><button data-go="paths" class="plain">${lang.tr('Decisions')}</button><button data-go="home" class="plain">${lang.tr('Main screen')}</button></div></div>`; },
     };
   }
 
@@ -723,14 +724,102 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
     };
   }
 
+  // The crew list of the last chapter: a face for each one aboard, at the foot of the screen, small and half transparent. Each one lights up on answering, and again when they do something in the fight. Whoever has not answered stays dark.
+  const SHOWN = new Set(['roll', 'bridge', 'boss']);
+  function createRoll() {
+    const root = document.createElement('div'); root.id = 'roll'; root.hidden = true; root.setAttribute('aria-hidden', 'true'); document.body.append(root); let was = '', heard = new Set(), of = null;
+    return {
+      clear() { root.hidden = true; was = ''; heard = new Set(); of = null; },
+      frame(g) {
+        const S = g?.tale, on = !!(S?.crew && SHOWN.has(S.at) && g.state !== 'over'); if (!on) { if (!root.hidden) this.clear(); return; } root.hidden = false; if (of !== S.crew) { of = S.crew; heard = new Set(); }
+        const l = g.talk?.line; if (S.at !== 'roll') for (const w in S.crew) heard.add(w); else if (l && l.who in S.crew) heard.add(l.who); const acts = g.help?.who || [];
+        const list = story.ANSWERS.filter(w => w in S.crew), look = list.map(w => w + (S.crew[w] && heard.has(w) ? acts.includes(w) ? 2 : 1 : 0)).join(' '); if (look === was) return;
+        if (!was || root.childElementCount !== list.length) root.innerHTML = list.map(w => `<i style="${draw.bust(w)};--c:${story.CAST[w]?.c || '#cfe6ee'}"></i>`).join(''); was = look; list.forEach((w, i) => { const c = root.children[i].classList, on = !!S.crew[w] && heard.has(w); c.toggle('on', on); c.toggle('now', on && acts.includes(w)); });
+      },
+    };
+  }
+
+  // The sound of the old role-playing games while a text is written: a very short blip every few letters, and each speaker has one of its own (`letter:<who>` in data/sounds.json).
+  const EVERY = .055, HEARD = /[\p{L}\p{N}]/u; // seconds from one to the next, and what is heard: neither the spaces nor the stops, so that a comma is a breath
+  function createLetters(audio) {
+    let rest = 0; // `from` and `to`: how many letters were written, and how many are now. All of them at once make no sound.
+    return (who, text, from, to, dt) => { rest -= dt; const a = from | 0, b = Math.min(to | 0, text.length); if (b <= a || to - from > 30 || rest > 0) return; const c = [...text.slice(a, b)].reverse().find(l => HEARD.test(l)); if (!c) return; rest = EVERY; audio.play({ type: 'letter', who: story.VOICES[who] ? 'machine' : who, c: c.toLowerCase().codePointAt(0) }); };
+  }
+
   // What is said with a stress is written *between stars* and shown in italics. The letters appear one by one, and those still to come already have their place, so that nothing moves.
   const parts = text => text.split(/\*([^*]+)\*/).map((t, i) => [t, i % 2]).filter(([t]) => t);
+  const plain = text => text.replace(/\*([^*]+)\*/g, '$1');
   // `n`: how many letters are seen; without it, all of them.
   function spell(root, text, n = 1e9) {
     const all = document.createElement('span'); for (const [t, slanted] of parts(text)) { const box = slanted ? document.createElement('i') : all, k = Math.max(0, Math.min(t.length, n)); n -= t.length; if (k) box.append(t.slice(0, k)); if (k < t.length) { const rest = document.createElement('span'); rest.textContent = t.slice(k); rest.style.visibility = 'hidden'; box.append(rest); } if (slanted) all.append(box); } root.replaceChildren(all);
   }
   // The same in a page: `html` is safe already.
   const slant = html => html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+
+  // The console of the visor inside a screen: who speaks, with the portrait, and the words letter by letter. The bench of Tikka and the scenes that are played again use it; in flight it is visor.js.
+  const PACE = 62; // letters each second
+  const panel = (more = '') => `<div class="console" style="background-image:url(${draw.comm('console')})"><canvas class="face"></canvas><b class="who"></b><i class="tie"></i><canvas class="signal"></canvas><p class="said" role="status"></p><kbd class="call"></kbd>${more}</div>`;
+  function createConsole(ui) {
+    const letters = createLetters(ui.audio), calm = matchMedia('(prefers-reduced-motion:reduce)'); let line = null, typed = 0, time = 0, face = null;
+    const put = (e, t) => { if (e.textContent !== t) e.textContent = t; return e; };
+    return {
+      clear() { line = face = null; }, get line() { return line; }, get full() { return !line || typed >= line.text.length; }, finish() { typed = 1e4; },
+      // { who, name, mood, text, holo: from another ship, tie: how you get on, or nothing }. `lost`: nobody is there, only static.
+      say(l) { line = l; typed = 0; if (l.who === 'note') { face ||= { name: '', holo: false, t: 9, hiss: 0 }; return; } const holo = !!(l.holo || l.lost), name = l.lost ? 'static' : draw.faceOf(l); if (face?.name !== name) face = { name, holo, t: 0, hiss: holo ? 1 : 0 }; else if (face.mood !== l.mood && !holo) face.t = Math.max(face.t, .37); face.mood = l.mood; },
+      // `more`: whether there is something after this line, for the button that goes on.
+      frame(root, dt, more) {
+        const pad = root?.querySelector('.face'); if (!pad || !line) return; const $ = c => root.querySelector('.' + c), was = typed; time += dt; face.t += dt; face.hiss = Math.max(0, face.hiss - dt * 3.4); typed += dt * (calm.matches ? 1e4 : PACE); root.querySelector('.console').classList.toggle('note', line.who === 'note'); if (line.who && line.who !== 'note') letters(line.who, line.text, was, typed, dt);
+        const sig = $('signal'), z = $('console').clientWidth / draw.WIDE * Math.min(2, devicePixelRatio || 1), full = typed >= line.text.length; if (Math.abs(z - (pad.z || 0)) > 1e-4) { pad.z = z; pad.width = Math.round(draw.SHOT[2] * z); pad.height = Math.round(draw.SHOT[3] * z); sig.width = Math.round(255 * z); sig.height = Math.round(50 * z); }
+        put($('who'), line.name || '').style.color = story.CAST[line.who]?.c || '#cfe6ee';
+        const said = $('said'), stamp = line.text + Math.min(typed | 0, line.text.length); if (said.stamp !== stamp) { said.stamp = stamp; spell(said, line.text, typed | 0); }
+        const cap = $('call'); cap.hidden = !more || !full; if (more) put(cap, ui.usingPad ? ui.pad.name(0) : '›');
+        const mark = $('tie'), n = line.tie ?? null; if (mark.n !== n) { mark.n = n; mark.style.cssText = n == null ? 'display:none' : draw.tie(n); }
+        draw.portrait(pad.getContext('2d'), { name: face.name, mood: face.mood, holo: face.holo, t: face.t, noise: face.hiss }, time, pad.z || .1); draw.signal(sig.getContext('2d'), sig.width, sig.height, time, line.text ? full ? .22 : 1 : .05);
+      },
+    };
+  }
+
+  // What comes after any of the three endings: the years, a page for each thing that was decided; whoever got to the hearts; the credits, with the author's song; and two travellers, when nothing else is expected.
+  // It also shows the notebook of whoever went home, in the middle of *One Box*. The words are in story/after.js and story/chapter-ends.js.
+  // Seconds: how long the credits take (as long as the song), and how long a page stays for each letter, once it is written.
+  const AFTER_PACE = { credits: 246, hurry: 9, base: 2.1, letter: .034, wait: 5, fade: .9 };
+  const HUSH$1 = { gap: 1.5, cut: 1.3, thud: 1 }, strike = t => t.replace(/~([^~]+)~/g, '$1');
+  const BY = [[() => lang.tr('Songs'), story.MADE.songs], [() => lang.tr('Music'), story.MADE.music], [() => lang.tr('Sounds'), story.MADE.sounds], [() => lang.tr('Lettering'), story.MADE.lettering]];
+  function createAfter(ui) {
+    const con = createConsole(ui); let list = [], at = -1, done = null, t = 0, typed = 0, lines = [], hold = 0, y = 0, rush = 0; const now = () => list[at] || {}, $ = q => document.querySelector('.after ' + q), S = () => ui.g.tale;
+    // Whoever has been met in this run, with the two of the ship first.
+    const met = () => [...story.TWINS, 'synthetic', ...Object.keys(story.CAST).filter(w => !story.TWINS.includes(w) && !['synthetic', 'devourer'].includes(w) && (S().has(w) || w in S().ties))];
+    const roll = () => `<div class="roll"><img src="${ui.picture('logo.png')}" alt="VeilFarers"><h1>${lang.tr('The Approach')}</h1><h2>${lang.tr('Aboard')}</h2><ul>${met().map(w => `<li><i style="${draw.bust(w, 'complicity')}"></i><b>${draw.nameOf$1({ who: w }, S())}${story.TWINS.includes(w) ? ' Marrow' : ''}</b></li>`).join('')}</ul>${BY.map(([head, names]) => `<h2>${head()}</h2>${names.map(n => `<p>${n}</p>`).join('')}`).join('')}<h2>${lang.tr('Thank you for playing')}</h2></div>`;
+    function set() {
+      const q = now(), shots = $('.shots'), leaf = $('.leaf'); if (!shots) return; t = 0; typed = 0; y = 0; rush = 0; $('.console').classList.add('hush'); con.clear();
+      if (q.kind === 'page') { const p = q.page; if (!shots.lastChild || shots.dataset.of !== p.place) { shots.dataset.of = p.place; shots.insertAdjacentHTML('beforeend', `<div class="shot">${p.place ? scene(data.STAGE[p.place]) : ''}</div>`); while (shots.children.length > 2) shots.firstChild.remove(); } leaf.className = `leaf${p.who ? ' heart' : ''}${p.eyes ? ' eyes' : ''}`; leaf.innerHTML = `${p.eyes ? `<div class="gaze${p.text === '"Fine?"' ? ' near' : ''}"><i></i><i></i></div>` : ''}<div>${p.who ? `<i class="bust" style="${draw.bust(p.who, p.mood)}"></i>` : ''}<small>${p.year ? lang.tr('Year {n}', { n: p.year }) : '&nbsp;'}</small><p></p></div>`; leaf.text = strike(rules.words(S(), p.text)); spell(leaf.querySelector('p'), leaf.text, 0); return; }
+      shots.innerHTML = ''; delete shots.dataset.of; leaf.className = 'leaf'; leaf.innerHTML = '';
+      if (q.kind === 'credits') { leaf.classList.add('credits'); leaf.innerHTML = roll(); return; }
+      if (q.place) shots.innerHTML = `<div class="shot">${scene(data.STAGE[q.place])}</div>`; lines = rules.reel(S(), q.scene); draw.warm(new Set(lines.filter(l => l[2]).map(l => draw.faceOf({ who: l[0], holo: l[3] })))); hold = q.kind === 'far' ? AFTER_PACE.wait : AFTER_PACE.fade;
+    }
+    function next() { if (at + 1 < list.length) { at++; set(); return; } const f = done; list = []; at = -1; done = null; f?.(); }
+    function line() {
+      if (!lines.length) { next(); return; } const [who, mood, text, holo] = lines.shift(), off = !who; $('.console').classList.toggle('hush', off && mood !== 'cut'); if (off) { if (mood !== 'gap') ui.audio.play({ type: mood }); if (mood === 'cut') con.say({ who: '', mood: 'neutral', text: '', lost: true }); else con.clear(); hold = HUSH$1[mood]; return; }
+      con.say({ who, mood, text, holo, name: draw.nameOf$1({ who }, S()) }); hold = 1.4 + text.length * .045;
+    }
+    return {
+      get sound() { return now().kind === 'credits' ? 'credits' : 'hush'; }, get kind() { return now().kind; },
+      // Everything after an ending. `all`: everybody has been woken, in this run or in another one.
+      plan(S_, all) { const pages = story.pagesOf(S_).map(page => ({ kind: 'page', page })); return [...pages, ...S_.done === 'order' && all ? [{ kind: 'scene', scene: story.ENDS.extra, place: 'threshold' }] : [], { kind: 'credits' }, { kind: 'far', scene: S_.flags.beacon === 'left' ? story.ENDS.callin : story.ENDS.passby }]; },
+      journal: S_ => story.JOURNAL[story.other(S_.flags.stays)].map(page => ({ kind: 'page', page })),
+      open(cards, then) { list = cards; at = -1; done = then; },
+      html: () => `<div class="after replay"><div class="shots"></div><div class="leaf" role="status"></div><button data-go="afternext" class="tile hear" aria-label="${lang.tr('Go on')}"></button>${panel().replace('class="console"', 'class="console hush"')}</div>`,
+      settle() { if (at < 0) next(); else set(); },
+      // The letters that were left first, and then what comes after it. In the credits it only makes them go faster for a while.
+      next() { const q = now(); if (q.kind === 'credits') { rush = rush > 0 ? 0 : 2.6; return; } if (q.kind === 'page') { const all = plain($('.leaf').text).length; if (typed < all) typed = all; else next(); return; } if (con.line?.text && !con.full) con.finish(); else if (t > .4) line(); }, skip: () => next(),
+      frame(dt) {
+        const q = now(); if (!q.kind || !$('.leaf')) return; t += dt;
+        if (q.kind === 'page') { const leaf = $('.leaf'), all = plain(leaf.text).length, was = typed | 0; if (t > .5) typed += dt * PACE * .62; if ((typed | 0) !== was) spell(leaf.querySelector('p'), leaf.text, typed | 0); if (typed > all + PACE * .62 * (AFTER_PACE.base + all * AFTER_PACE.letter + (q.page.eyes && q.page.text === '…' ? 2.5 : 0))) next(); return; }
+        if (q.kind === 'credits') { const box = $('.roll'), far = box.offsetHeight + innerHeight; rush = Math.max(0, rush - dt); y += dt * far / AFTER_PACE.credits * (rush ? AFTER_PACE.hurry : 1); box.style.transform = `translate(-50%,${innerHeight - y}px)`; if (y > far) next(); return; }
+        con.frame($('.console').parentNode, dt, true); if ((hold -= con.full ? dt : 0) <= 0) line();
+      },
+    };
+  }
 
   // The story so far, from the pause: everything that has been said, to be read again, and the tree of what has been decided. It tells what happened and nothing else.
   const HOLO$1 = 1, MINE = 2, safe = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
@@ -763,36 +852,6 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
       },
       // It opens at the latest, or at the one that has just been played, and a wheel moves the tree sideways.
       settle() { const e = $('past'); if (!e) return; const all = e.querySelectorAll('[data-scene]'), b = last == null ? all[all.length - 1] : e.querySelector(`[data-scene="${last}"]`); e.scrollTop = e.scrollHeight; if (last != null && b) e.scrollTop = b.closest('section')?.offsetTop - 60 || 0; (b || e).focus({ preventScroll: true }); e.scrollLeft = e.scrollWidth; if (tab) e.addEventListener('wheel', w => { if (!w.deltaX) { e.scrollLeft += w.deltaY; w.preventDefault(); } }, { passive: false }); },
-    };
-  }
-
-  // The sound of the old role-playing games while a text is written: a very short blip every few letters, and each speaker has one of its own (`letter:<who>` in data/sounds.json).
-  const EVERY = .055, HEARD = /[\p{L}\p{N}]/u; // seconds from one to the next, and what is heard: neither the spaces nor the stops, so that a comma is a breath
-  function createLetters(audio) {
-    let rest = 0; // `from` and `to`: how many letters were written, and how many are now. All of them at once make no sound.
-    return (who, text, from, to, dt) => { rest -= dt; const a = from | 0, b = Math.min(to | 0, text.length); if (b <= a || to - from > 30 || rest > 0) return; const c = [...text.slice(a, b)].reverse().find(l => HEARD.test(l)); if (!c) return; rest = EVERY; audio.play({ type: 'letter', who: story.VOICES[who] ? 'machine' : who, c: c.toLowerCase().codePointAt(0) }); };
-  }
-
-  // The console of the visor inside a screen: who speaks, with the portrait, and the words letter by letter. The bench of Tikka and the scenes that are played again use it; in flight it is visor.js.
-  const PACE = 62; // letters each second
-  const panel = (more = '') => `<div class="console" style="background-image:url(${draw.comm('console')})"><canvas class="face"></canvas><b class="who"></b><i class="tie"></i><canvas class="signal"></canvas><p class="said" role="status"></p><kbd class="call"></kbd>${more}</div>`;
-  function createConsole(ui) {
-    const letters = createLetters(ui.audio), calm = matchMedia('(prefers-reduced-motion:reduce)'); let line = null, typed = 0, time = 0, face = null;
-    const put = (e, t) => { if (e.textContent !== t) e.textContent = t; return e; };
-    return {
-      clear() { line = face = null; }, get line() { return line; }, get full() { return !line || typed >= line.text.length; }, finish() { typed = 1e4; },
-      // { who, name, mood, text, holo: from another ship, tie: how you get on, or nothing }. `lost`: nobody is there, only static.
-      say(l) { line = l; typed = 0; if (l.who === 'note') { face ||= { name: '', holo: false, t: 9, hiss: 0 }; return; } const holo = !!(l.holo || l.lost), name = l.lost ? 'static' : draw.faceOf(l); if (face?.name !== name) face = { name, holo, t: 0, hiss: holo ? 1 : 0 }; else if (face.mood !== l.mood && !holo) face.t = Math.max(face.t, .37); face.mood = l.mood; },
-      // `more`: whether there is something after this line, for the button that goes on.
-      frame(root, dt, more) {
-        const pad = root?.querySelector('.face'); if (!pad || !line) return; const $ = c => root.querySelector('.' + c), was = typed; time += dt; face.t += dt; face.hiss = Math.max(0, face.hiss - dt * 3.4); typed += dt * (calm.matches ? 1e4 : PACE); root.querySelector('.console').classList.toggle('note', line.who === 'note'); if (line.who && line.who !== 'note') letters(line.who, line.text, was, typed, dt);
-        const sig = $('signal'), z = $('console').clientWidth / draw.WIDE * Math.min(2, devicePixelRatio || 1), full = typed >= line.text.length; if (Math.abs(z - (pad.z || 0)) > 1e-4) { pad.z = z; pad.width = Math.round(draw.SHOT[2] * z); pad.height = Math.round(draw.SHOT[3] * z); sig.width = Math.round(255 * z); sig.height = Math.round(50 * z); }
-        put($('who'), line.name || '').style.color = story.CAST[line.who]?.c || '#cfe6ee';
-        const said = $('said'), stamp = line.text + Math.min(typed | 0, line.text.length); if (said.stamp !== stamp) { said.stamp = stamp; spell(said, line.text, typed | 0); }
-        const cap = $('call'); cap.hidden = !more || !full; if (more) put(cap, ui.usingPad ? ui.pad.name(0) : '›');
-        const mark = $('tie'), n = line.tie ?? null; if (mark.n !== n) { mark.n = n; mark.style.cssText = n == null ? 'display:none' : draw.tie(n); }
-        draw.portrait(pad.getContext('2d'), { name: face.name, mood: face.mood, holo: face.holo, t: face.t, noise: face.hiss }, time, pad.z || .1); draw.signal(sig.getContext('2d'), sig.width, sig.height, time, line.text ? full ? .22 : 1 : .05);
-      },
     };
   }
 
@@ -907,7 +966,7 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
       // What a button does here before the rules hear of it: the letters that were left, all at once. `i`: which answer, or -1 for the one with the light. Returns the answer, or null when there is nothing to press yet.
       ready(g, i, exact) { const T = g.talk; if (g.ring || T?.ring) return 0; if (!T) return null; if (T.ask) return asked ? exact ? i : sel >= 0 ? sel : null : null; if (!T.line) return null; if (T.stop && shown < T.line.text.length) { if (T.t > .12) shown = 1e4; return null; } return T.stop || T.t > REST ? 0 : null; },
       frame(g, dt) {
-        const S = g?.tale; document.getElementById('hud').classList.toggle('dead', S?.at === 'dark'); if (!S) { if (!root.hidden || !missed.hidden) this.clear(); return; } time += dt; const T = g.talk, call = g.ring ? { who: g.ring.who } : T?.ring ? { who: 'devourer' } : null;
+        const S = g?.tale; document.getElementById('hud').classList.toggle('dead', S?.at === 'dark'); document.getElementById('hud').classList.toggle('peace', !!g?.peace); if (!S) { if (!root.hidden || !missed.hidden) this.clear(); return; } time += dt; const T = g.talk, call = g.ring ? { who: g.ring.who } : T?.ring ? T.ring.mine ? { who: 'kryx', mine: true } : { who: 'devourer' } : null;
         const lost = S.missed && !S.has('kryx') && g.state !== 'told'; missed.hidden = !lost; if (lost && missed.textContent !== lang.tr('1 missed call')) missed.textContent = lang.tr('1 missed call'); if (lost) missed.className = S.at === 'table' ? 'blink' : '';
         const lit = !!S.flags.button && !T?.stop && g.state === 'play'; if (green.hidden === lit) green.hidden = !lit; if (lit) { green.style.setProperty('--held', S.held || 0); const k = green.lastChild; if (k.textContent !== key()) k.textContent = key(); }
         const on = !!(T || call) && g.state !== 'over'; root.hidden = !on; document.body.classList.toggle('talking', on); document.body.classList.toggle('calling', !!call); $hud(!!T?.stop); if (!on) { line = asked = null; seen.name = null; return; }
@@ -916,11 +975,11 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
         const l = call ? null : T.line; if (l !== line) { line = l; shown = 0; if (l) { const name = l.who === 'note' ? seen.name : draw.faceOf(l); if (l.who === 'note') ; else if (name !== seen.name) { seen = { name, holo: l.holo, t: 0, hiss: l.holo ? 1 : 0 }; } else if (l.mood !== seen.mood && !l.holo) seen.t = Math.max(seen.t, .37); if (l.who !== 'note') seen.mood = l.mood; } }
         if (call && seen.name !== 'static') seen = { name: 'static', holo: true, t: 0, hiss: 0 }; seen.t += dt; seen.hiss = T?.off && !call ? 1 : Math.max(0, (seen.hiss || 0) - dt * 3.4); if (T?.off && !call) { seen.name = 'static'; seen.holo = true; line = undefined; }
         if (l) { const from = shown; shown += dt * (calm.matches ? 1e4 : T.stop ? PACE : PACE * 1.5); if (l.who !== 'note') letters(l.who, l.text, from, shown, dt); } const text = l?.text || '', full = shown >= text.length, who = call ? { who: call.who} : l; if (who) put('who', draw.nameOf$1(who, S)); else if (!T?.ask) put('who', ''); part('who').style.color = story.CAST[who?.who]?.c || '#cfe6ee';
-        const said = part('said'), body = call ? (call.who === 'devourer' ? '' : lang.tr('calling')) : text; const stamp = body + '|' + Math.min(shown | 0, body.length) + !!call; if (stamp !== was) { was = stamp; spell(said, body, call || full ? undefined : shown | 0); }
-        const cap = part('call'), press = !!call || T?.stop && l && full && !T.ask; cap.hidden = !press; if (press) { if (cap.textContent !== key()) cap.textContent = key(); cap.className = 'call' + (call ? ' now' : ''); }
+        const said = part('said'), body = call ? call.mine ? S.flags.hask ? lang.tr('“Call me after the gate.”') : lang.tr('1 missed call') : call.who === 'devourer' ? '' : lang.tr('calling') : text; const stamp = body + '|' + Math.min(shown | 0, body.length) + !!call; if (stamp !== was) { was = stamp; spell(said, body, call || full ? undefined : shown | 0); }
+        const cap = part('call'), press = !!call || T?.stop && l && full && !T.ask; cap.hidden = !press; if (press) { if (cap.textContent !== key()) cap.textContent = key(); cap.className = 'call' + (call ? call.mine ? ' wait' : ' now' : ''); }
         const n = l && l.who !== S.me ? S.ties[l.who] : undefined, box = part('tie'); if (n !== tied) { tied = n; box.style.cssText = n == null ? 'display:none' : draw.tie(n); box.classList.remove('new'); void box.offsetWidth; if (n != null) box.classList.add('new'); }
         const ask = T?.ask || null; if (ask !== asked) { asked = ask; if (ask) choices(T); else ways.innerHTML = ''; } root.classList.toggle('ask', !!ask);
-        draw.portrait(pen, { name: seen.name && (seen.name === 'static' || !T?.ask) ? seen.name : seen.name, mood: seen.mood, holo: seen.holo, t: seen.t, noise: seen.hiss }, time, face.z || .1); draw.signal(ink, sig.width, sig.height, time, call ? (time % 1.08 < .55 ? 1 : .08) : l && !full ? 1 : l ? .22 : .05);
+        draw.portrait(pen, { name: seen.name && (seen.name === 'static' || !T?.ask) ? seen.name : seen.name, mood: seen.mood, holo: seen.holo, t: seen.t, noise: seen.hiss }, time, face.z || .1); draw.signal(ink, sig.width, sig.height, time, call ? (!call.mine && time % 1.08 < .55 ? 1 : .08) : l && !full ? 1 : l ? .22 : .05);
       },
     };
   }
@@ -928,6 +987,7 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
 
   exports.$ = $;
   exports.LEAVES = LEAVES;
+  exports.createAfter = createAfter;
   exports.createAim = createAim;
   exports.createArrival = createArrival;
   exports.createBenchScreen = createBenchScreen;
@@ -946,6 +1006,7 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
   exports.createRecap = createRecap;
   exports.createReplay = createReplay;
   exports.createResults = createResults;
+  exports.createRoll = createRoll;
   exports.createRoulette = createRoulette;
   exports.createSpeed = createSpeed;
   exports.createStages = createStages;

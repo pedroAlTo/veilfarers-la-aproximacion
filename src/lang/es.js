@@ -34,6 +34,15 @@ export default {
   "Gamepad connected. If a button is wrong, change it in Gamepad": "Mando conectado. Si algún botón no cuadra, cámbialo en Mando",
   "{ship} has joined the hangar": "{ship} se une al hangar",
   "The game could not start. Try Chrome, Edge or Firefox.": "El juego no ha podido arrancar. Prueba con Chrome, Edge o Firefox.",
+  "Songs": "Canciones",
+  "Music": "Música",
+  "Sounds": "Sonidos",
+  "Lettering": "Letras",
+  "The Approach": "La Aproximación",
+  "Aboard": "A bordo",
+  "Thank you for playing": "Gracias por jugar",
+  "Year {n}": "Año {n}",
+  "Go on": "Seguir",
   "Warning": "Alerta",
   "Unknown contact": "Contacto desconocido",
   "Stage {n} of {all}": "Fase {n} de {all}",
@@ -64,7 +73,6 @@ export default {
   "<b>{n}</b> {n:gate token|gate tokens}": "<b>{n}</b> {n:ficha de portal|fichas de portal}",
   "Upgrades": "Mejoras",
   "Weapons": "Armas",
-  "Go on": "Seguir",
   "Reach region {n} without dying to open this one for good.": "Llega a la región {n} sin morir para abrirla para siempre.",
   "Evolutions": "Evoluciones",
   "Evolution": "Evolución",
@@ -283,6 +291,9 @@ export default {
   "Region": "Región",
   "Everybody in. Then we go.": "Todos dentro. Entonces nos vamos.",
   "Check it again.": "Compruébalo otra vez.",
+  "Home": "Casa",
+  "The Captain's Order": "La orden del capitán",
+  "One Box": "Una casilla",
   "Last checkpoint: {n} {n:credit|credits}": "Último punto de control: {n} {n:crédito|créditos}",
   "Start the region again": "Empezar otra vez la región",
   "Story mode": "Modo historia",
@@ -334,7 +345,6 @@ export default {
   "For testing: any boss, with any ship and equipment": "Para pruebas: cualquier jefe, con cualquier nave y equipo",
   "Developer": "Desarrollador",
   "Quit": "Salir",
-  "The Approach": "La Aproximación",
   "The <b>Prosperity</b> vanished six months ago. Its signal is back, on the far side of the storm. Reach the freighter.": "El <b>Prosperity</b> desapareció hace seis meses. Su señal ha vuelto, al otro lado de la tormenta. Llega hasta el carguero.",
   "Starting weapons": "Armas iniciales",
   "Starting weapon": "Arma inicial",
@@ -391,6 +401,7 @@ export default {
   "You have {n}": "Tienes {n}",
   "Answers": "Respuestas",
   "1 missed call": "1 llamada perdida",
+  "“Call me after the gate.”": "«Llamadme al pasar la puerta.»",
   "calling": "llamando",
   "{name}, level {n} of {max}. {text}.": "{name}, nivel {n} de {max}. {text}.",
   "Buy level {n}: {price}": "Comprar nivel {n}: {price}",
@@ -426,6 +437,15 @@ export default {
   "Go deeper": "Seguir hacia dentro",
   "DANGER": "PELIGRO",
   "Button {n}": "Botón {n}",
+  "Look for somewhere quieter": "Busca un sitio más tranquilo",
+  "Follow the voices": "Sigue las voces",
+  "Go with them": "Ve con ellos",
+  "Go to the window": "Ve a la ventana",
+  "Go to the lights": "Ve hacia las luces",
+  "Go to the candle": "Ve hacia la vela",
+  "The lever": "La palanca",
+  "Go to the lamp": "Ve hacia la lámpara",
+  "Go and look": "Ve a mirar",
   "Follow the light": "Sigue la luz",
   "Follow the amber light": "Seguid la luz ámbar",
   "Go to the clearing": "Id al claro",
@@ -439,7 +459,6 @@ export default {
   "Shuttle Nine {a}/3 · Repeater {b}/3": "Lanzadera Nueve {a}/3 · Repetidor {b}/3",
   "Enter the gate": "Entra en la puerta",
   "Follow the beacon": "Sigue la baliza",
-  "Look for somewhere quieter": "Busca un sitio más tranquilo",
   "Follow the beat": "Sigue el latido",
   "Enter the portal": "Entra en el portal",
   "The lights, or Corvane": "Las luces, o Corvane",
@@ -450,7 +469,6 @@ export default {
   "The button, or the light on the rock": "El botón, o la luz de la roca",
   "Handing it over {n}%": "Entregándola: {n} %",
   "Follow the warmth": "Sigue el calor",
-  "Follow the voices": "Sigue las voces",
   "Waking them {n}%": "Despertándolos {n} %",
   "Stay close to them": "Quédate cerca de ellos",
   "The best thing on board": "Lo mejor que hay a bordo",
@@ -2151,8 +2169,15 @@ export default {
   "Lamp": "Lámpara",
   "Crystal": "Cristal",
   "Chamberlain": "Chambelán",
+  "The network": "La red",
+  "Airlock": "Esclusa",
+  "Emergency channel": "Canal de emergencia",
+  "Woman on the dock": "Mujer del muelle",
+  "Somebody": "Alguien",
+  "Dock nine": "Muelle nueve",
+  "One of them": "Uno",
+  "The other one": "El otro",
   "One": "Uno",
-  "One Box": "Una casilla",
   "Two": "Dos",
   "Dead Reckoning": "A estima",
   "Three": "Tres",
@@ -2165,6 +2190,8 @@ export default {
   "A Favor": "Un favor",
   "Seven": "Siete",
   "Two Chairs": "Dos sillas",
+  "Eight": "Ocho",
+  "14:26": "14:26",
   "Four and a Half": "Cuatro y medio",
   "Fumes": "En reserva",
   // ── The story ──
@@ -2293,6 +2320,20 @@ export default {
   "Left them asleep": "Los dejó dormidos",
   "Left it beating": "Lo dejó latiendo",
   "Stopped it": "Lo paró",
+  "A call to Hask": "",
+  "Called him": "",
+  "Did not call": "",
+  "Two doors": "",
+  "The one that sounds": "",
+  "The one that does not": "",
+  "There is a question that you have never asked him. It is written on a piece of paper, folded, in the kitchen drawer. He has seen it. He hasn't opened it. That night he turns off the engine of his ship and crosses the forty meters.": "", // contact · fear
+  "You make coffee for her. She takes it without looking. She stops. \"What?\" \"Nothing. It's just that I didn't know you were going to make it for me.\"": "", // lisa · surprise
+  "\"Last one to the door…\" You get there at the same time. He is left without the rest of the sentence. It is the first time.": "", // ivo · embarrassment
+  "There are eight plates. He puts yours in the place next to his, which is a place now.": "", // hask · complicity
+  "She doesn't say anything. The next morning there is a flower behind your ear, and nobody has put it there.": "", // linden · complicity
+  "\"You're nervous.\" \"No.\" \"One of us is.\" \"It's you.\" \"…Oh.\"": "", // caelis · embarrassment
+  "She takes apart your alarm clock, the lamp and one boot. She doesn't find what she is looking for. She looks at you. \"There are no plans for you,\" she says, and it sounds like the most beautiful thing she has ever said.": "", // setsu · embarrassment
+  "There is a form for this. It is forbidden. She fills it in by hand, in triplicate, in very clear handwriting, and eats the three copies.": "", // imani · complicity
   "Good evening, hull. Ooh, look at you. Turn around for me. Slowly.": "", // lost · kryllian · flirtation
   "…Me?": "", // lost · hero · embarrassment
   "…What? Nothing. Mind the lamp.": "", // lost · kryllian · embarrassment
@@ -5756,6 +5797,667 @@ export default {
   "That one doesn't count. We were winning.": "", // 7 · backivo · ivo
   "It is 14:27. You are still angry. That has not gone back.": "", // 7 · backfourteen · fourteen
   "It is 14:27. We are in a place that is called a place, period.": "", // 7 · backany · fourteen
+  "The inside of a mouth. This is where all the roads fold up: above there is a sea, below, a piece of the belt, and to one side, very far away, a dock with its lights on.": "", // 8 · minute · note
+  "And voices. The entire network, out loud.": "", // 8 · minute · note
+  "It's 14:26.": "", // 8 · minute · juno
+  "And how long have we got?": "", // 8 · minute · kai
+  "One minute.": "", // 8 · minute · fourteen
+  "One *minute*?!": "", // 8 · minute · kai
+  "It has been like that since we came in. It is very long in here.": "", // 8 · minute · fourteen
+  "Fine?": "", // 8 · minute · network
+  "Fine. You?": "", // 8 · minute · network
+  "Fine.": "", // 8 · minute · network
+  "No, the key's under the flowerpot. The *other* flowerpot.": "", // 8 · minute · network
+  "And buy bread.": "", // 8 · minute · network
+  "I told them that the most sent message in the galaxy was \"fine.\"": "", // 8 · minute · vashti
+  "She doesn't look for the book.": "", // 8 · minute · note
+  "I had never heard anybody say it.": "", // 8 · minute · vashti
+  "Was it always like this?": "", // 8 · minute · linden
+  "Was what?": "", // 8 · minute · kai
+  "The noise.": "", // 8 · minute · linden
+  "{K} doesn't know what to answer. He had never noticed that there was any noise.": "", // 8 · minute · note
+  "One of the voices is familiar.": "", // 8 · dated · note
+  "The two of them go very still.": "", // 8 · dated · note
+  "That's us.": "", // 8 · dated · kai
+  "We're on the dock. We're about to go in.": "", // 8 · dated · juno
+  "Don't go in!": "", // 8 · dated · kai
+  "He grabs the microphone. He grabs it upside down.": "", // 8 · dated · note
+  "Hey! You two! Don't go into the gate! Into *any* gate!": "", // 8 · dated · kai
+  "For a general warning, a report has to be filled in.": "", // 8 · dated · fourteen
+  "Then fill it in!": "", // 8 · dated · kai
+  "\"Fault in the gates. The entire network.\"": "", // 8 · dated · fourteen
+  "He writes fast. He sends it.": "", // 8 · dated · note
+  "It has arrived.": "", // 8 · dated · fourteen
+  "It is on file as rejected.": "", // 8 · dated · fourteen
+  "Because of the date.": "", // 8 · dated · juno
+  "A fault cannot be reported before it happens.": "", // 8 · dated · fourteen
+  "Okoro has come out of the galley. She has the cup in her hand.": "", // 8 · dated · note
+  "I received that report.": "", // 8 · dated · okoro
+  "At 14:19. It had no sender. The gates were logging faults that hadn't happened yet.": "", // 8 · dated · okoro
+  "Her voice is the one she had that day.": "", // 8 · dated · note
+  "I read it out loud to the whole sector.": "", // 8 · dated · okoro
+  "And did it do any good?": "", // 8 · dated · juno
+  "Six hundred ships didn't go in.": "", // 8 · dated · okoro
+  "Six hundred ships heard half of it.": "", // 8 · dated · okoro
+  "{ME} looks at the floor.": "", // 8 · dated · note
+  "And us?": "", // 8 · dated · kai
+  "You two were on an exploding dock.": "", // 8 · dated · okoro
+  "In the corner of the visor there is a notice that has been there since the first day. Nobody has taken it down.": "", // 8 · callback · note
+  "HASK. \"CALL ME AFTER THE GATE.\"": "", // 8 · callback · note
+  "1 MISSED CALL. HASK.": "", // 8 · callback · note
+  "{K} lowers his voice.": "", // 8 · callback · note
+  "{J}. There's a network.": "", // 8 · callback · kai
+  "It rings. Once. Twice.": "", // 8 · callback · note
+  "Hask is in the doorway, with his apron on. Nobody has ever moved so slowly on this ship.": "", // 8 · callback · note
+  "He's next to the radio.": "", // 8 · callback · hask
+  "How do you…? Right.": "", // 8 · callback · kai
+  "He's just put out two plates. He's wiped his hands. He's going to say you're late.": "", // 8 · callback · hask
+  "Does he pick up?": "", // 8 · callback · juno
+  "Hask looks at his right hand. He opens it, and he closes it.": "", // 8 · callback · note
+  "I woke up with my hand on the receiver. I thought it was from waiting.": "", // 8 · callback · hask
+  "I was picking it up.": "", // 8 · callback · hask
+  "He always picks up.": "", // 8 · callback · kai
+  "It goes on ringing, very low, under everything else.": "", // 8 · callback · note
+  "The notice stays in the corner.": "", // 8 · callback · note
+  "Leave it. What were we going to say to him?": "", // 8 · callback · me
+  "The bridge. The two chairs. They both sit down, because somebody has to fly.": "", // 8 · together · note
+  "How long had you known?": "", // 8 · together · kai
+  "Since the first day.": "", // 8 · together · juno
+  "Me too.": "", // 8 · together · kai
+  "You can hear the network. Somebody, somewhere, is laughing at a very bad joke.": "", // 8 · together · note
+  "And why didn't you tell me?": "", // 8 · together · kai
+  "Because you were going to tell me it was nothing. Why didn't you?": "", // 8 · together · juno
+  "Because you were going to ask me how much.": "", // 8 · together · kai
+  "{K} opens his jacket. Between the lining and the cloth, behind the button that is a different color, there is a piece of paper folded in eight. The folds have nearly worn through.": "", // 8 · together · note
+  "{K} opens his jacket. Between the lining and the cloth, where the button is missing, there is a piece of paper folded in eight. The folds have nearly worn through.": "", // 8 · together · note
+  "I tore it out of the file. Before anybody else could read it.": "", // 8 · together · kai
+  "INSPECTION. FAULT: MINOR. — {J} Marrow.": "", // 8 · together · note
+  "{J} looks at it. She looks at her brother. She gets up, opens the chart drawer, takes the bottom out of the drawer and, from underneath it, a strip of paper.": "", // 8 · together · note
+  "04:10. ALARM. 40 SECONDS. SILENCED BY HAND.": "", // 8 · together · note
+  "I wiped it from the log. I kept the copy.": "", // 8 · together · juno
+  "I don't know why I kept the copy.": "", // 8 · together · juno
+  "You put down that it never went off.": "", // 8 · together · kai
+  "I put down that it wasn't on file.": "", // 8 · together · juno
+  "The two pieces of paper, side by side, on top of the panel.": "", // 8 · together · note
+  "That's been in my jacket for six years.": "", // 8 · together · kai
+  "I've washed it for you. Twelve times.": "", // 8 · together · juno
+  "…And what did you think it was?": "", // 8 · together · kai
+  "I knew what it was.": "", // 8 · together · juno
+  "She dries her face with her sleeve.": "", // 8 · together · note
+  "I washed it carefully.": "", // 8 · together · juno
+  "Fourteen has been in the doorway for a while. He has something in his hand.": "", // 8 · together · note
+  "May I?": "", // 8 · together · fourteen
+  "He puts the two sheets together, lines up the edges with great care, and staples them.": "", // 8 · together · note
+  "There. It is a form with two signatures.": "", // 8 · together · fourteen
+  "He looks at it.": "", // 8 · together · note
+  "Number twelve. It was withdrawn because, when something went wrong, nobody knew which of the two to call.": "", // 8 · together · fourteen
+  "And which one were they supposed to call?": "", // 8 · together · juno
+  "I would have called both.": "", // 8 · together · fourteen
+  "They fly. They tell each other what is needed.": "", // 8 · apart · note
+  "Got it.": "", // 8 · apart · me
+  "You get up to make coffee, and when you come back there is a folded piece of paper on your chair. {OTHER} isn't there.": "", // 8 · apart · note
+  "And underneath, in pencil: it wasn't on file anywhere. you can throw it away now.": "", // 8 · apart · note
+  "And underneath, in pencil: nobody's read it. only me. sorry.": "", // 8 · apart · note
+  "Fourteen is in the doorway, with the stapler. He looks at the empty chair. He puts it away.": "", // 8 · apart · note
+  "I am next door.": "", // 8 · nextdoor · contact
+  "We know.": "", // 8 · nextdoor · me
+  "I have spent years looking for whoever signed that. I followed that signature through every archive I found. It cost me…": "", // 8 · nextdoor · contact
+  "He doesn't say how much.": "", // 8 · nextdoor · note
+  "I wanted to ask them why they did it.": "", // 8 · nextdoor · contact
+  "You have not signed yet. I cannot ask you.": "", // 8 · nextdoor · contact
+  "His ears go down.": "", // 8 · nextdoor · note
+  "And I have realized that I do not need to anymore.": "", // 8 · nextdoor · contact
+  "You can open it. I looked the other way for a while, so that you would not say that I do not trust you.": "", // 8 · nextdoor · contact
+  "Her name is Nyx. Tell her that we have varnished the chair.": "", // 8 · nextdoor · contact
+  "It opens. She yawns, with a great many teeth. She looks at the visor.": "", // 8 · nextdoor · note
+  "And who's that, all stiff? He's got the clasp on backward.": "", // 8 · nextdoor · nyx
+  "Yes. I know.": "", // 8 · nextdoor · contact
+  "Nobody has ever seen him so sad, or so happy.": "", // 8 · nextdoor · note
+  "Fourteen has the notebook open at the first page. He picks up the intercom of the whole ship.": "", // 8 · roll · note
+  "Crew list. It is not to count you. It is that I want to hear you.": "", // 8 · roll · fourteen
+  "Before that. Is there something you two want to tell us?": "", // 8 · roll · hask
+  "It will be in the log. In the gap.": "", // 8 · roll · fourteen
+  "I've left the soup on low. Don't be long.": "", // 8 · roll · hask
+  "Hask. …I said it louder.": "", // 8 · roll · fourteen
+  "To the engine.": "", // 8 · roll · note
+  "*Now*, honey. All of it.": "", // 8 · roll · tikka
+  "She realizes that they can hear her.": "", // 8 · roll · note
+  "…The whole inventory, I mean.": "", // 8 · roll · tikka
+  "Tikka. …I said it louder.": "", // 8 · roll · fourteen
+  "I'm going in front. And this time I'm looking back.": "", // 8 · roll · ivo
+  "Ivo.": "", // 8 · roll · fourteen
+  "Ivo. …I said it louder.": "", // 8 · roll · fourteen
+  "Congratulations.": "", // 8 · roll · thread
+  "Sorry. Good luck.": "", // 8 · roll · thread
+  "Seventh Thread.": "", // 8 · roll · fourteen
+  "Seventh Thread. …I said it louder.": "", // 8 · roll · fourteen
+  "I've opened the lantern. One seed. Breathe.": "", // 8 · roll · linden
+  "Linden.": "", // 8 · roll · fourteen
+  "Linden. …I said it louder.": "", // 8 · roll · fourteen
+  "It's on the house. Don't make me say it twice.": "", // 8 · roll · odile
+  "Odile.": "", // 8 · roll · fourteen
+  "Odile. …I said it louder.": "", // 8 · roll · fourteen
+  "Behind me.": "", // 8 · roll · bram
+  "Bram. …I said it louder.": "", // 8 · roll · fourteen
+  "I'm afraid. Half of it is yours. It's bearable.": "", // 8 · roll · caelis
+  "Caelis.": "", // 8 · roll · fourteen
+  "Caelis. …I said it louder.": "", // 8 · roll · fourteen
+  "I don't know what's going to happen.": "", // 8 · roll · lisa
+  "I have no *idea*!": "", // 8 · roll · lisa
+  "Lisa Park.": "", // 8 · roll · fourteen
+  "Lisa Park. …I said it louder.": "", // 8 · roll · fourteen
+  "I have no source for this. I say it all the same: you can do it.": "", // 8 · roll · vashti
+  "Vashti.": "", // 8 · roll · fourteen
+  "Vashti. …I said it louder.": "", // 8 · roll · fourteen
+  "I'll touch it.": "", // 8 · roll · setsu
+  "Setsu.": "", // 8 · roll · fourteen
+  "Setsu. …I said it louder.": "", // 8 · roll · fourteen
+  "You are going to get out of here.": "", // 8 · roll · eventide
+  "He doesn't add \"probably.\"": "", // 8 · roll · note
+  "Eventide.": "", // 8 · roll · fourteen
+  "Eventide. …I said it louder.": "", // 8 · roll · fourteen
+  "Protection granted. No form.": "", // 8 · roll · imani
+  "Imani.": "", // 8 · roll · fourteen
+  "Imani. …I said it louder.": "", // 8 · roll · fourteen
+  "Excellencies, no! *Friends!* I am scared to death.": "", // 8 · roll · leandro
+  "Leandro.": "", // 8 · roll · fourteen
+  "Leandro. …I said it louder.": "", // 8 · roll · fourteen
+  "Going.": "", // 8 · roll · varga
+  "Varga.": "", // 8 · roll · fourteen
+  "Varga. …I said it louder.": "", // 8 · roll · fourteen
+  "I've opened a box. *One.* I'll tell you later.": "", // 8 · roll · nyx
+  "Nyx.": "", // 8 · roll · fourteen
+  "Nyx. …I said it louder.": "", // 8 · roll · fourteen
+  "Could we all be quiet for a moment, please? It's listening.": "", // 8 · roll · celestia
+  "Celestia.": "", // 8 · roll · fourteen
+  "Celestia. …I said it louder.": "", // 8 · roll · fourteen
+  "She looks at them, one by one.": "", // 8 · roll · note
+  "Captain Okoro.": "", // 8 · roll · fourteen
+  "Captain Okoro. …I said it louder.": "", // 8 · roll · fourteen
+  "Linden and Setsu have gone down to the same deck. Neither of them says that they are going together.": "", // 8 · roll · note
+  "Bram and Vashti have gone down to the same deck. Neither of them says that they are going together.": "", // 8 · roll · note
+  "Odile and Eventide have gone down to the same deck. Neither of them says that they are going together.": "", // 8 · roll · note
+  "Bram and Imani have gone down to the same deck. Neither of them says that they are going together.": "", // 8 · roll · note
+  "Setsu? …Setsu.": "", // 8 · roll · linden
+  "Ma'am? …Ma'am.": "", // 8 · roll · bram
+  "Eventide? …Sit down where I can see you, at least.": "", // 8 · roll · odile
+  "Miss Imani? …Miss.": "", // 8 · roll · bram
+  "You can hear it all the way down the corridor. Nobody answers.": "", // 8 · roll · note
+  "The last name is his own.": "", // 8 · roll · note
+  "The airlock beeps. There is a capsule stuck to the hull. The last one, the one they have been dragging along without knowing it since the throat. The ship has air for the ones it carries.": "", // 8 · airlock · note
+  "FULL CAPACITY. CLOSING.": "", // 8 · airlock · airlock
+  "Fourteen is next to the door. Exactly where he was the other time.": "", // 8 · airlock · note
+  "Okoro's hand stops the door. The door pushes. Okoro pushes harder.": "", // 8 · airlock · note
+  "On whose authority is this being closed?": "", // 8 · airlock · okoro
+  "PROTOCOL FOUR. CAPTAIN OKORO.": "", // 8 · airlock · airlock
+  "It is repealed.": "", // 8 · airlock · okoro
+  "Her sleeve has torn.": "", // 8 · airlock · note
+  "Let them in.": "", // 8 · airlock · okoro
+  "Fourteen pulls the capsule inside. There is no room. There is room.": "", // 8 · airlock · note
+  "How many are we now?": "", // 8 · airlock · okoro
+  "He thinks about it.": "", // 8 · airlock · note
+  "I do not know. I was not counting them.": "", // 8 · airlock · fourteen
+  "Nobody says who is in it. It isn't her. Fourteen looks, just in case, and tucks the blanket in well.": "", // 8 · airlock · note
+  "Don't hurt it.": "", // 8 · record · celestia
+  "Forgive me. I know it can't be helped. I wanted it on record.": "", // 8 · record · celestia
+  "It doesn't burst. It stops.": "", // 8 · still · note
+  "And so does the network. Half a second, the way a lot of people who are talking go quiet at the same time without having agreed on it.": "", // 8 · still · note
+  "Did we kill it?": "", // 8 · still · kai
+  "It is holding its breath.": "", // 8 · still · fourteen
+  "Red scales, a crown of spines and yellow eyes. In color. It had never come out in color.": "", // 8 · color · note
+  "It's *on board*.": "", // 8 · color · juno
+  "Nobody turns around. There is one plate too many in the galley. Hask puts it out every night. Nobody has ever asked who it is for.": "", // 8 · color · note
+  "Nobody turns around. There is one plate too many in the galley. {K} puts it out every night. Nobody has ever asked who it is for.": "", // 8 · color · note
+  "It takes a long time to speak. It isn't wearing anybody's face.": "", // 8 · color · note
+  "Can it be interrupted safely?": "", // 8 · color · devourer
+  "{K} hardly moves his lips.": "", // 8 · color · note
+  "Nobody's ever said that.": "", // 8 · color · kai
+  "No. It is not on file.": "", // 8 · color · fourteen
+  "And then, on the emergency channel, a voice. No picture. It is elderly, it is tired, and it asks for things politely.": "", // 8 · color · note
+  "This is Aurelius Magnus. Whoever you may be: can it be interrupted safely?": "", // 8 · color · aurelius
+  "{J} answers very low.": "", // 8 · color · note
+  "{J}.": "", // 8 · color · kai
+  "Give me a second.": "", // 8 · color · juno
+  "She puts her hand on the glass of the visor. On the other side, slowly, a claw appears. They don't quite touch. What there is in between is a very thin piece of glass.": "", // 8 · color · note
+  "It isn't lying. It has no words of its own to lie with.": "", // 8 · color · celestia
+  "The visor goes dark.": "", // 8 · color · note
+  "The last door is two doors. One next to the other. Behind one of them you can hear everybody. Behind the other you can't hear anything.": "", // 8 · waiting · note
+  "There are people waiting.": "", // 8 · waiting · note
+  "You have arrived. Close it.": "", // 8 · waiting · sorrel
+  "What was the fence of your garden like?": "", // 8 · waiting · linden
+  "High. Of thorn.": "", // 8 · waiting · sorrel
+  "My daughter plants it.": "", // 8 · waiting · sorrel
+  "My teacher used to say that there was a gap at the bottom, on the outside. That the roots came out that way. That somebody watered them from inside, at night, without anybody seeing.": "", // 8 · waiting · linden
+  "Sorrel doesn't answer.": "", // 8 · waiting · note
+  "They took.": "", // 8 · waiting · linden
+  "She holds up the lantern. There is an open seed inside.": "", // 8 · waiting · note
+  "It wasn't many of them. They left on foot. Those are my people.": "", // 8 · waiting · linden
+  "…I have to…": "", // 8 · waiting · sorrel
+  "Her hands are no use to her.": "", // 8 · waiting · note
+  "There is a garden. Outside.": "", // 8 · waiting · sorrel
+  "There are a lot of them.": "", // 8 · waiting · linden
+  "One of the two buds opens. It is red on the outside and white on the inside. Sorrel doesn't notice. Everybody else does.": "", // 8 · waiting · note
+  "There was another way.": "", // 8 · waiting · sorrel
+  "No, sprout. There wasn't.": "", // 8 · waiting · linden
+  "But she left a gap.": "", // 8 · waiting · linden
+  "There is also the biggest ship that Corvane has ever built. It is missing a piece, right in the middle.": "", // 8 · waiting · note
+  "Good afternoon. It is to hold it. Open, naturally.": "", // 8 · waiting · corvane
+  "He points at the hole.": "", // 8 · waiting · note
+  "Your box was going to go there. I am not asking you for it anymore.": "", // 8 · waiting · corvane
+  "And what are you going to put in?": "", // 8 · waiting · juno
+  "Myself. It doesn't close as well, but it is only for a while.": "", // 8 · waiting · corvane
+  "There is also the biggest ship that Corvane has ever built. It has followed him here with nobody on board. It is missing a piece, right in the middle.": "", // 8 · waiting · note
+  "I should like to go at the anchor. I am on the list there.": "", // 8 · waiting · corvane
+  "And there are more ships. Seven, twenty. With their lights on and their hulls patched. They have followed the light on the left.": "", // 8 · waiting · note
+  "Who are they?": "", // 8 · waiting · kai
+  "They are not on file. They came along behind.": "", // 8 · waiting · fourteen
+  "Two portals. The last ones. Everybody is looking at the two of them.": "", // 8 · last · note
+  "I'm hungry in both places.": "", // 8 · last · hask
+  "For the first time I don't know what you're going to choose. I love it.": "", // 8 · last · lisa
+  "Count them first.": "", // 8 · last · okoro
+  "Give me one good order. Just the one.": "", // 8 · last · bram
+  "…I'd rather not say.": "", // 8 · last · eventide
+  "I want to take them home. These ones. The ones who've washed the dishes.": "", // 8 · last · juno
+  "She counts them with her finger, and gets it wrong, and doesn't correct it.": "", // 8 · last · note
+  "I don't care about the number. Open the door.": "", // 8 · last · juno
+  "The ones in there, talking. The ones I can't see.": "", // 8 · last · kai
+  "He swallows.": "", // 8 · last · note
+  "There's a lot of them, right? Yours. The ones you always say.": "", // 8 · last · kai
+  "Turn it off.": "", // 8 · last · kai
+  "I'm staying.": "", // 8 · last · juno
+  "I'm going home.": "", // 8 · last · kai
+  "{OTHER} already has the helmet on.": "", // 8 · last · note
+  "I'm on my way.": "", // 8 · murmur1 · network
+  "You're still in the shower.": "", // 8 · murmur1 · network
+  "Did you turn off the light?": "", // 8 · murmur2 · network
+  "I think so.": "", // 8 · murmur2 · network
+  "Happy birthday.": "", // 8 · murmur3 · network
+  "That was yesterday.": "", // 8 · murmur3 · network
+  "Happy yesterday.": "", // 8 · murmur3 · network
+  "Can you hear me?": "", // 8 · murmur5 · network
+  "Yes. Can you hear me?": "", // 8 · murmur5 · network
+  "No, you hang up.": "", // 8 · murmur6 · network
+  "14:26! Again! Great!": "", // 8 · backkai · kai
+  "Again. All of them. Don't make me bring the number down.": "", // 8 · backokoro · okoro
+  "You are going to get out. I've already said it. Don't make me repeat it, it cost me a lot.": "", // 8 · backeventide · eventide
+  "I didn't see that coming either.": "", // 8 · backlisa · lisa
+  "There is one minute left. There is always one minute left.": "", // 8 · backany · fourteen
+  "There is a corridor of light, with a great many ways out, and a date over each one.": "", // 8 · open · note
+  "Year 10. Year 60. Year 88. They are yours.": "", // 8 · open · fourteen
+  "He says it to the others.": "", // 8 · open · note
+  "I do not know how long it stays open.": "", // 8 · open · fourteen
+  "Who's holding it?": "", // 8 · open · juno
+  "I am, if you don't mind.": "", // 8 · open · corvane
+  "He has put on his good gloves.": "", // 8 · open · note
+  "Go through. Slowly, please. No pushing. There is enough for everybody.": "", // 8 · open · corvane
+  "His ship fits into the frame. It creaks. He is saying names of ships under his breath, by date. He knows all of them.": "", // 8 · open · note
+  "The red ship is. Sideways across the door, with the engines in reverse.": "", // 8 · open · note
+  "Hold on, old girl. Hold on a bit longer. There's a lot of them.": "", // 8 · open · kai
+  "Each one goes to their own year. Nobody makes a speech.": "", // 8 · open · note
+  "Water it when you remember to. And when you don't remember to, water it.": "", // 8 · byeone · linden
+  "She leaves a cup with soil in it, and a very small leaf.": "", // 8 · byeone · note
+  "Linden has already gone through, without saying anything.": "", // 8 · byeone · note
+  "How much do I owe you?": "", // 8 · byeone · odile
+  "Nobody answers.": "", // 8 · byeone · note
+  "No. Don't tell me.": "", // 8 · byeone · odile
+  "She leaves the key that wasn't for sale.": "", // 8 · byeone · note
+  "Odile has already gone through, without saying anything.": "", // 8 · byeone · note
+  "Give me an order, Captain.": "", // 8 · byeone · bram
+  "Go home. And when they tell you to fire, sit down.": "", // 8 · byeone · me
+  "At once.": "", // 8 · byeone · bram
+  "He leaves the list.": "", // 8 · byeone · note
+  "I know them by heart.": "", // 8 · byeone · bram
+  "Bram has already gone through, without saying anything.": "", // 8 · byeone · note
+  "This is a page that I tore out myself. Source: me. Publish it.": "", // 8 · byeone · vashti
+  "She leaves the page that was missing from her book.": "", // 8 · byeone · note
+  "Vashti has already gone through, without saying anything.": "", // 8 · byeone · note
+  "Setsu looks at one of them.": "", // 8 · byeone · note
+  "She looks at the other one.": "", // 8 · byeone · note
+  "She doesn't say anything else. She had never called them by their names.": "", // 8 · byeone · note
+  "She leaves a drawing in pencil: two chairs, to scale.": "", // 8 · byeone · note
+  "Setsu has already gone through, without saying anything.": "", // 8 · byeone · note
+  "Eventide has already said goodbye. This morning, at breakfast. Nobody understood why he was crying.": "", // 8 · byeone · note
+  "He leaves a chair, with its back a little singed.": "", // 8 · byeone · note
+  "Eventide has already gone through, without saying anything.": "", // 8 · byeone · note
+  "I haven't written down where you live.": "", // 8 · byeone · imani
+  "She leaves an empty folder.": "", // 8 · byeone · note
+  "Imani has already gone through, without saying anything.": "", // 8 · byeone · note
+  "It has been…": "", // 8 · byetwo · leandro
+  "He looks for a beautiful word. He doesn't find one. He hugs the two of them. He does it terribly.": "", // 8 · byetwo · note
+  "He leaves an epaulette. He has sewn it onto {K}'s jacket, crooked.": "", // 8 · byetwo · note
+  "Leandro has already gone through, without saying anything.": "", // 8 · byetwo · note
+  "I'm leaving.": "", // 8 · byetwo · varga
+  "It wasn't a question. Varga realizes it at the door, and keeps walking.": "", // 8 · byetwo · note
+  "On the hook in the shower there is a little tag, number one hundred and twelve.": "", // 8 · byetwo · note
+  "Varga has already gone through, without saying anything.": "", // 8 · byetwo · note
+  "Don't look at what's inside.": "", // 8 · byetwo · nyx
+  "She leaves a small box, closed. It has a label on it. \"It is for you.\"": "", // 8 · byetwo · note
+  "Nyx has already gone through, without saying anything.": "", // 8 · byetwo · note
+  "I'll say all of it, for once. I am going to miss you both very much.": "", // 8 · byetwo · celestia
+  "She leaves a letter. It is blank.": "", // 8 · byetwo · note
+  "I'm coming with you.": "", // 8 · byetwo · caelis
+  "It's a hundred and three years.": "", // 8 · byetwo · celestia
+  "That way you don't have to spend them waiting for me.": "", // 8 · byetwo · caelis
+  "I already spent them.": "", // 8 · byetwo · celestia
+  "Then I won't tell you a thing.": "", // 8 · byetwo · caelis
+  "He takes the box of letters from her.": "", // 8 · byetwo · note
+  "I have a lot to read.": "", // 8 · byetwo · caelis
+  "She leaves a hundred and three letters, and one that is blank.": "", // 8 · byetwo · note
+  "Celestia has already gone through, without saying anything.": "", // 8 · byetwo · note
+  "Goodbye!": "", // 8 · byetwo · lisa
+  "She comes back in.": "", // 8 · byetwo · note
+  "Sorry. It's just that I'd never said a real one.": "", // 8 · byetwo · lisa
+  "She leaves the broken mug, glued back together.": "", // 8 · byetwo · note
+  "Lisa has already gone through, without saying anything.": "", // 8 · byetwo · note
+  "Last one through…": "", // 8 · byetwo · ivo
+  "He stops. He laughs.": "", // 8 · byetwo · note
+  "Never mind. You go. I'll watch.": "", // 8 · byetwo · ivo
+  "He leaves what he owed. In a coin that still exists.": "", // 8 · byetwo · note
+  "Ivo has already gone through, without saying anything.": "", // 8 · byetwo · note
+  "Seventh Thread unties a thread from the first chair. Looks at it. Ties it to the second one.": "", // 8 · byetwo · note
+  "This one holds.": "", // 8 · byetwo · thread
+  "Seventh Thread has already gone through, without saying anything.": "", // 8 · byetwo · note
+  "Contact doesn't go down the corridor. He is outside, forty meters away.": "", // 8 · forty · note
+  "My door is the last one. I will close it myself on the way out.": "", // 8 · forty · contact
+  "Will we see each other?": "", // 8 · forty · me
+  "It is a hundred years from now.": "", // 8 · forty · contact
+  "That isn't a no.": "", // 8 · forty · me
+  "…No. It is not a no.": "", // 8 · forty · contact
+  "He turns on the light on the right. For one second, both of them at once. Then he is gone.": "", // 8 · forty · note
+  "The door begins to burn around the edges.": "", // 8 · burning · note
+  "The network is holding it. The entire network. It is burning.": "", // 8 · burning · fourteen
+  "I'm coming, I'm coming, I'm *coming*!": "", // 8 · burning · kai
+  "The voices go on talking. They don't know anything.": "", // 8 · burning · note
+  "The phone rings one more time. Somebody picks up. You can hear a kitchen. A chair.": "", // 8 · burning · note
+  "You're l": "", // 8 · burning · kitchen
+  "Fine. And y": "", // 8 · burning · network
+  "All of it, at once, in the middle of a word.": "", // 8 · burning · note
+  "Behind them, a long way off, in the noise, something goes from one voice to another. It doesn't find any that go on.": "", // 8 · burning · note
+  "Farther away.": "", // 8 · burning · note
+  "Are you…": "", // 8 · burning · devourer
+  "Not anymore.": "", // 8 · burning · kai
+  "The clock has made a noise as it moved. The three of them look at it. It is 14:28.": "", // 8 · dock · note
+  "Dock nine, in the dark. There are people standing there with lights in their hands, looking up. An elderly woman has a phone pressed to her ear, although there is nothing to hear.": "", // 8 · dock · note
+  "I was talking to my son. He's a long way away.": "", // 8 · dock · woman
+  "She shows them the phone, as if there were something on it to see.": "", // 8 · dock · note
+  "I asked him if he was fine, he said \"fine,\" and it went dead.": "", // 8 · dock · woman
+  "The two of them look at each other. They are the only two people in the universe who know what has happened.": "", // 8 · dock · note
+  "Did he have time to say \"fine\"?": "", // 8 · dock · kai
+  "Then it's fine.": "", // 8 · dock · juno
+  "The woman nods. She puts the phone away in her pocket, very carefully, so that it doesn't hang up.": "", // 8 · dock · note
+  "And when is it coming back?": "", // 8 · dock · somebody
+  "Tomorrow, for sure.": "", // 8 · dock · somebody
+  "Nobody corrects them.": "", // 8 · dock · note
+  "Fourteen has a form. He found it on the dock.": "", // 8 · captain · note
+  "The arrival has to be registered. Name of the captain.": "", // 8 · captain · fourteen
+  "They said it at the same time.": "", // 8 · captain · note
+  "I will write small.": "", // 8 · captain · fourteen
+  "There is a light at Hask's door. It is a candle. Inside, a table and two plates.": "", // 8 · supper · note
+  "You're late.": "", // 8 · supper · hask
+  "Both of you.": "", // 8 · supper · hask
+  "He puts out another plate. And another one for Fourteen, who doesn't eat. And another one for Okoro, who stays on her feet until Hask points at a chair.": "", // 8 · supper · note
+  "Whose is it?": "", // 8 · supper · okoro
+  "Whoever sits in it.": "", // 8 · supper · hask
+  "She sits down. She closes her eyes for a moment. It is the first time.": "", // 8 · supper · note
+  "And Hask takes off his apron, looks at the table, pulls out the last chair, and sits down too.": "", // 8 · supper · note
+  "I am missing one thing.": "", // 8 · missing · fourteen
+  "He puts down the fork. He didn't know what to do with it.": "", // 8 · missing · note
+  "At 14:27, the ones who were in the Veil fell asleep. Somebody put them to sleep so that they would not die.": "", // 8 · missing · fourteen
+  "It was not us.": "", // 8 · missing · fourteen
+  "Fourteen takes out Okoro's strip of paper and smooths it out next to the bread.": "", // 8 · missing · note
+  "It is still signed.": "", // 8 · missing · fourteen
+  "They look at the signature. It is a little boat.": "", // 8 · missing · note
+  "They look at the signature. It is a name, with both its Rs.": "", // 8 · missing · note
+  "They look at the signature. It is two words, in square handwriting.": "", // 8 · missing · note
+  "Nobody says anything. In the hall, on top of the coats, is the box. It doesn't purr anymore. There is a screw on the floor beside it.": "", // 8 · missing · note
+  "Nobody says anything. In the hall, on top of the coats, is the box. It doesn't purr anymore.": "", // 8 · missing · note
+  "It's getting cold.": "", // 8 · missing · hask
+  "And they eat.": "", // 8 · missing · note
+  "On the other side there is a small room. You can't hear anything. There is a lamp, a panel with a lever, and an open channel.": "", // 8 · lever · note
+  "Is this it?": "", // 8 · lever · kai
+  "What were you expecting?": "", // 8 · lever · juno
+  "I don't know. Something bigger.": "", // 8 · lever · kai
+  "I am still here. Did you hear me? Can it be interrupted safely?": "", // 8 · lever · aurelius
+  "No, sir.": "", // 8 · lever · juno
+  "{K} looks at the lever. He looks at his sister.": "", // 8 · lever · note
+  "But it can be done carefully.": "", // 8 · lever · kai
+  "On whose authority?": "", // 8 · lever · aurelius
+  "They look at each other. It has taken them the whole way here.": "", // 8 · lever · note
+  "The captain's.": "", // 8 · lever · juno
+  "Fourteen puts the paper on top of the panel. The two sheets, stapled. There is room underneath.": "", // 8 · print · note
+  "Form number twelve. It can be written on the back.": "", // 8 · print · fourteen
+  "Put that it's to be turned off.": "", // 8 · print · kai
+  "\"To be turned off.\"": "", // 8 · print · fourteen
+  "Put *in order*. The gates close first, and then the lights. So nobody gets caught in the middle.": "", // 8 · print · juno
+  "\"In order.\"": "", // 8 · print · fourteen
+  "Put that it mustn't hurt the ones who are inside.": "", // 8 · print · kai
+  "The ones who are where?": "", // 8 · print · juno
+  "In the Veil. The ones now, and the ones who get lost later. All the ones who fall in there, whatever year it is.": "", // 8 · print · kai
+  "He is talking very fast.": "", // 8 · print · note
+  "It's always 14:27 in there, right? So let them stay at 14:27. Just as they are. In the middle of the sentence. Until somebody goes and gets them.": "", // 8 · print · kai
+  "He stops. He has heard himself.": "", // 8 · print · note
+  "Hask. Asleep, next to the radio.": "", // 8 · print · juno
+  "The miner with the patched hull.": "", // 8 · print · juno
+  "The one with the seeds.": "", // 8 · print · juno
+  "The one who sings. Who put them to sleep? We've been asking that the whole way.": "", // 8 · print · juno
+  "The ones on board are in the doorway. None of them moves.": "", // 8 · print · note
+  "Then put down that the blanket slips off a bit. I got a little cold.": "", // 8 · print · friend
+  "Nobody knows whether to laugh. Everybody laughs.": "", // 8 · print · note
+  "Write down the part about the blanket.": "", // 8 · print · kai
+  "Leandro is reading over Fourteen's shoulder.": "", // 8 · print · note
+  "This is small print.": "", // 8 · print · leandro
+  "I didn't know that it was good for this too.": "", // 8 · print · leandro
+  "I'm missing the number.": "", // 8 · people · okoro
+  "The ones in the Veil fall asleep. The others… there are places that depend on other places. Without the network the food doesn't get there. Or the medicine. Or the heat.": "", // 8 · people · juno
+  "{J} doesn't round it. She says the whole number, down to the last digit. It takes a while. You can't hear it: you can see her lips move.": "", // 8 · people · note
+  "{K} listens to her to the end. It is the longest he has ever listened to anything without interrupting.": "", // 8 · people · note
+  "Counted before. Not after.": "", // 8 · people · okoro
+  "She stands to attention. She hadn't stood to attention for anybody.": "", // 8 · people · note
+  "Captains.": "", // 8 · people · okoro
+  "To be signed by whoever is in command.": "", // 8 · pen · fourteen
+  "They both sign. On the same line, because there is no other. {K} draws the boat. {J} corrects one of the sails, and writes *Marrow* inside it, with both Rs.": "", // 8 · pen · note
+  "Fourteen writes \"the captain\" on top, in square letters.": "", // 8 · pen · note
+  "That is how it was.": "", // 8 · pen · fourteen
+  "The lever is heavy. It takes the two of them.": "", // 8 · pen · note
+  "Ready?": "", // 8 · pen · juno
+  "Me neither.": "", // 8 · pen · juno
+  "It isn't all at once. It goes out one neighborhood at a time, like a building when people are going to bed. The gates close first. Then the lights.": "", // 8 · goodnight · note
+  "Well, I'll let you go, it looks like they're closing.": "", // 8 · goodnight · network
+  "Okay. You hang up.": "", // 8 · goodnight · network
+  "No, you.": "", // 8 · goodnight · network
+  "This time they both hang up.": "", // 8 · goodnight · note
+  "The voices aren't cut off. They finish. There are a thousand left. There are a hundred left. There is one left, reading somebody a story, and it gets to the end.": "", // 8 · goodnight · note
+  "The phone rings one more time. Somebody picks up. You can hear a kitchen.": "", // 8 · goodnight · note
+  "His voice breaks.": "", // 8 · goodnight · note
+  "Yeah, a bit. Go lie down for a while, will you? We're on our way.": "", // 8 · goodnight · kai
+  "Something very large goes by outside. It takes a very long time to go by. It stops. It listens.": "", // 8 · passing · note
+  "Nobody breathes.": "", // 8 · passing · note
+  "It is on the other side of the glass. {J}, half asleep, raises a hand.": "", // 8 · passing · note
+  "It moves aside.": "", // 8 · passing · note
+  "And it goes on its way.": "", // 8 · passing · note
+  "There is no going back. The door that you could hear can't be heard anymore, and inside the Veil there is only one hour.": "", // 8 · relief · note
+  "It is closing here too. We are going to fall asleep.": "", // 8 · relief · fourteen
+  "He looks at everybody.": "", // 8 · relief · note
+  "The box does not have any more than that in it.": "", // 8 · relief · fourteen
+  "All of us?": "", // 8 · relief · kai
+  "I do not need to. I am standing guard.": "", // 8 · relief · fourteen
+  "For how long?": "", // 8 · relief · juno
+  "Okoro is standing on the bridge, with her hands behind her back.": "", // 8 · relief · note
+  "Requesting relief.": "", // 8 · relief · okoro
+  "Relief granted.": "", // 8 · relief · fourteen
+  "Okoro looks at the chair. She sits down. She is asleep before her head touches it.": "", // 8 · relief · note
+  "Everybody, in their place.": "", // 8 · asleep · note
+  "Seventh Thread, on the ceiling.": "", // 8 · asleep · note
+  "Varga in a bed, lying down, for the first time.": "", // 8 · asleep · note
+  "Celestia and Caelis in the same corridor, both of them humming the same song, which is awful.": "", // 8 · asleep · note
+  "Corvane has left the plates in a row, and has fallen asleep with the cloth in his hand.": "", // 8 · asleep · note
+  "It is time for me to go back to my year. It is on the other side of this.": "", // 8 · asleep · contact
+  "You're going to leave us here?": "", // 8 · asleep · kai
+  "I am going to come and get you.": "", // 8 · asleep · contact
+  "I will take a hundred and three years. At my house that is eight minutes, if I do not stop on the way.": "", // 8 · asleep · contact
+  "He turns on the light on the right. He doesn't turn it off.": "", // 8 · asleep · note
+  "The two of them are the last. The two chairs. The light of the panel, going down.": "", // 8 · asleep · note
+  "Nothing. Just that you're there.": "", // 8 · asleep · kai
+  "Fourteen turns off the lamp. The hour stays on the wall. You can hear a stapler, very low: he has stapled the form to the first page of the log.": "", // 8 · asleep · note
+  "Time: 14:27. Crew: everyone.": "", // 8 · asleep · fourteen
+  "There is no need to count them.": "", // 8 · asleep · fourteen
+  "Where are you going?": "", // 8 · split · me
+  "You mind your own business.": "", // 8 · split · other
+  "Fourteen is in the middle. He looks at one door. He looks at the other.": "", // 8 · split · note
+  "He turns his head.": "", // 8 · split · note
+  "No other number comes out.": "", // 8 · split · note
+  "A box without names needs a witness.": "", // 8 · split · fourteen
+  "He lowers his head.": "", // 8 · split · note
+  "I am going with whoever signs.": "", // 8 · split · fourteen
+  "The crew splits up. The ones from other years go home, by the door that you can hear. The ones from today go with whoever they like best.": "", // 8 · split · note
+  "Hask is the last one, with a pot in his hands, and he doesn't know who to give it to.": "", // 8 · split · note
+  "There is no goodbye. Both of them think that the other one is going to look back in.": "", // 8 · split · note
+  "On one side, whoever is going home holds the door so that the others can get through, and it burns. On the other, whoever is staying stands in front of the lever, with a form that has only one box.": "", // 8 · halves · note
+  "No, sir. But it can be done carefully.": "", // 8 · halves · kai
+  "He looks at the chair next to him. It is empty.": "", // 8 · halves · note
+  "He signs. Almost the whole box is left over.": "", // 8 · halves · note
+  "The line between the two of them is still open. They can hear each other breathe. They have eight seconds left, and neither of them hangs up.": "", // 8 · halves · note
+  "{K}. About before.": "", // 8 · halves · juno
+  "She takes a breath. This time she doesn't say \"no.\"": "", // 8 · halves · note
+  "About before, I…": "", // 8 · halves · juno
+  "She looks at the chair next to her. It is empty.": "", // 8 · halves · note
+  "She signs. Almost the whole box is left over.": "", // 8 · halves · note
+  "Did you have dinner?": "", // 8 · halves · kai
+  "There's…": "", // 8 · halves · kai
+  "His voice goes.": "", // 8 · halves · note
+  "Old girl, you tell her. When I do it, it…": "", // 8 · halves · kai
+  "Half of the galaxy goes dark at once, in the middle of a word. The other half goes out in order, one neighborhood at a time. In the same second. Nobody will ever understand why.": "", // 8 · halves · note
+  "And on the empty line, to nobody:": "", // 8 · halves · note
+  "Year 103. Dock nine is not on file. There is a field.": "", // 8 · field · fourteen
+  "What's that, over there?": "", // 8 · field · kai
+  "In the middle of the field, rusted, with grass inside, there is a ship made out of pieces, so that it would look like the red one.": "", // 8 · cushion · note
+  "In the middle of the field, rusted, with grass inside, there is the red ship.": "", // 8 · cushion · note
+  "On the bridge, two chairs. One is worn out. The other one has a cushion, never used.": "", // 8 · cushion · note
+  "The notebook is on top.": "", // 8 · cushion · note
+  "{K} reads the first year standing up, and then he sits down. He reads all of it. You can't hear anything. You can see the pages turn.": "", // 8 · cushion · note
+  "At the end he takes out a pencil. He looks for the first line, the one from year 1.": "", // 8 · cushion · note
+  "Captain {J} Marrow.": "", // 8 · cushion · note
+  "He crosses it out, and writes his own name on top.": "", // 8 · cushion · note
+  "{J} reads the first year standing up, and then she sits down. She reads all of it. You can't hear anything. You can see the pages turn.": "", // 8 · cushion · note
+  "At the end she takes out a pencil. She looks for the first line, the one from year 1.": "", // 8 · cushion · note
+  "Captain {K} Marrow!": "", // 8 · cushion · note
+  "She crosses it out, and writes her own name on top.": "", // 8 · cushion · note
+  "Fourteen comes over and adds a footnote, very small.": "", // 8 · cushion · note
+  "\"They both disagree.\"": "", // 8 · cushion · fourteen
+  "Year 103. 14:27. A station with flowers in the windows. Everybody is minding their own business. Somebody is watering. A child is dragging a piece of rope.": "", // 8 · extra · note
+  "In front of them, without a sound, a bit of sky opens. A ship comes out of it. Red, small, with the light on the left just changed.": "", // 8 · extra · note
+  "The clocks of the station make a noise. It is 14:28.": "", // 8 · extra · note
+  "The child lets go of the rope. Looks at the clock. Looks at the ship.": "", // 8 · extra · note
+  "Are we there?": "", // 8 · extra · kai
+  "You look, you're closer.": "", // 8 · extra · juno
+  "Dock nine.": "", // 8 · extra · fourteen
+  "He looks toward the dock.": "", // 8 · extra · note
+  "There is somebody.": "", // 8 · extra · fourteen
+  "There is somebody. On his feet, very straight, with his cape on right and the clasp on the other side. He has a cup in each hand.": "", // 8 · extra · note
+  "It is the first time that they have seen him in color. All of him.": "", // 8 · extra · note
+  "{K} looks at him. He looks him up and down. For a long time.": "", // 8 · extra · note
+  "He looks behind him. People are coming out to look. Everybody's ears are very high.": "", // 8 · extra · note
+  "…I believe so.": "", // 8 · extra · contact
+  "He gives them the coffees.": "", // 8 · extra · note
+  "I owed you two.": "", // 8 · extra · contact
+  "So we're even?": "", // 8 · extra · juno
+  "He thinks about it. It is the best answer that he has ever given.": "", // 8 · extra · note
+  "No, not at all.": "", // 8 · extra · contact
+  "Fourteen is the last one off. On the dock there is a small table and somebody very young, with a notebook, who doesn't know what to do. Nobody has ever arrived at that dock.": "", // 8 · extra · note
+  "Um… Name of the captain, please.": "", // 8 · extra · clerk
+  "The two of them open their mouths at the same time.": "", // 8 · extra · note
+  "Do you hear that?": "", // 8 · callin · first
+  "Hear what?": "", // 8 · callin · second
+  "There's somebody calling for help.": "", // 8 · callin · first
+  "*We're* calling for help.": "", // 8 · callin · second
+  "They're closer.": "", // 8 · callin · first
+  "…Who is it?": "", // 8 · callin · second
+  "It just says \"{ME}.\"": "", // 8 · callin · first
+  "How far?": "", // 8 · callin · second
+  "Down.": "", // 8 · callin · first
+  "It's all water.": "", // 8 · callin · second
+  "Then we'll get wet.": "", // 8 · callin · first
+  "There's nobody here. Just this.": "", // 8 · callin · first
+  "We came all the way down here for a transistor?": "", // 8 · callin · second
+  "Well, it said please.": "", // 8 · callin · first
+  "Turn it off and come up.": "", // 8 · callin · second
+  "Wait.": "", // 8 · callin · first
+  "There's something shining.": "", // 8 · callin · first
+  "…Nothing. I thought somebody was calling for help.": "", // 8 · passby · first
+  "What's down there?": "", // 8 · passby · second
+  "Water.": "", // 8 · passby · first
+  "Write it down.": "", // 8 · passby · second
+  "Write what down? \"Water\"?": "", // 8 · passby · first
+  "…Never mind.": "", // 8 · passby · second
+  "Hask puts out two plates. Then, one more. He has sat down.": "", // 8 · years · note
+  "Hask puts out two plates. He has written our number on the wall, in case we forget that he has a phone.": "", // 8 · years · note
+  "A historian maintains that the signature belongs to a nine-year-old child.": "", // 8 · years · note
+  "A historian writes \"Marow.\" A letter arrives.": "", // 8 · years · note
+  "A historian concludes that it was nobody. Fourteen requests a hearing.": "", // 8 · years · note
+  "Forty-one people rent a restaurant. There is one chair too many. They don't know who to invite.": "", // 8 · years · note
+  "Six hundred ships come back, pushing and shoving. They all say the same thing: \"We were warned.\"": "", // 8 · years · note
+  "No assistance was rendered. *There was a box for this.*": "", // 8 · years · note
+  "Somebody goes past a tower that has gone dark. Doesn't stop. Gets home.": "", // 8 · years · note
+  "There is a town around a light. It is forty ships tied together with rope. They call it The Left.": "", // 8 · years · note
+  "A drawing turns up: how to hold a door. It is very well done.": "", // 8 · years · note
+  "Perrin, stoker, comes out of a door. He asks what time it is. He is given three different answers.": "", // 8 · years · note
+  "Of the ones who got out, nine got somewhere. They write to each other.": "", // 8 · years · note
+  "There are fourteen cells still full. Somebody goes on feeding them.": "", // 8 · years · note
+  "In a barracks they read out a list every year. \"The one with the bread. The one who was out late. The one with you-hang-up. And the other one.\"": "", // 8 · years · note
+  "Somebody hears in the ice that there's cake in the fridge. Goes to look. There isn't. Bakes one.": "", // 8 · years · note
+  "\"They told us before dinner.\" It gets told with a laugh.": "", // 8 · years · note
+  "\"It was a very quiet dinner.\" It doesn't get told with a laugh.": "", // 8 · years · note
+  "Somebody walks up to the door of the *Prosperity*. Lisa opens it before they can knock. It isn't out of habit: she heard footsteps. *Day 179.*": "", // 8 · years · note
+  "Somebody finds a notebook. It ends on day 178.": "", // 8 · years · note
+  "Seven plates. Dirty.": "", // 8 · years · note
+  "Two racers cross the line at the same time. They are still arguing about who pays.": "", // 8 · years · note
+  "There is a receipt on a table, in an empty ship. \"Kindly do not lose it.\"": "", // 8 · years · note
+  "A ship gets lost two days from home. Then another one.": "", // 8 · years · note
+  "There are forty-one places that still don't appear anywhere.": "", // 8 · years · note
+  "A ship finds its route on shelf nine. Then a thousand do.": "", // 8 · years · note
+  "Somebody visits place thirty-two. *It is not on file whether they called first.*": "", // 8 · years · note
+  "There is a gap in the fence of the garden. On the inside, somebody has put a bench.": "", // 8 · years · note
+  "The garden is closed. There are new knuckle marks on the door. They are on the inside.": "", // 8 · years · note
+  "A diplomat asks for the floor and reads article forty out loud. They take away his epaulettes.": "", // 8 · years · note
+  "A little tag arrives at House Volkov, with a note. \"End of the deposit.\" There are two hundred and thirteen left.": "", // 8 · years · note
+  "There are a hundred and ninety left.": "", // 8 · years · note
+  "A diplomat reads article forty out loud. They take away his epaulettes. He goes back to the temple. There is a jacket of his on hook one hundred and twelve.": "", // 8 · years · note
+  "A fourth one has come. They have stayed.": "", // 8 · years · note
+  "The chamberlain says that nobody is home. He says it once an hour.": "", // 8 · years · note
+  "A very famous messenger turns down a job. She says that it's warm.": "", // 8 · years · note
+  "In a house with a line for the bathroom, somebody sits down in the varnished chair. She says that it's sticky.": "", // 8 · years · note
+  "In Red Wake there are thirty-two hulls in the dark. In one of them somebody has made tea. There are two cups.": "", // 8 · years · note
+  "Corvane does the dishes. He counts them. He makes it thirty-three.": "", // 8 · years · note
+  "A ship hears something coughing in the dark. Inside there is a light on, a telephone, and a chair that nobody has used.": "", // 8 · years · note
+  "Nobody goes that way anymore. The other way takes nine days longer.": "", // 8 · years · note
+  "House Kurogane discontinues live fiber. Somebody had asked whose it was, out loud, in a meeting.": "", // 8 · years · note
+  "The record of the *Good Hour* is corrected: four hundred and eleven people. Next to it there is a name, of a girl who had a fever.": "", // 8 · years · note
+  "A merchant answers a distress call in four seconds.": "", // 8 · years · note
+  "House Joric abolishes a form.": "", // 8 · years · note
+  "Informant: ~███~.": "", // 8 · informant · note
+  "I crossed it out myself. Not well enough.": "", // 8 · informant · note
+  "Somebody has lifted the ink with steam.": "", // 8 · informant · note
+  "And smaller, underneath: It looks terrible when it isn't crossed out.": "", // 8 · journal · note
+  "Hask keeps asking about you. I told him you're late.": "", // 8 · journal · note
+  "I carry people. Just around here, there isn't anything else. They all ask why I have an empty chair. I say it's reserved.": "", // 8 · journal · note
+  "I looked at a report twice. TWICE. I haven't told anybody. I'm telling you.": "", // 8 · journal · note
+  "They asked me to sign off on a minor fault. I asked how much. I asked *how much*, {J}!": "", // 8 · journal · note
+  "I told the nine-page joke wrong. It's better without the commas.": "", // 8 · journal · note
+  "The old girl won't start. I've got her in the garden. The kids play inside. I don't let them sit in the second chair. Sometimes I do.": "", // 8 · journal · note
+  "There are two chairs. I kept yours for you.": "", // 8 · journal · note
+  "A boat, drawn next to it.": "", // 8 · journal · note
+  "Nobody has crossed it out.": "", // 8 · journal · note
+  "I've put the date again. In case somebody wants to correct it.": "", // 8 · journal · note
+  "I fix ships. Without the network they aren't going anywhere, but people want them fixed.": "", // 8 · journal · note
+  "Today I wrote \"major\" on an inspection. They got very angry. The ship didn't go out. They're all having dinner.": "", // 8 · journal · note
+  "I silenced an alarm by mistake. I sat down on the floor. I thought: forty seconds is nothing, {K}. A person doesn't even have time to wake up.": "", // 8 · journal · note
+  "I've stopped dyeing the streak. It's all of it now.": "", // 8 · journal · note
+  "I bought a cushion for the chair. Yes, I know.": "", // 8 · journal · note
+  "An R, gone over twice.": "", // 8 · journal · note
+  "There is a closed channel that doesn't go anywhere. {J} opens it at night. She says how the day went. It isn't much.": "", // 8 · channel · note
+  "It was sunny today.": "", // 8 · channel · note
+  "My knee hurt today.": "", // 8 · channel · note
+  "\"Fine?\"": "", // 8 · channel · note
   "Come on, gorgeous.": "", // 4.5 · half · kai
   "Come on.": "", // 4.5 · half · kai
   "How long is it since the box made a sound?": "", // 4.5 · half · juno
@@ -5842,7 +6544,6 @@ export default {
   "Years. Five. Six.": "", // 4.5 · bank · juno
   "Neither of them says anything. {K} is looking at his hands, and {J} has put the white lock of hair behind her ear.": "", // 4.5 · bank · note
   "And it comes out pretty.": "", // 4.5 · bank · kai
-  "Whose is it?": "", // 4.5 · bank · fourteen
   "The pearl? Nobody's.": "", // 4.5 · bank · kai
   "Somebody was making it.": "", // 4.5 · bank · fourteen
   "{K} pulls a button off his jacket and leaves it in the shell, where the ball was. The shell closes, slowly.": "", // 4.5 · bank · note
@@ -5881,7 +6582,6 @@ export default {
   "It's very old. It isn't angry. It just hasn't remembered yet why it should be.": "", // 4.5 · answers · caelis
   "The eye closes. It opens.": "", // 4.5 · answers · note
   "It has remembered.": "", // 4.5 · answers · fourteen
-  "Did we kill it?": "", // 4.5 · after · kai
   "I don't think you can. It's gone back down.": "", // 4.5 · after · juno
   "It is still singing. Softer.": "", // 4.5 · after · fourteen
   "I think that it does it in its sleep.": "", // 4.5 · after · fourteen

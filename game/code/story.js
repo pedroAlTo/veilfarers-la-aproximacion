@@ -1,4 +1,4 @@
-define(['exports', './lang'], (function (exports, lang) { 'use strict';
+define(['exports', './data', './lang'], (function (exports, data, lang) { 'use strict';
 
   // Who speaks in the story and how each one is written on the visor. The portraits are in src/art/comms (scripts/comms.py), with their ten gestures in this order.
   const GESTURES = ['neutral', 'surprise', 'complicity', 'fear', 'laughter', 'embarrassment', 'flirtation', 'boredom', 'fury', 'sadness'];
@@ -32,7 +32,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
     devourer: { name: '', c: '#d8e6ea' },
   };
   // Voices that nobody sees: the visor shows a figure of static.
-  const VOICES = { station: 'Station', miner: 'Beacon', buoy: 'Beacon', carrier: 'Beacon', cutter: 'Beacon', lamp: 'Lamp', launch: 'Launch', crystal: 'Crystal', prosperity: 'Beacon', beacon: 'Beacon', archive: 'Beacon', garden: 'Beacon', chamberlain: 'Chamberlain', emergency: 'Beacon', lighthouse: 'Beacon' };
+  const VOICES = { station: 'Station', miner: 'Beacon', buoy: 'Beacon', carrier: 'Beacon', cutter: 'Beacon', lamp: 'Lamp', launch: 'Launch', crystal: 'Crystal', prosperity: 'Beacon', beacon: 'Beacon', archive: 'Beacon', garden: 'Beacon', chamberlain: 'Chamberlain', emergency: 'Beacon', lighthouse: 'Beacon', network: 'The network', airlock: 'Airlock', aurelius: 'Emergency channel', kitchen: 'Hask', woman: 'Woman on the dock', somebody: 'Somebody', clerk: 'Dock nine', first: 'One of them', second: 'The other one' };
   // The two of the ship. The player is one, and the other one sits beside.
   const TWINS = ['hero', 'heroine'], other = me => me === 'hero' ? 'heroine' : 'hero';
   const DEFAULT_NAME = { hero: 'Kai', heroine: 'Juno' }, NAME_MOST = 12;
@@ -539,23 +539,23 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
 
   // A chapter written as a play, turned into the scenes that rules/tale.js knows how to say (the same ones that chapter-one.js has by hand). One thing on each line:
   //   # id stop dim          a scene. `stop` holds the run while they talk; `dim`, with the lights off
-  //   kai laughter: Words.   who, with which face (none is neutral), and what they say. `me` is the player, and `other` the one of the two who sits beside
+  //   kai laughter: Words.   who, with which face (none is neutral), and what they say. `me` is the player, `other` the one of the two who sits beside, and `friend` whoever aboard likes the player best
   //   (kai) fear: Words.     only if that one of the two is the one who sits beside
   //   * Words.               what is seen and nobody says
-  //   .gap  .cut  .thud  .ring id     a silence, the line goes dead, a blow, and a call that may be picked up (it leaves true or false in the flag `id`)
+  //   .gap  .cut  .thud  .ring id  .dial id     a silence, the line goes dead, a blow, a call that may be picked up, and one that may be made (they leave true or false in the flag `id`)
   //   [cond]  [else]  [end]  only when it is so
   //   = acts                 what changes there
   //   {                      the player chooses
   //   >cond mood: Words. | acts      each answer, with what comes after it below. `-` instead of words is saying nothing
   //   }
-  // A condition: words with a space between them, all of which have to be so, and `!` before one is the opposite. `play:kai`, who the player is; `with:hask`, who is aboard; `A3`, the way taken in chapter three;
+  // A condition: words with a space between them, all of which have to be so, and `!` before one is the opposite. `play:kai`, who the player is; `with:hask`, who is aboard; `up:hask` and `down:hask`, who answered the crew list and who did not; `A3`, the way taken in chapter three;
   // `tie:hask>1`, how they get on; `flag` or `flag=value`, and `one==other`, that both hold the same. What changes: `flag=value`, `hask+1`, `other-1`, `all-1` (everybody but the player), `all-1/thread` (and but them), `board:hask`, `leave:hask`.
   // The names of the script, and the voices that they are (story/cast.js).
   const WHO = { kai: 'hero', juno: 'heroine', fourteen: 'synthetic', hask: 'kryx', tikka: 'kryllian', ivo: 'pilot', thread: 'rift-spinner', okoro: 'captain', contact: 'contact', corvane: 'corsair', devourer: 'devourer', linden: 'bloomstrider', odile: 'valerius', bram: 'joric', caelis: 'celestiari', lisa: 'lisa-park', vashti: 'amaranth', setsu: 'kurogane', imani: 'kaelen', eventide: 'ethereal', leandro: 'solari', varga: 'volkov', nyx: 'nyx', celestia: 'celestia', sorrel: 'thornbind' };
   const id = w => WHO[w] || w, value = v => v === 'true' ? true : v === 'false' ? false : /^-?\d+$/.test(v) ? +v : v;
   const one = t => {
     let m; if (t[0] === '!') { const f = one(t.slice(1)); return S => !f(S); }
-    if ((m = /^play:(\w+)$/.exec(t))) return S => S.me === id(m[1]); if ((m = /^with:(\w+)$/.exec(t))) return S => S.has(id(m[1])); if ((m = /^([AB])(\d)$/.exec(t))) return S => S.ways[m[2]] === m[1];
+    if ((m = /^play:(\w+)$/.exec(t))) return S => S.me === id(m[1]); if ((m = /^with:(\w+)$/.exec(t))) return S => S.has(id(m[1])); if ((m = /^(up|down):(\w+)$/.exec(t))) return S => S.crew?.[id(m[2])] === (m[1] === 'up'); if ((m = /^([AB])(\d)$/.exec(t))) return S => S.ways[m[2]] === m[1];
     if ((m = /^tie:(\w+)([<>])(-?\d+)$/.exec(t))) return S => { const n = S.ties[m[1] === 'other' ? other(S.me) : id(m[1])] || 0; return m[2] === '>' ? n > +m[3] : n < +m[3]; };
     if ((m = /^(\w+)==(\w+)$/.exec(t))) return S => S.flags[m[1]] === S.flags[m[2]]; if ((m = /^(\w+)=(.+)$/.exec(t))) return S => String(S.flags[m[1]]) === m[2]; if (/^\w+$/.test(t)) return S => !!S.flags[t]; throw new Error('condition? ' + t);
   };
@@ -567,7 +567,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   const acts = text => { const all = text.trim().split(/\s+/).filter(Boolean).map(change); return S => all.forEach(f => f(S)); };
   function script(text) {
     const out = {}, texts = []; let scene = null, stack = [];
-    const add = q => stack.at(-1).list.push(q), line = (who, mood, say) => { const w = id(who); if (!(w in CAST) && !(w in VOICES) && !['me', 'other', 'note'].includes(w)) throw new Error('who? ' + who); texts.push([scene.id, who, mood, say]); return [w, w in VOICES || w === 'note' ? '' : mood, say]; };
+    const add = q => stack.at(-1).list.push(q), line = (who, mood, say) => { const w = id(who); if (!(w in CAST) && !(w in VOICES) && !['me', 'other', 'friend', 'note'].includes(w)) throw new Error('who? ' + who); texts.push([scene.id, who, mood, say]); return [w, w in VOICES || w === 'note' ? '' : mood, say]; };
     for (const raw of text.split('\n')) {
       const l = raw.trim(); let m; if (!l) continue;
       if ((m = /^# (\w+)(.*)$/.exec(l))) { if (stack.length > 1) throw new Error('open in ' + scene.id); scene = { id: m[1], lines: [] }; for (const k of m[2].trim().split(/\s+/).filter(Boolean)) scene[k] = true; out[m[1]] = scene; stack = [{ list: scene.lines }]; continue; }
@@ -576,7 +576,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
       if (l === '{') { const ways = []; add({ ask: S => ways.filter(o => o.when(S)) }); stack.push({ ways, list: null }); continue; }
       if (l === '}') { stack.pop(); continue; }
       if (l[0] === '>') { const at = l.indexOf(': '), head = l.slice(1, at).trim().split(/\s+/), mood = GESTURES.includes(head.at(-1)) ? head.pop() : 'neutral', [say, does = ''] = l.slice(at + 2).split(' | '), o = { when: cond(head.join(' ')), mood, act: acts(does), lines: [] }; if (say !== '-') { o.say = say; texts.push([scene.id, 'answer', mood, say]); } const q = stack.at(-1); q.ways.push(o); q.list = o.lines; continue; }
-      if (l[0] === '=') { add({ act: acts(l.slice(1)) }); continue; } if (l === '.gap') { add({ gap: true }); continue; } if (l === '.cut') { add({ off: true }); continue; } if (l === '.thud') { add({ thud: true }); continue; } if ((m = /^\.ring (\w+)$/.exec(l))) { add({ ring: m[1] }); continue; }
+      if (l[0] === '=') { add({ act: acts(l.slice(1)) }); continue; } if (l === '.gap') { add({ gap: true }); continue; } if (l === '.cut') { add({ off: true }); continue; } if (l === '.thud') { add({ thud: true }); continue; } if ((m = /^\.ring (\w+)$/.exec(l))) { add({ ring: m[1] }); continue; } if ((m = /^\.dial (\w+)$/.exec(l))) { add({ ring: m[1], mine: true }); continue; }
       if (l[0] === '*') { add(line('note', '', l.slice(1).trim())); continue; }
       if ((m = /^\((\w+)\)(?: (\w+))?: (.+)$/.exec(l))) { const w = id(m[1]); add({ when: S => other(S.me) === w, lines: [line(m[1], m[2] || 'neutral', m[3])] }); continue; }
       if ((m = /^(\w+)(?: (\w+))?: (.+)$/.exec(l))) { add(line(m[1], m[2] || 'neutral', m[3])); continue; } throw new Error('line? ' + l);
@@ -4222,6 +4222,1021 @@ fourteen: It is 14:27. You are still angry. That has not gone back.
 fourteen: It is 14:27. We are in a place that is called a place, period.
 `);
 
+  // Chapter Eight, 14:26. The whole of it happens in one minute, the last one in which everybody could talk to everybody. The Spanish that it comes from, which is the one that the author corrects: docs/propuestas/guion-capitulo-8.md.
+  // The crew list: what each one answers, once. During the fight nobody says anything, they do what they have said (rules/tale-eight.js, HELP).
+  const ROLL = {
+    hask: ["hask: I've left the soup on low. Don't be long."],
+    tikka: ['* To the engine.', 'tikka complicity: *Now*, honey. All of it.', '* She realizes that they can hear her.', 'tikka embarrassment: …The whole inventory, I mean.'],
+    ivo: ["ivo: I'm going in front. And this time I'm looking back."],
+    thread: ['thread: Congratulations.', '.gap', 'thread embarrassment: Sorry. Good luck.'],
+    linden: ["linden: I've opened the lantern. One seed. Breathe."],
+    odile: ["odile: It's on the house. Don't make me say it twice."],
+    bram: ['bram: Behind me.'],
+    caelis: ["caelis fear: I'm afraid. Half of it is yours. It's bearable."],
+    lisa: ["lisa surprise: I don't know what's going to happen.", 'lisa laughter: I have no *idea*!'],
+    vashti: ['vashti: I have no source for this. I say it all the same: you can do it.'],
+    setsu: ['setsu: Nobody touch it.', '.gap', "setsu: I'll touch it."],
+    eventide: ['eventide: You are going to get out of here.', '* He doesn\'t add "probably."'],
+    imani: ['imani: Protection granted. No form.'],
+    leandro: ['leandro fear: Excellencies, no! *Friends!* I am scared to death.'],
+    varga: ['varga: Going.'],
+    nyx: ["nyx complicity: I've opened a box. *One.* I'll tell you later."],
+    celestia: ["celestia: Could we all be quiet for a moment, please? It's listening."],
+    okoro: ['okoro: In people?', '* She looks at them, one by one.', 'okoro: All of them.'],
+  };
+  const ANSWERS = Object.keys(ROLL).map(w => WHO[w]);
+  const NAME = { thread: 'Seventh Thread', lisa: 'Lisa Park', okoro: 'Captain Okoro' }, nameOf = w => NAME[w] || w[0].toUpperCase() + w.slice(1);
+  const roll = Object.entries(ROLL).map(([w, lines]) => `[up:${w}]\n${lines.join('\n')}\n[end]\n[down:${w}]\nfourteen: ${nameOf(w)}.\n.gap\nfourteen: ${nameOf(w)}. …I said it louder.\n.gap\n[end]`).join('\n');
+  const EIGHT = script(`
+# minute stop
+* The inside of a mouth. This is where all the roads fold up: above there is a sea, below, a piece of the belt, and to one side, very far away, a dock with its lights on.
+* And voices. The entire network, out loud.
+juno: It's 14:26.
+kai: And how long have we got?
+fourteen: One minute.
+kai fear: One *minute*?!
+fourteen: It has been like that since we came in. It is very long in here.
+.gap
+network: Fine?
+network: Fine. You?
+network: Fine.
+network: No, the key's under the flowerpot. The *other* flowerpot.
+network: And buy bread.
+network: You hang up.
+[with:vashti]
+  .gap
+  vashti: I told them that the most sent message in the galaxy was "fine."
+  * She doesn't look for the book.
+  vashti sadness: I had never heard anybody say it.
+[end]
+[with:linden]
+  .gap
+  linden: Was it always like this?
+  kai: Was what?
+  linden: The noise.
+  * {K} doesn't know what to answer. He had never noticed that there was any noise.
+[else]
+  [with:bram]
+    .gap
+    bram: Was it always like this?
+    kai: Was what?
+    bram: The noise.
+    * {K} doesn't know what to answer. He had never noticed that there was any noise.
+  [end]
+[end]
+
+# dated stop
+* One of the voices is familiar.
+network: Okoro said not to enter the gates.
+network: Okoro isn't on an exploding dock!
+.gap
+* The two of them go very still.
+kai surprise: That's us.
+juno: We're on the dock. We're about to go in.
+kai fear: Don't go in!
+* He grabs the microphone. He grabs it upside down.
+kai fear: Hey! You two! Don't go into the gate! Into *any* gate!
+fourteen: For a general warning, a report has to be filled in.
+kai: Then fill it in!
+fourteen: "Fault in the gates. The entire network."
+* He writes fast. He sends it.
+fourteen: It has arrived.
+.gap
+fourteen: It is on file as rejected.
+juno sadness: Because of the date.
+fourteen: A fault cannot be reported before it happens.
+.gap
+* Okoro has come out of the galley. She has the cup in her hand.
+okoro: I received that report.
+kai surprise: What?
+okoro: At 14:19. It had no sender. The gates were logging faults that hadn't happened yet.
+* Her voice is the one she had that day.
+okoro: I read it out loud to the whole sector.
+juno: And did it do any good?
+[dock=repeater]
+  okoro: Six hundred ships didn't go in.
+[else]
+  okoro: Six hundred ships heard half of it.
+  * {ME} looks at the floor.
+[end]
+kai: And us?
+okoro: You two were on an exploding dock.
+
+# callback stop
+* In the corner of the visor there is a notice that has been there since the first day. Nobody has taken it down.
+[hask]
+  * HASK. "CALL ME AFTER THE GATE."
+[else]
+  * 1 MISSED CALL. HASK.
+[end]
+* {K} lowers his voice.
+kai: {J}. There's a network.
+.dial callback
+[callback]
+  * It rings. Once. Twice.
+  [with:hask]
+    * Hask is in the doorway, with his apron on. Nobody has ever moved so slowly on this ship.
+    hask: He's next to the radio.
+    kai: How do you…? Right.
+    hask: He's just put out two plates. He's wiped his hands. He's going to say you're late.
+    juno sadness: Does he pick up?
+    .gap
+    * Hask looks at his right hand. He opens it, and he closes it.
+    hask: I woke up with my hand on the receiver. I thought it was from waiting.
+    .gap
+    hask sadness: I was picking it up.
+  [else]
+    juno: Does he pick up?
+    kai: He always picks up.
+  [end]
+  .gap
+  * It goes on ringing, very low, under everything else.
+[else]
+  * The notice stays in the corner.
+  me sadness: Leave it. What were we going to say to him?
+[end]
+
+# together stop
+* The bridge. The two chairs. They both sit down, because somebody has to fly.
+kai: How long had you known?
+juno: Since the first day.
+kai: Me too.
+* You can hear the network. Somebody, somewhere, is laughing at a very bad joke.
+kai: And why didn't you tell me?
+juno: Because you were going to tell me it was nothing. Why didn't you?
+kai: Because you were going to ask me how much.
+.gap
+[B6]
+  * {K} opens his jacket. Between the lining and the cloth, behind the button that is a different color, there is a piece of paper folded in eight. The folds have nearly worn through.
+[else]
+  * {K} opens his jacket. Between the lining and the cloth, where the button is missing, there is a piece of paper folded in eight. The folds have nearly worn through.
+[end]
+kai: I tore it out of the file. Before anybody else could read it.
+* INSPECTION. FAULT: MINOR. — {J} Marrow.
+.gap
+* {J} looks at it. She looks at her brother. She gets up, opens the chart drawer, takes the bottom out of the drawer and, from underneath it, a strip of paper.
+* 04:10. ALARM. 40 SECONDS. SILENCED BY HAND.
+juno: I wiped it from the log. I kept the copy.
+.gap
+juno: I don't know why I kept the copy.
+kai: You put down that it never went off.
+juno: I put down that it wasn't on file.
+* The two pieces of paper, side by side, on top of the panel.
+kai: That's been in my jacket for six years.
+juno: I've washed it for you. Twelve times.
+kai laughter: …And what did you think it was?
+juno: I knew what it was.
+* She dries her face with her sleeve.
+juno embarrassment: I washed it carefully.
+.gap
+* Fourteen has been in the doorway for a while. He has something in his hand.
+fourteen: May I?
+* He puts the two sheets together, lines up the edges with great care, and staples them.
+fourteen: There. It is a form with two signatures.
+* He looks at it.
+fourteen: Number twelve. It was withdrawn because, when something went wrong, nobody knew which of the two to call.
+juno: And which one were they supposed to call?
+fourteen: I would have called both.
+
+# apart stop
+* They fly. They tell each other what is needed.
+other: Left.
+me: Got it.
+.gap
+* You get up to make coffee, and when you come back there is a folded piece of paper on your chair. {OTHER} isn't there.
+[play:kai]
+  * 04:10. ALARM. 40 SECONDS. SILENCED BY HAND.
+  * And underneath, in pencil: it wasn't on file anywhere. you can throw it away now.
+[else]
+  * INSPECTION. FAULT: MINOR. — {J} Marrow.
+  * And underneath, in pencil: nobody's read it. only me. sorry.
+[end]
+.gap
+* Fourteen is in the doorway, with the stapler. He looks at the empty chair. He puts it away.
+
+# nextdoor stop
+contact: I am next door.
+me: We know.
+contact: I have spent years looking for whoever signed that. I followed that signature through every archive I found. It cost me…
+* He doesn't say how much.
+contact: I wanted to ask them why they did it.
+me: And?
+contact: You have not signed yet. I cannot ask you.
+.gap
+* His ears go down.
+contact sadness: And I have realized that I do not need to anymore.
+[capsule=shut]
+  .gap
+  contact: You can open it. I looked the other way for a while, so that you would not say that I do not trust you.
+  contact: Her name is Nyx. Tell her that we have varnished the chair.
+  * It opens. She yawns, with a great many teeth. She looks at the visor.
+  = board:nyx
+  nyx: And who's that, all stiff? He's got the clasp on backward.
+  contact sadness: Yes. I know.
+  * Nobody has ever seen him so sad, or so happy.
+[end]
+
+# roll stop
+* Fourteen has the notebook open at the first page. He picks up the intercom of the whole ship.
+fourteen: Crew list. It is not to count you. It is that I want to hear you.
+[years=quiet]
+  [with:hask]
+    hask: Before that. Is there something you two want to tell us?
+  [else]
+    ivo: Before that. Is there something you two want to tell us?
+  [end]
+  juno: …Yes.
+  .gap
+  fourteen: It will be in the log. In the gap.
+[end]
+${roll}
+[row=truth]
+  [A3 A5]
+    * Linden and Setsu have gone down to the same deck. Neither of them says that they are going together.
+  [end]
+  [B3 A5]
+    * Bram and Vashti have gone down to the same deck. Neither of them says that they are going together.
+  [end]
+  [A3 B5]
+    * Odile and Eventide have gone down to the same deck. Neither of them says that they are going together.
+  [end]
+  [B3 B5]
+    * Bram and Imani have gone down to the same deck. Neither of them says that they are going together.
+  [end]
+[end]
+[row=cover]
+  [A3 A5]
+    linden: Setsu? …Setsu.
+  [end]
+  [B3 A5]
+    bram: Ma'am? …Ma'am.
+  [end]
+  [A3 B5]
+    odile: Eventide? …Sit down where I can see you, at least.
+  [end]
+  [B3 B5]
+    bram: Miss Imani? …Miss.
+  [end]
+  * You can hear it all the way down the corridor. Nobody answers.
+[end]
+* The last name is his own.
+fourteen: Fourteen.
+.gap
+fourteen: Present.
+
+# airlock stop
+* The airlock beeps. There is a capsule stuck to the hull. The last one, the one they have been dragging along without knowing it since the throat. The ship has air for the ones it carries.
+airlock: FULL CAPACITY. CLOSING.
+* Fourteen is next to the door. Exactly where he was the other time.
+fourteen fear: One, two…
+.thud
+* Okoro's hand stops the door. The door pushes. Okoro pushes harder.
+okoro: On whose authority is this being closed?
+airlock: PROTOCOL FOUR. CAPTAIN OKORO.
+okoro fury: It is repealed.
+* Her sleeve has torn.
+okoro: Let them in.
+.gap
+* Fourteen pulls the capsule inside. There is no room. There is room.
+okoro: How many are we now?
+fourteen: I do not know.
+* He thinks about it.
+fourteen surprise: I do not know. I was not counting them.
+.gap
+* Nobody says who is in it. It isn't her. Fourteen looks, just in case, and tucks the blanket in well.
+
+# record
+celestia sadness: Don't hurt it.
+celestia embarrassment: Forgive me. I know it can't be helped. I wanted it on record.
+
+# still stop
+* It doesn't burst. It stops.
+.gap
+* And so does the network. Half a second, the way a lot of people who are talking go quiet at the same time without having agreed on it.
+kai fear: Did we kill it?
+fourteen: It is holding its breath.
+
+# color stop dim
+* The visor turns on by itself.
+= board:devourer
+* Red scales, a crown of spines and yellow eyes. In color. It had never come out in color.
+juno fear: It's *on board*.
+.gap
+[with:hask]
+  * Nobody turns around. There is one plate too many in the galley. Hask puts it out every night. Nobody has ever asked who it is for.
+[else]
+  * Nobody turns around. There is one plate too many in the galley. {K} puts it out every night. Nobody has ever asked who it is for.
+[end]
+* It takes a long time to speak. It isn't wearing anybody's face.
+devourer: Can it be interrupted safely?
+.gap
+* {K} hardly moves his lips.
+kai: Nobody's ever said that.
+fourteen: No. It is not on file.
+.gap
+* And then, on the emergency channel, a voice. No picture. It is elderly, it is tired, and it asks for things politely.
+aurelius: This is Aurelius Magnus. Whoever you may be: can it be interrupted safely?
+.gap
+[play:juno echo line3 line4 line5 line6 line7]
+  devourer: I hear you.
+  * {J} answers very low.
+  juno: I know.
+  kai fear: {J}.
+  juno: Give me a second.
+  * She puts her hand on the glass of the visor. On the other side, slowly, a claw appears. They don't quite touch. What there is in between is a very thin piece of glass.
+  celestia: It isn't lying. It has no words of its own to lie with.
+  = devourer+1
+  .gap
+[end]
+= leave:devourer
+* The visor goes dark.
+
+# waiting stop
+* The last door is two doors. One next to the other. Behind one of them you can hear everybody. Behind the other you can't hear anything.
+* There are people waiting.
+[B5]
+  .gap
+  sorrel: You have arrived. Close it.
+  kai: And the ones outside?
+  sorrel: They stay outside.
+  [with:linden]
+    linden: What was the fence of your garden like?
+    sorrel: High. Of thorn.
+    .gap
+    sorrel: My daughter plants it.
+    linden: My teacher used to say that there was a gap at the bottom, on the outside. That the roots came out that way. That somebody watered them from inside, at night, without anybody seeing.
+    .gap
+    * Sorrel doesn't answer.
+    linden: They took.
+    * She holds up the lantern. There is an open seed inside.
+    linden: It wasn't many of them. They left on foot. Those are my people.
+    sorrel sadness: …I have to…
+    * Her hands are no use to her.
+    sorrel: There is a garden. Outside.
+    linden: There are a lot of them.
+    = flower=true
+    * One of the two buds opens. It is red on the outside and white on the inside. Sorrel doesn't notice. Everybody else does.
+    sorrel: There was another way.
+    linden: No, sprout. There wasn't.
+    .gap
+    linden: But she left a gap.
+  [end]
+[end]
+[pods=picked]
+  .gap
+  * There is also the biggest ship that Corvane has ever built. It is missing a piece, right in the middle.
+  corvane: Good afternoon. It is to hold it. Open, naturally.
+  * He points at the hole.
+  corvane: Your box was going to go there. I am not asking you for it anymore.
+  juno: And what are you going to put in?
+  corvane: Myself. It doesn't close as well, but it is only for a while.
+[end]
+[with:corvane]
+  .gap
+  * There is also the biggest ship that Corvane has ever built. It has followed him here with nobody on board. It is missing a piece, right in the middle.
+  corvane: I should like to go at the anchor. I am on the list there.
+[end]
+[followed]
+  .gap
+  * And there are more ships. Seven, twenty. With their lights on and their hulls patched. They have followed the light on the left.
+  kai: Who are they?
+  fourteen: They are not on file. They came along behind.
+[end]
+
+# last stop
+* Two portals. The last ones. Everybody is looking at the two of them.
+[with:hask]
+  hask: I'm hungry in both places.
+[end]
+[with:lisa]
+  lisa laughter: For the first time I don't know what you're going to choose. I love it.
+[end]
+okoro: Count them first.
+[with:bram]
+  bram: Give me one good order. Just the one.
+[end]
+[with:eventide]
+  eventide: …I'd rather not say.
+[end]
+.gap
+[tie:other>-1]
+  [play:kai]
+    juno: I want to take them home. These ones. The ones who've washed the dishes.
+    * She counts them with her finger, and gets it wrong, and doesn't correct it.
+    juno: I don't care about the number. Open the door.
+    kai surprise: {J}.
+  [else]
+    kai: The ones in there, talking. The ones I can't see.
+    * He swallows.
+    kai: There's a lot of them, right? Yours. The ones you always say.
+    juno surprise: {K}.
+    kai: Turn it off.
+  [end]
+[else]
+  [play:kai]
+    juno: I'm staying.
+  [else]
+    kai: I'm going home.
+  [end]
+  * {OTHER} already has the helmet on.
+[end]
+
+# murmur1 chat
+network: I'm on my way.
+network: You're still in the shower.
+
+# murmur2 chat
+network: Did you turn off the light?
+network: I think so.
+
+# murmur3 chat
+network: Happy birthday.
+network: That was yesterday.
+network: Happy yesterday.
+
+# murmur4 chat
+network: And buy bread.
+
+# murmur5 chat
+network: Can you hear me?
+network: Yes. Can you hear me?
+network: Yes.
+
+# murmur6 chat
+network: No, you hang up.
+
+# backkai
+kai laughter: 14:26! Again! Great!
+
+# backokoro
+okoro: Again. All of them. Don't make me bring the number down.
+
+# backeventide
+eventide: You are going to get out. I've already said it. Don't make me repeat it, it cost me a lot.
+
+# backlisa
+lisa: I didn't see that coming either.
+
+# backany
+fourteen: There is one minute left. There is always one minute left.
+`);
+
+  // The three endings: Home, The Captain's Order and One Box. What comes after any of them is in after.js. The Spanish that they come from, which is the one that the author corrects: docs/propuestas/guion-finales.md.
+  // Those who are not there to say goodbye. `who` as in the script, and their name.
+  const gone = (who, name) => `[down:${who}]\n  * ${name} has already gone through, without saying anything.\n[end]`;
+  const ENDS = script(`
+# open stop
+* There is a corridor of light, with a great many ways out, and a date over each one.
+fourteen: Year 10. Year 60. Year 88. They are yours.
+* He says it to the others.
+fourteen: I do not know how long it stays open.
+juno: Who's holding it?
+[holder]
+  corvane: I am, if you don't mind.
+  * He has put on his good gloves.
+  corvane: Go through. Slowly, please. No pushing. There is enough for everybody.
+  * His ship fits into the frame. It creaks. He is saying names of ships under his breath, by date. He knows all of them.
+[else]
+  * The red ship is. Sideways across the door, with the engines in reverse.
+  kai: Hold on, old girl. Hold on a bit longer. There's a lot of them.
+[end]
+.gap
+* Each one goes to their own year. Nobody makes a speech.
+
+# byeone stop
+[up:linden]
+  linden: Water it when you remember to. And when you don't remember to, water it.
+  * She leaves a cup with soil in it, and a very small leaf.
+[end]
+${gone('linden', 'Linden')}
+[up:odile]
+  odile: How much do I owe you?
+  .gap
+  * Nobody answers.
+  odile sadness: No. Don't tell me.
+  * She leaves the key that wasn't for sale.
+[end]
+${gone('odile', 'Odile')}
+[up:bram]
+  bram: Give me an order, Captain.
+  me: Go home. And when they tell you to fire, sit down.
+  bram: At once.
+  * He leaves the list.
+  bram: I know them by heart.
+[end]
+${gone('bram', 'Bram')}
+[up:vashti]
+  vashti: This is a page that I tore out myself. Source: me. Publish it.
+  * She leaves the page that was missing from her book.
+[end]
+${gone('vashti', 'Vashti')}
+[up:setsu]
+  * Setsu looks at one of them.
+  setsu: {K}.
+  * She looks at the other one.
+  setsu: {J}.
+  * She doesn't say anything else. She had never called them by their names.
+  * She leaves a drawing in pencil: two chairs, to scale.
+[end]
+${gone('setsu', 'Setsu')}
+[up:eventide]
+  * Eventide has already said goodbye. This morning, at breakfast. Nobody understood why he was crying.
+  * He leaves a chair, with its back a little singed.
+[end]
+${gone('eventide', 'Eventide')}
+[up:imani]
+  imani: I haven't written down where you live.
+  * She leaves an empty folder.
+[end]
+${gone('imani', 'Imani')}
+= leave:linden leave:odile leave:bram leave:vashti leave:setsu leave:eventide leave:imani
+
+# byetwo stop
+[up:leandro]
+  leandro: It has been…
+  * He looks for a beautiful word. He doesn't find one. He hugs the two of them. He does it terribly.
+  * He leaves an epaulette. He has sewn it onto {K}'s jacket, crooked.
+[end]
+${gone('leandro', 'Leandro')}
+[up:varga]
+  varga: I'm leaving.
+  * It wasn't a question. Varga realizes it at the door, and keeps walking.
+  * On the hook in the shower there is a little tag, number one hundred and twelve.
+[end]
+${gone('varga', 'Varga')}
+[up:nyx]
+  nyx: Don't look at what's inside.
+  * She leaves a small box, closed. It has a label on it. "It is for you."
+[end]
+${gone('nyx', 'Nyx')}
+[up:celestia]
+  celestia: I'll say all of it, for once. I am going to miss you both very much.
+  [up:caelis]
+    * She leaves a letter. It is blank.
+    caelis: I'm coming with you.
+    celestia: It's a hundred and three years.
+    caelis: That way you don't have to spend them waiting for me.
+    celestia: I already spent them.
+    caelis: Then I won't tell you a thing.
+    * He takes the box of letters from her.
+    caelis: I have a lot to read.
+  [else]
+    * She leaves a hundred and three letters, and one that is blank.
+  [end]
+[end]
+${gone('celestia', 'Celestia')}
+[up:lisa]
+  lisa: Goodbye!
+  * She comes back in.
+  lisa embarrassment: Sorry. It's just that I'd never said a real one.
+  lisa laughter: Goodbye!
+  * She leaves the broken mug, glued back together.
+[end]
+${gone('lisa', 'Lisa')}
+[up:ivo]
+  ivo: Last one through…
+  * He stops. He laughs.
+  ivo: Never mind. You go. I'll watch.
+  * He leaves what he owed. In a coin that still exists.
+[end]
+${gone('ivo', 'Ivo')}
+[up:thread]
+  * Seventh Thread unties a thread from the first chair. Looks at it. Ties it to the second one.
+  thread: This one holds.
+[end]
+${gone('thread', 'Seventh Thread')}
+= leave:leandro leave:varga leave:nyx leave:celestia leave:caelis leave:lisa leave:ivo leave:thread
+
+# forty stop
+* Contact doesn't go down the corridor. He is outside, forty meters away.
+contact: My door is the last one. I will close it myself on the way out.
+me: Will we see each other?
+contact: It is a hundred years from now.
+me: That isn't a no.
+contact embarrassment: …No. It is not a no.
+.gap
+* He turns on the light on the right. For one second, both of them at once. Then he is gone.
+
+# burning stop
+* The door begins to burn around the edges.
+fourteen fear: The network is holding it. The entire network. It is burning.
+juno fear: {K}!
+kai fear: I'm coming, I'm coming, I'm *coming*!
+* The voices go on talking. They don't know anything.
+network: Fine?
+[callback]
+  network: Fine. You?
+  * The phone rings one more time. Somebody picks up. You can hear a kitchen. A chair.
+  kitchen: You're l
+[else]
+  network: Fine. And y
+[end]
+.cut
+* All of it, at once, in the middle of a word.
+.gap
+* Behind them, a long way off, in the noise, something goes from one voice to another. It doesn't find any that go on.
+devourer: Are you at a party?
+* Farther away.
+devourer: Are you at a party?
+devourer: Are you…
+.cut
+kai sadness: Not anymore.
+
+# dock stop
+* The clock has made a noise as it moved. The three of them look at it. It is 14:28.
+.gap
+* Dock nine, in the dark. There are people standing there with lights in their hands, looking up. An elderly woman has a phone pressed to her ear, although there is nothing to hear.
+woman: I was talking to my son. He's a long way away.
+* She shows them the phone, as if there were something on it to see.
+woman: I asked him if he was fine, he said "fine," and it went dead.
+.gap
+* The two of them look at each other. They are the only two people in the universe who know what has happened.
+kai: Did he have time to say "fine"?
+woman: Yes.
+juno: Then it's fine.
+.gap
+* The woman nods. She puts the phone away in her pocket, very carefully, so that it doesn't hang up.
+somebody: And when is it coming back?
+somebody: Tomorrow, for sure.
+* Nobody corrects them.
+
+# captain stop
+* Fourteen has a form. He found it on the dock.
+fourteen: The arrival has to be registered. Name of the captain.
+kai: {J} Marrow.
+juno: {K} Marrow.
+* They said it at the same time.
+fourteen: I will write small.
+
+# supper stop
+* There is a light at Hask's door. It is a candle. Inside, a table and two plates.
+hask: You're late.
+kai: Yeah.
+hask: Both of you.
+juno: Yeah.
+* He puts out another plate. And another one for Fourteen, who doesn't eat. And another one for Okoro, who stays on her feet until Hask points at a chair.
+okoro: Whose is it?
+hask: Whoever sits in it.
+* She sits down. She closes her eyes for a moment. It is the first time.
+.gap
+* And Hask takes off his apron, looks at the table, pulls out the last chair, and sits down too.
+
+# missing stop
+fourteen: I am missing one thing.
+* He puts down the fork. He didn't know what to do with it.
+fourteen: At 14:27, the ones who were in the Veil fell asleep. Somebody put them to sleep so that they would not die.
+juno: Yes.
+fourteen: It was not us.
+kai: No.
+.gap
+* Fourteen takes out Okoro's strip of paper and smooths it out next to the bread.
+fourteen: It is still signed.
+[box=hero]
+  * They look at the signature. It is a little boat.
+[end]
+[box=heroine]
+  * They look at the signature. It is a name, with both its Rs.
+[end]
+[box=captain]
+  * They look at the signature. It is two words, in square handwriting.
+[end]
+.gap
+[A5]
+  * Nobody says anything. In the hall, on top of the coats, is the box. It doesn't purr anymore. There is a screw on the floor beside it.
+[else]
+  * Nobody says anything. In the hall, on top of the coats, is the box. It doesn't purr anymore.
+[end]
+hask: It's getting cold.
+* And they eat.
+
+# lever stop
+* On the other side there is a small room. You can't hear anything. There is a lamp, a panel with a lever, and an open channel.
+kai: Is this it?
+juno: What were you expecting?
+kai: I don't know. Something bigger.
+.gap
+aurelius: I am still here. Did you hear me? Can it be interrupted safely?
+juno sadness: No, sir.
+* {K} looks at the lever. He looks at his sister.
+kai: But it can be done carefully.
+aurelius: On whose authority?
+.gap
+* They look at each other. It has taken them the whole way here.
+juno: The captain's.
+
+# print stop
+* Fourteen puts the paper on top of the panel. The two sheets, stapled. There is room underneath.
+fourteen: Form number twelve. It can be written on the back.
+kai: Put that it's to be turned off.
+fourteen: "To be turned off."
+juno: Put *in order*. The gates close first, and then the lights. So nobody gets caught in the middle.
+fourteen: "In order."
+kai: Put that it mustn't hurt the ones who are inside.
+juno: The ones who are where?
+kai: In the Veil. The ones now, and the ones who get lost later. All the ones who fall in there, whatever year it is.
+* He is talking very fast.
+kai: It's always 14:27 in there, right? So let them stay at 14:27. Just as they are. In the middle of the sentence. Until somebody goes and gets them.
+.gap
+* He stops. He has heard himself.
+juno surprise: {K}.
+kai: What?
+juno: Hask. Asleep, next to the radio.
+kai fear: …
+juno: The miner with the patched hull.
+[with:linden]
+  juno: The one with the seeds.
+[end]
+[with:varga]
+  juno: Varga.
+[end]
+juno: The one who sings. Who put them to sleep? We've been asking that the whole way.
+.gap
+* The ones on board are in the doorway. None of them moves.
+friend: Then put down that the blanket slips off a bit. I got a little cold.
+* Nobody knows whether to laugh. Everybody laughs.
+kai laughter: Write down the part about the blanket.
+[with:leandro]
+  * Leandro is reading over Fourteen's shoulder.
+  leandro: This is small print.
+  juno: Yes.
+  leandro sadness: I didn't know that it was good for this too.
+[end]
+
+# people stop
+okoro: I'm missing the number.
+juno: The ones in the Veil fall asleep. The others… there are places that depend on other places. Without the network the food doesn't get there. Or the medicine. Or the heat.
+okoro: How many?
+juno: Millions.
+okoro: In people?
+.gap
+* {J} doesn't round it. She says the whole number, down to the last digit. It takes a while. You can't hear it: you can see her lips move.
+* {K} listens to her to the end. It is the longest he has ever listened to anything without interrupting.
+.gap
+okoro: Counted before. Not after.
+* She stands to attention. She hadn't stood to attention for anybody.
+okoro: Captains.
+
+# pen stop
+fourteen: To be signed by whoever is in command.
+* They both sign. On the same line, because there is no other. {K} draws the boat. {J} corrects one of the sails, and writes *Marrow* inside it, with both Rs.
+[box=captain]
+  * Fourteen writes "the captain" on top, in square letters.
+  fourteen: That is how it was.
+[end]
+* The lever is heavy. It takes the two of them.
+juno: Ready?
+kai: No.
+juno: Me neither.
+
+# goodnight stop dim
+* It isn't all at once. It goes out one neighborhood at a time, like a building when people are going to bed. The gates close first. Then the lights.
+network: Well, I'll let you go, it looks like they're closing.
+network: Okay. You hang up.
+network: No, you.
+* This time they both hang up.
+.gap
+* The voices aren't cut off. They finish. There are a thousand left. There are a hundred left. There is one left, reading somebody a story, and it gets to the end.
+[callback]
+  .gap
+  * The phone rings one more time. Somebody picks up. You can hear a kitchen.
+  kitchen: You're late for lunch.
+  kai sadness: Yeah.
+  * His voice breaks.
+  kai sadness: Yeah, a bit. Go lie down for a while, will you? We're on our way.
+[end]
+.gap
+* 14:27.
+
+# passing stop dim
+* Something very large goes by outside. It takes a very long time to go by. It stops. It listens.
+* Nobody breathes.
+.gap
+[play:juno echo line3 line4 line5 line6 line7]
+  * It is on the other side of the glass. {J}, half asleep, raises a hand.
+  .gap
+  * It moves aside.
+[else]
+  devourer: Good night.
+  .gap
+  * And it goes on its way.
+[end]
+
+# relief stop
+* There is no going back. The door that you could hear can't be heard anymore, and inside the Veil there is only one hour.
+fourteen: It is closing here too. We are going to fall asleep.
+* He looks at everybody.
+fourteen: The box does not have any more than that in it.
+kai: All of us?
+fourteen: I do not need to. I am standing guard.
+juno: For how long?
+fourteen: One shift.
+.gap
+* Okoro is standing on the bridge, with her hands behind her back.
+okoro: Requesting relief.
+fourteen: Relief granted.
+* Okoro looks at the chair. She sits down. She is asleep before her head touches it.
+
+# asleep stop dim
+* Everybody, in their place.
+[with:thread]
+  * Seventh Thread, on the ceiling.
+[end]
+[with:varga]
+  * Varga in a bed, lying down, for the first time.
+[end]
+[with:caelis]
+  * Celestia and Caelis in the same corridor, both of them humming the same song, which is awful.
+[end]
+[with:corvane]
+  * Corvane has left the plates in a row, and has fallen asleep with the cloth in his hand.
+[end]
+.gap
+contact: It is time for me to go back to my year. It is on the other side of this.
+kai: You're going to leave us here?
+contact: I am going to come and get you.
+.gap
+contact: I will take a hundred and three years. At my house that is eight minutes, if I do not stop on the way.
+* He turns on the light on the right. He doesn't turn it off.
+.gap
+* The two of them are the last. The two chairs. The light of the panel, going down.
+juno: Did you do the dishes?
+kai: It was your turn.
+.gap
+kai: {J}.
+juno: What?
+kai: Nothing. Just that you're there.
+.gap
+* Fourteen turns off the lamp. The hour stays on the wall. You can hear a stapler, very low: he has stapled the form to the first page of the log.
+fourteen: Time: 14:27. Crew: everyone.
+.gap
+fourteen: There is no need to count them.
+
+# split stop
+me: Where are you going?
+other: You mind your own business.
+.gap
+* Fourteen is in the middle. He looks at one door. He looks at the other.
+fourteen fear: One.
+* He turns his head.
+fourteen fear: One.
+* No other number comes out.
+.gap
+fourteen sadness: A box without names needs a witness.
+* He lowers his head.
+fourteen: I am going with whoever signs.
+* The crew splits up. The ones from other years go home, by the door that you can hear. The ones from today go with whoever they like best.
+[with:hask]
+  * Hask is the last one, with a pot in his hands, and he doesn't know who to give it to.
+[end]
+.gap
+* There is no goodbye. Both of them think that the other one is going to look back in.
+
+# halves stop dim
+* On one side, whoever is going home holds the door so that the others can get through, and it burns. On the other, whoever is staying stands in front of the lever, with a form that has only one box.
+aurelius: Can it be interrupted safely?
+[stays=hero]
+  kai: No, sir. But it can be done carefully.
+  aurelius: On whose authority?
+  * He looks at the chair next to him. It is empty.
+  kai sadness: The captain's.
+  * He signs. Almost the whole box is left over.
+  .gap
+  * The line between the two of them is still open. They can hear each other breathe. They have eight seconds left, and neither of them hangs up.
+  juno: Left.
+  kai: Got it.
+  juno: {K}. About before.
+  * She takes a breath. This time she doesn't say "no."
+  juno sadness: About before, I…
+[else]
+  juno: No, sir. But it can be done carefully.
+  aurelius: On whose authority?
+  * She looks at the chair next to her. It is empty.
+  juno sadness: The captain's.
+  * She signs. Almost the whole box is left over.
+  .gap
+  * The line between the two of them is still open. They can hear each other breathe. They have eight seconds left, and neither of them hangs up.
+  kai: Did you have dinner?
+  juno: No.
+  kai: There's…
+  * His voice goes.
+  kai sadness: Old girl, you tell her. When I do it, it…
+[end]
+.cut
+* 14:27.
+.gap
+* Half of the galaxy goes dark at once, in the middle of a word. The other half goes out in order, one neighborhood at a time. In the same second. Nobody will ever understand why.
+.gap
+* And on the empty line, to nobody:
+devourer sadness: There are two chairs.
+.cut
+
+# field
+[stays=hero]
+  fourteen: Year 103. Dock nine is not on file. There is a field.
+  .gap
+  kai: What's that, over there?
+[else]
+  fourteen: Year 103. Dock nine is not on file. There is a field.
+  .gap
+  juno: What's that, over there?
+[end]
+
+# cushion stop
+[mine]
+  * In the middle of the field, rusted, with grass inside, there is a ship made out of pieces, so that it would look like the red one.
+[else]
+  * In the middle of the field, rusted, with grass inside, there is the red ship.
+[end]
+* On the bridge, two chairs. One is worn out. The other one has a cushion, never used.
+* The notebook is on top.
+.gap
+[stays=hero]
+  * {K} reads the first year standing up, and then he sits down. He reads all of it. You can't hear anything. You can see the pages turn.
+  .gap
+  * At the end he takes out a pencil. He looks for the first line, the one from year 1.
+  * Captain {J} Marrow.
+  * He crosses it out, and writes his own name on top.
+[else]
+  * {J} reads the first year standing up, and then she sits down. She reads all of it. You can't hear anything. You can see the pages turn.
+  .gap
+  * At the end she takes out a pencil. She looks for the first line, the one from year 1.
+  * Captain {K} Marrow!
+  * She crosses it out, and writes her own name on top.
+[end]
+.gap
+* Fourteen comes over and adds a footnote, very small.
+fourteen: "They both disagree."
+
+# extra stop
+* Year 103. 14:27. A station with flowers in the windows. Everybody is minding their own business. Somebody is watering. A child is dragging a piece of rope.
+* In front of them, without a sound, a bit of sky opens. A ship comes out of it. Red, small, with the light on the left just changed.
+* The clocks of the station make a noise. It is 14:28.
+* The child lets go of the rope. Looks at the clock. Looks at the ship.
+.gap
+kai: Are we there?
+juno: You look, you're closer.
+fourteen: Dock nine.
+* He looks toward the dock.
+fourteen: There is somebody.
+.gap
+* There is somebody. On his feet, very straight, with his cape on right and the clasp on the other side. He has a cup in each hand.
+= board:contact
+* It is the first time that they have seen him in color. All of him.
+.gap
+* {K} looks at him. He looks him up and down. For a long time.
+kai complicity: Are you at a party?
+* He looks behind him. People are coming out to look. Everybody's ears are very high.
+contact embarrassment: …I believe so.
+* He gives them the coffees.
+contact: I owed you two.
+juno: So we're even?
+contact: No.
+* He thinks about it. It is the best answer that he has ever given.
+contact complicity: No, not at all.
+.gap
+* Fourteen is the last one off. On the dock there is a small table and somebody very young, with a notebook, who doesn't know what to do. Nobody has ever arrived at that dock.
+clerk: Um… Name of the captain, please.
+.gap
+* The two of them open their mouths at the same time.
+
+# callin stop
+first: Do you hear that?
+second: Hear what?
+first: There's somebody calling for help.
+second: *We're* calling for help.
+first: They're closer.
+second: …Who is it?
+first: It just says "{ME}."
+second: How far?
+first: Down.
+second: It's all water.
+first: Then we'll get wet.
+.gap
+.cut
+.gap
+first: There's nobody here. Just this.
+second: We came all the way down here for a transistor?
+first: Well, it said please.
+second: Turn it off and come up.
+first: Wait.
+second: What?
+first: There's something shining.
+.cut
+
+# passby stop
+first: Do you hear that?
+second: Hear what?
+first: …Nothing. I thought somebody was calling for help.
+second: *We're* calling for help.
+first: Right.
+second: What's down there?
+first: Water.
+second: Write it down.
+first: Write what down? "Water"?
+second: …Never mind.
+.cut
+`);
+
   // What those who come aboard from the third chapter on say in flight (src/story/flight.js, and docs/propuestas/guion-en-vuelo.md, where it comes from).
   const CREW = {
     bloomstrider: {
@@ -4667,12 +5682,133 @@ fourteen: It is 14:27. We are in a place that is called a place, period.
   // The first thing that Lisa sees and that was not in the storm.
   const STAR = [['lisa-park', 'surprise', 'Has that always been there?'], ['hero', 'neutral', 'The star?'], ['lisa-park', 'surprise', '…There are more?']];
 
+  // What comes after any of the three endings: the log goes on by itself, a page for each thing that was decided, and then whoever got to the hearts. The Spanish that it comes from: docs/propuestas/guion-finales.md.
+  // One page on each line: year | what has to be so (as in script.js) | the region behind it | the words. The year may be empty.
+  const pages = (id, text) => {
+    const out = text.trim().split('\n').map(l => l.trim()).filter(Boolean).map(l => { const [year, when, place, ...rest] = l.split('|').map(t => t.trim()); if (!rest.length || place && !(place in data.STAGE)) throw new Error('page? ' + l); return { year: year && +year, when: when ? cond(when) : () => true, place, text: rest.join('|') }; });
+    Object.defineProperty(out, 'texts', { value: out.map(q => [id, 'note', '', q.text]) }); return out;
+  };
+  const YEARS = pages('years', `
+1 | hask | belt | Hask puts out two plates. Then, one more. He has sat down.
+1 | !hask | belt | Hask puts out two plates. He has written our number on the wall, in case we forget that he has a phone.
+40 | box=hero | threshold | A historian maintains that the signature belongs to a nine-year-old child.
+40 | box=heroine | threshold | A historian writes "Marow." A letter arrives.
+40 | box=captain | threshold | A historian concludes that it was nobody. Fourteen requests a hearing.
+8 | dock=shuttle | threshold | Forty-one people rent a restaurant. There is one chair too many. They don't know who to invite.
+1 | dock=repeater | threshold | Six hundred ships come back, pushing and shoving. They all say the same thing: "We were warned."
+1 | dock=neither | threshold | No assistance was rendered. *There was a box for this.*
+2 | lamp=broken | graveyard | Somebody goes past a tower that has gone dark. Doesn't stop. Gets home.
+5 | lamp=left | graveyard | There is a town around a light. It is forty ships tied together with rope. They call it The Left.
+12 | deal=truth | graveyard | A drawing turns up: how to hold a door. It is very well done.
+27 | deal=lie | graveyard | Perrin, stoker, comes out of a door. He asks what time it is. He is given three different answers.
+11 | hive=broken | hive | Of the ones who got out, nine got somewhere. They write to each other.
+103 | hive=left | hive | There are fourteen cells still full. Somebody goes on feeding them.
+88 | crystal=broken | hollow | In a barracks they read out a list every year. "The one with the bread. The one who was out late. The one with you-hang-up. And the other one."
+100 | crystal=left | hollow | Somebody hears in the ice that there's cake in the fridge. Goes to look. There isn't. Bakes one.
+60 | years=told | storm | "They told us before dinner." It gets told with a laugh.
+60 | years=hidden | storm | "It was a very quiet dinner." It doesn't get told with a laugh.
+103 | cousin=left | storm | Somebody walks up to the door of the *Prosperity*. Lisa opens it before they can knock. It isn't out of habit: she heard footsteps. *Day 179.*
+103 | cousin=plugged | storm | Somebody finds a notebook. It ends on day 178.
+1 | petition=went receipt=hask | slipstream | Seven plates. Dirty.
+6 | petition=went receipt=ivo | slipstream | Two racers cross the line at the same time. They are still arguing about who pays.
+1 | petition=stayed | slipstream | There is a receipt on a table, in an empty ship. "Kindly do not lose it."
+3 | index=burned | datavault | A ship gets lost two days from home. Then another one.
+103 | index=burned | datavault | There are forty-one places that still don't appear anywhere.
+3 | index=whole | datavault | A ship finds its route on shelf nine. Then a thousand do.
+71 | index=whole | datavault | Somebody visits place thirty-two. *It is not on file whether they called first.*
+1 | flower | garden | There is a gap in the fence of the garden. On the inside, somebody has put a bench.
+1 | B5 !flower | garden | The garden is closed. There are new knuckle marks on the door. They are on the inside.
+41 | varga=paid | temple | A diplomat asks for the floor and reads article forty out loud. They take away his epaulettes.
+75 | varga=paid | temple | A little tag arrives at House Volkov, with a note. "End of the deposit." There are two hundred and thirteen left.
+76 | varga=paid | temple | There are a hundred and ninety left.
+41 | varga=kept | temple | A diplomat reads article forty out loud. They take away his epaulettes. He goes back to the temple. There is a jacket of his on hook one hundred and twelve.
+104 | beam=on | temple | A fourth one has come. They have stayed.
+104 | beam=off | temple | The chamberlain says that nobody is home. He says it once an hour.
+0 | capsule=open | reef | A very famous messenger turns down a job. She says that it's warm.
+103 | capsule=shut | reef | In a house with a line for the bathroom, somebody sits down in the varnished chair. She says that it's sticky.
+1 | thirtytwo=left | graveyard | In Red Wake there are thirty-two hulls in the dark. In one of them somebody has made tea. There are two cups.
+1 | thirtytwo=up | graveyard | Corvane does the dishes. He counts them. He makes it thirty-three.
+20 | heart=left | eater | A ship hears something coughing in the dark. Inside there is a light on, a telephone, and a chair that nobody has used.
+20 | heart=killed | eater | Nobody goes that way anymore. The other way takes nine days longer.
+101 | row=truth A3 A5 | garden | House Kurogane discontinues live fiber. Somebody had asked whose it was, out loud, in a meeting.
+97 | row=truth B3 A5 | datavault | The record of the *Good Hour* is corrected: four hundred and eleven people. Next to it there is a name, of a girl who had a fever.
+60 | row=truth A3 B5 | slipstream | A merchant answers a distress call in four seconds.
+103 | row=truth B3 B5 | hollow | House Joric abolishes a form.
+`);
+  // The last line of the log is always the same box.
+  const INFORMANT = pages('informant', `
+ | !whoami=asked | slipstream | Informant: unknown. Tall. In a costume.
+ | whoami=asked | slipstream | Informant: ~███~.
+ | whoami=asked | slipstream | I crossed it out myself. Not well enough.
+71 | whoami=asked | slipstream | Somebody has lifted the ink with steam.
+`);
+  // One Box: the notebook of whoever went home. Without footnotes, because Fourteen was not there.
+  const JOURNAL = {
+    heroine: pages('journal', `
+1 | | threshold | Captain {J} Marrow.
+ | | threshold | Nobody has crossed it out.
+1 | | threshold | I've put the date again. In case somebody wants to correct it.
+3 | | belt | I fix ships. Without the network they aren't going anywhere, but people want them fixed.
+9 | | belt | Today I wrote "major" on an inspection. They got very angry. The ship didn't go out. They're all having dinner.
+20 | | belt | I silenced an alarm by mistake. I sat down on the floor. I thought: forty seconds is nothing, {K}. A person doesn't even have time to wake up.
+31 | | slipstream | I've stopped dyeing the streak. It's all of it now.
+44 | | slipstream | I bought a cushion for the chair. Yes, I know.
+52 | | slipstream | There are two chairs. I kept yours for you.
+ | | slipstream | An R, gone over twice.
+`),
+    hero: pages('journal', `
+1 | | threshold | Captain {K} Marrow!
+ | | threshold | And smaller, underneath: It looks terrible when it isn't crossed out.
+1 | | threshold | Hask keeps asking about you. I told him you're late.
+4 | | belt | I carry people. Just around here, there isn't anything else. They all ask why I have an empty chair. I say it's reserved.
+9 | | belt | I looked at a report twice. TWICE. I haven't told anybody. I'm telling you.
+20 | | belt | They asked me to sign off on a minor fault. I asked how much. I asked *how much*, {J}!
+31 | | slipstream | I told the nine-page joke wrong. It's better without the commas.
+44 | | slipstream | The old girl won't start. I've got her in the garden. The kids play inside. I don't let them sit in the second chair. Sometimes I do.
+52 | | slipstream | There are two chairs. I kept yours for you.
+ | | slipstream | A boat, drawn next to it.
+`),
+  };
+  // Whoever got to the hearts: a moment, and that is all. [who, gesture, words]
+  const LAST = [
+    ['contact', 'fear', 'There is a question that you have never asked him. It is written on a piece of paper, folded, in the kitchen drawer. He has seen it. He hasn\'t opened it. That night he turns off the engine of his ship and crosses the forty meters.'],
+    ['lisa', 'surprise', 'You make coffee for her. She takes it without looking. She stops. "What?" "Nothing. It\'s just that I didn\'t know you were going to make it for me."'],
+    ['ivo', 'embarrassment', '"Last one to the door…" You get there at the same time. He is left without the rest of the sentence. It is the first time.'],
+    ['hask', 'complicity', 'There are eight plates. He puts yours in the place next to his, which is a place now.'],
+    ['linden', 'complicity', 'She doesn\'t say anything. The next morning there is a flower behind your ear, and nobody has put it there.'],
+    ['caelis', 'embarrassment', '"You\'re nervous." "No." "One of us is." "It\'s you." "…Oh."'],
+    ['setsu', 'embarrassment', 'She takes apart your alarm clock, the lamp and one boot. She doesn\'t find what she is looking for. She looks at you. "There are no plans for you," she says, and it sounds like the most beautiful thing she has ever said.'],
+    ['imani', 'complicity', 'There is a form for this. It is forbidden. She fills it in by hand, in triplicate, in very clear handwriting, and eats the three copies.'],
+  ];
+  const HEARTS = LAST.map(([w, mood, text]) => ({ who: WHO[w], mood, text }));
+  // The rare one. Nothing announces it.
+  const CHANNEL = pages('channel', `
+1 | | hour | There is a closed channel that doesn't go anywhere. {J} opens it at night. She says how the day went. It isn't much.
+2 | | hour | It was sunny today.
+30 | | hour | My knee hurt today.
+51 | | hour | Fine. You?
+52 | | hour | …
+53 | | hour | …
+103 | | hour | "Fine?"
+`);
+  const AFTER = [YEARS, INFORMANT, JOURNAL.hero, JOURNAL.heroine, CHANNEL].flatMap(p => p.texts).concat(LAST.map(([, , text]) => ['last', 'note', '', text]));
+  // The pages of a run, in the order of the years.
+  const fit = (list, S) => list.filter(q => q.when(S));
+  const yearsOf = S => fit(YEARS, S).map((q, i) => [q, i]).sort((a, b) => a[0].year - b[0].year || a[1] - b[1]).map(([q]) => q);
+  const heartsOf = S => HEARTS.filter(q => (S.ties[q.who] || 0) >= 5);
+  // She answered every time that it called.
+  const always = S => S.me === 'heroine' && ['echo', 'line3', 'line4', 'line5', 'line6', 'line7'].every(k => S.flags[k]);
+  // Everything between the ending and the credits.
+  const pagesOf = S => [...yearsOf(S), ...fit(INFORMANT, S), ...heartsOf(S), ...(always(S) && S.done !== 'order' && (S.done === 'home' || S.flags.stays !== 'heroine') ? CHANNEL.map(q => ({ ...q, eyes: true })) : [])];
+
   // The chapters written with script.js, from the third on: for their portraits (screens/story.js) and for the languages (scripts/textos.mjs).
-  const SCRIPTS = { 3: THREE, 4: FOUR, 4.5: HYDROS, 5: FIVE, 6: SIX, 7: SEVEN };
+  // The eighth has its endings behind it, and what comes after them.
+  const whole = Object.defineProperty({ ...EIGHT, ...ENDS }, 'texts', { value: [...EIGHT.texts, ...ENDS.texts, ...AFTER] });
+  const SCRIPTS = { 3: THREE, 4: FOUR, 4.5: HYDROS, 5: FIVE, 6: SIX, 7: SEVEN, 8: whole };
 
   // What the player has decided, in order, to be looked at on the pause as a tree. Only what is already behind: nothing here says what is still to come, what each thing brought or whether it was right.
   // A branch is [value, words]. `asked`: who was there. `rare`: a branch that nobody has told the player about, so it is a question mark until it is taken.
-  const CHAPTERS = { 1: ['One', 'One Box'], 2: ['Two', 'Dead Reckoning'], 3: ['Three', 'A Name for It'], 4: ['Four', 'Day One'], 4.5: ['Four and a Half', 'Fumes'], 5: ['Five', 'The Signature'], 6: ['Six', 'A Favor'], 7: ['Seven', 'Two Chairs'] };
+  const CHAPTERS = { 1: ['One', 'One Box'], 2: ['Two', 'Dead Reckoning'], 3: ['Three', 'A Name for It'], 4: ['Four', 'Day One'], 4.5: ['Four and a Half', 'Fumes'], 5: ['Five', 'The Signature'], 6: ['Six', 'A Favor'], 7: ['Seven', 'Two Chairs'], 8: ['Eight', '14:26'] };
   const chapters = () => Object.keys(CHAPTERS).map(Number).sort((a, b) => a - b);
   // «Chapter Three», and its title.
   const headOf = n => [lang.tr('Chapter {n}', { n: CHAPTERS[n][0] }), CHAPTERS[n][1]];
@@ -4713,9 +5849,19 @@ fourteen: It is 14:27. We are in a place that is called a place, period.
     { id: 'thirtytwo', chapter: 7, hour: '14:27', title: () => lang.tr('The other thirty-two'), asked: 'corsair', took: S => S.flags.thirtytwo, ways: () => [['up', lang.tr('Woke them')], ['left', lang.tr('Left them asleep')]] },
     { id: 'heart', chapter: 7, hour: '14:27', title: () => lang.tr('The way out'), asked: 'other', took: S => S.flags.heart, ways: () => [['left', lang.tr('Left it beating')], ['killed', lang.tr('Stopped it')]] },
     { id: 'line7', chapter: 7, hour: '14:27', title: () => lang.tr('An open line'), asked: 'devourer-holo', took: S => S.flags.line7, ways: CALL },
+    { id: 'callback', chapter: 8, hour: '14:26', title: () => lang.tr('A call to Hask'), asked: 'kryx-holo', took: S => S.flags.callback, ways: () => [[true, lang.tr('Called him')], [false, lang.tr('Did not call')]] },
+    { id: 'door', chapter: 8, hour: '14:26', title: () => lang.tr('Two doors'), asked: 'other', took: S => S.flags.door, ways: () => [['sound', lang.tr('The one that sounds')], ['silent', lang.tr('The one that does not')]] },
   ];
   const faceFor = (S, a) => typeof a === 'function' ? a(S) : a === 'other' ? other(S.me) : a;
   const paths = S => STEPS.flatMap(q => { const took = q.took(S); return took == null ? [] : [{ id: q.id, chapter: q.chapter, hour: q.hour, title: q.title(S), asked: faceFor(S, q.asked), ways: q.ways(S).map(([v, say]) => ({ say: v === q.rare && v !== took ? null : say, on: v === took })) }]; });
+
+  // Who made what is heard and read in the game. Names are not translated.
+  const MADE = {
+    songs: ['Louder Than the Dark', 'The Harmony in Dissonance'],
+    music: ['Joel Steudler', 'Sci-Fi Action · Epic Adventure'],
+    sounds: ['Kenney', '344 Audio', 'dragon-studio', 'floraphonic', 'freesound_community', 'lumora_studios', 'pwlpl', 'ribhavagrawal', 'soundreality', 'universfield', 'yodguard'],
+    lettering: ['Cinzel', 'Michroma', 'Smooch Sans'],
+  };
 
   // The bench of Tikka: what is said when the ship is lost, and between one region and the next. How a line is written: chapter-one.js.
   // Until she wakes up in chapter two, by the belt, she is asleep in half of a freighter, and she dreams that she works. The ships that are lost go past her bench between one 14:27 and the next,
@@ -5024,18 +6170,23 @@ tikka: Well. Once more.
   };
 
   exports.AMONG = AMONG;
+  exports.ANSWERS = ANSWERS;
   exports.AWAKE = AWAKE;
   exports.CAST = CAST;
   exports.CHAPTERS = CHAPTERS;
   exports.DEFAULT_NAME = DEFAULT_NAME;
   exports.DREAM = DREAM;
   exports.DUOS = DUOS;
+  exports.EIGHT = EIGHT;
+  exports.ENDS = ENDS;
   exports.FITTED = FITTED;
   exports.FIVE = FIVE;
   exports.FLIGHT = FLIGHT;
   exports.FOUR = FOUR;
   exports.GESTURES = GESTURES;
   exports.HYDROS = HYDROS;
+  exports.JOURNAL = JOURNAL;
+  exports.MADE = MADE;
   exports.NAME_MOST = NAME_MOST;
   exports.OF = OF;
   exports.ONE = ONE;
@@ -5056,6 +6207,7 @@ tikka: Well. Once more.
   exports.headOf = headOf;
   exports.other = other;
   exports.ownTalk = ownTalk;
+  exports.pagesOf = pagesOf;
   exports.paths = paths;
 
 }));

@@ -111,13 +111,12 @@ const night = () => [
   { id: 'doors', run: doors(() => [[STAGE.maw, 0, { chap: 8, way: 'A', call: 'last' }]]) },
 ];
 function back(S) { const F = S.flags; return [...backs(T, S), F.fight ? T.backfourteen : T.backany]; }
-const quiet = g => { g.foes.length = g.items.length = 0; g.bossOf[g.here] = 2; g.beacons[g.here] = 3; };
 export const seven = {
   A: way(inner, { boss: 'sistole', back }),
   L: way(long, { back, enter: g => { g.bossOf[g.here] = 2; g.beacons[g.here] = 3; } }),
   B: way(chase, wake),
   R: way(ship, { boss: 'almirante', back, enter(g) { const a = arena(g.here), p = g.player; g.beacons[g.here] = 3; p.x = a.x0 - 250; p.y = (a.y0 + a.y1) / 2; } }),
   C: way(gullet, down),
-  N: way(night, { back, enter(g) { quiet(g); }, step(g, S, dt) { g.still = true; g.dark = S.at === 'line' || S.at === 'goodnight' ? Math.min(.55, (g.dark || 0) + dt * .5) : Math.max(0, (g.dark || 0) - dt * .4); if (['door', 'doors'].includes(S.at) && (S.murmur = (S.murmur || 0) - dt) <= 0) { S.murmur = 7.4; emit(g, 'crowd'); } } }),
+  N: way(night, { back, peace: true, step(g, S, dt) { g.dark = S.at === 'line' || S.at === 'goodnight' ? Math.min(.55, (g.dark || 0) + dt * .5) : Math.max(0, (g.dark || 0) - dt * .4); if (['door', 'doors'].includes(S.at) && (S.murmur = (S.murmur || 0) - dt) <= 0) { S.murmur = 7.4; emit(g, 'crowd'); } } }),
 };
 export { MARK };

@@ -10,8 +10,8 @@ export function createRoll() {
     frame(g) {
       const S = g?.tale, on = !!(S?.crew && SHOWN.has(S.at) && g.state !== 'over'); if (!on) { if (!root.hidden) this.clear(); return; } root.hidden = false; if (of !== S.crew) { of = S.crew; heard = new Set(); }
       const l = g.talk?.line; if (S.at !== 'roll') for (const w in S.crew) heard.add(w); else if (l && l.who in S.crew) heard.add(l.who); const acts = g.help?.who || [];
-      const list = ANSWERS.filter(w => w in S.crew), look = list.map(w => `${w}:${S.crew[w] && heard.has(w) ? acts.includes(w) ? 'on now' : 'on' : ''}`).join(' '); if (look === was) return;
-      if (!was || root.childElementCount !== list.length) root.innerHTML = list.map(w => `<i style="${bust(w)};--c:${CAST[w]?.c || '#cfe6ee'}"></i>`).join(''); was = look; list.forEach((w, i) => { root.children[i].className = S.crew[w] && heard.has(w) ? acts.includes(w) ? 'on now' : 'on' : ''; });
+      const list = ANSWERS.filter(w => w in S.crew), look = list.map(w => w + (S.crew[w] && heard.has(w) ? acts.includes(w) ? 2 : 1 : 0)).join(' '); if (look === was) return;
+      if (!was || root.childElementCount !== list.length) root.innerHTML = list.map(w => `<i style="${bust(w)};--c:${CAST[w]?.c || '#cfe6ee'}"></i>`).join(''); was = look; list.forEach((w, i) => { const c = root.children[i].classList, on = !!S.crew[w] && heard.has(w); c.toggle('on', on); c.toggle('now', on && acts.includes(w)); });
     },
   };
 }

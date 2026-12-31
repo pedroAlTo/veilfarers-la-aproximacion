@@ -1,6 +1,8 @@
 # Canción para el menú de inicio
 
-Prompt para un generador de música (pensado para Suno, modo *Custom*). Hoy el menú usa *Alien Abduction* (`MENU` en `src/data/music.js`).
+**Hecho (31-12, versión 0.71.0):** el autor mandó *Louder Than the Dark* para el inicio del juego y, además, *The Harmony in Dissonance* para los créditos finales. Las dos están puestas (`MENU` y `CREDITS` en `src/data/music.js`). Lo de abajo queda como estaba, por si quiere otra versión.
+
+Prompt para un generador de música (pensado para Suno, modo *Custom*).
 
 La idea: una canción que se entiende sin haber jugado, y que significa otra cosa cuando se ha acabado la historia. No destripa nada: solo usa cosas de los primeros capítulos (las 14:27, la discusión por la silla, la sopa, la voz que repite).
 

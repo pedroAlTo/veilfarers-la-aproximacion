@@ -4,8 +4,8 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.70.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
-- Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con quince escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), 24 mid-bosses del autor repartidos por fases laterales y regiones (0.64.0), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 96 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), los capítulos 1 a 7 del modo historia y Hydros Prime, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
+- **Versión 0.71.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con quince escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), 24 mid-bosses del autor repartidos por fases laterales y regiones (0.64.0), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 96 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), el modo historia completo (ocho capítulos, Hydros Prime y tres finales), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
 ## Decisiones del autor
@@ -32,7 +32,7 @@ No se cambian sin que lo pida.
 - **La ciudad del cielo y sus trenes (0.68.0):** los trenes que volaban sin raíl al fondo ahora se pueden chocar, «pero pasarán súper rápido y saldrá un aviso desde el lateral derecho»; los edificios, «el gráfico original, pero al 50 % del tamaño, para dar a la nave maniobra». Ver «El Cénit del autor».
 - **Cañones láser más pequeños, y también en las regiones (0.68.0):** «en la fase de la ciudad, y un poco en general, haz los cañones al 60 % del tamaño actual»; «mete estos cañones láser también en las fases de exploración, a partir de la segunda fase descubierta», allí «a un tamaño bastante más reducido, parecido a los que hay actualmente disparando». Ver «Los cañones láser».
 - **Encargado para más adelante (31-12): el desierto de cristal,** la última fase por rehacer (la de los cristales), con cristales que reflejan los disparos y un jefe de dos rostros. No hacer nada hasta que mande los dibujos; sí contar con ella en el guion. Todo, tal cual lo dijo, en `docs/propuestas/fase-desierto-de-cristal.md`.
-- **Canción para el menú de inicio (31-12, pedido por el autor):** el prompt para generarla está en `docs/propuestas/cancion-del-menu.md` (estilo, exclusiones, letra en inglés, versión sin voz y otro para que Claude escriba letras distintas). La genera él; cuando la pase, sustituye a `MENU` en `src/data/music.js` y el bucle lo corta `scripts/sound.py`. Para vender el juego tiene que estar hecha con la suscripción de pago activa.
+- **Dos canciones del autor (0.71.0):** *Louder Than the Dark* al inicio del juego y *The Harmony in Dissonance* en los créditos finales. Para vender el juego tienen que estar hechas con un plan de Suno que permita el uso comercial. Ver «El final de la historia».
 - **Golpear el corazón (0.66.2):** «cada golpe al corazón hace vibrar fuertemente toda la pantalla y escombros de carne y huesos caen del techo». Ver «La Garganta del autor».
 - **La piedra suena a piedra (0.66.2):** «las estalagmitas de piedra tienen el mismo sonido cristalino de las de hielo, tienen que sonar como piedra rompiéndose», con el sonido que mandó el autor. Solo el hielo y el cristal suenan a cristal.
 - **Suelo y techo de las fases laterales, un 40 % más pequeños (0.65.0):** «ahora mismo ocupan mucho; te lo pasé a alta resolución por si queremos usar algo como primer plano». Ver «Suelo y techo más pequeños».
@@ -379,9 +379,26 @@ Entre dos corrientes hay ahora un tramo en calma; unas se abren por el medio (`g
 - **Peces, pájaros y luciérnagas:** `src/draw/fauna.js`. **Lava y reflejos:** `src/draw/strip-light.js`.
 - **Solo en las fases laterales.** Las regiones normales de hielo, piedra, bosque y agua siguen como estaban.
 
+## El final de la historia: capítulo 8, los tres finales y las dos canciones (0.71.0)
+
+Tercera y última entrega de «Vamos a acabar la historia y meterla en el juego». **La historia se puede jugar entera, del capítulo 1 a cualquiera de los tres finales.** Falta su español dentro del juego (hoy está en los documentos).
+
+**Las canciones del autor (31-12):** «Louder than the dark (la que irá al inicio del juego) y The harmony in dissonance créditos finales». Puestas: `MENU` y `CREDITS` en `src/data/music.js`, con el bucle en `src/data/loops.json`. El taller y las pantallas que salen a mitad de partida siguen con *Alien Abduction* (`INTERLUDE`), para que una letra cantada no compita con lo que se lee. Origen y licencia, en `docs/licencias/canciones.txt`.
+
+- **Capítulo 8, *14:26*** (`tale-eight.js`), una región, *The Maw*: las voces de toda la red, **la llamada a Hask, que esta vez hace el jugador** (el visor enseña su nombre y espera la tecla), un rato más tranquilo, la lista de la tripulación, el último jefe, el corazón que se para en vez de estallar (`wreck.still`, `f.hushes`) y dos puertas sin cartel: una se oye y la otra calla.
+- **La lista** (`tale-help.js`, `src/screens/roll.js`): una fila de caras que se encienden según contestan. No contesta quien se lleva fatal con el jugador (−3 o menos), ni uno de los que se pelearon si se tapó la verdad en el 6, ni uno de los que durmieron si se les ocultaron los años.
+- **La última pelea:** cada uno de los que contestaron ayuda por turno, cada 5,2 s (`HELP`), y la cara se ilumina. Son 18 ayudas (`DOES`). Nadie habla durante la pelea y **la mecánica del jefe no se ha tocado**. Si se dijo la verdad en el 6, los dos que se pelearon salen juntos y su ayuda dura el doble.
+- **Qué final sale** (`land()` en `tale.js`): con el otro hermano en cero o más, la puerta que se oye da *Home* y la que calla, *The Captain's Order*; en negativo, las dos dan *One Box*.
+- **Los finales** (`tale-ends.js`) no tienen peligro (`peace: true` en `tale-way.js`: sin enemigos, trampas, cajas ni disparos, y el marcador se queda en la hora y el lugar). *Home:* el pasillo de luz y el muelle. *The Captain's Order:* la palanca, que pide quedarse al lado 5 s (`LEVER`). *One Box:* la habitación partida, el cuaderno del que se fue y un campo 103 años después.
+- **Después de cualquiera** (`src/screens/after.js`): los años, una página por decisión; los corazones; los créditos con la canción (246 s; pulsar los acelera y Esc los salta); los dos viajeros; la nave del final (*Goshawk*, *Swift*, *Aeon*) y la última tarjeta.
+- **La escena extra de *The Captain's Order*** sale si los diecinueve se han despertado, contando todas las partidas (`woke_*` en los totales, `WOKEN` en `hangar.js`). **Solo para eso se usa:** que quien ya despertó siga despierto al empezar otra vuelta está apuntado y sin hacer.
+- **Dibujo** (`src/draw/tale-lasts.js`): naves y piezas que ya había; lo demás es luz.
+- **Decisiones mías, por mirar:** qué hace cada uno y cada cuánto, quién no contesta, los 5 s de la palanca, la duración de los créditos y sus nombres. **En los créditos no sale el autor:** hay que preguntarle con qué nombre quiere aparecer.
+- **Pruebas:** `tests/story-8.test.js` (los tres finales, la lista, las ayudas, la calma, la palanca, las naves y las canciones). En el navegador, los sitios del 8 y de cada final, la llamada, la fila de caras, cinco ayudas y todo lo de después, también con un mando simulado en el juego terminado. **Sin probar:** una partida a mano, el ritmo y las canciones de oído dentro del juego.
+
 ## La historia, capítulos 5, 6 y 7 (0.70.0)
 
-Segunda entrega de «Vamos a acabar la historia y meterla en el juego». **Hecho y recorrido:** 5, 6 y 7. **Falta (0.71.0):** el 8 y los tres finales con sus naves (`src/data/endings.js`: el capítulo 8 tiene que sumar `end_home`, `end_order` o `end_box` a los totales) y, después, el español de la historia. Mientras tanto la historia acaba en la última puerta del 7 (*To be continued*).
+Segunda entrega de «Vamos a acabar la historia y meterla en el juego». **Hecho y recorrido:** 5, 6 y 7. El 8 y los finales, en la 0.71.0.
 
 - **5, *The Signature*:** 5A, el archivo (`datavault`) o 5B, el jardín (`garden`). En los dos, **la deriva** (`DRIFT` en `tale-five.js`): se apagan los motores, la nave no se puede llevar (`g.adrift`), la sombra del Devorador pasa por debajo y silba la tetera. La música calla.
 - **6, *A Favor*:** 6A, el templo: dan a elegir entre entregar la mejor mejora o quedársela (`give` en `tale-way.js`: quedarse al lado entrega, irse es quedársela); y el faro. 6B, el arrecife: seguir a quien lleva la luz, y **un botón verde que se mantiene pulsado** (tecla E, botón 3 del mando o el dedo; `#green` en `visor.js`, `HOLD` en `tale-six.js`) para abrir la cápsula, o entregar la mejora a la luz de la roca. Después, los dos por la Vía del Eclipse (`zone: 'C'`), con Celestia.
@@ -1478,7 +1495,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - **Plan del autor antes de Godot (24-12).** Hecho en la 0.20: fase lateral y jefes. Las oleadas están bien como están: no añadir más. **Arte (0.21):** revisión aplicada. La dirección de arte está cerrada desde la 0.22.1; ahora el autor rehace las naves con ese estilo.
 - **Evaluar la 0.23.0 con el autor:** si el arranque sin taller es demasiado duro, si los once jefes por piezas agobian lo justo. Quitar *Reset progress* cuando lo diga.
 - Los textos de desbloqueo de naves que nombran a un jefe cuentan por región, así que valen con cualquiera de los dos.
-- **Modo historia:** el autor tiene la historia entera en papel, en español, para corregirla. **Pidió meterla en el juego (31-12).** Dentro están los capítulos 1 a 7 y Hydros Prime (0.70.0). Falta: el capítulo 8, los tres finales (con sus naves) y el español de toda la historia en el juego.
+- **Modo historia:** el autor tiene la historia entera en papel, en español, para corregirla. **Pidió meterla en el juego (31-12).** Dentro está entera (0.71.0). Falta: su español en el juego, y que quien ya despertó siga despierto en la siguiente vuelta.
 - **Arte de las naves:** las 72 antiguas ya están reemplazadas (0.34.0), pero el autor volverá a mandar las que tienen mal la animación. Su idea: «ir coleccionando y desbloqueando naves haciendo cosas especiales».
 - **Sonidos:** el autor los irá asignando con `docs/sonidos` y devolverá la lista; se aplica con `node scripts/sounds.mjs <lista.json>`.
 - **Naves con condición propia:** el autor dirá qué hay que hacer para descubrir algunas.

@@ -2,8 +2,8 @@
 // `S.at` is the step that is going on and `S.part` how far it has got, so that whoever saves comes back to it. Two regions of the same chapter are two lists (rules/tale-three.js and those that follow).
 // A step: { id, wait: seconds before it, hour: the time of the clock it waits for, tile: how far along a side stage, at: [x, y] in tiles of the region, reach: how near, goal: S => words, say: S => a scene or several,
 //   when: S => whether it happens at all, run: (g, S, dt, o) => true when it has finished, then: (g, S) => what it changes, step: which light of the hall it turns on (1, 2 or 3), calm: nobody attacks (near its place, if it has one), mute: nobody chats, look: how its place is drawn, beside: [another place, how far from it] instead of `at`,
-//   piece: the large piece of the scenery that stands there }
-import { TILE, MID, REGION_W, MAP_W, MAP_H, SOLID, boxHits, flow } from './world.js';
+//   piece: the large piece of the scenery that stands there; floor: on the ground, with nothing on it }
+import { unlock, TILE, MID, REGION_W, MAP_W, MAP_H, SOLID, boxHits, flow } from './world.js';
 import { emit, boss } from './game.js';
 import { say, hang, at, away, doorway, stepDone, lead, HOUR } from './tale.js';
 import { keep, idle } from './tale-save.js';
@@ -22,11 +22,13 @@ export function stand(g, x, y, map, kind) {
   const w = g.world, at = (a, b) => a < 0 || b < 0 || a >= MAP_W || b >= MAP_H ? 1 : w.tiles[b * MAP_W + a], tx = Math.floor(x / TILE), ty = Math.floor(y / TILE);
   const good = (a, b) => { if (b >= MAP_H - 1) return false; for (let k = 0; k < PIECE.wide; k++) { if (at(a + k, b) !== SOLID) return false; for (let j = 1; j <= PIECE.tall; j++) if (at(a + k, b - j)) return false; } const px = (a + PIECE.wide / 2) * TILE; if (g.items.some(o => o.kind === 'post' && Math.abs(o.x - px) < 74 && Math.abs(o.y - b * TILE) < 90)) return false; const mx = a + 2 - map.x0, my = b - 3 - map.y0; return mx > 0 && my > 0 && mx < map.W && my < map.H && map.dist[my * map.W + mx] > 0; };
   let best = null, least = Infinity; for (let a = tx - 34; a < tx + 34; a++) for (let b = Math.max(8, ty - 24); b < ty + 34; b++) { const d = Math.hypot(a + 2 - tx, b - 3 - ty); if (d < least && Math.floor(a / REGION_W) === g.here && good(a, b)) { least = d; best = [a, b]; } }
-  if (!best) return null; const px = (best[0] + PIECE.wide / 2) * TILE, py = best[1] * TILE, near = (o, m) => Math.abs(o.x - px) < m && o.y > py - 110 && o.y < py + 30; w.decor[g.here] = w.decor[g.here].filter(d => d.far || !d.side || !near(d, 74)); w.decor[g.here].push({ kind, x: px, y: py, side: 1, region: g.here, phase: .3, tale: true });
+  if (!best) return null; const px = (best[0] + PIECE.wide / 2) * TILE, py = best[1] * TILE, near = (o, m) => Math.abs(o.x - px) < m && o.y > py - 110 && o.y < py + 30; w.decor[g.here] = w.decor[g.here].filter(d => d.far || !d.side || !near(d, 74)); if (kind) w.decor[g.here].push({ kind, x: px, y: py, side: 1, region: g.here, phase: .3, tale: true });
   for (const list of [w.marks, w.traps, w.snares]) for (let i = list.length - 1; i >= 0; i--) if (list[i].region === g.here && near({ x: list[i].x, y: list[i].y ?? list[i].out ?? list[i].y1 ?? py }, 80)) list.splice(i, 1); g.foes = g.foes.filter(f => !FOES[f.kind].fixed || !near(f, 80)); return { x: px, y: py - PIECE.half, base: py };
 }
 const list = v => v == null ? [] : [v].flat().filter(Boolean);
-// The steps of a chapter. `setup`: { boss, min, enter(g, S, spot) }, what the place needs besides.
+// A place where nothing happens to anybody: no enemies, no traps, no shut doors and no guns, neither theirs nor ours (`peace` in the setup of a list).
+function empty(g) { const w = g.world; for (const k of ['foes', 'items', 'shards', 'bullets', 'shots', 'zones']) g[k].length = 0; for (const list of [w.marks, w.traps, w.snares]) for (let i = list.length - 1; i >= 0; i--) if (list[i].region === g.here) list.splice(i, 1); for (const d of w.doors) if (d.region === g.here && !d.lair) { unlock(w, d); d.u = 1; } g.bossOf[g.here] = 2; g.beacons[g.here] = 3; }
+// The steps of a chapter. `setup`: { boss, min, peace, enter(g, S, spot) }, what the place needs besides.
 export function way(list_, setup = {}) {
   let steps = null; const all_ = () => steps ||= list_(), of = S => all_().find(q => q.id === S.at), first = S => all_().find(q => !q.when || q.when(S));
   const go = (g, S, q) => { S.said = false; S.part = 0; S.at = q ? q.id : 'end'; S.wait = q?.wait || 0; };
@@ -36,15 +38,15 @@ export function way(list_, setup = {}) {
     get steps() { return all_(); },
     // A chapter starts at its first step; whoever comes back does it further on.
     enter(g, S) {
-      S.min = S.cap = setup.min ?? HOUR; S.truce = 0; const chief = setup.boss; g.want = typeof chief === 'function' ? chief(S) : chief; g.slain = false; g.woken = false; g.doom = g.time + lead(S) * 60;
+      S.min = S.cap = setup.min ?? HOUR; S.truce = 0; g.peace = !!setup.peace; if (g.peace) empty(g); const chief = setup.boss; g.want = typeof chief === 'function' ? chief(S) : chief; g.slain = false; g.woken = false; g.doom = g.time + lead(S) * 60;
       const p = g.player; let map; const spot = (x, y, w, h) => { const q = at(g, x, y); return clear(g, q.x, q.y, map ||= flow(g.world, Math.floor(p.x / TILE), Math.floor(p.y / TILE), REGION_W, MAP_H), w, h) || q; };
-      const floor = q => { if (!q.piece || g.lane) return null; const c = at(g, ...q.at); return stand(g, c.x, c.y, map ||= flow(g.world, Math.floor(p.x / TILE), Math.floor(p.y / TILE), REGION_W, MAP_H), q.piece); };
+      const floor = q => { if (!q.piece && !q.floor || g.lane) return null; const c = at(g, ...q.at); return stand(g, c.x, c.y, map ||= flow(g.world, Math.floor(p.x / TILE), Math.floor(p.y / TILE), REGION_W, MAP_H), q.piece); };
       for (const q of all_()) if (q.at) g.places[q.id] = { ...(floor(q) || spot(...q.at, ...(q.room || [60, 34]))), look: q.look || '', charge: 0, hurt: 0, on: true, t: 0 }; for (const q of all_()) if (q.beside) { const o = g.places[q.beside[0]]; g.places[q.id] = { x: o.x + q.beside[1], y: o.y, base: o.base, look: q.look || '', charge: 0, hurt: 0, on: true, t: 0 }; } setup.enter?.(g, S, spot); if (!of(S)) go(g, S, first(S));
     },
     back(g, S) { const list = setup.back(S); say(g, list[(S.deaths - 1) % list.length]); },
     busy: S => { const q = of(S); return !q || q.mute || q.id === 'boss' || S.said || S.opening; },
     step(g, S, dt) {
-      const q = of(S); g.aim = null; g.goal = ''; g.adrift = false; for (const o of Object.values(g.places)) if (o && typeof o === 'object' && 't' in o) o.t += dt; setup.step?.(g, S, dt); if (!q) return; const o = g.places[q.id]; const far = q.tile != null && g.lane ? q.tile - (g.lane.x - X0) / TILE : 0; g.still = S.truce > 0 || !!q.calm && far < 30 && (!o || g.lane || away(g, o) < CALM); if (q.goal) { g.goal = q.goal(S, g); if (o) g.aim = { x: o.x, y: o.y, kind: 'story' }; }
+      const q = of(S); g.aim = null; g.goal = ''; g.adrift = false; for (const o of Object.values(g.places)) if (o && typeof o === 'object' && 't' in o) o.t += dt; setup.step?.(g, S, dt); if (!q) return; const o = g.places[q.id]; const far = q.tile != null && g.lane ? q.tile - (g.lane.x - X0) / TILE : 0; g.still = S.truce > 0 || !!q.calm && far < 30 && (!o || g.lane || away(g, o) < CALM); if (setup.peace) { g.still = true; g.player.inv = Math.max(g.player.inv, .12); } if (q.goal) { g.goal = q.goal(S, g); if (o) g.aim = { x: o.x, y: o.y, kind: 'story' }; }
       if (S.said) return; if (q.run) { if (q.run(g, S, dt, o)) finish(g, S, q); return; }
       if (S.wait > 0 || far > 0 || q.hour != null && S.min < q.hour || !idle(g) || o && away(g, o) > (q.reach || REACH)) return;
       const all = list(q.say?.(S)); if (!all.length) { finish(g, S, q); return; } S.said = true; all.forEach((s, i) => say(g, s, i < all.length - 1 ? null : () => finish(g, S, q)));

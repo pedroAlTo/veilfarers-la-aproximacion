@@ -4,6 +4,7 @@ import { STAGE } from '../data/index.js';
 import { ENDS } from '../story/chapter-ends.js';
 import { JOURNAL, pagesOf } from '../story/after.js';
 import { CAST, TWINS, other } from '../story/cast.js';
+import { MADE } from '../story/credits.js';
 import { reel, words } from '../rules/tale.js';
 import { warm, faceOf, nameOf, bust } from '../draw/comms.js';
 import { scene } from './arrival.js';
@@ -13,12 +14,7 @@ import { tr } from '../lang/index.js';
 // Seconds: how long the credits take (as long as the song), and how long a page stays for each letter, once it is written.
 export const AFTER_PACE = { credits: 246, hurry: 9, page: 34, base: 2.1, letter: .034, wait: 5, fade: .9 };
 const HUSH = { gap: 1.5, cut: 1.3, thud: 1 }, strike = t => t.replace(/~([^~]+)~/g, '$1');
-const BY = [
-  [() => tr('Songs'), ['Louder Than the Dark', 'The Harmony in Dissonance']],
-  [() => tr('Music'), ['Joel Steudler', 'Sci-Fi Action · Epic Adventure']],
-  [() => tr('Sounds'), ['Kenney', '344 Audio', 'dragon-studio', 'floraphonic', 'freesound_community', 'lumora_studios', 'pwlpl', 'ribhavagrawal', 'soundreality', 'universfield', 'yodguard']],
-  [() => tr('Lettering'), ['Cinzel', 'Michroma', 'Smooch Sans']],
-];
+const BY = [[() => tr('Songs'), MADE.songs], [() => tr('Music'), MADE.music], [() => tr('Sounds'), MADE.sounds], [() => tr('Lettering'), MADE.lettering]];
 export function createAfter(ui) {
   const con = createConsole(ui); let list = [], at = -1, done = null, t = 0, typed = 0, lines = [], hold = 0, y = 0, rush = 0; const now = () => list[at] || {}, $ = q => document.querySelector('.after ' + q), S = () => ui.g.tale;
   // Whoever has been met in this run, with the two of the ship first.
@@ -28,7 +24,7 @@ export function createAfter(ui) {
     const q = now(), shots = $('.shots'), leaf = $('.leaf'); if (!shots) return; t = 0; typed = 0; y = 0; rush = 0; $('.console').classList.add('hush'); con.clear();
     if (q.kind === 'page') { const p = q.page; if (!shots.lastChild || shots.dataset.of !== p.place) { shots.dataset.of = p.place; shots.insertAdjacentHTML('beforeend', `<div class="shot">${p.place ? scene(STAGE[p.place]) : ''}</div>`); while (shots.children.length > 2) shots.firstChild.remove(); } leaf.className = `leaf${p.who ? ' heart' : ''}${p.eyes ? ' eyes' : ''}`; leaf.innerHTML = `${p.eyes ? `<div class="gaze${p.text === '"Fine?"' ? ' near' : ''}"><i></i><i></i></div>` : ''}<div>${p.who ? `<i class="bust" style="${bust(p.who, p.mood)}"></i>` : ''}<small>${p.year ? tr('Year {n}', { n: p.year }) : '&nbsp;'}</small><p></p></div>`; leaf.text = strike(words(S(), p.text)); spell(leaf.querySelector('p'), leaf.text, 0); return; }
     shots.innerHTML = ''; delete shots.dataset.of; leaf.className = 'leaf'; leaf.innerHTML = '';
-    if (q.kind === 'credits') { leaf.className = 'leaf credits'; leaf.innerHTML = roll(); return; }
+    if (q.kind === 'credits') { leaf.classList.add('credits'); leaf.innerHTML = roll(); return; }
     if (q.place) shots.innerHTML = `<div class="shot">${scene(STAGE[q.place])}</div>`; lines = reel(S(), q.scene); warm(new Set(lines.filter(l => l[2]).map(l => faceOf({ who: l[0], holo: l[3] })))); hold = q.kind === 'far' ? AFTER_PACE.wait : AFTER_PACE.fade;
   }
   function next() { if (at + 1 < list.length) { at++; set(); return; } const f = done; list = []; at = -1; done = null; f?.(); }
