@@ -1,6 +1,6 @@
 // The story so far, from the pause: everything that has been said, to be read again, and the tree of what has been decided. It tells what happened and nothing else.
 import { CAST } from '../story/cast.js';
-import { CHAPTERS, paths } from '../story/paths.js';
+import { headOf, paths } from '../story/paths.js';
 import { bust, faceOf, nameOf } from '../draw/comms.js';
 import { words } from '../rules/tale.js';
 import { $ } from './common.js';
@@ -8,11 +8,11 @@ import { tr } from '../lang/index.js';
 const HOLO = 1, MINE = 2, safe = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 export const clock = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
 export function createRecap(ui) {
-  let tab = 0, last = null; const act = (n, more = '') => `<h2>${more}${tr('Chapter {n}', { n: CHAPTERS[n - 1][0] })} <small>${CHAPTERS[n - 1][1]}</small></h2>`;
+  let tab = 0, last = null; const act = (n, more = '') => `<h2>${more}${headOf(n)[0]} <small>${headOf(n)[1]}</small></h2>`;
   // The button that plays one conversation, or a whole chapter: replay.js.
   const again = (key, what) => `<button class="tile again" data-go="replay" data-scene="${key}" aria-label="${tr('Play {what}', { what })}"></button>`;
   // A line that was the answer of the player has a mark of its own. A call without words is one that nobody picked up.
-  const line = S => ([who, mood, text, k]) => { const l = { who, holo: !!(k & HOLO) }; return `<li class="${k & MINE ? 'mine' : ''}${text ? '' : ' lost'}"><i style="${bust(text ? faceOf(l) : 'static', mood || 'neutral')}"></i><b style="color:${CAST[who]?.c || '#cfe6ee'}">${safe(nameOf(l, S))}</b><span>${text ? safe(words(S, text)) : tr('Missed call')}</span></li>`; };
+  const line = S => ([who, mood, text, k]) => { const l = { who, holo: !!(k & HOLO) }; if (who === 'note') return `<li class="aside"><span>${safe(words(S, text))}</span></li>`; return `<li class="${k & MINE ? 'mine' : ''}${text ? '' : ' lost'}"><i style="${bust(text ? faceOf(l) : 'static', mood || 'neutral')}"></i><b style="color:${CAST[who]?.c || '#cfe6ee'}">${safe(nameOf(l, S))}</b><span>${text ? safe(words(S, text)) : tr('Missed call')}</span></li>`; };
   const talks = S => { let n = 0; return (S.log || []).map((q, i) => { const head = q.c === n ? '' : act(n = q.c, again('c' + q.c, tr('the whole chapter'))), said = q.l.filter(l => l[0]); return said.length ? `${head}<section><h3>${again(i, clock(q.m))}${clock(q.m)}</h3><ul>${said.map(line(S)).join('')}</ul></section>` : head; }).join(''); };
   // The conversations are walked one by one, and what does not fit of one is moved first. True when it has done something.
   function walk(way) {
@@ -30,7 +30,7 @@ export function createRecap(ui) {
   return {
     get tab() { return tab; }, set tab(i) { tab = i; last = null; }, set last(key) { last = key; }, walk,
     html() {
-      const S = ui.g.tale, body = tab ? tree(S) : talks(S), note = `${tr('Chapter {n}', { n: CHAPTERS[S.chapter - 1][0] })} / ${CHAPTERS[S.chapter - 1][1]}`;
+      const S = ui.g.tale, body = tab ? tree(S) : talks(S), note = headOf(S.chapter).join(' / ');
       return `<div class="deck"><header class="bar-top"><button data-go="recapback" class="plain slim"><span aria-hidden="true">‹</span> ${tr('Back')}</button><h1>${tr('Story so far')}</h1><p class="note">${note}</p><i class="ribs"></i></header><div class="tabs">${[tr('Conversations'), tr('Decisions')].map((t, i) => `<button class="tile" data-told="${i}" aria-pressed="${i === tab}">${t}</button>`).join('')}</div><div class="glass past"><div id="past" class="${tab ? 'tree" data-roll tabindex="0' : 'talks'}" role="region" aria-label="${tab ? tr('Decisions') : tr('Conversations')}">${body || `<p class="none">${tab ? tr('Nothing decided yet.') : tr('Nobody has said anything yet.')}</p>`}</div></div></div>`;
     },
     // It opens at the latest, or at the one that has just been played, and a wheel moves the tree sideways.

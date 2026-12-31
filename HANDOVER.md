@@ -4,8 +4,8 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.68.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
-- Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con quince escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), 24 mid-bosses del autor repartidos por fases laterales y regiones (0.64.0), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 96 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), los dos primeros capítulos del modo historia, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
+- **Versión 0.69.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con quince escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), 24 mid-bosses del autor repartidos por fases laterales y regiones (0.64.0), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 96 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), los capítulos 1 a 4 del modo historia y Hydros Prime, once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
 ## Decisiones del autor
@@ -378,6 +378,32 @@ Entre dos corrientes hay ahora un tramo en calma; unas se abren por el medio (`g
 - **Peces, pájaros y luciérnagas:** `src/draw/fauna.js`. **Lava y reflejos:** `src/draw/strip-light.js`.
 - **Solo en las fases laterales.** Las regiones normales de hielo, piedra, bosque y agua siguen como estaban.
 
+## La historia, del capítulo 3 a Hydros Prime (0.69.0)
+
+Petición del autor (31-12): «Vamos a acabar la historia y meterla en el juego». **Entra en dos entregas:** esta, con los capítulos 3 (*A Name for It*), 4 (*Day One*) y Hydros Prime (*Fumes*, «4 y medio»); la siguiente, 5 a 8 y los tres finales. Los textos del juego están en inglés, hechos a partir de los guiones en español de `docs/propuestas/`; **el español de la historia, dentro del juego, está por hacer** (`src/lang/es.js`).
+
+**Cómo se juega lo nuevo**
+- **3A, Amber Hive** (con Hask) o **3B, Crystal Hollow** (con Ivo y Bram). Se despierta a alguien, se decide si se rompe o no el sistema que mantiene a los demás (a disparos, unos segundos) y se cena. La respuesta a *en qué año estamos* se dice o se tapa.
+- **4, Veil Storm, dos veces.** Es el único sitio donde el reloj anda: un día de 06:00 a 00:00 y después el mismo día otra vez, con los mismos enemigos. El segundo se acuerda de lo que hiciste (dónde caíste, contra qué chocaste, qué abriste) y deja en el sitio los restos de tu nave. Se elige entre ir a la segunda flecha dorada (quien llama no puede esperar: el Devorador, 5 min más cerca) o seguir, y enchufar la caja de Lisa en el socket de la *Prosperity* o dejarla.
+- **Hydros Prime.** La fase lateral de las corrientes, con el combustible contado en *duchas*: cada corriente quita una. Hay una baliza de socorro en el suelo del mar; cogerla cuesta duchas. A oscuras, el Leviatán.
+- En *Story mode* hay un botón por capítulo y camino (`LEAVES` en `src/screens/story.js`) **para que el autor pruebe sin jugarlo entero. Hay que quitarlos antes de vender.**
+
+**Dónde está**
+- `src/story/script.js`: **una forma corta de escribir escenas**, parecida a la del papel. `# id stop dim` abre una escena; `kai laughter: Texto.`, una línea; `(kai) mood: …`, solo si esa persona es el otro hermano; `* texto`, una acotación; `[cond] [else] [end]`; `= actos`; `{ >cond mood: Respuesta. | actos` … `}`, una pregunta. Condiciones: `play:kai`, `with:hask`, `A3`, `tie:hask>1`, `flag=valor`, `!x`. Actos: `flag=valor`, `hask+1`, `other-1`, `board:hask`, `leave:hask`.
+- `src/story/chapter-three.js`, `chapter-four.js`, `chapter-hydros.js`: los textos. `pages.js`: el cuaderno. `paths.js`: el árbol de decisiones. `scripts.js`: qué texto va con cada capítulo.
+- `src/rules/tale-way.js`: **el motor de pasos** de los capítulos del 3 en adelante. Cada paso es `{ id, at, tile, hour, wait, when, reach, goal, say, run, then, piece, look }`; `tale-three.js`, `tale-four.js` y `tale-hydros.js` son listas de pasos. `stand` pone una pieza grande del decorado de pie en suelo llano. Los capítulos 1 y 2 siguen como estaban.
+- `src/draw/tale-places.js`: lo que se ve en cada sitio (`look`), con piezas del autor y luz; ningún dibujo nuevo.
+- `src/rules/tale-book.js`: a qué región va cada capítulo y qué cuenta la pausa.
+- `src/story/flight-crew.js` y `flight-places.js`: lo que dice en vuelo quien sube desde el 3, lo que se comenta de cada sitio (`SIGHTS` en `src/rules/chatter.js`) y las charlas entre ellos (una por zona, si van los dos a bordo). El primero **sale de `docs/propuestas/guion-en-vuelo.md`**: si el autor cambia el documento, se cambia ahí.
+- `src/story/bench-chapters.js`: las charlas del taller de Tikka propias de cada capítulo (3 a 8), una vez cada una; entre medias salen las de siempre.
+- 30 retratos más en `src/art/comms/` y un pitido de letra para cada persona (`letter:<quien>`).
+
+**Decisiones mías, por mirar:** cuánto aguanta cada sistema antes de romperse, la duración del día (`DAY` en `tale-four.js`), las duchas (`FUEL` en `tale-hydros.js`) y qué piezas hacen de cada cosa. Lo demás sale de los guiones.
+
+**Arreglado de paso:** al volver al principio de una zona, la hora del Devorador se contaba desde cero y no desde el tiempo ya jugado, y llegaba mucho antes de lo debido. Pasaba desde el capítulo 2.
+
+**Probado:** `tests/story-3.test.js` recorre los tres capítulos con piloto automático por los dos caminos, con las dos personas, rompiendo y sin romper; textos, retratos, decisiones, charlas del taller y frases en vuelo. En el navegador: menú, cuaderno, pausa y cada sitio de los tres capítulos, el cambio de día y los restos. **Sin probar:** una partida a mano, el ritmo, los sonidos de oído y el mando dentro de las preguntas nuevas.
+
 ## Volver a la pantalla principal (0.62.0)
 
 «Siempre, desde cualquier sitio, se tiene que poder volver a la pantalla principal.» Todas las pantallas llevan ahora un botón *Main screen* («Pantalla principal»).
@@ -649,7 +675,7 @@ El autor rehízo la fase lateral del templo y mandó dos paquetes: *VeilFarers-T
 
 ## Modo historia, capítulos 1 y 2 (0.48.0)
 
-Petición del autor: «¿puedes meter cómo se vería el modo historia con los capítulos actuales? Quiero ver cómo se siente mientras juegas». **Es una primera versión para probar el ritmo;** los guiones siguen siendo suyos para editar. Los capítulos 3 y 4 ya están escritos, pero solo en documento.
+Petición del autor: «¿puedes meter cómo se vería el modo historia con los capítulos actuales? Quiero ver cómo se siente mientras juegas». **Es una primera versión para probar el ritmo;** los guiones siguen siendo suyos para editar. Del 3 en adelante, ver «La historia, del capítulo 3 a Hydros Prime (0.69.0)».
 
 **Cómo se juega**
 - *Story mode* en la portada: eliges a Kai o a Juno (la otra persona va siempre a bordo) y *Chapter One*, *Chapter Two: The belt*, *Chapter Two: The graveyard* o *Continue*. Los accesos directos al 2 son para probar: dan una nave de nivel 16 y el muelle resuelto con la lanzadera salvada.
@@ -1427,7 +1453,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 - **Plan del autor antes de Godot (24-12).** Hecho en la 0.20: fase lateral y jefes. Las oleadas están bien como están: no añadir más. **Arte (0.21):** revisión aplicada. La dirección de arte está cerrada desde la 0.22.1; ahora el autor rehace las naves con ese estilo.
 - **Evaluar la 0.23.0 con el autor:** si el arranque sin taller es demasiado duro, si los once jefes por piezas agobian lo justo. Quitar *Reset progress* cuando lo diga.
 - Los textos de desbloqueo de naves que nombran a un jefe cuentan por región, así que valen con cualquiera de los dos.
-- **Modo historia:** el autor prueba los capítulos 1 y 2 en el juego y tiene la historia entera en papel, en español, para corregirla. **Pidió meterla en el juego (31-12);** falta hacerlo: capítulos 3 a 8, Hydros Prime y los tres finales, también en español.
+- **Modo historia:** el autor tiene la historia entera en papel, en español, para corregirla. **Pidió meterla en el juego (31-12).** Dentro están los capítulos 1 a 4 y Hydros Prime. Falta: capítulos 5 a 8, los tres finales (con sus naves) y el español de toda la historia en el juego.
 - **Arte de las naves:** las 72 antiguas ya están reemplazadas (0.34.0), pero el autor volverá a mandar las que tienen mal la animación. Su idea: «ir coleccionando y desbloqueando naves haciendo cosas especiales».
 - **Sonidos:** el autor los irá asignando con `docs/sonidos` y devolverá la lista; se aplica con `node scripts/sounds.mjs <lista.json>`.
 - **Naves con condición propia:** el autor dirá qué hay que hacer para descubrir algunas.
@@ -1462,9 +1488,9 @@ Lo que ya se juega está en «Modo historia, capítulos 1 y 2 (0.48.0)» y «Pun
 
 **Capítulo 2 completo:** `docs/propuestas/guion-capitulo-2.md` (27-12; rehecho el 30-12). **Aprobado que mentirle a Corvane salga gratis hoy y se pague en el capítulo 7;** al escribir el 7, la mentira se probó en un casco con dormidos, Corvane −3 y lo sabe toda la tripulación. Va en espejo: las mismas escenas y decisiones por los dos portales, defendidas por personas distintas. Propuestas mías, sin comentar todavía: la baliza falsa habla con la voz de Ivo (y nadie lo dice en el capítulo); el Devorador llama como llamó Hask, y se puede contestar. En el capítulo 2 nadie dice *Silence*: el nombre llega en el 3. **Antes de describir a alguien, mirar su retrato** (Hask lleva pañuelo rojo y chaqueta de cocina, sin letras).
 
-**Capítulo 3 completo, solo en papel:** `docs/propuestas/guion-capitulo-3.md` (30-12), *A Name for It*. **Está en español y no va al juego:** el autor lo imprimirá, lo corregirá y reescribirá en español; el inglés se hará a partir de su texto. Dos caminos (colmena y cristal). Son inventos míos, por mirar: Hask y el cristal, los dos sacos de grano y el abuelo de Odile, los 88 000 créditos por cabeza, la colonia Ya Casi, las notas al pie de Fourteen y la tarta. Tiene una lista de cinco cosas al final. **Repasado el 31-12** con los capítulos 1 y 2 nuevos: cuentas de la colmena, el disfraz (las orejas no se mueven hasta el 4), Hask en la cuenta de Bram y las charlas del taller de Tikka; la tabla de cambios va al final del documento.
+**Capítulo 3 completo** (en el juego desde la 0.69.0)**:** `docs/propuestas/guion-capitulo-3.md` (30-12), *A Name for It*. El autor lo imprimirá, lo corregirá y reescribirá en español; el inglés del juego se cambiará a partir de su texto. Dos caminos (colmena y cristal). Son inventos míos, por mirar: Hask y el cristal, los dos sacos de grano y el abuelo de Odile, los 88 000 créditos por cabeza, la colonia Ya Casi, las notas al pie de Fourteen y la tarta. Tiene una lista de cinco cosas al final. **Repasado el 31-12** con los capítulos 1 y 2 nuevos: cuentas de la colmena, el disfraz (las orejas no se mueven hasta el 4), Hask en la cuenta de Bram y las charlas del taller de Tikka; la tabla de cambios va al final del documento.
 
-**Capítulo 4 completo, solo en papel:** `docs/propuestas/guion-capitulo-4.md` (31-12), *Day One*. Lo pidió el autor («vamos a continuar con el capítulo 3 y 4»). La región se juega dos veces: el mismo día, con los mismos enemigos, y la segunda vez Lisa Park se acuerda de lo que hiciste la primera. **Es el único sitio del modo historia donde los relojes andan.** Inventos míos, por mirar: las dos tazas (explican por qué no se los puede rescatar dos veces: lo que está en la nave roja a medianoche se queda, y dentro ponen otro), la nómina de un solo día, que recargar la caja suelte los ciento tres años sobre los del *Prosperity*, el recibo de Corvane, el casco rojo apagado donde os mataron y la taza que se rompe y sigue rota. Las orejas de Contact se mueven aquí por primera vez (Juno lo ve). La línea del día 179 se guarda para más adelante. Respeta la aventura de mesa: dentro queda otra Lisa con el cuaderno en el día 178; los dos muertos solo se dicen de lejos y Rodríguez solo se nombra, porque no tiene retrato. Tiene una lista de seis cosas al final.
+**Capítulo 4 completo** (en el juego desde la 0.69.0)**:** `docs/propuestas/guion-capitulo-4.md` (31-12), *Day One*. Lo pidió el autor («vamos a continuar con el capítulo 3 y 4»). La región se juega dos veces: el mismo día, con los mismos enemigos, y la segunda vez Lisa Park se acuerda de lo que hiciste la primera. **Es el único sitio del modo historia donde los relojes andan.** Inventos míos, por mirar: las dos tazas (explican por qué no se los puede rescatar dos veces: lo que está en la nave roja a medianoche se queda, y dentro ponen otro), la nómina de un solo día, que recargar la caja suelte los ciento tres años sobre los del *Prosperity*, el recibo de Corvane, el casco rojo apagado donde os mataron y la taza que se rompe y sigue rota. Las orejas de Contact se mueven aquí por primera vez (Juno lo ve). La línea del día 179 se guarda para más adelante. Respeta la aventura de mesa: dentro queda otra Lisa con el cuaderno en el día 178; los dos muertos solo se dicen de lejos y Rodríguez solo se nombra, porque no tiene retrato. Tiene una lista de seis cosas al final.
 
 **La historia entera, en español y en papel (31-12):** «vamos a acabar la historia y meterla en el juego (…) así puedo revisarlo dentro y fuera del juego». Escritos `guion-hydros-prime.md`, `guion-capitulo-5.md` a `guion-capitulo-8.md` y `guion-finales.md`. **Donde el esquema (`guion-historia.md`) y un capítulo no digan lo mismo, vale el capítulo.** Lo que decide el final: si el otro hermano llega a la última puerta en cero o más, la puerta que suena da *Casa* y la que calla, *La orden del capitán*; si llega en negativo, *Una casilla*. Cada guion acaba con lo que me gustaría que mirara el autor.
 
@@ -1481,7 +1507,7 @@ Inventos míos, por mirar (cada guion acaba con su lista): para qué sirve la ca
 - **Frases que tienen que ser idénticas donde se repiten:** las que roba el Devorador, y «el último…, paga» en Ivo y en el faro.
 - **Solo en el papel:** las naves que siguen «un rato» al romper la luz. Habría que dibujarlo.
 - Por decidir: los títulos en español (*Una casilla*; *A estima* o *A ciegas*) y si *Fourteen* se traduce.
-- Siguen solo en inglés lo que dicen los demás en vuelo (`guion-en-vuelo.md`) y las charlas del taller (`src/story/bench.js`).
+- Siguen solo en inglés lo que dicen los demás en vuelo (`guion-en-vuelo.md`) y las charlas de siempre del taller (`src/story/bench.js`).
 - **El autor corregirá los capítulos 1 a 3 en español;** el inglés del juego se rehace a partir de lo que devuelva.
 
 ### Idiomas (preparado en la 0.60.0; español sin la historia en la 0.61.0)

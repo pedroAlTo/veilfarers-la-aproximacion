@@ -9,7 +9,7 @@ const LIST = [
   ['ships', ships, ['name', 'role', 'passive', 'secret']], ['ships', of(ships, 'power'), ['name', 'text']], ['ships', of(ships, 'unlock'), ['text']], ['ships', all(CHARGED), ['name', 'text']], ['ships', [...all(OWN), ...all(ELEMENTS)], ['text']],
   ['gear', TIERS, ['name']], ['gear', [...rise, ...of(WEAPONS, 'evolution')], ['name', 'text']], ['gear', all(AMPS), ['name', 'text', 'what']], ['gear', all(PERKS), ['name', 'say']], ['gear', all(LANE_ARMS), ['name', 'tag']],
   ['places', [...STAGES, ...THEMES, DEEP], ['name', 'text']], ['places', DARES, ['name', 'text']], ['places', all(MISSIONS), ['name', 'text', 'goal']], ['places', all(EVENTS), ['name']], ['places', all(FOES), ['boss']],
-  ['words', [FOUND_WORDS, WRECK_WORDS, ...all(LOGS).map(l => [l].flat()), LOGS], null], ['people', all(CAST), ['name']], ['people', [VOICES], null], ['people', CHAPTERS, null],
+  ['words', [FOUND_WORDS, WRECK_WORDS, ...all(LOGS).map(l => [l].flat()), LOGS], null], ['people', all(CAST), ['name']], ['people', [VOICES], null], ['people', all(CHAPTERS), null],
 ];
 const slots = []; for (const [section, list, keys] of LIST) for (const o of list) if (o) for (const k of keys || Object.keys(o)) if (typeof o[k] === 'string' && o[k]) slots.push({ section, o, k, en: o[k], proper: k === 'name' || !keys });
 // Everything that has to be translated from here, as [section, text]. Numbers go out of whatever is not a name.

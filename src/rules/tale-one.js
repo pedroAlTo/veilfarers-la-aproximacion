@@ -57,7 +57,7 @@ export const one = {
   },
   dark(g, S, dt) {
     const q = g.places; if (q.dark == null) return; q.dark += dt; g.noise = 0; g.dark = S.at === 'dark' ? 1 : Math.max(0, (g.dark || 0) - dt * .7);
-    if (S.at === 'dark' && q.dark > QUIET) { S.at = 'after'; emit(g, 'hum'); S.wait = 2.4; } else if (S.at === 'after' && !S.wait) { S.at = 'talk'; say(g, ONE.after); say(g, ONE.contact, () => { g.still = false; S.at = 'choose'; doorway(g, STAGE.belt, -7, { call: 'miner' }); doorway(g, STAGE.graveyard, 7, { call: 'buoy' }); emit(g, 'open'); }); } else if (S.at === 'choose' && idle(g)) { S.at = 'way'; say(g, ONE.calls); }
+    if (S.at === 'dark' && q.dark > QUIET) { S.at = 'after'; emit(g, 'hum'); S.wait = 2.4; } else if (S.at === 'after' && !S.wait) { S.at = 'talk'; say(g, ONE.after); say(g, ONE.contact, () => { g.still = false; S.at = 'choose'; doorway(g, STAGE.belt, -7, { chap: 2, way: 'A', call: 'miner' }); doorway(g, STAGE.graveyard, 7, { chap: 2, way: 'B', call: 'buoy' }); emit(g, 'open'); }); } else if (S.at === 'choose' && idle(g)) { S.at = 'way'; say(g, ONE.calls); }
     g.goal = S.at === 'choose' || S.at === 'way' ? tr('Choose a portal') : '';
   },
 };

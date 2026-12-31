@@ -70,7 +70,7 @@ export function newGame({ seed = 7, stage = 0, ship = 'vanguard', missions, perk
 }
 // Puts in a leg what its map asks for. Turrets drawn inside structures stand on the floor or hang from the ceiling when there is one.
 // The elites of a region. The ships of the middle (midboss.js) never come two at a time by surprise, nor by chance into the story, whose encounters are written.
-export const heavies = (g, leg, alone) => { const { elites } = home(g, leg); return alone || g.tale ? elites.filter(k => !FOES[k].mid) : elites; };
+export const heavies = (g, leg, alone) => { const { elites } = home(g, leg); return alone || g.tale ? (elites || []).filter(k => !FOES[k].mid) : elites; };
 export function settle(g, leg) {
   const { world } = g, { guns } = home(g, leg), elites = heavies(g, leg), GUN = { floorgun: 0, ceilgun: 1, mine: 2, barrel: 3 }, seat = (kind, x, y, side) => spawn(g, kind, x, y - side * (FOES[kind].seat || 0)), rays = guns ? lancers(g, leg, world.marks.filter(m => m.region === leg)) : new Set(), rig = RIGS[LANCER.look[home(g, leg).id]];
   for (const m of world.marks) {
@@ -415,7 +415,7 @@ export function step(g, input, dt = STEP) {
   if (g.tale) stepTale(g, dt); return g;
 }
 function tick(g, input, dt) {
-  if (g.fresh) g.fresh = false; else g.events.length = 0; const p = g.player, s = stats(g); if (g.state !== 'play') return g; g.time += dt; stepWreck(g, dt); if (g.lane) return stepLane(g, input, dt); if (g.den) { if ((input.nova || input.power) && g.den.s === 'in' && usePower(g)) onPower(g); g.kit.top = s.hull; tune(g, dt); stepDen(g, input, dt); return g; } g.heat = 1; if ((input.nova || input.power) && !g.still && usePower(g)) onPower(g); g.kit.top = s.hull; tune(g, dt); if (g.kit.stasis > 0) g.kit.stasis -= dt; const still = frozen(g) || g.kit.stasis > 0, way = home(g).room ? 0 : tierOf(depth(g) - g.from + 1); if (way > g.tier) { g.tier = way; emit(g, 'arsenal', { tier: way }); }
+  if (g.fresh) g.fresh = false; else g.events.length = 0; const p = g.player, s = stats(g); if (g.state !== 'play') return g; g.time += dt; stepWreck(g, dt); if (g.lane) { stepLane(g, input, dt); if (g.tale) stepTale(g, dt); return g; } if (g.den) { if ((input.nova || input.power) && g.den.s === 'in' && usePower(g)) onPower(g); g.kit.top = s.hull; tune(g, dt); stepDen(g, input, dt); return g; } g.heat = 1; if ((input.nova || input.power) && !g.still && usePower(g)) onPower(g); g.kit.top = s.hull; tune(g, dt); if (g.kit.stasis > 0) g.kit.stasis -= dt; const still = frozen(g) || g.kit.stasis > 0, way = home(g).room ? 0 : tierOf(depth(g) - g.from + 1); if (way > g.tier) { g.tier = way; emit(g, 'arsenal', { tier: way }); }
   let ix = input.x || 0, iy = input.y || 0; const len = Math.hypot(ix, iy); if (len > 1) { ix /= len; iy /= len; }
   // The ship never stops. Steering against its course turns it round.
   if (p.turn > 0) p.turn -= dt; else if (ix * p.dir < -.35) { p.turn = .15; p.dir *= -1; p.vx = p.dir * CRUISE; emit(g, 'turn'); }

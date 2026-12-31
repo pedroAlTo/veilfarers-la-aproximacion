@@ -24,9 +24,9 @@ test('las fichas solo existen en la historia, que da además los núcleos de sie
   const h = newGame({ seed: 3 }); earn(h, 3); assert.equal(h.cores, 3); assert.equal(h.tokens, 0); assert.ok(!h.events.some(e => e.type === 'token'));
 });
 test('las dan las misiones, los jefes, las élites y algún enemigo corriente', () => {
-  const g = skipTo('belt', 'hero', 'Ada'), was = g.tokens; stepDone(g, 0, 0); assert.equal(g.tokens - was, TOKENS.step); assert.equal(g.cores, CORES.step); const q = skipTo('belt', 'hero', 'Ada'); stepDone(q, 0, 0, 3); assert.equal(q.tokens, TOKENS.mission); assert.ok(TOKENS.mission > TOKENS.step);
+  const g = skipTo(2, 'A', 'hero', 'Ada'), was = g.tokens; stepDone(g, 0, 0); assert.equal(g.tokens - was, TOKENS.step); assert.equal(g.cores, CORES.step); const q = skipTo(2, 'A', 'hero', 'Ada'); stepDone(q, 0, 0, 3); assert.equal(q.tokens, TOKENS.mission); assert.ok(TOKENS.mission > TOKENS.step);
   const fall = (g, n = 3000) => { let k = 0; for (let i = 0; i < n; i++) { const f = spawn(g, 'rasp', g.player.x + 400, g.player.y); if (!f) continue; fell(g, f); g.foes.length = g.shards.length = 0; k += g.items.filter(o => o.kind === 'token').length; g.items.length = 0; } return k; };
-  const n = fall(skipTo('belt', 'hero', 'Ada')); assert.ok(n > 15 && n < 70, `${n} de 3000`); assert.equal(fall(newGame({ seed: 3 })), 0, 'en los otros modos, no'); assert.ok(CORES.boss > CORES.elite);
+  const n = fall(skipTo(2, 'A', 'hero', 'Ada')); assert.ok(n > 15 && n < 70, `${n} de 3000`); assert.equal(fall(newGame({ seed: 3 })), 0, 'en los otros modos, no'); assert.ok(CORES.boss > CORES.elite);
 });
 test('lo que se gana y lo que se compra dura entre partidas, también al empezar otra historia', () => {
   const disk = shelf(); let log = createLog(...disk); log.trial = true; log.bench.earn(30); assert.ok(log.bench.buy('damage')); assert.ok(log.bench.buy('saw')); const left = 30 - BENCH.damage[1] - ARMS_COST[2]; assert.equal(log.bench.tokens, left);
@@ -37,7 +37,7 @@ test('las mejoras suben de precio, tienen tope y no se fían', () => {
 });
 test('se suman a las del taller general', () => {
   const log = createLog(...shelf()); log.bench.earn(500); for (const id of ['speed', 'damage', 'hull', 'learn', 'speed']) log.bench.buy(id); const both = log.bench.perks({ speed: 2, damage: 1 }); assert.deepEqual([both.speed, both.damage, both.hull, both.learn], [4, 2, 1, 1]);
-  const a = stats(skipTo('belt', 'hero', 'Ada', { perks: { speed: 2, damage: 1 } })), g = skipTo('belt', 'hero', 'Ada', { ...how(log), perks: both }), b = stats(g); for (const k of ['speed', 'damage', 'hull', 'learn']) assert.ok(b[k] > a[k], k); assert.equal(g.tokens, log.bench.tokens);
+  const a = stats(skipTo(2, 'A', 'hero', 'Ada', { perks: { speed: 2, damage: 1 } })), g = skipTo(2, 'A', 'hero', 'Ada', { ...how(log), perks: both }), b = stats(g); for (const k of ['speed', 'damage', 'hull', 'learn']) assert.ok(b[k] > a[k], k); assert.equal(g.tokens, log.bench.tokens);
 });
 test('un arma avanzada comprada sale en la siguiente subida, y las que ya abre el juego no se venden', () => {
   for (const id of ADVANCED) assert.ok(WEAPONS[id].tier > 1 && ARMS_COST[WEAPONS[id].tier] > 0, id); const log = createLog(...shelf()); assert.equal(log.bench.ware(0)[1].length, ADVANCED.length); assert.equal(log.bench.ware(OPENS[4])[1].length, 0); assert.ok(log.bench.ware(OPENS[2])[1].every(id => WEAPONS[id].tier > 2));
@@ -46,12 +46,12 @@ test('un arma avanzada comprada sale en la siguiente subida, y las que ya abre e
   g.pending = []; openShop(g, 'level'); assert.ok(g.offers.some(o => o.id === id)); const e = g.events.find(q => q.type === 'due'); assert.equal(e.id, id); assert.deepEqual(g.due, []); log.bench.shown(id); assert.deepEqual(log.bench.due, []); assert.deepEqual(log.bench.opened, [id], 'y sigue abierta');
 });
 test('al caer se conservan, y volver al punto de control ya trae lo comprado', () => {
-  const log = createLog(...shelf()); let g = fly(skipTo('belt', 'hero', 'Ada', how(log))); const start = stats(g).hull; stepDone(g, 0, 0); log.bench.earn(g.tokens); log.bench.earn(20); g.tale.visits['dream-lost'] = 3; g.state = 'over'; assert.ok(log.bench.buy('hull')); toll(g);
+  const log = createLog(...shelf()); let g = fly(skipTo(2, 'A', 'hero', 'Ada', how(log))); const start = stats(g).hull; stepDone(g, 0, 0); log.bench.earn(g.tokens); log.bench.earn(20); g.tale.visits['dream-lost'] = 3; g.state = 'over'; assert.ok(log.bench.buy('hull')); toll(g);
   g = fallBack(g, how(log)); assert.equal(g.tokens, log.bench.tokens); assert.ok(stats(g).hull > start); assert.equal(Math.round(g.player.hull), Math.round(stats(g).hull), 'entero, con el casco nuevo'); assert.equal(g.tale.visits['dream-lost'], 3, 'no repite la primera charla');
   const q = goOn(JSON.parse(JSON.stringify(g.saved)), how(log)); assert.equal(q.tokens, log.bench.tokens); assert.equal(q.tale.visits['dream-lost'], 3);
 });
 test('entre una región y otra, lo comprado se pone sin perder nada de lo que se lleva', () => {
-  const log = createLog(...shelf()), g = skipTo('belt', 'hero', 'Ada', how(log)); g.player.hull = 40; log.bench.earn(100); log.bench.buy('hull'); log.bench.buy('shield'); const w = { ...g.weapons }, was = stats(g).charges; refit(g, how(log)); assert.ok(g.player.hull > 40 && g.player.hull < stats(g).hull); assert.ok(stats(g).charges > was); assert.deepEqual(g.weapons, w); for (let i = 0; i < 30; i++) step(g, {});
+  const log = createLog(...shelf()), g = skipTo(2, 'A', 'hero', 'Ada', how(log)); g.player.hull = 40; log.bench.earn(100); log.bench.buy('hull'); log.bench.buy('shield'); const w = { ...g.weapons }, was = stats(g).charges; refit(g, how(log)); assert.ok(g.player.hull > 40 && g.player.hull < stats(g).hull); assert.ok(stats(g).charges > was); assert.deepEqual(g.weapons, w); for (let i = 0; i < 30; i++) step(g, {});
 });
 test('las charlas: varias de cada, gente con retrato, gestos que existen y frases que caben', () => {
   const said = new Set(), all = [['sueño', DREAM], ['a bordo', AWAKE]]; for (const [name, book] of all) for (const k of ['lost', 'across']) { assert.ok(book[k].length >= (k === 'lost' ? 5 : 1), `${name} ${k}`); for (const talk of book[k]) for (const [who, mood, text] of talk.flatMap(lines)) { assert.ok(CAST[who], who); assert.ok(GESTURES.includes(mood), mood); assert.ok(text.length < 110, text); assert.ok(!said.has(text) || text.length < 20, 'repetida: ' + text); said.add(text); } }
@@ -70,7 +70,7 @@ test('Tikka solo coquetea con las máquinas, y no a todas horas', () => {
   const jokes = Object.keys(TWO).filter(k => JSON.stringify(TWO[k]).includes('"kryllian","flirtation"')); assert.deepEqual(jokes, ['awake', 'day', 'crate', 'ahead', 'backkryllian'], 'en las escenas que duelen no hay bromas');
 });
 test('en la historia el núcleo y sus fichas caen juntos y se recogen por separado', () => {
-  const g = fly(skipTo('belt', 'hero', 'Ada')), f = spawn(g, 'gunner', g.player.x + 400, g.player.y); g.items = []; const was = [g.cores, g.tokens]; fell(g, f); const by = k => g.items.filter(o => o.kind === k); assert.equal(by('core').length, 1); assert.equal(by('token').length, 1); assert.equal(by('core')[0].value, by('token')[0].value);
+  const g = fly(skipTo(2, 'A', 'hero', 'Ada')), f = spawn(g, 'gunner', g.player.x + 400, g.player.y); g.items = []; const was = [g.cores, g.tokens]; fell(g, f); const by = k => g.items.filter(o => o.kind === k); assert.equal(by('core').length, 1); assert.equal(by('token').length, 1); assert.equal(by('core')[0].value, by('token')[0].value);
   const grab = k => { const o = by(k)[0]; o.x = g.player.x; o.y = g.player.y; step(g, {}); }; const n = by('core')[0].value; by('token')[0].x += 900; grab('core'); assert.equal(g.cores, was[0] + n); assert.equal(g.tokens, was[1]); grab('token'); assert.equal(g.cores, was[0] + n); assert.equal(g.tokens, was[1] + n);
   const h = newGame({ seed: 3 }); h.items = []; fell(h, spawn(h, 'gunner', h.player.x + 400, h.player.y)); assert.ok(!h.items.some(o => o.kind === 'token'), 'en los otros modos, no hay fichas');
 });

@@ -1,6 +1,7 @@
 // The bench of Tikka, in the story: her shelves, and under them the console of the visor, where she is heard. What it sells is in rules/bench.js, and what is said, in story/bench.js.
 import { PERKS, WEAPONS, BENCH, ROMAN, gradeOf, perkGrade } from '../data/index.js';
 import { DREAM, AWAKE, FITTED, SHORT, OF } from '../story/bench.js';
+import { ownTalk } from '../story/bench-chapters.js';
 import { CAST } from '../story/cast.js';
 import { warm } from '../draw/comms.js';
 import { panel, createConsole } from './console.js';
@@ -12,10 +13,10 @@ export function createBenchScreen(ui) {
   const awake = () => S.has('kryllian'), what = id => PERKS[id] && id in BENCH ? { ...PERKS[id], icon: ui.icon(id, 'perk-') } : { ...WEAPONS[id], icon: ui.icon(id) }, ware = () => W.ware(ui.log.totals.reach), words = t => tr(t, { K: S.names.hero, J: S.names.heroine, W: what(shown).name, me: S.me });
   const coins = n => tr('{n} {n:gate token|gate tokens}', { n }), price = n => `${n}${ui.icon('token')}`;
   // One after another; the last one stays there while the player looks at the shelves.
-  function next() { if (!con.full) { con.finish(); return; } if (!left.length) return; const [who, mood, text] = left.shift(), holo = who === 'kryllian' && !awake(); con.say({ who, mood, text: words(text), holo, name: S.names[who] || (holo ? tr('Unknown mechanic') : CAST[who].name), tie: who !== S.me && !holo ? S.ties[who] : null }); }
+  function next() { if (!con.full) { con.finish(); return; } if (!left.length) return; const [who, mood, text] = left.shift(), holo = who === 'kryllian' && !awake(); if (who === 'note') { con.say({ who, text: words(text) }); return; } con.say({ who, mood, text: words(text), holo, name: S.names[who] || (holo ? tr('Unknown mechanic') : CAST[who].name), tie: who !== S.me && !holo ? S.ties[who] : null }); }
   const speak = list => { left = [...list]; con.finish(); next(); }, one = (list, n) => { const l = list[n % list.length]; speak(Array.isArray(l[0]) ? l : [['kryllian', ...l]]); };
   // The first talk of each kind comes once in a story, and the others take turns.
-  function talk() { const book = (awake() ? AWAKE : DREAM)[how], key = (awake() ? 'awake-' : 'dream-') + how, n = (S.visits ||= {})[key] || 0, c = { bought: W.bought }; S.visits[key] = n + 1; const flat = l => Array.isArray(l) ? [l] : !l.when || l.when(c) ? l.lines.flatMap(flat) : []; speak(book[n && book.length > 1 ? 1 + (n - 1) % (book.length - 1) : 0].flatMap(flat)); }
+  function talk() { const mine = ownTalk(S, how), say = l => Array.isArray(l) ? [l] : !l.when || l.when(S) ? l.lines.flatMap(say) : []; if (mine) { (S.visits ||= {})[mine.key] = 1; speak(mine.lines.flatMap(say)); return; } const book = (awake() ? AWAKE : DREAM)[how], key = (awake() ? 'awake-' : 'dream-') + how, n = (S.visits ||= {})[key] || 0, c = { bought: W.bought }; S.visits[key] = n + 1; const flat = l => Array.isArray(l) ? [l] : !l.when || l.when(c) ? l.lines.flatMap(flat) : []; speak(book[n && book.length > 1 ? 1 + (n - 1) % (book.length - 1) : 0].flatMap(flat)); }
   function tile(id) {
     const p = what(id), c = W.cost(id), up = id in BENCH, n = up ? W.level(id) : 0, max = up ? BENCH[id][0] : 1;
     return `<button data-tier="${grade(id)}" data-ware="${id}" class="tile unit${c ? c > W.tokens ? ' far' : '' : ' full'}" aria-pressed="${id === shown}" aria-label="${p.name}. ${c ? tr('Costs {price}', { price: coins(c) }) : tr('Yours')}">${p.icon}<span>${label(p.name)}${up ? ticks(n, max) : `<small>${tr('Tier {n}', { n: ROMAN[p.tier] })}</small>`}</span><em>${c ? price(c) : tr(up ? 'Max' : 'Yours')}</em></button>`;
@@ -27,7 +28,7 @@ export function createBenchScreen(ui) {
   const $ = c => document.querySelector('.bench .' + c);
   return {
     // `how`: 'lost', when the ship has been lost, or 'across', between two regions. `then`: what comes after it.
-    open(why, after) { S = ui.g.tale; how = why; then = after; shelf = 0; shown = 'hull'; con.clear(); turn = 0; warm(['kryllian', 'kryllian-holo', 'hero', 'heroine', 'kryx', 'synthetic', 'console']); talk(); },
+    open(why, after) { S = ui.g.tale; how = why; then = after; shelf = 0; shown = 'hull'; con.clear(); turn = 0; warm(['kryllian', 'kryllian-holo', 'hero', 'heroine', 'kryx', 'synthetic', ...['lisa-park', 'ethereal', 'volkov', 'nyx'].filter(w => S.has(w)), 'console']); talk(); },
     leave() { const f = then; then = null; f?.(); }, next, get how() { return how; }, get talking() { return !!left.length; }, get shelf() { return shelf; }, set shelf(n) { shelf = n; shown = ware()[n][0]; }, get shown() { return shown; }, set shown(id) { shown = id; },
     // They come in order, by how many of that kind there are already.
     buy(id) { const ok = W.buy(id), kind = OF[id] || 'arm'; if (ok) one(FITTED[kind], (kind === 'arm' ? W.opened.length : Object.keys(OF).filter(k => OF[k] === kind).reduce((n, k) => n + W.level(k), 0)) - 1); else one(SHORT, turn++); ui.audio.play({ type: ok ? 'perk' : 'locked' }); return ok; },

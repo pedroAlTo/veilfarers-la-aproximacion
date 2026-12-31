@@ -1,7 +1,8 @@
 // A scene of the story again, as it was: the same faces, gestures, silences and blows, over the picture of the place. It goes on by itself, like a film, or line by line.
 // It only shows what the log of the run keeps (rules/tale.js), so nothing can be decided here.
 import { STAGE } from '../data/index.js';
-import { CHAPTERS } from '../story/paths.js';
+import { headOf } from '../story/paths.js';
+import { boxes } from '../story/script.js';
 import { PACE, words } from '../rules/tale.js';
 import { warm, faceOf, nameOf } from '../draw/comms.js';
 import { scene } from './arrival.js';
@@ -13,11 +14,11 @@ const HOLO = 1, HUSH = { gap: PACE.gap, cut: 1.1, thud: .8, lost: 2.4 }, FADE = 
 export const reelOf = (log = [], key) => { const n = key?.[0] === 'c' ? +key.slice(1) : 0; return n ? log.filter(q => q.c === n) : log[+key] ? [log[+key]] : []; };
 export function createReplay(ui) {
   const con = createConsole(ui); let reel = [], at = 0, left = [], hold = 0, auto = true, key = null; const $ = c => document.querySelector('.replay .' + c), ear = t => ui.audio.play({ type: t });
-  const about = q => `${tr('Chapter {n}', { n: CHAPTERS[q.c - 1][0] })} / ${clock(q.m)}`, far = l => !!(l[3] & HOLO), place = q => q.p in STAGE ? scene(STAGE[q.p]) : '';
+  const about = q => `${headOf(q.c)[0]} / ${clock(q.m)}`, far = l => !!(l[3] & HOLO), place = q => q.p in STAGE ? scene(STAGE[q.p]) : '';
   function set() { const q = reel[at], box = $('shots'); if (!box) return; box.insertAdjacentHTML('beforeend', `<div class="shot${q.d ? ' dim' : ''}">${place(q)}</div>`); while (box.children.length > 2) box.firstChild.remove(); $('about').textContent = about(q); $('nth').textContent = reel.length > 1 ? `${at + 1} / ${reel.length}` : ''; }
   function step() {
     if (!left.length) { if (at + 1 < reel.length) { at++; left = [...reel[at].l]; con.clear(); hold = FADE; set(); $('console').classList.add('hush'); return; } reel = []; ui.act('replayback'); return; }
-    const l = left.shift(), [who, mood] = l, text = words(ui.g.tale, l[2]), quiet = !who ? mood : text ? '' : 'lost'; $('console').classList.toggle('hush', quiet === 'gap' || quiet === 'thud'); hold = HUSH[quiet] || PACE.base + text.length * PACE.letter;
+    const l = left.shift(), [who, mood] = l, [text, ...more] = boxes(words(ui.g.tale, l[2])), quiet = !who ? mood : text ? '' : 'lost'; if (more.length) left.unshift(...more.map(t => [who, mood, t, l[3]])); $('console').classList.toggle('hush', quiet === 'gap' || quiet === 'thud'); hold = HUSH[quiet] || PACE.base + text.length * PACE.letter;
     if (!quiet) { if (far(l) && con.line?.who !== who) ear('link'); con.say({ who, mood, text, holo: far(l), name: nameOf({ who }, ui.g.tale) }); } else if (quiet === 'lost') { ear('ring'); con.say({ who: '', mood: 'neutral', text: '', lost: true, name: tr('Missed call') }); } else { if (quiet !== 'gap') ear(quiet); if (quiet === 'cut') con.say({ who: '', mood: 'neutral', text: '', lost: true }); else con.clear(); }
   }
   return {

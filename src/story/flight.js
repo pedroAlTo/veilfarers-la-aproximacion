@@ -1,7 +1,9 @@
 // What each one says in flight, three ways for each thing that happens: the quick one, the one only they would say, and the one that slips out.
 // The third comes once in a chapter, and only from who gets on with the player (rules/chatter.js). Out of docs/propuestas/guion-en-vuelo.md and the tables of the two chapters.
 // `unit` is Fourteen before 14:27, when it is still a machine.
+import { CREW } from './flight-crew.js';
 export const FLIGHT = {
+  ...CREW,
   hero: {
     enemy: [['complicity', 'They started it. Put that in the log.'], ['complicity', "Don't worry, old girl. They're more scared than you."], ['fear', "Everybody in? Everybody's in. Okay. Go."]],
     hit: [['fear', 'That was the good paint!'], ['embarrassment', "Sorry, old girl. She didn't mean it."], ['fear', 'Which alarm is that? No, leave it on. Leave it on.']],

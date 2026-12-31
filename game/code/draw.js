@@ -11357,6 +11357,47 @@ void main(){
     };
   }
 
+  // The places of the story from the third chapter on (rules/tale-way.js, `look`), with the drawings that there already are and light. The large pieces of the ground are scenery of the region; here goes what happens on them.
+  const GREEN$1 = '#7dffb0', AMBER = '#ffcf6a', COLD$1 = '#7fc8ff', CALM = '#ffe2b0';
+  function createTalePlaces({ A, Nn, E, S, energy, ring, line, disc, lamp, sprite, puff, X, Y, on }, { still, faint, pods }) {
+    // How far something that takes a while has got, round the ship that does it.
+    const work = (x, y, o, R, time, c = o.near ? GREEN$1 : AMBER) => { ring(x, y, R, c, 1.4, 0, 1, 1, .4); for (let i = 0; i < 12; i++) { const a = i / 12 + time * .03; ring(x, y, R, c, 2.6, a % 1, a % 1 + .03); } if (o.charge > .005) ring(x, y, R - 6, c, 4, 0, o.charge); };
+    // Two asleep, in front of what kept them.
+    const asleep = tint => (o, g, time) => {
+      const x = X(o.x), y = Y(o.y) + 22, open = o.open || o.done; if (!open) { energy.burst(tint, x, y, 30 + Math.sin(time * 1.3) * 4, time * .3, .45); pods(x, y, o, time, 20); lamp(o.x, o.y, 130, o.near ? [.5, 1.4, .8] : tint === 'gold' ? [1.1, .75, .35] : [.45, .9, 1.3]); }
+      if (open) return; if (o.near || o.charge) work(x, y - 10, o, 74, time); else for (let i = 0; i < 2; i++) { const u = (time * .4 + i / 2) % 1; ring(x, y, 24 + u * 80, COLD$1, 1.6, 0, 1, .9, (1 - u) * .6); }
+    };
+    // What can be broken, or left as it is: it shakes and loses its light as it is hit. The hive beats slowly, and the crystal talks.
+    const heart = (tint, rgb, talks) => (o, g, time, moving) => {
+      const x = X(o.x), y = Y(o.y) + (talks ? -12 : 6); if (!o.on) { if (moving && Math.random() < .3) puff({ look: 'smoke', x: o.x + (Math.random() - .5) * 60, y: o.base - 14, r: 6, life: 1.2, vy: -26 }); if (moving && Math.random() < .08) puff({ look: 'spark', x: o.x + (Math.random() - .5) * 40, y: o.base - 8, vx: (Math.random() - .5) * 60, vy: -40, life: .5, c: talks ? '#c9a0ff' : '#ffb050' }); return; }
+      const weak = Math.min(1, o.hurt / rules.MARK.need), beat = (talks ? .7 + .2 * Math.sin(time * 5.1) * Math.sin(time * 1.7) : .68 + .32 * Math.max(0, Math.sin(time * 1.5))) * (weak > .05 && Math.random() < weak * .5 ? .3 : 1); energy.burst(tint, x, y, (talks ? 22 : 16) + beat * 10, time * .4, (talks ? .8 : .5) * beat); lamp(o.x, o.y, 260, rgb, beat);
+      if (o.sore > 0) { energy.burst(tint, x + (Math.random() - .5) * 20, y + (Math.random() - .5) * 20, 26, time * 5, 1); ring(x, y, 30 + weak * 14, '#ffffff', 2, 0, 1, 1, .5); }
+      if (talks) for (let i = 0; i < 4; i++) { const u = (time * .22 + i / 4) % 1; ring(x, y, 20 + u * 150, '#d9b8ff', 1.5, 0, 1, .92, (1 - u) * .5); }
+    };
+    // The Prosperity: a freighter with its lights on. Its box coughs, short and long, until it is plugged in.
+    const COUGH = [.12, .5], cough = time => { const u = time % 1.7; return u < COUGH[0] || u > .4 && u < .4 + COUGH[1] ? 1 : .18; };
+    function ship(o, g, time) {
+      const s = S.hauler, x = X(o.x), y = Y(o.y) + Math.sin(time * .6) * 3, lit = o.lit ? 1 : cough(time), dir = -1; for (const q of [-7, 10]) energy.fire('gold', x + 54, y + q, dir, 12 + Math.sin(time * 9 + q) * 3, 6); sprite(s, 0, x, y, dir); for (const [dx, dy] of [[-40, -6], [-14, 4], [12, 4], [36, 0]]) { energy.burst('gold', x + dx, y + dy, 7, time * .3 + dx, lit * .8); disc(E, x + dx, y + dy, 1.4, '#ffffff'); }
+      lamp(o.x, o.y, 220, [1.2, .95, .55], .35 + lit * .5); if (o.socket) { const R = rules.DAY.plug.reach; energy.burst('cyan', x + 12, y + 8, 12 + (o.charge || 0) * 16, time, .9); work(x, y, o, R, time); }
+    }
+    // The large light, with what it took on the way there. Somebody asks from inside it, and nothing of them is seen.
+    function glow(o, g, time) {
+      const x = X(o.x), y = Y(o.y), beat = .8 + .2 * Math.sin(time * .9), gr = E.createRadialGradient(x, y, 6, x, y, 190); gr.addColorStop(0, '#fff4dcd0'); gr.addColorStop(.25, '#ffe2b058'); gr.addColorStop(1, '#ffc87000'); E.globalAlpha = beat; E.fillStyle = gr; E.fillRect(x - 190, y - 190, 380, 380); E.globalAlpha = 1;
+      energy.burst('gold', x, y, 60 + beat * 20, time * .2, .9); energy.burst('gold', x, y, 26, -time * .3, 1); for (let i = 0; i < 3; i++) { const u = (time * .16 + i / 3) % 1; ring(x, y, 40 + u * 170, CALM, 1.6, 0, 1, 1, (1 - u) * .5); } lamp(o.x, o.y, 460, [1.7, 1.4, .95], beat);
+    }
+    // What it leaves in exchange: a piece of paper.
+    function receipt(o, g, time) { const x = X(o.x), y = Y(o.y) + Math.sin(time * 1.4) * 3; if (g.tale.ways[2] === 'B') sprite(S.beacon, 0, x + 34, y + 8, 1); else half(x + 26, y); sprite(S.log, 0, x - 26, y, 1, Math.sin(time * .9) * .16); energy.burst('gold', x - 26, y, 14, time * .3, .7); lamp(o.x, o.y, 130, [1, .85, .55]); }
+    // Half a freighter, cut clean.
+    function half(x, y) { const s = S.ships.commerce.whole; for (const c of [A, Nn, E]) { c.save(); c.beginPath(); c.rect(x - s.w, y - s.h, s.w + 10, s.h * 2); c.clip(); } sprite(s, 3, x, y, -1); for (const c of [A, Nn, E]) c.restore(); }
+    // The light that has fallen on the floor of the sea. It is still blinking, whoever looks at it.
+    function beacon(o, g, time) { if (!o.on) return; const u = Math.min(1, o.t / 2.6), fall = 1 - u * (2 - u), x = X(o.x) + Math.sin(u * 7) * 12 * fall, y = Y(o.y) - 210 * fall, blink = time % 1.3 < .22 ? 1 : .15; sprite(S.beacon, 0, x, y - 6, 1, fall * 5, .5); energy.burst('red', x, y - 14, 12 + blink * 18, time, .55 + blink * .45); lamp(o.x, o.y - 210 * fall - 14, 200, [1.6, .5, .4], .4 + blink * .6); }
+    const LOOK = { wax: asleep('gold'), ice: asleep('cyan'), cells: heart('gold', [1.5, .95, .35], false), voices: heart('violet', [1, .6, 1.6], true), prosperity: ship, 'prosperity-out': (o, g, time) => { const T = g.tale; if (['storm', 'six', 'lisa'].includes(T.at)) ship(o, g, time); }, glow, receipt, beacon };
+    return (g, time, moving) => {
+      const q = g.places; if (q.wrecks) for (const o of q.wrecks) if (on(o.x, o.y, 90)) { still({ ...o, ship: g.ship }, time, { alpha: .6, lit: 0 }); const b = Math.max(0, Math.sin(time * 3 + o.seed)); energy.burst('red', X(o.x), Y(o.y) - 4, 8 + b * 8, time, .5 + b * .4); lamp(o.x, o.y, 110, [1.3, .35, .3], .4 + b * .5); if (moving && Math.random() < .06) puff({ look: 'smoke', x: o.x, y: o.y - 8, r: 5, life: 1.2, vy: -20 }); }
+      for (const o of Object.values(q)) { const draw = o && LOOK[o.look]; if (draw && on(o.x, o.y, o.look === 'glow' ? 480 : 260)) draw(o, g, time, moving); }
+    };
+  }
+
   // What the story mode puts in its places, with the drawings that there already are: the ships that went still, those who sleep, the light with no keeper and the launch.
   const COLD = '#7fc8ff', GREEN = '#7dffb0';
   function createTaleShow({ A, Nn, E, S, energy, ring, line, disc, lamp, sprite, puff, X, Y, on }) {
@@ -11398,15 +11439,16 @@ void main(){
       if (o.on) { beam('#5fdcff', 11, rules.POST.tall, 1); for (let i = 0; i < 3; i++) { const u = (time * .45 + i / 3) % 1; ring(x, y - 10 - u * 70, 9 + u * 7, '#8be6ff', 1.4, 0, 1, .3, (1 - u) * .8); } }
       energy.burst('cyan', x, y - 9, o.on ? 16 + beat * 3 : 10, time, o.on ? 1 : .7); lamp(o.x, o.y - 12, o.on ? 190 : 100, [.35, 1.1, 1.5], o.on ? 1 : .6);
     }
+    const places = createTalePlaces({ A, Nn, E, S, energy, ring, line, disc, lamp, sprite, puff, X, Y, on }, { still, faint, pods });
     return {
       draw(g, time, moving) {
         for (const o of g.items) if (o.kind === 'post') post(o, time);
-        const q = g.places, T = g.tale; if (!q) return;
+        const q = g.places, T = g.tale; if (!q) return; if (T.at !== undefined) places(g, time, moving);
         if (q.dark != null) for (const o of q.stills) { const u = Math.min(q.dark, o.stop), k = Math.max(0, 1 - (q.dark - o.stop) * 1.6), x = o.x + o.v * u, here = { ...o, x }, s = S.ships[o.ship]; if (on(x, o.y, 90) && k > 0) for (const [dy, m, far = s.back] of s.exhaust) energy.fire(s.tone, X(x) - far, Y(o.y) + dy, 1, 30 * k + 4, 6 * k * m); still(here, time, { alpha: .9, dir: 1, lit: q.dark < o.stop ? 0 : Math.min(1, (q.dark - o.stop) * 1.4) }); if (q.dark > o.stop && q.dark < o.stop + .8) { const v = (q.dark - o.stop) / .8; ring(X(x), Y(o.y), 16 + v * 60, COLD, 2, 0, 1, .7, 1 - v); } }
         if (q.hulls) for (const o of q.hulls) still(o, time, o.back ? { alpha: .42, z: .72, lit: .6 } : {}); if (q.sleepers) sleepers(q.sleepers, T, time); if (q.lamp) light(q.lamp, time, moving); if (q.launch) launch(q.launch, T.route === 'belt' ? 'grappler' : 'corsair', time);
       },
       // On the map, where they have to go, and the checkpoints they have touched.
-      map(g, region, plot, size) { for (const o of g.items) if (o.lit && o.kind === 'post' && o.region === region) { plot(o.x / 16, o.y / 16, '#0b2a3a', size + 2); plot(o.x / 16, o.y / 16, o.on ? '#8be6ff' : '#2f6f86', size); } if (region === g.here && g.aim) plot(g.aim.x / 16, g.aim.y / 16, '#ffe08a', size); },
+      map(g, region, plot, size) { for (const o of g.items) if (o.lit && o.kind === 'post' && o.region === region) { plot(o.x / 16, o.y / 16, '#0b2a3a', size + 2); plot(o.x / 16, o.y / 16, o.on ? '#8be6ff' : '#2f6f86', size); } if (region === g.here) for (const o of [g.aim, g.aim?.other]) if (o) plot(o.x / 16, o.y / 16, '#ffe08a', size); },
     };
   }
 
@@ -11942,7 +11984,7 @@ void main(){
         if (wave) { wave.t += dt; if (wave.gold) for (const [d, c, w] of [[0, '#fff6d8', 3], [-7, '#ffb347', 4], [-18, '#8a4a10', 5]]) { const r = wave.t * 620 + d; if (r > 0) ring(X(wave.x), Y(wave.y), r, c, w, 0, 1, 1, Math.max(0, 1 - wave.t * 1.3)); } if (wave.t > .8) wave = null; }
         for (const n of numbers) { if (moving) n.t += dt; if (n.t < .5 && on(n.x, n.y)) number(n); } for (let i = numbers.length; i--;) if (numbers[i].t >= .5) numbers.splice(i, 1);
         // At the edge: gold for a treasure nearby, cyan for what has to be done, only when nothing has been completed for a long time.
-        if (g.state === 'play' && !L && !g.den) { const gem = rules.treasure(g, inSight); if (gem) pointer(gem, '#ffcf4a', true); if (rules.lost(g)) pointer(rules.target(g), '#5fdcff', false); }
+        if (g.state === 'play' && !L && !g.den) { const gem = rules.treasure(g, inSight); if (gem) pointer(gem, '#ffcf4a', true); if (rules.lost(g)) pointer(rules.target(g), '#5fdcff', false); if (g.aim?.other) for (const o of [g.aim, g.aim.other]) pointer(o, '#ffe08a', false); }
         hurtGlow = Math.max(0, hurtGlow - dt * 2.4); broken = Math.max(0, broken - dt); flash = Math.max(0, flash - dt * 1.4); if (flash > 0) { E.globalAlpha = Math.min(.6, flash); E.fillStyle = '#eaf6ff'; E.fillRect(0, 0, W, H); E.globalAlpha = 1; } const low = alive && p.hull < st.hull * .3 ? .17 + Math.sin(time * 6) * .07 : 0;
         const B = g.den, eye = B && (B.s === 'gulp' ? 1.25 - B.t / .72 * 1.25 : B.s === 'spit' && B.out > .95 ? 1.25 - (B.out - .95) / .5 * 1.25 : 9), iris = Math.min(eye || (B ? 0 : 9), opened < .6 ? opened / .6 * 1.3 : 9);
         if (gl) gl.render(pic, pic.A.width, pic.A.height, shown = { region: kind, time, scale: R, x: X0 * 2, y: Y0 * 2, look: dim(under(L && g.world.lane.city ? lookOf(place.look, X0 + W / 2, g.world.lane.city) : L?.theme.strip ? stripLook(place.look, L.theme.art) : place.look, data.STYLES[kind].sky), 1 - Math.min(1, g.dark || 0) * .76), tall: rules.WORLD_H * 2, lights: lights.slice(0, QUALITY[quality].lights), acid: I?.kind === 'belly' && belly.acid(I, X0, Y0, W, H), breath: fury, iris: iris < 2 ? [px / W, 1 - py / H, Math.max(0, iris)] : null, hurt: Math.max(hurtGlow, low), wave: wave ? [X(wave.x) / W, 1 - Y(wave.y) / H, wave.t * 620 * R, wave.k * (1 - wave.t / .8)] : [0, 0, 0, 0] });
@@ -12706,10 +12748,10 @@ void main(){
   const comm = name => `${globalThis.ART ? 'art/comms/' : '/src/art/comms/'}${name}.webp`;
   const sheets = {}; const sheet = name => sheets[name] ||= Object.assign(new Image(), { src: comm(name) });
   // Which sheet: the static for a voice that nobody sees; and in colour only who is in the ship.
-  const faceOf = l => story.VOICES[l.who] ? 'static' : l.holo ? l.who + '-holo' : l.who;
+  const faceOf = l => l.who === 'note' ? '' : story.VOICES[l.who] ? 'static' : l.holo ? l.who + '-holo' : l.who;
   // Asked for on the way in, so that nobody has to wait for a face.
-  const warm = list => { for (const n of ['static', 'emitter', 'scanlines', ...list]) sheet(n); };
-  const nameOf = (l, S) => l.who === 'devourer' ? '' : S.names[l.who] || (l.who === 'synthetic' && S.chapter === 1 && !S.flags.named ? lang.tr('Station unit') : (story.CAST[l.who]?.name || story.VOICES[l.who] || ''));
+  const warm = list => { for (const n of ['static', 'emitter', 'scanlines', ...list]) if (n) sheet(n); };
+  const nameOf = (l, S) => l.who === 'devourer' || l.who === 'note' ? '' : S.names[l.who] || (l.who === 'synthetic' && S.chapter === 1 && !S.flags.named ? lang.tr('Station unit') : (story.CAST[l.who]?.name || story.VOICES[l.who] || ''));
   // The frame of the portrait in the picture of the console, and what it is cut with.
   const SHOT = [40, 50, 420, 400], EDGE = [[106, 71], [426, 71], [444, 88], [444, 411], [425, 431], [103, 431], [62, 391], [62, 112]];
   // `q`: { name, mood, holo, t: seconds since it appeared, noise: 0 to 1 of static over it }. `z`: pixels of the canvas for each one of the console.

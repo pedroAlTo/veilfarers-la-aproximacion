@@ -9,14 +9,28 @@ export const CAST = {
   kryllian: { name: 'Tikka', c: '#ffd36b' },
   pilot: { name: 'Ivo', c: '#8ef0b0' },
   'rift-spinner': { name: 'Seventh Thread', c: '#cda2ff' },
-  captain: { name: 'Captain Okoro', c: '#9fd0ff', holo: true },
-  contact: { name: 'Unknown Contact', c: '#8fe9e0', holo: true },
-  corsair: { name: 'Commander Corvane', c: '#ff7d7d', holo: true },
+  bloomstrider: { name: 'Linden', c: '#a5e07a' },
+  valerius: { name: 'Odile', c: '#f0c75e' },
+  joric: { name: 'Bram', c: '#e3a56b' },
+  celestiari: { name: 'Caelis', c: '#b9b4ff' },
+  'lisa-park': { name: 'Lisa Park', c: '#ffa94d' },
+  amaranth: { name: 'Vashti', c: '#e58fc0' },
+  kurogane: { name: 'Setsu', c: '#ff7a5c' },
+  kaelen: { name: 'Imani', c: '#8fd9ff' },
+  ethereal: { name: 'Eventide', c: '#c9b8ff' },
+  solari: { name: 'Leandro', c: '#ffd76a' },
+  volkov: { name: 'Varga', c: '#b8c4cf' },
+  nyx: { name: 'Nyx', c: '#c18cff' },
+  celestia: { name: 'Celestia', c: '#ffe6b0' },
+  captain: { name: 'Captain Okoro', c: '#9fd0ff' },
+  contact: { name: 'Unknown Contact', c: '#8fe9e0' },
+  corsair: { name: 'Commander Corvane', c: '#ff7d7d' },
+  thornbind: { name: 'Matriarch Sorrel', c: '#d06a7f', holo: true },
   // Nobody knows it, so the visor gives no name.
-  devourer: { name: '', c: '#d8e6ea', holo: true },
+  devourer: { name: '', c: '#d8e6ea' },
 };
 // Voices that nobody sees: the visor shows a figure of static.
-export const VOICES = { station: 'Station', miner: 'Beacon', buoy: 'Beacon', carrier: 'Beacon', cutter: 'Beacon', lamp: 'Lamp', launch: 'Launch' };
+export const VOICES = { station: 'Station', miner: 'Beacon', buoy: 'Beacon', carrier: 'Beacon', cutter: 'Beacon', lamp: 'Lamp', launch: 'Launch', crystal: 'Crystal', prosperity: 'Beacon', beacon: 'Beacon', archive: 'Beacon', garden: 'Beacon' };
 // The two of the ship. The player is one, and the other one sits beside.
 export const TWINS = ['hero', 'heroine'], other = me => me === 'hero' ? 'heroine' : 'hero';
 export const DEFAULT_NAME = { hero: 'Kai', heroine: 'Juno' }, NAME_MOST = 12;

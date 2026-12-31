@@ -9,7 +9,7 @@ import { tell } from './tale-bot.js';
 const disk = o => JSON.parse(JSON.stringify(o)), posts = g => g.items.filter(o => o.kind === 'post'), pass = g => { for (let i = 0; i < 4000 && g.state === 'talk'; i++) { stepTalk(g, 1 / 30); press(g, 0); } };
 const run = (g, n, f) => { for (let i = 0; i < n; i++) { g.player.inv = 9; g.player.hull = Math.max(g.player.hull, 50); if (g.state === 'shop') { g.state = 'play'; g.pending = []; } if (g.state === 'talk') pass(g); step(g, {}); f?.(g); } };
 const put = (g, x, y) => Object.assign(g.player, { x, y, vx: 0, vy: 0 }), touch = (g, o) => { put(g, o.x - 300, o.y - 40); run(g, 1); put(g, o.x, o.y - 40); run(g, 1); assert.ok(o.on, 'se enciende al pasar'); };
-const flying = way => { const g = way ? skipTo(way, 'hero', 'Ada') : story('hero', 'Ada'); run(g, 60); assert.equal(g.tale.at, 'fly'); return g; }, leave = g => { const now = snap(g); assert.ok(now); g.saved.spot = now; return goOn(disk(g.saved)); };
+const flying = way => { const g = way ? skipTo(2, way === 'graveyard' ? 'B' : 'A', 'hero', 'Ada') : story('hero', 'Ada'); run(g, 60); assert.equal(g.tale.at, 'fly'); return g; }, leave = g => { const now = snap(g); assert.ok(now); g.saved.spot = now; return goOn(disk(g.saved)); };
 test('hay puntos de control repartidos por cada zona, en suelo firme y uno de ellos ante el jefe', () => {
   for (const way of [null, 'belt', 'graveyard']) {
     const g = flying(way), all = posts(g), X0 = g.here * REGION_W; assert.equal(all.length, 4, String(way)); assert.ok(all.some(o => arena(g.here).x0 - o.x < 220 && o.x < arena(g.here).x0)); assert.ok(all.every(o => !o.lit));
@@ -49,7 +49,7 @@ test('salir en medio de una conversación la empieza otra vez, y nada de lo deci
 });
 test('caer ante el jefe: se vuelve al punto de delante, con el jefe entero y sin repetir lo hablado', () => {
   for (const way of [null, 'belt']) {
-    let g = way ? skipTo(way, 'hero', 'Ada') : story('hero', 'Ada'); const door = () => posts(g).reduce((a, b) => a.x > b.x ? a : b); tell(g, { until: q => q.tale.at === (way ? 'arena' : 'gate') && !q.talk && !q.talks.length }); g.state = 'play'; g.pending = []; g.credits = 100; run(g, 40); touch(g, door()); const a = arena(g.here);
+    let g = way ? skipTo(2, way === 'graveyard' ? 'B' : 'A', 'hero', 'Ada') : story('hero', 'Ada'); const door = () => posts(g).reduce((a, b) => a.x > b.x ? a : b); tell(g, { until: q => q.tale.at === (way ? 'arena' : 'gate') && !q.talk && !q.talks.length }); g.state = 'play'; g.pending = []; g.credits = 100; run(g, 40); touch(g, door()); const a = arena(g.here);
     for (let i = 0; i < 60 * 90 && !boss(g); i++) { if (g.tale.at !== 'ready') put(g, a.x0 + 200, MID * TILE); run(g, 1); } assert.ok(boss(g), String(way)); const kind = boss(g).kind; run(g, 200); boss(g).hp *= .4; const was = g.credits; assert.equal(g.saved.check.tale.at, 'ready', 'lo hablado ya cuenta');
     const mid = leave(g); assert.equal(mid.tale.at, 'ready'); run(mid, 30); assert.ok(boss(mid), 'al volver, el jefe está ahí'); assert.equal(boss(mid).kind, kind); assert.ok(boss(mid).hp > boss(mid).maxHp * .9, 'entero');
     const lost = g; g = fallBack(g); assert.equal(g.credits, was - 1); assert.ok(!boss(g) && !g.bossOf[g.here]); assert.ok(g.player.x < a.x0); assert.ok(g.hold); run(g, 500, h => put(h, h.saved.check.at.x, h.saved.check.at.y)); assert.ok(g.world.doors.find(d => d.kind === 'arena' && d.region === g.here).open); put(g, a.x0 + 200, MID * TILE); run(g, 30); assert.equal(boss(g).kind, kind); assert.notEqual(boss(g), boss(lost)); assert.ok(!g.talk?.stop);
@@ -58,8 +58,8 @@ test('caer ante el jefe: se vuelve al punto de delante, con el jefe entero y sin
 // Una de cada tres veces se sale a mitad de lo que se esté diciendo.
 test('la historia entera se puede jugar saliendo y volviendo a cada rato', () => {
   for (const [who, door, help, lamp] of [['hero', 0, 'shuttle', 'break'], ['heroine', 1, 'repeater', 'pass']]) {
-    let g = story(who, 'Ada'), n = 0; const seen = new Set(); for (; n < 140 && g.state !== 'told'; n++) { const from = g.time; tell(g, { help, lamp, door, until: q => q.time - from > 23 && (n % 3 === 2 || !q.talk && !q.ring) && !!snap(q) }); if (g.state === 'told') break; seen.add(g.tale.at); g = leave(g); }
-    assert.equal(g.state, 'told', `${who}: ${g.tale.at} en ${g.here}`); assert.ok(n > 15); assert.equal(g.tale.flags.dock, help); assert.equal(g.tale.flags.lamp, lamp === 'break' ? 'broken' : 'left'); assert.equal(g.tale.aboard.length, new Set(g.tale.aboard).size); assert.ok(Object.values(g.tale.ties).every(v => Math.abs(v) <= 5));
+    let g = story(who, 'Ada'), n = 0; const seen = new Set(); for (; n < 140 && g.tale.chapter < 3; n++) { const from = g.time; tell(g, { help, lamp, door, until: q => q.time - from > 23 && (n % 3 === 2 || !q.talk && !q.ring) && !!snap(q) }); if (g.tale.chapter > 2) break; seen.add(g.tale.at); g = leave(g); }
+    assert.equal(g.tale.chapter, 3, `${who}: ${g.tale.at} en ${g.here}`); assert.ok(n > 15); assert.equal(g.tale.flags.dock, help); assert.equal(g.tale.flags.lamp, lamp === 'break' ? 'broken' : 'left'); assert.equal(g.tale.aboard.length, new Set(g.tale.aboard).size); assert.ok(Object.values(g.tale.ties).every(v => Math.abs(v) <= 5));
   }
 });
 test('lo guardado con la versión anterior sirve', () => {

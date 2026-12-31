@@ -27,6 +27,7 @@ export async function collect() {
   for (const [, , text, , label, title] of read('index.html').split('<body>')[1].matchAll(/(data-tr>([^<]+)<)|((?:aria-label="([^"]+)")|(?:title="([^"]+)"))/g)) put('screens', text || label || title);
   for (const f of CODE) (function walk(n) { if (isCall(n)) for (const t of texts(n.arguments[0]) || []) put(f.split('/')[1] === 'story' ? 'story' : 'screens', t); children(n).forEach(walk); })(parseAst(read(f)));
   for (const f of files('story')) (function walk(n, path) { spoken(n, path).forEach(([t, who]) => put('story', t, who)); const key = n.type === 'Property' && (n.key.name || n.key.value), here = key && !['lines', 'left', 'ask'].includes(key) ? [...path, key] : path; children(n).forEach(c => walk(c, here)); })(parseAst(read(f)), []);
+  const { SCRIPTS } = await import(at('src/story/scripts.js')), { BENCH_TALKS } = await import(at('src/story/bench-chapters.js')); for (const [scene, who, , text] of BENCH_TALKS.texts) put('story', text, `bench · ${scene} · ${who}`); for (const [n, s] of Object.entries(SCRIPTS)) for (const [scene, who, , text] of s.texts) put('story', text, `${n} · ${scene} · ${who}`);
   await import(at('src/rules/game.js')); const { everything } = await import(at('src/screens/texts.js')); for (const [section, text] of everything()) put(section, text);
   return all;
 }

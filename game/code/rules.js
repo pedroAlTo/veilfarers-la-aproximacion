@@ -527,11 +527,11 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   const COLS = 4, ROWS = 5, CELL_W = 41, CELL_H = 31;
   const cellAt = (c, r) => r * COLS + c, START$1 = cellAt(0, 2), LAST$1 = cellAt(COLS - 1, 2);
   const mix$3 = (list, r) => { for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; } return list; };
-  const near$3 = i => { const c = i % COLS, l = Math.floor(i / COLS), out = []; if (c) out.push(i - 1); if (c < COLS - 1) out.push(i + 1); if (l) out.push(i - COLS); if (l < ROWS - 1) out.push(i + COLS); return out; };
+  const near$4 = i => { const c = i % COLS, l = Math.floor(i / COLS), out = []; if (c) out.push(i - 1); if (c < COLS - 1) out.push(i + 1); if (l) out.push(i - COLS); if (l < ROWS - 1) out.push(i + COLS); return out; };
   const far$1 = (a, b) => Math.abs(a % COLS - b % COLS) * 1.3 + Math.abs(Math.floor(a / COLS) - Math.floor(b / COLS));
   // Grows from the start: mostly on from the last cell, sometimes from an older one, which makes a fork.
   function tree$1(r) {
-    const links = [], held = new Set([START$1]), open = [START$1]; while (open.length) { const k = r() < .62 ? open.length - 1 : Math.floor(r() * open.length), a = open[k], free = near$3(a).filter(n => !held.has(n)); if (!free.length) { open.splice(k, 1); continue; } const b = free[Math.floor(r() * free.length)]; held.add(b); open.push(b); links.push([a, b]); }
+    const links = [], held = new Set([START$1]), open = [START$1]; while (open.length) { const k = r() < .62 ? open.length - 1 : Math.floor(r() * open.length), a = open[k], free = near$4(a).filter(n => !held.has(n)); if (!free.length) { open.splice(k, 1); continue; } const b = free[Math.floor(r() * free.length)]; held.add(b); open.push(b); links.push([a, b]); }
     return links;
   }
   // { links: [a, b, kind], use: what each cell holds, doors: [{ kind, cell, from, key }] }. Kind of link: way, wide, cracked.
@@ -540,7 +540,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
     mix$3(ends, r); const doors = ['pass', 'console', 'guard'].slice(0, Math.min(3, ends.length)).map((kind, i) => ({ kind, cell: ends[i], from: links.find(l => l[1] === ends[i])[0] })), shut = new Set(doors.map(d => d.cell)), use = Array(COLS * ROWS).fill(null), joined = new Set(links.map(([a, b]) => a * 99 + b));
     links = links.map(([a, b]) => [a, b, !shut.has(b) && r() < .4 ? 'wide' : 'way']); use[START$1] = 'start'; use[LAST$1] = 'dock';
     // Loops: some are open, and some have a wall that has to be broken.
-    const more = mix$3(use.flatMap((_, a) => near$3(a).filter(b => b > a && !shut.has(a) && !shut.has(b) && !joined.has(a * 99 + b) && !joined.has(b * 99 + a)).map(b => [a, b])), r).slice(0, 5); more.forEach(([a, b], i) => links.push([a, b, i % 2 ? 'cracked' : 'way']));
+    const more = mix$3(use.flatMap((_, a) => near$4(a).filter(b => b > a && !shut.has(a) && !shut.has(b) && !joined.has(a * 99 + b) && !joined.has(b * 99 + a)).map(b => [a, b])), r).slice(0, 5); more.forEach(([a, b], i) => links.push([a, b, i % 2 ? 'cracked' : 'way']));
     for (const d of doors) use[d.cell] = { pass: 'second', console: 'relic', guard: 'chest' }[d.kind];
     // Three places for each of the two missions, far from each other.
     const spread = (name, n, seen) => { const taken = [...seen]; for (let i = 0; i < n; i++) { const free = mix$3(use.flatMap((u, k) => u ? [] : [k]), r), best = free.reduce((a, b) => { const f = k => Math.min(2.6, ...taken.map(t => far$1(t, k))) + r() * .8; return f(b) > f(a) ? b : a; }); use[best] = name; taken.push(best); } };
@@ -1044,7 +1044,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
 
   // The machines of the Slipstream, all made of the pieces of each place: cannons that aim, saws, pistons, serpents and presses.
   // `think`: what it does. `bumps`: whether it touches the ship. Their numbers are in data/lane.js; how they look, in draw/lane-show.js.
-  const X0$1 = LANE_X * TILE, A = data.AIMER, near$2 = (x, y, p, r) => Math.abs(x - p.x) < r + 13 && Math.abs(y - p.y) < r + 5;
+  const X0$1 = LANE_X * TILE, A = data.AIMER, near$3 = (x, y, p, r) => Math.abs(x - p.x) < r + 13 && Math.abs(y - p.y) < r + 5;
   const rigOf = g => data.RIGS[g.lane.theme.art];
   // Puts a cannon on the floor (side 1) or on the ceiling, near `x`.
   function place$2(g, role, x, side, more = {}, reach = []) {
@@ -1055,15 +1055,15 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
     // It turns after the ship, draws its line, stops turning, and fires.
     aimer: {
       think(g, f, dt) { const p = g.player, armed = f.x < right(g) - 6 && f.x > left(g) + 6 && Math.hypot(p.x - f.x, p.y - f.y) < A.reach && (p.y - f.y) * f.side < 34; if (aimAt(g, f, dt, A, rigOf(g), p, armed, ['warn', 'ray'])) strikeShip(g, data.LANE.hit.strong, 'aimer'); },
-      bumps: (f, p) => near$2(f.x, f.y + f.side * 7, p, 10),
+      bumps: (f, p) => near$3(f.x, f.y + f.side * 7, p, 10),
     },
-    saw: { think(g, f) { const m = (f.up + f.down) / 2, d = Math.max(20, (f.down - f.up) / 2 - 38), a = f.t * 1.5 + f.phase; f.x = f.x0 + Math.cos(a) * 34; f.y = m + Math.sin(a) * d; }, bumps: (f, p) => near$2(f.x, f.y, p, 27) },
+    saw: { think(g, f) { const m = (f.up + f.down) / 2, d = Math.max(20, (f.down - f.up) / 2 - 38), a = f.t * 1.5 + f.phase; f.x = f.x0 + Math.cos(a) * 34; f.y = m + Math.sin(a) * d; }, bumps: (f, p) => near$3(f.x, f.y, p, 27) },
     // Thrown by a boss: it crosses the hall.
-    disc: { think(g, f, dt) { f.x -= 150 * dt; f.y = f.y0 + Math.sin(f.t * 1.9 + f.phase) * f.wide; if (f.x < left(g) - 60) f.gone = true; }, bumps: (f, p) => near$2(f.x, f.y, p, 26) },
+    disc: { think(g, f, dt) { f.x -= 150 * dt; f.y = f.y0 + Math.sin(f.t * 1.9 + f.phase) * f.wide; if (f.x < left(g) - 60) f.gone = true; }, bumps: (f, p) => near$3(f.x, f.y, p, 26) },
     // It shines in the ground, comes out at once and goes back slowly. Its stem hurts too.
     piston: {
       think(g, f) { const [warn, u] = span$1(f, data.PISTON), was = f.warn; f.warn = warn; if (was == null && warn != null && f.x < right(g)) emit(g, 'warn'); f.out = warn != null ? 0 : clamp(Math.min(u * 7, (1 - u) * 2.1), 0, 1); f.root = f.side > 0 ? f.down : f.up; f.y = f.root + f.side * 34 - f.side * f.out * ((f.down - f.up) * data.PISTON.high + 34); },
-      bumps: (f, p) => f.out > .05 && (near$2(f.x, f.y, p, 26) || Math.abs(p.x - f.x) < data.PISTON.stem + 13 && (p.y - f.y) * f.side > 0),
+      bumps: (f, p) => f.out > .05 && (near$3(f.x, f.y, p, 26) || Math.abs(p.x - f.x) < data.PISTON.stem + 13 && (p.y - f.y) * f.side > 0),
     },
     // A chain that comes out of the ground and looks for the ship. Only its head can be hurt.
     serpent: {
@@ -1071,7 +1071,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
         const [warn, u] = span$1(f, data.SERPENT), was = f.warn; f.warn = warn; if (was == null && warn != null && f.x0 < right(g)) emit(g, 'ember', { x: f.x0, y: f.side > 0 ? f.down : f.up, side: f.side }); const grow = f.out = warn != null ? 0 : clamp(Math.min(u * 3.4, (1 - u) * 4), 0, 1), S = data.SERPENT, root = f.side > 0 ? f.down : f.up, n = S.parts, long = Math.min(S.long, (f.down - f.up) * .86); f.aim = (f.aim || 0) + (clamp((g.player.x - f.x0) / 260, -1, 1) - (f.aim || 0)) * Math.min(1, dt * 1.4);
         f.body = []; for (let i = 0; i <= Math.round(n * grow); i++) { const a = i / n; f.body.push([f.x0 + f.aim * 120 * a * a + Math.sin(f.t * 2.4 - a * 5) * S.sway * a, root + f.side * 12 - f.side * (long * a + Math.cos(f.t * 2.9 + a * 6) * 14 * a)]); } [f.x, f.y] = f.body.at(-1); if (!grow) f.y += f.side * 30;
       },
-      bumps: (f, p) => f.out > .05 && f.body.some(([x, y], i) => near$2(x, y, p, i === f.body.length - 1 ? 21 : 12)),
+      bumps: (f, p) => f.out > .05 && f.body.some(([x, y], i) => near$3(x, y, p, i === f.body.length - 1 ? 21 : 12)),
     },
     rig: RIG,
     // The connector of the honeycomb stage (lane-stalks.js).
@@ -1163,10 +1163,10 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   }
   // The honey, as in the author's kit «Lluvia de miel»: each blow brings six drops of six kinds out of the ceiling, and pieces of honeycomb that only fall.
   // A drop swells, stretches and comes loose. Its bulb takes no life: it leaves the ship covered in honey, very slow for a while. A second one starts the time again, it does not slow it more.
-  const KINDS$1 = ['ambar', 'espiral', 'gema', 'doble', 'hilo', 'esfera'], BITS = ['panal', 'arco', 'astilla', 'cera'], hash = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
+  const KINDS$2 = ['ambar', 'espiral', 'gema', 'doble', 'hilo', 'esfera'], BITS = ['panal', 'arco', 'astilla', 'cera'], hash = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
   function shed(g, f) {
     const H = Q.honey, L = g.lane, p = g.player, from = L.x - g.view.w * .9, to = f.x - Q.size[0] * .42, lanes = H.lanes.map(u => from + (to - from) * u), turn = f.blow = (f.blow || 0) + 1, here = clamp(p.x, from, to); let near = 0; lanes.forEach((x, i) => { if (Math.abs(x - here) < Math.abs(lanes[near] - here)) near = i; }); lanes[near] = here;
-    lanes.forEach((x, i) => { const k = (i + turn) % 6; f.rain.push({ id: KINDS$1[k], x, y: ground$1(g.world, x, -1), r: H.r[k], v: 30, t: 0, wait: H.wait[i], delay: H.wait[i] }); });
+    lanes.forEach((x, i) => { const k = (i + turn) % 6; f.rain.push({ id: KINDS$2[k], x, y: ground$1(g.world, x, -1), r: H.r[k], v: 30, t: 0, wait: H.wait[i], delay: H.wait[i] }); });
     for (let i = 0; i < 24; i++) { const u = n => hash(turn * 97 + i * 7 + n) - .5, x = i < 8 ? f.x + u(1) * 230 : lanes[i % 6] + u(1) * 70; f.bits.push({ id: BITS[i % 4], x, y: ground$1(g.world, x, -1), vx: u(2) * 170, vy: u(3) * 80, a: u(4) * 6.28, va: u(5) * 12, size: 7 + (u(6) + .5) * 13, t: -(u(7) + .5) * .22 }); }
   }
   function honey(g, f, dt) {
@@ -1242,7 +1242,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   const { sin: sin$c, cos: cos$8, hypot: hypot$a, atan2: atan2$3 } = Math, off = a => atan2$3(sin$c(a), cos$8(a));
   const mood = () => ({ a: 0, strike: 0, pull: 0, wave: 0, charge: 0, gape: .34, aim: 0, swim: 0 });
   // Which way each piece goes to the next one, in the sheet.
-  const WAY$1 = data.LEVIATHAN_RIG.body.map(([, x, y], i) => { const n = data.LEVIATHAN_RIG.body[i + 1]; return n ? atan2$3(n[2] - y, n[1] - x) : .4; });
+  const WAY = data.LEVIATHAN_RIG.body.map(([, x, y], i) => { const n = data.LEVIATHAN_RIG.body[i + 1]; return n ? atan2$3(n[2] - y, n[1] - x) : .4; });
   const from = (p, u, v) => ({ x: p.x + p.s * (u * cos$8(p.a) - v * sin$c(p.a)), y: p.y + p.s * (u * sin$c(p.a) + v * cos$8(p.a)) });
   function chain(list, p, s, angle) { const out = []; list.forEach(([id, x, y], i) => { if (i) p = from(out[i - 1], x - list[i - 1][1], y - list[i - 1][2]); out.push({ id, x: p.x, y: p.y, s, a: angle(i, out) }); }); return out; }
   // Swimming: the wave that runs along it, from its head to its tail.
@@ -1251,9 +1251,9 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
     const { a, strike, pull, wave, gape, swim, aim } = f.m, still = 1 - swim;
     const body = chain(data.LEVIATHAN_RIG.body, { x: 0, y: 0 }, 1, i => {
       const l = i / 9, d = 2 * a - i * .57, bend = (.052 + .094 * l * l) * sin$c(d) + (.019 + .023 * l) * cos$8(a - i * .78) + (1 - l) * (.088 * strike - .072 * pull + .084 * wave);
-      return bend * still + swim * off(curl(f, i) + (i > 8 ? .62 : 0) - WAY$1[i]);
+      return bend * still + swim * off(curl(f, i) + (i > 8 ? .62 : 0) - WAY[i]);
     });
-    const pin = (n, i, key) => { const [x, y] = data.LEVIATHAN_RIG.local[key]; return from(body[i], x - data.LEVIATHAN_RIG.body[i][1], y - data.LEVIATHAN_RIG.body[i][2]); }, S = body[2].a, tuck = Math.max(swim, .9 * strike), fold = (j, i, a) => a * (1 - tuck) + tuck * (S + WAY$1[2] + FOLD[j][i] + .05 * sin$c(f.t * 2.7 - 1.6 - i * .5));
+    const pin = (n, i, key) => { const [x, y] = data.LEVIATHAN_RIG.local[key]; return from(body[i], x - data.LEVIATHAN_RIG.body[i][1], y - data.LEVIATHAN_RIG.body[i][2]); }, S = body[2].a, tuck = Math.max(swim, .9 * strike), fold = (j, i, a) => a * (1 - tuck) + tuck * (S + WAY[2] + FOLD[j][i] + .05 * sin$c(f.t * 2.7 - 1.6 - i * .5));
     const near = chain(data.LEVIATHAN_RIG.near, pin(0, 2, 'near'), data.LEVIATHAN_RIG.local.near[2], i => fold(0, i, [S + .056 * sin$c(2 * a - .46) + .24 * strike, S + .134 * sin$c(2 * a - 1.11) + .53 * strike - .17 * pull, S + .162 * sin$c(2 * a - 1.74) + .35 * strike + .07 * pull][i]));
     const far = chain(data.LEVIATHAN_RIG.far, pin(0, 2, 'far'), data.LEVIATHAN_RIG.local.far[2], i => fold(1, i, [S - .07 + .09 * sin$c(2 * a - 1.28) + .18 * strike, S - .19 + .14 * sin$c(2 * a - .78) + .23 * strike, S - .13 + .18 * sin$c(2 * a - .46) + .11 * strike][i]));
     const o = pin(0, 0, 'head'), tilt = still * (-0.156 + .03 * sin$c(a * 2 + .9) + .14 * pull + .025 * wave - .035 * strike + data.LEVIATHAN.lift * aim) + body[0].a * still + swim * curl(f, -1), skull = tilt + data.LEVIATHAN_RIG.opening[0] * gape, jaw = tilt + data.LEVIATHAN_RIG.rest + data.LEVIATHAN_RIG.opening[1] * gape, Z = data.LEVIATHAN.z;
@@ -1270,7 +1270,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   // Stretched, its pieces do not reach one another: under them go more of the same ones, each at a joint, so much further along its body and at that size. The two that curl its tail give way to them.
   const LINKS = [[6, 8, -30, .62], [5, 8, -60, .6], [6, 7, -40, .86], [5, 7, -60, .86], [5, 7, -130, .9], [5, 6, -50, .95], [5, 5, -105, 1.04], [3, 3, -75, 1.03], [2, 1, 150, 1]];
   const CURLED = i => i === 7 || i === 8;
-  const links = P => LINKS.map(([j, i, on, k]) => { const n = P.body[i], m = P.body[i + 1], t = atan2$3(m.y - n.y, m.x - n.x); return { id: data.LEVIATHAN_RIG.body[j][0], x: n.x + cos$8(t) * on * n.s, y: n.y + sin$c(t) * on * n.s, s: n.s * k, a: t - WAY$1[j] }; });
+  const links = P => LINKS.map(([j, i, on, k]) => { const n = P.body[i], m = P.body[i + 1], t = atan2$3(m.y - n.y, m.x - n.x); return { id: data.LEVIATHAN_RIG.body[j][0], x: n.x + cos$8(t) * on * n.s, y: n.y + sin$c(t) * on * n.s, s: n.s * k, a: t - WAY[j] }; });
   const within = (list, x, y, r = 0) => list.some(q => hypot$a(q.x - x, q.y - y) < q.r + r);
 
   // The Leviathan, boss of Hydros Prime. Three phases, as its author asked:
@@ -1279,7 +1279,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   //   3. The rubble, the currents and the Leviathan, that now and then lets out a huge breath: only inside a bubble of time does the ship come through: no shield stops it.
   // Only its eye can be hurt, and the inside of its mouth while it is open, twice as much; while it crosses, all of its body. The sea is in lane-sea.js, its body in leviathan-pose.js and its numbers in data/leviathan.js.
   const { sin: sin$b, hypot: hypot$9, abs: abs$9, min: min$9, max: max$7 } = Math, ease$3 = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, ramp$1 = (t, a, b) => ease$3((t - a) / (b - a)), pulse = (t, a, b, c, d) => ramp$1(t, a, b) * (1 - ramp$1(t, c, d));
-  const J$1 = data.LEVIATHAN.bite, W$2 = data.LEVIATHAN.breath, S$2 = data.LEVIATHAN.pass, at$2 = (q, x, y, r) => hypot$9(q.x - x, q.y - y) < r, body = f => f.pose ||= poseOf(f), OUT = J$1.open + J$1.out, SHUT = OUT + J$1.hold, BACK = SHUT + J$1.back;
+  const J$1 = data.LEVIATHAN.bite, W$2 = data.LEVIATHAN.breath, S$2 = data.LEVIATHAN.pass, at$3 = (q, x, y, r) => hypot$9(q.x - x, q.y - y) < r, body = f => f.pose ||= poseOf(f), OUT = J$1.open + J$1.out, SHUT = OUT + J$1.hold, BACK = SHUT + J$1.back;
   // The breath goes by the clock of the bubble that saves from it, whatever the speed of the ship.
   const clock$1 = g => data.LANE.pace.boss * (g.tempo || 1);
   const next$2 = (f, s) => Object.assign(f, { s, t0: 0, did: 0 });
@@ -1290,10 +1290,10 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
       // The eye, and the open mouth. Its scales stop the rest. While it crosses, everything counts.
       meets(g, f, q) {
         if (f.s === 'far' || f.s === 'warn') return false; const P = body(f), r = q.r * .5; if (f.s === 'cross') return within(rounds(P, [...FACE, ...CREST]), q.x, q.y, r) || within(trunk(P), q.x, q.y, r);
-        return at$2(P.eye, q.x, q.y, data.LEVIATHAN.eye + r) || f.m.gape > data.LEVIATHAN.gape && at$2(f, q.x, q.y, data.LEVIATHAN.hinge + r) || within(rounds(P, CREST), q.x, q.y, r) || within(trunk(P).slice(2), q.x, q.y, r);
+        return at$3(P.eye, q.x, q.y, data.LEVIATHAN.eye + r) || f.m.gape > data.LEVIATHAN.gape && at$3(f, q.x, q.y, data.LEVIATHAN.hinge + r) || within(rounds(P, CREST), q.x, q.y, r) || within(trunk(P).slice(2), q.x, q.y, r);
       },
       wound(g, f, dmg, q) {
-        const P = body(f), r = (q.r || 0) * .5, x = q.x ?? P.eye.x, y = q.y ?? P.eye.y, cross = f.s === 'cross', deep = !cross && f.m.gape > data.LEVIATHAN.gape && at$2(f, x, y, data.LEVIATHAN.hinge + r); if (f.s === 'far' || f.s === 'warn' || f.s === 'leave' || !cross && !deep && !at$2(P.eye, x, y, data.LEVIATHAN.eye + r)) return false; f.lit = deep ? 'mouth' : cross ? 'body' : 'eye'; return bleed(g, f, dmg * (deep ? data.LEVIATHAN.deep : 1), q, data.LEVIATHAN.share);
+        const P = body(f), r = (q.r || 0) * .5, x = q.x ?? P.eye.x, y = q.y ?? P.eye.y, cross = f.s === 'cross', deep = !cross && f.m.gape > data.LEVIATHAN.gape && at$3(f, x, y, data.LEVIATHAN.hinge + r); if (f.s === 'far' || f.s === 'warn' || f.s === 'leave' || !cross && !deep && !at$3(P.eye, x, y, data.LEVIATHAN.eye + r)) return false; f.lit = deep ? 'mouth' : cross ? 'body' : 'eye'; return bleed(g, f, dmg * (deep ? data.LEVIATHAN.deep : 1), q, data.LEVIATHAN.share);
       },
       think(g, f, dt) {
         const L = g.lane, p = g.player, m = f.m, home = L.x + data.LEVIATHAN.hold, last = f.phase > 2; f.pose = null; f.t0 += f.s === 'breath' ? dt / clock$1(g) : dt; m.a += dt * .6545; L.quake = 0; f.dir = -1; f.tip = 130;
@@ -1443,7 +1443,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   const LANE_BOSS = { harvester, gorger: guardian, mandible: createQueen({ bleed: bleed$1 }), orrery: createRing({ bleed: bleed$1, strike: strike$1 }), hydros: createLeviathan({ bleed: bleed$1 }), ventricle: createSystole({ bleed: bleed$1 }), shellback: guardian, crucible: guardian, blockade: guardian, ...Object.fromEntries(['oldshaft', 'oracle', 'observatory', 'nightbloom', 'archivist', 'turbine'].map(k => [k, guardian])) };
 
   // The Classic mode: the side stages in a row. What the ship picks up goes on to the next one, a blow without a shield is a ship less, and everything gives points. Its numbers are in data/modes.js.
-  const P = data.CLASSIC.points, themeOf = (c, n) => data.THEMES.find(t => t.id === c.order[n]);
+  const P = data.CLASSIC.points, themeOf$1 = (c, n) => data.THEMES.find(t => t.id === c.order[n]);
   const LAST = data.CLASSIC.order.length;
   const record = () => ({ order: [...data.CLASSIC.order], stage: 0, score: 0, chain: 1, ships: data.CLASSIC.ships, kit: null, left: 0, aside: {} });
   // `chained`: what the multiplier counts for.
@@ -1462,18 +1462,18 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   const chief = g => data.CLASSIC.hard[g.classic.stage], swift = g => g.classic ? 1 + data.CLASSIC.shots * g.classic.stage : 1;
   // The end of a stage, and the only way on: the next one, or the end.
   function cleared(g) { const c = g.classic, L = g.lane; gain(g, P.boss + P.deeper * c.stage + P.clear * L.lives + (L.fell ? 0 : P.whole)); }
-  function wayOn(g) { const t = themeOf(g.classic, g.classic.stage + 1); return t ? { to: data.STAGE.slipstream, name: t.name, look: data.STAGE[t.place] } : { to: 'win' }; }
+  function wayOn(g) { const t = themeOf$1(g.classic, g.classic.stage + 1); return t ? { to: data.STAGE.slipstream, name: t.name, look: data.STAGE[t.place] } : { to: 'win' }; }
   // What the ship takes with it from one stage to the next.
   // A portal with a `theme` of its own brings that stage forward: all of them are gone through once, whatever the way.
   function pack$1(g, o) { const c = g.classic, L = g.lane, at = o?.theme ? c.order.indexOf(o.theme) : -1; if (at > c.stage) c.order.splice(c.stage + 1, 0, ...c.order.splice(at, 1)); c.kit = { gun: L.gun, arms: L.arms, guard: L.guard, back: L.back, bag: L.bag }; c.ships = L.lives; c.stage++; g.world.theme = c.order[c.stage]; }
   const unpack$1 = g => ({ ...g.classic.kit, lives: g.classic.ships });
   // The name of each stage gone through, for the screens.
-  const stagesOf = (c, n) => c.order.slice(0, n).map((_, i) => themeOf(c, i).name);
+  const stagesOf = (c, n) => c.order.slice(0, n).map((_, i) => themeOf$1(c, i).name);
 
   // What the ship picks up and fires in the Slipstream: one gun, one kind of missile, and what helps it. Numbers in data/lane-arsenal.js.
   const STARTS$1 = () => ({ gun: 'focus', arms: { focus: 1 } });
   const lv$1 = (g, id) => g.lane.arms[id] || 0;
-  const at$1 = ([a, b], n) => a + (b - a) * (n - 1) / (data.ARM_TOP - 1), count$2 = (s, n) => Math.round(at$1(s.n, n));
+  const at$2 = ([a, b], n) => a + (b - a) * (n - 1) / (data.ARM_TOP - 1), count$2 = (s, n) => Math.round(at$2(s.n, n));
   // How many missiles leave at that level, and how many shots a spread has.
   const missilesOf = (id, n) => count$2(data.MISSILES[id], n), shotsOf = n => count$2(data.GUNS.spread, n);
 
@@ -1507,12 +1507,12 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
 
   // ── Guns ───────────────────────────────────────────────────────────────────────────────────
   const shot$1 = (g, x, y, vx, vy, o) => g.shots.push({ id: 'lane', kind: 'pulse', x, y, vx, vy, r: 4, pierce: 0, ...o });
-  const paceOfGun = g => at$1(data.GUNS[g.lane.gun].every, lv$1(g, g.lane.gun)) * worth(g).pace;
+  const paceOfGun = g => at$2(data.GUNS[g.lane.gun].every, lv$1(g, g.lane.gun)) * worth(g).pace;
   function volley$1(g, x, y, share, own) {
-    const L = g.lane, id = L.gun, s = data.GUNS[id], n = lv$1(g, id), hit = at$1(s.dmg, n) * worth(g).damage * lucky(g) * share;
-    if (id === 'spread') { const all = shotsOf(n), arc = at$1(s.arc, n); for (let i = 0; i < all; i++) { const a = (i / (all - 1) - .5) * arc; shot$1(g, x, y, Math.cos(a) * s.v, Math.sin(a) * s.v, { dmg: hit, kind: 'dot', r: at$1([2.75, 5], n), size: at$1(s.size, n) }); } return; }
-    if (id === 'laser' && own) { lance$1(g, y, at$1(s.w, n), hit); L.rays.push({ n: 1, tone: s.tone, w: at$1(s.w, n), t: 0, life: .24, beat: 1e9, through: true }); emit(g, 'laser', {}); return; }
-    const all = id === 'laser' ? 1 : count$2(s, n), v = data.GUNS.focus.v; for (let i = 0; i < all; i++) shot$1(g, x - Math.abs(i - (all - 1) / 2) * 9, y + (i - (all - 1) / 2) * 7, v, 0, { dmg: hit / all, gold: n > data.ARM_TOP * .6, r: at$1([2.8, 5.5], n), size: at$1(data.GUNS.focus.size, n) });
+    const L = g.lane, id = L.gun, s = data.GUNS[id], n = lv$1(g, id), hit = at$2(s.dmg, n) * worth(g).damage * lucky(g) * share;
+    if (id === 'spread') { const all = shotsOf(n), arc = at$2(s.arc, n); for (let i = 0; i < all; i++) { const a = (i / (all - 1) - .5) * arc; shot$1(g, x, y, Math.cos(a) * s.v, Math.sin(a) * s.v, { dmg: hit, kind: 'dot', r: at$2([2.75, 5], n), size: at$2(s.size, n) }); } return; }
+    if (id === 'laser' && own) { lance$1(g, y, at$2(s.w, n), hit); L.rays.push({ n: 1, tone: s.tone, w: at$2(s.w, n), t: 0, life: .24, beat: 1e9, through: true }); emit(g, 'laser', {}); return; }
+    const all = id === 'laser' ? 1 : count$2(s, n), v = data.GUNS.focus.v; for (let i = 0; i < all; i++) shot$1(g, x - Math.abs(i - (all - 1) / 2) * 9, y + (i - (all - 1) / 2) * 7, v, 0, { dmg: hit / all, gold: n > data.ARM_TOP * .6, r: at$2([2.8, 5.5], n), size: at$2(data.GUNS.focus.size, n) });
   }
   // The laser at the top: lit for as long as the ship fires, or loads.
   function steady(g, dt, on) {
@@ -1532,9 +1532,9 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   // ── Missiles ───────────────────────────────────────────────────────────────────────────────
   function launch$1(g, dt, open) {
     const L = g.lane, p = g.player; for (const id in data.MISSILES) {
-      const n = lv$1(g, id), s = data.MISSILES[id]; if (!n) continue; L.wait[id] = (L.wait[id] ?? 0) - dt; if (!open || L.wait[id] > 0) continue; L.wait[id] = at$1(s.every, n) * worth(g).pace; const all = missilesOf(id, n), hit = at$1(s.dmg, n) * worth(g).damage * lucky(g);
+      const n = lv$1(g, id), s = data.MISSILES[id]; if (!n) continue; L.wait[id] = (L.wait[id] ?? 0) - dt; if (!open || L.wait[id] > 0) continue; L.wait[id] = at$2(s.every, n) * worth(g).pace; const all = missilesOf(id, n), hit = at$2(s.dmg, n) * worth(g).damage * lucky(g);
       for (let i = 0; i < all; i++) { const q = { id: 'lane', kind: 'missile', way: id, x: p.x, y: p.y, vx: 0, vy: 0, a: 0, r: 6, dmg: hit, pierce: 0, life: 6, speed: 130 };
-        if (id === 'ground') { q.side = i % 2 ? -1 : 1; q.x -= Math.floor(i / 2) * 30; q.y += q.side * 8; q.speed = s.v; q.area = at$1(s.r, n); } else if (id === 'homing') { q.a = (i % 2 ? -1 : 1) * (.7 + i * .2); q.y += Math.sin(q.a) * 8; q.top = at$1(s.v, n); q.life = 3; } else { q.x += 20; q.r = 11; q.speed = s.v; q.area = at$1(s.r, n); q.from = p.x - L.x; }
+        if (id === 'ground') { q.side = i % 2 ? -1 : 1; q.x -= Math.floor(i / 2) * 30; q.y += q.side * 8; q.speed = s.v; q.area = at$2(s.r, n); } else if (id === 'homing') { q.a = (i % 2 ? -1 : 1) * (.7 + i * .2); q.y += Math.sin(q.a) * 8; q.top = at$2(s.v, n); q.life = 3; } else { q.x += 20; q.r = 11; q.speed = s.v; q.area = at$2(s.r, n); q.from = p.x - L.x; }
         g.shots.push(q); }
       emit(g, 'missile');
     }
@@ -1590,7 +1590,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   const lim = (n, a = 0, b = 1) => max$5(a, min$7(b, n)), ramp = (x, a, b) => { x = lim((x - a) / (b - a)); return x * x * (3 - 2 * x); }, win = (x, a, b, c, d) => ramp(x, a, b) * (1 - ramp(x, c, d)), turn$2 = (x, y, r) => [x * cos$6(r) - y * sin$9(r), x * sin$9(r) + y * cos$6(r)];
   const TURN = 6, WARN = 1.04, GO = 2.2, OPEN$1 = 4.4, HOME = 885;
   // A point of the ship, in the measures of the stage. The ship keeps its shape however narrow the stage is.
-  const point = (b, x, y) => { const [u, v] = turn$2(x * b.scale, y * b.scale, b.rot); return [u / b.kx + b.x, v / b.ky + b.y]; };
+  const point$1 = (b, x, y) => { const [u, v] = turn$2(x * b.scale, y * b.scale, b.rot); return [u / b.kx + b.x, v / b.ky + b.y]; };
   // `s`: its record in data/midbosses.js. Q warns, F attacks, U is open, P is the whole of the blow; W, V and B, its breath. `stack`: its pieces in the order in which they are drawn; `tips`, where its weapons end; `marks`, what else of it hurts.
   function rig(s, time, size = 1, kx = 1, ky = 1) {
     const t = (time % TURN + TURN) % TURN, n = s.n, a = TAU$7 * t / 6, Q = win(t, 1.04, 2.14, 2.22, 2.66), F = win(t, 2.05, 2.35, 3.98, 4.4), U = win(t, 4.22, 4.45, 5.48, 5.79), P = win(t, 1.04, 2.12, 3.92, 4.43), W = sin$9(2 * a + .41 * n), V = cos$6(3 * a), B = sin$9(a * 4 + n), nodes = [], tips = [], marks = [];
@@ -1642,18 +1642,18 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
     const sprite = (id, j, x, y, w, r = 0, hit = .32 * w, alpha = 1, glow = .34, more) => { if (x < -w || y < -w || y > 560 + w || alpha < .005) return; add({ kind: 'sprite', id, j, x, y, w, r, hit, alpha, glow, fly: hit > 0, ...more }); };
     const orb = (id, x, y, w, r, hit, more) => sprite(id, 2, x, y, w, r, hit, 1, .34, more), star = (id, x, y, w, r, more) => orb(id, x, y, w, r, w * .34, more), beam = (x, y, x2, y2, hit = 7, alpha = 1, more) => add({ kind: 'beam', x, y, x2, y2, hit, alpha, ...more }), guide = (x, y, x2, y2, alpha = 1) => add({ kind: 'guide', x, y, x2, y2, alpha });
     const field = (x, y, r, kind = 'acid', alpha = 1, hit = r, of) => { if (r > 0) add({ kind, x, y, r, hit, alpha, of }); }, flare = (x, y, r, alpha = 1, of) => { if (r > 0) add({ kind: 'flare', x, y, r, alpha, of }); }, link = (x, y, x2, y2, w = 3, of) => add({ kind: 'link', x, y, x2, y2, w, of }), dot = (id, x, y, w) => add({ kind: 'dot', id, x, y, w, hit: w * .65, fly: true }), edge = (x, y, hit) => add({ kind: 'edge', x, y, hit });
-    const muzzle = i => b.tips[i] ? point(b, ...b.tips[i]) : point(b, -46, 0), [x, y] = point(b, -44, 0), lane = (yy, r = 32, p = warn) => { r *= b.big || 1; for (const d of BOTH) guide(838, yy + d * r, 35, yy + d * r, p); }, tip = point(b, ...s.weak);
+    const muzzle = i => b.tips[i] ? point$1(b, ...b.tips[i]) : point$1(b, -46, 0), [x, y] = point$1(b, -44, 0), lane = (yy, r = 32, p = warn) => { r *= b.big || 1; for (const d of BOTH) guide(838, yy + d * r, 35, yy + d * r, p); }, tip = point$1(b, ...s.weak);
     switch (n) {
-      case 1: lane(280, 43); if (active) for (const q of b.tips) edge(...point(b, ...q), 11); break;
+      case 1: lane(280, 43); if (active) for (const q of b.tips) edge(...point$1(b, ...q), 11); break;
       case 2: for (const d of BOTH) {
-        const [ex, ey] = point(b, 7 - 42 * P, -d * (28 + 21 * P)); if (warn) guide(ex, ey, -10, ey - d * 41, warn); if (!active) continue; const on = win(u, 0, .07, .45, .65) + win(u, .94, 1.01, 1.48, 1.65); if (on > 0) beam(ex, ey, -10, ey - d * 41, 8 * on, on);
+        const [ex, ey] = point$1(b, 7 - 42 * P, -d * (28 + 21 * P)); if (warn) guide(ex, ey, -10, ey - d * 41, warn); if (!active) continue; const on = win(u, 0, .07, .45, .65) + win(u, .94, 1.01, 1.48, 1.65); if (on > 0) beam(ex, ey, -10, ey - d * 41, 8 * on, on);
         for (let j = 0; j < 2; j++) { const z = (u - .43 - .43 * j) / 1.07; if (z >= 0 && z <= 1) dot(`${d}${j}`, ex - 895 * z, ey - d * (30 * z + sin$8(z * PI$4) * 59), 11); }
       } break;
       case 3: { const [xx, yy] = muzzle(0); if (warn) guide(xx, yy, 193, 165, warn); if (active) { edge(xx, yy, 22); flare(xx - 18, yy, 18, .8); } break; }
       case 4: {
         if (warn) guide(x, y, -4, 280, warn); if (!active) break; const d = win(u, 0, .71, 1.12, 2.07), [r, q] = tip, xx = x - 692 * d, yy = 280 + 13 * sin$8(PI$4 * d); link(r, q, xx, yy, 2.6, 'hook'); sprite('hook', 1, xx, yy, 58, 0, 15, win(u, 0, .07, 1.91, 2.06));
         if (u > .39) orb('mine', 160 + 690 * ramp(u, .8, 2.05), 280 + 125 * (1 - ramp(u, .35, .92)), 34, u * 3, 14); break; }
-      case 5: if (warn) guide(x, y, -1, 283, warn); if (active) { if (u <= .96) orb('tooth', 835 - u * 1065, 280, 54, 0, 9); if (u < 1) guide(x, y, 118, 280, .73); if (u > .5 && u < 1.44) for (const q of b.tips) edge(...point(b, ...q), 12); } break;
+      case 5: if (warn) guide(x, y, -1, 283, warn); if (active) { if (u <= .96) orb('tooth', 835 - u * 1065, 280, 54, 0, 9); if (u < 1) guide(x, y, 118, 280, .73); if (u > .5 && u < 1.44) for (const q of b.tips) edge(...point$1(b, ...q), 12); } break;
       case 6: for (const d of BOTH) {
         const xx = 237, yy = 280 + d * 107, id = 'cyst' + d; if (warn) field(xx, yy, 33, 'target', warn, 0); if (!active) continue; if (u < .94) { const q = ramp(u, 0, .95); star(id, x + (xx - x) * q, 280 + d * (107 * q + 35 * sin$8(q * PI$4)), 34, u * 2); continue; }
         const h = win(u, .94, 1.21, 1.84, 2.18); field(xx, yy, (66 + 9 * sin$8(9 * u)) * h, 'acid', .72 * h, undefined, id); for (let i = 0; i < 6; i++) flare(xx + 52 * sin$8(i * 1.047 + u), yy + 47 * cos$5(i * 1.047 + u), 16, h * .45, id);
@@ -1665,7 +1665,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
       case 9: for (let i = -1; i <= 1; i++) { if (warn) guide(x, y, -10, 280 + i * 161, warn); if (active) { const d = (u - .125 * abs$7(i)) / 1.51; if (d > 0 && d <= 1) orb('needle' + i, x - 927 * d, 280 + i * 174 * d, 64, -i * .18, 9); } } break;
       case 10: for (let i = 0; i < 7; i++) { if (i === 2) continue; const q = ramp(t, 1.06, 2.13), xx = 70 + 139 * i, yy = 143 + 13 * cos$5(i * 1.5); if (warn) guide(xx, yy, xx, 500, warn); const r = lim((u - .086 * (6 - i)) / 1.14); if (r < 1) sprite('flake' + i, 2, x + (xx - x) * q, yy + 520 * r * r, 32, 1.3 * a + i, u >= 0 ? 11 : 0, q); } break;
       case 11: for (let i = 0; i < 3; i++) {
-        const low = b.floor ?? 445, o = pose(2.2 + i * .42), from = point(o, ...o.tips[0]), z = (u - .42 * i) / 1.32; if (warn && i === 0) { guide(...from, 413, low, warn); guide(413, low, 0, 271, warn); } if (z < 0 || z >= 1) continue;
+        const low = b.floor ?? 445, o = pose(2.2 + i * .42), from = point$1(o, ...o.tips[0]), z = (u - .42 * i) / 1.32; if (warn && i === 0) { guide(...from, 413, low, warn); guide(413, low, 0, 271, warn); } if (z < 0 || z >= 1) continue;
         const yy = z < .5 ? from[1] + (low - from[1]) * 4 * z * z : low - 183 * (1 - (2 - 2 * z) ** 2); star('slag' + i, from[0] - 886 * z, yy, 36, i + z * 6); if (abs$7(z - .5) < .065) flare(from[0] - 886 * .5, low + 1, 60, 1 - abs$7(z - .5) * 15, 'slag' + i);
       } break;
       case 12: if (warn) lane(280, 82); if (active && u < 1.95) { const xx = 830 - 462 * u, d = 63 + 18 * sin$8(4 * u), q = 31 * sin$8(3 * u); beam(xx - q, 280 - d, xx + q, 280 + d, 6, 1, { of: 'coil', thin: true }); for (const j of BOTH) star('coil', xx + j * q, 280 + j * d, 32, u * j * 4); } break;
@@ -1676,7 +1676,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
       case 14: if (warn) for (const d of BOTH) guide(770, 280 + d * 136, 130, 280 - d * 96, warn); for (let j = 0; j < 2; j++) { const q = (u - j * .57) / 1.52; if (q < 0 || q > 1) continue; for (const d of BOTH) orb(`pod${j}${d}`, 839 - q * 931, 280 + d * 137 * sin$8(2 * PI$4 * q), 37, d * cos$5(2 * PI$4 * q) * -0.58, 10); } break;
       case 15: for (let i = 0; i < 3; i++) { const m = u - .43 * i, y0 = 178 + 104 * i; if (m < 0) guide(834, y0, -10, y0, win(t, 1.08 + i * .28, 1.62 + i * .28, 2.16 + i * .43, 2.21 + i * .43)); if (m >= 0 && m < 1.16) orb('spear' + i, 836 - m * 800, y0, 85, 0, 10); } break;
       case 16: { const z = win(t, 1.08, 1.85, 4.07, 4.36), xx = 523, yy = 143, yy2 = 410; if (warn) { guide(...tip, xx, yy, warn); guide(xx, yy, 0, yy2, warn); } if (active) { const h = win(u, .01, .14, 1.53, 1.91); if (h > .01) { beam(...tip, xx, yy, 8 * h, h); beam(xx, yy, 0, yy2, 9 * h, h); } } sprite('mirror', 2, x + (xx - x) * z, y + (yy - y) * z, 54, .24, 0, z); break; }
-      case 17: if (warn) lane(189, 44); if (u > .39 && u < .95) lane(375, 43, .9); if (active) for (const p of b.tips) { const q = point(b, ...p); edge(...q, 12); flare(...q, 16); } break;
+      case 17: if (warn) lane(189, 44); if (u > .39 && u < .95) lane(375, 43, .9); if (active) for (const p of b.tips) { const q = point$1(b, ...p); edge(...q, 12); flare(...q, 16); } break;
       case 18: if (u > .3 && u < 1.12) guide(x, 280, 15, 280, win(u, .3, .53, 1.05, 1.12)); if (u >= 1.12 && u < 2.2) dot('needle', x - (u - 1.12) * 863, 280, 16); for (const d of BOTH) {
         const xx = d < 0 ? 300 : 218, yy = 280 + d * 126, q = ramp(u, 0, .87), id = 'honey' + d; if (warn) field(xx, yy, 41, 'target', warn, 0); if (!active) continue; if (u < .9) { star(id, x - (x - xx) * q, 280 + d * q * 126, 39, u * d); continue; }
         const p = win(u, .85, 1.12, 1.94, 2.2); field(xx, yy, 94 * p, 'honey', p * .9, 0, id); for (let i = 0; i < 7; i++) sprite(id + i, 2, xx + 56 * sin$8(TAU$6 * i / 7) / b.kx, yy + 56 * cos$5(TAU$6 * i / 7) / b.ky, 40, i * PI$4 / 6, 0, p * .6, .34, { of: id });
@@ -1685,7 +1685,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
       case 20: { const h = win(u, 0, .18, 1.75, 2.05); if (warn) { guide(...tip, 0, 103, warn); guide(...tip, 0, 447, warn * .5); } if (h > 0) beam(...tip, 0, 103 + 344 * ramp(u, .09, 1.84), 9 * h, h); break; }
       case 21: if (warn) for (const d of BOTH) guide(x, y, 192, 280 + d * 86, warn); if (active) { const q = lim(u / 2.13); sprite('crescent', 2, x - 741 * sin$8(q * PI$4), 280 - 92 * sin$8(q * TAU$6), 61, PI$4 + .28 * cos$5(q * TAU$6) + PI$4 * ramp(q, .42, .55), 20, 1, .8); } break;
       case 22: if (warn) field(515, 280, 35, 'target', warn, 0); if (active) { const q = u / .73; if (q < 1) star('pearl', x + (515 - x) * q, 280, 47, 3 * u); else { const r = u - .73; flare(515, 280, 52, 1 - r * 2, 'pearl'); for (let i = -1; i < 2; i++) star('shard' + i, 515 - 444 * r, 280 + 124 * r * i, 24, i * r * 3, { of: 'pearl' }); } } break;
-      case 23: for (let i = 0; i < 3; i++) { const e = [0, -155, 155][i], d = u - .41 * i, o = pose(2.2 + .41 * i), [xx, yy] = point(o, ...o.tips[i]); if (d < 0) guide(xx, yy, 0, 280 + e, win(t, 1.05 + i * .29, 1.41 + i * .29, 2.18 + .41 * i, 2.2 + .41 * i)); if (d >= 0 && d <= 1.35) { const h = d / 1.35; orb('missile' + i, xx - 961 * h, yy + (280 + e - yy) * h * 1.14, 48, -atan2$1(280 + e - yy, 843), 12); } } break;
+      case 23: for (let i = 0; i < 3; i++) { const e = [0, -155, 155][i], d = u - .41 * i, o = pose(2.2 + .41 * i), [xx, yy] = point$1(o, ...o.tips[i]); if (d < 0) guide(xx, yy, 0, 280 + e, win(t, 1.05 + i * .29, 1.41 + i * .29, 2.18 + .41 * i, 2.2 + .41 * i)); if (d >= 0 && d <= 1.35) { const h = d / 1.35; orb('missile' + i, xx - 961 * h, yy + (280 + e - yy) * h * 1.14, 48, -atan2$1(280 + e - yy, 843), 12); } } break;
       case 24: {
         const q = win(t, 1.13, 2.33, 3.98, 4.38), xx = x + (268 - x) * q, yy = 280 + 45 * sin$8(a * 2); if (warn) field(268, yy, 107, 'target', warn * .65, 0);
         if (active && q > .4) { link(xx, yy, x, y, 2, 'anchor'); field(xx, yy, 149 * q, 'gravity', q * .8, 0, 'anchor'); const energy = win(u, 1.2, 1.46, 1.64, 1.78); if (energy > 0) field(xx, yy, energy * 96, 'pulse', .9 * energy, undefined, 'anchor'); } if (q > .005) sprite('anchor', 2, xx, yy, q * 48, t * 3, active ? q * 16 : 0, q, .34, { fly: false }); break; }
@@ -1702,12 +1702,12 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   const place$1 = (A, x, y) => [A.x + A.side * (x - 600) * A.kx, A.y + (y - 280) * A.ky];
   function pose$1(m, t) { const A = m.air, b = rig(data.MIDS[m.n], t, data.MID.size, A.kx, A.ky); b.big = data.MID.size / A.ky; b.floor = A.floor; if (A.room) { b.x = clamp$2(b.x, A.least, A.most); const [a, c] = between(A.room, A.x + A.side * (b.x - 600) * A.kx); b.y = clamp$2(b.y, 280 + (a - A.y) / A.ky, 280 + (c - A.y) / A.ky); } return b; }
   // Where a point of its hull is, in its own measures.
-  const spotOf = (f, [x, y] = data.MIDS[f.mid.n].weak) => { const m = f.mid, b = m.pose, [u, v] = point({ scale: b.scale, rot: b.rot, x: 0, y: 0, kx: 1, ky: 1 }, x, y); return [f.x + m.side * u, f.y + v]; };
+  const spotOf$1 = (f, [x, y] = data.MIDS[f.mid.n].weak) => { const m = f.mid, b = m.pose, [u, v] = point$1({ scale: b.scale, rot: b.rot, x: 0, y: 0, kx: 1, ky: 1 }, x, y); return [f.x + m.side * u, f.y + v]; };
   // Whether something round touches its hull.
   const meetsMid = (f, x, y, r) => !!f.mid && onHull(data.MIDS[f.mid.n], f.mid.pose, x - f.x, y - f.y, r, f.mid.side);
   // How much of a blow it feels. Its weak point is open only when it has just attacked, and then it lights up when it is hit; the hull feels little.
   function felt(f, q) {
-    const m = f.mid; if (!m) return 1; if (!(m.pose.U > .4)) return data.MID.skin; if (!q || q === f || q.r == null && q.x == null) return 1; const [x, y] = spotOf(f); if (abs$6(q.y - y) > data.MID.reach && hypot$6(q.x - x, q.y - y) > data.MID.reach + 8) return data.MID.skin; m.lit = .14; return data.MID.core;
+    const m = f.mid; if (!m) return 1; if (!(m.pose.U > .4)) return data.MID.skin; if (!q || q === f || q.r == null && q.x == null) return 1; const [x, y] = spotOf$1(f); if (abs$6(q.y - y) > data.MID.reach && hypot$6(q.x - x, q.y - y) > data.MID.reach + 8) return data.MID.skin; m.lit = .14; return data.MID.core;
   }
 
   // Whether something of its attack hurts a ship that is there: -1 when it does not, 0 what flies and what grows, 1 rays, blades and pulses.
@@ -1734,7 +1734,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
     if (ray && !m.ray) emit(g, 'lash'); m.ray = ray;
   }
   // Its hull as circles, for all that looks for it in a region.
-  function shell(f) { const m = f.mid, b = m.pose, [w, h] = data.MIDS[m.n].parts[0], ry = 39 * h / w, far = 42 - ry * .8, out = []; for (const u of far > 4 ? [-far, 0, far] : [0]) { const [x, y] = spotOf(f, [u, 0]); out.push({ x, y, r: ry * b.scale }); } for (const [x, y, r] of b.marks) { const [u, v] = spotOf(f, [x, y]); out.push({ x: u, y: v, r: r * b.scale }); } return out; }
+  function shell(f) { const m = f.mid, b = m.pose, [w, h] = data.MIDS[m.n].parts[0], ry = 39 * h / w, far = 42 - ry * .8, out = []; for (const u of far > 4 ? [-far, 0, far] : [0]) { const [x, y] = spotOf$1(f, [u, 0]); out.push({ x, y, r: ry * b.scale }); } for (const [x, y, r] of b.marks) { const [u, v] = spotOf$1(f, [x, y]); out.push({ x: u, y: v, r: r * b.scale }); } return out; }
 
   // ── In a side-scrolling stage ──────────────────────────────────────────────────────────────
   // It comes in from the right and stops the current until it falls, or until it has had its turns.
@@ -1772,9 +1772,9 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
 
   // What the beast loses each time that its heart is hit, as the author asked: the whole screen shakes hard, and bones and lumps of flesh come loose from the ceiling. The numbers are in data/gullet.js (HEART.scraps).
   //   `L.scraps`: `kind` and `n`, which of the author's pieces it is (data/scrap-frames.js); `big`: it trembles for a while first, letting small bits go, and then it hurts, as the rocks of the Leviathan do. The small ones fall at once and harm nobody.
-  const S = data.HEART.scraps, KINDS = Object.keys(data.SCRAPS);
+  const S = data.HEART.scraps, KINDS$1 = Object.keys(data.SCRAPS);
   function drop$1(g, x, big, more = {}) {
-    const L = g.lane, r = big ? S.r : S.bit; if (L.scraps.length >= S.most) return null; x = clamp(x, left(g) + 24, right(g) - 24); const kind = KINDS[(L.dropped = (L.dropped || 0) + 1) % KINDS.length], size = r[0] + (r[1] - r[0]) * g.rng(), o = { kind, n: Math.floor(g.rng() * data.SCRAPS[kind].length), big, x, y: ground$1(g.world, x, -1) - size, r: size, vx: (g.rng() - .5) * 24, v: 0, a: g.rng() * 6.28, va: (g.rng() - .5) * (big ? 4 : 9), flip: g.rng() < .5, t: 0, wait: big ? S.wait * (.8 + g.rng() * .5) : g.rng() * .16, ...more }; o.sink = o.wait > 0 ? size * .9 / o.wait : 0; L.scraps.push(o); return o;
+    const L = g.lane, r = big ? S.r : S.bit; if (L.scraps.length >= S.most) return null; x = clamp(x, left(g) + 24, right(g) - 24); const kind = KINDS$1[(L.dropped = (L.dropped || 0) + 1) % KINDS$1.length], size = r[0] + (r[1] - r[0]) * g.rng(), o = { kind, n: Math.floor(g.rng() * data.SCRAPS[kind].length), big, x, y: ground$1(g.world, x, -1) - size, r: size, vx: (g.rng() - .5) * 24, v: 0, a: g.rng() * 6.28, va: (g.rng() - .5) * (big ? 4 : 9), flip: g.rng() < .5, t: 0, wait: big ? S.wait * (.8 + g.rng() * .5) : g.rng() * .16, ...more }; o.sink = o.wait > 0 ? size * .9 / o.wait : 0; L.scraps.push(o); return o;
   }
   // One blow. `k`, from 0 to 1: how much of what the heart holds it has taken. The large ones go from one side of the hall to the other, never two in a row at the same place, and they keep some distance in time, so that the ship can go between them.
   function loosen(g, x, y, k) {
@@ -1814,7 +1814,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
     const turn = c => floor$1(c * data.FLESH.pulse / 6.2832); if (turn(f.clock) !== turn(was)) emit(g, 'beat', { x: f.x, y: f.y, k: .35 + .65 * lost });
     if (!f.dying) return; f.dying = min$5(1, f.dying + dt / data.HEART.die); g.world.lane.life = lifeOf(f); const u = f.dying;
     if ((f.next -= dt) <= 0) { const n = ++f.n; f.next = data.HEART.every[0] + (data.HEART.every[1] - data.HEART.every[0]) * u ** .5; let x = f.x, y = f.y; for (let i = 0; i < 9; i++) { x = f.x + (luck(n * 9 + i) - .5) * f.wide; y = f.y + (luck(n * 9 + i + 500) - .5) * f.high; if (on(g, x, y)) break; } emit(g, 'boom', { x, y, r: (data.HEART.size[0] + (data.HEART.size[1] - data.HEART.size[0]) * u * u) * (.8 + .4 * luck(n + 9)), kind: 'wreck' }); }
-    if (u < 1) return; f.gone = true; g.kills++; g.world.lane.life = 0; g.world.lane.line[1] = g.world.lane.heart.under; g.lane.rays.length = g.lane.queue.length = 0; g.lane.charge = 0; wake$1(g); g.shots.length = 0; const w = f.wide * .3, h = f.high * .2;
+    if (u < 1) return; f.gone = true; g.kills++; g.world.lane.life = 0; g.world.lane.line[1] = g.world.lane.heart.under; g.lane.rays.length = g.lane.queue.length = 0; g.lane.charge = 0; wake$2(g); g.shots.length = 0; const w = f.wide * .3, h = f.high * .2;
     emit(g, 'boom', { x: f.x, y: f.y, r: 46, kind: 'wreck' }); emit(g, 'perish', { x: f.x, y: f.y, kind: 'heart', at: [[f.x, f.y, w, h], [f.x - w * .8, f.y + h, w, h], [f.x + w * .8, f.y + h, w, h], [f.x, f.y + h * 1.6, w * 1.6, h * .6]] });
     const t = data.THEMES.find(t => t.id === data.HEART.to); // at a height where the ones in front leave the way clear
     g.portals.push({ to: data.STAGE.slipstream, theme: t.id, name: t.name, look: data.STAGE[t.place], inside: true, x: f.x, y: g.portals.length > 1 ? CY + 15 : f.y, leg: g.here, t: 0 }); emit(g, 'rift', { x: f.x, y: f.y });
@@ -1894,7 +1894,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   const CY$1 = MID * TILE, HALF$2 = data.LANE.half * TILE, mix = ([a, b], c) => a + (b - a) * c * c;
   // Lets go of a charge of `c`, from LANE.wave.least to 1. The gun on board says how strong it is.
   function release(g, c) {
-    const L = g.lane, p = g.player, n = lv$1(g, L.gun), dmg = mix(data.LANE.wave.dmg, c) * at$1(data.LANE.wave.force, n) * worth(g).damage, size = at$1(data.LANE.wave.size, n); emit(g, 'rail');
+    const L = g.lane, p = g.player, n = lv$1(g, L.gun), dmg = mix(data.LANE.wave.dmg, c) * at$2(data.LANE.wave.force, n) * worth(g).damage, size = at$2(data.LANE.wave.size, n); emit(g, 'rail');
     for (const k of chargedOf(g).parts) {
       if (k.heal) mend(g, stats(g).hull * k.heal * c); if (k.safe) p.inv = Math.max(p.inv, k.safe * c); if (k.mend && !L.guard) L.back = Math.max(0, L.back - k.mend * c); if (k.clear && c > .9) for (const b of g.bullets) b.gone = true;
       if (k.beam) { L.rays.push({ ...k, n: k.n || 1, t: 0, life: k.beam * (.4 + .6 * c), beat: 0, w: k.w * size, hit: dmg * k.dmg * BEAT / k.beam }); continue; } if (!k.n) continue;
@@ -1949,7 +1949,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   const lucky = (g, s = stats(g)) => g.rng() < s.crit ? Math.min(3, s.critical) : 1;
   // The whole arsenal goes to sleep, the main weapon too, and comes back when the stage ends in any way: here only what is picked up fires.
   function sleep(g) { const L = g.lane; if (L.kept || L.done) return; L.kept = Object.fromEntries(KEPT$1.map(k => [k, g[k]])); Object.assign(g, { weapons: {}, evolved: {}, turret: null, options: [], pearls: [], shots: [], beams: [], lines: [] }); }
-  function wake$1(g) { const L = g.lane; if (!L?.kept) return; Object.assign(g, L.kept, { special: null, decoy: null, allies: [] }); L.kept = null; }
+  function wake$2(g) { const L = g.lane; if (!L?.kept) return; Object.assign(g, L.kept, { special: null, decoy: null, allies: [] }); L.kept = null; }
 
   // ── What the ship fires ────────────────────────────────────────────────────────────────────
   const wingman = (g, i) => { const t = g.lane.trail, q = t[Math.min(t.length - 1, (i + 1) * data.LANE.option.gap)] || [-30, 0]; return { x: g.lane.x + q[0], y: q[1] }; };
@@ -2032,8 +2032,8 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   // Without losing a ship: one of the lost ships of the hangar, whichever is still missing. With none left, cores.
   function spoils(g) { const all = Object.keys(data.SHIPS).filter(id => data.SHIPS[id].found != null && !g.found.includes(id)), id = all[Math.floor(g.rng() * all.length)], p = g.player; if (!id) { earn(g, data.CORES.boss, p.x, p.y); return; } g.found = [...g.found, id]; emit(g, 'found', { ship: id, x: p.x, y: p.y }); emit(g, 'unveil', { ship: id, x: p.x, y: p.y }); }
   function finish$1(g, f) {
-    const L = g.lane; f.gone = true; g.kills++; for (const o of g.foes) if (!o.gone && o !== f) { o.gone = true; emit(g, 'boom', { x: o.x, y: o.y, r: 8, kind: o.kind }); } g.bullets.length = g.lashes.length = 0; fall(g, f); emit(g, 'boom', { x: f.x, y: f.y, r: 28, kind: 'plate' }); L.done = true; if (!bare(g, f)) wake$1(g); g.player.mire = 0; g.shots.length = 0; calm(L);
-    g.bossOf[g.here] = 2; emit(g, 'beaten', { kind: f.kind }); mend(g, 1e6); const D = L.theme.deep; earn(g, data.CORES.boss * 1.5 * (D?.cores || 1), f.x, f.y); if (g.classic) cleared(g); else { g.credits += D?.credits || 60; g.pending.push(...D?.prize || ['elite', 'relic']); } if (!L.fell) spoils(g); const all = g.classic ? [wayOn(g)] : choices(g), W = g.world.lane, x = Math.min(L.x + g.view.w * .5, W.heart ? W.x0 + W.heart.at - W.heart.wide / 2 - 62 : 1e9); /* never inside the heart, that is solid */ all.forEach((o, i) => g.portals.push({ ...o, x, y: CY + (all.length > 1 ? i ? 118 : -88 : 0), leg: g.here, t: 0 })); /* the upper one leaves room for its name under the board */ emit(g, 'gate', { region: g.here, kind: g.route[g.here] });
+    const L = g.lane; f.gone = true; g.kills++; for (const o of g.foes) if (!o.gone && o !== f) { o.gone = true; emit(g, 'boom', { x: o.x, y: o.y, r: 8, kind: o.kind }); } g.bullets.length = g.lashes.length = 0; fall(g, f); emit(g, 'boom', { x: f.x, y: f.y, r: 28, kind: 'plate' }); L.done = true; if (!bare(g, f)) wake$2(g); g.player.mire = 0; g.shots.length = 0; calm(L);
+    g.bossOf[g.here] = 2; emit(g, 'beaten', { kind: f.kind }); mend(g, 1e6); const D = L.theme.deep; earn(g, data.CORES.boss * 1.5 * (D?.cores || 1), f.x, f.y); if (g.classic) cleared(g); else { g.credits += D?.credits || 60; g.pending.push(...D?.prize || ['elite', 'relic']); } if (!L.fell && !g.tale) spoils(g); if (g.tale) return; const all = g.classic ? [wayOn(g)] : choices(g), W = g.world.lane, x = Math.min(L.x + g.view.w * .5, W.heart ? W.x0 + W.heart.at - W.heart.wide / 2 - 62 : 1e9); /* never inside the heart, that is solid */ all.forEach((o, i) => g.portals.push({ ...o, x, y: CY + (all.length > 1 ? i ? 118 : -88 : 0), leg: g.here, t: 0 })); /* the upper one leaves room for its name under the board */ emit(g, 'gate', { region: g.here, kind: g.route[g.here] });
   }
 
   // ── The ship ───────────────────────────────────────────────────────────────────────────────
@@ -2051,8 +2051,8 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   // Between two ships. The next one comes in from the left, by the nearest free row; with none left, the stream lets the run go.
   function reborn(g, dt) {
     const L = g.lane, p = g.player; p.x = left(g) + 60; if ((L.down -= dt) > 0) return; L.down = 0;
-    if (L.lives <= 0 && g.classic) { g.state = 'over'; g.classic.ships = 0; emit(g, 'over'); return; }
-    if (L.lives <= 0) { wake$1(g); L.done = L.lost = true; p.inv = 2; p.hull = Math.max(1, Math.min(L.was, stats(g).hull * data.LANE.thrown)); g.bossOf[g.here] = 2; emit(g, 'thrown'); cross(g, choices(g)[0]); return; }
+    if (L.lives <= 0 && (g.classic || g.tale)) { wake$2(g); g.state = 'over'; if (g.classic) g.classic.ships = 0; emit(g, 'over'); return; }
+    if (L.lives <= 0) { wake$2(g); L.done = L.lost = true; p.inv = 2; p.hull = Math.max(1, Math.min(L.was, stats(g).hull * data.LANE.thrown)); g.bossOf[g.here] = 2; emit(g, 'thrown'); cross(g, choices(g)[0]); return; }
     p.hull = stats(g).hull; if (g.classic) { L.guard = Math.max(1, L.guard); L.back ||= worth(g).mend; } for (let d = 0; d < HALF$1 * 2; d += 4) { const at = [CY - d, CY + d].find(q => Math.abs(q - CY) < HALF$1 && !boxHits(g.world, p.x, q, 22, 12)); if (at != null) { p.y = at; break; } } p.inv = data.LANE.safe; L.trail.length = 0;
   }
   // What the ship runs into breaks, if it is one of those that shots break.
@@ -2085,7 +2085,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
     for (const t of g.world.traps) if (Math.abs(p.x - t.x) < 15 && p.y > t.y0 - 4 && p.y < t.y1 + 4 && trapState(g, t)[0] === 2) strikeShip(g, data.LANE.hit.strong, 'trap');
     for (const v of g.world.tongues) if (Math.abs(v.x - p.x) < v.span + 40 && tongue(g, v)?.path.some(([x, y]) => (x - p.x) ** 2 + ((y - p.y) * 1.3) ** 2 < (data.TONGUE.r + 8) ** 2)) strikeShip(g, data.LANE.hit.normal, 'flare');
     for (const o of g.world.jaws) if (Math.abs(o.x - p.x) < 140 && pricks(g, o, p.x, p.y, 13, 5)) smash(g, 'jaws'); stepThings(g, dt, pace); if (g.world.trains.length) stepTrains(g, dt * pace); stepDrops(g, dt); if (L.theme.sea) stepSea(g, dt); if (g.world.jaws.some(o => o.from != null && L.t - o.from > 2.6)) g.world.jaws = g.world.jaws.filter(o => o.from == null || L.t - o.from < 2.6);
-    gather$1(g, dt); if (g.state !== 'play') wake$1(g); tidy(g); return g;
+    gather$1(g, dt); if (g.state !== 'play') wake$2(g); tidy(g); return g;
   }
   // What is there to pick up.
   function gather$1(g, dt) {
@@ -2206,13 +2206,13 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
       const L = g.lane, w = g.world, late = data.SCRIPT.findIndex(s => s.at === data.LANE.mid.from[(r.mid + 1) % 2]), x = r.mid ? X0 + data.SCRIPT[late].at * TILE - g.view.w - 60 : r.phase ? L.x + (X0 + data.LANE.stop * TILE - L.x) * (STARTS[plan.start] || STARTS[0])[1] : X0 + data.LANE.stop * TILE, edge = x + g.view.w; if (r.mid) { w.machines = w.machines.filter(m => m.x > edge); w.growths = w.growths.filter(at => at > edge); } else if (!r.phase) w.growths.length = 0; else if (plan.start) { w.machines = w.machines.filter(m => m.x > edge); w.growths = w.growths.filter(at => at > edge); }
       Object.assign(L, { x, ...(r.mid ? { next: late } : r.phase ? { next: plan.start ? data.SCRIPT.findIndex(s => X0 + s.at * TILE > edge) : 0 } : { next: data.SCRIPT.length, scroll: 0 }), guard: worth(g).hits, gun: plan.gun, arms: { [plan.gun]: plan.guns, ...(plan.missile ? { [plan.missile]: plan.missiles } : {}) } }); p.x = L.x - g.view.w * .55; p.y = CY;
     }
-    else if (r.mid) near$1(g, r.kind);
+    else if (r.mid) near$2(g, r.kind);
     else if (r.holds) buried(g, r);
     else if (r.kind && r.kind !== 'devourer' && !r.phase) { const a = arena(g.here); g.want = r.kind; g.round[g.here] = 1; g.beacons[g.here] = BEACONS; p.x = a.x0 + 72; p.y = MID * TILE; }
     return g;
   }
   // One of them, awake, in the nearest free place in front of the ship.
-  function near$1(g, kind) { const p = g.player; for (let r = 260; r > 60; r -= 20) for (let i = 0; i < 24; i++) { const a = (i % 2 ? -1 : 1) * Math.ceil(i / 2) * .26, x = p.x + Math.cos(a) * r, y = p.y + Math.sin(a) * r; if (!boxHits(g.world, x, y, 26, 26)) return spawn(g, kind, x, y); } return spawn(g, kind, p.x, p.y); }
+  function near$2(g, kind) { const p = g.player; for (let r = 260; r > 60; r -= 20) for (let i = 0; i < 24; i++) { const a = (i % 2 ? -1 : 1) * Math.ceil(i / 2) * .26, x = p.x + Math.cos(a) * r, y = p.y + Math.sin(a) * r; if (!boxHits(g.world, x, y, 26, 26)) return spawn(g, kind, x, y); } return spawn(g, kind, p.x, p.y); }
   // Builds the region again until it has that room, and leaves the ship before its wall.
   function buried(g, { holds, blind: whole }) {
     const w = g.world, leg = g.here; for (let i = 0; i < 40; i++) { wipe(w, leg); w.seed = g.seed + i * 101; w.want = holds; buildRegion(w, leg, g.route[leg]); if (w.secrets.some(s => s.region === leg)) break; } w.want = null; g.foes.length = g.items.length = 0; settle(g, leg); arrive(g, leg);
@@ -2262,6 +2262,289 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
     }
   }
 
+  // Chapter Two, Dead Reckoning: the same scenes by two ways. `S.route` says which: 'belt', the miners, or 'graveyard', the buoy.
+  // Three stops: those who sleep, the lamp and the deal. Then the boss, the table and an echo.
+  const SLEEPERS = [63, 141], LAMP = [104, 48];
+  // `lamp.need`: seconds of the ship's own fire on it, almost in a row, once everybody has said what they think. It is not an enemy: nothing aims at it.
+  const WAKING = { reach: 120, time: 17, noise: 1.9 }, BEACON = { reach: 430, near: 330, far: 620, need: 3.2, r: 46 }, HUNTER = 15 * 60, LATER = 150;
+  const STILL = ['commerce', 'mercy', 'scrap', 'loco', 'ark', 'bulwark', 'tempest', 'cryos', 'seraph', 'ironbore'];
+  // Free water near a place that the ship can reach.
+  function clear$2(g, x, y, map, w = 62, h = 30) { for (let i = 0; i < 260; i++) { const a = i * 2.4, d = i * 2.6, px = x + Math.cos(a) * d, py = y + Math.sin(a) * d, tx = Math.floor(px / TILE) - map.x0, ty = Math.floor(py / TILE) - map.y0; if (tx > 1 && ty > 1 && tx < map.W - 1 && ty < map.H - 1 && map.dist[ty * map.W + tx] > 0 && !boxHits(g.world, px, py, w, h)) return { x: px, y: py }; } return null; }
+  const two = {
+    enter(g, S) {
+      const A = S.route === 'belt'; S.min = S.cap = HOUR; g.want = A ? 'quebranta' : 'almirante'; const p = g.player, map = flow(g.world, Math.floor(p.x / TILE), Math.floor(p.y / TILE), REGION_W, MAP_H), spot = (x, y, w, h) => { const q = at(g, x, y); return clear$2(g, q.x, q.y, map, w, h) || q; };
+      // It follows them, fifteen minutes behind: more if the dock was left at once.
+      g.slain = false; g.woken = false; g.doom = g.time + HUNTER + (S.flags.dock === 'neither' ? LATER : 0);
+      const nine = S.flags.dock !== 'shuttle', more = S.flags.dock !== 'repeater', hulls = [], put = (x, y, o) => { const q = clear$2(g, ...Object.values(at(g, x, y)), map); if (q && !hulls.some(h => Math.hypot(h.x - q.x, h.y - q.y) < 150)) hulls.push({ ...q, seed: hulls.length * 1.3, ...o }); };
+      if (nine) put(30, 84, { ship: 'nine' }); const list = [[36, 70], [26, 100], [48, 122], [44, 96], [84, 126], [90, 88], [120, 70], [128, 100], [60, 60], [76, 104]]; (more ? list : list.slice(0, 3)).forEach(([x, y], i) => put(x, y, { ship: STILL[i % STILL.length], back: i % 3 === 1 }));
+      const lamp = spot(...LAMP, 96, 62), crowd = []; for (let i = 0; i < 26 && crowd.length < 13; i++) { const a = i * 2.4, d = 120 + i * 13, x = lamp.x + Math.cos(a) * d * 1.35, y = lamp.y + Math.sin(a) * d * .8; if (!boxHits(g.world, x, y, 30, 12) && !crowd.some(q => Math.hypot(q.x - x, q.y - y) < 74)) crowd.push({ x, y, ship: STILL[(i * 7) % STILL.length], seed: i * .9, vx: Math.cos(a), vy: Math.sin(a) * .7, gone: 0 }); }
+      g.places = { hulls, sleepers: { ...spot(...SLEEPERS, 60, 34), charge: 0 }, lamp: { ...lamp, hurt: 0, on: true, t: 0, crowd, voice: 0 }, launch: null };
+      if (S.at === 'fly') { S.wait = 6; return; }
+      S.at = 'debt'; say(g, story$1.TWO.debt, () => { S.at = 'fly'; S.wait = A ? 2.5 : 9; S.flags.said = false; keep$1(g); });
+    },
+    back(g, S) { const extra = S.aboard.filter(w => 'back' + w in story$1.TWO), n = (S.deaths - 1) % (3 + extra.length); say(g, story$1.TWO[n < 3 ? 'back' + (n + 1) : 'back' + extra[n - 3]]); },
+    step(g, S, dt) {
+      const A = S.route === 'belt', { sleepers: q, lamp: L, hulls, launch } = g.places, idle$1 = idle(g), to = (o, goal) => { g.aim = { x: o.x, y: o.y, kind: 'story' }; g.goal = goal; }; g.aim = null; g.goal = ''; L.t += dt;
+      if (S.at === 'fly' || S.at === 'waking') {
+        if (!S.flags.said && !S.wait && idle$1) { S.flags.said = true; say(g, A ? story$1.TWO.rocks : story$1.TWO.corvane); }
+        else if (S.flags.said && !S.flags.hulls && idle$1 && hulls.some(h => away$4(g, h) < 260)) { S.flags.hulls = true; say(g, story$1.TWO.hulls); }
+        const d = away$4(g, q); to(q, lang.tr('Follow the beacon')); if (S.at === 'fly' && d < 400 && idle$1) { S.at = 'waking'; S.flags.said = true; say(g, story$1.TWO.found); }
+        // Fourteen takes its time, and the noise brings everyone.
+        if (S.at === 'waking') { q.near = d < WAKING.reach; if (q.near) { q.charge = Math.min(1, q.charge + dt / WAKING.time); g.noise = WAKING.noise; } g.goal = q.charge ? lang.tr('Waking them {n}%', { n: Math.floor(q.charge * 100) }) : lang.tr('Stay close to them'); if (q.charge >= 1 && idle$1) { q.open = true; q.near = false; stepDone(g, q.x, q.y, 1); S.at = 'awake'; say(g, story$1.TWO.awake, () => { S.at = 'day'; S.wait = 6; }); } }
+      } else if (S.at === 'day' || S.at === 'crate') {
+        to(L, lang.tr('Follow the light')); if (away$4(g, L) < BEACON.reach + 160) S.wait = Math.min(S.wait, .3); if (!S.wait && idle$1) { const day = S.at === 'day'; S.at = 'said'; say(g, day ? story$1.TWO.day : story$1.TWO.crate, () => { S.at = day ? 'crate' : 'lamp'; S.wait = day ? 9 : 0; }); }
+      } else if (S.at === 'said') to(L, lang.tr('Follow the light')); else if (S.at === 'lamp') this.lamp(g, S, dt, L, idle$1, to);
+      else if (S.at === 'deal') {
+        if (A && !launch && S.wait < 3) { const p = g.player, [x, y] = edge(g, 'crate') || [p.x + p.dir * g.view.w, p.y]; g.places.launch = { x, y, dir: Math.sign(p.x - x) || 1, t: 0, pod: true }; }
+        if (!S.wait && idle$1 && (!launch || away$4(g, launch) < 170)) { S.at = 'dealing'; say(g, story$1.TWO.deal, () => { S.at = 'arena'; g.beacons[2] = 3; emit(g, 'beacon', { x: g.player.x, y: g.player.y, count: 3, mission: 'story' }); if (g.places.launch) Object.assign(g.places.launch, { leaving: true, pod: S.flags.deal === 'silence' }); }); }
+      } else if (S.at === 'arena') { g.goal = lang.tr('Go to the end of the region'); if (inside$2(g) && idle$1) { S.at = 'before'; say(g, story$1.TWO.before, () => { S.at = 'ready'; }); } }
+      else if (S.at === 'ready') { g.goal = lang.tr('Go to the end of the region'); if (inside$2(g) && idle$1) { g.hold = false; S.at = 'boss'; } }
+      else if (S.at === 'boss' && g.bossOf[2] === 2 && !boss(g)) { S.at = 'after'; S.wait = 1.2; if (!g.beast) g.slain = true; }
+      else if (S.at === 'after' && !S.wait) { S.at = 'table'; say(g, story$1.TWO.fallen); say(g, story$1.TWO.table); say(g, story$1.TWO.echo, () => { S.at = 'ahead'; doorway(g, data.STAGE.hive, -10, { chap: 3, way: 'A', call: 'carrier' }); doorway(g, data.STAGE.hollow, 10, { chap: 3, way: 'B', call: 'cutter' }); emit(g, 'open'); }); }
+      else if (S.at === 'ahead' && idle$1) { S.at = 'way'; say(g, story$1.TWO.ahead); }
+      if (S.at === 'ahead' || S.at === 'way') g.goal = lang.tr('Choose a portal'); if (['after', 'ahead', 'way'].includes(S.at)) g.noise = .3;
+      if (launch) sail(g, launch, dt); if (!L.on) for (const o of L.crowd) { o.gone += dt; o.x += o.vx * dt * (8 + o.gone * 2); o.y += o.vy * dt * (8 + o.gone * 2); }
+    },
+    // It is decided flying: the ship shoots at it, or goes past.
+    lamp(g, S, dt, L, idle, to) {
+      const d = away$4(g, L), p = g.player; to(L, lang.tr('Follow the light')); if (!S.flags.heardLamp) { if (d < BEACON.reach && idle) { S.flags.heardLamp = true; say(g, story$1.TWO.lamp); } return; }
+      if (d < BEACON.near) L.met = true; L.voice += dt; if (idle && d < BEACON.far && L.voice > 11) { L.voice = 0; say(g, { chat: true, lines: [story$1.TWO.lamp.lines[0]] }); }
+      const hit = !g.talk && (g.shots.some(q => Math.hypot(q.x - L.x, q.y - L.y) < BEACON.r) || g.beams.some(b => { const dir = p.dir * (b.back || 1), e = (L.x - p.x) * dir; return e > 0 && e < b.len + BEACON.r && Math.abs(L.y - p.y) < BEACON.r + b.width / 2; }));
+      if (hit) for (const q of g.shots) if (Math.hypot(q.x - L.x, q.y - L.y) < BEACON.r * .7) { q.gone = true; emit(g, 'spark', { x: q.x, y: q.y }); } if (hit) L.sore = .3; L.sore = Math.max(0, (L.sore || 0) - dt); L.hurt = L.sore ? L.hurt + dt : Math.max(0, L.hurt - dt * .5);
+      const broken = L.hurt >= BEACON.need, left = !broken && L.met && d > BEACON.far && idle; if (!broken && !left) return; if (broken) { L.on = false; hang$1(g); g.talks.length = 0; emit(g, 'boom', { x: L.x, y: L.y, r: 60, kind: 'cargo' }); emit(g, 'lampout', { x: L.x, y: L.y }); }
+      // Whoever wanted it, and whoever did not.
+      const k = broken ? 1 : -1, [breaks, leaves] = S.route === 'belt' ? ['kryllian', 'kryx'] : ['pilot', 'rift-spinner']; S.flags.lamp = broken ? 'broken' : 'left'; S.rel('heroine', k); S.rel('hero', -k); S.rel(breaks, k); S.rel(leaves, -k);
+      stepDone(g, L.x, L.y, 2); S.at = 'result'; say(g, broken ? story$1.TWO.broken : story$1.TWO.left, () => { S.at = 'deal'; S.wait = 8; });
+    },
+  };
+  // The launch, with a white sheet on its aerial: it comes to the ship, waits, and goes.
+  function sail(g, o, dt) { const p = g.player; o.t += dt; if (o.leaving) { o.out = (o.out || 0) + dt; o.x += o.dir * -1 * (60 + o.out * 90) * dt; if (o.out > 9) g.places.launch = null; return; } const d = Math.hypot(p.x - o.x, p.y - o.y); if (d > 120) { const v = Math.min(210, 60 + d * .6), way = d > 200 && g.flow && downhill(g.flow, o.x, o.y) || [(p.x - o.x) / d, (p.y - o.y) / d]; o.x += way[0] * v * dt; o.y += way[1] * v * dt; } o.dir = Math.sign(p.x - o.x) || o.dir; }
+
+  // The chapters of the story from the third on: each one is a list of steps, one after another, that says what happens, where, and what comes next.
+  // `S.at` is the step that is going on and `S.part` how far it has got, so that whoever saves comes back to it. Two regions of the same chapter are two lists (rules/tale-three.js and those that follow).
+  // A step: { id, wait: seconds before it, hour: the time of the clock it waits for, tile: how far along a side stage, at: [x, y] in tiles of the region, reach: how near, goal: S => words, say: S => a scene or several,
+  //   when: S => whether it happens at all, run: (g, S, dt, o) => true when it has finished, then: (g, S) => what it changes, step: which light of the hall it turns on (1, 2 or 3), calm: nobody attacks, mute: nobody chats, look: how its place is drawn,
+  //   piece: the large piece of the scenery that stands there }
+  const REACH = 300, WAKE = { reach: 120, time: 17, noise: 1.9 };
+  const MARK = { reach: 430, near: 330, far: 620, need: 3.2, r: 46 };
+  // Free water near a place, that the ship can reach.
+  function clear$1(g, x, y, map, w = 62, h = 30) { for (let i = 0; i < 260; i++) { const a = i * 2.4, d = i * 2.6, px = x + Math.cos(a) * d, py = y + Math.sin(a) * d, tx = Math.floor(px / TILE) - map.x0, ty = Math.floor(py / TILE) - map.y0; if (tx > 1 && ty > 1 && tx < map.W - 1 && ty < map.H - 1 && map.dist[ty * map.W + tx] > 0 && !boxHits(g.world, px, py, w, h)) return { x: px, y: py }; } return null; }
+  // A floor near a place, wide enough for a large piece of the scenery, that the ship can reach. The piece stands there and what there was makes room for it: { x, y } is its middle.
+  const PIECE = { wide: 5, tall: 6, half: 44 };
+  function stand(g, x, y, map, kind) {
+    const w = g.world, at = (a, b) => a < 0 || b < 0 || a >= MAP_W || b >= MAP_H ? 1 : w.tiles[b * MAP_W + a], tx = Math.floor(x / TILE), ty = Math.floor(y / TILE);
+    const good = (a, b) => { if (b >= MAP_H - 1) return false; for (let k = 0; k < PIECE.wide; k++) { if (at(a + k, b) !== SOLID) return false; for (let j = 1; j <= PIECE.tall; j++) if (at(a + k, b - j)) return false; } const px = (a + PIECE.wide / 2) * TILE; if (g.items.some(o => o.kind === 'post' && Math.abs(o.x - px) < 74 && Math.abs(o.y - b * TILE) < 90)) return false; const mx = a + 2 - map.x0, my = b - 3 - map.y0; return mx > 0 && my > 0 && mx < map.W && my < map.H && map.dist[my * map.W + mx] > 0; };
+    let best = null, least = Infinity; for (let a = tx - 34; a < tx + 34; a++) for (let b = Math.max(8, ty - 24); b < ty + 34; b++) { const d = Math.hypot(a + 2 - tx, b - 3 - ty); if (d < least && Math.floor(a / REGION_W) === g.here && good(a, b)) { least = d; best = [a, b]; } }
+    if (!best) return null; const px = (best[0] + PIECE.wide / 2) * TILE, py = best[1] * TILE, near = (o, m) => Math.abs(o.x - px) < m && o.y > py - 110 && o.y < py + 30; w.decor[g.here] = w.decor[g.here].filter(d => d.far || !d.side || !near(d, 74)); w.decor[g.here].push({ kind, x: px, y: py, side: 1, region: g.here, phase: .3, tale: true });
+    for (const list of [w.marks, w.traps, w.snares]) for (let i = list.length - 1; i >= 0; i--) if (list[i].region === g.here && near({ x: list[i].x, y: list[i].y ?? list[i].out ?? list[i].y1 ?? py }, 80)) list.splice(i, 1); g.foes = g.foes.filter(f => !data.FOES[f.kind].fixed || !near(f, 80)); return { x: px, y: py - PIECE.half, base: py };
+  }
+  const list$1 = v => v == null ? [] : [v].flat().filter(Boolean);
+  // The steps of a chapter. `setup`: { boss, min, enter(g, S, spot) }, what the place needs besides.
+  function way(list_, setup = {}) {
+    let steps = null; const all_ = () => steps ||= list_(), of = S => all_().find(q => q.id === S.at), first = S => all_().find(q => !q.when || q.when(S));
+    const go = (g, S, q) => { S.said = false; S.part = 0; S.at = q ? q.id : 'end'; S.wait = q?.wait || 0; };
+    const next = (g, S) => { let i = all_().findIndex(q => q.id === S.at) + 1; while (steps[i]?.when && !steps[i].when(S)) i++; go(g, S, steps[i]); };
+    const finish = (g, S, q) => { const o = g.places[q.id], opening = q === first(S) && S.opening; q.then?.(g, S); if (q.step) stepDone(g, o?.x ?? g.player.x, o?.y ?? g.player.y, q.step); if (S.at !== q.id) return; next(g, S); if (opening) { S.opening = false; keep$1(g); } };
+    return {
+      get steps() { return all_(); },
+      // A chapter starts at its first step; whoever comes back does it further on.
+      enter(g, S) {
+        S.min = S.cap = setup.min ?? HOUR; const chief = setup.boss; g.want = typeof chief === 'function' ? chief(S) : chief; g.slain = false; g.woken = false; g.doom = g.time + lead(S) * 60;
+        const p = g.player; let map; const spot = (x, y, w, h) => { const q = at(g, x, y); return clear$1(g, q.x, q.y, map ||= flow(g.world, Math.floor(p.x / TILE), Math.floor(p.y / TILE), REGION_W, MAP_H), w, h) || q; };
+        const floor = q => { if (!q.piece || g.lane) return null; const c = at(g, ...q.at); return stand(g, c.x, c.y, map ||= flow(g.world, Math.floor(p.x / TILE), Math.floor(p.y / TILE), REGION_W, MAP_H), q.piece); };
+        for (const q of all_()) if (q.at) g.places[q.id] = { ...(floor(q) || spot(...q.at, ...(q.room || [60, 34]))), look: q.look || '', charge: 0, hurt: 0, on: true, t: 0 }; setup.enter?.(g, S, spot); if (!of(S)) go(g, S, first(S));
+      },
+      back(g, S) { const list = setup.back(S); say(g, list[(S.deaths - 1) % list.length]); },
+      busy: S => { const q = of(S); return !q || q.mute || q.id === 'boss' || S.said || S.opening; },
+      step(g, S, dt) {
+        const q = of(S); g.aim = null; g.goal = ''; for (const o of Object.values(g.places)) if (o && typeof o === 'object' && 't' in o) o.t += dt; setup.step?.(g, S, dt); if (!q) return; const o = g.places[q.id]; const far = q.tile != null && g.lane ? q.tile - (g.lane.x - X0) / TILE : 0; g.still = !!q.calm && far < 30; if (q.goal) { g.goal = q.goal(S, g); if (o) g.aim = { x: o.x, y: o.y, kind: 'story' }; }
+        if (S.said) return; if (q.run) { if (q.run(g, S, dt, o)) finish(g, S, q); return; }
+        if (S.wait > 0 || far > 0 || q.hour != null && S.min < q.hour || !idle(g) || o && away$4(g, o) > (q.reach || REACH)) return;
+        const all = list$1(q.say?.(S)); if (!all.length) { finish(g, S, q); return; } S.said = true; all.forEach((s, i) => say(g, s, i < all.length - 1 ? null : () => finish(g, S, q)));
+      },
+    };
+  }
+  // Says something in the middle of a step, and goes to its next part when it has been heard.
+  const tell = (g, S, scenes, part) => { const all = list$1(scenes); if (!all.length) { S.part = part; return; } S.said = true; all.forEach((s, i) => say(g, s, i < all.length - 1 ? null : () => { S.said = false; S.part = part; })); };
+
+  // ── What can be done in a place ──
+  // Those who sleep: found, and then it takes a while beside them, with a lot of noise.
+  const wake$1 = (found, awake) => (g, S, dt, o) => {
+    const d = away$4(g, o); g.goal = lang.tr('Follow the beacon'); g.aim = { x: o.x, y: o.y, kind: 'story' };
+    if (!S.part) { if (d < 400 && idle(g) && !S.wait) { S.part = 1; list$1(found(S)).forEach(s => say(g, s)); } return false; } if (S.part === 2) return true;
+    o.near = d < WAKE.reach; if (o.near) { o.charge = Math.min(1, o.charge + dt / WAKE.time); g.noise = WAKE.noise; } g.goal = o.charge ? lang.tr('Waking them {n}%', { n: Math.floor(o.charge * 100) }) : lang.tr('Stay close to them');
+    if (o.charge >= 1 && idle(g)) { o.open = true; o.near = false; tell(g, S, awake(S), 2); } return false;
+  };
+  // What is decided flying: the ship shoots at it, or goes past. `L.need`, seconds of its own fire on it, almost in a row, once everybody has said what they think. It is not an enemy: nothing aims at it.
+  // `flag`: where it is written, as 'broken' or 'left'; `rel`: who wanted it broken, with a 1, and who did not, with a -1.
+  const mark$1 = ({ flag, first, broken, left, rel = {}, goal = () => lang.tr('Follow the light'), chant }) => (g, S, dt, L) => {
+    const d = away$4(g, L), p = g.player; g.goal = goal(); g.aim = { x: L.x, y: L.y, kind: 'story' }; if (S.part === 2) return true;
+    if (!S.part) { if (d < MARK.reach && idle(g) && !S.wait) tell(g, S, first(S), 1); return false; }
+    if (d < MARK.near) L.met = true; L.voice = (L.voice || 0) + dt; if (chant && idle(g) && d < MARK.far && L.voice > 11) { L.voice = 0; say(g, { chat: true, lines: [chant(S)] }); }
+    const hit = !g.talk && (g.shots.some(q => Math.hypot(q.x - L.x, q.y - L.y) < MARK.r) || g.beams.some(b => { const dir = p.dir * (b.back || 1), e = (L.x - p.x) * dir; return e > 0 && e < b.len + MARK.r && Math.abs(L.y - p.y) < MARK.r + b.width / 2; }));
+    if (hit) for (const q of g.shots) if (Math.hypot(q.x - L.x, q.y - L.y) < MARK.r * .7) { q.gone = true; emit(g, 'spark', { x: q.x, y: q.y }); } if (hit) L.sore = .3; L.sore = Math.max(0, (L.sore || 0) - dt); L.hurt = L.sore ? L.hurt + dt : Math.max(0, L.hurt - dt * .5);
+    const down = L.hurt >= MARK.need, gone = !down && L.met && d > MARK.far && idle(g); if (!down && !gone) return false; if (down) { L.on = false; hang$1(g); g.talks.length = 0; emit(g, 'boom', { x: L.x, y: L.y, r: 60, kind: 'cargo' }); emit(g, 'lampout', { x: L.x, y: L.y }); }
+    S.flags[flag] = down ? 'broken' : 'left'; for (const w in rel) S.rel(w, down ? rel[w] : -rel[w]); tell(g, S, down ? broken(S) : left(S), 2); return false;
+  };
+  // The hall: once inside, a few words, and its boss.
+  const hall = said => (g, S) => { g.goal = lang.tr('Go to the end of the region'); if (S.part === 1) return true; if (inside$2(g) && idle(g)) tell(g, S, said?.(S), 1); return false; };
+  const fight = (g, S) => { if (S.at !== 'boss') return false; if (!g.bossOf[g.here]) g.hold = false; if (g.bossOf[g.here] !== 2 || boss(g)) return false; S.wait = 1.2; if (!g.beast) g.slain = true; return true; };
+  // The hall is open before anybody goes in, because a step may need it: the three lights at once.
+  const open$1 = g => { if (g.beacons[g.here] < 3) { g.beacons[g.here] = 3; emit(g, 'beacon', { x: g.player.x, y: g.player.y, count: 3, mission: 'story' }); } };
+  // The way on. `doors`: S => [[region, height, { chap, way, call }]]. `said` goes over it, in flight.
+  const doors = (list_, said) => (g, S) => { g.goal = lang.tr(list_(S).length > 1 ? 'Choose a portal' : 'Enter the portal'); if (!g.portals.length) { for (const [to, y, more] of list_(S)) doorway(g, to, y, more); emit(g, 'open'); } if (!S.part && idle(g)) { S.part = 1; for (const s of list$1(said?.(S))) say(g, s); } return false; };
+
+  // Chapter Three, A Name for It. A, the hive: Linden, Odile and the Wasp Queen. B, the crystal: Bram, Caelis and Boreal.
+  const steps$3 = A => [
+    { id: 'arrive', wait: .4, say: () => story$1.THREE.arrive },
+    { id: 'look', wait: 5, say: () => A ? story$1.THREE.hive : story$1.THREE.hollow },
+    { id: 'waking', at: A ? [62, 122] : [66, 40], look: A ? 'wax' : 'ice', piece: A ? 'p09_3' : 'p05_1', run: wake$1(() => A ? story$1.THREE.foundA : story$1.THREE.foundB, () => A ? story$1.THREE.awakeA : story$1.THREE.awakeB), step: 1 },
+    { id: 'system', wait: 6, at: A ? [124, 48] : [122, 116], room: [96, 62], look: A ? 'cells' : 'voices', piece: A ? 'p09_1' : 'p04_3', step: 2, run: mark$1(A
+      ? { flag: 'hive', first: () => story$1.THREE.sysA, broken: () => story$1.THREE.brokeA, left: () => story$1.THREE.leftA, rel: { valerius: 1, hero: 1, bloomstrider: -1, heroine: -1 }, goal: () => lang.tr('Follow the warmth') }
+      : { flag: 'crystal', first: () => story$1.THREE.sysB, broken: () => story$1.THREE.brokeB, left: () => story$1.THREE.leftB, rel: { joric: 1, heroine: 1, celestiari: -1, hero: -1 }, goal: () => lang.tr('Follow the voices'), chant: () => story$1.THREE.hollow.lines[0] }) },
+    { id: 'name', wait: 7, calm: true, say: () => A ? story$1.THREE.nameA : story$1.THREE.nameB },
+    { id: 'truth', wait: 4, calm: true, mute: true, say: () => [story$1.THREE.truth, story$1.THREE.log], then: open$1 },
+    { id: 'hall', mute: true, run: hall(() => A ? story$1.THREE.beforeA : story$1.THREE.beforeB) },
+    { id: 'boss', run: fight },
+    { id: 'after', mute: true, run: null, say: () => [A ? story$1.THREE.afterA : story$1.THREE.afterB, story$1.THREE.table, story$1.THREE.line] },
+    { id: 'doors', run: doors(() => [[data.STAGE.storm, 0, { chap: 4, way: 'A', call: 'prosperity' }]], () => story$1.THREE.ahead) },
+  ];
+  const setup$2 = A => ({ boss: A ? 'vespa' : 'boreal', back: S => [story$1.THREE.back1, story$1.THREE.back2, ...S.aboard.filter(w => 'back' + w in story$1.THREE).map(w => story$1.THREE['back' + w])] });
+  const three = { A: way(() => steps$3(true), setup$2(true)), B: way(() => steps$3(false), setup$2(false)) };
+
+  // Chapter Four, Day One: the same day of the Prosperity twice, in the same region, and with a clock that runs. `S.flags.day` is which of the two.
+  // At midnight the first one ends in black (`g.state` is 'dawn') and whoever draws the game asks for the next (`morrow`). What happened to the ship the first day (`S.past`) is remembered by one person on the second.
+  // `pace`: minutes that go by each second, an hour every twelve, and `sooner`, how many times faster while the ship waits where it has to be. `memo`: how near a place somebody remembers it, how far from each other they are kept, and how many of each kind.
+  const DAY = { pace: 5, sooner: 5, dawn: 6 * 60, night: 24 * 60, memo: { near: 420, apart: 460, most: 5 }, plug: { reach: 74, time: 3.6, far: 560 }, near: 280 };
+  const LISA = [58, 96], SHIP = [152, 62], LIGHT = [96, 138], first$1 = S => S.flags.day !== 2, second = S => S.flags.day === 2, at_ = (h, m) => h * 60 + m, stay = () => lang.tr('Until midnight'), home$1 = () => lang.tr('Go to the Prosperity');
+  const spotOf = (g, name) => g.places[name] || g.player, point = (g, o, goal) => { g.aim = { x: o.x, y: o.y, kind: 'story' }; g.goal = goal; };
+  const steps$2 = () => [
+    { id: 'storm', when: first$1, wait: .4, say: () => story$1.FOUR.storm, then: (g, S) => { S.min = DAY.dawn; } },
+    { id: 'six', wait: .8, hour: DAY.dawn + 1, say: S => first$1(S) ? story$1.FOUR.d1six : story$1.FOUR.d2six },
+    { id: 'lisa', hour: at_(9, 10), at: LISA, room: [84, 50], look: 'prosperity-out', goal: () => lang.tr('Follow the lights'), say: S => first$1(S) ? story$1.FOUR.d1lisa : story$1.FOUR.d2lisa, step: 1 },
+    { id: 'eleven', hour: at_(11, 40), goal: stay, say: S => first$1(S) ? story$1.FOUR.d1pay : story$1.FOUR.unsaid },
+    { id: 'cups', when: first$1, hour: at_(13, 15), goal: stay, say: () => story$1.FOUR.d1cups },
+    { id: 'noon', hour: at_(14, 26), goal: stay, say: S => first$1(S) ? story$1.FOUR.d1noon : story$1.FOUR.d2noon, then: (g, S) => { S.min = at_(14, first$1(S) ? 28 : 31); } },
+    { id: 'paid', hour: at_(16, 0), goal: stay, say: S => first$1(S) ? story$1.FOUR.d1paid : story$1.FOUR.d2paid },
+    { id: 'page', hour: at_(18, 30), goal: stay, say: S => first$1(S) ? story$1.FOUR.d1page : story$1.FOUR.d2page },
+    { id: 'gone', when: S => first$1(S) && S.ways[2] === 'B', hour: at_(18, 50), goal: stay, say: () => story$1.FOUR.d1gone, then: (g, S) => S.leave('pilot') },
+    // The petition: the big light on one side, and the Prosperity on the other. Whichever is reached first is the answer.
+    { id: 'light', when: second, at: LIGHT, room: [90, 56], look: 'glow', run: petition },
+    { id: 'night', when: first$1, hour: at_(23, 50), at: SHIP, room: [120, 66], look: 'prosperity', goal: home$1, say: () => story$1.FOUR.d1night, then: (g, S) => { S.min = DAY.night; g.state = 'dawn'; emit(g, 'dawn'); } },
+    { id: 'cousin', when: second, hour: at_(23, 31), at: SHIP, room: [120, 66], look: 'prosperity', goal: home$1, say: () => story$1.FOUR.cousin },
+    { id: 'plug', when: second, run: plug },
+    { id: 'goodbye', when: second, hour: at_(23, 50), calm: true, say: () => story$1.FOUR.goodbye, then: open$1 },
+    { id: 'hall', mute: true, run: hall(() => story$1.FOUR.before) },
+    { id: 'boss', run: fight },
+    { id: 'over', mute: true, say: () => story$1.FOUR.over, then: (g, S) => { S.pace = 0; S.min = S.cap = HOUR; } },
+    { id: 'table', mute: true, wait: 1.5, say: () => [story$1.FOUR.out, story$1.FOUR.table] },
+    { id: 'doors', run: doors(() => [[data.STAGE.slipstream, 0, { chap: 4.5, way: 'A', theme: '11' }]]) },
+  ];
+  function petition(g, S, dt, o) {
+    if (S.part === 1) return true; const B = S.ways[2] === 'B', ship = spotOf(g, 'cousin'), near = away$4(g, o) < away$4(g, ship); point(g, near ? o : ship, lang.tr('The big light, or the Prosperity')); if (!idle(g)) return false; if (g.view.w > 0) g.aim.other = near ? ship : o;
+    const went = away$4(g, o) < DAY.near, stayed = !went && away$4(g, ship) < DAY.near; if (!went && !stayed) return false; const n = went ? 1 : -1; S.flags.petition = went ? 'went' : 'stayed'; S.rel(B ? 'pilot' : 'kryx', n * 2); S.rel('hero', n); S.rel('heroine', -n);
+    if (went) { o.look = 'receipt'; S.flags.receipt = B ? 'ivo' : 'hask'; g.doom -= 300; } S.said = true; say(g, went ? story$1.FOUR.went : story$1.FOUR.stayed, () => { S.said = false; S.part = 1; }); return false;
+  }
+  // The box of the Prosperity: near its socket for a while, and it is plugged in. Whoever goes away has decided as well.
+  function plug(g, S, dt) {
+    if (S.part === 1) return true; const o = spotOf(g, 'cousin'), d = away$4(g, o), P = DAY.plug; o.socket = true; g.goal = o.charge ? lang.tr('Plugging it in {n}%', { n: Math.floor(o.charge * 100) }) : lang.tr('The socket, or the way out'); g.aim = { x: o.x, y: o.y, kind: 'story' }; if (!idle(g)) return false;
+    o.near = d < P.reach; o.charge = o.near ? Math.min(1, (o.charge || 0) + dt / P.time) : Math.max(0, (o.charge || 0) - dt / P.time * .5); const done = o.charge >= 1; if (!done && d < P.far) return false;
+    o.socket = false; o.near = false; o.lit = done; S.flags.cousin = done ? 'plugged' : 'left'; const n = done ? 1 : -1; S.rel('heroine', n); S.rel('hero', -n); S.rel('lisa-park', done ? S.flags.price === 'told' ? -3 : -2 : 1); if (done) emit(g, 'hum');
+    S.said = true; say(g, done ? story$1.FOUR.plugged : story$1.FOUR.unplugged, () => { S.said = false; S.part = 1; if (done) g.pending.push('jewel'); }); return false;
+  }
+  // ── What the first day leaves in the second ──
+  const KINDS = { hull: 'hits', crash: 'rocks', uncover: 'rooms' }, near$1 = (list, x, y, d) => list.find(q => Math.hypot(q[0] - x, q[1] - y) < d);
+  function note$1(g, S) { const P = S.past ||= {}; for (const e of g.events) { if (e.noted) continue; e.noted = true; const k = KINDS[e.type]; if (!k) continue; const x = e.x ?? g.player.x, y = e.y ?? g.player.y, list = P[k] ||= []; if (list.length < DAY.memo.most && !near$1(list, x, y, DAY.memo.apart)) list.push([Math.round(x), Math.round(y)]); } }
+  const SAYS = [['falls', 'fell'], ['rooms', 'room'], ['hits', 'hit'], ['rocks', 'rock']];
+  function recall(g, S) {
+    const P = S.past || {}, told = P.told ||= [], p = g.player; if (!idle(g) || S.said || boss(g) || !S.has('lisa-park') && S.at !== 'lisa') return;
+    if (P.falls?.length && !told.includes('red') && P.falls.some(([x, y]) => Math.hypot(x - p.x, y - p.y) < 300)) { told.push('red'); say(g, story$1.FOUR.red); return; }
+    for (const [k, id] of SAYS) if (!told.includes(id) && P[k] && near$1(P[k], p.x + p.dir * 160, p.y, DAY.memo.near)) { told.push(id); say(g, { ...story$1.FOUR[id], chat: true }); return; }
+    if (!P.hits?.length && !P.falls?.length && !told.includes('clean') && S.min > at_(17, 0)) { told.push('clean'); say(g, { ...story$1.FOUR.clean, chat: true }); }
+  }
+  const setup$1 = {
+    boss: 'sentinel',
+    enter(g, S, spot) { if (first$1(S)) S.past = S.past || {}; else { S.min = DAY.dawn; g.places.wrecks = (S.past?.falls || []).map(([x, y], i) => ({ ...spot(x / TILE - g.here * REGION_W, y / TILE), t: i, seed: i * 1.7 })); } S.pace = DAY.pace; },
+    back: S => [story$1.FOUR.back1, story$1.FOUR.back2, story$1.FOUR.back3, ...S.has('pilot') ? [story$1.FOUR.backpilot] : [], ...S.has('rift-spinner') ? [story$1.FOUR['backrift-spinner']] : []],
+    step(g, S) {
+      if (S.at === 'storm') { S.cap = HOUR; return; } if (S.pace) { const list = steps_.steps, i = list.findIndex(q => q.id === S.at), n = list.slice(i).find(q => q.hour != null && (!q.when || q.when(S))); S.cap = n ? n.hour : DAY.night - 1; S.min = Math.min(S.min, S.cap); }
+      // With nothing left to do but wait at the place, the hours go by sooner.
+      if (S.pace) { const o = g.places[S.at]; S.pace = DAY.pace * (o && idle(g) && away$4(g, o) < 300 ? DAY.sooner : 1); }
+      if (first$1(S)) note$1(g, S); else recall(g, S);
+    },
+  };
+  const steps_ = way(steps$2, setup$1);
+  const four = { A: steps_, B: steps_ };
+  // The second day: the ship and all that has been said, in the region as it was at six.
+  function morrow(g, how) { const S = g.tale; S.flags.day = 2; S.at = ''; S.part = 0; S.opening = false; S.said = false; S.paid = 0; const save = pack(g); save.tale.min = DAY.dawn; const next = unpack(save, how); next.saved = null; keep$1(next); return next; }
+
+  // Between the fourth chapter and the fifth: Fumes, in the sea of Hydros Prime (rules/lane-sea.js). A side stage with a story over it.
+  // `S.fuel`: what is left in the box, in showers. Each current that takes the ship costs one, and with none left it is a crash.
+  // `most`: showers with the box as it was, and with what it left behind in chapter four. `bank`: where the plain of the shells is, in tiles, and where whoever is killed past it starts again.
+  const FUEL = { most: [20, 40], tiles: { streams: 46, gauge: 92, bank: 566, pearl: 590, answers: 762 }, near: 74, sink: 3.4 };
+  const at$1 = FUEL.tiles;
+  const steps$1 = () => [
+    { id: 'half', wait: .4, say: () => [story$1.HYDROS.half, story$1.HYDROS.arrive] },
+    { id: 'streams', tile: at$1.streams, say: () => story$1.HYDROS.streams },
+    { id: 'gauge', tile: at$1.gauge, say: () => story$1.HYDROS.gauge, then: (g, S) => { S.flags.meter = true; } },
+    { id: 'swirl', run: (g, S) => { if (g.lane.x > X0 + (at$1.bank - 60) * TILE) return true; if (S.flags.swirl && !S.part && idle(g)) tell(g, S, story$1.HYDROS.swirl, 1); return S.part === 1; } },
+    { id: 'bank', tile: at$1.bank, calm: true, say: () => story$1.HYDROS.bank },
+    { id: 'pearl', tile: at$1.pearl, calm: true, say: () => story$1.HYDROS.pearl, then: (g, S) => { S.from = at$1.pearl; S.store = true; } },
+    { id: 'answers', tile: at$1.answers, mute: true, say: () => story$1.HYDROS.answers },
+    { id: 'boss', run: fight },
+    { id: 'after', mute: true, wait: .8, say: () => story$1.HYDROS.after },
+    { id: 'two', mute: true, say: () => story$1.HYDROS.two },
+    { id: 'dropped', mute: true, run: choice },
+    { id: 'table', mute: true, wait: 1.2, say: () => story$1.HYDROS.table },
+    { id: 'doors', run: doors(() => [[data.STAGE.datavault, -6, { chap: 5, way: 'A', call: 'archive' }], [data.STAGE.garden, 7, { chap: 5, way: 'B', call: 'garden' }]], () => story$1.HYDROS.ahead) },
+  ];
+  // What the ship has that is worth most: the highest evolution, or else the highest fusion, weapon or module, but never the gun it was born with.
+  function best(g) {
+    for (const [kind, table] of [['evolved', data.EVOLUTIONS], ['fused', data.FUSIONS], ['weapons', data.WEAPONS], ['modules', data.MODULES]]) { const all = Object.entries(g[kind] || {}).filter(([id, n]) => n > 0 && table[id] && !(id in data.SHIPS[g.ship].start)).sort((a, b) => b[1] - a[1]); if (all.length) return { kind, id: all[0][0], name: table[all[0][0]].name }; } return null;
+  }
+  // Down to the light, or out by the gate. The gate only listens: where it leads is said later.
+  function choice(g, S, dt) {
+    const L = g.lane, P = g.places, p = g.player; if (S.part === 2) return true;
+    if (!P.light) { const x = L.x - 40; P.light = { x, y: ground$1(g.world, x, 1) - 14, look: 'beacon', t: 0, on: true }; g.portals.push({ to: data.STAGE.slipstream, x: L.x + g.view.w * .5, y: CY - 96, leg: g.here, t: 0, mute: true }); emit(g, 'open'); }
+    const o = P.light, door = g.portals[0]; g.goal = lang.tr('The light, or the portal'); g.aim = { x: o.x, y: o.y, kind: 'story', other: door }; if (!idle(g)) return false;
+    if (S.part === 1) { g.dark = Math.min(1, (g.dark || 0) + dt * .8); o.sink = (o.sink || 0) + dt; p.y = Math.min(p.y + 20 * dt, o.y - 16); if (o.sink < FUEL.sink) return false; o.on = false; tell(g, S, story$1.HYDROS.down, 2); return false; }
+    const went = away$4(g, o) < FUEL.near, left = !went && door && Math.hypot(door.x - p.x, door.y - p.y) < FUEL.near; if (!went && !left) return false; const n = went ? 1 : -1; S.flags.beacon = went ? 'picked' : 'left'; S.rel('contact', went ? 2 : -1); S.rel('hero', n); S.rel('heroine', -n); g.portals.length = 0;
+    if (went) { const b = best(g); if (b) delete g[b.kind][b.id]; emit(g, 'burn', { x: p.x, y: p.y }); S.part = 1; } else tell(g, S, story$1.HYDROS.up, 2); return false;
+  }
+  const setup = {
+    // Whoever is killed once the pearl is in starts again from there, with the badges that the ship had.
+    enter(g, S) {
+      const L = g.lane, p = g.player; S.fuel ??= FUEL.most[S.flags.cousin === 'plugged' ? 1 : 0]; if (!S.from) return;
+      const x = X0 + S.from * TILE, by = x - L.x; L.x = x; p.x += by; while (L.next < data.SCRIPT.length && X0 + data.SCRIPT[L.next].at * TILE < x + g.view.w + 30) L.next++; if (S.badges) Object.assign(L, copy(S.badges));
+    },
+    back: () => [story$1.HYDROS.back1, story$1.HYDROS.back2, story$1.HYDROS.back3],
+    step(g, S) {
+      for (const e of g.events) { if (e.noted) continue; e.noted = true; if (e.type === 'boss') S.best = best({ ...g, ...g.lane?.kept })?.name || ''; if (e.type !== 'current' || g.lane?.done) continue; S.flags.swirl = true; if (S.fuel > 0) { S.fuel--; emit(g, 'shower', { n: S.fuel, noted: true }); } else strikeShip(g, 1, 'current'); }
+      if (g.lane?.done) S.fuel = 0; // the fight takes what was left
+      if (S.store && idle(g)) { S.store = false; S.badges = copy({ arms: g.lane.arms, gun: g.lane.gun, guard: g.lane.guard }); keep$1(g); }
+      if (S.at !== 'dropped' && g.dark) g.dark = 0;
+    },
+  };
+  const hydros = { A: way(steps$1, setup) };
+
+  // The chapters of the story, one after another: who plays each one, and what is left behind when it has been played.
+  // A chapter with two regions has two ways, A and B, and `S.ways` says which. 4.5 is Hydros Prime, between the fourth and the fifth.
+  // The list is made when it is asked for, because the chapters and the story know each other.
+  const book = () => ({ 1: one$1, 2: two, 3: three, 4: four, 4.5: hydros });
+  const last = () => Math.max(...Object.keys(book()));
+  const chapter = S => { const c = book()[S.chapter]; return c.step ? c : c[S.ways[S.chapter]] || c.A; };
+  // `path`: the regions of a chapter. `done`: how it is left if nothing goes undone, for whoever starts further on. `A`: which of the two ways.
+  const PAST = {
+    1: { path: () => ['threshold', 'hour'], done: S => { Object.assign(S.flags, { box: S.me, hask: true, dock: 'shuttle', named: true }); S.board('synthetic'); } },
+    2: { path: A => [A ? 'belt' : 'graveyard'], done: (S, A) => { Object.assign(S.flags, { lamp: 'left', deal: 'truth', echo: false }); for (const w of A ? ['kryx', 'kryllian', 'pilot'] : ['kryx', 'pilot', 'rift-spinner']) S.board(w); } },
+    3: { path: A => [A ? 'hive' : 'hollow'], done: (S, A) => { Object.assign(S.flags, A ? { hive: 'left' } : { crystal: 'left' }, { years: 'told', line3: false, away: 'kryx' }); for (const w of A ? ['bloomstrider', 'valerius'] : ['joric', 'celestiari']) S.board(w); } },
+    4: { path: () => ['storm'], done: S => { Object.assign(S.flags, { day: 2, petition: 'went', receipt: S.ways[2] === 'B' ? 'ivo' : 'hask', cousin: 'left', price: 'told', unsaid: 'left', line4: false, away: '' }); S.board('lisa-park'); S.rel('lisa-park', 3); } },
+    4.5: { path: () => ['slipstream:11'], done: S => { Object.assign(S.flags, { beacon: 'picked' }); S.meet('contact'); S.rel('contact', 2); } },
+  };
+  // Where a chapter starts, by its name.
+  const placeOf$1 = (n, way) => { const [id, theme] = PAST[n].path(way !== 'B')[0].split(':'); return theme ? [...data.THEMES, data.DEEP].find(t => t.id === theme).name : data.STAGES[data.STAGE[id]].name; };
+  const forks = n => PAST[n].path(true)[0] !== PAST[n].path(false)[0];
+
   // What Tikka sells in the story, and what has been bought there. It is written with the rest of what is kept between games (rules/hangar.js), and only the story reads it.
   const ADVANCED = Object.keys(data.WEAPONS).filter(id => data.WEAPONS[id].tier > 1);
   const BENCH_KEYS = ['tokens', ...Object.keys(data.BENCH).map(id => 'bench_' + id), ...ADVANCED.map(id => 'arm_' + id)];
@@ -2291,18 +2574,20 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   const SEED = 1427; // the map
   // Going back to a checkpoint costs credits: twice as many each time. It starts again in each region.
   const TOLL = n => 2 ** n;
-  const ALL = Object.keys(data.SHIPS), WAY = { belt: data.STAGE.belt, graveyard: data.STAGE.graveyard }, AGAIN = 6; // seconds before what follows them is on them again
+  const ALL = Object.keys(data.SHIPS), AGAIN = 6; // seconds before what follows them is on them again
   const GEAR = ['weapons', 'modules', 'evolved', 'fused', 'amps', 'power', 'spent', 'pending'], KEEP = ['level', 'xp', 'credits', 'cores', 'tier', 'time', 'away', 'kills', 'free', 'hope', 'secrets'];
   const FLOWN = ['rerolls', 'extras', 'steps', 'healed', 'dust', 'grit', 'secretTotal', 'revived', 'doom', 'woken', 'slain', 'crateWait', 'eventWait', 'pass', 'stay', 'over', 'fever', 'auto'];
   const TOLD = ['beacons', 'bossOf', 'missions', 'hold', 'want', 'still'], OWN = new Set(['mast', 'clearance']); // what goes with the story, and not with the ship
   const copy = o => JSON.parse(JSON.stringify(o)), some = (g, list) => Object.fromEntries(list.map(k => [k, g[k]]));
 
   // ── The way in ──
-  const pack = g => copy({ leg: g.here, tale: g.tale, gear: some(g, GEAR), ...some(g, KEEP) });
-  const routeTo = (S, leg) => S.chapter === 1 ? [data.STAGE.threshold, data.STAGE.hour].slice(0, (leg || 0) + 1) : [data.STAGE.threshold, data.STAGE.hour, WAY[S.route]];
+  // In a side stage the arsenal of the ship is asleep (rules/lane.js), and that is the one that is kept.
+  const pack = g => copy({ leg: g.here, tale: g.tale, gear: some({ ...g, ...g.lane?.kept }, GEAR), ...some(g, KEEP) });
+  const routeTo = (S, leg) => S.path.slice(0, (leg ?? (S.chapter === 1 ? 0 : 2)) + 1).map(id => data.STAGE[id.split(':')[0]]), themeOf = (S, leg) => S.path[leg]?.split(':')[1] || null;
+  // The region is made with the clock at zero, so what hunts them is counted from the time that they already have.
   function unpack(save, { perks = {}, reach = 0, bench } = {}) {
-    const tale = wake(save.tale), g = newGame({ seed: SEED, route: routeTo(tale, save.leg), perks, found: ALL, known: { reach }, tale }), p = supply(g, { bench }).player; g.from = g.head = 0;
-    if (save.gear) { Object.assign(g, copy(save.gear)); for (const k of KEEP) if (save[k] != null) g[k] = save[k]; const s = stats(g); p.hull = s.hull; p.charges = s.charges; }
+    const tale = wake(save.tale), g = newGame({ seed: SEED, route: routeTo(tale, save.leg), theme: themeOf(tale, save.leg), perks, found: ALL, known: { reach }, tale }), p = supply(g, { bench }).player; g.from = g.head = 0;
+    if (save.gear) { Object.assign(g, copy(save.gear)); for (const k of KEEP) if (save[k] != null) g[k] = save[k]; if (!g.slain) g.doom += g.time; const s = stats(g); p.hull = s.hull; p.charges = s.charges; }
     if (save.place) rebuild(g, copy(save)); if (save.gear) turnLeaf(g, 1); return g;
   }
   const keep$1 = g => { g.saved = pack(g); emit(g, 'saved'); };
@@ -2312,19 +2597,20 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   const ground = (w, leg) => { const out = new Uint8Array(REGION_W * MAP_H); for (let y = 0; y < MAP_H; y++) out.set(w.tiles.subarray(y * MAP_W + leg * REGION_W, y * MAP_W + (leg + 1) * REGION_W), y * REGION_W); return out; };
   function firstLook(g) { g.ground = ground(g.world, g.here); g.leaf = null; g.foes.forEach((f, i) => { f.nth = i; }); }
   // Nobody is saying anything that has to be heard to the end, and there is no fight with a boss.
-  const quiet = g => !g.ring && g.tale.at !== 'boss' && (!g.talk || g.talk.chat) && g.talks.every(t => t.scene.chat);
+  const quiet = g => !g.ring && !g.lane && g.tale.at !== 'boss' && (!g.talk || g.talk.chat) && g.talks.every(t => t.scene.chat);
   // Nothing starts right after a talk: first that it has ended is written down.
   const idle = g => !g.talk && !g.talks.length && !g.fold;
   // `g.leaf`: the story as it was at the last quiet moment. Whoever leaves in the middle of a talk finds it from its beginning, with the ship where it was.
   function turnLeaf(g, dt) {
-    g.leafWait = (g.leafWait || 0) - dt; const was = g.leaf?.tale.at, now = g.tale.at; if (!quiet(g) || was === now && g.leafWait > 0 && !g.fold) return; g.leafWait = .5; g.fold = false; const h = g.hauler;
+    if (g.lane) { g.fold = false; return; }
+    g.leafWait = (g.leafWait || 0) - dt; const step = S => S && S.at + (S.part || ''), was = step(g.leaf?.tale), now = step(g.tale); if (!quiet(g) || was === now && g.leafWait > 0 && !g.fold) return; g.leafWait = .5; g.fold = false; const h = g.hauler;
     g.leaf = copy({ tale: g.tale, ...some(g, TOLD), places: g.places, portals: g.portals, hauler: h && { ...h, map: null, version: -1, wait: 0 }, items: g.items.filter(o => OWN.has(o.kind)) });
     // What has been heard or decided is not asked again: a step of the story goes with the last checkpoint, wherever that is.
     const c = was && was !== now && g.saved?.check; if (c && c.leg === g.here) { g.saved.check = { ...snap(g), at: c.at }; emit(g, 'saved'); }
   }
   // The whole moment, or null when there is nothing to keep yet.
   function snap(g) {
-    const L = g.leaf, w = g.world, leg = g.here, p = g.player; if (!L || g.saved?.leg !== leg || g.state !== 'play' && g.state !== 'talk') return null;
+    const L = g.leaf, w = g.world, leg = g.here, p = g.player; if (!L || g.lane || g.saved?.leg !== leg || g.state !== 'play' && g.state !== 'talk') return null;
     const now = ground(w, leg), cover = new Set((g.cover?.list || []).flatMap(s => s.tiles)), cells = [], X0 = leg * REGION_W; for (let i = 0; i < now.length; i++) if (now[i] !== g.ground[i] && !cover.has(Math.floor(i / REGION_W) * MAP_W + X0 + i % REGION_W)) cells.push(i, now[i]);
     const own = o => OWN.has(o.kind), round = n => Math.round(n * 10) / 10;
     return copy({
@@ -2338,7 +2624,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   }
   // Over a region just made, all that had been done in it.
   function rebuild(g, q) {
-    const w = g.world, leg = g.here, P = q.place, p = g.player, X0 = leg * REGION_W; g.tale = wake(q.tale); Object.assign(g, q.told, q.flown, { talks: [], talk: null, ring: null, places: P.places, portals: P.portals, hauler: P.hauler, scent: q.scent });
+    const w = g.world, leg = g.here, P = q.place, p = g.player, X0 = leg * REGION_W; g.tale = wake(q.tale); g.tale.said = false; Object.assign(g, q.told, q.flown, { talks: [], talk: null, ring: null, places: P.places, portals: P.portals, hauler: P.hauler, scent: q.scent });
     w.secrets.filter(s => s.region === leg).forEach((s, i) => { const [n, sounded] = P.rooms[i] || [0, []]; for (let k = 0; k < n; k++) uncover(g, s, k); s.rooms.forEach((r, k) => { r.sounded = !!sounded[k]; }); });
     for (let k = 0; k < P.cells.length; k += 2) w.tiles[Math.floor(P.cells[k] / REGION_W) * MAP_W + X0 + P.cells[k] % REGION_W] = P.cells[k + 1];
     for (const d of w.doors) if (d.region === leg && P.open.includes(d.id)) { d.open = false; unlock(w, d); d.u = 1; }
@@ -2351,11 +2637,11 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   // What going back to the last checkpoint costs, and what there is to pay with. Credits are never lost: neither those that have been found since then, nor those of a purchase that is undone.
   function toll$1(g) { const c = g.saved?.check; if (!c || c.leg !== g.here) return null; const cost = TOLL(g.tale.paid || 0), purse = Math.max(g.credits, c.credits); return { cost, purse, can: purse >= cost }; }
   // It is 14:27 again. Only those who are awake remember, and one of them says so.
-  function again$1(save, how) { save.tale.deaths++; const g = unpack(save, how); if (g.here !== 1) (g.tale.chapter === 1 ? one$1 : two).back(g, g.tale); return g; }
+  function again$1(save, how) { save.tale.deaths++; const g = unpack(save, how); if (g.here !== 1) chapter(g.tale).back(g, g.tale); return g; }
   function fallBack(g, how) {
-    const q = g.saved, t = toll$1(g), S = g.tale; q.spot = null; let next;
-    if (t?.can) { const c = q.check; c.credits = t.purse - t.cost; c.at.hull = c.at.charges = null; Object.assign(c.tale, { paid: (S.paid || 0) + 1, deaths: S.deaths + 1, visits: S.visits }); next = again$1(copy({ ...c, tale: { ...c.tale, deaths: S.deaths } }), how); }
-    else { q.check = null; q.credits = Math.max(q.credits, g.credits); q.tale.deaths = S.deaths + 1; q.tale.visits = S.visits; next = again$1(copy({ ...q, tale: { ...q.tale, deaths: S.deaths } }), how); }
+    const q = g.saved, t = toll$1(g), S = g.tale, P = S.past, p = g.player; q.spot = null; let next; if (P && S.flags.day !== 2) (P.falls ||= []).push([Math.round(p.x), Math.round(p.y)]); // the first of two equal days: somebody will remember it
+    if (t?.can) { const c = q.check; c.credits = t.purse - t.cost; c.at.hull = c.at.charges = null; Object.assign(c.tale, { paid: (S.paid || 0) + 1, deaths: S.deaths + 1, visits: S.visits, past: P }); next = again$1(copy({ ...c, tale: { ...c.tale, deaths: S.deaths } }), how); }
+    else { q.check = null; q.credits = Math.max(q.credits, g.credits); q.tale.deaths = S.deaths + 1; q.tale.visits = S.visits; q.tale.past = P; next = again$1(copy({ ...q, tale: { ...q.tale, deaths: S.deaths } }), how); }
     q.leg ??= next.here; next.saved = q; return next;
   }
   // Whoever left comes back to the same point.
@@ -2409,83 +2695,34 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
     },
     dark(g, S, dt) {
       const q = g.places; if (q.dark == null) return; q.dark += dt; g.noise = 0; g.dark = S.at === 'dark' ? 1 : Math.max(0, (g.dark || 0) - dt * .7);
-      if (S.at === 'dark' && q.dark > QUIET) { S.at = 'after'; emit(g, 'hum'); S.wait = 2.4; } else if (S.at === 'after' && !S.wait) { S.at = 'talk'; say(g, story$1.ONE.after); say(g, story$1.ONE.contact, () => { g.still = false; S.at = 'choose'; doorway(g, data.STAGE.belt, -7, { call: 'miner' }); doorway(g, data.STAGE.graveyard, 7, { call: 'buoy' }); emit(g, 'open'); }); } else if (S.at === 'choose' && idle(g)) { S.at = 'way'; say(g, story$1.ONE.calls); }
+      if (S.at === 'dark' && q.dark > QUIET) { S.at = 'after'; emit(g, 'hum'); S.wait = 2.4; } else if (S.at === 'after' && !S.wait) { S.at = 'talk'; say(g, story$1.ONE.after); say(g, story$1.ONE.contact, () => { g.still = false; S.at = 'choose'; doorway(g, data.STAGE.belt, -7, { chap: 2, way: 'A', call: 'miner' }); doorway(g, data.STAGE.graveyard, 7, { chap: 2, way: 'B', call: 'buoy' }); emit(g, 'open'); }); } else if (S.at === 'choose' && idle(g)) { S.at = 'way'; say(g, story$1.ONE.calls); }
       g.goal = S.at === 'choose' || S.at === 'way' ? lang.tr('Choose a portal') : '';
     },
   };
 
-  // Chapter Two, Dead Reckoning: the same scenes by two ways. `S.route` says which: 'belt', the miners, or 'graveyard', the buoy.
-  // Three stops: those who sleep, the lamp and the deal. Then the boss, the table and an echo.
-  const SLEEPERS = [63, 141], LAMP = [104, 48];
-  // `lamp.need`: seconds of the ship's own fire on it, almost in a row, once everybody has said what they think. It is not an enemy: nothing aims at it.
-  const WAKING = { reach: 120, time: 17, noise: 1.9 }, BEACON = { reach: 430, near: 330, far: 620, need: 3.2, r: 46 }, HUNTER = 15 * 60, LATER = 150;
-  const STILL = ['commerce', 'mercy', 'scrap', 'loco', 'ark', 'bulwark', 'tempest', 'cryos', 'seraph', 'ironbore'];
-  // Free water near a place that the ship can reach.
-  function clear$1(g, x, y, map, w = 62, h = 30) { for (let i = 0; i < 260; i++) { const a = i * 2.4, d = i * 2.6, px = x + Math.cos(a) * d, py = y + Math.sin(a) * d, tx = Math.floor(px / TILE) - map.x0, ty = Math.floor(py / TILE) - map.y0; if (tx > 1 && ty > 1 && tx < map.W - 1 && ty < map.H - 1 && map.dist[ty * map.W + tx] > 0 && !boxHits(g.world, px, py, w, h)) return { x: px, y: py }; } return null; }
-  const two = {
-    enter(g, S) {
-      const A = S.route === 'belt'; S.min = S.cap = HOUR; g.want = A ? 'quebranta' : 'almirante'; const p = g.player, map = flow(g.world, Math.floor(p.x / TILE), Math.floor(p.y / TILE), REGION_W, MAP_H), spot = (x, y, w, h) => { const q = at(g, x, y); return clear$1(g, q.x, q.y, map, w, h) || q; };
-      // It follows them, fifteen minutes behind: more if the dock was left at once.
-      g.slain = false; g.woken = false; g.doom = g.time + HUNTER + (S.flags.dock === 'neither' ? LATER : 0);
-      const nine = S.flags.dock !== 'shuttle', more = S.flags.dock !== 'repeater', hulls = [], put = (x, y, o) => { const q = clear$1(g, ...Object.values(at(g, x, y)), map); if (q && !hulls.some(h => Math.hypot(h.x - q.x, h.y - q.y) < 150)) hulls.push({ ...q, seed: hulls.length * 1.3, ...o }); };
-      if (nine) put(30, 84, { ship: 'nine' }); const list = [[36, 70], [26, 100], [48, 122], [44, 96], [84, 126], [90, 88], [120, 70], [128, 100], [60, 60], [76, 104]]; (more ? list : list.slice(0, 3)).forEach(([x, y], i) => put(x, y, { ship: STILL[i % STILL.length], back: i % 3 === 1 }));
-      const lamp = spot(...LAMP, 96, 62), crowd = []; for (let i = 0; i < 26 && crowd.length < 13; i++) { const a = i * 2.4, d = 120 + i * 13, x = lamp.x + Math.cos(a) * d * 1.35, y = lamp.y + Math.sin(a) * d * .8; if (!boxHits(g.world, x, y, 30, 12) && !crowd.some(q => Math.hypot(q.x - x, q.y - y) < 74)) crowd.push({ x, y, ship: STILL[(i * 7) % STILL.length], seed: i * .9, vx: Math.cos(a), vy: Math.sin(a) * .7, gone: 0 }); }
-      g.places = { hulls, sleepers: { ...spot(...SLEEPERS, 60, 34), charge: 0 }, lamp: { ...lamp, hurt: 0, on: true, t: 0, crowd, voice: 0 }, launch: null };
-      if (S.at === 'fly') { S.wait = 6; return; }
-      S.at = 'debt'; say(g, story$1.TWO.debt, () => { S.at = 'fly'; S.wait = A ? 2.5 : 9; S.flags.said = false; keep$1(g); });
-    },
-    back(g, S) { const extra = S.aboard.filter(w => 'back' + w in story$1.TWO), n = (S.deaths - 1) % (3 + extra.length); say(g, story$1.TWO[n < 3 ? 'back' + (n + 1) : 'back' + extra[n - 3]]); },
-    step(g, S, dt) {
-      const A = S.route === 'belt', { sleepers: q, lamp: L, hulls, launch } = g.places, idle$1 = idle(g), to = (o, goal) => { g.aim = { x: o.x, y: o.y, kind: 'story' }; g.goal = goal; }; g.aim = null; g.goal = ''; L.t += dt;
-      if (S.at === 'fly' || S.at === 'waking') {
-        if (!S.flags.said && !S.wait && idle$1) { S.flags.said = true; say(g, A ? story$1.TWO.rocks : story$1.TWO.corvane); }
-        else if (S.flags.said && !S.flags.hulls && idle$1 && hulls.some(h => away$4(g, h) < 260)) { S.flags.hulls = true; say(g, story$1.TWO.hulls); }
-        const d = away$4(g, q); to(q, lang.tr('Follow the beacon')); if (S.at === 'fly' && d < 400 && idle$1) { S.at = 'waking'; S.flags.said = true; say(g, story$1.TWO.found); }
-        // Fourteen takes its time, and the noise brings everyone.
-        if (S.at === 'waking') { q.near = d < WAKING.reach; if (q.near) { q.charge = Math.min(1, q.charge + dt / WAKING.time); g.noise = WAKING.noise; } g.goal = q.charge ? lang.tr('Waking them {n}%', { n: Math.floor(q.charge * 100) }) : lang.tr('Stay close to them'); if (q.charge >= 1 && idle$1) { q.open = true; q.near = false; stepDone(g, q.x, q.y, 1); S.at = 'awake'; say(g, story$1.TWO.awake, () => { S.at = 'day'; S.wait = 6; }); } }
-      } else if (S.at === 'day' || S.at === 'crate') {
-        to(L, lang.tr('Follow the light')); if (away$4(g, L) < BEACON.reach + 160) S.wait = Math.min(S.wait, .3); if (!S.wait && idle$1) { const day = S.at === 'day'; S.at = 'said'; say(g, day ? story$1.TWO.day : story$1.TWO.crate, () => { S.at = day ? 'crate' : 'lamp'; S.wait = day ? 9 : 0; }); }
-      } else if (S.at === 'said') to(L, lang.tr('Follow the light')); else if (S.at === 'lamp') this.lamp(g, S, dt, L, idle$1, to);
-      else if (S.at === 'deal') {
-        if (A && !launch && S.wait < 3) { const p = g.player, [x, y] = edge(g, 'crate') || [p.x + p.dir * g.view.w, p.y]; g.places.launch = { x, y, dir: Math.sign(p.x - x) || 1, t: 0, pod: true }; }
-        if (!S.wait && idle$1 && (!launch || away$4(g, launch) < 170)) { S.at = 'dealing'; say(g, story$1.TWO.deal, () => { S.at = 'arena'; g.beacons[2] = 3; emit(g, 'beacon', { x: g.player.x, y: g.player.y, count: 3, mission: 'story' }); if (g.places.launch) Object.assign(g.places.launch, { leaving: true, pod: S.flags.deal === 'silence' }); }); }
-      } else if (S.at === 'arena') { g.goal = lang.tr('Go to the end of the region'); if (inside$2(g) && idle$1) { S.at = 'before'; say(g, story$1.TWO.before, () => { S.at = 'ready'; }); } }
-      else if (S.at === 'ready') { g.goal = lang.tr('Go to the end of the region'); if (inside$2(g) && idle$1) { g.hold = false; S.at = 'boss'; } }
-      else if (S.at === 'boss' && g.bossOf[2] === 2 && !boss(g)) { S.at = 'after'; S.wait = 1.2; if (!g.beast) g.slain = true; }
-      else if (S.at === 'after' && !S.wait) { S.at = 'table'; say(g, story$1.TWO.fallen); say(g, story$1.TWO.table); say(g, story$1.TWO.echo, () => { S.at = 'ahead'; doorway(g, data.STAGE.hive, -10, { end: 'hive', call: 'carrier' }); doorway(g, data.STAGE.hollow, 10, { end: 'hollow', call: 'cutter' }); emit(g, 'open'); }); }
-      else if (S.at === 'ahead' && idle$1) { S.at = 'way'; say(g, story$1.TWO.ahead); }
-      if (S.at === 'ahead' || S.at === 'way') g.goal = lang.tr('Choose a portal'); if (['after', 'ahead', 'way'].includes(S.at)) g.noise = .3;
-      if (launch) sail(g, launch, dt); if (!L.on) for (const o of L.crowd) { o.gone += dt; o.x += o.vx * dt * (8 + o.gone * 2); o.y += o.vy * dt * (8 + o.gone * 2); }
-    },
-    // It is decided flying: the ship shoots at it, or goes past.
-    lamp(g, S, dt, L, idle, to) {
-      const d = away$4(g, L), p = g.player; to(L, lang.tr('Follow the light')); if (!S.flags.heardLamp) { if (d < BEACON.reach && idle) { S.flags.heardLamp = true; say(g, story$1.TWO.lamp); } return; }
-      if (d < BEACON.near) L.met = true; L.voice += dt; if (idle && d < BEACON.far && L.voice > 11) { L.voice = 0; say(g, { chat: true, lines: [story$1.TWO.lamp.lines[0]] }); }
-      const hit = !g.talk && (g.shots.some(q => Math.hypot(q.x - L.x, q.y - L.y) < BEACON.r) || g.beams.some(b => { const dir = p.dir * (b.back || 1), e = (L.x - p.x) * dir; return e > 0 && e < b.len + BEACON.r && Math.abs(L.y - p.y) < BEACON.r + b.width / 2; }));
-      if (hit) for (const q of g.shots) if (Math.hypot(q.x - L.x, q.y - L.y) < BEACON.r * .7) { q.gone = true; emit(g, 'spark', { x: q.x, y: q.y }); } if (hit) L.sore = .3; L.sore = Math.max(0, (L.sore || 0) - dt); L.hurt = L.sore ? L.hurt + dt : Math.max(0, L.hurt - dt * .5);
-      const broken = L.hurt >= BEACON.need, left = !broken && L.met && d > BEACON.far && idle; if (!broken && !left) return; if (broken) { L.on = false; hang$1(g); g.talks.length = 0; emit(g, 'boom', { x: L.x, y: L.y, r: 60, kind: 'cargo' }); emit(g, 'lampout', { x: L.x, y: L.y }); }
-      // Whoever wanted it, and whoever did not.
-      const k = broken ? 1 : -1, [breaks, leaves] = S.route === 'belt' ? ['kryllian', 'kryx'] : ['pilot', 'rift-spinner']; S.flags.lamp = broken ? 'broken' : 'left'; S.rel('heroine', k); S.rel('hero', -k); S.rel(breaks, k); S.rel(leaves, -k);
-      stepDone(g, L.x, L.y, 2); S.at = 'result'; say(g, broken ? story$1.TWO.broken : story$1.TWO.left, () => { S.at = 'deal'; S.wait = 8; });
-    },
-  };
-  // The launch, with a white sheet on its aerial: it comes to the ship, waits, and goes.
-  function sail(g, o, dt) { const p = g.player; o.t += dt; if (o.leaving) { o.out = (o.out || 0) + dt; o.x += o.dir * -1 * (60 + o.out * 90) * dt; if (o.out > 9) g.places.launch = null; return; } const d = Math.hypot(p.x - o.x, p.y - o.y); if (d > 120) { const v = Math.min(210, 60 + d * .6), way = d > 200 && g.flow && downhill(g.flow, o.x, o.y) || [(p.x - o.x) / d, (p.y - o.y) / d]; o.x += way[0] * v * dt; o.y += way[1] * v * dt; } o.dir = Math.sign(p.x - o.x) || o.dir; }
-
   // What the crew say about what is going on, in flight (src/story/flight.js). One line now and then, never over a talk, a call or a boss.
-  // Three speak in each region: the other of the two, and two more. Each thing has three lines: the first two take turns, and the third comes once in a chapter from each one, never the first time, and only from who gets on with the player.
+  // Three speak in each region: the other of the two, and two more, the last ones to come aboard; whoever has shut themselves away says nothing. Each thing has three lines: the first two take turns, and the third comes once in a chapter from each one, never the first time, and only from who gets on with the player.
   const CHAT = { gap: 30, more: 9, first: 5, close: 28, spree: 26, kills: 11, low: .3, idle: 26, near: 420, trust: 2, silent: -3, again: 95 };
   const DRAMA = ['low', 'secret', 'power', 'hull', 'gain'];
-  function voices(S) { const rest = S.aboard.filter(w => !story$1.TWINS.includes(w)).slice(-2); return [story$1.other(S.me), ...rest].filter(w => (S.ties[w] || 0) > CHAT.silent); }
-  const table = (S, who) => S.chapter === 1 && who === 'synthetic' ? story$1.FLIGHT.unit : story$1.FLIGHT[who];
+  function voices(S) { const rest = S.aboard.filter(w => !story$1.TWINS.includes(w) && S.flags.away !== w).slice(-2); return [story$1.other(S.me), ...rest].filter(w => (S.ties[w] || 0) > CHAT.silent); }
+  // What there is to see in each chapter from the third on, by its name in flight-places.js, and when it is a moment to say it.
+  const SIGHTS = {
+    '3A': [['hive', (g, S) => ['waking', 'system'].includes(S.at)]], '3B': [['voices', (g, S) => ['waking', 'system'].includes(S.at)]], '4A': [['clock', (g, S) => S.flags.day !== 2 && S.min > 7 * 60 && S.min < 13 * 60], ['again', (g, S) => S.flags.day === 2 && S.min > 7 * 60]],
+    '4.5A': [['current', g => g.events.some(e => e.type === 'current')], ['empty', (g, S) => S.flags.meter && S.fuel === 0 && !g.lane?.done]], '5A': [['classified', (g, S) => S.at !== 'arrive']], '5B': [['knock', (g, S) => S.at !== 'arrive']],
+    '6A': [['announced', (g, S) => S.at !== 'arrive']], '6B': [['button', (g, S) => S.at !== 'arrive' && !S.flags.capsule]], '7A': [['hushed', (g, S) => !!S.flags.fight], ['inside', (g, S) => !S.flags.fight]], '8A': [['net', () => true], ['parcel', (g, S) => S.at === 'corridor']],
+  };
+  const table = (S, who) => S.chapter === 1 && who === 'synthetic' ? story$1.FLIGHT.unit : story$1.FLIGHT[who], said = (S, who, key) => story$1.PLACES[key]?.[who] || table(S, who)?.[key];
+  // About the place itself, it is the family who speaks, whoever came aboard last; and Lisa, who has days for the first time.
+  const speakers = (S, key) => story$1.PLACES[key] ? [story$1.other(S.me), 'synthetic', 'lisa-park'].filter(w => (S.has(w) || w === story$1.other(S.me)) && S.flags.away !== w && (S.ties[w] || 0) > CHAT.silent) : voices(S);
   // Which of its three lines it is this time.
   function choose(S, who, key, roll) {
-    const list = table(S, who)?.[key]; if (!list) return null; const id = `${S.chapter}:${who}`, at = `${id}:${key}`, n = S.used[at] || 0, open = n > 0 && !S.used[id] && (who === story$1.other(S.me) || (S.ties[who] || 0) >= CHAT.trust);
+    const list = said(S, who, key)?.map((l, i, all) => l[2] && !S.has(l[2]) ? all[0] : l); if (!list) return null; const id = `${S.chapter}:${who}`, at = `${id}:${key}`, n = S.used[at] || 0, open = n > 0 && !S.used[id] && (who === story$1.other(S.me) || (S.ties[who] || 0) >= CHAT.trust);
     S.used[at] = n + 1; if (open && (n > 1 || roll < .4)) { S.used[id] = 1; return list[2]; } S.used[at + '?'] ??= +(roll > .55); return list[(S.used[at + '?'] + n) % 2];
   }
   // What has just happened, by its name in the tables.
   function heard(g, C, S) {
     const out = new Set(); for (const e of g.events) { if (e.type === 'hull') out.add('hit'); if (e.type === 'crash') out.add('wall'); if (e.type === 'nova') out.add('power'); if (e.type === 'uncover') out.add('secret'); if (e.type === 'shut') out.add('door'); if (e.type === 'item' && ['chest', 'relic', 'jewel', 'module'].includes(e.kind) || e.type === 'evolve') out.add('gain'); if (e.type === 'item' && e.kind === 'repair') out.add('heal'); }
+    for (const [key, when] of S.chapter > 2 && SIGHTS[S.chapter + (S.ways[S.chapter] || 'A')] || []) if (when(g, S)) out.add(key);
     const p = g.player; if (!C.met && g.foes.some(f => !f.gone && f.kind !== 'crate' && Math.hypot(f.x - p.x, f.y - p.y) < CHAT.near)) { C.met = true; out.add('enemy'); }
     if (g.kills >= CHAT.kills && !C.clear) { C.clear = true; if (S.chapter === 1) out.add('clear'); }
     return out;
@@ -2500,28 +2737,31 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
     // The ship never stops: going round the same place is what counts.
     if (!C.spot || Math.hypot(p.x - C.spot.x, p.y - C.spot.y) > 330 || g.kills > C.spot.kills + 25) C.spot = { x: p.x, y: p.y, t: 0, kills: g.kills }; else if ((C.spot.t += dt) > CHAT.idle) { C.spot = null; now.add('idle'); }
     if (S.chapter === 2) { const q = g.places; if (S.route === 'belt' && !C.canyon && S.at !== 'debt' && solid(g, p.x, p.y - 74) && solid(g, p.x, p.y + 74) && solid(g, p.x + p.dir * 90, p.y - 82)) { C.canyon = true; now.add('canyon'); } if (S.route === 'graveyard' && !C.named && S.flags.hulls && q.hulls?.some(h => Math.hypot(h.x - p.x, h.y - p.y) < 150)) { C.named = true; now.add('named'); } if (!C.light && q.lamp?.on && !S.flags.heardLamp && ['day', 'crate', 'lamp'].includes(S.at) && Math.hypot(q.lamp.x - p.x, q.lamp.y - p.y) < 1000) { C.light = true; now.add('light'); } }
-    const busy = g.talk || g.talks.length || g.ring || g.still || boss(g) || ['ready', 'fallen', 'falling', 'open', 'dark', 'gate', 'waking', 'dealing', 'surrender', 'before'].includes(S.at); if (busy) { C.quiet = Math.max(C.quiet, 6); if (busy !== true && boss(g)) C.quiet = CHAT.gap; return; } if (C.quiet > 0) return;
-    // A quiet while: the two of them, once in each run.
-    if (!now.size) { if (S.chapter === 1 && !C.duo && C.quiet < -14) { C.duo = true; const list = story$1.DUOS[story$1.other(S.me)]; say(g, { chat: true, lines: list[(S.deaths + Math.floor(g.rng() * list.length)) % list.length] }); C.quiet = CHAT.gap; } return; }
+    const busy = g.talk || g.talks.length || g.ring || g.still || boss(g) || S.chapter < 3 && ['ready', 'fallen', 'falling', 'open', 'dark', 'gate', 'waking', 'dealing', 'surrender', 'before'].includes(S.at) || !!chapter(S).busy?.(S); if (busy) { C.quiet = Math.max(C.quiet, 6); if (busy !== true && boss(g)) C.quiet = CHAT.gap; return; } if (C.quiet > 0) return;
     const keys = [...now].sort((a, b) => (DRAMA.indexOf(b) + 1 || 0) - (DRAMA.indexOf(a) + 1 || 0));
-    for (const key of keys) { if (key === 'miss' && g.rng() < .6 || C.said[key] > g.time - CHAT.again) continue; const who = voices(S).filter(w => table(S, w)?.[key]), pool = who.filter(w => w !== C.last), w = (pool.length ? pool : who)[Math.floor(g.rng() * (pool.length || who.length))]; if (!w) continue; const line = choose(S, w, key, g.rng()); if (!line) continue; C.last = w; C.said[key] = g.time; C.quiet = CHAT.gap + g.rng() * CHAT.more; say(g, { chat: true, lines: [[w, ...line]] }); return; }
+    for (const key of keys) { if (key === 'miss' && g.rng() < .6 || C.said[key] > g.time - CHAT.again) continue; const who = speakers(S, key).filter(w => said(S, w, key)), pool = who.filter(w => w !== C.last), w = (pool.length ? pool : who)[Math.floor(g.rng() * (pool.length || who.length))]; if (!w) continue; const line = choose(S, w, key, g.rng()); if (!line) continue; C.last = w; C.said[key] = g.time; C.quiet = CHAT.gap + g.rng() * CHAT.more; say(g, { chat: true, lines: [[w, ...line]] }); return; }
+    // A quiet while, once in each run: the two of them in the first chapter, and from the third on whoever has something to say to somebody else.
+    if (C.duo || C.quiet > -14) return; C.duo = true; C.quiet = CHAT.gap;
+    if (S.chapter === 1) { const list = story$1.DUOS[story$1.other(S.me)]; say(g, { chat: true, lines: list[(S.deaths + Math.floor(g.rng() * list.length)) % list.length] }); return; }
+    if (S.chapter < 3) return; if (S.chapter > 4 && S.chapter !== 4.5 && S.has('lisa-park') && !S.used.star) { S.used.star = 1; say(g, { chat: true, lines: story$1.STAR }); return; }
+    const free = story$1.AMONG.filter((l, i) => !S.used['among' + i] && l.every(([w]) => w === 'contact' || S.has(w) && S.flags.away !== w && (S.ties[w] || 0) > CHAT.silent)); if (!free.length) return; const l = free[Math.floor(g.rng() * free.length)]; S.used['among' + story$1.AMONG.indexOf(l)] = 1; say(g, { chat: true, lines: l });
   }
 
   // The checkpoints of the story: a pylon on the ground, dark until the ship goes to it. The last one that has been touched is where it comes back to (rules/tale-save.js).
   // Where they stand, more or less, in tiles of the region: on the ways that everybody takes, and one before the hall of the boss.
-  const POSTS = { threshold: [[50, 82], [112, 52], [86, 112], [154, 80]], belt: [[80, 82], [92, 142], [126, 50], [156, 80]], graveyard: [[80, 82], [92, 142], [126, 50], [156, 80]] };
+  const USUAL = [[80, 82], [92, 142], [126, 50], [156, 80]], POSTS = { threshold: [[50, 82], [112, 52], [86, 112], [154, 80]], hour: null };
   const POST = { half: 21, wide: 46, tall: 130, far: 190, clear: 100 };
   // A flat piece of ground under a point, that the ship can reach, away from the turrets. The scenery makes room for it.
   function seat(g, map, tx, ty) {
-    const w = g.world, X0 = g.here * REGION_W, at = (x, y) => w.tiles[y * MAP_W + X0 + x], guns = w.marks.filter(m => m.region === g.here && !['credit', 'beacon'].includes(m.kind)), doors = w.doors.filter(d => d.region === g.here);
+    const w = g.world, X0 = g.here * REGION_W, at = (x, y) => w.tiles[y * MAP_W + X0 + x], guns = w.marks.filter(m => m.region === g.here && !['credit', 'beacon'].includes(m.kind)), doors = w.doors.filter(d => d.region === g.here), stands = Object.values(g.places || {}).filter(o => o?.base);
     for (let i = 0; i < 50; i++) {
       const x = tx + (i % 2 ? 1 : -1) * Math.ceil(i / 2); let y = ty; if (at(x, y)) continue; while (y < MAP_H - 2 && !at(x, y)) y++; const px = (X0 + x + .5) * TILE, py = y * TILE; let good = y - ty < 26;
       for (let k = -1; k < 2 && good; k++) { good = at(x + k, y) === SOLID && at(x + k, y + 1) === SOLID; for (let j = 1; j < 6 && good; j++) good = !at(x + k, y - j); }
-      good &&= map.dist[(y - 3 - map.y0) * map.W + X0 + x - map.x0] > 0 && !guns.some(m => Math.hypot(m.x - px, m.y - py) < POST.clear) && !doors.some(d => Math.hypot(d.x - px, d.y - py) < 76) && !w.traps.some(t => Math.abs(t.x - px) < 40 && t.y0 < py && t.y1 > py - 90); if (good) return { x: px, y: py - POST.half };
+      good &&= map.dist[(y - 3 - map.y0) * map.W + X0 + x - map.x0] > 0 && !guns.some(m => Math.hypot(m.x - px, m.y - py) < POST.clear) && !doors.some(d => Math.hypot(d.x - px, d.y - py) < 76) && !stands.some(o => Math.abs(o.x - px) < 74 && Math.abs(o.base - py) < 90) && !w.traps.some(t => Math.abs(t.x - px) < 40 && t.y0 < py && t.y1 > py - 90); if (good) return { x: px, y: py - POST.half };
     } return null;
   }
   function setPosts(g) {
-    const list = POSTS[data.STAGES[g.route[g.here]].id]; if (!list) return; const p = g.player, map = flow(g.world, Math.floor(p.x / TILE), MID, REGION_W, MAP_H);
+    const { id, room } = data.STAGES[g.route[g.here]], list = id in POSTS ? POSTS[id] : room ? null : USUAL; if (!list) return; const p = g.player, map = flow(g.world, Math.floor(p.x / TILE), MID, REGION_W, MAP_H);
     for (const [x, y] of list) { const at = seat(g, map, x, y); if (!at) continue; g.items.push({ ...at, kind: 'post', region: g.here, t: 0, still: true }); g.world.decor[g.here] = g.world.decor[g.here].filter(d => d.far || !d.side || Math.abs(d.x - at.x) > 52 || Math.abs(d.y - at.y) > 90 || d.side < 0 && d.y < at.y - 70); }
   }
   // Touched on the way past, by the pylon or by the light over it. The same one counts again once the ship has been away.
@@ -2543,19 +2783,27 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
     has(who) { return this.aboard.includes(who); },
     // Whoever comes aboard is seen in colour from then on, and shows how they get on with the player.
     board(who) { if (!this.has(who)) this.aboard.push(who); this.meet(who); },
+    leave(who) { this.aboard = this.aboard.filter(w => w !== who); },
     meet(who) { if (!(who in this.ties)) this.ties[who] = 0; },
+    // Everybody but the player, and but those in `but`.
+    all(n, but = []) { for (const w of this.aboard) if (w !== this.me && !but.includes(w)) this.rel(w, n); },
     rel(who, n) { if (who === this.me) return; this.ties[who] = clamp((this.ties[who] || 0) + n, -TIES, TIES); },
   };
-  const wake = data => Object.assign(Object.create(VERBS), JSON.parse(JSON.stringify(data)));
-  const newTale = (me, name) => wake({ me, names: { ...story$1.DEFAULT_NAME, [me]: name || story$1.DEFAULT_NAME[me] }, chapter: 1, route: null, at: 'dock', flags: {}, ties: { [story$1.other(me)]: 0 }, aboard: [...story$1.TWINS], heard: [], log: [], missed: false, min: HOUR - 25, cap: HOUR - 16, used: {}, deaths: 0, paid: 0, earned: 0, wait: 0, visits: {} });
+  // `ways`: by which of its two regions each chapter was taken, 'A' or 'B'. `path`: the regions of the run, one for each leg, with the theme after a colon when it has one. A story kept before 0.68.0 has neither.
+  const wake = data => { const S = Object.assign(Object.create(VERBS), JSON.parse(JSON.stringify(data))); S.ways ||= S.route ? { 2: S.route === 'belt' ? 'A' : 'B' } : {}; S.path ||= ['threshold', 'hour', ...S.route ? [S.route] : []]; return S; };
+  const newTale = (me, name) => wake({ me, names: { ...story$1.DEFAULT_NAME, [me]: name || story$1.DEFAULT_NAME[me] }, chapter: 1, route: null, at: 'dock', flags: {}, ties: { [story$1.other(me)]: 0 }, aboard: [...story$1.TWINS], heard: [], log: [], missed: false, min: HOUR - 25, cap: HOUR - 16, used: {}, deaths: 0, paid: 0, earned: 0, wait: 0, visits: {}, ways: {}, path: ['threshold'] });
 
   // ── From nothing, from what was saved, or straight to a chapter ──
   const story = (me, name, how) => Object.assign(unpack({ tale: newTale(me, name) }, how), { credits: PURSE });
-  // Chapter two without having played the first: what a ship would carry by then, and what was done, as if nothing had been left undone.
-  function skipTo(route, me, name, { perks = {}, reach = 0, bench } = {}, flags = { box: me, hask: true, dock: 'shuttle' }) {
-    const S = newTale(me, name); Object.assign(S, { chapter: 2, route, at: 'debt', min: HOUR, cap: HOUR, flags }); S.board('synthetic'); const level = 16, g = unpack({ tale: S }, { perks, reach, bench });
-    equip(g, { ...NOTHING(), ...draft({ ...PLAN(), level, depth: 1 }, { seed: SEED, perks }) }); Object.assign(g, { level, time: 420, credits: 60, pending: [] }); g.tier = Math.max(g.tier, 2); const s = stats(g); g.player.hull = s.hull; g.player.charges = s.charges; return g;
+  // Any chapter without having played those before it: what a ship would carry by then, and what was done, as if nothing had been left undone (`PAST`). Those before it go by the same way, A or B.
+  function skipTo(n, way, me, name, { perks = {}, reach = 0, bench } = {}, more = {}) {
+    const S = newTale(me, name), list = Object.keys(PAST).map(Number).filter(c => c < n).sort((a, b) => a - b), A = way !== 'B'; S.path = ['threshold', 'hour'];
+    for (const c of list) { const q = PAST[c]; S.chapter = c; if (c > 1) { S.ways[c] = way; S.path.push(...q.path(A)); } q.done(S, A); } S.ways[n] = way; S.path.push(PAST[n].path(A)[0]); Object.assign(S.flags, more);
+    if (n === 2 || way) S.route = S.ways[2] === 'B' ? 'graveyard' : 'belt'; Object.assign(S, { chapter: n, at: n === 2 ? 'debt' : '', opening: n > 2, min: HOUR, cap: HOUR }); const far = S.path.length - 3, level = Math.round(16 + far * 6.5), g = unpack({ leg: S.path.length - 1, tale: S }, { perks, reach, bench });
+    equip(g, { ...NOTHING(), ...draft({ ...PLAN(), level, depth: 1 + far }, { seed: SEED, perks }) }); Object.assign(g, { level, time: 420 + far * 400, credits: 60 + far * 30, pending: [] }); g.doom += g.time; g.tier = Math.max(g.tier, 2); const s = stats(g); g.player.hull = s.hull; g.player.charges = s.charges; return g;
   }
+  // How many minutes behind it comes. Each time that somebody answers it, it is nearer.
+  const lead = S => { const F = S.flags, near = [3, 4, 5, 6].reduce((n, c) => n + (F['line' + c] && F['gap' + c] ? 3 : 0), 0) + (F.line7 && F.gap7 ? 2 : 0); return Math.max(3, (F.echo ? 9 : 15) + (F.dock === 'neither' ? 2.5 : 0) - near + (F.crystal === 'broken' ? 5 : 0) - (F.petition === 'went' ? 5 : 0) + (F.lead || 0)); };
 
   // ── Talks ──
   // What has been said, to be read again on the pause: a page for each talk, { c: chapter, m: minute, p: the region, d: 1 with the lights off, l: [[who, gesture, words, 1 from another ship + 2 the player's own answer]] }. Without anybody it is a silence: ['', 'gap', 'cut' or 'thud']. The comments of the way are not in it.
@@ -2565,7 +2813,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   const hang$1 = g => { if (g.talk && !g.talk.stop) end(g, true); };
   // A line in the language of the game, with the names in their place. What is kept (`S.log`, `S.heard`) is the line as it was written, so that it can be read in any language and the Devourer says the very same words.
   // `me` and `box` choose between the forms of a sentence: whether the player is Kai or Juno, and who signed as captain.
-  const words = (S, t) => lang.tr(t, { K: S.names.hero, J: S.names.heroine, ME: S.names[S.me], me: S.me, box: S.flags.box });
+  const words = (S, t) => lang.tr(t, { K: S.names.hero, J: S.names.heroine, ME: S.names[S.me], BEST: lang.tr(S.best || ''), showers: S.fuel ?? 0, OTHER: S.names[story$1.other(S.me)], me: S.me, box: S.flags.box, min: lead(S), times: S.deaths + 1 });
   function begin$1(g) {
     const { scene, then } = g.talks.shift(), T = g.talk = { stop: !!scene.stop, dim: !!scene.dim, chat: !!scene.chat, left: [...scene.lines], then, line: null, ask: null, ring: null, t: 0, life: 0 };
     if (T.stop) g.state = 'talk'; emit(g, 'visor', { stop: T.stop, chat: T.chat }); next$1(g);
@@ -2574,14 +2822,16 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
     const T = g.talk; g.talk = null; g.breath = PACE$1.lull; if (!T.chat) g.fold = true; if (T.stop) { g.state = 'play'; g.player.inv = Math.max(g.player.inv, .9); } if (!cut) T.then?.();
     if (T.stop && g.talks[0]?.scene.stop) begin$1(g); else { if (T.stop && T.far) emit(g, 'unlink'); emit(g, 'visoroff'); }
   }
-  const pause = (T, secs) => { T.line = null; T.t = 0; T.life = secs; };
+  const pause = (T, secs) => { T.line = null; T.more = null; T.t = 0; T.life = secs; };
+  // One box of the visor. A long line goes in several, and in the log it is one.
+  const box = (g, T, l, text) => { T.line = { ...l, text }; T.off = false; T.t = 0; T.life = PACE$1.base + text.length * PACE$1.letter; T.n = (T.n || 0) + 1; emit(g, 'line', { who: l.who }); };
   function next$1(g) {
-    const T = g.talk, S = g.tale; if (!T) return; T.ask = null;
+    const T = g.talk, S = g.tale; if (!T) return; T.ask = null; if (T.more?.length) { box(g, T, T.line, T.more.shift()); return; }
     while (T.left.length) {
       const l = T.left.shift();
       if (Array.isArray(l)) {
-        const [who, mood, raw, mine] = l, text = words(S, raw); T.line = { who, mood, text, holo: !S.has(who) }; T.off = false; T.t = 0; T.life = PACE$1.base + text.length * PACE$1.letter; T.n = (T.n || 0) + 1; jot(g, who, mood, raw, +T.line.holo + (mine ? 2 : 0));
-        if (mood) { S.heard.push([who, mood, raw]); if (S.heard.length > 60) S.heard.shift(); } emit(g, 'line', { who }); if (T.line.holo && !T.far?.includes(who)) { (T.far ||= []).push(who); emit(g, 'link', { who }); } return;
+        const [w, mood, raw, mine] = l, who = w === 'me' ? S.me : w === 'other' ? story$1.other(S.me) : w, [text, ...more] = story$1.boxes(words(S, raw)); if (who === 'note' && T.chat) continue; const holo = who !== 'note' && !S.has(who); T.more = more; box(g, T, { who, mood, holo }, text); jot(g, who, mood, raw, +holo + (mine ? 2 : 0));
+        if (mood) { S.heard.push([who, mood, raw]); if (S.heard.length > 60) S.heard.shift(); } if (holo && !T.far?.includes(who)) { (T.far ||= []).push(who); emit(g, 'link', { who }); } return;
       }
       if (l.when && !l.when(S)) continue; l.act?.(S); if (l.lines) T.left.unshift(...l.lines);
       if (l.ask) { T.ask = l.ask(S).map(o => ({ ...o, raw: o.say, say: o.say && words(S, o.say) })); return; }
@@ -2609,21 +2859,21 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
 
   // ── The run ──
   const at = (g, x, y) => ({ x: (g.here * REGION_W + x) * TILE, y: y * TILE }), away$4 = (g, o) => Math.hypot(o.x - g.player.x, o.y - g.player.y);
-  const doorway = (g, to, y, more = {}) => g.portals.push({ to, x: (g.here * REGION_W + (g.here === 1 ? ROOM.x1 - 7 : END - 9)) * TILE, y: (MID + y) * TILE, leg: g.here, t: 0, ...more });
+  // A door to a chapter that is not in the game yet is where it ends for now.
+  const doorway = (g, to, y, more = {}) => g.portals.push({ to, ...more.chap > last() ? { end: data.STAGES[to].id } : {}, x: g.lane ? g.lane.x + g.view.w * .5 : (g.here * REGION_W + (g.here === 1 ? ROOM.x1 - 7 : END - 9)) * TILE, y: (MID + y) * TILE, leg: g.here, t: 0, ...more });
   // A step of the region is done: the third one opens the hall of its boss.
   function stepDone(g, x, y, n = g.beacons[g.here] + 1) { const whole = n > g.beacons[g.here] + 1; mint(g, whole ? data.TOKENS.mission : data.TOKENS.step, x, y); bank(g, whole ? data.CORES.mission : data.CORES.step, x, y); g.beacons[g.here] = Math.min(3, n); g.credits += 5; g.tale.earned = (g.tale.earned || 0) + 5; emit(g, 'beacon', { x, y, count: n, mission: 'story' }); }
-  const chapter = n => n === 1 ? one$1 : two;
-  // A region has just been reached, or the run starts there.
-  function land(g, leg) {
-    const S = g.tale; Object.assign(g, { talks: [], talk: null, ring: null, breath: .4, hold: true, hush: 1, still: false, aim: null, goal: '', places: {}, slain: true, chat: null }); g.round[leg] = 1; g.missions[leg] = null; S.paid = 0; firstLook(g);
-    if (leg === 1) { one$1.inside(g, S); return; } if (leg) S.route = g.route[leg] === data.STAGE.belt ? 'belt' : 'graveyard';
-    chapter(S.chapter = leg ? 2 : 1).enter(g, S); setPosts(g);
+  // A region has just been reached, by a portal of the story (`o`: which chapter it opens, and by which of its two ways), or the run starts there.
+  function land(g, leg, o) {
+    const S = g.tale; Object.assign(g, { talks: [], talk: null, ring: null, breath: .4, hold: true, hush: 1, still: false, aim: null, goal: '', places: {}, slain: true, chat: null }); g.round[leg] = 1; g.missions[leg] = null; S.paid = 0; S.path.length = Math.min(S.path.length, leg + (o ? 0 : 1)); if (o) S.path.push(data.STAGES[o.to].id + (o.theme ? ':' + o.theme : ''));
+    if (o?.chap) { S.chapter = o.chap; S.ways[o.chap] = o.way || 'A'; if (o.chap === 2) S.route = data.STAGES[o.to].id; else { S.at = ''; S.part = 0; S.opening = true; } } if (home(g, leg).lane) enterLane(g); firstLook(g);
+    if (leg === 1) { one$1.inside(g, S); return; } S.said = false; chapter(S).enter(g, S); if (!home(g, leg).lane) setPosts(g);
   }
   function stepTale(g, dt) {
     if (g.state !== 'play') return; const S = g.tale;
     if (g.ring && sound(g, g.ring, dt)) pickUp(g, false);
     if (g.talk) { if (g.talk.chat && boss(g)) end(g, true); else stepTalk(g, dt); } else if (g.talks.length && !g.ring && (g.breath -= dt) <= 0) begin$1(g);
-    if (g.state !== 'play') return; S.min = Math.min(S.cap, S.min + dt / 11); S.wait = Math.max(0, S.wait - dt); g.noise = 1; chapter(S.chapter).step(g, S, dt); stepPosts(g); turnLeaf(g, dt);
+    if (g.state !== 'play') return; S.min = Math.min(S.cap, S.min + dt * (S.pace || 1 / 11)); S.wait = Math.max(0, S.wait - dt); g.noise = 1; chapter(S).step(g, S, dt); stepPosts(g); turnLeaf(g, dt);
     // While somebody speaks, fewer come.
     g.hush = g.still ? 0 : g.talk && !g.talk.chat || g.ring ? .4 : g.noise; if (g.state === 'play') stepChatter(g, dt);
   }
@@ -2808,18 +3058,18 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   function openPortals(g, leg = g.here) { if (g.tale) return; if (home(g, leg).tunnel) { g.portals.push({ to: data.STAGE.slipstream, theme: data.DEEP.id, secret: true, ...wayOut$1(leg), leg, t: 0 }); return; } const x = (leg * REGION_W + (home(g, leg).room ? ROOM.x1 - 7 : END - 9)) * TILE, all = choices(g), gap = home(g, leg).room ? 7 : 13; all.forEach((o, i) => g.portals.push({ ...o, x, y: (MID + (all.length > 1 ? (i ? gap : -gap) : 0)) * TILE, leg, t: 0 })); if (drifts(g)) g.portals.push({ to: data.STAGE.slipstream, lane: true, x: x + 34, y: MID * TILE, leg, t: 0 }); }
   // A portal in the open, near a point the ship can reach.
   function tearPortal(g, to, x, y) { if (g.tale) return; const p = g.player, m = g.flow; let best = null; for (let i = 0; i < 90; i++) { const a = i * 2.4, d = 60 + i * 3, px = x + Math.cos(a) * d, py = y + Math.sin(a) * d * .8, tx = Math.floor(px / TILE) - m.x0, ty = Math.floor(py / TILE) - m.y0, k = tx >= 0 && ty >= 0 && tx < m.W && ty < m.H ? m.dist[ty * m.W + tx] : -1; if (k < 0 || solid(g, px, py - 40) || solid(g, px, py + 40) || Math.hypot(px - p.x, py - p.y) < 90) continue; best = [px, py]; break; } best ||= [p.x + p.dir * 100, p.y]; g.portals.push({ to, secret: false, torn: true, x: best[0], y: best[1], leg: g.here, t: 0 }); }
-  function stepPortals(g, dt) { const p = g.player; for (const o of g.portals) { o.t += dt; const inside = o.t > PORTAL.wait && ((p.x - o.x) / PORTAL.w) ** 2 + ((p.y - o.y) / PORTAL.h) ** 2 < .9; o.held = inside ? (o.held || 0) + dt : Math.max(0, (o.held || 0) - dt * 2); if (o.held > PORTAL.hold) { cross(g, o); return; } } }
+  function stepPortals(g, dt) { const p = g.player; for (const o of g.portals) { o.t += dt; if (o.mute) continue; const inside = o.t > PORTAL.wait && ((p.x - o.x) / PORTAL.w) ** 2 + ((p.y - o.y) / PORTAL.h) ** 2 < .9; o.held = inside ? (o.held || 0) + dt : Math.max(0, (o.held || 0) - dt * 2); if (o.held > PORTAL.hold) { cross(g, o); return; } } }
   // Everything of the leg that is left behind disappears, and the next one is built.
   function cross(g, o) {
-    const p = g.player; if (o.to === 'win') { g.state = 'win'; emit(g, 'win'); return; } if (o.end) { g.state = 'told'; g.tale.next = o.end; emit(g, 'told'); return; } if (!extra$1(g.route[g.here])) shake(g); wake$1(g); if (g.classic) pack$1(g, o); g.lane = null; const old = g.here, leg = old + 1, beast = g.beast; g.route.push(o.to); g.depths = depthsOf(g.route); const s = data.STAGES[o.to];
+    const p = g.player; if (o.to === 'win') { g.state = 'win'; emit(g, 'win'); return; } if (o.end) { g.state = 'told'; g.tale.next = o.end; emit(g, 'told'); return; } if (!extra$1(g.route[g.here])) shake(g); wake$2(g); if (g.classic) pack$1(g, o); g.lane = null; const old = g.here, leg = old + 1, beast = g.beast; g.route.push(o.to); g.depths = depthsOf(g.route); const s = data.STAGES[o.to];
     const usual = g.world.theme; g.world.theme = o.theme || usual; buildRegion(g.world, leg, o.to); g.world.theme = usual; wipe(g.world, old); g.here = leg; g.stage = leg; g.pass = null; g.portals.length = 0; g.foes.length = g.shots.length = g.bullets.length = g.items.length = g.lines.length = g.beams.length = g.lashes.length = g.snares.near.length = g.snares.drops.length = g.rays.length = g.zones.length = g.darks.length = 0;
     g.cover = g.snares.front = null; p.x = (leg * REGION_W + (s.room ? ROOM.x0 + 4 : 12)) * TILE; p.y = MID * TILE; p.dir = 1; p.vx = 27; p.kx = p.ky = 0; p.vy = 0; p.inv = Math.max(p.inv, 1.4); p.trail.length = 0; g.past = []; for (const q of [...g.options, ...g.allies]) { q.x = p.x - 20; q.y = p.y; } g.shards = g.shards.filter(q => q.pulled); for (const q of g.shards) { q.x = p.x - 60 - g.rng() * 60; q.y = p.y + (g.rng() - .5) * 90; }
     Object.assign(g, { stay: 0, eventWait: 16, event: null, dark: 0, cargo: 0, load: null, hauler: null, depot: null, decoy: null, pull: 0, warned: false, note: 0, spawnWait: 1.2 }); g.round[leg] = g.beacons[leg] = g.bossOf[leg] = 0; g.flow = flow(g.world, Math.floor(p.x / TILE), MID, 46, 34); g.flowWait = .22;
     if (beast && !beast.gone) { g.beast = null; g.scent = { hp: beast.hp, t: beast.t, crack: beast.crack, wait: 6 }; }
-    settle(g, leg); emit(g, 'cross', { x: p.x, y: p.y, to: o.to, secret: !!o.secret }); emit(g, 'stage', { index: leg, kind: o.to, depth: g.depths[leg] }); arrive(g, leg);
+    settle(g, leg); emit(g, 'cross', { x: p.x, y: p.y, to: o.to, secret: !!o.secret }); emit(g, 'stage', { index: leg, kind: o.to, depth: g.depths[leg] }); arrive(g, leg, o);
   }
   // What a leg starts with: its first mission, or in a secret room the portals at its end.
-  function arrive(g, leg) { if (g.tale) { land(g, leg); return; } if (home(g, leg).lane) { enterLane(g); return; } if (home(g, leg).room) { g.bossOf[leg] = 2; g.beacons[leg] = STEPS; openPortals(g, leg); } else setMission(g, leg); }
+  function arrive(g, leg, o) { if (g.tale) { land(g, leg, o); return; } if (home(g, leg).lane) { enterLane(g); return; } if (home(g, leg).room) { g.bossOf[leg] = 2; g.beacons[leg] = STEPS; openPortals(g, leg); } else setMission(g, leg); }
   const nextPortal = g => g.portals.filter(o => !o.lane && !o.hid).reduce((a, b) => !a || Math.hypot(b.x - g.player.x, b.y - g.player.y) < Math.hypot(a.x - g.player.x, a.y - g.player.y) ? b : a, null);
 
   // The cannon that aims: it turns after the ship, draws its line, stops turning, and fires a beam. The one of the Slipstream (lane-machines.js) and the small one of the regions go by the same rule. Numbers: AIMER and LANCER, in data/lane.js.
@@ -4406,7 +4656,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   }
   // Puts in a leg what its map asks for. Turrets drawn inside structures stand on the floor or hang from the ceiling when there is one.
   // The elites of a region. The ships of the middle (midboss.js) never come two at a time by surprise, nor by chance into the story, whose encounters are written.
-  const heavies = (g, leg, alone) => { const { elites } = home(g, leg); return alone || g.tale ? elites.filter(k => !data.FOES[k].mid) : elites; };
+  const heavies = (g, leg, alone) => { const { elites } = home(g, leg); return alone || g.tale ? (elites || []).filter(k => !data.FOES[k].mid) : elites; };
   function settle(g, leg) {
     const { world } = g, { guns } = home(g, leg), elites = heavies(g, leg), GUN = { floorgun: 0, ceilgun: 1, mine: 2, barrel: 3 }, seat = (kind, x, y, side) => spawn(g, kind, x, y - side * (data.FOES[kind].seat || 0)), rays = guns ? lancers(g, leg, world.marks.filter(m => m.region === leg)) : new Set(), rig = data.RIGS[data.LANCER.look[home(g, leg).id]];
     for (const m of world.marks) {
@@ -4751,7 +5001,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
     if (g.tale) stepTale(g, dt); return g;
   }
   function tick(g, input, dt) {
-    if (g.fresh) g.fresh = false; else g.events.length = 0; const p = g.player, s = stats(g); if (g.state !== 'play') return g; g.time += dt; stepWreck(g, dt); if (g.lane) return stepLane(g, input, dt); if (g.den) { if ((input.nova || input.power) && g.den.s === 'in' && usePower(g)) onPower(g); g.kit.top = s.hull; tune(g, dt); stepDen(g, input, dt); return g; } g.heat = 1; if ((input.nova || input.power) && !g.still && usePower(g)) onPower(g); g.kit.top = s.hull; tune(g, dt); if (g.kit.stasis > 0) g.kit.stasis -= dt; const still = frozen(g) || g.kit.stasis > 0, way = home(g).room ? 0 : data.tierOf(depth(g) - g.from + 1); if (way > g.tier) { g.tier = way; emit(g, 'arsenal', { tier: way }); }
+    if (g.fresh) g.fresh = false; else g.events.length = 0; const p = g.player, s = stats(g); if (g.state !== 'play') return g; g.time += dt; stepWreck(g, dt); if (g.lane) { stepLane(g, input, dt); if (g.tale) stepTale(g, dt); return g; } if (g.den) { if ((input.nova || input.power) && g.den.s === 'in' && usePower(g)) onPower(g); g.kit.top = s.hull; tune(g, dt); stepDen(g, input, dt); return g; } g.heat = 1; if ((input.nova || input.power) && !g.still && usePower(g)) onPower(g); g.kit.top = s.hull; tune(g, dt); if (g.kit.stasis > 0) g.kit.stasis -= dt; const still = frozen(g) || g.kit.stasis > 0, way = home(g).room ? 0 : data.tierOf(depth(g) - g.from + 1); if (way > g.tier) { g.tier = way; emit(g, 'arsenal', { tier: way }); }
     let ix = input.x || 0, iy = input.y || 0; const len = Math.hypot(ix, iy); if (len > 1) { ix /= len; iy /= len; }
     // The ship never stops. Steering against its course turns it round.
     if (p.turn > 0) p.turn -= dt; else if (ix * p.dir < -0.35) { p.turn = .15; p.dir *= -1; p.vx = p.dir * CRUISE; emit(g, 'turn'); }
@@ -4840,6 +5090,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   exports.CRACKED = CRACKED;
   exports.CURLED = CURLED;
   exports.CY = CY;
+  exports.DAY = DAY;
   exports.GATE = GATE;
   exports.HALF = HALF$1;
   exports.HUNTS = HUNTS;
@@ -4847,6 +5098,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   exports.LAST = LAST;
   exports.MAP_H = MAP_H;
   exports.MAP_W = MAP_W;
+  exports.MARK = MARK;
   exports.MAST = MAST;
   exports.MID = MID;
   exports.MIDDLES = MIDDLES;
@@ -4866,7 +5118,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   exports.STEP = STEP;
   exports.TILE = TILE;
   exports.WAKING = WAKING;
-  exports.WAY = WAY$1;
+  exports.WAY = WAY;
   exports.WHERE = WHERE;
   exports.WORKS = WORKS;
   exports.WORLD_H = WORLD_H;
@@ -4901,6 +5153,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   exports.flame = flame;
   exports.floorAt = floorAt;
   exports.flows = flows;
+  exports.forks = forks;
   exports.free = free;
   exports.gapOf = gapOf;
   exports.gear = gear;
@@ -4924,12 +5177,14 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   exports.lowered = lowered;
   exports.magnetAt = magnetAt;
   exports.mates = mates;
+  exports.morrow = morrow;
   exports.mouth = mouth;
   exports.mouthOf = mouthOf;
   exports.needFor = needFor;
   exports.newGame = newGame;
   exports.nose = nose$1;
   exports.pack = pack;
+  exports.placeOf = placeOf$1;
   exports.poseOf = poseOf;
   exports.poseOf$1 = poseOf$3;
   exports.press = press;
@@ -4957,7 +5212,7 @@ define(['exports', './data', './lang', './story'], (function (exports, data, lan
   exports.solidAt = solidAt;
   exports.spawn = spawn;
   exports.spotAngle = spotAngle;
-  exports.spotOf = spotOf;
+  exports.spotOf = spotOf$1;
   exports.stagesOf = stagesOf;
   exports.startEvent = startEvent;
   exports.stats = stats;

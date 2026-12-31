@@ -2,7 +2,10 @@
 // A branch is [value, words]. `asked`: who was there. `rare`: a branch that nobody has told the player about, so it is a question mark until it is taken.
 import { other } from './cast.js';
 import { tr } from '../lang/index.js';
-export const CHAPTERS = [['One', 'One Box'], ['Two', 'Dead Reckoning']];
+export const CHAPTERS = { 1: ['One', 'One Box'], 2: ['Two', 'Dead Reckoning'], 3: ['Three', 'A Name for It'], 4: ['Four', 'Day One'], 4.5: ['Four and a Half', 'Fumes'] };
+export const chapters = () => Object.keys(CHAPTERS).map(Number).sort((a, b) => a - b);
+// «Chapter Three», and its title.
+export const headOf = n => [tr('Chapter {n}', { n: CHAPTERS[n][0] }), CHAPTERS[n][1]];
 const CALL = () => [[true, tr('Picked up')], [false, tr('Let it ring')]], quiet = () => tr('Said nothing');
 const STEPS = [
   { id: 'box', chapter: 1, hour: '14:02', title: () => tr('Who signs'), asked: 'synthetic', took: S => S.flags.box, ways: S => [...[S.me, other(S.me)].map(w => [w, S.names[w] + ' Marrow']), ['captain', quiet()]] },
@@ -12,6 +15,17 @@ const STEPS = [
   { id: 'lamp', chapter: 2, hour: '14:27', title: () => tr('The light'), asked: 'static', took: S => S.flags.lamp, ways: () => [['broken', tr('Broke it')], ['left', tr('Left it on')]] },
   { id: 'deal', chapter: 2, hour: '14:27', title: () => tr('Corvane asks how'), asked: 'corsair-holo', took: S => S.flags.deal, ways: () => [['truth', tr('The truth')], ['lie', tr('A lie')], ['silence', quiet()]] },
   { id: 'echo', chapter: 2, hour: '14:27', title: () => tr('An open line'), asked: 'devourer-holo', took: S => S.flags.echo, ways: CALL },
-  { id: 'next', chapter: 2, hour: '14:27', title: () => tr('Two portals'), asked: 'static', took: S => S.next, ways: () => [['hive', tr('Seed carrier')], ['hollow', tr('Rescue cutter')]] },
+  { id: 'next', chapter: 2, hour: '14:27', title: () => tr('Two portals'), asked: 'static', took: S => S.ways[3] || S.next && (S.next === 'hive' ? 'A' : 'B'), ways: () => [['A', tr('Seed carrier')], ['B', tr('Rescue cutter')]] },
+  { id: 'hive', chapter: 3, hour: '14:27', title: () => tr('Those who sleep in wax'), asked: 'bloomstrider', took: S => S.flags.hive, ways: () => [['broken', tr('Opened the capsules')], ['left', tr('Left the queen with them')]] },
+  { id: 'crystal', chapter: 3, hour: '14:27', title: () => tr('The last conversations'), asked: 'joric', took: S => S.flags.crystal, ways: () => [['broken', tr('Broke it')], ['left', tr('Left them talking')]] },
+  { id: 'years', chapter: 3, hour: '14:27', title: () => tr('A hundred and three'), asked: 'synthetic', took: S => S.flags.years, ways: () => [['told', tr('Wrote it down')], ['hidden', tr('Hid it')], ['quiet', quiet()]] },
+  { id: 'line3', chapter: 3, hour: '14:27', title: () => tr('An open line'), asked: 'devourer-holo', took: S => S.flags.line3, ways: CALL },
+  { id: 'unsaid', chapter: 4, hour: '11:40', title: () => tr('What was said last night'), asked: 'other', took: S => S.flags.unsaid, ways: () => [['asked', tr('Asked')], ['left', tr('Let it be')], ['quiet', quiet()]] },
+  { id: 'line4', chapter: 4, hour: '14:27', title: () => tr('An open line'), asked: 'devourer-holo', took: S => S.flags.line4, ways: CALL },
+  { id: 'petition', chapter: 4, hour: '18:50', title: S => S.ways[2] === 'B' ? tr('What Ivo asks for') : tr('What Hask asks for'), asked: S => S.ways[2] === 'B' ? 'pilot' : 'kryx', took: S => S.flags.petition, ways: () => [['went', tr('Went for them')], ['stayed', tr('Did not go')]] },
+  { id: 'cousin', chapter: 4, hour: '23:31', title: () => tr('The box of the Prosperity'), asked: 'lisa-park', took: S => S.flags.cousin, ways: () => [['plugged', tr('Plugged it in')], ['left', tr('Left it alone')]] },
+  { id: 'beacon', chapter: 4.5, hour: '14:27', title: () => tr('Two credits'), asked: 'contact-holo', took: S => S.flags.beacon, ways: () => [['picked', tr('Went down for it')], ['left', tr('Left it calling')]] },
+  { id: 'fifth', chapter: 4.5, hour: '14:27', title: () => tr('Two portals'), asked: 'static', took: S => S.ways[5], ways: () => [['A', tr('Floating archive')], ['B', tr('Garden in orbit')]] },
 ];
-export const paths = S => STEPS.flatMap(q => { const took = q.took(S); return took == null ? [] : [{ id: q.id, chapter: q.chapter, hour: q.hour, title: q.title(), asked: q.asked, ways: q.ways(S).map(([v, say]) => ({ say: v === q.rare && v !== took ? null : say, on: v === took })) }]; });
+const faceFor = (S, a) => typeof a === 'function' ? a(S) : a === 'other' ? other(S.me) : a;
+export const paths = S => STEPS.flatMap(q => { const took = q.took(S); return took == null ? [] : [{ id: q.id, chapter: q.chapter, hour: q.hour, title: q.title(S), asked: faceFor(S, q.asked), ways: q.ways(S).map(([v, say]) => ({ say: v === q.rare && v !== took ? null : say, on: v === took })) }]; });

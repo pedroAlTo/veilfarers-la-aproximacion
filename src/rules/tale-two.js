@@ -44,7 +44,7 @@ export const two = {
     } else if (S.at === 'arena') { g.goal = tr('Go to the end of the region'); if (inside(g) && idle) { S.at = 'before'; say(g, TWO.before, () => { S.at = 'ready'; }); } }
     else if (S.at === 'ready') { g.goal = tr('Go to the end of the region'); if (inside(g) && idle) { g.hold = false; S.at = 'boss'; } }
     else if (S.at === 'boss' && g.bossOf[2] === 2 && !boss(g)) { S.at = 'after'; S.wait = 1.2; if (!g.beast) g.slain = true; }
-    else if (S.at === 'after' && !S.wait) { S.at = 'table'; say(g, TWO.fallen); say(g, TWO.table); say(g, TWO.echo, () => { S.at = 'ahead'; doorway(g, STAGE.hive, -10, { end: 'hive', call: 'carrier' }); doorway(g, STAGE.hollow, 10, { end: 'hollow', call: 'cutter' }); emit(g, 'open'); }); }
+    else if (S.at === 'after' && !S.wait) { S.at = 'table'; say(g, TWO.fallen); say(g, TWO.table); say(g, TWO.echo, () => { S.at = 'ahead'; doorway(g, STAGE.hive, -10, { chap: 3, way: 'A', call: 'carrier' }); doorway(g, STAGE.hollow, 10, { chap: 3, way: 'B', call: 'cutter' }); emit(g, 'open'); }); }
     else if (S.at === 'ahead' && idle) { S.at = 'way'; say(g, TWO.ahead); }
     if (S.at === 'ahead' || S.at === 'way') g.goal = tr('Choose a portal'); if (['after', 'ahead', 'way'].includes(S.at)) g.noise = .3;
     if (launch) sail(g, launch, dt); if (!L.on) for (const o of L.crowd) { o.gone += dt; o.x += o.vx * dt * (8 + o.gone * 2); o.y += o.vy * dt * (8 + o.gone * 2); }

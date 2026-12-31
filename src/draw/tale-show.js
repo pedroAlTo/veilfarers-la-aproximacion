@@ -1,6 +1,7 @@
 // What the story mode puts in its places, with the drawings that there already are: the ships that went still, those who sleep, the light with no keeper and the launch.
 import { WAKING, BEACON } from '../rules/tale-two.js';
 import { POST } from '../rules/tale-posts.js';
+import { createTalePlaces } from './tale-places.js';
 const COLD = '#7fc8ff', GREEN = '#7dffb0';
 export function createTaleShow({ A, Nn, E, S, energy, ring, line, disc, lamp, sprite, puff, X, Y, on }) {
   const faint = (k, draw) => { for (const c of [A, Nn, E]) c.globalAlpha = k; draw(); for (const c of [A, Nn, E]) c.globalAlpha = 1; };
@@ -41,14 +42,15 @@ export function createTaleShow({ A, Nn, E, S, energy, ring, line, disc, lamp, sp
     if (o.on) { beam('#5fdcff', 11, POST.tall, 1); for (let i = 0; i < 3; i++) { const u = (time * .45 + i / 3) % 1; ring(x, y - 10 - u * 70, 9 + u * 7, '#8be6ff', 1.4, 0, 1, .3, (1 - u) * .8); } }
     energy.burst('cyan', x, y - 9, o.on ? 16 + beat * 3 : 10, time, o.on ? 1 : .7); lamp(o.x, o.y - 12, o.on ? 190 : 100, [.35, 1.1, 1.5], o.on ? 1 : .6);
   }
+  const places = createTalePlaces({ A, Nn, E, S, energy, ring, line, disc, lamp, sprite, puff, X, Y, on }, { still, faint, pods });
   return {
     draw(g, time, moving) {
       for (const o of g.items) if (o.kind === 'post') post(o, time);
-      const q = g.places, T = g.tale; if (!q) return;
+      const q = g.places, T = g.tale; if (!q) return; if (T.at !== undefined) places(g, time, moving);
       if (q.dark != null) for (const o of q.stills) { const u = Math.min(q.dark, o.stop), k = Math.max(0, 1 - (q.dark - o.stop) * 1.6), x = o.x + o.v * u, here = { ...o, x }, s = S.ships[o.ship]; if (on(x, o.y, 90) && k > 0) for (const [dy, m, far = s.back] of s.exhaust) energy.fire(s.tone, X(x) - far, Y(o.y) + dy, 1, 30 * k + 4, 6 * k * m); still(here, time, { alpha: .9, dir: 1, lit: q.dark < o.stop ? 0 : Math.min(1, (q.dark - o.stop) * 1.4) }); if (q.dark > o.stop && q.dark < o.stop + .8) { const v = (q.dark - o.stop) / .8; ring(X(x), Y(o.y), 16 + v * 60, COLD, 2, 0, 1, .7, 1 - v); } }
       if (q.hulls) for (const o of q.hulls) still(o, time, o.back ? { alpha: .42, z: .72, lit: .6 } : {}); if (q.sleepers) sleepers(q.sleepers, T, time); if (q.lamp) light(q.lamp, time, moving); if (q.launch) launch(q.launch, T.route === 'belt' ? 'grappler' : 'corsair', time);
     },
     // On the map, where they have to go, and the checkpoints they have touched.
-    map(g, region, plot, size) { for (const o of g.items) if (o.lit && o.kind === 'post' && o.region === region) { plot(o.x / 16, o.y / 16, '#0b2a3a', size + 2); plot(o.x / 16, o.y / 16, o.on ? '#8be6ff' : '#2f6f86', size); } if (region === g.here && g.aim) plot(g.aim.x / 16, g.aim.y / 16, '#ffe08a', size); },
+    map(g, region, plot, size) { for (const o of g.items) if (o.lit && o.kind === 'post' && o.region === region) { plot(o.x / 16, o.y / 16, '#0b2a3a', size + 2); plot(o.x / 16, o.y / 16, o.on ? '#8be6ff' : '#2f6f86', size); } if (region === g.here) for (const o of [g.aim, g.aim?.other]) if (o) plot(o.x / 16, o.y / 16, '#ffe08a', size); },
   };
 }

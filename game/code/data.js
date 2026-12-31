@@ -2684,7 +2684,24 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   "letter:contact": [["letra_triangulo",0.13,1.34],["letra_pulso",0.02,2.68]],
   "letter:corsair": [["letra_pulso",0.095,0.6]],
   "letter:devourer": [["letra_ruido",0.05,0.45,0,0.12]],
-  "letter:machine": [["letra_ruido",0.045,1.1]]
+  "letter:machine": [["letra_ruido",0.045,1.1]],
+  "letter:bloomstrider": [["letra_triangulo",0.15,1.05]],
+  "letter:valerius": [["letra_pulso",0.07,1.2]],
+  "letter:joric": [["letra_cuarto",0.095,0.72]],
+  "letter:celestiari": [["letra_triangulo",0.1,2.3]],
+  "letter:lisa-park": [["letra_cuarto",0.08,1.22]],
+  "letter:amaranth": [["letra_pulso",0.08,0.92]],
+  "letter:kurogane": [["letra_cuadrada",0.075,0.8]],
+  "letter:kaelen": [["letra_cuarto",0.08,1.1]],
+  "letter:ethereal": [["letra_triangulo",0.11,1.6],["letra_pulso",0.015,2.9]],
+  "letter:solari": [["letra_cuarto",0.1,0.6]],
+  "letter:volkov": [["letra_cuadrada",0.11,0.42]],
+  "letter:nyx": [["letra_pulso",0.055,1.5]],
+  "letter:celestia": [["letra_triangulo",0.13,1],["letra_triangulo",0.05,2,0,0,0.02]],
+  "letter:thornbind": [["letra_triangulo",0.13,0.62],["letra_ruido",0.025,0.8]],
+  "shower": [["slime",0.26,1.35,0,0.1],["glass_001",0.12,1.5]],
+  "burn": [["thruster",0.5,0.6,1.4],["exp_submarina",0.3,0.8,1.2],["minimize_005",0.25,0.45,0,0,0.3]],
+  "dawn": [["bong_001",0.34,0.42],["maximize_005",0.14,0.4,0,0,0.4]]
   }
   ;
 
@@ -2738,6 +2755,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   exports.ELEMENTS = ELEMENTS;
   exports.ENDINGS = ENDINGS;
   exports.EVENTS = EVENTS;
+  exports.EVOLUTIONS = EVOLUTIONS;
   exports.EVO_RISE = EVO_RISE;
   exports.FAIR = FAIR;
   exports.FAR = FAR;
