@@ -1,9 +1,9 @@
 // The Classic mode: the side stages in a row. What the ship picks up goes on to the next one, a blow without a shield is a ship less, and everything gives points. Its numbers are in data/modes.js.
 import { CLASSIC, FLIERS, STAGE, THEMES } from '../data/index.js';
 import { emit } from './game.js';
-const P = CLASSIC.points, themeOf = n => THEMES.find(t => t.id === CLASSIC.order[n]);
+const P = CLASSIC.points, themeOf = (c, n) => THEMES.find(t => t.id === c.order[n]);
 export const LAST = CLASSIC.order.length;
-export const record = () => ({ stage: 0, score: 0, chain: 1, ships: CLASSIC.ships, kit: null, left: 0, aside: {} });
+export const record = () => ({ order: [...CLASSIC.order], stage: 0, score: 0, chain: 1, ships: CLASSIC.ships, kit: null, left: 0, aside: {} });
 // `chained`: what the multiplier counts for.
 export function gain(g, n, chained = false) { const c = g.classic; if (c) c.score += Math.round(n * (chained ? c.chain : 1)); }
 // What falls. While the boss is there it calls more and more: those give nothing.
@@ -20,9 +20,10 @@ export const holds = (g, along) => { const n = g.classic.stage, [a, b] = [CLASSI
 export const chief = g => CLASSIC.hard[g.classic.stage], swift = g => g.classic ? 1 + CLASSIC.shots * g.classic.stage : 1;
 // The end of a stage, and the only way on: the next one, or the end.
 export function cleared(g) { const c = g.classic, L = g.lane; gain(g, P.boss + P.deeper * c.stage + P.clear * L.lives + (L.fell ? 0 : P.whole)); }
-export function wayOn(g) { const t = themeOf(g.classic.stage + 1); return t ? { to: STAGE.slipstream, name: t.name, look: STAGE[t.place] } : { to: 'win' }; }
+export function wayOn(g) { const t = themeOf(g.classic, g.classic.stage + 1); return t ? { to: STAGE.slipstream, name: t.name, look: STAGE[t.place] } : { to: 'win' }; }
 // What the ship takes with it from one stage to the next.
-export function pack(g) { const c = g.classic, L = g.lane; c.kit = { gun: L.gun, arms: L.arms, guard: L.guard, back: L.back, bag: L.bag }; c.ships = L.lives; c.stage++; g.world.theme = CLASSIC.order[c.stage]; }
+// A portal with a `theme` of its own brings that stage forward: all of them are gone through once, whatever the way.
+export function pack(g, o) { const c = g.classic, L = g.lane, at = o?.theme ? c.order.indexOf(o.theme) : -1; if (at > c.stage) c.order.splice(c.stage + 1, 0, ...c.order.splice(at, 1)); c.kit = { gun: L.gun, arms: L.arms, guard: L.guard, back: L.back, bag: L.bag }; c.ships = L.lives; c.stage++; g.world.theme = c.order[c.stage]; }
 export const unpack = g => ({ ...g.classic.kit, lives: g.classic.ships });
 // The name of each stage gone through, for the screens.
-export const stagesOf = n => CLASSIC.order.slice(0, n).map((_, i) => themeOf(i).name);
+export const stagesOf = (c, n) => c.order.slice(0, n).map((_, i) => themeOf(c, i).name);

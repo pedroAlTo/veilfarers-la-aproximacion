@@ -49,9 +49,9 @@ export function gullet(theme, seed) {
   // ── Where that leaves the floor and the ceiling ──
   const line = [new Float32Array(n), new Float32Array(n)], hang = new Float32Array(n), thin = [new Uint8Array(n), new Uint8Array(n)], deep = [new Float32Array(n), new Float32Array(n)];
   const each = (from, to, f) => { for (let c = max(0, floor(from / COL)); c < min(n, to / COL); c++) f(c, (c + .5) * COL); };
-  function outline() {
+  function outline(skip) {
     for (const s of [0, 1]) line[s].fill(0); hang.fill(0); for (const o of [...items, ...joints]) {
-      if (o.s === 2) continue; const P = G.pieces[o.n], h = tall(o); if (!o.hung) { const out = bytes(P.out), sunk = o.s ? o.y - HIGH : -o.y; each(o.x - o.w / 2, o.x + o.w / 2, (c, x) => { const v = out[clamp(floor(((x - o.x) / o.w + .5) * 96), 0, 95)]; if (v) line[o.s][c] = max(line[o.s][c], v / 255 * h - sunk); }); continue; }
+      if (o.s === 2 || o === skip) continue; const P = G.pieces[o.n], h = tall(o); if (!o.hung) { const out = bytes(P.out), sunk = o.s ? o.y - HIGH : -o.y; each(o.x - o.w / 2, o.x + o.w / 2, (c, x) => { const v = out[clamp(floor(((x - o.x) / o.w + .5) * 96), 0, 95)]; if (v) line[o.s][c] = max(line[o.s][c], v / 255 * h - sunk); }); continue; }
       const rows = bytes(P.rows), far = o.way ? 4.1 * RAD : 0; for (let v = 0; v < 64; v++) { if (!rows[v * 2 + 1]) continue; const d = (v + .5) / 64 * h; for (const a of [o.tilt - far, o.tilt, o.tilt + far]) { const [p, q] = [rows[v * 2], rows[v * 2 + 1]].map(u => (u / 254 - .5) * o.w), y = o.y + d * cos(a), x = o.x - d * sin(a); each(x + p - 2, x + q + 2, c => { hang[c] = max(hang[c], y); }); } }
     }
   }
@@ -61,11 +61,13 @@ export function gullet(theme, seed) {
     let worst = null, less = 0; for (let c = 0; c < n; c++) { const x = (c + .5) * COL; if (heart && abs(x - LANE.stop * TILE_) < HALL / 2) continue; let lack = F.room - room(c); for (const o of isles()) if (abs(x - o.x) < o.w / 2) lack = max(lack, F.around - (o.y - tall(o) / 2 - max(line[0][c], hang[c])), F.around - (HIGH - line[1][c] - o.y - tall(o) / 2)); if (lack > less) { less = lack; worst = x; } }
     if (worst == null) break; const near = items.filter(o => !o.base && abs(o.x - worst) < o.w / 2 + tall(o) * abs(sin(o.tilt)) + 14).sort((a, b) => tall(b) - tall(a))[0]; if (!near) break; size(near, .9); outline();
   }
+  // `under`: the floor that is left when the heart is gone.
+  const core = items.find(o => o.heart); let under = null; if (core) { outline(core); under = line[1].map(v => max(v, 6)); outline(); }
   // Where there is a hole under the crest, nothing can stand: its foot would be seen through it.
   const runs = [[], []]; for (const o of [...items, ...joints]) { if (o.s === 2 || o.hung) continue; const P = G.pieces[o.n], h = tall(o), out = bytes(P.out), low = bytes(P.from), sunk = o.s ? o.y - HIGH : -o.y; each(o.x - o.w / 2, o.x + o.w / 2, (c, x) => { const u = clamp(floor(((x - o.x) / o.w + .5) * 96), 0, 95); if (out[u]) (runs[o.s][c] ||= []).push([low[u] / 255 * h - sunk, out[u] / 255 * h - sunk]); }); }
   for (const s of [0, 1]) for (let c = 0; c < n; c++) { let y = line[s][c]; for (let more = true; more;) { more = false; for (const [a, b] of runs[s][c] || []) if (b >= y - 5 && a < y - .1) { y = a; more = true; } } deep[s][c] = max(0, y); if (y > 6 && line[s][c] - y < F.crest) thin[s][c] = 1; }
   for (let c = 0; c < n; c++) { if (hang[c] > line[0][c] + 3) thin[0][c] = 1; for (const s of [0, 1]) { if (line[s][c] < 9) thin[s][c] = 1; line[s][c] = max(line[s][c], 6); } }
   const hung = items.filter(o => o.hung).map(o => Object.assign(o, { high: tall(o), rows: bytes(G.pieces[o.n].rows) })), bins = []; for (const o of hung) { o.far = max(...[-4.2, 0, 4.2].map(a => abs(sin(o.tilt + (o.way ? a : 0) * RAD)))) * o.high + o.w; for (let b = floor((o.x - o.far) / 80); b <= floor((o.x + o.far) / 80); b++) if (b >= 0) (bins[b] ||= []).push(o); }
   hung.bins = bins; items = [...items.map((o, i) => [o, i]).sort(([a, i], [b, k]) => a.layer - b.layer || a.j - b.j || i - k).map(q => q[0]), ...joints]; const top = isles().map(o => ({ art: o.n, x: o.x, y: o.y, wide: o.w, high: tall(o), flip: false, float: true, bits: bytes(G.pieces[o.n].bits) }));
-  return { rows, items, line, thin, deep, hung, isles: top, mouths, tight: [], heart: heart ? { x: LANE.stop * TILE_ - HALL / 2, k: F.hall } : null };
+  return { rows, items, line, thin, deep, hung, isles: top, mouths, tight: [], heart: heart ? { x: LANE.stop * TILE_ - HALL / 2, k: F.hall, at: core.x, wide: core.w, under } : null };
 }

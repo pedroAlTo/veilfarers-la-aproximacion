@@ -2,12 +2,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, step } from '../src/rules/game.js';
-import { STAGE, THEMES, DEEP, LANE, SCRIPT, FLESH, GULLET, KEEPER, FOES, TWIN, CLASSIC } from '../src/data/index.js';
+import { STAGE, THEMES, DEEP, LANE, SCRIPT, FLESH, GULLET, KEEPER, HEART as LAST, FOES, TWIN, CLASSIC } from '../src/data/index.js';
 import { RIG } from '../src/data/rig-frames.js';
 import { gullet, tall, swing, grown, hits, inHung } from '../src/rules/gullet.js';
 import { crystal, poseSystole } from '../src/rules/lane-systole.js';
 import { solidAt, boxHits, TILE, LANE_X } from '../src/rules/world.js';
 import { LANE_BOSS } from '../src/rules/lane-bosses.js';
+import { cross, choices } from '../src/rules/routes.js';
+import { stagesOf } from '../src/rules/classic.js';
+import { heartOf } from '../src/rules/lane-heart.js';
 const HIGH = LANE.half * TILE * 2, WIDE = FLESH.step * FLESH.k, HEART = THEMES.find(t => t.id === '03'), CRAW = THEMES.find(t => t.id === 'craw'), SEEDS = [1, 2, 3, 4, 5, 6], enter = (o = {}) => { const g = newGame({ seed: 5, route: [0, STAGE.slipstream], theme: '03', ...o }); g.pending = []; return g; };
 const run = (g, secs, keys = {}, each) => { for (let i = 0; i < secs * 60; i++) { g.pending = []; g.state = 'play'; step(g, keys); each?.(g); } };
 const atBoss = (o = {}) => { const g = enter(o), p = g.player; g.lane.next = SCRIPT.length; g.foes.length = 0; g.lane.x = (LANE_X + LANE.stop) * TILE; p.x = g.lane.x - 330; p.y = g.world.lane.top + 260; run(g, 3.2, {}, g => { g.lane.lives = 3; p.inv = 9; }); return g; };
@@ -56,4 +59,38 @@ test('Systole: tres fases, cada una con el corazón más rápido, y al caer cuen
 test('el Gorger sigue en su sitio: El Buche, con la misma carne, y la fase secreta', () => {
   assert.equal(CRAW.boss, 'gorger'); assert.equal(DEEP.boss, 'gorger'); assert.equal(CRAW.art, '03'); assert.ok(CLASSIC.order.includes('craw') && CLASSIC.order.includes('03')); assert.deepEqual([...CLASSIC.order].sort(), THEMES.map(t => t.id).sort()); assert.equal(CLASSIC.tough.length, THEMES.length + 1); assert.equal(CLASSIC.hard.length, THEMES.length);
   const g = atBoss({ theme: 'craw' }); assert.equal(g.lane.boss.kind, 'gorger');
+});
+
+// Systole falls, and the ship stays in front of its heart, with a gun that has something to say.
+const alone = (o = {}) => { const g = o.g || atBoss(o), f = g.lane.boss; Object.assign(g.lane, { arms: { focus: 8 }, gun: 'focus' }); for (let n = 0; n < 3; n++) { const [x, y] = crystal(f); LANE_BOSS.ventricle.wound(g, f, 1e9, { x, y, r: 6 }); } g.player.x = g.lane.x - 330; g.player.y = g.world.lane.top + 300; return g; };
+const SHOOT = { fire: true, nova: true }, toDeath = g => { for (let i = 0; i < 40 && heartOf(g.lane); i++) run(g, 1, i % 2 ? SHOOT : { nova: true }); };
+const into = (g, o, secs = 6) => { const from = g.here; run(g, secs, {}, g => { if (g.here !== from || !g.portals.includes(o)) return; const p = g.player, dx = o.x - p.x, dy = o.y - p.y, l = Math.hypot(dx, dy) || 1; step(g, { x: l > 5 ? dx / l : 0, y: l > 5 ? dy / l : 0 }); }); return g.here !== from; };
+test('muerta Systole, el corazón sigue latiendo y no ataca; las salidas están abiertas, fuera de él, y se le puede perdonar', () => {
+  for (const n of [0, 1]) {
+    const g = alone(), h = g.lane.heart, was = h.clock; assert.ok(heartOf(g.lane) && g.lane.done); assert.equal(g.portals.length, 2); let beats = 0, hurt = 0; run(g, 4, {}, g => { for (const e of g.events) { if (e.type === 'beat') beats++; if (['hull', 'guard', 'shield'].includes(e.type)) hurt++; } }); assert.ok(h.clock > was + 3 && beats >= 3, 'late, y se oye'); assert.equal(hurt, 0); assert.equal(g.bullets.length, 0); assert.equal(h.hp, h.maxHp, 'si no se le dispara no pasa nada'); assert.equal(g.portals.length, 2);
+    for (const o of g.portals) assert.ok(!solidAt(g.world, o.x, o.y) && !solidAt(g.world, o.x, o.y - 40) && !solidAt(g.world, o.x, o.y + 40), 'ningún portal dentro de lo sólido');
+    const to = g.portals[n].to; assert.ok(into(g, g.portals[n]), 'se llega volando'); assert.equal(g.route[g.here], to); assert.equal(g.lane, null); assert.ok(g.weapons.cannon, 'y la nave recupera su arsenal');
+  }
+});
+test('Systole muere de un disparo de la nave, y la partida sigue con el corazón delante', () => {
+  const g = atBoss(), f = g.lane.boss, p = g.player; Object.assign(g.lane, { arms: { focus: 8, homing: 4 }, gun: 'focus' }); f.phase = 3; f.hp = 1; for (let i = 0; i < 1200 && !f.gone; i++) { g.pending = []; g.state = 'play'; g.lane.lives = 3; p.inv = 9; p.x = g.lane.x - 330; p.y = crystal(f)[1]; step(g, { fire: true, nova: i % 14 === 0 }); } assert.ok(f.gone && heartOf(g.lane)); const h = g.lane.heart; p.y = h.y; run(g, 3, SHOOT); assert.ok(h.hp < h.maxHp);
+});
+test('el corazón es sólido y se le puede disparar: late más deprisa cuanto menos le queda, y al morir se para toda la bestia', () => {
+  const g = alone(), h = g.lane.heart, L = g.world.lane, pace = () => { const c = h.clock; run(g, .5); return h.clock - c; }; assert.ok(solidAt(g.world, h.x, h.y)); const calm = pace(); run(g, 2, SHOOT); assert.ok(h.hp < h.maxHp, 'los disparos le llegan'); h.hp = h.maxHp * .1; assert.ok(pace() > calm * 1.8);
+  h.hp = 1; run(g, 1, SHOOT); assert.ok(h.dying > 0 && !h.gone, 'tarda en morir'); assert.equal(g.portals.length, 2); let booms = 0, least = L.life; run(g, LAST.die + .5, {}, g => { booms += g.events.filter(e => e.type === 'boom' && e.kind === 'wreck').length; assert.ok(L.life <= least + 1e-9); least = L.life; }); assert.ok(h.gone && booms > 10); assert.equal(L.life, 0); const t = L.t; run(g, 1); assert.equal(L.t, t, 'nada se balancea ya'); assert.ok(!solidAt(g.world, h.x, h.y), 'y deja sitio');
+});
+test('matar el corazón abre un portal más, donde estaba, que lleva a El Buche; después la partida sigue como siempre', () => {
+  const g = alone(); toDeath(g); assert.ok(g.lane.heart.gone); assert.equal(g.portals.length, 3); const o = g.portals[2]; assert.equal(o.theme, 'craw'); assert.ok(g.weapons.cannon, 'sin nada a lo que disparar, vuelve el arsenal'); run(g, 3, SHOOT); assert.equal(g.shots.filter(q => q.id === 'lane').length, 0); assert.equal(g.portals.length, 3);
+  // Straight to it from the left: no other portal is in between, however slowly the ship goes.
+  for (const q of g.portals.slice(0, 2)) assert.ok(Math.abs(q.y - o.y) > 58 + 20, 'el paso hasta él queda libre'); assert.ok(into(g, o), 'se llega volando'); assert.equal(g.lane.theme.id, 'craw'); assert.equal(g.route.length, 3); assert.equal(g.depths[2], g.depths[1], 'es un extra: no gasta paso'); assert.ok(!g.lane.heart); assert.ok(choices(g).length >= 1);
+  // Where the run has no room for one more stage nothing is promised.
+  const far = atBoss(); far.route.length = 22; far.route.fill(0, 2); alone({ g: far }); assert.ok(!far.lane.heart && far.portals.length >= 1);
+});
+test('en Classic, matar el corazón adelanta El Buche; perdonarlo sigue el orden; las catorce fases se pasan una vez', () => {
+  for (const kill of [false, true]) {
+    const g = newGame({ seed: 5, classic: true }), at = CLASSIC.order.indexOf('03'); for (let n = 0; n < at; n++) cross(g, { to: STAGE.slipstream }); assert.equal(g.lane.theme.id, '03'); const p = g.player; g.lane.next = SCRIPT.length; g.foes.length = 0; g.lane.x = (LANE_X + LANE.stop) * TILE; p.x = g.lane.x - 330; p.y = g.world.lane.top + 260; run(g, 3.2, {}, g => { g.lane.lives = 3; p.inv = 9; });
+    alone({ g }); assert.equal(g.portals.length, 1); g.lane.arms.focus = 12; if (kill) { g.lane.heart.hp = 1; toDeath(g); assert.equal(g.portals.length, 2); } assert.ok(into(g, g.portals.at(-1)), 'se llega volando'); assert.equal(g.lane.theme.id, kill ? 'craw' : 'trench'); assert.equal(g.classic.stage, at + 1); const seen = [...CLASSIC.order.slice(0, at + 1), g.lane.theme.id]; for (let n = at + 2; n < CLASSIC.order.length; n++) { cross(g, { to: STAGE.slipstream }); seen.push(g.lane.theme.id); }
+    assert.equal(new Set(seen).size, THEMES.length); assert.equal(stagesOf(g.classic, 14).length, 14); assert.equal(stagesOf(g.classic, 14)[at + 1], kill ? 'The Craw' : THEMES.find(t => t.id === 'trench').name);
+  }
+  assert.equal(CLASSIC.order.indexOf('craw'), 10, 'la siguiente partida empieza con el orden de siempre');
 });

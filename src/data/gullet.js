@@ -17,5 +17,8 @@ export const FLESH = {
 // Systole, before its heart (rules/lane-systole.js), as in the viewer: where its neck is, in the pixels of that stretch, a little further to the right than there, for the ship needs room; `hold`: where its two chains end, and `links`: the pieces of each one (three there; one more here, so that none is drawn larger than it is); `maw`: units from the neck to its mouth.
 // `k`: units for each pixel of its pieces, never larger than they are. `fan`: the blood of each bite, as in its viewer of the bosses. `beat`: how fast its heart goes in each phase; `share`: the life where each one ends; `come`: seconds to come out; `pace`: that of the bosses of these stages, that here does not count.
 export const KEEPER = { at: [1206, 439], hold: [[1368, -46], [1319, 1005]], links: 4, k: .5, maw: 118, fan: { n: 5, apart: .25, v: 187, r: 5 }, beat: [1, 1.25, 1.5], share: [.66, .33], come: 1.8, pace: .85 };
+// That heart once Systole has fallen, as the author asked: it goes on beating, and the ship leaves and spares it or shoots at it until the beast dies (rules/lane-heart.js). `life`: what it holds, in parts of what its keeper held. `rush`: how much faster it beats at its last. `die`: seconds that it takes to go,
+// with explosions as those of a boss (WRECK): `every`, from the first ones to the last, and their `size`. `to`: the stage behind the portal that opens where it was.
+export const HEART = { life: .15, rush: 1.2, die: 4.6, every: [.42, .09], size: [9, 26], to: 'craw' };
 // One boss in two places: what the second one is made of, and what beating it counts as.
 export const TWIN = { ventricle: 'sistole' }; for (const [kind, of] of Object.entries(TWIN)) RIG[kind] = RIG[of];

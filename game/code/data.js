@@ -678,7 +678,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   const FLIERS = {
     scout: { hp: 9, way: 'sine', v: 150 }, dart: { hp: 9, way: 'loop', v: 210 }, wasp: { hp: 18, way: 'dive', v: 230 }, blade: { hp: 22, way: 'chase', v: 130 }, redeye: { hp: 48, way: 'sine', v: 90, fire: 1.8 },
     disk: { hp: 90, way: 'hold', v: 150, fire: 1.3 }, ironclad: { hp: 130, way: 'hold', v: 110, fire: 1.6, fan: 3, spot: 9 }, rock: { hp: 26, way: 'drift', v: 95 }, boulder: { hp: 130, way: 'drift', v: 62, splits: 'rock' }, barrier: { hp: 120, way: 'chase', v: 60 },
-    flak: { hp: 62, way: 'ground', fire: 1.9 }, aimer: { hp: 74, way: 'aimer', still: true }, bubble: { kind: 'buzz', hp: 10, way: 'bubble', still: true }, saw: { kind: 'buzz', hp: 70, way: 'saw', still: true }, piston: { hp: 110, way: 'piston', still: true }, serpent: { hp: 170, way: 'serpent', still: true }, stalk: { hp: 1, way: 'stalk', still: true, shaped: true }, tooth: { hp: 10, way: 'tooth', still: true, shaped: true }, icicle: { hp: 180, way: 'icicle', still: true, shaped: true }, disc: { kind: 'buzz', hp: 44, way: 'disc' },
+    flak: { hp: 62, way: 'ground', fire: 1.9 }, aimer: { hp: 74, way: 'aimer', still: true }, bubble: { kind: 'buzz', hp: 10, way: 'bubble', still: true }, heart: { kind: 'organ', hp: 1, way: 'heart', still: true, shaped: true }, saw: { kind: 'buzz', hp: 70, way: 'saw', still: true }, piston: { hp: 110, way: 'piston', still: true }, serpent: { hp: 170, way: 'serpent', still: true }, stalk: { hp: 1, way: 'stalk', still: true, shaped: true }, tooth: { hp: 10, way: 'tooth', still: true, shaped: true }, icicle: { hp: 180, way: 'icicle', still: true, shaped: true }, disc: { kind: 'buzz', hp: 44, way: 'disc' },
     // What stands on its foot (mounts.js): only its head can be broken.
     ...Object.fromEntries([['arm', 170, 'buzz'], ['moray', 170, 'serpent'], ['orbit', 70, 'buzz'], ['star', 130, 'buzz'], ['rod', 110, 'buzz'], ['ram', 110, 'buzz'], ['cell', 110, 'buzz'], ['grip', 150, 'buzz'], ['snap', 150, 'serpent'], ['thorn', 130, 'serpent']].map(([id, hp, kind]) => [id, { kind, hp, way: 'rig', still: true, shaped: true }])), spores: { hp: 110, way: 'hatch', fire: 1.1 }, bee: { kind: 'mosquito', hp: 26, way: 'bee', v: 92 }, first: { hp: 2100, way: 'mid', mid: 0 }, second: { hp: 2100, way: 'mid', mid: 1 },
   };
@@ -1188,6 +1188,9 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   // Systole, before its heart (rules/lane-systole.js), as in the viewer: where its neck is, in the pixels of that stretch, a little further to the right than there, for the ship needs room; `hold`: where its two chains end, and `links`: the pieces of each one (three there; one more here, so that none is drawn larger than it is); `maw`: units from the neck to its mouth.
   // `k`: units for each pixel of its pieces, never larger than they are. `fan`: the blood of each bite, as in its viewer of the bosses. `beat`: how fast its heart goes in each phase; `share`: the life where each one ends; `come`: seconds to come out; `pace`: that of the bosses of these stages, that here does not count.
   const KEEPER = { at: [1206, 439], hold: [[1368, -46], [1319, 1005]], links: 4, k: .5, fan: { n: 5, apart: .25, v: 187, r: 5 }, beat: [1, 1.25, 1.5], share: [.66, .33], come: 1.8, pace: .85 };
+  // That heart once Systole has fallen, as the author asked: it goes on beating, and the ship leaves and spares it or shoots at it until the beast dies (rules/lane-heart.js). `life`: what it holds, in parts of what its keeper held. `rush`: how much faster it beats at its last. `die`: seconds that it takes to go,
+  // with explosions as those of a boss (WRECK): `every`, from the first ones to the last, and their `size`. `to`: the stage behind the portal that opens where it was.
+  const HEART = { life: .15, rush: 1.2, die: 4.6, every: [.42, .09], size: [9, 26], to: 'craw' };
   // One boss in two places: what the second one is made of, and what beating it counts as.
   const TWIN = { ventricle: 'sistole' }; for (const [kind, of] of Object.entries(TWIN)) RIG[kind] = RIG[of];
 
@@ -2565,6 +2568,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   exports.HANG = HANG;
   exports.HANGAR = HANGAR;
   exports.HARVESTER = HARVESTER;
+  exports.HEART = HEART;
   exports.HEIRS = HEIRS;
   exports.HELP = HELP;
   exports.HIDDEN = HIDDEN;

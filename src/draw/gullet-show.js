@@ -27,10 +27,10 @@ export function createGullet({ A, Nn, E, lamp, window: window_, scale }) {
     const q = paint(P, o.n, o.w, still(o) ? o.tilt : 0); for (const [k, l] of LAYERS) { if (still(o)) { k.drawImage(q[l], near(o.x + q.x), near(o.y + q.y), q.w, q.h); continue; } k.save(); k.translate(o.x, o.y); k.rotate(m.a); k.scale(m.k, m.k); k.drawImage(q[l], q.x, q.y, q.w, q.h); k.restore(); }
   }
   // ── The eyes ── The iris goes over the ball as over a real one, flatter towards its edge; its pupil opens when the ship is far.
-  const disc = (k, x, y, r, tone) => { k.fillStyle = tone; k.beginPath(); k.arc(x, y, r, 0, TAU); k.fill(); };
+  let shut = 0; const disc = (k, x, y, r, tone) => { k.fillStyle = tone; k.beginPath(); k.arc(x, y, r, 0, TAU); k.fill(); };
   function eye(c, P, e, x, y, turn, ship, t) {
     const S = G.skins[e.skin], r = e.d / 2, roll = e.roll + turn, rot = S.turn * RAD, [k, far, dh] = LOOK[e.skin], dx = (ship[0] - x) / U, dy = (ship[1] - y) / U, dist = hypot(dx, dy), way = atan2(dy, dx), sn = far * dist / hypot(275, dist); let off = sn * sqrt(1 - k * k); if (e.skin === 'rasgado') off /= 1 + 2.55 * abs(sin(way - roll - rot));
-    const a = way - roll, wideOpen = sat((dist - 150) / 1000), tick = mod(t + e.phase, 5.83 + e.phase * .3), blink = ease((tick - .015) / .102) * (1 - ease((tick - .15) / .19)); c.save(); c.translate(x, y); c.rotate(roll); c.scale(r, r); c.save(); c.beginPath(); if (e.socket) c.arc(0, 0, 1.055, 0, TAU); else for (const [u, v] of S.opening) c.lineTo(u * 1.022, v * 1.022); c.closePath(); c.clip();
+    const a = way - roll, wideOpen = sat((dist - 150) / 1000), tick = mod(t + e.phase, 5.83 + e.phase * .3), blink = max(ease((tick - .015) / .102) * (1 - ease((tick - .15) / .19)), shut); c.save(); c.translate(x, y); c.rotate(roll); c.scale(r, r); c.save(); c.beginPath(); if (e.socket) c.arc(0, 0, 1.055, 0, TAU); else for (const [u, v] of S.opening) c.lineTo(u * 1.022, v * 1.022); c.closePath(); c.clip();
     c.fillStyle = '#28060e'; c.fillRect(-2, -2, 4, 4); c.save(); c.rotate(-roll); c.drawImage(P.bare.ojo, -1.16, -1.16, 2.32, 2.32); c.restore(); c.save(); c.rotate(a); c.translate(off, 0); c.scale(sqrt(1 - sn * sn), 1); c.rotate(-a - roll); c.drawImage(P.bare['ojo-iris'], -k, -k, 2 * k, 2 * k); disc(c, 0, 0, k * (.416 + .084 * (1 - wideOpen) + .02 * sin(t * 2.8 + e.phase)), '#100307'); c.restore();
     const dark = c.createRadialGradient(-.08, -.08, .22, 0, 0, 1.08); dark.addColorStop(0, 'rgba(63,0,11,.05)'); dark.addColorStop(.55, 'rgba(61,1,7,.14)'); dark.addColorStop(1, 'rgba(33,0,7,.92)'); c.fillStyle = dark; c.fillRect(-1.3, -1.3, 2.6, 2.6);
     c.save(); c.rotate(rot); const lid = c.createLinearGradient(0, -dh * .96, 0, dh); lid.addColorStop(0, 'rgba(33,0,9,.83)'); lid.addColorStop(.25, 'rgba(123,1,12,.06)'); lid.addColorStop(.72, 'rgba(163,20,20,.02)'); lid.addColorStop(1, 'rgba(45,0,6,.68)'); c.fillStyle = lid; c.fillRect(-1.5, -1.5, 3, 3); c.restore();
@@ -65,19 +65,21 @@ export function createGullet({ A, Nn, E, lamp, window: window_, scale }) {
   }
   // What holds the heart: from the walls of its hall to the heart, that pulls from them.
   function vessels(P, heart, x0, t) { const m = { a: 0, k: beating(heart, t) }; A.save(); A.globalAlpha = .67; for (const l of G.arena.links) { const x = x0 + l.from[0] * U, y = l.from[1] * U, [u, v] = spot(heart, m, ...l.to), i = P.bare[l.n], d = hypot(u - x, v - y), w = d * i.width / i.height; A.save(); A.translate(x, y); A.rotate(atan2(v - y, u - x) - Math.PI / 2); A.drawImage(i, -w / 2, 0, w, d); A.restore(); } A.restore(); }
-  // The heart goes at the pace of its keeper, and stops with it.
-  let keeper = null; const beating = (o, t) => !o.heart || !keeper ? grown(o, t) : keeper.gone ? 1 : grown(o, keeper.clock || t);
+  // The heart goes at the pace of its keeper, and at its own when it is left alone (rules/lane-heart.js). As it dies all the eyes close and the light goes: `shut`, from 0 to 1.
+  let keeper = null, own = null; const beating = (o, t) => grown(o, o.heart && ((own || keeper)?.clock) || t);
   const seen = {}, shades = new Map();
   return {
     event: () => 0, grip() {}, bales() {},
     back(g, P, time) {
-      const { X0, W } = window_(), L = g.world.lane, z = scale(); if (from !== P || R !== z) { for (const q of made.values()) for (const c of [q.a, q.n, q.e]) c.width = c.height = 0; made.clear(); shades.clear(); from = P; R = z; } if (of !== L) { of = L; for (const k in seen) delete seen[k]; } cam = X0 - L0; wide = W; keeper = L.heart ? g.lane.boss : null; const t = L.t || 0;
-      enter(A); panorama(P, L, time); const list = L.items.filter(o => abs(o.x - cam - wide / 2) < wide / 2 + reach(o) + 60); threads(list, t); const heart = L.heart && list.find(o => o.heart); if (heart) vessels(P, heart, L.heart.x, t); A.restore();
+      const { X0, W } = window_(), L = g.world.lane, z = scale(); if (from !== P || R !== z) { for (const q of made.values()) for (const c of [q.a, q.n, q.e]) c.width = c.height = 0; made.clear(); shades.clear(); from = P; R = z; } if (of !== L) { of = L; for (const k in seen) delete seen[k]; } cam = X0 - L0; wide = W; keeper = L.heart ? g.lane.boss : null; own = L.heart ? g.lane.heart : null; shut = 1 - (L.life ?? 1); const t = L.t || 0;
+      enter(A); panorama(P, L, time); const list = L.items.filter(o => abs(o.x - cam - wide / 2) < wide / 2 + reach(o) + 60); threads(list, t); const heart = L.heart && !own?.gone && list.find(o => o.heart); if (heart) vessels(P, heart, L.heart.x, t); A.restore();
     },
     walls(g, P, time, moving, veil) {
       const L = g.world.lane, t = L.t || 0, ship = [g.player.x - L0, g.player.y - TOP]; for (const [k] of LAYERS) enter(k); let ahead = 0;
-      for (const o of L.items) { const d = abs(o.x - cam - wide / 2) - wide / 2 - reach(o); if (d > 0) { if (!ahead && d < 420 && o.x > cam) { const n = made.size; paint(P, o.n, o.w, still(o) ? o.tilt : 0); ahead += made.size - n; } continue; } const m = { a: swing(o, t), k: beating(o, t) }; if (o.n === 'triada') sockets(P, o, m, ship, time); put(P, o, m); for (const e of o.eyes) mounted(P, o, m, e, ship, time); }
-      const heart = keeper && !keeper.gone && L.items.find(o => o.heart); if (heart) lamp(heart.x + L0, HIGH - tall(heart) * .55 + TOP, 210, [1.5, .5, .4], .35 + .6 * min(1, pulse((keeper.clock || t) + heart.phase))); for (const [k] of LAYERS) k.restore(); veil?.();
+      for (const o of L.items) { if (o.heart && own?.gone) continue; const d = abs(o.x - cam - wide / 2) - wide / 2 - reach(o); if (d > 0) { if (!ahead && d < 420 && o.x > cam) { const n = made.size; paint(P, o.n, o.w, still(o) ? o.tilt : 0); ahead += made.size - n; } continue; } const m = { a: swing(o, t), k: beating(o, t) }; if (o.n === 'triada') sockets(P, o, m, ship, time); put(P, o, m); for (const e of o.eyes) mounted(P, o, m, e, ship, time); }
+      const heart = keeper && !own?.gone && L.items.find(o => o.heart); if (heart) { const c = (own || keeper).clock || t; if (own?.flash > 0) { const q = paint(P, heart.n, heart.w, 0), k = grown(heart, c); E.save(); E.globalCompositeOperation = 'lighter'; E.globalAlpha = .34; E.translate(heart.x, heart.y); E.scale(k, k); E.drawImage(q.a, q.x, q.y, q.w, q.h); E.restore(); } lamp(heart.x + L0, HIGH - tall(heart) * .55 + TOP, 210, own?.flash > 0 ? [2.2, .9, .7] : [1.5, .5, .4], (.35 + .6 * min(1, pulse(c + heart.phase))) * (1 - shut)); }
+      if (shut > 0) for (const [k, tone, most] of [[A, '#0b0209', .42], [E, '#000', .7]]) { k.save(); k.globalCompositeOperation = 'source-atop'; k.globalAlpha = most * shut; k.fillStyle = tone; k.fillRect(cam - 20, -20, wide + 40, HIGH + 40); k.restore(); }
+      for (const [k] of LAYERS) k.restore(); veil?.();
     },
     fore(g, P) {
       const L = g.world.lane, far = cam * FORE.pace, stop = (LANE.stop * TILE - g.view.w * 2) * FORE.pace, under = L.top + L.high * 5 - FORE.low, risks = [g.player, ...g.foes, ...[...g.world.mounts, ...g.world.claws].filter(o => o.side > 0)].filter(o => o.y > under).map(o => o.x - L0);
