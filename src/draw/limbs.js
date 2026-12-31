@@ -60,6 +60,6 @@ export const LIMBS = {
 // `left`: the drawing looks to the left. `made`: put together with pieces of the author's, at their own size.
 export const GIANTS = {
   kryx: { art: 'mantis', w: 380 }, colossus: { art: 'scrap', w: 385 }, quartz: { art: 'quartz', w: 400 }, engine: { art: 'engine', w: 430 }, kraken: { art: 'kraken', w: 430 }, devourer: { art: 'devourer', w: 445 }, titan: { art: 'titan', w: 440, left: true }, sentinel: { art: 'sentinel', w: 440, left: true },
-  goliath: { made: 'goliath', w: 400, left: true }, goliath2: { made: 'goliath2', w: 400, left: true }, heart: { made: 'heart', w: 360 },
+  goliath: { made: 'goliath', w: 400, left: true }, goliath2: { made: 'goliath2', w: 400, left: true }, blockade: { made: 'goliath', w: 400, left: true }, blockade2: { made: 'goliath2', w: 400, left: true }, heart: { made: 'heart', w: 360 },
   harvester: { art: 'claw', w: 400 }, oldshaft: { art: 'ironbore', w: 400 }, gorger: { art: 'leviatan', w: 420 }, oracle: { art: 'singularity', w: 342 }, observatory: { art: 'cryos', w: 400 }, crucible: { art: 'magma', w: 410 }, nightbloom: { art: 'bloom', w: 360 }, orrery: { art: 'ouroboros', w: 420 }, mandible: { art: 'hive', w: 420 }, archivist: { art: 'precursor', w: 380 }, shellback: { art: 'angler', w: 420 }, turbine: { art: 'loco', w: 400 },
 };

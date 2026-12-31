@@ -1,7 +1,7 @@
 // The machines of the Slipstream, all made of the pieces of each place: cannons that aim, saws, pistons, serpents and presses.
 // `think`: what it does. `bumps`: whether it touches the ship. Their numbers are in data/lane.js; how they look, in draw/lane-show.js.
 import { LANE, AIMER, PISTON, SERPENT, PRESS, RIGS, FLIERS, MODULE } from '../data/index.js';
-import { TILE, LANE_X, solidAt } from './world.js';
+import { TILE, LANE_X } from './world.js';
 import { emit, clamp } from './game.js';
 import { ground, seat } from './lane-map.js';
 import { moveIce, touchesIce } from './lane-ice.js';
@@ -13,25 +13,19 @@ import { moveStalk, grazes } from './lane-stalks.js';
 import { RIG, pressEdges, stepVines } from './lane-mounts.js';
 import { BUBBLE } from './lane-sea.js';
 import { add, right, left, strikeShip } from './lane.js';
+import { aimAt, fresh, height } from './cannon.js';
 const X0 = LANE_X * TILE, A = AIMER, near = (x, y, p, r) => Math.abs(x - p.x) < r + 13 && Math.abs(y - p.y) < r + 5;
 export const rigOf = g => RIGS[g.lane.theme.art];
 // Puts a cannon on the floor (side 1) or on the ceiling, near `x`.
 export function place(g, role, x, side, more = {}, reach = []) {
-  const [w, h, px, py] = rigOf(g).base, s = seat(g.world, x, side, reach[0], reach[1], Math.max(px, w - px) * A.scale), up = (h - py - 7) * A.scale;
-  return add(g, role, s.x + Math.sin(s.tilt) * up, s.y - side * Math.cos(s.tilt) * up, { side, tilt: s.tilt, a: side > 0 ? Math.PI * 1.12 : Math.PI * .88, look: 0, phase: 0, ...more }); }
-export const muzzle = (g, f) => { const [, , px, py, mx, my] = rigOf(g).barrel, d = Math.hypot(mx - px, my - py) * A.scale; return [f.x + Math.cos(f.a) * d, f.y + Math.sin(f.a) * d]; };
+  const [w, , px] = rigOf(g).base, s = seat(g.world, x, side, reach[0], reach[1], Math.max(px, w - px) * A.scale), up = height(rigOf(g), A.scale);
+  return add(g, role, s.x + Math.sin(s.tilt) * up, s.y - side * Math.cos(s.tilt) * up, { ...fresh(side), tilt: s.tilt, ...more }); }
 const span = (f, k) => { const u = (f.t + f.phase) % k.period; return u < k.warn ? [u / k.warn, 0] : [null, (u - k.warn) / (k.period - k.warn)]; };
 export const MACHINE = {
   // It turns after the ship, draws its line, stops turning, and fires.
   aimer: {
-    think(g, f, dt) {
-      const p = g.player, dx = p.x - f.x, dy = p.y - f.y, armed = f.x < right(g) - 6 && f.x > left(g) + 6 && Math.hypot(dx, dy) < A.reach && dy * f.side < 34; let goal = f.side > 0 ? Math.PI * 1.12 : Math.PI * .88; f.look += ((armed ? 1 : 0) - f.look) * Math.min(1, dt * 7); f.armed = armed;
-      if (armed) { goal = Math.atan2(dy, dx); if (f.side > 0) { goal = goal > 0 ? goal < Math.PI / 2 ? Math.PI * 2 : Math.PI : goal + Math.PI * 2; goal = clamp(goal, Math.PI + .05, Math.PI * 2 - .05); } else { goal = goal < 0 ? goal < -Math.PI / 2 ? Math.PI : 0 : goal; goal = clamp(goal, .05, Math.PI - .05); } }
-      const d = goal - f.a; if (f.phase < A.lock) f.a += clamp(d, -A.turn * dt, A.turn * dt); const was = f.phase; f.phase = !armed && f.phase < A.warn || Math.abs(d) > .4 && f.phase < A.warn ? 0 : (f.phase + dt) % A.cycle; f.warn = f.phase > A.warn && f.phase < A.fire ? (f.phase - A.warn) / (A.fire - A.warn) : 0; f.hot = f.phase >= A.fire && f.phase < A.stop;
-      if (was < A.warn && f.warn) emit(g, 'warn'); if (was < A.fire && f.hot) emit(g, 'ray'); f.ray = null; if (!f.warn && !f.hot) return; const [x, y] = muzzle(g, f), c = Math.cos(f.a), s = Math.sin(f.a); let len = 4; while (len < A.reach && !solidAt(g.world, x + c * len, y + s * len)) len += 8; f.ray = [x, y, len];
-      if (f.hot) { const u = clamp((p.x - x) * c + (p.y - y) * s, 0, len); if (Math.hypot(x + c * u - p.x, (y + s * u - p.y) * 1.4) < A.r + 9) strikeShip(g, LANE.hit.strong, 'aimer'); }
-    },
-    bumps: (f, p) => near(f.x, f.y + f.side * 12, p, 15),
+    think(g, f, dt) { const p = g.player, armed = f.x < right(g) - 6 && f.x > left(g) + 6 && Math.hypot(p.x - f.x, p.y - f.y) < A.reach && (p.y - f.y) * f.side < 34; if (aimAt(g, f, dt, A, rigOf(g), p, armed, ['warn', 'ray'])) strikeShip(g, LANE.hit.strong, 'aimer'); },
+    bumps: (f, p) => near(f.x, f.y + f.side * 7, p, 10),
   },
   saw: { think(g, f) { const m = (f.up + f.down) / 2, d = Math.max(20, (f.down - f.up) / 2 - 38), a = f.t * 1.5 + f.phase; f.x = f.x0 + Math.cos(a) * 34; f.y = m + Math.sin(a) * d; }, bumps: (f, p) => near(f.x, f.y, p, 27) },
   // Thrown by a boss: it crosses the hall.

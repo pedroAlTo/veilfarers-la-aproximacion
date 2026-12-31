@@ -22,4 +22,4 @@ export const KEEPER = { at: [1206, 439], hold: [[1368, -46], [1319, 1005]], link
 // Each blow to it shakes the whole screen, `shake`, from the least one to the one that takes `hard` of its life, and makes `scraps` fall from the ceiling (rules/lane-scraps.js): `bits` small ones with each blow, or twice as many, and a large one, at least `every` seconds apart, that trembles `wait` seconds first. `r`, `bit`: their sizes; `g`, `top`: how they fall; `most`: how many there are at once.
 export const HEART = { life: .15, rush: 1.2, die: 4.6, every: [.42, .09], size: [9, 26], to: 'craw', shake: [11, 19], hard: .05, scraps: { bits: 2, every: .34, wait: .5, r: [20, 35], bit: [6, 12], g: 560, top: 640, most: 48 } };
 // One boss in two places: what the second one is made of, and what beating it counts as.
-export const TWIN = { ventricle: 'sistole' }; for (const [kind, of] of Object.entries(TWIN)) RIG[kind] = RIG[of];
+export const TWIN = { ventricle: 'sistole', blockade: 'goliath' }; for (const [kind, of] of Object.entries(TWIN)) if (RIG[of]) RIG[kind] = RIG[of];

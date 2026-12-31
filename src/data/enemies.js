@@ -48,6 +48,8 @@ export const FOES = {
   turret: { hp: 40, r: 9, dmg: 8, speed: 0, xp: 4, fixed: true, seat: 8, gun: { n: 1, fan: .22, v: 92, wait: 2.1 } }, flak: { hp: 46, r: 11, dmg: 8, speed: 0, xp: 4, fixed: true, seat: 13, mind: 'turret', gun: { n: 3, fan: .2, v: 96, wait: 2.6 } }, rail: { hp: 90, r: 13, dmg: 10, speed: 0, xp: 7, fixed: true, seat: 13, mind: 'turret', gun: { n: 1, fan: 0, v: 215, wait: 2.6, r: 5 } }, laserturret: { hp: 38, r: 10, dmg: 8, speed: 0, xp: 4, fixed: true, seat: 12, mind: 'turret', gun: { n: 2, fan: .08, v: 118, wait: 2.1 } },
   artillery: { hp: 84, r: 12, dmg: 10, speed: 0, xp: 7, fixed: true, seat: 16, mind: 'turret', gun: { n: 4, fan: .14, v: 118, wait: 2.7, r: 4 } }, pillarlaser: { hp: 80, r: 12, dmg: 12, speed: 0, xp: 7, fixed: true, seat: 23, mind: 'turret', veil: true, gun: { n: 1, fan: 0, v: 230, wait: 1.9, r: 5, look: 'veil' } },
   cannon: { hp: 50, r: 11, dmg: 8, speed: 0, xp: 4, fixed: true, seat: 12, mind: 'turret', veil: true, gun: { n: 3, fan: .16, v: 104, wait: 2.4, look: 'veil' } }, bioturret: { hp: 44, r: 10, dmg: 8, speed: 0, xp: 4, fixed: true, seat: 9, mind: 'turret', veil: true, gun: { n: 5, fan: .3, v: 84, wait: 2.8, look: 'veil' } }, spores: { hp: 80, r: 14, dmg: 8, speed: 0, xp: 8, fixed: true, seat: 14, mind: 'nest', veil: true },
+  // The laser cannon of the Slipstream, small, in the regions (rules/cannon.js, LANCER).
+  lancer: { hp: 84, r: 11, dmg: 10, speed: 0, xp: 7, fixed: true },
   crystalmine: { hp: 30, r: 10, dmg: 14, speed: 0, xp: 2, fixed: true, mind: 'mine', veil: true, look: 'veil' }, emp: { hp: 22, r: 9, dmg: 12, speed: 0, xp: 2, fixed: true, mind: 'mine' }, spike: { hp: 26, r: 9, dmg: 12, speed: 0, xp: 2, fixed: true, mind: 'mine', veil: true, look: 'veil' }, barrel: { hp: 8, r: 8, dmg: 0, speed: 0, xp: 0, fixed: true, seat: 15, mind: 'still', blast: 52 }, sac: { hp: 8, r: 8, dmg: 0, speed: 0, xp: 0, fixed: true, seat: 14, mind: 'still', veil: true, blast: 52 },
   // Elites: each one carries a chest.
   walker: { name: 'Siege Walker', hp: 420, r: 20, dmg: 16, speed: 42, xp: 25, elite: true, parts: [-22, 14], gun: { n: 5, fan: .2, v: 104, wait: 2.6 }, brings: 'seeker' }, dread: { name: 'Dreadnought', hp: 600, r: 18, dmg: 18, speed: 34, xp: 30, elite: true, parts: [-44, -12, 22, 50], gun: { n: 7, fan: .17, v: 100, wait: 2.6 } },
@@ -69,6 +71,7 @@ export const FOES = {
   harvester: { hp: 9000, at: 0, r: 56, dmg: 20, speed: 0, xp: 0, boss: 'The Harvester', lane: true, parts: [-30, 30, 90, 140], veil: true },
   gorger: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Gorger', lane: true, parts: [-50, 0, 50], veil: true },
   ventricle: { hp: 6400, at: 0, r: 60, dmg: 20, speed: 0, xp: 0, boss: 'Systole', lane: true, parts: [-120, -60, 0], veil: true },
+  blockade: { hp: 7600, at: 0, r: 60, dmg: 20, speed: 0, xp: 0, boss: 'Iron Goliath', lane: true, parts: [-120, -60, 0, 60, 120] }, // in the sky city, until it has a boss of its own
   mandible: { hp: 8600, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Hive Queen', lane: true, parts: [-50, 0, 50], veil: true },
   shellback: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Lurker', lane: true, parts: [-50, 0, 50], veil: true },
   hydros: { hp: 7400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Leviathan', lane: true, parts: [-50, 0, 50], veil: true },
@@ -81,7 +84,7 @@ export const FOES = {
   archivist: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Archivist', lane: true, parts: [-50, 0, 50] },
   turbine: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Last Engine', lane: true, parts: [-50, 0, 50] },
   // Machines of the Slipstream, made of the pieces of each place (rules/lane-machines.js).
-  aimer: { hp: 60, at: 0, r: 15, dmg: 16, speed: 0, xp: 0, fixed: true, lane: true, machine: true },
+  aimer: { hp: 60, at: 0, r: 11, dmg: 16, speed: 0, xp: 0, fixed: true, lane: true, machine: true },
   buzz: { hp: 60, at: 0, r: 30, dmg: 16, speed: 0, xp: 0, fixed: true, lane: true, machine: true },
   piston: { hp: 60, at: 0, r: 28, dmg: 16, speed: 0, xp: 0, fixed: true, lane: true, machine: true },
   serpent: { hp: 60, at: 0, r: 19, dmg: 16, speed: 0, xp: 0, fixed: true, lane: true, machine: true },

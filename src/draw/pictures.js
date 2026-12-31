@@ -3,6 +3,7 @@
 import where from '../art/pieces.json';
 import { STRIPS } from '../data/strip-map.js';
 import { GULLET } from '../data/gullet-map.js';
+import { ZENITH } from '../data/zenith-map.js';
 const loose = globalThis.ART; export const load = async name => { const i = new Image(); i.src = loose ? loose[name] : `/src/art/${name}.webp`; await i.decode(); return i; };
 // One that may not be needed: it comes, but it is not opened until it is drawn. There are ninety-two ships.
 const closed = name => new Promise((done, fail) => { const i = new Image(); i.onload = () => done(i); i.onerror = fail; i.src = loose ? loose[name] : `/src/art/${name}.webp`; });
@@ -48,9 +49,11 @@ const FEW = ['base', 'barrel', 'core', 'rotor', 'gate'], YARD = ['iman', 'cuchil
   '11': ['rotor', 'sifon', 'morena', 'vertebra', 'bloque', 'espina'], '12': ['rotor', 'soporte', 'vastago', 'piston', 'pinza', 'eslabon', 'emisor', 'bloque', 'mandibula', 'esquirla', 'fragmento'] }, BARE = { '02': ['ciudad', 'aspas', 'plasma0', 'plasma1', 'plasma2', 'plasma3'], '06': ['ciudad', 'aspas', 'plasma0', 'plasma1', 'plasma2', 'plasma3'], '07': ['glicinia', 'hoja', 'arboleda'], '10': ['arca', 'reliquia', 'bateria'], '11': ['algas'] };
 // The flesh (gullet-show.js): its pieces, its backdrops, what holds its heart and its eyes, all only in colour; and its cannon, with its own eye.
 const FLESH = [...Object.keys(GULLET.pieces), ...GULLET.far, ...new Set(GULLET.arena.links.map(l => l.n)), 'escombros', 'ojo', 'ojo-iris', ...Object.keys(GULLET.skins).map(n => 'parpado-' + n)];
+// The sky city (zenith-show.js): its buildings, its towers and what flies between them, only in colour.
+const SKY = [...Object.keys(ZENITH.pieces), ...ZENITH.far];
 let held = null; const PALE = '#c4c2ca';
 export function stages(art) {
-  if (held?.art === art) return held.list; const now = held = { art, list: null }, names = art === '03' ? [...FEW, ...EYE] : STRIPS[art] ? [...new Set([...FEW, ...OWN[art]])] : NAMES, bare = art === '03' ? FLESH : art === '08' ? CITY : STRIPS[art] ? ['cielo', ...Object.keys(STRIPS[art].parts), ...BARE[art] || []] : [], path = n => `stages/${art}/${n}`;
+  if (held?.art === art) return held.list; const now = held = { art, list: null }, names = art === '03' ? [...FEW, ...EYE] : art === '13' ? FEW : STRIPS[art] ? [...new Set([...FEW, ...OWN[art]])] : NAMES, bare = art === '03' ? FLESH : art === '13' ? SKY : art === '08' ? CITY : STRIPS[art] ? ['cielo', ...Object.keys(STRIPS[art].parts), ...BARE[art] || []] : [], path = n => `stages/${art}/${n}`;
   const bring = !loose || loose[path('core')] ? Promise.resolve() : script('stages/' + art);
   bring.then(() => Promise.all([...names, ...bare].map(n => load(path(n))))).then(list => { if (loose) for (const n of [...names, ...bare]) delete loose[path(n)]; now.list = Object.fromEntries(names.map((n, i) => [n, threefold(list[i], art === '08' && /^(top|bottom|prop|tiles)/.test(n), art, !!STRIPS[art] && !OWN[art].includes(n))])); now.list.bare = Object.fromEntries(bare.map((n, i) => [n, list[names.length + i]])); }, () => { if (held === now) held = null; }); return null;
 }
@@ -58,5 +61,5 @@ export function stages(art) {
 // How much what is brightest shines in the stages of strip.js: with more, their amber would turn red.
 // What is left there of the old set has the tint of the new pieces (TINT, in scripts/yards.py).
 const TINT = { '01': [.94, .92, .9], '09': [.84, 1, 1], '12': [.98, .92, .92] }, calm = art => k => { const d = k.getImageData(0, 0, k.canvas.width, k.canvas.height), q = d.data; for (let n = 0; n < q.length; n += 4) for (let c = 0; c < 3; c++) q[n + c] *= TINT[art][c]; k.putImageData(d, 0, 0); };
-export const GLOWS = { '02': '#3a3634', '03': '#3a3434', '04': '#343034', '05': '#303234', '06': '#3a3634', '09': '#363636', '01': '#3c4040', '07': '#363a36', '10': '#363638', '11': '#363a3a', '12': '#3c3a3a' };
+export const GLOWS = { '02': '#3a3634', '03': '#3a3434', '04': '#343034', '05': '#303234', '06': '#3a3634', '09': '#363636', '01': '#3c4040', '07': '#363a36', '10': '#363638', '11': '#363a3a', '12': '#3c3a3a', '13': '#3a3c40' };
 function threefold(i, pale, art, old) { const make = paint => { const c = canvas(i.width, i.height), k = c.getContext('2d'); k.drawImage(i, 0, 0); paint?.(k); return c; }; return { a: make(pale ? k => { k.globalCompositeOperation = 'multiply'; k.fillStyle = PALE; k.fillRect(0, 0, i.width, i.height); k.globalCompositeOperation = 'destination-in'; k.drawImage(i, 0, 0); } : TINT[art] && old ? calm(art) : null), n: make(k => { k.globalCompositeOperation = 'source-in'; k.fillStyle = '#8080ff'; k.fillRect(0, 0, i.width, i.height); }), e: make(pale ? k => { const d = k.getImageData(0, 0, i.width, i.height), q = d.data; for (let n = 0; n < q.length; n += 4) { const u = Math.max(0, (q[n] * .3 + q[n + 1] * .59 + q[n + 2] * .11 - 228) / 27) * .6; q[n] *= u; q[n + 1] *= u; q[n + 2] *= u; } k.putImageData(d, 0, 0); } : k => { k.globalCompositeOperation = 'multiply'; for (let n = 0; n < 3; n++) k.drawImage(i, 0, 0); k.fillStyle = GLOWS[art] || '#a0a0a0'; k.fillRect(0, 0, i.width, i.height); k.globalCompositeOperation = 'destination-in'; k.drawImage(i, 0, 0); }) }; }

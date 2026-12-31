@@ -8,7 +8,7 @@ import { ground, surface } from '../src/rules/lane-map.js';
 import { strip } from '../src/rules/strip.js';
 import { along, jaw, magnetAt, magnetic, clawed } from '../src/rules/lane-claws.js';
 import { CY, HALF } from '../src/rules/lane.js';
-const X0 = LANE_X * TILE, FOUR = THEMES.filter(t => t.strip && !t.flesh), line0 = l => l.length, enter = (o = {}) => { const g = newGame({ seed: 5, route: [0, STAGE.slipstream], theme: '01', ...o }); g.pending = []; return g; };
+const X0 = LANE_X * TILE, FOUR = THEMES.filter(t => t.strip && !t.flesh && !t.zenith), line0 = l => l.length, enter = (o = {}) => { const g = newGame({ seed: 5, route: [0, STAGE.slipstream], theme: '01', ...o }); g.pending = []; return g; };
 // An empty stretch of the scrapyard with a hook `side`, and the ship in the middle of the way, before it. The scroll goes on.
 const face = (side = -1, seed = 5) => { const g = enter({ seed }), w = g.world, o = w.claws.find(q => q.side === side && q.x > X0 + 1200); g.lane.next = SCRIPT.length; w.machines.length = w.magnets.length = w.cores.length = w.gates.length = 0; w.claws = [o]; g.lane.x = o.x + 160; g.player.x = o.x - 150; g.player.y = CY; o.ready = 0; step(g, {}); return { g, o, p: g.player }; };
 const until = (g, o, s, ask = {}, most = 6) => { for (let i = 0; i < most * 60 && o.s !== s; i++) step(g, typeof ask === 'function' ? ask() : ask); return o.s === s; };

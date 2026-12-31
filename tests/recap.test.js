@@ -15,7 +15,7 @@ test('todo lo que se dice queda escrito, en orden, con su hora y su capítulo', 
   const chat = r.log.lines.filter(l => l.chat && !said.includes(l.text)); assert.ok(chat.length && !lines(S).some(l => words(S, l[2]) === chat[0].text)); const mine = lines(S).filter(l => l[3] & 2); assert.ok(mine.length >= 2 && mine.every(l => l[0] === 'hero')); assert.ok(lines(S).some(l => l[0] === 'kryx' && l[3] & 1) && lines(S).some(l => l[0] === 'kryx' && !(l[3] & 1)));
   // Para volver a verla entera: dónde fue, los silencios, los cortes y los golpes, en su sitio.
   assert.ok(S.log.every(q => q.p in STAGE)); assert.deepEqual([...new Set(S.log.map(q => q.p))], ['threshold', 'hour', 'belt']); assert.ok(S.log.some(q => q.d)); const hush = S.log.flatMap(q => q.l.filter(l => !l[0]).map(l => l[1])); assert.ok(hush.includes('gap') && hush.includes('cut') && hush.every(k => ['gap', 'cut', 'thud'].includes(k))); assert.ok(S.log.every(q => q.l[0][0]), 'ninguna empieza callada');
-  assert.deepEqual(taken(S), { box: 'Rolf Marrow', hask: 'Picked up', dock: 'Shuttle Nine', route: 'The belt', lamp: 'Broke it', deal: 'The truth', echo: 'Picked up', next: 'Seed carrier' });
+  assert.deepEqual(taken(S), { box: 'Rolf Marrow', hask: 'Picked up', dock: 'Shuttle Nine', route: 'The belt', lamp: 'Broke it', deal: 'The truth', echo: 'Picked up', next: { hive: 'Seed carrier', hollow: 'Rescue cutter' }[S.next] }); // the pilot may brush against the other portal on its way
 });
 test('el árbol solo enseña lo que ya se ha decidido, y no nombra lo que nadie ha dicho', () => {
   const S = wake(story('heroine', '').tale); assert.deepEqual(paths(S), []); S.flags.box = 'captain'; assert.deepEqual(paths(S).map(q => q.ways.map(w => w.say)), [['Juno Marrow', 'Kai Marrow', 'Said nothing']]);

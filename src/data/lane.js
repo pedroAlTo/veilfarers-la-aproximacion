@@ -20,11 +20,11 @@ export const LANE = {
   hit: { minor: 1 / 4, normal: 1 / 3, strong: 1 / 2 }, pause: 1.2, mend: 120, deeper: .14, // and how much more life its enemies have for each step of the run
   mid: { from: [322, 452], room: [900, 330], keep: [700, 300], slow: .22 }, // where the two of midbosses.js come in, in tiles; how far before and after it the floor and the ceiling are low, and nothing stands; and what is left of the current while one is there
 };
-// The fourteen places it can go through: one for the whole stage, with its own creatures, its own machines and its own boss.
+// The fifteen places it can go through: one for the whole stage, with its own creatures, its own machines and its own boss.
 //   `id`: its name in the code, the same as `art` unless two of them share their pieces: the reef has two, with the Leviathan and with the Lurker, and so does the flesh, with Systole and its heart and with the Gorger.
 //   `art`: its modules and pieces (art/stages, lane-masks.js, lane-solid.js, lane-rigs.js). `place`: region whose sky and light it uses.
 //   `tusk`: what comes out of its floor and ceiling. `has`: how many of each thing, over MACHINES. `cast`: who plays each part of SCRIPT there.
-//   `strip`: its floor and its ceiling are one drawing from end to end (strip.js); `flesh`: they are those of the flesh (gullet.js), and with `heart` its last hall has one; `far`: in which order its three backdrops come; `swarm`: which bee plays each part of SCRIPT; `bales`: its walls are bales of scrap.
+//   `strip`: its floor and its ceiling are one drawing from end to end (strip.js); `flesh`: they are those of the flesh (gullet.js), and with `heart` its last hall has one; `zenith`: they are the buildings of a city (zenith.js), and `trains` cross it; `far`: in which order its three backdrops come; `swarm`: which bee plays each part of SCRIPT; `bales`: its walls are bales of scrap.
 //   `open`: it begins in the open air, over an avenue (avenue.js), with these things; `has` is then for what is left, under a roof.
 export const THEMES = [
   { art: '01', place: 'threshold', name: 'Drowned Docks', text: 'A shipyard that kept growing after its builders died.', boss: 'harvester', tusk: [], strip: true, bales: true, has: { claws: 7, magnets: 5, walls: 2, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: {} },
@@ -41,6 +41,7 @@ export const THEMES = [
   { id: 'trench', art: '11', place: 'reef', name: 'Abyssal Trench', text: 'There is one light down here, and it is moving.', boss: 'shellback', tusk: ['espina'], strip: true, has: { morays: 8, stars: 7, combs: 5, blocks: 4, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { mine: 'spike', scout: 'finned', dart: 'urchin', wasp: 'finned', blade: 'lure', redeye: 'urchin', disk: 'iris', ironclad: 'helix', barrier: 'lure', flak: 'bioturret', rock: 'spikeball', boulder: 'virus' } },
   { art: '12', place: 'graveyard', name: 'Red Wake', text: 'The crew left. The engines did not.', boss: 'turbine', tusk: ['mandibula'], strip: true, has: { arms: 3, orbits: 4, rams: 3, combs: 2, mills: 3, beams: 2, blocks: 3, wrecks: 4, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { scout: 'mauler', dart: 'hook', blade: 'mauler', redeye: 'sentry', ironclad: 'mutiny' } },
   { id: 'craw', art: '03', place: 'eater', name: 'The Craw', text: 'What the Gullet swallows waits here to be sorted.', boss: 'gorger', tusk: [], strip: true, flesh: true, far: [1, 0, 2], has: { teeth: 5, stalks: 16, saws: 0, serpents: 0, jaws: 0, pistons: 0, walls: 0, presses: 0, isles: 0 }, cast: { mine: 'spike', scout: 'rasp', dart: 'parasite', wasp: 'mosquito', blade: 'bonemaw', redeye: 'iris', disk: 'carapace', ironclad: 'hatchery', barrier: 'bonemaw', flak: 'bioturret', rock: 'spikeball', boulder: 'virus' } },
+  { art: '13', place: 'threshold', name: 'The Zenith', text: 'The trains run on time. They will not wait for you.', boss: 'blockade', tusk: [], strip: true, zenith: true, has: { trains: 13, beams: 3, cores: 6, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: {} },
 ];
 for (const t of THEMES) t.id ??= t.art;
 // The other Gullet, at the end of the long throat (throat.js), and much harder. `deep`: how many times more life has all of it (`hold`), how much larger its squadrons are (`more`) and how much faster its ships and its shots go (`haste`); what stands on the way keeps to the pace of the ship, as everywhere.
@@ -50,13 +51,18 @@ export const DEEP = { ...THEMES.find(t => t.id === 'craw'), id: 'deep', far: [2,
 // `claws`: hooks that are shot from the floor or the ceiling and drag the ship; `magnets`: they come down and go back (strip.js, lane-claws.js).
 // `presses`: two columns with a saw at each end; they never break, and the way between them moves. `heat`: modules whose edges burn. `stalks`: tentacles that look for the ship (stalks.js). `icicles`: they hang and fall, of ice or of lava rock (icicles.js). `teeth`: mouths, open or closed, of teeth or of roots; `columns`: of energy, from the ground (teeth.js).
 export const MACHINES = { saws: 2, pistons: 2, serpents: 1, presses: 1, isles: 4, walls: 2, jaws: 2, cores: 5, gates: 1, beams: 0, tongues: 0, heat: 0, stalks: 0, icicles: 0, teeth: 0, columns: 0, claws: 0, magnets: 0, jets: 0, wheels: 0,
-  // Those of mounts.js: arms of the wreck and morays of the reef, saws that go round, stars on their stem, saws and grippers on a rod, rams, mouths and wheels of thorns; blades or spines by threes (`combs`), presses (`mills`, `claps`), walls of blocks, brambles that grow (`vines`) and pieces of hull that float (`wrecks`). `currents`: of the sea (leviathan.js).
-  arms: 0, morays: 0, orbits: 0, stars: 0, rods: 0, rams: 0, grips: 0, snaps: 0, thorns: 0, combs: 0, mills: 0, claps: 0, blocks: 0, vines: 0, wrecks: 0, currents: 0 };
+  // Those of mounts.js: arms of the wreck and morays of the reef, saws that go round, stars on their stem, saws and grippers on a rod, rams, mouths and wheels of thorns; blades or spines by threes (`combs`), presses (`mills`, `claps`), walls of blocks, brambles that grow (`vines`) and pieces of hull that float (`wrecks`). `currents`: of the sea (leviathan.js). `trains`: they cross the screen (zenith.js).
+  arms: 0, morays: 0, orbits: 0, stars: 0, rods: 0, rams: 0, grips: 0, snaps: 0, thorns: 0, combs: 0, mills: 0, claps: 0, blocks: 0, vines: 0, wrecks: 0, currents: 0, trains: 0 };
 // A module of the author, of floor or of ceiling, is 200 units long. `room`: least height left between the two. Pieces are drawn at `scale` units for each pixel.
 // `step`, `cell`, `size`: those of the temple, a floor and a ceiling 40 % smaller (STRIP.wall): how far one module is from the next, what each point of its mask is, and units for each pixel.
 export const MODULE = { wide: 200, room: 165, quiet: 128, scale: .5, step: 120, cell: 3, size: .3 };
-// The cannons that aim: seconds of each part of their cycle. From `lock` on it does not turn any more: the ship can leave its line.
-export const AIMER = { scale: .2, turn: 2.6, warn: .55, lock: 1.15, fire: 1.5, stop: 1.95, cycle: 3.4, reach: 760, r: 7 };
+// The cannons that aim (rules/cannon.js): seconds of each part of their cycle. From `lock` on it does not turn any more: the ship can leave its line.
+// `scale`: units for each pixel of the drawing. The author asked for 60 % of what they were. `beam`: how thick its light is drawn, and `r`, how much of it hurts.
+export const AIMER = { scale: .12, turn: 2.6, warn: .55, lock: 1.15, fire: 1.5, stop: 1.95, cycle: 3.4, reach: 760, r: 5, beam: 12 };
+// The same ones in the regions, from the second one of a run on: some of the turrets of the map are one of these. They are as small as the other turrets, and break like them. `look`: the drawings of each region (RIGS).
+// `many`: how many in the second region, how many more in each one after it, and the most there are; `apart`: units between one and the next; `room`: free line they need to be worth it, in some direction. `sees`: from where they aim. `rest`: seconds more between two shots. `dmg`: of its beam, and more for each step of the run, as the lasers of the bosses.
+export const LANCER = { ...AIMER, scale: .075, reach: 520, sees: 390, r: 4, beam: 8, rest: .8, dmg: [22, 4], many: [5, 1, 8], apart: 300, room: 190,
+  look: { threshold: '01', belt: '02', eater: '03', maw: '03', storm: '04', hollow: '05', forge: '06', garden: '07', temple: '08', hive: '09', datavault: '10', reef: '11', graveyard: '12' } };
 export const PISTON = { period: 4.4, warn: .9, high: .62, stem: 11 }, SERPENT = { period: 6, warn: 1, parts: 15, long: 250, sway: 62 }, PRESS = { half: 27, gap: 66, swing: 34 };
 // A tongue of fire: it glows, its head goes along the arch and falls on the other side. Over it, under it, or through the middle.
 export const TONGUE = { period: 5.6, warn: 1, grow: 1.35, hold: .25, leave: .95, r: 13, span: [170, 260], high: [.52, .74] };
@@ -101,6 +107,7 @@ export const GUARDIAN = {
   gorger: { size: [420, 224], core: [-150, 8], own: 'inhale', tone: 'cyan' }, shellback: { size: [420, 226], core: [-104, 22], own: 'whirl', tone: 'cyan' }, crucible: { size: [410, 157], core: [-178, -4], own: 'flares', tone: 'orange' },
   oldshaft: { size: [400, 212], core: [-128, 0], own: 'rocks', tone: 'gold' }, oracle: { size: [342, 250], core: [-75, 0], own: 'whirl', tone: 'violet' }, observatory: { size: [400, 204], core: [54, 0], own: 'beams', tone: 'cyan' }, nightbloom: { size: [360, 206], core: [-155, 0], own: 'inhale', tone: 'gold' },
   archivist: { size: [380, 231], core: [-122, 0], own: 'beams', tone: 'cyan' }, turbine: { size: [400, 222], core: [-103, -44], own: 'inhale', tone: 'orange' },
+  blockade: { size: [400, 200], core: [-68, 13], own: 'beams', tone: 'orange' }, // the fleet of the Goliath, lent until this place has its own
 };
 // The Ouroboros (rules/lane-ring.js), from the middle of its sun, `core`: radii of its ring (`inner`, `mid`, `outer`) and of its sun (`orb`). `gap`: half of its opening, in radians.
 // `open`, `shut`, `warn`: seconds that the gap is open, that it is not, and of its last warning. `turn`: radians a second, for each phase; `start`: how far to one side it opens. `arcs`: where its arcs are, from the gap; `load`: seconds that they take, `thick`: half of each one. `hurt`: how much of each blow it feels.

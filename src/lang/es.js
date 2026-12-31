@@ -2006,6 +2006,8 @@ export default {
   "The crew left. The engines did not.": "La tripulación se fue. Los motores, no.",
   "The Craw": "El Buche",
   "What the Gullet swallows waits here to be sorted.": "Lo que traga el Gaznate espera aquí a que lo clasifiquen.",
+  "The Zenith": "El Cénit",
+  "The trains run on time. They will not wait for you.": "Los trenes son puntuales. No te van a esperar.",
   "The Under-Gullet": "Bajo el Gaznate",
   "What gets this far is not chewed any more.": "Lo que llega hasta aquí ya no se mastica.",
   "Normal": "Normal",

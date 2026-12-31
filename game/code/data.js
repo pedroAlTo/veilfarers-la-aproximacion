@@ -65,12 +65,12 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
     { id: 'hard', name: 'Hard', text: 'Walls hurt. Enemies hit 50% harder and hold 75% more. The threat rises 50% faster.', foes: 1.5, hold: 1.5, threat: 1.5, walls: true },
     { id: 'extreme', name: 'Extreme', text: 'Walls hurt. Enemies hit twice as hard and hold more than twice as much. The threat rises twice as fast.', foes: 2, hold: 2, threat: 2, walls: true },
   ];
-  // The Classic mode: the fourteen side-scrolling stages in a row, one hit for each ship, and points.
+  // The Classic mode: the fifteen side-scrolling stages in a row, one hit for each ship, and points.
   const CLASSIC = {
     // The way, by the `id` of THEMES. What asks for more hands goes last.
-    order: ['01', '02', '04', '07', '03', 'trench', '08', '09', '06', '05', 'craw', '12', '10', '11'], ships: 3, most: 9,
+    order: ['01', '02', '04', '13', '07', '03', 'trench', '08', '09', '06', '05', 'craw', '12', '10', '11'], ships: 3, most: 9,
     // What the ship picks up is kept to the end, so its enemies go on from where those of the stage before were. For each stage, how much they hold where it starts; the next number is where it ends. `hard`: the same for its bosses.
-    tough: [1.4, 3.4, 5.4, 7, 8.3, 9.4, 10.4, 11.3, 12.2, 13, 13.8, 14.6, 15.4, 16.2, 17], hard: [1, 1.7, 2.4, 3, 3.5, 3.9, 4.3, 4.6, 4.9, 5.2, 5.5, 5.8, 6.1, 6.4], shots: .035, // and what their shots gain in speed with each stage
+    tough: [1.4, 3.4, 5.4, 7, 8.3, 9.4, 10.4, 11.3, 12.2, 13, 13.8, 14.6, 15.4, 16.2, 17, 17.8], hard: [1, 1.7, 2.4, 3, 3.5, 3.9, 4.3, 4.6, 4.9, 5.2, 5.5, 5.8, 6.1, 6.4, 6.7], shots: .035, // and what their shots gain in speed with each stage
     coil: .18, // how much sooner the charged shot is full with each capacitor
     // What the badges bring, by turns. A `life` is one more ship here. As nothing is lost on the way, from the second stage on only one of each `spare` is a badge, and the others leave ingots.
     bag: ['gun', 'missile', 'gun', 'option', 'shield', 'gun', 'missile', 'speed', 'gun', 'barrier', 'missile', 'gun', 'life', 'gun', 'missile', 'option', 'gun', 'coil', 'missile', 'gun', 'shield', 'missile'], spare: 2,
@@ -435,7 +435,9 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   // Who they are among the enemies: heavy ones, like the gunships (data/enemies.js). In a region they hold more the further it is, as everybody.
   const MID_FOES = Object.fromEntries(Object.values(MIDS).map(s => [s.id, { name: s.name, hp: 760, r: 22, dmg: 18, speed: 60, xp: 40, elite: true, mid: s.n, veil: [3, 4, 5, 7, 8, 9, 11].includes(+s.art) }]));
   // The two of a place, by the art of its stage (data/lane.js).
-  const midsOf = art => Object.values(MIDS).filter(s => s.art === art).map(s => s.id);
+  // The sky city has none of its own yet: two are lent to it, those that look most like its guards.
+  const LENT = { '13': [2, 19] };
+  const midsOf = art => (LENT[art]?.map(n => MIDS[n]) || Object.values(MIDS).filter(s => s.art === art)).map(s => s.id);
 
   // Threat: enemies grow stronger with the clock. One level every THREAT seconds.
   const THREAT = 45, REGION_TIME = 150; // strength that a region adds, in seconds of this clock
@@ -485,6 +487,8 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
     turret: { hp: 40, r: 9, dmg: 8, speed: 0, xp: 4, fixed: true, seat: 8, gun: { n: 1, fan: .22, v: 92, wait: 2.1 } }, flak: { hp: 46, r: 11, dmg: 8, speed: 0, xp: 4, fixed: true, seat: 13, mind: 'turret', gun: { n: 3, fan: .2, v: 96, wait: 2.6 } }, rail: { hp: 90, r: 13, dmg: 10, speed: 0, xp: 7, fixed: true, seat: 13, mind: 'turret', gun: { n: 1, fan: 0, v: 215, wait: 2.6, r: 5 } }, laserturret: { hp: 38, r: 10, dmg: 8, speed: 0, xp: 4, fixed: true, seat: 12, mind: 'turret', gun: { n: 2, fan: .08, v: 118, wait: 2.1 } },
     artillery: { hp: 84, r: 12, dmg: 10, speed: 0, xp: 7, fixed: true, seat: 16, mind: 'turret', gun: { n: 4, fan: .14, v: 118, wait: 2.7, r: 4 } }, pillarlaser: { hp: 80, r: 12, dmg: 12, speed: 0, xp: 7, fixed: true, seat: 23, mind: 'turret', veil: true, gun: { n: 1, fan: 0, v: 230, wait: 1.9, r: 5, look: 'veil' } },
     cannon: { hp: 50, r: 11, dmg: 8, speed: 0, xp: 4, fixed: true, seat: 12, mind: 'turret', veil: true, gun: { n: 3, fan: .16, v: 104, wait: 2.4, look: 'veil' } }, bioturret: { hp: 44, r: 10, dmg: 8, speed: 0, xp: 4, fixed: true, seat: 9, mind: 'turret', veil: true, gun: { n: 5, fan: .3, v: 84, wait: 2.8, look: 'veil' } }, spores: { hp: 80, r: 14, dmg: 8, speed: 0, xp: 8, fixed: true, seat: 14, mind: 'nest', veil: true },
+    // The laser cannon of the Slipstream, small, in the regions (rules/cannon.js, LANCER).
+    lancer: { hp: 84, r: 11, dmg: 10, speed: 0, xp: 7, fixed: true },
     crystalmine: { hp: 30, r: 10, dmg: 14, speed: 0, xp: 2, fixed: true, mind: 'mine', veil: true, look: 'veil' }, emp: { hp: 22, r: 9, dmg: 12, speed: 0, xp: 2, fixed: true, mind: 'mine' }, spike: { hp: 26, r: 9, dmg: 12, speed: 0, xp: 2, fixed: true, mind: 'mine', veil: true, look: 'veil' }, barrel: { hp: 8, r: 8, dmg: 0, speed: 0, xp: 0, fixed: true, seat: 15, mind: 'still', blast: 52 }, sac: { hp: 8, r: 8, dmg: 0, speed: 0, xp: 0, fixed: true, seat: 14, mind: 'still', veil: true, blast: 52 },
     // Elites: each one carries a chest.
     walker: { name: 'Siege Walker', hp: 420, r: 20, dmg: 16, speed: 42, xp: 25, elite: true, parts: [-22, 14], gun: { n: 5, fan: .2, v: 104, wait: 2.6 }, brings: 'seeker' }, dread: { name: 'Dreadnought', hp: 600, r: 18, dmg: 18, speed: 34, xp: 30, elite: true, parts: [-44, -12, 22, 50], gun: { n: 7, fan: .17, v: 100, wait: 2.6 } },
@@ -506,6 +510,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
     harvester: { hp: 9000, at: 0, r: 56, dmg: 20, speed: 0, xp: 0, boss: 'The Harvester', lane: true, parts: [-30, 30, 90, 140], veil: true },
     gorger: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Gorger', lane: true, parts: [-50, 0, 50], veil: true },
     ventricle: { hp: 6400, at: 0, r: 60, dmg: 20, speed: 0, xp: 0, boss: 'Systole', lane: true, parts: [-120, -60, 0], veil: true },
+    blockade: { hp: 7600, at: 0, r: 60, dmg: 20, speed: 0, xp: 0, boss: 'Iron Goliath', lane: true, parts: [-120, -60, 0, 60, 120] }, // in the sky city, until it has a boss of its own
     mandible: { hp: 8600, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Hive Queen', lane: true, parts: [-50, 0, 50], veil: true },
     shellback: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Lurker', lane: true, parts: [-50, 0, 50], veil: true },
     hydros: { hp: 7400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Leviathan', lane: true, parts: [-50, 0, 50], veil: true },
@@ -518,7 +523,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
     archivist: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Archivist', lane: true, parts: [-50, 0, 50] },
     turbine: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Last Engine', lane: true, parts: [-50, 0, 50] },
     // Machines of the Slipstream, made of the pieces of each place (rules/lane-machines.js).
-    aimer: { hp: 60, at: 0, r: 15, dmg: 16, speed: 0, xp: 0, fixed: true, lane: true, machine: true },
+    aimer: { hp: 60, at: 0, r: 11, dmg: 16, speed: 0, xp: 0, fixed: true, lane: true, machine: true },
     buzz: { hp: 60, at: 0, r: 30, dmg: 16, speed: 0, xp: 0, fixed: true, lane: true, machine: true },
     piston: { hp: 60, at: 0, r: 28, dmg: 16, speed: 0, xp: 0, fixed: true, lane: true, machine: true },
     serpent: { hp: 60, at: 0, r: 19, dmg: 16, speed: 0, xp: 0, fixed: true, lane: true, machine: true },
@@ -632,11 +637,11 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
     hit: { minor: 1 / 4, normal: 1 / 3, strong: 1 / 2 }, pause: 1.2, mend: 120, deeper: .14, // and how much more life its enemies have for each step of the run
     mid: { from: [322, 452], room: [900, 330], keep: [700, 300], slow: .22 }, // where the two of midbosses.js come in, in tiles; how far before and after it the floor and the ceiling are low, and nothing stands; and what is left of the current while one is there
   };
-  // The fourteen places it can go through: one for the whole stage, with its own creatures, its own machines and its own boss.
+  // The fifteen places it can go through: one for the whole stage, with its own creatures, its own machines and its own boss.
   //   `id`: its name in the code, the same as `art` unless two of them share their pieces: the reef has two, with the Leviathan and with the Lurker, and so does the flesh, with Systole and its heart and with the Gorger.
   //   `art`: its modules and pieces (art/stages, lane-masks.js, lane-solid.js, lane-rigs.js). `place`: region whose sky and light it uses.
   //   `tusk`: what comes out of its floor and ceiling. `has`: how many of each thing, over MACHINES. `cast`: who plays each part of SCRIPT there.
-  //   `strip`: its floor and its ceiling are one drawing from end to end (strip.js); `flesh`: they are those of the flesh (gullet.js), and with `heart` its last hall has one; `far`: in which order its three backdrops come; `swarm`: which bee plays each part of SCRIPT; `bales`: its walls are bales of scrap.
+  //   `strip`: its floor and its ceiling are one drawing from end to end (strip.js); `flesh`: they are those of the flesh (gullet.js), and with `heart` its last hall has one; `zenith`: they are the buildings of a city (zenith.js), and `trains` cross it; `far`: in which order its three backdrops come; `swarm`: which bee plays each part of SCRIPT; `bales`: its walls are bales of scrap.
   //   `open`: it begins in the open air, over an avenue (avenue.js), with these things; `has` is then for what is left, under a roof.
   const THEMES = [
     { art: '01', place: 'threshold', name: 'Drowned Docks', text: 'A shipyard that kept growing after its builders died.', boss: 'harvester', tusk: [], strip: true, bales: true, has: { claws: 7, magnets: 5, walls: 2, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: {} },
@@ -653,6 +658,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
     { id: 'trench', art: '11', place: 'reef', name: 'Abyssal Trench', text: 'There is one light down here, and it is moving.', boss: 'shellback', tusk: ['espina'], strip: true, has: { morays: 8, stars: 7, combs: 5, blocks: 4, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { mine: 'spike', scout: 'finned', dart: 'urchin', wasp: 'finned', blade: 'lure', redeye: 'urchin', disk: 'iris', ironclad: 'helix', barrier: 'lure', flak: 'bioturret', rock: 'spikeball', boulder: 'virus' } },
     { art: '12', place: 'graveyard', name: 'Red Wake', text: 'The crew left. The engines did not.', boss: 'turbine', tusk: ['mandibula'], strip: true, has: { arms: 3, orbits: 4, rams: 3, combs: 2, mills: 3, beams: 2, blocks: 3, wrecks: 4, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { scout: 'mauler', dart: 'hook', blade: 'mauler', redeye: 'sentry', ironclad: 'mutiny' } },
     { id: 'craw', art: '03', place: 'eater', name: 'The Craw', text: 'What the Gullet swallows waits here to be sorted.', boss: 'gorger', tusk: [], strip: true, flesh: true, far: [1, 0, 2], has: { teeth: 5, stalks: 16, saws: 0, serpents: 0, jaws: 0, pistons: 0, walls: 0, presses: 0, isles: 0 }, cast: { mine: 'spike', scout: 'rasp', dart: 'parasite', wasp: 'mosquito', blade: 'bonemaw', redeye: 'iris', disk: 'carapace', ironclad: 'hatchery', barrier: 'bonemaw', flak: 'bioturret', rock: 'spikeball', boulder: 'virus' } },
+    { art: '13', place: 'threshold', name: 'The Zenith', text: 'The trains run on time. They will not wait for you.', boss: 'blockade', tusk: [], strip: true, zenith: true, has: { trains: 13, beams: 3, cores: 6, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: {} },
   ];
   for (const t of THEMES) t.id ??= t.art;
   // The other Gullet, at the end of the long throat (throat.js), and much harder. `deep`: how many times more life has all of it (`hold`), how much larger its squadrons are (`more`) and how much faster its ships and its shots go (`haste`); what stands on the way keeps to the pace of the ship, as everywhere.
@@ -662,13 +668,18 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   // `claws`: hooks that are shot from the floor or the ceiling and drag the ship; `magnets`: they come down and go back (strip.js, lane-claws.js).
   // `presses`: two columns with a saw at each end; they never break, and the way between them moves. `heat`: modules whose edges burn. `stalks`: tentacles that look for the ship (stalks.js). `icicles`: they hang and fall, of ice or of lava rock (icicles.js). `teeth`: mouths, open or closed, of teeth or of roots; `columns`: of energy, from the ground (teeth.js).
   const MACHINES = { saws: 2, pistons: 2, serpents: 1, presses: 1, isles: 4, walls: 2, jaws: 2, cores: 5, gates: 1, beams: 0, tongues: 0, heat: 0, stalks: 0, icicles: 0, teeth: 0, columns: 0, claws: 0, magnets: 0, jets: 0, wheels: 0,
-    // Those of mounts.js: arms of the wreck and morays of the reef, saws that go round, stars on their stem, saws and grippers on a rod, rams, mouths and wheels of thorns; blades or spines by threes (`combs`), presses (`mills`, `claps`), walls of blocks, brambles that grow (`vines`) and pieces of hull that float (`wrecks`). `currents`: of the sea (leviathan.js).
-    arms: 0, morays: 0, orbits: 0, stars: 0, rods: 0, rams: 0, grips: 0, snaps: 0, thorns: 0, combs: 0, mills: 0, claps: 0, blocks: 0, vines: 0, wrecks: 0, currents: 0 };
+    // Those of mounts.js: arms of the wreck and morays of the reef, saws that go round, stars on their stem, saws and grippers on a rod, rams, mouths and wheels of thorns; blades or spines by threes (`combs`), presses (`mills`, `claps`), walls of blocks, brambles that grow (`vines`) and pieces of hull that float (`wrecks`). `currents`: of the sea (leviathan.js). `trains`: they cross the screen (zenith.js).
+    arms: 0, morays: 0, orbits: 0, stars: 0, rods: 0, rams: 0, grips: 0, snaps: 0, thorns: 0, combs: 0, mills: 0, claps: 0, blocks: 0, vines: 0, wrecks: 0, currents: 0, trains: 0 };
   // A module of the author, of floor or of ceiling, is 200 units long. `room`: least height left between the two. Pieces are drawn at `scale` units for each pixel.
   // `step`, `cell`, `size`: those of the temple, a floor and a ceiling 40 % smaller (STRIP.wall): how far one module is from the next, what each point of its mask is, and units for each pixel.
   const MODULE = { wide: 200, room: 165, quiet: 128, scale: .5, step: 120, cell: 3, size: .3 };
-  // The cannons that aim: seconds of each part of their cycle. From `lock` on it does not turn any more: the ship can leave its line.
-  const AIMER = { scale: .2, turn: 2.6, warn: .55, lock: 1.15, fire: 1.5, stop: 1.95, cycle: 3.4, reach: 760, r: 7 };
+  // The cannons that aim (rules/cannon.js): seconds of each part of their cycle. From `lock` on it does not turn any more: the ship can leave its line.
+  // `scale`: units for each pixel of the drawing. The author asked for 60 % of what they were. `beam`: how thick its light is drawn, and `r`, how much of it hurts.
+  const AIMER = { scale: .12, turn: 2.6, warn: .55, lock: 1.15, fire: 1.5, stop: 1.95, cycle: 3.4, reach: 760, r: 5, beam: 12 };
+  // The same ones in the regions, from the second one of a run on: some of the turrets of the map are one of these. They are as small as the other turrets, and break like them. `look`: the drawings of each region (RIGS).
+  // `many`: how many in the second region, how many more in each one after it, and the most there are; `apart`: units between one and the next; `room`: free line they need to be worth it, in some direction. `sees`: from where they aim. `rest`: seconds more between two shots. `dmg`: of its beam, and more for each step of the run, as the lasers of the bosses.
+  const LANCER = { ...AIMER, scale: .075, reach: 520, sees: 390, r: 4, beam: 8, rest: .8, dmg: [22, 4], many: [5, 1, 8], apart: 300, room: 190,
+    look: { threshold: '01', belt: '02', eater: '03', maw: '03', storm: '04', hollow: '05', forge: '06', garden: '07', temple: '08', hive: '09', datavault: '10', reef: '11', graveyard: '12' } };
   const PISTON = { period: 4.4, warn: .9, high: .62, stem: 11 }, SERPENT = { period: 6, warn: 1, parts: 15, long: 250, sway: 62 }, PRESS = { half: 27, gap: 66, swing: 34 };
   // A tongue of fire: it glows, its head goes along the arch and falls on the other side. Over it, under it, or through the middle.
   const TONGUE = { period: 5.6, warn: 1, grow: 1.35, hold: .25, leave: .95, r: 13, span: [170, 260], high: [.52, .74] };
@@ -713,6 +724,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
     gorger: { size: [420, 224], core: [-150, 8], own: 'inhale', tone: 'cyan' }, shellback: { size: [420, 226], core: [-104, 22], own: 'whirl', tone: 'cyan' }, crucible: { size: [410, 157], core: [-178, -4], own: 'flares', tone: 'orange' },
     oldshaft: { size: [400, 212], core: [-128, 0], own: 'rocks', tone: 'gold' }, oracle: { size: [342, 250], core: [-75, 0], own: 'whirl', tone: 'violet' }, observatory: { size: [400, 204], core: [54, 0], own: 'beams', tone: 'cyan' }, nightbloom: { size: [360, 206], core: [-155, 0], own: 'inhale', tone: 'gold' },
     archivist: { size: [380, 231], core: [-122, 0], own: 'beams', tone: 'cyan' }, turbine: { size: [400, 222], core: [-103, -44], own: 'inhale', tone: 'orange' },
+    blockade: { size: [400, 200], core: [-68, 13], own: 'beams', tone: 'orange' }, // the fleet of the Goliath, lent until this place has its own
   };
   // The Ouroboros (rules/lane-ring.js), from the middle of its sun, `core`: radii of its ring (`inner`, `mid`, `outer`) and of its sun (`orb`). `gap`: half of its opening, in radians.
   // `open`, `shut`, `warn`: seconds that the gap is open, that it is not, and of its last warning. `turn`: radians a second, for each phase; `start`: how far to one side it opens. `arcs`: where its arcs are, from the gap; `load`: seconds that they take, `thick`: half of each one. `hurt`: how much of each blow it feels.
@@ -1174,10 +1186,10 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   };
 
   // The stage of the flesh: «Garganta», the ten stretches of the author (gullet-map.js) put one after another (rules/gullet.js) and what moves on them (draw/gullet-show.js).
-  const K = 544 / 1920;
+  const K$1 = 544 / 1920;
   const FLESH = {
     // The author asked for its pieces at half the size of his viewer, larger now and then: two of his screens fit in the height of the way. `hall`: the last stretch is one of those times, at the size of the viewer, as in his picture of the heart. `most`: no piece is drawn larger than this, or it would lose its detail.
-    k: K, step: 1920, deep: 960, hall: K * 2, most: 544 / 1152,
+    k: K$1, step: 1920, deep: 960, hall: K$1 * 2, most: 544 / 1152,
     room: 172, around: 92, // least height left between the floor and what hangs, and over and under what floats
     // Where a ship of the middle waits, and in front of a boss that has no heart: `low`, how far the floor and the ceiling come out, and what hangs; a piece that would be smaller than `least` of itself is not there. Those of `base` only sink.
     low: [58, 82], least: .34, base: ['colmillos', 'membrana', 'arterias', 'paladar', 'glandulas', 'vertebras'],
@@ -1196,7 +1208,182 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   // Each blow to it shakes the whole screen, `shake`, from the least one to the one that takes `hard` of its life, and makes `scraps` fall from the ceiling (rules/lane-scraps.js): `bits` small ones with each blow, or twice as many, and a large one, at least `every` seconds apart, that trembles `wait` seconds first. `r`, `bit`: their sizes; `g`, `top`: how they fall; `most`: how many there are at once.
   const HEART = { life: .15, rush: 1.2, die: 4.6, every: [.42, .09], size: [9, 26], to: 'craw', shake: [11, 19], hard: .05, scraps: { bits: 2, every: .34, wait: .5, r: [20, 35], bit: [6, 12], g: 560, top: 640, most: 48 } };
   // One boss in two places: what the second one is made of, and what beating it counts as.
-  const TWIN = { ventricle: 'sistole' }; for (const [kind, of] of Object.entries(TWIN)) RIG[kind] = RIG[of];
+  const TWIN = { ventricle: 'sistole', blockade: 'goliath' }; for (const [kind, of] of Object.entries(TWIN)) if (RIG[of]) RIG[kind] = RIG[of];
+
+  // The stage of the sky city as its author left it (scripts/cenit.py): do not edit. In the pixels of his viewer, 1920 × 960 for each stretch.
+  //   `pieces`: size; `bits`, 48 × 48, of what floats. `sections`: `n` piece, `s` 0 ceiling, 1 floor, 2 in the middle, `x`, `y`, `w`, `layer`. `out`: how far the ceiling and the floor come out at each of 480 columns, in fours of a pixel; `whole`: pixels from there on without a hole, up to 80.
+  //   `skyline`: the towers behind, name, middle and height, that begin again every `every` pixels. `deck`: the walkway in front of all.
+  const ZENITH = {
+    far: ["bahia","transbordo","centro"], order: ["01","02","03","04","05","06","07","08","09","10","11","12"], deck: {"n":"anden","y":866,"w":960,"pace":1.16},
+    skyline: {"every":11080,"towers":[["jardines",-127,620],["vector",919,451],["faro",1752,709],["plasma",2236,512],["jardines",2534,905],["vector",3380,1046],["faro",4195,642],["plasma",4496,856],["vector",5490,750],["faro",6120,958],["jardines",6902,745],["plasma",7314,1290],["vector",8394,808],["jardines",8749,551],["faro",9580,720],["plasma",10255,857]]},
+    pieces: {
+      'terminal': {"w":751,"h":254},
+      'turbina': {"w":750,"h":277},
+      'gemelas': {"w":751,"h":405},
+      'hangar': {"w":752,"h":216},
+      'hexagono': {"w":745,"h":479},
+      'terrazas': {"w":739,"h":286},
+      'fusion': {"w":743,"h":375},
+      'escalinata': {"w":1511,"h":196},
+      'bobina': {"w":730,"h":384},
+      'mirador': {"w":739,"h":341},
+      'estacion': {"w":738,"h":216,"bits":"AAAcGAAAAAAcPAAAAAA//gAAAB5//zwAAD////wAAD////wAAH////8AAP////8AAf////+AAf/////AA//////AB//////gD//////4H//////4P//////8P//////8f//////+f//////+f//////+////////////////////////f//////+f//////+f//////+f//////+f//////+f//////+f//////+////////////////////////////////f//////+f//////+f//////+P//////8H//////4D//////4D//////wB//////wA//////AAP////8AAHn//98AADB//w4AAAAH8AAAAAAH8AAAAAABwAAA"},
+      'pasarela': {"w":2101,"h":127},
+      'rampa': {"w":2112,"h":216},
+      'voladizo': {"w":2102,"h":85},
+      'paseo': {"w":1508,"h":140},
+      'vector': {"w":343,"h":971},
+      'jardines': {"w":265,"h":973},
+      'plasma': {"w":240,"h":976},
+      'faro': {"w":247,"h":971},
+      'nervio': {"w":1459,"h":84},
+      'autovia': {"w":1510,"h":168},
+      'calzada': {"w":1418,"h":81},
+      'pilon': {"w":731,"h":426},
+      'tren': {"w":2103,"h":104},
+      'taxi': {"w":744,"h":216},
+      'coche': {"w":328,"h":93},
+      'carga': {"w":415,"h":150},
+      'bus': {"w":587,"h":152},
+      'anden': {"w":1162,"h":125},
+      'esclusa': {"w":189,"h":801},
+      'torreon': {"w":60,"h":801},
+      'ascensor': {"w":52,"h":40},
+      'escalinata-1-4': {"w":2607,"h":196},
+      'escalinata-1-6': {"w":2995,"h":196},
+      'escalinata-2-3': {"w":2733,"h":196},
+      'escalinata-3-4': {"w":3247,"h":196},
+    },
+    sections: {
+      '01': { mood: 'bahia', out: ['AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', 'GBgYGBgYGBgYGBgYGBodHR4eHh4cGxsaGxwcGBgYGBoaGhoaGhoaGhoaGhkYGBwcHBgYGBgYGB8hISEoKCgoIiwsLzAwMDE3Nzc3MzMzMzo7PD0+Pj4/P0BAQEFBQUFBQUFAQEBISEhHQkJERUZGRkZGRkVFRUZGR0hISEhISEdHRkZGRUREREREQ0NDQUE8QERERkZGRUZGRkVFRUVDQkJDQ0JCQkJANjY2NjY2NTQzMTExLCsrKigoJiAgHh4YGBkZGRkaGhobGxwcHB0dHR0dHR0dHh4eHx8gICEhISEhISEhISIiIiEiIiMjIyMjIyMjIyMjJigqOT4+P0BAP0BAPkFBRERub3BxcnN0dHV2dnZ2d3d4eHl6enp6enp7e3t7e3t7e3t8fX5/gIKDhIWGhoeIiIiIiIiIiIiIiYmKioqKioqKioqKioqKioqLi4uKioqKiYiIiIiHh4aGhoaFhIKBgH59fHp5eXl5eXl5eXl5eXl5eXl4eHh3dnV0bm1tbGxsbGtrampqamppaWhnZmRjYWBeIyMjIyMjIyMjIyMiIiIiIiEhISEhISEhISAgIB8fHx4eHR0dHR0dHR0cHBwbGxoaGRkZGRkYGBgYGBgYGBgYGBgYGBgYGBgY'],
+        whole: ['UFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQ', 'AAAAAAAAAAAAAAAACwACBg0LCwAABQcAGgAAAAAAABMVFRUVFRUVFRQTAAAAAAAAAAsAAAAAAAcPEjgAAAEAOwAOAB0fI1AAAgEAUFBQUAANFwAdICNQUFBQUFBQUFBQUFBQUFAAUAAAUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFASCgBQAAACAAAVE1AeABMDAAADEhVQExMSAAAAUBwbGAAVEgoAADYAHx0cABALADINBgAVFRYWFxgZGx0fICIkJScoKCgoKCgoLSstLzAyNDY3Nzc3Nzc3Nzw8Ozc6PT9AQEBAQEBAQEBAS1BQAAAAAAEVUFAXFAABABsIERokLTM4PUNGUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQEQsAUFBQUFBQUFBQUFBQUFBQUFBPQjYqHQ8AQEBAQEBAQEBAPz47OTk7PDc3Nzc3Nzc3NjQzMS8uLy0rKCgoKCgoKCYkIyEfHhwaGBcWFhYUExEREQAAAAAAAAAAAAAAAAAA'], items: [
+        {"n":"paseo","s":1,"x":42,"y":838.97,"w":466,"layer":1},
+        {"n":"terrazas","s":1,"x":210,"y":670.36,"w":564,"layer":1},
+        {"n":"escalinata-3-4","s":1,"x":735.46,"y":818.34,"w":1143.1,"layer":2},
+        {"n":"hexagono","s":1,"x":983,"y":403.7,"w":648,"layer":2},
+      ] },
+      '02': { mood: 'bahia', out: ['AAAAAAAAAAAAAgUFBgYGBgUFBQUFBQYGBgYGBgYGBggJCgsMERsuLzAxMjIyMzQ1NTY3ODg4ODk5OTk6Ojs8PDw8PT4+Pj9AQEBAQEBBQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJBQEBAQEBAQD8+Pj08PDw8PDs6OTk5OTk4ODg3NjY1NDMyMjIxMC8uHBIOCwoJCAYGBgYGBgYGBgYGBgYGBgUFBQUFBQYGBgYFBQIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', 'GBgYGBgYGBgYGBgYGBgYICIjJCYmKCgoKCoqKioqKioqKisrKysrKysrKysrKioqKioqKioqKioqKioqKioqKioqKioqKioqKisrKysrKysrKysrKioqKioqKioqKCgoKCYlJCMiIBgYGBgYGBgYGBgYGBgZGhoaGhoaGhscHBwdHR4eHh8fICAgICAgICAgICIiISIiIiMkJCQkJSUlJSUlJSUlJSYmJiUlJicnJygoKCgoKCgoKCssLC40OTo8PkJTWV5gYWJkZWZoaWprbnJ5f4eOj4+Xl5iYmJmYmJiYmJiYl5eXl5aWlpaVlZWUlJSUlJOSkpGQkJCQkI+Ojo2NjIuJiYmJiYmJiYmIh4aFhISCgoGAS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS2VmZmdoaWpqbGxtbm5wcHFycnJycnJycnJ1dnZ3eHh5eXp6enp6enp6fHx8fH19fX19fn5+fn5+fn5+fn5+fn59fHZ2dnFkWlhWVVRTUlFEQD8/Pz8+Pj49LCsrKCgoKCgoKCgoJycmJiUlJiYmJSUlJSUlJSUlJSQkJCMjIiIiIiEiICAgICAgICAgIB8fHh4dHRwcHBsbGhoaGhoaGRkYGBgYGBgYGBgYGBgYGBgY'],
+        whole: ['UFBQUFBQUFBQAABQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQAAMCUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFADAAAAUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQAABQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQ', 'AAAAAAAAAAAAAAAAAAAAABhARUpOUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUE1JRUANAAAAAAAAAAATExMUFRcZGxweHh4eHyEjJCYoKistLzAyNDU1NTU1NTU1NTs7Ojs9P0FDREZHSEhISEhISEhISk5NS0hKTVBQUFBQUFBQUFBQUABQUAAAUFBQUAAAAFBQUFBQUFBQUFBQUAAAAAAAUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFAAUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUBVQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQCFBQUAAAAFBQUFBQUABQUFBQUFBQUBIMUFAAUFBQUFBQUFBQUFBPTElITU5LSEhISEhISEhISEZFQ0FAPj08PTk7NTU1NTU1NTU1MzEwLiwqKSclJCIgHh4eHh0bGhgWFRMTExMAAAAAAAAAAAAA'], items: [
+        {"n":"escalinata-3-4","s":1,"x":430.58,"y":801.08,"w":1457.8,"layer":2},
+        {"n":"gemelas","s":1,"x":737,"y":348.39,"w":845,"layer":2},
+        {"n":"hangar","s":1,"x":61,"y":787.65,"w":351,"layer":2},
+        {"n":"mirador","s":0,"x":122,"y":9.21,"w":555,"layer":2},
+        {"n":"voladizo","s":0,"x":38,"y":-8,"w":747,"layer":3},
+      ] },
+      '03': { mood: 'bahia', out: ['AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', 'GBgYGBgYGBgYGBgYGBgYGBoaHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwdHR0dHR0dHR0dHR4eHh4eHh4eHh4eHh4eHh4fHx8fHx8fHx8gICAgICAgICAgICAgICAgICEhISEhISEhISIiIiIiIiIiIiIiIiIiIiIiIiMjIyMjIyMjIyQkJCQkJCQkJCQkJCQkJCQkJSUlJSUlJSUlJSUmJiYmJiYmJiYmJiYmJiYmJicnJycnJycnJygoKCgoKCgoKCgoKCgoKCgoKSkpKSkpKSkpKSoqKioqKioqKioqKioqKiorKysrKysrKysrLCwsLCwsLCwsLCwsLCwsLC0tLS0tLS0tLS0tLi4uLi4uLi4vMDIzNDU2ODg6Ojo6Ojs7PT0+Pj4+Pj4+Pj4+Pj4/Pz8/Pz8/Pz8/QEBAQEBAQEBAQEA/Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pz9AQEBAQEBAQEBAQD8/Pz8/Pz8/Pz4+Pj4+Pj4+Pj4+Pj49PTs6Ojo6Ojk4NzY1NDMyMC8uLBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgY'],
+        whole: ['UFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQ', 'AAAAAAAAAAAAAAAAAAAAAAAeJQAAJQAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA6AAAAADsAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABKAAAASwAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQAFBQUFBQUFBQUFBQUFBQUFAwEwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'], items: [
+        {"n":"rampa","s":1,"x":62,"y":777.31,"w":1106,"layer":2},
+        {"n":"hangar","s":1,"x":1100,"y":704.94,"w":662,"layer":2},
+        {"n":"estacion","s":2,"x":700,"y":299.15,"w":696,"layer":3},
+      ] },
+      '04': { mood: 'bahia', out: ['AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgMDAwMDAwMDAwMDAwMDAwMDAwMDAwPEBARExQUFRYXGBweHyAgICAgISIjJCUmKCgpKissLjAxMjIyMjIzNDY2ODo6Ozw8PT4/REVHSElJWVpaXF9iY2RkZGVlZWVlZWVmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZWVlZWVlZGRkZGNiXlxaWllJSUhGREM/Pj08PDw6Ojg2NjQzMjIyMjEwLiwrKikoJyYlJCIiICAgICAfHBoYFxYWFRQUERAQDwwMDAwMDAwMDAwMDAwIAAAAAAAA', 'GBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGRkaGhobHBwcHBwcHB0dHh4eHx8gICAhIiIiIyMjIyMjIyMjIyMjJSUkJCUmJiYnJygoKCkpKSkpKSkpKSkpKSorKiopKSoqKywsLCwsLCwsLCwsLCwsMDAwQFVWV1hYWFlaWlpaW1tbXFxcXl5fX2BgYGFhYWJiYmJiY2NkZGRkZGRlZWVmZmZmZmZmZmZmZmZmZ2dnZ2dnZ2dnaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGpsbW5wcHBwcXFycnJycnJycnJycnJycnJycnJycnFxcXFxcXFxcXFxcHBwcHBwcHBwcHBwb29ubm5tbGlnZmZmZmdnZ2dmZmZmZmZmZmRjYmJhYF9eXFtaWlpZWFdCQDAwMDAsLCwsLCwsLCwsLCwsLCsqKikpKioqKSkpKSkpKSkpKSkpKCgoKCcnJiYmJSUlJCUkIyMjIyMjIyMjIyMiIiEhICAgHx8eHh4dHBwcHBwcHBwcGhoaGRkYGBkZGRoaGhwcHBgYGBkZGBgcHR0dHR0cGxoZGBgYGBgbHBwcGBgYGRkZGRkZGRkZGRkYGBgYGBgYGBgcHBscHB0dHR0cHBgYGBgYGBgYGBgYGBgYGBgY'],
+        whole: ['UFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUAAAHBxQUFBQUFBQUFBQUFBQUFBQUFBQUFBQAFBQUFBQUABQUFBQUFBQUFBQUFBQUFBQUFBQAFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQDRMXITVQUFBQUFBQUE9QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBPTlBQUFBQUFAAAAAXEwxQUFBQUABQUFBQUFBQUFBQUFBQUFBQUFBQAFBQUFBQUFBQUFBQUFBQUFBQAFBQUFBQUFAAUFBQUFBQUFBQUFBQUFAcHAAAUFBQUFBQ', 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAFBQVFxcYGhsdHyAiJCUlJSUmJykqLC4wMTM1Nzg6PD0/QUFCQkJCQkJCQkJCSUlHSEpMTlBQUFBQUFBQUFBQUFBQUFBQUFAAUABQUFBQUFBQUFBQUFBQUFBQUFBQAFBQAAAVHik7PkJQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQAAAAUFBQUFBQUFBQUFBQUFBQUFBQUFBQUABQTkZCPiwfFQ4YD1BQUABQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQT01MSktLRUlEQkJCQUFBQkFBQUE/PTs6ODY0MzEvLSwqKCclJSUlJSQkIB4dGxkYFxkaGgAFBQAAAAALDBAQDQ8DAAgiCAAIBgQAAAALAAAAAAAAAAsAAAASEhISEhISEhEAAAsMDg8PDwEAABoAAAshCQAAAAsAAAAAAAAAAAAAAAAAAAAA'], items: [
+        {"n":"paseo","s":1,"x":1392,"y":838.52,"w":471,"layer":1},
+        {"n":"pasarela","s":0,"x":1059,"y":-22.93,"w":826,"layer":1},
+        {"n":"escalinata-2-3","s":1,"x":78.06,"y":782.01,"w":1519.9,"layer":2},
+        {"n":"turbina","s":1,"x":457,"y":503.58,"w":762,"layer":2},
+        {"n":"bobina","s":0,"x":1134,"y":37.13,"w":706,"layer":2},
+        {"n":"voladizo","s":0,"x":1050,"y":16,"w":844,"layer":3},
+      ] },
+      '05': { mood: 'transbordo', out: ['AAAAAAAAAAAAAAAAAAAAAAAHCwwMDAwMDAwMDAwMDAwMDAwMDAwODxAREhMUFxwoP0BBQkNERERFRkZHSElKSktMTExMTE1NTU1OTk9QUFBRUVFSUlNUVFRVVVZWVlZWVldYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhXV1ZWVlZWVVVVVFRTU1JSUVFRUFBQT05NTU1NTUxMTExMS0pJSEhHRkZFREREQ0JBQD4nHBYUExIQEA4MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCwcAAAAAAAAAAAAAAAAAAAAAAAAHCwsLCwsLCwsLCwsLCwsLCwsLCwsNDg4PEBITExQVFhocHR4eHh4eHyAhIiMkJiYnKCkrLS4vLy8wMDAyMjQ1Nzg4OTk6PD9BQ0RFRVRVVVhaXl5fX2BgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYF9fXl1ZVlVVVEVEQ0JAPDs6OTk4NzY0MzIxMC8vLy8uLSooKCYmJSQjISAfHh4eHh4dGRcWFRQTExIQDw4OCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwoHAAAAAAAA', 'GBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBoaGxscHBwcHR0dHR4eHh8gICAhISIiIiMjJCQkJCQkJCQkJCQlJSYmJicoKCgpKSoqKisrLCwtLS4uLi8vMDAwMTEyMjIyMjIyMjIyMjIyMjIyMjIyMjIyNDY2NDQ0NTU2NjY3Nzg4OTk6Ojo7Ozw8PD09PT0+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4/QUE/P0FAPj4+Pj4+P0BAQUJCQ0NEREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREQ0NCQkFAQD8+Pj4+PkBAP0FBPz4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj49PT09PDw8Ozs6Ojo5OTg4Nzc2NjY1NjY2NDM1NTQyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMTEwMC8vLi4uLSwsLCsrKioqKSkoKCgnJiYmJSUkJCQkJCQkJCQkJCMjIiIiISAgIB8fHh4eHR0dHRwcHBwbGxoaGRgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgY'],
+        whole: ['UFBQUFBQUFBQUFBQUFBQUFAAAB0eUFBQUFBQUFBQUFBQUFBQUFAAUFBQUFBQUFAQAxJQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQCQAAAABQUFBQUABQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUB4eAABQUFBQUFBQUFBQUFBQUFBQUFAKHB1QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUABQUFBQUFBQUFBQUFBQUFBQUFAAUFBQUFBQUFBQUFBQUFBQUFBQUABQUFBQUAwSFiE1UFBQUFBQUE9LTE1OT09QUFBQUFBQUFBQUFBQUFBQUFBQUFBQT05NTUtLT1BQUFBQUAAAGhUQAFBQUFAAUFBQUFBQUFBQUFBQUFBQUFBQAFBQUFBQUFBQUFBQUFBQUFAAAFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFAdHQAAUFBQUFBQ', 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACcpKywuLzEyMzM0NTc4Ojw+QEFDREZISUtNTk9PT09PT09QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFAAUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQAFAAUFAAUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFABUFAAUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQAFAAUFAAUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUE9PT09PT09PTk1LSUdGREJBPz08Ojg3NTQzMzIxLy0sKignAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'], items: [
+        {"n":"pasarela","s":0,"x":79,"y":-29.35,"w":866,"layer":1},
+        {"n":"pasarela","s":0,"x":1037,"y":-30.26,"w":848,"layer":1},
+        {"n":"mirador","s":0,"x":154,"y":34.75,"w":692,"layer":2},
+        {"n":"bobina","s":0,"x":1112,"y":32.02,"w":677,"layer":2},
+        {"n":"escalinata","s":1,"x":112,"y":684.74,"w":1666,"layer":2},
+        {"n":"voladizo","s":0,"x":70,"y":12,"w":884,"layer":3},
+        {"n":"voladizo","s":0,"x":1028,"y":10,"w":866,"layer":3},
+      ] },
+      '06': { mood: 'transbordo', out: ['AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQFBQUFBQUFBQUFBQUFBQUFBQUFBQYHCAkKCgsMEBISEhISExQWFhgYGRocHh4fHx8gISIkJSYmJygrLS4vOjs8PkJCQ0NDQ0RERERERERERERERERERERERERERERERERDQ0NDQkI/PDs6Ly4tLCgnJiYlJCIiIB8fHx4eGxoZGBcWFBQSEhISEQ4MDAoKCQcGBgUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQGBwgJDBYmKCkqKiorLCwtLi8wMDAwMDAwMjIzMzM0NDQ1NjY2NjY3Nzg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4NzY2NjY2NjU0NDMzMzIyMTAwMDAwMC8uLi0sKyoqKikoJxYOCQgHBgQEBAQEBAQEBAQEBAQEBAQEBAQBAAAAAAAA', 'GBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBkZGRoaGhsbHBwcHR0dHR0dHh4eHh8gICAhISIiIiMjJCQlJSYmJiYmJiYmJiYmJiYmKCgnKCgoKSkqKiorKywsLCwtLS0tLS0tLS0tLS0tLy8vLy0tLS4uLzAwMDAxMTExMTExMTE1NTZCQ0VGR0pLTE1OUFFSU1RUVVddY2RlZmd/gIGCg4SEhYaHiIiJioqLjI2Njo+QkJGSkpOUlJWVlpeXmJiYmJmZmpqampqbm5ubm5uampqampubm5ubm5uajY6Ojo6Ojo6Ojo6Pj4+Pj4+Pj46Ojo6Ojo6Ojo6NjZubm5ubm5uampqampqbm5ubm5uampqampmZmJiYmJeWlpWUlJOSkpGQkI+Ojo2MjIuKiYiIh4aFhISDgoGAf2dmZmVkYFtWVVRTUlFQT05NTEpJRkZFQkI2NTUxMTExMTExMTEwMDAwLy4uLS0uLi8vLS0tLS0tLS0tLS0tLSwsLCwsKysqKikpKCgoKCcnKCYmJiYmJiYmJiYmJiYlJSQkJCMjIiIiISAgIB8fHh4eHR0dHR0dHRwcGxsaGhoZGRkZGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgY'],
+        whole: ['UFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUABQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUABQUFBQAFBQUFBQUFBQUFBQUFAAUFBQUFBQUFBQUFBQUFBQUFBQAAwRHlBQUFBQOzg4OTo6O1BQUFBQUFBQUFBQUFA7Ojk5ODg3UFBQUFAAEw0AUFBQAFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQAFBQUFBQAFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQAlBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFAAUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUAAAUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQAAAAUFBQUFBQUFBQUFBQUFBQUFBQUFBQUAAAUFBQUFBQ', 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABYYGhsdHR4fISMlJygqLC0tLS0tLi8xMjQ2ODo7PT9AQkRFR0lLTE5PT09PT09PT09PT09QUABQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUABQAFBQUFBQUFBQUFBQUFBQUFBQUFBQUFAOUFBQUAJQUFBQUFBQUFBQUAAAAFBQUFAWHSMqMVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUD85KCclIyIfHh0aFAkAUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUAQSGhwdICEjJCcoNTtQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFA4KyIcAFBQUFBQAABQUFBQUFBQUFBQUFAAUFAAFA1QUAtQUFBQUFBQUFBQUFBQUFBQUFBQUFAAUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBPT09PT09PT09PTk5NTEpIRkVDQT8+PDo5NzUzMTAuLS0tLS0sKyknJSQiIB8dHRwbGRgWAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'], items: [
+        {"n":"escalinata-1-4","s":1,"x":115.58,"y":763.85,"w":1715.8,"layer":2},
+        {"n":"fusion","s":1,"x":547,"y":337.33,"w":853,"layer":2},
+        {"n":"bobina","s":0,"x":243,"y":7.14,"w":504,"layer":2},
+        {"n":"mirador","s":0,"x":1339,"y":4.84,"w":477,"layer":2},
+        {"n":"voladizo","s":0,"x":159,"y":-8,"w":696,"layer":3},
+        {"n":"voladizo","s":0,"x":1255,"y":-8,"w":639,"layer":3},
+      ] },
+      '07': { mood: 'transbordo', out: ['AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', 'GBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYHiEhICIiISIiIB4eHh0aHh4eHhgYGBgYGxwcHBwcHBwcHBwcHBwcHBwcGBgYHh4eHhgYGBgYGBgYGBoaGxsaHB0dHB8fHx4YGBkZGhoaGhocHiAgICEgICAeHh4dHRoaGhsbGxsbHh4eHx0dHh4fHyAgICEhIiIiIiIiIiIiIiIkIyMkJCQlJSYmJicnJycnJycnJycnJygpKSgnJygpKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKikoKCcoKCknJycnJycnJycnJycnJiYmJSUkJCQkIyQiIiIiIiIiIiIiIiEhICAgHx4eHh0dHBwcGxsbGxsaGhoZGRgYGBgYGBgYGBgYHyMkOzw8PD0+Pj4+Pj4+Pj09PTw8PDw7Ozs6Ojo6OTk4ODg4ODc3NzY2NjY1NTU0NDQ0NDQzMzMyMjIyMjExMTAwLy8vLi4uLi4uLi4tLS0tLCwsLCwsLCwrKysrKioqKioqKiopKSkpKCgoKCgoKCcmJSUlJSUkJCQkJCMjIiIhGBgYGBgYGBgYGBgYGBgYGBgY'],
+        whole: ['UFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQ', 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA0PAAALERMSMg8AAAwKAAAAJgAAAA0ACwwMGh4eHh4eHh8fHx8fHx4cHAIADAwMAAAAAA8PCwwMDAsPCwAFGRgXAQYHBwAAACgMDBARGBgYARQAAAAODDoNAQAALQoAABweHyEiIyMjAAAAACorLS8xMjQ2Nzk7PT09PT09PT09PT5EQ0JERkdJS01OUFBQUFBQUFBQUFBQUFAAUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQT05MSklHRURGQURAPT09PT09PT09PDs5NzU0MjAuLSspKCYkIyMjIyIgHx0bGhgWFhUUFAAAAAAAFAZHABIiUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQAQBMS0tKSklIR0ZFRENCCwgAAAAAAAAAAAAAAAAAAAAAAAAA'], items: [
+        {"n":"terminal","s":1,"x":1323,"y":710.99,"w":532,"layer":1},
+        {"n":"paseo","s":1,"x":188,"y":822.83,"w":645,"layer":2},
+        {"n":"escalinata","s":1,"x":544,"y":789.59,"w":776,"layer":2},
+        {"n":"estacion","s":2,"x":499.5,"y":277.8,"w":917,"layer":3},
+      ] },
+      '08': { mood: 'transbordo', out: ['AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAoOEBAQEBAQEBAQEBAQEBAQEBAQEBMUFBUWFxcaGxscHB0eHyMnKCkqKioqKiorLCwuLzAxMjM0NTY2Nzg5PD4/QEBBQUFBQkJERUZHSEpLTE1NTk5PUFJWWFpcXV5eXnJzc3R2en5/gICBgYGCgoKCgoKCgoKCgoKCgoKCg4ODg4ODg4ODg4ODg4ODg4ODg4ODgoKCgoKCgoKCgoKCgoKCgYGBgYCAf315dnR0c3JeXl1cWllXU1JQT05OTk1MS0pIR0ZEREJBQUFBQEA/Pjw5ODc2NTQ0MzIwLy4sLCsqKioqKikoJSIgIB4eHRwbGxoXFhYVFBIQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQCwoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', 'GBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgZGRkZGRkZGRkZGhoaGhoaGhoaGhoaGhoaGhsbGxsbGxsbGxscHBwcHBwcHBwcHBwcHBwcHB0dHR0dHR0dHR0eHh4eHh4eHh4eHh4eHh4eHh8fHx8fHx8fHx8gICAgICAgICAgICAgICAgISEhISEhISEhISIiIiIiIiIiIiQkJSUmJiYmJiYnJycnJycnJycnJyYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJycnJycnJycnJyYmJiYmJiYlJSQjIiEgHhgYGBgYGBgYGBgYGBgYGBgZGRoaGhsbHBwcHBwcHBwdHR4eHh8fHx8fHx8fICAgHyAhISEhISEhISEhISMkLjs8PD09Pj4+Pj9AQEFCQkJCQkNDQ0RERERERUVFRUVFRUZGRkZGRkZGRkZGRkZGRkZGRkZGR0hKS0xMTExMTExMTExMTExMTExMTExMTExMTExMTEtLS0tKSkpIRUVGRkZGRkVFRUVDQ0JBQD4+PTw8LiQjISEhISEhISEhISEgICAgIB8fHx8fHx8fHh4eHR4dHBwcHBwcHBwbGhoaGRkYGBgYGBgYGBgYGBgYGBgYGBgY'],
+        whole: ['UFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUAsAJSdQUFBQUFBQUFBQUFBQUFBQUABQUFBQUFBQUFBQUFBQUABQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFAAUFBQUFBQUBAXHB8sPQBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUAAAACAcFg9QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUABQUFBQUFBQUFBQUFBQUFBQUFBQUFAAAFBQUFBQUFBQUABQUFBQUABQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUCclEABQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQ', 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABMTExMTExMTExMTExMUFBQVFRUWFhYWFxcXGBgYGRkZGRoaGxsbGxwcHB0dHR4eHh4fHx8gICAgISEhIiIiIyMjJCQkJCUlJSYmJiYnJycoKCgoKSkpKioqKysrKywsLC0tLS4uLi4vLy8wMDAxMTEyMjIyMzMzNDQ0NTU1NTY2Njc3Nzg4ODk5Ojo7PUFFRkdLTExMTE1OTk5PT09PT09PTk1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NT09PT09PT09OTk1MTExMS0pGRkRAOzccAAAAAAAAAAAAABAQEBITExMVFhgaGx0fISIiIiIiIiQmJigqKy0vLy8vLy8vMTMzLzI1Njc3Nzc3Nzc3NwBAAAoSIydQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFAAUFBQUFBQUFBQUFBQUFBQUCkmFgwAAEA/Nzc3Nzc3Nzc3NzY0MTEzMy8vLy8vLy8uLCooJygmIyIiIiIiISAeHBsZFxUUExMSERAQAAAAAAAAAAAAAAAA'], items: [
+        {"n":"pasarela","s":0,"x":146,"y":-33.98,"w":1075,"layer":1},
+        {"n":"rampa","s":1,"x":109,"y":823.44,"w":614,"layer":1},
+        {"n":"bobina","s":0,"x":221,"y":51.2,"w":901,"layer":2},
+        {"n":"hangar","s":1,"x":660,"y":803.34,"w":292,"layer":2},
+        {"n":"escalinata-1-6","s":1,"x":972.58,"y":826.51,"w":916.84,"layer":2},
+        {"n":"turbina","s":1,"x":1194,"y":653.45,"w":474,"layer":2},
+        {"n":"voladizo","s":0,"x":137,"y":20,"w":1093,"layer":3},
+      ] },
+      '09': { mood: 'centro', out: ['AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADBAREhISEhISEhISEhISEhISEhISFxgZGhocHR4fIigpOjxbXF1eYGBhYmJiY2NkZWZmZ2hoaWprbGxtbW1ubm5ubm5ubm9vcHBxcnNzdHR0dHR1dXZ2d3h4eXl6enp6enp6ent7fHx9fX5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn18fHx7enp6enp6enp6eXh4d3Z2dnV0dHR0dHNzcnJxcG9vb25ubm5ubm5tbW1sbGtqamloZ2ZmZWRjY2JiYmFgYF5eXFtaOiooIh4eHBwaGRgXEhISEhISEhISEhISEhISEhISEhISEhISEhEMAAAAAAAAAAAA', 'GBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgjJCU+Pj8/QEBBQUFBQUFAQEBAQD8/Pz4+Pj49PTw8PDw7Ozs6Ojo6OTk5ODg4ODc3NzY2NjY2NjU1NTU0NDQ0NDMzMzIxMTEwMDAwMDAvLy8vLy8uLi4uLi4uLi0tLS0tLCwsLCwsLCsrKysqKioqKioqKSkpKSgnJiYmJiYmJiUlJSQkJCQjIhgYGBgYGBgZGRoaGhoaGxscHB0dHh4eHx8fHx8fHx8gICAhISIiIiMkJCQlJSYmJicnKCgpKSkpKSkpKSkpKSkpKSkpKiosLCsrLCwsLS0uLi8vMDAwMTEyMjIyMjIyMjIyMjIyMjIyMjI0NDM0MzIyMjIzNDQ1NjY2Njc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc2NjY2NTQ0MzIyMjQ0MzQzMjIyMjIyMjIyMjIyMjIyMjIyMTEwMDAvLy4uLS0sLCwtLCosLCoqKikpKSkpKSkpKSkpKSkpKCgoJyYmJiUlJCQkIyMiIiIhICAgHx8fHx8fHx8eHh4dHRwcGxsaGhoaGhkZGBgYGBgYGBgYGBgYGBgYGBgY'],
+        whole: ['UFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQDQAoK1BQUFBQUFBQUFBQUFBQUFBQAFBQUFBQUFBQUABQFSALGlBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQGgsAAFAAAFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFAvKQAOUFBQUFBQUFBQ', 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACUsNEyVQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQAQBQUFBPTk5NTEtLSUhHRg0JBAAAAAAAABsdHyAiIyMkJicpKy0uMDEzNTY3Nzc3Nzc5Ojw9P0FDREZISkxNT1BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFAAAFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQAFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUE9NTEpIR0VDQUA+PDs5Nzc3Nzc3NjUzMTAuLSspJyYkIyMiIR8eHAAAAAAAAAAAAAAAAAAAAAAA'], items: [
+        {"n":"pasarela","s":0,"x":729,"y":-34.33,"w":1147,"layer":1},
+        {"n":"terminal","s":1,"x":93,"y":699.48,"w":568,"layer":2},
+        {"n":"escalinata","s":1,"x":666,"y":739.87,"w":1198,"layer":2},
+        {"n":"mirador","s":0,"x":804,"y":58.11,"w":973,"layer":2},
+        {"n":"voladizo","s":0,"x":720,"y":24,"w":1165,"layer":3},
+      ] },
+      '10': { mood: 'centro', out: ['AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAUHBwgJDA4ODg4PEBESExQVFxgYGBkaGx0eHh8iJCUlLi8yNDU1NTU1NjY2NjY2NjY2NjY2NjY2NjY1NTU1NTQ0MC8uJSQiIB4eHRwaGhgYGBcVFBMSERAODg4ODAoICAcGBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQBAAAAAAAA', 'GBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBkZGRoaGhsbHBwcHR0dHR0dHh4eHx8gICAhIiIiIyMkJCQlJSYmJiYmJiYmJiYmJiYoKCcnKCgoKSoqKisrLCwsLCwsLCwsLCwsLCwsLCwuLy4uLSwsLi4vMDAwMDAwMDAwMDAwMDA0NDQ3PkJDRUZMXGJmaGprbG1ucHFydHd8g4qQlpadnp+foKCgoKCfn5+fnp6enp6enZ2dnJycnJubm5qamZiYmJiXl5aWlZWUlJOQkJCQkJCQkJCQjo6MjIuKiYiGU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTbG1ub3BxcnJzdHV2dnd4eXp6enp6enp6en1+fn9/gICBgYGCgoKCgoKDhISEhIWFhYWFhYWGhoaGhoaGhoaGhYSCfn58cGVgX15dXFtZTElISEhIRkZGRjQ0NDAwMDAwMDAwMDAwMDAvLi4tLCwuLi4uLCwsLCwsLCwsLCwsLCwsLCwrKyoqKikpKCgoKCcoKCYmJiYmJiYmJiYmJiYlJSQkIyMiIiIhISAgIB8eHh4dHR0dHR0dHBwcGxoaGhkZGRkYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgY'],
+        whole: ['UFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQAFBQUFBQUFBQUFBQUFBQUFBQUFBQUFAAUFBQCA0eUFBQUCwsLS4uUFBQUFBQUFBQUFAuLi0sK1BQUFAAAAoAUFAAUFBQUABQUFBQUFBQUFBQUFBQUFBQAFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQ', 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFhcZGhwdHR4gIiQlJykqLC0tLS0tLjAxMzU2ODo8Pj9BQ0RGSElLTU5OTk5OTk5OTk5OTk9QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQAFAAUFBQUFBQUFBQUFBQUFBQUFBQUFAAUFAAAFBQUFAAAAAAUFBQUFBQUFBQUFAAAAAAUFAAUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFAAUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQAFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQAFAAUFAAAABQUFBQUFAAUABQUFBQUFASDVBQAFBQUFBQUFBQUFBQUFBQUFBQUFBQUFAAUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQAE9OTk5OTk5OTk5OTk5MS0lHRURCQD48Ozk3NjQyMC8tLS0tLSwrKScmJCIhHx0dHBsaGBYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'], items: [
+        {"n":"escalinata-1-4","s":1,"x":102.23,"y":764.76,"w":1702.5,"layer":2},
+        {"n":"gemelas","s":1,"x":537,"y":319.53,"w":833,"layer":2},
+        {"n":"bobina","s":0,"x":1390,"y":2.78,"w":404,"layer":2},
+        {"n":"voladizo","s":0,"x":1306,"y":-8,"w":588,"layer":3},
+      ] },
+      '11': { mood: 'centro', out: ['AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', 'GBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgpKiorKywsLCwtLi4vLy8wMDAwMDExMTIyMjIyMjIyMjIyMjIzMzMzMzMzMzMzMzM0Njc4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4Nzc3NzY2MzIyMjIyMjIyMjEwLy4tLCsqKh4YGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhobGxsbGxsbGxsbHBwcHBwcHBwcHBwcHBwcHB0dHR0dHR0dHR0eHh4eHh4eHh4eHh4eHh4eHh8fHx8fHx8fHx8gICAgICAgICAgICAgICAgICEhISEhISEhISEiIiIiIiIiIiIiIiIiIiIiIiMjIyMjIyMjIyMkJCQkJCQkJCQkJCQkJCQkJSUlJSUlJSUlJSYoKSosLC4uLy8vMDExMTExMTEyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMTExMTExMC8vLy4uLCwqKSgnJRgYGBgYGBgYGBgYGBgY'],
+        whole: ['UFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQ', 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHDx8jUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQAFBQUFBQUFBQUFBQUFBQJCAOAAkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADABoaGhoaGhoaGhoaABoaGgAAABsAABwAHR0eHh4eAAAfAAAgAAAAAAAiIgAjAAAAJAAAJQAAJiYAACcAACgAACkAKioqACsrAAAsLAAALQAALi4ALy8AMDAAMTExADIyADMzAAA0NAA1NTY2Njc3NzcAADgAADk5Ojo6Ozs7ADw8AD09PQA+PgAAPwAAAEAAAEFCQkJDQ0NDAEREAABFAEZGAEdHRwBIS1BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQDgAAAAAAAAAAAAAAAAAA'], items: [
+        {"n":"turbina","s":1,"x":132,"y":733.45,"w":424,"layer":2},
+        {"n":"rampa","s":1,"x":727,"y":804.31,"w":818,"layer":2},
+        {"n":"hangar","s":1,"x":1402,"y":757.06,"w":466,"layer":2},
+        {"n":"estacion","s":2,"x":522.5,"y":367.51,"w":755,"layer":3},
+      ] },
+      '12': { mood: 'centro', out: ['AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', 'GBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGB4gICAmJiYmKCosLS4uLjQ0NDAwMDA3ODk6Ojo7PDw8PT09PT09PT08PENEQ0M+P0BBQkJCQkJBQUFCQkNDREREQ0NDQkFBQEBAQEA/Pz8+PTk9QEBCQkFCQkFBQUE/Pj4/Pz4+Pjw8NDMzMzMyMTAuLi4qKSknJiUeHh0aGhoaGhsbHBwcHR4eHh4eHh4eHh4eICAgICAhIiIiIiMjIyMjIyMjJCQkIyMkJCUlJSUlJSUlJSUlJSkpKjQ1Nzg6PD0+P0BBQkNERUhOUlJTVGlqamxsbW5vcHBxcnJzdHV2dnd4eHl6ent7fH19fn5+fn9/gICAgICAgICAgICAgICAgICBgHR1dXV1dXZ2dnZ2dnZ2dnZ2dnZ2dnZ1dXV1dIGBgICAgICAgICAgICAgICAgIB/f35+fn59fXx8e3p6eXh4d3Z2dXRzcnJxcG9ubm1sa2pqaVRTUlJPSUVEQ0JCQD8+PTw6ODc2NDMpKSUlJSUlJSUlJSUlJSQkIyMkJCMjIyMjIyMjIyMiIiIhICAgICAfHh4eHh4eHh4eHh0cHBwbGxoaGhoaGhkZGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgY'],
+        whole: ['UFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQ', 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYNEQAATAAAAAwAGh0hUABQAFBQUFAADRUZHB4iUFBQUFBQUFBQUFBQUABQAABQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUA8IAFAAABIAExFQGRESAgACEgBQEQANAAAAUBkXABQQCAAAAQAcGhgQCwAuDAQaGhocHR8hIyQmKCorLS4uLi4uLi4uMzQzNTY4Ojw9Pj8/Pz8/Pz8/QgBEQEBDRkhISUlJSUlJSUlJSQALDgpQUFAAUFBQUFBQUFBQUAAAUFBQUBUaIShQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFAyIiAeHRsZGBYPAlBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUAYSFhgaHB4fISMyUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQJx8ZAFBQUFAAAFBQUFBQUFBQUFAAUFAADQALAElJSUlJSUlJSUlJSEZEQT9DREA/Pz8/Pz8/Pz89PDo4NjU1MzMvLi4uLi4uLi0rKigmJSMhHx0cGhoaGhgXFRMSEhIAAAAAAAAAAAAAAAAAAAAAAAAA'], items: [
+        {"n":"terrazas","s":1,"x":103,"y":687.91,"w":517,"layer":1},
+        {"n":"escalinata-3-4","s":1,"x":564.41,"y":810.16,"w":1292.2,"layer":2},
+        {"n":"fusion","s":1,"x":846,"y":444.23,"w":729,"layer":2},
+      ] },
+    },
+  };
+
+  // The cannons of each place, in pixels. Support: width, height and where its axis is. Barrel: the same, and its mouth. Written by scripts/modules.py.
+  const RIGS = {
+    '01': { base: [416, 217, 210, 72], barrel: [569, 201, 467, 110, 4, 105] },
+    '02': { base: [416, 219, 211, 72], barrel: [565, 198, 468, 107, 5, 102] },
+    '03': { base: [416, 221, 211, 72], barrel: [577, 210, 477, 110, 5, 113] },
+    '04': { base: [421, 218, 211, 71], barrel: [575, 230, 479, 138, 5, 135] },
+    '05': { base: [422, 227, 213, 71], barrel: [576, 235, 477, 118, 5, 121] },
+    '06': { base: [423, 214, 213, 73], barrel: [574, 207, 475, 115, 6, 110] },
+    '07': { base: [411, 225, 210, 75], barrel: [561, 211, 456, 124, 4, 117] },
+    '08': { base: [429, 228, 213, 73], barrel: [555, 188, 455, 104, 5, 98] },
+    '09': { base: [431, 231, 216, 75], barrel: [559, 222, 455, 130, 5, 125] },
+    '10': { base: [429, 226, 216, 75], barrel: [555, 204, 455, 125, 5, 109] },
+    '11': { base: [425, 224, 215, 74], barrel: [556, 211, 458, 122, 4, 114] },
+    '12': { base: [431, 220, 217, 73], barrel: [557, 204, 459, 117, 5, 112] },
+  };
+
+  // The stage of the sky city: «Cénit», the twelve stretches of the author (zenith-map.js) one after another (rules/zenith.js), what is behind them (draw/zenith-show.js) and the trains that cross the way (rules/lane-trains.js).
+  const K = 544 / 1920;
+  const CITY = {
+    // Its buildings at half the size at which they fill the screen, as the author asked, so that there is room to fly: two of his screens fit in the height of the way. Never redrawn, only smaller.
+    k: K, step: 1920, deep: 960, far: .37, // `far`: units for each pixel of the towers, the rails and the cars behind
+    // The three times of day, by the stretch where each one begins, and which stretches are of each one in his viewer. Where one ends there is a shaft with lifts from end to end.
+    moods: [['bahia', 0], ['transbordo', 9], ['centro', 18]],
+    low: [90, 80], // how far the floor and the ceiling come out, at most, where a ship of the middle waits, at the beginning and in front of the boss
+    isle: [170, 300], around: 92, // where the middle of what floats is, and least height left over and under it
+    bare: 40, // pixels without a hole that there have to be behind an edge for something to stand on it
+  };
+  // The trains: with no rail, faster than anything else, over the whole screen. The author asked for them so, with a warning at the right edge first; to run into one is to run into the ground.
+  // How many there are is in lane.js. `warn`: seconds from the warning until it comes in; `v`: units a second; `wide`, `high`: its size; `hull`: half of what hurts. `clear`: what there has to be between its line and any building. `pairs`: from which part of the way two come at once, and `apart`: least and most between their lines.
+  // `seek`: one of each so many keeps its own line instead of the nearest one to the ship. `quiet`: units after the place of a ship of the middle without any.
+  const TRAIN = { warn: 1.35, v: 1750, wide: 2103 * K, high: 104 * K, hull: 11, clear: 36, pairs: .45, apart: [86, 150], seek: 3, quiet: 900 };
+  RIGS['13'] = RIGS['01']; SHAPES['13/rotor'] = SHAPES['01/rotor']; // its cannons are those of the docks
 
   // What stands on the ground and moves in the last four side stages of the author: «Jardín orbital», «Archivo criogénico», «Arrecife abisal» and «Pecio partido» (rules/lane-mounts.js, draw/strip-rigs.js).
   // All in the pixels of his viewers (STRIP.k units each) and in seconds, with his cycles. Only its head can be broken, and it holds what FLIERS says; its foot stays there.
@@ -1736,22 +1923,6 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
     },
   };
 
-  // The cannons of each place, in pixels. Support: width, height and where its axis is. Barrel: the same, and its mouth. Written by scripts/modules.py.
-  const RIGS = {
-    '01': { base: [416, 217, 210, 72], barrel: [569, 201, 467, 110, 4, 105] },
-    '02': { base: [416, 219, 211, 72], barrel: [565, 198, 468, 107, 5, 102] },
-    '03': { base: [416, 221, 211, 72], barrel: [577, 210, 477, 110, 5, 113] },
-    '04': { base: [421, 218, 211, 71], barrel: [575, 230, 479, 138, 5, 135] },
-    '05': { base: [422, 227, 213, 71], barrel: [576, 235, 477, 118, 5, 121] },
-    '06': { base: [423, 214, 213, 73], barrel: [574, 207, 475, 115, 6, 110] },
-    '07': { base: [411, 225, 210, 75], barrel: [561, 211, 456, 124, 4, 117] },
-    '08': { base: [429, 228, 213, 73], barrel: [555, 188, 455, 104, 5, 98] },
-    '09': { base: [431, 231, 216, 75], barrel: [559, 222, 455, 130, 5, 125] },
-    '10': { base: [429, 226, 216, 75], barrel: [555, 204, 455, 125, 5, 109] },
-    '11': { base: [425, 224, 215, 74], barrel: [556, 211, 458, 122, 4, 114] },
-    '12': { base: [431, 220, 217, 73], barrel: [557, 204, 459, 117, 5, 112] },
-  };
-
   // How each boss fights. What it can do is in rules/acts.js; what protects it, in rules/weakness.js.
   //   `acts`: its attacks and defences in each phase. Between two of them it fires as always. It never repeats one twice in a row.
   //   `wave`: who answers when it calls, how they come, how many and every how many seconds. While it lives nobody else comes.
@@ -2198,12 +2369,12 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   // The side-scrolling stages, each one by its boss.
   const CURRENTS = {
     harvester: 'flight-risk', oldshaft: 'assault-and-battery', gorger: 'cybernetic-organism', oracle: 'red-alert', observatory: 'alien-ice', crucible: 'android-army',
-    nightbloom: 'critical-conditions', orrery: 'gridwalker', mandible: 'red-alert', archivist: 'robot-invasion', hydros: 'alien-ice', shellback: 'alien-ice', turbine: 'critical-conditions', ventricle: 'cybernetic-organism',
+    nightbloom: 'critical-conditions', orrery: 'gridwalker', mandible: 'red-alert', archivist: 'robot-invasion', hydros: 'alien-ice', shellback: 'alien-ice', turbine: 'critical-conditions', ventricle: 'cybernetic-organism', blockade: 'gridwalker',
   };
   const DUELS = {
     bastion: 'brawler', kryx: 'guerrilla-warfare', quebranta: 'thunderhead', goliath: 'guerrilla-warfare', sistole: 'scourge', titan: 'monster-slayer', kraken: 'high-seas-mutiny', vespera: 'darkest-dawn', sentinel: 'awakening',
     almirante: 'high-seas-mutiny', colossus: 'brawler', boreal: 'thunderhead', quartz: 'awakening', caldera: 'meteor-storm', engine: 'meteor-storm', heart: 'darkest-dawn', dionea: 'scourge', vespa: 'adventurama', fosa: 'monster-slayer', meridiano: 'awakening',
-    harvester: 'guerrilla-warfare', oldshaft: 'brawler', gorger: 'monster-slayer', oracle: 'darkest-dawn', observatory: 'thunderhead', crucible: 'meteor-storm', nightbloom: 'scourge', orrery: 'awakening', mandible: 'adventurama', archivist: 'guerrilla-warfare', hydros: 'high-seas-mutiny', shellback: 'high-seas-mutiny', turbine: 'adventurama', ventricle: 'scourge',
+    harvester: 'guerrilla-warfare', oldshaft: 'brawler', gorger: 'monster-slayer', oracle: 'darkest-dawn', observatory: 'thunderhead', crucible: 'meteor-storm', nightbloom: 'scourge', orrery: 'awakening', mandible: 'adventurama', archivist: 'guerrilla-warfare', hydros: 'high-seas-mutiny', shellback: 'high-seas-mutiny', turbine: 'adventurama', ventricle: 'scourge', blockade: 'guerrilla-warfare',
   };
   // The last minute before the Devourer, by the seconds left: the music dies away, silence, a clock, and its theme.
   const DREAD = { fade: 60, silence: 50, clock: 30, theme: 10 };
@@ -2345,6 +2516,10 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   "beams": [["laser4",0.4,0.4,0,0.05],["maximize_006",0.3,0.5]],
   "clank": [["clank",1,0.92],["boom",0.3,1.4,0.5]],
   "swoop": [["pasada_veloz",0.8,1,0,0.05]],
+  "lancewarn": [["error_004",0.07,1.7]],
+  "lance": [["laser4",0.22,0.75,0,0.08]],
+  "trainwarn": [["bong_001",0.3,1.6,0.22],["bong_001",0.3,1.3,0.22,0,0.2],["bong_001",0.3,1.6,0.22,0,0.42],["bong_001",0.3,1.3,0.22,0,0.62],["bong_001",0.3,1.6,0.22,0,0.84],["bong_001",0.3,1.3,0.22,0,1.04],["thruster",0.12,0.7,1.35]],
+  "train": [["pasada_veloz",0.95,0.8],["thruster",0.26,0.55,1.1]],
   "slam": [["boom",0.6,0.9,0.9],["error_006",0.35,0.45]],
   "lash": [["laser4",0.35,0.5,0,0.08],["boom",0.25,1.6,0.6]],
   "warn": [["error_004",0.14,1.5]],
@@ -2541,6 +2716,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   exports.CAPSULE = CAPSULE;
   exports.CELL = CELL;
   exports.CHARGED = CHARGED;
+  exports.CITY = CITY;
   exports.CLASSIC = CLASSIC;
   exports.CLAW = CLAW;
   exports.COLUMN = COLUMN;
@@ -2590,6 +2766,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   exports.JAWS = JAWS;
   exports.JET = JET;
   exports.KEEPER = KEEPER;
+  exports.LANCER = LANCER;
   exports.LANE = LANE;
   exports.LANE_ARMS = LANE_ARMS;
   exports.LATE = LATE;
@@ -2677,6 +2854,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   exports.TONGUE = TONGUE;
   exports.TOOTH = TOOTH;
   exports.TOP_RANK = TOP_RANK;
+  exports.TRAIN = TRAIN;
   exports.TRAPPED = TRAPPED;
   exports.TWIN = TWIN;
   exports.UNVEIL = UNVEIL;
@@ -2687,6 +2865,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   exports.WEAPON_SLOTS = WEAPON_SLOTS;
   exports.WRECK = WRECK;
   exports.WRECK_WORDS = WRECK_WORDS;
+  exports.ZENITH = ZENITH;
   exports.ampGain = ampGain;
   exports.ampSay = ampSay;
   exports.bossAt = bossAt;

@@ -1,13 +1,14 @@
 // The rules, without drawing or sound, so tests and the balance pilot run them in Node.
 // World units are pixels; y grows downwards. The ship always moves forward, in the direction `player.dir`.
 import { stepGuide } from './guide.js';
+import { lancer, lancers, height, fresh } from './cannon.js';
 import { stepSnares, stopsShot, rattle, rake, graze } from './snares.js';
 import { might, sharp, slips, stung } from './fleet.js';
 import { aimed, seasoned, pace, sting, fallen, broken } from './flagships.js';
 import * as house from './houses.js';
 import { told, first } from './endings.js';
 import { did, scar, clean } from './deeds.js';
-import { QUEEN, SECRET, LEAK, PLATED, DRAG, STRIDE, SURGE, WALL, BLOW, CELL, TRAPPED, paceOf, BOSSES, FAIR, FIGHT, WEAPONS, MODULES, FUSIONS, FOES, STAGES, ITEMS, TIERS, POWER, LOGS, SHIPS, CORES, TOKENS, RICH, DEVOURER, UNVEIL, MAX_LEVEL, topOf, TOP_RANK, AMPS, AMP_TOP, AMP_REPAIR, SWEEP, RAISE, same, WEAPON_SLOTS, MODULE_SLOTS, THREAT, RISE, DARES, CLASSIC, STAGE, LATE, LENGTH, REGION_TIME, tierOf } from '../data/index.js';
+import { LANCER, RIGS, QUEEN, SECRET, LEAK, PLATED, DRAG, STRIDE, SURGE, WALL, BLOW, CELL, TRAPPED, paceOf, BOSSES, FAIR, FIGHT, WEAPONS, MODULES, FUSIONS, FOES, STAGES, ITEMS, TIERS, POWER, LOGS, SHIPS, CORES, TOKENS, RICH, DEVOURER, UNVEIL, MAX_LEVEL, topOf, TOP_RANK, AMPS, AMP_TOP, AMP_REPAIR, SWEEP, RAISE, same, WEAPON_SLOTS, MODULE_SLOTS, THREAT, RISE, DARES, CLASSIC, STAGE, LATE, LENGTH, REGION_TIME, tierOf } from '../data/index.js';
 import { guarded, HABITS } from './bestiary.js';
 import { ways, steer, intercept, fizzle } from './shots.js';
 import { createWorld, arena, solidAt, slide, sight, rayLength, clearTile, flow, arrives, downhill, boxHits, within, LEGS, TILE, MAP_W, MAP_H, REGION_W, WORLD_H, PANEL, MID } from './world.js';
@@ -71,11 +72,11 @@ export function newGame({ seed = 7, stage = 0, ship = 'vanguard', missions, perk
 // The elites of a region. The ships of the middle (midboss.js) never come two at a time by surprise, nor by chance into the story, whose encounters are written.
 export const heavies = (g, leg, alone) => { const { elites } = home(g, leg); return alone || g.tale ? elites.filter(k => !FOES[k].mid) : elites; };
 export function settle(g, leg) {
-  const { world } = g, { guns } = home(g, leg), elites = heavies(g, leg), GUN = { floorgun: 0, ceilgun: 1, mine: 2, barrel: 3 }, seat = (kind, x, y, side) => spawn(g, kind, x, y - side * (FOES[kind].seat || 0));
+  const { world } = g, { guns } = home(g, leg), elites = heavies(g, leg), GUN = { floorgun: 0, ceilgun: 1, mine: 2, barrel: 3 }, seat = (kind, x, y, side) => spawn(g, kind, x, y - side * (FOES[kind].seat || 0)), rays = guns ? lancers(g, leg, world.marks.filter(m => m.region === leg)) : new Set(), rig = RIGS[LANCER.look[home(g, leg).id]];
   for (const m of world.marks) {
     if (m.region !== leg || m.kind === 'beacon') continue; if (m.secret) g.secretTotal++;
     if (m.kind === 'turret') { if (!guns || g.foes.some(f => Math.abs(f.x - m.x) < 40 && Math.abs(f.y - m.y) < 24)) continue; if (solidAt(world, m.x, m.y + TILE)) seat(one(g, guns[0]), m.x, m.y + TILE / 2, 1); else if (solidAt(world, m.x, m.y - TILE)) seat(guns[1], m.x, m.y - TILE / 2, -1); else spawn(g, 'turret', m.x, m.y); }
-    else if (m.kind in GUN) seat(one(g, guns[GUN[m.kind]]), m.x, m.y, m.side || 0); else if (m.kind === 'nest') seat('spores', m.x, m.y, 1); else if (m.kind === 'sleeper') spawn(g, m.who, m.x, m.y, { asleep: true, region: leg, plain: true }); else if (m.kind === 'guard') { const f = spawn(g, one(g, elites), m.x, m.y, { asleep: true, region: leg, door: m.door }); f.hp = f.maxHp = FOES[f.kind].hp * RISE.hp(depth(g, leg) * REGION_TIME) * 1.2 * sturdy(g); }
+    else if (m.kind in GUN) { const kind = one(g, guns[GUN[m.kind]]); if (rays.has(m)) spawn(g, 'lancer', m.x, m.y - m.side * height(rig, LANCER.scale), fresh(m.side)); else seat(kind, m.x, m.y, m.side || 0); } else if (m.kind === 'nest') seat('spores', m.x, m.y, 1); else if (m.kind === 'sleeper') spawn(g, m.who, m.x, m.y, { asleep: true, region: leg, plain: true }); else if (m.kind === 'guard') { const f = spawn(g, one(g, elites), m.x, m.y, { asleep: true, region: leg, door: m.door }); f.hp = f.maxHp = FOES[f.kind].hp * RISE.hp(depth(g, leg) * REGION_TIME) * 1.2 * sturdy(g); }
     else if (m.kind === 'hulk') { const id = Object.keys(SHIPS).find(k => SHIPS[k].found === g.route[leg] && !g.found.includes(k)); g.items.push(id ? { ...m, t: 0, still: true, ship: id } : { ...m, kind: 'core', t: 0, still: true, value: CORES.wreck }); } else g.items.push({ ...m, t: 0, still: true, value: 5 });
   }
 }
@@ -298,6 +299,7 @@ const THINK = {
   xiphos(g, f, dt, v) { f.wait -= dt; if (f.dash > 0) { f.dash -= dt; if (walk(g, f, Math.cos(f.a) * 240 * dt, Math.sin(f.a) * 240 * dt)) f.dash = 0; } else if (f.mark > 0) { f.mark -= dt; if (f.mark <= 0) f.dash = .7; } else { chase(g, f, v, dt); if (f.wait < 0 && f.clear && seen(g, f, -60)) { f.wait = 3; f.mark = .6; f.a = aim(g, f); f.dir = Math.sign(Math.cos(f.a)) || 1; } } },
   krill(g, f, dt, v) { chase(g, f, v, dt); if ((f.wait -= dt) < 0 && seen(g, f, -40)) { f.wait = 3.2; for (let i = 0; i < 8; i++) bullet(g, f.x, f.y, i * Math.PI / 4 + f.t, 60, 3, 'veil'); } },
   turret(g, f, dt) { const { gun } = FOES[f.kind]; f.dir = Math.sign(g.mark.x - f.x) || 1; if ((f.wait -= dt) < 0) { f.wait = gun.wait; if (Math.hypot(g.mark.x - f.x, g.mark.y - f.y) < 330 && sight(g.world, f.x, f.y, g.mark.x, g.mark.y)) volley(g, f, gun, f.x + f.dir * 8, f.y - 3); } },
+  lancer,
   // Wakes up when the ship is near, and bursts.
   mine(g, f, dt) { const d = Math.hypot(g.mark.x - f.x, g.mark.y - f.y); if (f.mark > 0) { f.mark -= dt; if (f.mark <= 0) { f.gone = true; emit(g, 'boom', { x: f.x, y: f.y, r: 16, kind: f.kind }); for (let i = 0; i < 12; i++) bullet(g, f.x, f.y, i * .5236, 92, 3, FOES[f.kind].look); } } else if (d < 84) { f.mark = .7; f.a = 0; } },
   nest(g, f, dt) { if ((f.wait -= dt) < 0) { f.wait = 3.4; if (Math.hypot(g.mark.x - f.x, g.mark.y - f.y) < 360 && g.foes.length < 420) for (let i = 0; i < 2; i++) spawn(g, 'swarmer', f.x + (i ? 8 : -8), f.y - 14); } },

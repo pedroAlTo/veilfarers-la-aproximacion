@@ -2,7 +2,7 @@
 //   `make`: what it needs. `meets`: whether a shot touches it. `wound`: false when the blow does nothing. `think`: what it does. `bumps`: whether it touches the ship.
 import { ROWS, HARVESTER, GUARDIAN, FOES } from '../data/index.js';
 import { TILE } from './world.js';
-import { ground, tusk, fang } from './lane-map.js';
+import { ground, openAt, tusk, fang } from './lane-map.js';
 import { place } from './lane-machines.js';
 import { emit, clamp } from './game.js';
 import { createQueen } from './lane-queen.js';
@@ -46,17 +46,18 @@ const seat = (g, f, dt) => { const y = CY + (f.high ?? 0) + Math.sin(f.t * 1.1) 
 // In the stages with teeth or roots (data/teeth.js), it is one of them.
 const grow = (g, x, side, more, share, n) => { const row = ROWS[g.lane.theme.art]; if (row) { const o = { ...fang(g.world, row, x, side, share, n), ...more }; g.world.jaws.push(o); return o; } const o = tusk(g.world, g.lane.theme, x, side, ground(g.world, x, -1), ground(g.world, x, 1), more, n, share); g.world.jaws.push(o); return o; };
 // What comes out under the ship and round it, by turns from the floor and from the ceiling.
+const spiky = g => !!ROWS[g.lane.theme.art] || g.lane.theme.tusk.length > 0; // whether anything comes out of its ground
 const strike = (g, f) => { for (let i = -1; i < 2; i++) grow(g, g.player.x + 24 + i * 165, i ? -f.side : f.side, { from: g.lane.t + Math.abs(i) * .35 }, .56, i + 1); emit(g, 'warn'); };
 // One more in front of it for each phase, that goes up and down across its mouth.
-const guard = (g, f) => { while (f.wall.length < Math.min(2, f.phase)) { const n = f.wall.length; f.wall.push(grow(g, f.x - f.own.size[0] / 2 - 26 - n * 62, n ? -f.side : f.side, { phase: n * .5 }, .5, n)); } };
+const guard = (g, f) => { while (spiky(g) && f.wall.length < Math.min(2, f.phase)) { const n = f.wall.length; f.wall.push(grow(g, f.x - f.own.size[0] / 2 - 26 - n * 62, n ? -f.side : f.side, { phase: n * .5 }, .5, n)); } };
 const unguard = (g, f) => { g.world.jaws = g.world.jaws.filter(o => !f.wall.includes(o)); f.wall = []; };
 const OWN = {
   // It breathes in, and the ship with it. Its mouth is wide open meanwhile.
   inhale(g, f) { f.open = Math.max(f.open, .4); g.lane.wind = f.busy > .3 ? 118 : 0; if (f.busy < .1 && !f.spat) { f.spat = true; g.lane.wind = 0; const [x, y] = mouth(f); for (let i = 0; i < 17; i++) if (i % 6 !== 3) fire(g, x, y, Math.PI / 2 + (i + .5) / 17 * Math.PI, 165, 4); emit(g, 'lash'); } },
   // Its light comes out turning, by the only way out it has.
   whirl(g, f, dt) { f.open = Math.max(f.open, .4); if ((f.drip = (f.drip || 0) - dt) > 0) return; f.drip = .14; const [x, y] = mouth(f), a = Math.PI + Math.sin(f.t * 3.1) * 1.15; fire(g, x, y, a, 150, 4); fire(g, x, y, 2 * Math.PI - a, 120, 4); },
-  // Two cannons come up beside it, and stay until they fall.
-  beams(g, f) { if (f.spat) return; f.spat = true; const near = g.foes.filter(o => o.role === 'aimer' && !o.gone).length; for (const side of [1, -1].slice(near)) { const o = place(g, 'aimer', f.x - f.own.size[0] / 2 - 40 - (side > 0 ? 0 : 40), side); o.hp = o.maxHp = 60 * g.lane.hard; emit(g, 'fell', { x: o.x, y: o.y }); } },
+  // Two cannons come up beside it, and stay until they fall. Under the open sky, both on the ground.
+  beams(g, f) { if (f.spat) return; f.spat = true; const near = g.foes.filter(o => o.role === 'aimer' && !o.gone).length; for (const side of [1, -1].slice(near)) { const x = f.x - f.own.size[0] / 2 - 40, sky = side < 0 && openAt(g.world, x - 40), o = place(g, 'aimer', x - (sky ? 170 : side > 0 ? 0 : 40), sky ? 1 : side); o.hp = o.maxHp = 60 * g.lane.hard; emit(g, 'fell', { x: o.x, y: o.y }); } },
   // It spits what it has been digging out.
   rocks(g, f, dt) { f.open = Math.max(f.open, .4); if ((f.drip = (f.drip || 0) - dt) > 0) return; f.drip = .34; const [x, y] = mouth(f); add(g, g.rng() < .25 ? 'boulder' : 'rock', x - 30, y, { vy: (g.rng() < .5 ? -1 : 1) * (20 + g.rng() * 110) }); emit(g, 'blast', { x, y, r: 26, small: true }); },
   // Tongues of fire, one after another, over the whole hall.
@@ -74,10 +75,10 @@ const guardian = {
     if (f.open > 0) { if ((f.open -= dt) <= 0) f.open = 0; } else if ((f.open -= dt) < -M.shut) { f.open = M.open; f.wait = Math.min(f.wait, .6); } f.core = f.open > 0;
     if (f.busy > 0) { f.busy -= dt; OWN[f.own.own](g, f, dt); if (f.busy <= 0) { f.lunge = 0; L.wind = 0; } return; } if ((f.wait -= dt) > 0) return;
     const n = f.beat++ % 8, [x, y] = mouth(f), a = Math.atan2(g.player.y - y, g.player.x - x), quick = f.phase > 1 ? .8 : 1;
-    if (n === 1 || n === 5) { strike(g, f); f.wait = 2.2 * quick; } else if (n === 3) { f.busy = 2.6; f.spat = false; f.thrown = 0; emit(g, f.own.own === 'inhale' ? 'gravity' : 'warn'); f.wait = .8; }
+    if ((n === 1 || n === 5) && spiky(g)) { strike(g, f); f.wait = 2.2 * quick; } else if (n === 3) { f.busy = 2.6; f.spat = false; f.thrown = 0; emit(g, f.own.own === 'inhale' ? 'gravity' : 'warn'); f.wait = .8; }
     else if (n === 6) { for (let i = 0; i < 2 + f.phase; i++) add(g, 'dart', f.x - 60, f.y - f.side * 90 + i * 30); f.wait = 2.2; } else if (n === 7) { f.move = true; unguard(g, f); f.wait = 1.2; }
     else { if (n % 4) for (let i = -2; i < 3; i++) fire(g, x, y, a + i * .2, 165, 4); else for (let i = 0; i < 15; i++) if (i % 5 !== 2) fire(g, x, y, Math.PI / 2 + (i + .5) / 15 * Math.PI, 118, 4); if (f.phase > 2) ray(g, f, 11, 1, .8, f.own.core[1]); f.wait = 1.7 * quick; }
   },
   bumps: (f, p) => !hidden(f) && ((p.x - f.x) / (f.own.size[0] * .42)) ** 2 + ((p.y - f.y) / (f.own.size[1] * .45)) ** 2 < 1,
 };
-export const LANE_BOSS = { harvester, gorger: guardian, mandible: createQueen({ bleed }), orrery: createRing({ bleed, strike }), hydros: createLeviathan({ bleed }), ventricle: createSystole({ bleed }), shellback: guardian, crucible: guardian, ...Object.fromEntries(['oldshaft', 'oracle', 'observatory', 'nightbloom', 'archivist', 'turbine'].map(k => [k, guardian])) };
+export const LANE_BOSS = { harvester, gorger: guardian, mandible: createQueen({ bleed }), orrery: createRing({ bleed, strike }), hydros: createLeviathan({ bleed }), ventricle: createSystole({ bleed }), shellback: guardian, crucible: guardian, blockade: guardian, ...Object.fromEntries(['oldshaft', 'oracle', 'observatory', 'nightbloom', 'archivist', 'turbine'].map(k => [k, guardian])) };
