@@ -3,6 +3,7 @@ import { MARK } from '../rules/tale-way.js';
 import { DAY } from '../rules/tale-four.js';
 import { RIG } from '../data/rig-frames.js';
 import { createToothShow } from './tooth-show.js';
+import { createTaleLasts } from './tale-lasts.js';
 const GREEN = '#7dffb0', AMBER = '#ffcf6a', COLD = '#7fc8ff', CALM = '#ffe2b0';
 export function createTalePlaces({ A, Nn, E, S, energy, ring, line, disc, lamp, sprite, puff, X, Y, on, rigs, window: window_ }, { still, faint, pods }) {
   // How far something that takes a while has got, round the ship that does it.
@@ -89,10 +90,11 @@ export function createTalePlaces({ A, Nn, E, S, energy, ring, line, disc, lamp, 
   // Thorns across the way, with the roots of the forest: they go behind the ground.
   const roots = createToothShow({ A, Nn, E, lamp, puff, X, Y });
   const behind = (g, time) => { const o = g.places?.briar; if (!o || !roots.ready('root')) return; for (const r of o.roots) if (on(r.x0, r.y, 330)) roots.draw(r, time); };
-  const LOOK = { sos, lull: throb('rose', [1.2, .55, .5], .9, 44), pulse: throb('red', [1.8, .45, .35], 2.6, 60), corvane, lure, flock, ajar, hooks, guest: single('gold'), guard: single('red', true), house, guide, tied, socket, curtains, desk: asleep('cyan'), bed: asleep('green'), record, index, five, shadow, wax: asleep('gold'), ice: asleep('cyan'), cells: heart('gold', [1.5, .95, .35], false), voices: heart('violet', [1, .6, 1.6], true), prosperity: ship, 'prosperity-out': (o, g, time) => { const T = g.tale; if (['storm', 'six', 'lisa'].includes(T.at)) ship(o, g, time); }, glow, receipt, beacon };
+  const lasts = createTaleLasts({ A, E, S, energy, ring, line, disc, lamp, sprite, puff, X, Y }, { still, work });
+  const LOOK = { ...lasts.look, seam: ajar, sos, lull: throb('rose', [1.2, .55, .5], .9, 44), pulse: throb('red', [1.8, .45, .35], 2.6, 60), corvane, lure, flock, ajar, hooks, guest: single('gold'), guard: single('red', true), house, guide, tied, socket, curtains, desk: asleep('cyan'), bed: asleep('green'), record, index, five, shadow, wax: asleep('gold'), ice: asleep('cyan'), cells: heart('gold', [1.5, .95, .35], false), voices: heart('violet', [1, .6, 1.6], true), prosperity: ship, 'prosperity-out': (o, g, time) => { const T = g.tale; if (['storm', 'six', 'lisa'].includes(T.at)) ship(o, g, time); }, glow, receipt, beacon };
   const draw = (g, time, moving) => {
     const q = g.places; if (q.wrecks) for (const o of q.wrecks) if (on(o.x, o.y, 90)) { still({ ...o, ship: g.ship }, time, { alpha: .6, lit: 0 }); const b = Math.max(0, Math.sin(time * 3 + o.seed)); energy.burst('red', X(o.x), Y(o.y) - 4, 8 + b * 8, time, .5 + b * .4); lamp(o.x, o.y, 110, [1.3, .35, .3], .4 + b * .5); if (moving && Math.random() < .06) puff({ look: 'smoke', x: o.x, y: o.y - 8, r: 5, life: 1.2, vy: -20 }); }
     if (g.tale.flags.twig) { const p = g.player; energy.burst('green', X(p.x) - p.dir * 9, Y(p.y) - 6, 5, time * .7, .8); }
-    for (const o of Object.values(q)) { const draw = o && LOOK[o.look]; if (draw && (o.look === 'shadow' || on(o.x, o.y, ['glow', 'corvane'].includes(o.look) ? 480 : 260))) draw(o, g, time, moving); }
+    for (const o of Object.values(q)) { const draw = o && LOOK[o.look]; if (draw && (o.look === 'shadow' || on(o.x, o.y, ['glow', 'corvane', 'years', 'web', 'broadside'].includes(o.look) ? 480 : 260))) draw(o, g, time, moving); } lasts.omen(g, time);
   }; draw.behind = behind; return draw;
 }

@@ -2,7 +2,7 @@
 // A branch is [value, words]. `asked`: who was there. `rare`: a branch that nobody has told the player about, so it is a question mark until it is taken.
 import { other } from './cast.js';
 import { tr } from '../lang/index.js';
-export const CHAPTERS = { 1: ['One', 'One Box'], 2: ['Two', 'Dead Reckoning'], 3: ['Three', 'A Name for It'], 4: ['Four', 'Day One'], 4.5: ['Four and a Half', 'Fumes'], 5: ['Five', 'The Signature'], 6: ['Six', 'A Favor'], 7: ['Seven', 'Two Chairs'] };
+export const CHAPTERS = { 1: ['One', 'One Box'], 2: ['Two', 'Dead Reckoning'], 3: ['Three', 'A Name for It'], 4: ['Four', 'Day One'], 4.5: ['Four and a Half', 'Fumes'], 5: ['Five', 'The Signature'], 6: ['Six', 'A Favor'], 7: ['Seven', 'Two Chairs'], 8: ['Eight', '14:26'] };
 export const chapters = () => Object.keys(CHAPTERS).map(Number).sort((a, b) => a - b);
 // «Chapter Three», and its title.
 export const headOf = n => [tr('Chapter {n}', { n: CHAPTERS[n][0] }), CHAPTERS[n][1]];
@@ -43,6 +43,8 @@ const STEPS = [
   { id: 'thirtytwo', chapter: 7, hour: '14:27', title: () => tr('The other thirty-two'), asked: 'corsair', took: S => S.flags.thirtytwo, ways: () => [['up', tr('Woke them')], ['left', tr('Left them asleep')]] },
   { id: 'heart', chapter: 7, hour: '14:27', title: () => tr('The way out'), asked: 'other', took: S => S.flags.heart, ways: () => [['left', tr('Left it beating')], ['killed', tr('Stopped it')]] },
   { id: 'line7', chapter: 7, hour: '14:27', title: () => tr('An open line'), asked: 'devourer-holo', took: S => S.flags.line7, ways: CALL },
+  { id: 'callback', chapter: 8, hour: '14:26', title: () => tr('A call to Hask'), asked: 'kryx-holo', took: S => S.flags.callback, ways: () => [[true, tr('Called him')], [false, tr('Did not call')]] },
+  { id: 'door', chapter: 8, hour: '14:26', title: () => tr('Two doors'), asked: 'other', took: S => S.flags.door, ways: () => [['sound', tr('The one that sounds')], ['silent', tr('The one that does not')]] },
 ];
 const faceFor = (S, a) => typeof a === 'function' ? a(S) : a === 'other' ? other(S.me) : a;
 export const paths = S => STEPS.flatMap(q => { const took = q.took(S); return took == null ? [] : [{ id: q.id, chapter: q.chapter, hour: q.hour, title: q.title(S), asked: faceFor(S, q.asked), ways: q.ways(S).map(([v, say]) => ({ say: v === q.rare && v !== took ? null : say, on: v === took })) }]; });

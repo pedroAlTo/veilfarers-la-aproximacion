@@ -8,7 +8,7 @@ const KIND = { letter: e => e.who, current: e => !e.fast && 'slow', spin: e => e
 export const keyOf = e => { const k = KIND[e.type]?.(e); return k ? `${e.type}:${k}` : e.type; };
 // And some change with a number of theirs: the smaller the blast, the higher and the shorter; crystals go up a scale; the roulette rises; each letter has a height of its own. [volume, pitch, seconds]
 const SCALE = [1, 1.122, 1.26, 1.498]; let note = 0;
-const SHAPE = { boom: e => { const s = Math.min(1, e.r / 40); return [.206 + .794 * s, 2.556 - 1.556 * s, .158 + .842 * s]; }, xp: () => [1, SCALE[note++ % 4], 1], tick: e => [1, .7 + .6 * e.u, 1], beat: e => [.55 + .45 * (e.k || 0), 1, 1], letter: e => [1, 1 + (e.c % 7 - 3) * .02, 1] };
+const SHAPE = { boom: e => { const s = Math.min(1, e.r / 40); return [.206 + .794 * s, 2.556 - 1.556 * s, .158 + .842 * s]; }, xp: () => [1, SCALE[note++ % 4], 1], tick: e => [1, .7 + .6 * e.u, 1], beat: e => [.55 + .45 * (e.k || 0), 1, 1], crowd: e => [e.k ?? 1, 1, 1], letter: e => [1, 1 + (e.c % 7 - 3) * .02, 1] };
 // A gun that never stops firing is heard in bursts, and then it is quiet for a while. In a burst there is a shot for each one it fires, at its own pace (`every`, in the event).
 // `rounds` and `rest`: from how many shots to how many, and seconds of quiet. `least`: as fast as it is heard. `PULSE`: seconds from one shot to the next in a recording, to take them one by one; any other sound plays on for as long as the burst.
 export const BURSTS = { rattle: { rounds: [4, 7], rest: [.9, 1.5], least: .06 } }, PULSE = { arma_ametralladora: .1 };

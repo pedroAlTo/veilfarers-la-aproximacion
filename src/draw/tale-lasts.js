@@ -1,0 +1,35 @@
+// What is seen in the last chapter and in its endings (rules/tale-eight.js, tale-help.js and tale-ends.js): light, and ships and pieces that there already are.
+import { boss } from '../rules/game.js';
+export function createTaleLasts({ A, E, S, energy, ring, line, disc, lamp, sprite, puff, X, Y }, { still, work }) {
+  // Everybody talking at once: many small lights, each one with its own pace, and what they say going out in circles.
+  function babble(o, g, time) {
+    const x = X(o.x), y = Y(o.y); for (let i = 0; i < 26; i++) { const a = i * 2.399, r = 13 * Math.sqrt(i + 1), b = Math.max(0, Math.sin(time * (1.7 + i * .31 % 2) + i * 1.9)) ** 2; if (b < .05) continue; const px = x + Math.cos(a + time * .05) * r * 1.5, py = y + Math.sin(a + time * .05) * r; disc(E, px, py, 1.4 + b * 1.4, i % 4 ? '#ffe6c0' : '#9fe8ff'); energy.burst(i % 4 ? 'gold' : 'cyan', px, py, 9 + b * 11, time * .3 + i, b * .9); }
+    for (let i = 0; i < 4; i++) { const u = (time * .2 + i / 4) % 1; ring(x, y, 24 + u * 160, '#ffe6c0', 1.4, 0, 1, .9, (1 - u) * .45); } lamp(o.x, o.y, 280, [1.2, 1.05, .8], .8);
+  }
+  // A corridor with a way out for each year. They get smaller towards the end, and each one has its own light.
+  function years(o, g, time) {
+    const x = X(o.x), y = Y(o.y); for (let i = 8; i >= 0; i--) { const k = 1 / (1 + i * .22), px = x - 190 + i * 62 - i * i * 2.2, tall = 74 * k, wide = 17 * k, b = .55 + .35 * Math.sin(time * (.8 + i * .13) + i * 1.7), gr = E.createLinearGradient(px, y - tall, px, y + tall); gr.addColorStop(0, '#fff0d000'); gr.addColorStop(.35, '#fff3dcd0'); gr.addColorStop(.8, '#ffd9a0a0'); gr.addColorStop(1, '#ffd9a000'); E.globalAlpha = b; E.fillStyle = gr; E.fillRect(px - wide / 2, y - tall, wide, tall * 2); energy.burst(i % 3 === 1 ? 'cyan' : i % 3 ? 'gold' : 'rose', px, y, 26 * k, time * .1 + i, b * .5); } E.globalAlpha = 1; lamp(o.x, o.y, 380, [1.35, 1.15, .85], .9);
+  }
+  // One light, at the usual distance. When it is time, there are two for a moment, and then none.
+  function neighbour(o, g, time) {
+    const gone = g.tale.at !== 'forty'; if (gone) o.left = (o.left || 0) + .016; const u = o.left || 0, k = u < 1.2 ? 1 : Math.max(0, 1 - (u - 1.2) / 2.4); if (!k) return; const x = X(o.x) + 60 + Math.max(0, u - 1.2) * 90, y = Y(o.y) - 30 + Math.sin(time * .5) * 5;
+    for (const [dx, lit] of [[-13, 1], [13, gone ? 1 : 0]]) if (lit) { energy.burst('cyan', x + dx, y, 13, time * .2, .9 * k); disc(E, x + dx, y, 1.7 * k, '#ffffff'); } lamp(o.x + 60, o.y - 30, 150, [.35, 1.1, 1.2], k);
+  }
+  // People on their feet, with a light each, looking up.
+  function lanterns(o, g, time) { const x = X(o.x), y = Y(o.base ?? o.y + 30); for (let i = 0; i < 17; i++) { const px = x - 150 + i * 18.5 + Math.sin(i * 7.3) * 6, py = y - 15 - Math.abs(Math.sin(i * 3.1)) * 5 + Math.sin(time * .9 + i) * .8, b = .6 + .3 * Math.sin(time * (2 + i % 3) + i * 2.1); line(A, px, py + 2, px, y, '#0a0d13', 4.4); disc(A, px, py - 1, 2.7, '#0a0d13'); energy.burst('gold', px + 4, py + 5, 6, time * .4 + i, b); disc(E, px + 4, py + 5, 1.1, '#fff2d0'); if (i % 4 === 1) lamp(o.x - 150 + i * 18.5, (o.base ?? o.y + 30) - 12, 90, [1.3, .95, .5], b); } }
+  // A candle behind a door.
+  function candle(o, g, time) { const x = X(o.x), y = Y((o.base ?? o.y + 30) - 26), b = .8 + .12 * Math.sin(time * 7.1) * Math.sin(time * 2.3), q = E.createLinearGradient(x, y - 24, x, y + 26); q.addColorStop(0, '#ffcf8a20'); q.addColorStop(1, '#ffb85a90'); E.globalAlpha = b; E.fillStyle = q; E.fillRect(x - 9, y - 22, 18, 48); E.globalAlpha = 1; energy.fire('gold', x, y + 10, 0, 7, 3); energy.burst('gold', x, y + 6, 26, time * .1, .6 * b); lamp(o.x, (o.base ?? o.y + 30) - 20, 260, [1.6, 1.05, .5], b); }
+  // A lamp, a panel and a lever.
+  function lever(o, g, time) { const x = X(o.x), y = Y(o.y), on = !o.done, dim = on ? .75 + .1 * Math.sin(time * 1.6) : Math.max(.15, 1 - (o.off = (o.off || 0) + .012)); sprite(S.console, 0, x, y + 22, 1); energy.burst('gold', x, y - 34, 20, time * .1, dim); disc(E, x, y - 34, 2.4, '#fff4da'); const a = -.9 + (o.charge || 0) * 1.8; line(A, x + 16, y + 14, x + 16 + Math.sin(a) * 20, y + 14 - Math.cos(a) * 20, '#c9a468', 3.4); energy.burst(o.near ? 'green' : 'gold', x + 16 + Math.sin(a) * 20, y + 14 - Math.cos(a) * 20, 7 + (o.charge || 0) * 6, time, on ? .9 : .3); lamp(o.x, o.y - 30, 250, [1.4, 1.1, .7], dim); if (o.asks) work(x, y, o, 90, time); }
+  // The ship of whoever went home, a hundred and three years later.
+  function rusted(o, g, time) { const y = (o.base ?? o.y + 34) - 17; still({ x: o.x, y, seed: 2, ship: g.tale.flags.mine ? 'scrap' : 'vanguard' }, 0, { alpha: .95, lit: 0, dir: 1 }); const x = X(o.x), py = Y(y); for (let i = 0; i < 15; i++) { const px = x - 44 + i * 6.3, tall = 9 + 8 * Math.abs(Math.sin(i * 2.7)); line(A, px, py + 21, px + Math.sin(time * .8 + i) * 2, py + 21 - tall, i % 3 ? '#4c7a3c' : '#6d9a4a', 1.5); } energy.burst('green', x + 12, py - 8, 9, time * .3, .35 + .1 * Math.sin(time)); lamp(o.x, y, 170, [.9, 1, .7], .7); }
+
+  // ── What those aboard do in the last fight ──
+  function wing(o, g, time) { const x = X(o.x), y = Y(o.y) + Math.sin(time * 5) * 2; for (const q of [-6, 9]) energy.fire('cyan', x - 40, y + q, 1, 30 + Math.sin(time * 15 + q) * 5, 6); sprite(S.shuttle, 0, x, y, 1); energy.burst('gold', x + 40, y, 8, time * 3, o.wait > .08 ? .9 : .3); lamp(o.x, o.y, 140, [.5, .9, 1.2], .8); }
+  function broadside(o, g, time) { for (const q of [-34, 34]) { const x = X(o.x) - g.player.dir * 26, y = Y(o.y) + q; sprite(S.ships.volkov.whole, 3, x, y, g.player.dir); energy.fire('orange', x - g.player.dir * 26, y, g.player.dir, 16, 4); if (o.wait > .13) energy.burst('gold', x + g.player.dir * 28, y, 13, time * 4, .9); } }
+  function bloom(o, g, time) { const x = X(o.x), y = Y(o.y), k = Math.min(1, o.left, o.t * 2); energy.burst('green', x, y, 40 + 5 * Math.sin(time * 1.4), time * .2, .45 * k); for (let i = 0; i < 12; i++) { const a = i / 12 + time * .02; ring(x, y, 110, '#7dffb0', 1.6, a % 1, a % 1 + .04, 1, k); } for (let i = 0; i < 9; i++) { const u = (time * .3 + i / 9) % 1, a = i * 2.4; disc(E, x + Math.cos(a) * 80 * Math.sqrt((i + 1) / 9), y + 50 - u * 90, 1.3, '#c8ffdf'); } lamp(o.x, o.y, 240, [.5, 1.4, .75], k); }
+  function web(o, g, time) { const p = g.player, k = Math.min(1, o.left); for (const f of g.foes) if (f.slow > 0 && !f.gone && Math.hypot(f.x - p.x, f.y - p.y) < 700) { E.globalAlpha = k * .7; line(E, X(p.x), Y(p.y), X(f.x), Y(f.y), '#e2c8ff', 1); energy.burst('violet', X(f.x), Y(f.y), 12, time, k * .8); } E.globalAlpha = 1; }
+  // The veins of whoever feels it coming light up a moment before each blow.
+  function omen(g, time) { if (!(g.veins > 0)) return; const b = boss(g); if (!b || !(b.wait < .5)) return; const k = 1 - Math.max(0, b.wait) / .5; energy.burst('rose', X(b.x), Y(b.y), 60 + 80 * k, time, .5 * k); ring(X(b.x), Y(b.y), 190 - 60 * k, '#ff9ad0', 2.4, 0, 1, .85, k * .8); energy.burst('rose', X(g.player.x), Y(g.player.y), 18, time * 2, .6 * k); }
+  return { look: { babble, years, neighbour, lanterns, candle, lever, rusted, wing, broadside, bloom, web }, omen };
+}

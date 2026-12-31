@@ -16,6 +16,7 @@ const about = w => tr(w === 'hero' ? 'Everybody in. Then we go.' : 'Check it aga
 // Straight to any chapter, by either of its two ways: [name of the button, chapter, way]. Like the Developer screen, it is for the author: before the game is sold only those already reached will be here.
 export const LEAVES = chapters().slice(1).flatMap(n => (forks(n) ? ['A', 'B'] : ['A']).map(way => [`tale-${n}${way}`, n, way]));
 export const hour = S => `${Math.floor(S.min / 60)}:${String(Math.floor(S.min % 60)).padStart(2, '0')}`;
+const ENDED = { home: () => tr('Home'), order: () => tr("The Captain's Order"), box: () => tr('One Box') };
 export function createStory(ui) {
   let me = read('story-who') === 'heroine' ? 'heroine' : 'hero'; const names = () => Object.fromEntries(TWINS.map(w => [w, read('name-' + w) || DEFAULT_NAME[w]]));
   const kept = () => { try { const q = JSON.parse(read('story') || 'null'); return q?.tale?.me ? q : null; } catch { return null; } }, how = () => { const B = ui.log.bench; return { perks: B.perks(ui.log.perks), reach: ui.log.totals.reach, bench: { tokens: B.tokens, opened: B.opened, due: B.due } }; };
@@ -41,6 +42,6 @@ export function createStory(ui) {
     abort: () => `<div class="shade"><div class="card"><h1>${tr('Leave the story?')}</h1><p>${tr('It goes on from this very point.')}</p><div class="go"><button data-go="resume">${tr('Keep playing')}</button><button data-go="abort" class="plain">${tr('Leave')}</button></div></div></div>`,
     // What it costs, and what there is: under the hour, in ingots.
     clock: () => { if (ui.g.state === 'dawn') return '<div class="rest"><p class="hour">06:00</p></div>'; const t = toll(ui.g); return `<div class="rest"><p class="hour">${ui.g.tale.chapter === 4 && ui.g.tale.pace ? '06:00' : '14:27'}</p>${t ? `<p class="toll${t.can ? '' : ' short'}">${ui.icon('credit')}<b>${t.purse}</b><i>${t.can ? '−' : '/'}</i><b>${t.cost}</b></p>` : ''}</div>`; },
-    told: () => { const g = ui.g; return `<div class="scene"><img src="${picture('paint-expedition.webp')}" alt=""></div><div class="card"><h1>${tr('To be continued')}</h1>${crew(g.tale)}<ul class="stats"><li><b>14:27</b>${tr('hour')}</li><li><b>${time(g.time)}</b>${tr('flown')}</li><li><b>${g.tale.aboard.length}</b>${tr('aboard')}</li></ul><div class="go"><button data-go="stories">${tr('Story mode')}</button><button data-go="paths" class="plain">${tr('Decisions')}</button><button data-go="home" class="plain">${tr('Main screen')}</button></div></div>`; },
+    told: () => { const g = ui.g; return `<div class="scene"><img src="${picture('paint-expedition.webp')}" alt=""></div><div class="card"><h1>${g.tale.done ? ENDED[g.tale.done]() : tr('To be continued')}</h1>${crew(g.tale)}<ul class="stats"><li><b>${g.tale.done ? hour(g.tale) : '14:27'}</b>${tr('hour')}</li><li><b>${time(g.time)}</b>${tr('flown')}</li><li><b>${g.tale.aboard.length}</b>${tr('aboard')}</li></ul><div class="go"><button data-go="stories">${tr('Story mode')}</button><button data-go="paths" class="plain">${tr('Decisions')}</button><button data-go="home" class="plain">${tr('Main screen')}</button></div></div>`; },
   };
 }

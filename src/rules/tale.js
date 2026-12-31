@@ -49,6 +49,8 @@ export const lead = S => { const F = S.flags, near = [3, 4, 5, 6].reduce((n, c) 
 const page = g => { const S = g.tale, q = { c: S.chapter, m: Math.floor(S.min), p: STAGES[g.route[g.here]].id, ...g.talk?.dim && { d: 1 }, l: [] }; (S.log ||= []).push(q); return q; }, jot = (g, ...line) => { const T = g.talk; if (!T.chat) (T.page ||= page(g)).l.push(line); }, hushed = (T, kind) => T.page?.l.push(['', kind, '']);
 // `then`: what comes after it. A talk with `stop` holds the run (`g.state` is 'talk') and goes on with a button; the others go by while flying.
 export function say(g, scene, then) { g.talks.push({ scene, then }); }
+// Whoever slept a hundred years and likes the player best: they are the ones who can say how it was.
+const SLEPT = ['kryx', 'pilot', 'kryllian', 'bloomstrider', 'valerius', 'joric', 'celestiari', 'amaranth', 'kurogane', 'kaelen', 'ethereal', 'volkov', 'rift-spinner']; export const friend = S => SLEPT.filter(w => S.has(w)).sort((a, b) => (S.ties[b] || 0) - (S.ties[a] || 0))[0] || 'captain';
 export const hang = g => { if (g.talk && !g.talk.stop) end(g, true); };
 // A line in the language of the game, with the names in their place. What is kept (`S.log`, `S.heard`) is the line as it was written, so that it can be read in any language and the Devourer says the very same words.
 // `me` and `box` choose between the forms of a sentence: whether the player is Kai or Juno, and who signed as captain.
@@ -69,23 +71,30 @@ export function next(g) {
   while (T.left.length) {
     const l = T.left.shift();
     if (Array.isArray(l)) {
-      const [w, mood, raw, mine] = l, who = w === 'me' ? S.me : w === 'other' ? other(S.me) : w, [text, ...more] = boxes(words(S, raw)); if (who === 'note' && T.chat) continue; const holo = who !== 'note' && !S.has(who); T.more = more; box(g, T, { who, mood, holo }, text); jot(g, who, mood, raw, +holo + (mine ? 2 : 0));
+      const [w, mood, raw, mine] = l, who = w === 'me' ? S.me : w === 'other' ? other(S.me) : w === 'friend' ? friend(S) : w, [text, ...more] = boxes(words(S, raw)); if (who === 'note' && T.chat) continue; const holo = who !== 'note' && !S.has(who); T.more = more; box(g, T, { who, mood, holo }, text); jot(g, who, mood, raw, +holo + (mine ? 2 : 0));
       if (mood) { S.heard.push([who, mood, raw]); if (S.heard.length > 60) S.heard.shift(); } if (holo && !T.far?.includes(who)) { (T.far ||= []).push(who); emit(g, 'link', { who }); } return;
     }
     if (l.when && !l.when(S)) continue; l.act?.(S); if (l.lines) T.left.unshift(...l.lines);
     if (l.ask) { T.ask = l.ask(S).map(o => ({ ...o, raw: o.say, say: o.say && words(S, o.say) })); return; }
     if (l.gap) { pause(T, PACE.gap); hushed(T, 'gap'); return; } if (l.off) { T.off = true; T.far = null; emit(g, 'cut'); pause(T, 1.1); hushed(T, 'cut'); return; } if (l.thud) { emit(g, 'thud'); pause(T, .8); hushed(T, 'thud'); return; }
-    if (l.ring) { T.ring = { id: l.ring, t: 0, next: 0 }; return; }
+    if (l.ring) { T.ring = { id: l.ring, t: 0, next: 0, mine: !!l.mine }; return; }
   }
   end(g);
+}
+// A whole scene at once, for the screens that play it out of the game: [who, gesture, words, from another ship], and ['', 'gap', 'cut' or 'thud'] for what is not said. Nothing can be answered in it.
+export function reel(S, scene) {
+  const out = [], left = [...scene.lines]; while (left.length) {
+    const l = left.shift(); if (Array.isArray(l)) { const [w, mood, raw] = l, who = w === 'me' ? S.me : w === 'other' ? other(S.me) : w === 'friend' ? friend(S) : w; for (const text of boxes(words(S, raw))) out.push([who, mood, text, who !== 'note' && !S.has(who)]); continue; }
+    if (l.when && !l.when(S)) continue; l.act?.(S); if (l.lines) left.unshift(...l.lines); if (l.gap) out.push(['', 'gap', '']); if (l.off) out.push(['', 'cut', '']); if (l.thud) out.push(['', 'thud', '']);
+  } return out;
 }
 // The run may be waiting for it, so whoever draws it calls this too.
 export function stepTalk(g, dt) {
   const T = g.talk; if (!T || T.ask) return; if (T.ring) { if (sound(g, T.ring, dt)) { g.tale.flags[T.ring.id] = false; T.ring = null; next(g); } return; }
   T.t += dt; if (T.t > T.life && (!T.line || !T.stop)) next(g);
 }
-// A call: it rings for twenty seconds, and stops. True when nobody has answered.
-function sound(g, r, dt) { r.t += dt; if (r.t >= RING.life) return true; if (r.t >= r.next) { r.next += RING.every; emit(g, 'ring'); } return false; }
+// A call: it rings for twenty seconds, and stops. True when nobody has answered. One that the player may make (`mine`) does not ring: it waits as long, and that is all.
+function sound(g, r, dt) { r.t += dt; if (r.t >= RING.life) return true; if (!r.mine && r.t >= r.next) { r.next += RING.every; emit(g, 'ring'); } return false; }
 export function ring(g, who, then) { g.ring = { who, t: 0, next: 0, then }; }
 const pickUp = (g, yes) => { const r = g.ring; g.ring = null; if (yes) emit(g, 'pickup'); else page(g).l.push([r.who, '', '', 1]); r.then(yes); };
 // The button of the visor: it answers, chooses or goes on. True when there was something to do.
@@ -106,7 +115,7 @@ export function stepDone(g, x, y, n = g.beacons[g.here] + 1) { const whole = n >
 // A region has just been reached, by a portal of the story (`o`: which chapter it opens, and by which of its two ways), or the run starts there.
 export function land(g, leg, o) {
   const S = g.tale; Object.assign(g, { talks: [], talk: null, ring: null, breath: .4, hold: true, hush: 1, still: false, aim: null, goal: '', places: {}, slain: true, chat: null }); g.round[leg] = 1; g.missions[leg] = null; S.paid = 0; S.path.length = Math.min(S.path.length, leg + (o ? 0 : 1)); if (o) S.path.push(STAGES[o.to].id + (o.theme ? ':' + o.theme : ''));
-  if (o?.chap) { S.chapter = o.chap; S.zone = o.zone || ''; if (!o.zone) S.ways[o.chap] = o.way || 'A'; if (o.chap === 2) S.route = STAGES[o.to].id; else { if (o.zone === 'L') S.detour = { at: S.at, lit: g.beacons[leg - 1] }; S.at = o.back ? S.detour.at : ''; S.part = 0; S.opening = !o.zone && !o.back; } } if (home(g, leg).lane) enterLane(g); firstLook(g);
+  if (o?.door) { S.flags.door = o.door; S.flags.stays = o.door === 'silent' ? S.me : other(S.me); S.flags.mine = o.door === 'silent'; } if (o?.chap) { S.chapter = o.chap; S.zone = o.zone || ''; if (!o.zone) S.ways[o.chap] = o.way || 'A'; if (o.chap === 2) S.route = STAGES[o.to].id; else { if (o.zone === 'L') S.detour = { at: S.at, lit: g.beacons[leg - 1] }; S.at = o.back ? S.detour.at : ''; S.part = 0; S.opening = !o.zone && !o.back; } } if (home(g, leg).lane) enterLane(g); firstLook(g);
   if (leg === 1) { one.inside(g, S); return; } S.said = false; chapter(S).enter(g, S); if (o?.back) { g.beacons[leg] = S.detour.lit; S.flags.throat = true; S.flags.lead = (S.flags.lead || 0) + AHEAD; g.doom += AHEAD * 60; keep(g); } if (!home(g, leg).lane) setPosts(g);
 }
 export function stepTale(g, dt) {
