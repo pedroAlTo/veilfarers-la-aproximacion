@@ -174,6 +174,8 @@ Escrito entero, con sus diálogos, en `guion-capitulo-2.md`.
 
 ### Capítulo 3. *A Name for It* — dos llamadas
 
+Escrito entero, con sus diálogos, en `guion-capitulo-3.md`. No está en el juego.
+
 - **A. Amber Hive · The Wasp Queen:** Linden y Odile.
 - **B. Crystal Hollow · Boreal:** Caelis y Bram.
 - **Qué pasa.** Quien venga del futuro (Odile o Bram) nombra el Silencio como quien habla de historia antigua. Los hermanos descubren que en casa han pasado cien años, y qué ocurrió en ellos.
@@ -185,6 +187,8 @@ Escrito entero, con sus diálogos, en `guion-capitulo-2.md`.
 - **Tono.** El primer golpe serio. Los hermanos no bromean durante la escena entera, y se nota.
 
 ### Capítulo 4. *Day One* — Veil Storm · Temporal Sentinel
+
+Escrito entero, con sus diálogos, en `guion-capitulo-4.md`. No está en el juego.
 
 - **Qué pasa.** En la tormenta está el *Prosperity*, repitiendo su día con otro artefacto a bordo. Lisa Park reconoce a los hermanos: ya han estado allí. Muchas veces.
 - **Suceso de guion.** La región se repite. A mitad de camino la nave vuelve al principio, y la segunda vez los diálogos responden a lo que hiciste en la primera.

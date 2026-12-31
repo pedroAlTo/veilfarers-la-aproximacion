@@ -1,6 +1,10 @@
 # Capítulo 3. *A Name for It* — guion en español
 
-Sigue a los capítulos 1 y 2. **Este está escrito en español, para que lo corrijas o lo reescribas encima.** El inglés saldrá de tu texto, al final. Nada de esto está en el juego.
+Sigue a los capítulos 1 y 2, escrito igual: **en español, para que lo corrijas o lo reescribas encima.** El inglés saldrá de tu texto, al final. Nada de esto está en el juego.
+
+**Repasado el 31-12** con los capítulos 1 y 2 nuevos, el disfraz y el taller de Tikka. Lo que ha cambiado está en una lista, al final.
+
+**El título.** *A Name for It* es ponerle nombre a una cosa. En español, *Ponerle nombre*.
 
 **Cómo se lee**
 
@@ -58,7 +62,7 @@ Sigue a los capítulos 1 y 2. **Este está escrito en español, para que lo corr
 
 Se corta la línea.
 
-> **KAI.** Diez créditos a que no se quita el disfraz ni para dormir.
+> **KAI.** El de la fiesta. Diez créditos a que no se quita el disfraz ni para dormir.
 > **JUNO.** No voy a apostar sobre la ropa de alguien que nos está salvando la vida.
 > **KAI.** Hay una convención, en Cygnus. Llevé unas cajas. Cuatro mil personas con orejas, y al único que miraban raro era a mí.
 > **JUNO.** ¿Y qué hiciste?
@@ -73,7 +77,7 @@ Se corta la línea.
 > **KAI.** Es una colmena. Nadie dijo «colmena».
 > **JUNO.** Dijeron que las paredes estaban calientes.
 > **KAI.** Yo pensé en calefacción.
-> **FOURTEEN.** Hay trescientas cuarenta y una cápsulas metidas en la cera. Están limpias.
+> **FOURTEEN.** Hay trescientas cuarenta y tres cápsulas metidas en la cera. Están limpias.
 > **JUNO.** ¿Limpias, cómo?
 > **FOURTEEN.** De limpiar. Hay una avispa pasándole la lengua a una ventanilla. Lleva un rato. Ahora va a por la esquina.
 > **KAI** *(miedo)*. ¿Se los están comiendo?
@@ -87,6 +91,8 @@ Se corta la línea.
 > **KAI.** ¿No le vas a decir nada bonito?
 > **TIKKA.** ¿A la pared? Está viva. Sería raro.
 
+> **HASK.** Dije miel.
+> **KAI.** Dijiste miel. No dijiste *esto*.
 > **HASK.** Huele a cocina limpia. No me fío. Una cocina así es de alguien que piensa comer.
 
 **Debajo:** ¿y si el monstruo los cuida mejor que nosotros?
@@ -209,13 +215,13 @@ Se decide volando: disparas o pasas de largo. No hay menú.
 
 ### A. La colmena
 
-> **FOURTEEN.** Trescientas cuarenta y una celdas llenas y nueve vacías. Las vacías también están limpias.
+> **FOURTEEN.** Trescientas cuarenta y una celdas llenas y once vacías. Dos eran las vuestras. Las otras nueve también están limpias.
 > **KAI.** ¿Vacías por qué?
 > **LINDEN.** Porque la reina también come, brote.
 > **KAI.** ¿Quién le limpia la ventana a alguien que se va a comer?
 > **LINDEN.** Cualquiera que tenga un huerto. Yo es que lo veo más bien desde el lado de la lechuga.
 
-> **ODILE.** Nueve de trescientas cincuenta. He vivido en ciudades con peores números. *(Se oye a sí misma.)* No. Rómpalo.
+> **ODILE.** Nueve de trescientas cincuenta y dos. He vivido en ciudades con peores números. *(Se oye a sí misma.)* No. Rómpalo.
 > **LINDEN.** ¿Y mañana? Se despiertan a oscuras, sin nave y con hambre. Aquí por lo menos hay alguien que sabe cuándo hay que darles la vuelta.
 > **ODILE.** Se los come.
 > **LINDEN.** A algunos.
@@ -426,6 +432,8 @@ Bram mira a Fourteen un momento.
 
 > **BRAM.** Cuatro. Ochenta y ocho mil por cabeza. *(Pausa.)* Pues me cierran. Beba, que se le enfría.
 
+*(Si Hask va a bordo, son cinco: también es del mismo día. Está durmiendo y aún no lo sabe. Juno abre la boca para corregir la cuenta, mira hacia el pasillo y la cierra. Es la primera vez que deja pasar un número.)*
+
 > **BRAM.** En el colegio se guarda un minuto, cada año. No sale nunca. Siempre hay un niño al que le da la risa. *(Pausa.)* Era yo.
 
 > **KAI.** Tengo una camisa en la tintorería. Había que recogerla el jueves.
@@ -449,7 +457,7 @@ Los dos caminos. El visor se enciende solo.
 > **KAI** *(furia)*. ¿De cobrarlo?
 > **◇ CONTACT.** Si doy una mala noticia gratis, parece que me da igual. Si la cobro, parece que me alegro. Llevo todo el día con eso.
 
-Tiene las orejas gachas. Nadie dice nada del disfraz.
+Ha agachado la cabeza, y en la silueta solo se le ven las puntas de las orejas. Nadie dice nada del disfraz.
 
 > **JUNO.** ¿Cuántos años son? De verdad.
 > **◇ CONTACT.** El último calendario que vi decía ciento tres.
@@ -723,7 +731,7 @@ Corte. Capítulo 4.
 | --- | --- | --- | --- |
 | Kai | No toques nada. Yo no toco nada. ¿Por qué está pegajoso el mando? | Perdona, vieja. Luego te lavo. | Cuando estaba malo, alguien me daba la vuelta a la almohada. Se me había olvidado. |
 | Juno | Hexágonos. Por lo menos hay alguien que sabe construir. | Todas las celdas miden igual. Las he medido porque no me lo creía. | Aquí revisan una por una. Todos los días. |
-| Fourteen | Me han lamido. No sé si tengo que rellenar algo. | Son trescientas cincuenta y no se han saltado ninguna. Yo me habría saltado alguna. | Alguien los cuenta cada noche. No me parece mal. |
+| Fourteen | Me han lamido. No sé si tengo que rellenar algo. | Son trescientas cincuenta y dos y no se han saltado ninguna. Yo me habría saltado alguna. | Alguien los cuenta cada noche. No me parece mal. |
 
 ### Pasáis junto a una voz *(B)*
 
@@ -751,6 +759,38 @@ Corte. Capítulo 4.
 
 ---
 
+## En el taller de Tikka
+
+*Nuevo.* Desde la 0.56.0 se pasa por su taller cada vez que os matan y al cambiar de región. Estas son las charlas propias de este capítulo; entre medias salen las de siempre.
+
+**Si aún la soñáis** *(no subió a bordo)*
+
+> **JUNO.** ¿En qué año está usted?
+> **TIKKA.** En el dos. *(Sin levantar la cabeza.)* ¿Y vosotros?
+> **JUNO.** En ninguno. Se nos ha pasado.
+> **TIKKA** *(coqueteo)*. Trae ese ala, casco. Tú sí que no has cambiado nada, ¿eh? Ni un año te echaría yo.
+> **KAI.** Ciento tres.
+> **TIKKA** *(vergüenza)*. …Dos. He dicho dos. Milímetros.
+
+*(Al despertar no lo recuerdan. Es la única vez que Tikka se entera, y también se le olvida.)*
+
+**A bordo, si lo contasteis**
+
+> **TIKKA** *(coqueteo)*. ¿Ciento tres añitos, motor? Quién lo diría. Si estás para que te miren en una vitrina.
+> **KAI.** Odile dijo eso mismo.
+> **TIKKA.** Odile lo decía por el precio.
+
+*(Por B, las dos últimas las cambia por: «Bram le ha hecho un saludo militar.» «Bien. Se lo merece.»)*
+
+**A bordo, si lo tapasteis**
+
+> **TIKKA.** Al volver paso por mi banco y os lo dejo todo fino. Tengo allí la llave buena.
+> **JUNO.** Tikka.
+> **TIKKA.** ¿Qué?
+> **JUNO.** …Que gracias.
+
+**Debajo:** la llave buena lleva cien años en el banco. Y Juno la deja volver a por ella un rato más.
+
 ## Lo que este capítulo guarda
 
 | Dato | Valores | Dónde vuelve |
@@ -766,7 +806,7 @@ Corte. Capítulo 4.
 ## Lo que haría falta
 
 - **Arte:** ninguno nuevo. Los retratos de los cuatro ya están en tu lote. Las voces del cristal usan la silueta de estática.
-- **Dos fases escritas a mano,** con tres paradas cada una: los dormidos, el sistema y la cocina. Después, el jefe.
+- **Dos fases escritas a mano,** con tres paradas cada una: los dormidos, el sistema y la cocina. Después, el jefe. Entre fase y fase, el taller, que ya funciona.
 - **El diario con notas al pie,** en letra más pequeña.
 
 ## Lo que me gustaría que miraras
@@ -776,3 +816,14 @@ Corte. Capítulo 4.
 3. **Ya Casi.** Que Linden descubra el final de la colonia es mío. Su ficha solo decía que la esperaban.
 4. **Las notas al pie de Fourteen** en el diario, de aquí al final. Son la voz de un personaje, no un adorno. Si te parecen forzadas, sobran.
 5. **La tarta.**
+
+## Lo que ha cambiado en el repaso
+
+| Escena | Qué fallaba | Ahora |
+| --- | --- | --- |
+| 1 | Kai apostaba sobre el disfraz sin acordarse de la fiesta del capítulo 1 | Lo llama «el de la fiesta» |
+| 1, 3 y en vuelo | Las cuentas de la colmena no cuadraban: las dos que despiertan se contaban unas veces sí y otras no | 343 cápsulas al llegar; 341 después, con once celdas vacías, dos de ellas las vuestras |
+| 1 | Hask avisó de la miel en el capítulo 2 y nadie se acordaba | Lo recuerda él |
+| 4 B | Bram contaba cuatro supervivientes aunque Hask fuera a bordo | Son cinco, y Juno se calla la corrección |
+| 5 | Contact ya tenía «las orejas gachas», y eso es el golpe del capítulo 5 | Agacha la cabeza. Las orejas se mueven por primera vez en el 4 |
+| Taller | No existía cuando lo escribí | Tres charlas nuevas |
