@@ -851,7 +851,7 @@ Y el diario:
 
 **Portal A,** Data Vault. **Portal B,** Orbital Garden. Corte. Capítulo 5.
 
-> **Hydros Prime iría justo aquí,** antes de los dos portales, como aprobaste el 30-12. No lo he escrito. El capítulo lo deja preparado: la caja tose, y lo que hicisteis con la de Lisa decide con cuánta fuerza llega.
+> **Hydros Prime va justo aquí,** antes de los dos portales, como aprobaste el 30-12. Está en `guion-hydros-prime.md`. Los dos portales se eligen al salir de allí. El capítulo lo deja preparado: la caja tose, y lo que hicisteis con la de Lisa decide con cuánta fuerza llega.
 
 ---
 

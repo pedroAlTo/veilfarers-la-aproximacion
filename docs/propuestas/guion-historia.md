@@ -200,6 +200,8 @@ Escrito entero, con sus diálogos, en `guion-capitulo-4.md`. No está en el jueg
 
 ### Capítulo 5. *The Signature* — dos llamadas
 
+Escrito entero, con sus diálogos, en `guion-capitulo-5.md`. No está en el juego. Donde este brief y el capítulo no digan lo mismo, vale el capítulo.
+
 - **A. Data Vault · Celestial Engine:** Vashti y Setsu. Encuentran la **prueba**: el registro del apagado, con una autorización que no corresponde a ningún cargo.
 - **B. Orbital Garden · Dionaea:** Eventide e Imani. Encuentran el **motivo**: Sorrel cuenta qué oye la red y qué viene detrás.
 - **Qué pasa.** Quien elige A tiene el qué sin el porqué; quien elige B, al revés. La otra mitad llega en el capítulo 7.
@@ -210,6 +212,8 @@ Escrito entero, con sus diálogos, en `guion-capitulo-4.md`. No está en el jueg
   - *Diálogo. ¿Quién eres?* Podéis preguntárselo a Contact. Imani podría decirlo, y él lo sabe. Ya sospechan, y por eso pesa. Preguntar da una respuesta y rompe algo. No preguntar no da nada, y él lo agradece el resto de la historia.
 
 ### Capítulo 6. *A Favour* — dos llamadas
+
+Escrito entero, con sus diálogos, en `guion-capitulo-6.md`. No está en el juego. Donde este brief y el capítulo no digan lo mismo, vale el capítulo.
 
 - **A. Eclipse Temple · Meridian:** Leandro y Varga. Dos vidas.
 - **B. Abyssal Reef · The Trench:** una cápsula sellada. Contact, que nunca pide nada, pide esto: que la recojan y no la abran.
@@ -224,6 +228,8 @@ Escrito entero, con sus diálogos, en `guion-capitulo-4.md`. No está en el jueg
 
 ### Capítulo 7. *Two Chairs* — Inside the Star-Eater · Systole
 
+Escrito entero, con sus diálogos, en `guion-capitulo-7.md`. No está en el juego. Donde este brief y el capítulo no digan lo mismo, vale el capítulo.
+
 - **Qué pasa.** Despiertan a Okoro, que estaba en la sala de emergencias a las 14:26. Encaja las dos mitades: alguien dio la orden de apagar desde una nave con una caja precursora. La nave roja que recuerda es la suya.
 - **La pelea.** Kai quiere usar la caja para volver a casa. Juno entiende que, si vuelven, llevan al Devorador detrás. Es la única vez que se hacen daño.
 - **Suceso de guion.** Corvane ataca en ese momento. Persecución por *Red Wake*, con Ivo o Varga en el segundo asiento si están.
@@ -235,6 +241,8 @@ Escrito entero, con sus diálogos, en `guion-capitulo-4.md`. No está en el jueg
 - **Atajo secreto.** *The Long Throat* y *The Under-Gullet* salen de esta región, y pueden llevar al capítulo 8 con ventaja.
 
 ### Capítulo 8. *14:26* — The Maw · Heart of the Devourer
+
+Escrito entero, con sus diálogos, en `guion-capitulo-8.md`. No está en el juego. Donde este brief y el capítulo no digan lo mismo, vale el capítulo.
 
 - **Qué pasa.** El Devorador es tan grande que la única ruta a casa lo atraviesa. La última puerta, dentro de él, da al minuto anterior. El Devorador los alcanza allí, con la red entera sonando al otro lado. Hay que callar su corazón el tiempo justo para decidir.
 - **Los rescatados ayudan.** Cada uno aporta una frase y algo concreto durante el combate. Los que se sienten engañados no contestan a la llamada. Con pocos, la pelea es más dura y más callada.
@@ -249,7 +257,7 @@ Cada vez que se cae y al pasar de región se habla con **Tikka** en su taller. *
 
 ### Pendiente de colocar. Hydros Prime y la perla (dicho por el autor el 30-12)
 
-**Anotado para más adelante; todavía no se hace.** Va entre los capítulos 4 y 5 (aprobado).
+**Escrito entero en `guion-hydros-prime.md`** (31-12). No está en el juego. Va entre los capítulos 4 y 5 (aprobado). Lo que sigue es lo que dijo el autor.
 
 Lo que ha dicho:
 
@@ -476,6 +484,8 @@ Cada personaje lleva un número de −5 a +5, como en el sistema: las etapas de 
 - **Contact también lo lleva,** y es el único sitio donde se le ve la cara a alguien que no la enseña.
 
 ## 12. Los finales
+
+Escritos enteros, con el epílogo y los dos viajeros, en `guion-finales.md`. No están en el juego.
 
 El Silencio ocurre en todos. Lo que cambia es cómo, y quiénes son los hermanos cuando ocurre. Eso explica por qué en tus libros unos nodos muestran una sobrecarga y otros un apagado ordenado.
 
