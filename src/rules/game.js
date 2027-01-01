@@ -8,7 +8,7 @@ import { aimed, seasoned, pace, sting, fallen, broken } from './flagships.js';
 import * as house from './houses.js';
 import { told, first } from './endings.js';
 import { did, scar, clean } from './deeds.js';
-import { LANCER, RIGS, QUEEN, SECRET, LEAK, PLATED, DRAG, STRIDE, SURGE, WALL, BLOW, CELL, TRAPPED, paceOf, BOSSES, FAIR, FIGHT, WEAPONS, MODULES, FUSIONS, FOES, STAGES, ITEMS, TIERS, POWER, LOGS, SHIPS, CORES, TOKENS, RICH, DEVOURER, UNVEIL, MAX_LEVEL, topOf, TOP_RANK, AMPS, AMP_TOP, AMP_REPAIR, SWEEP, RAISE, same, WEAPON_SLOTS, MODULE_SLOTS, THREAT, RISE, DARES, CLASSIC, STAGE, LATE, LENGTH, REGION_TIME, tierOf } from '../data/index.js';
+import { LANCER, MIRROR, RIGS, QUEEN, SECRET, LEAK, PLATED, DRAG, STRIDE, SURGE, WALL, BLOW, CELL, TRAPPED, paceOf, BOSSES, FAIR, FIGHT, WEAPONS, MODULES, FUSIONS, FOES, STAGES, ITEMS, TIERS, POWER, LOGS, SHIPS, CORES, TOKENS, RICH, DEVOURER, UNVEIL, MAX_LEVEL, topOf, TOP_RANK, AMPS, AMP_TOP, AMP_REPAIR, SWEEP, RAISE, same, WEAPON_SLOTS, MODULE_SLOTS, THREAT, RISE, DARES, CLASSIC, STAGE, LATE, LENGTH, REGION_TIME, tierOf } from '../data/index.js';
 import { guarded, HABITS } from './bestiary.js';
 import { ways, steer, intercept, fizzle, veil } from './shots.js';
 import { createWorld, arena, solidAt, slide, sight, rayLength, clearTile, flow, arrives, downhill, boxHits, within, LEGS, TILE, MAP_W, MAP_H, REGION_W, WORLD_H, PANEL, MID } from './world.js';
@@ -37,6 +37,8 @@ import { ARMS, carry, ail } from './arsenal.js';
 import { kit, tune, refit, ready as load, weigh, given, felled, dodge, wounded, deadly, touched } from './gear.js';
 import { gear } from './tools.js';
 import { MACHINE } from './lane-machines.js';
+import { inMirror } from './mirrors.js';
+import { sent, stings, shattered } from './echoes.js';
 import { stepDoors, doorItem, keyTo } from './doors.js';
 import { stepSecrets } from './secrets.js';
 import { stepSounder } from './sounder.js';
@@ -266,7 +268,7 @@ export function stepWeapons(g, dt, open = true) {
   const chief = boss(g), dome = chief && !(chief.hid > 0) && !(chief.enter > 0) && !(chief.morph > 0) && !chief.sleeps && !isRig(chief) && !soak(g, chief) ? chief : null, rig = chief && isRig(chief) ? chief : null;
   for (const q of g.shots) {
     if (!q.set) load(g, q); if (q.kind === 'missile') { q.life -= dt; q.arm -= dt; q.speed = Math.min(250 * (q.fast || 1), q.speed + 260 * dt); if (!q.target || q.target.gone) q.target = closest(g, q.x, q.y, q.id === 'micro' ? 240 : 420, q.skip); if (q.target) q.a = turnTo(q.a, Math.atan2(q.target.y - q.y, q.target.x - q.x), 7 * dt); q.vx = Math.cos(q.a) * q.speed; q.vy = Math.sin(q.a) * q.speed; }
-    q.x += q.vx * dt; q.y += q.vy * dt; const wall = solidAt(g.world, q.x, q.y); if (q.blast && (wall || q.life <= 0)) { explode(g, q, s); continue; } if (wall) { q.gone = true; hitTile(g, q.x, q.y, q.dmg); emit(g, 'spark', { x: q.x - q.vx * dt, y: q.y, wall: true }); continue; } if (Math.abs(q.x - p.x) > g.view.w + 40 || Math.abs(q.y - p.y) > g.view.h + 40) { q.gone = true; continue; }
+    const rock = q.blast || q.kind === 'missile'; if (rock || !g.lane) { q.x += q.vx * dt; q.y += q.vy * dt; } else { if (sent(g, q, dt, 0) && !q.twice) { q.twice = true; q.dmg *= MIRROR.own; } if (stings(g, q)) { q.gone = true; continue; } } let wall = solidAt(g.world, q.x, q.y); const glass = wall && g.lane && g.world.lane.mirrors && inMirror(g.world.lane, q.x, q.y); if (glass) { if (rock) shattered(g, q, glass); else wall = false; } if (q.blast && (wall || q.life <= 0)) { explode(g, q, s); continue; } if (wall) { q.gone = true; hitTile(g, q.x, q.y, q.dmg); emit(g, 'spark', { x: q.x - q.vx * dt, y: q.y, wall: true }); continue; } if (Math.abs(q.x - p.x) > g.view.w + 40 || Math.abs(q.y - p.y) > g.view.h + 40) { q.gone = true; continue; }
     if (!g.lane && g.snares.near.length && !(q.arm > 0) && stopsShot(g, q)) { if (q.blast) explode(g, q, s); q.gone = true; emit(g, 'spark', { x: q.x, y: q.y }); continue; }
     if (dome && breaks(g, dome, q, dt)) { dome.parry = (dome.parry || 0) + 1; dome.struck = { x: q.x, y: q.y, at: q }; if (q.blast) explode(g, q, s); q.gone = true; continue; }
     // A boss in pieces: its doors stop everything, and its body, whatever is not on its way to a weak point.

@@ -1,6 +1,6 @@
 // The trials of the author: a run that starts where and how it is asked to, in front of a boss or with the Devourer already here.
 // Nothing of it counts for the records (rules/hangar.js, `trial`). Its screen is screens/developer.js.
-import { MIDS, STAGES, THEMES, DEEP, FOES, SHIPS, WEAPONS, FUSIONS, PERKS, STAGE, SCRIPT, LANE, DEVOURER, THREAT, MAX_LEVEL, tierOf } from '../data/index.js';
+import { MIDS, midsOf, STAGES, THEMES, DEEP, FOES, SHIPS, WEAPONS, FUSIONS, PERKS, STAGE, SCRIPT, LANE, DEVOURER, THREAT, MAX_LEVEL, tierOf } from '../data/index.js';
 import { spawn, settle, newGame, stats, clock, openShop, buy, BEACONS, HOPE_MAX } from './game.js';
 import { boxHits, arena, TILE, MID, MAP_W, buildRegion, wipe } from './world.js';
 import { arrive } from './routes.js';
@@ -18,7 +18,7 @@ RIVALS.push({ kind: 'devourer', stage: STAGE.belt, name: 'The Devourer', place: 
 for (const [holds, name, more] of [['chest', 'Secret rooms: chests'], ['ship', 'Secret rooms: a ship'], ['portal', 'Secret rooms: a portal'], ['boss', 'Secret rooms: a boss'], ['throat', 'Secret rooms: The Long Throat', { stage: STAGE.eater }], ['chest', 'Secret rooms: a wall that looks whole', { kind: 'secret-blind', blind: true }]]) RIVALS.push({ kind: 'secret-' + holds, holds, stage: STAGE.belt, name, place: 'In front of the wall', ...more });
 
 // The ships of the middle (data/midbosses.js), each in its side-scrolling stage or, when the plan says so (`where`), in its region.
-export const MIDDLES = Object.values(MIDS).map(s => { const t = THEMES.find(t => t.art === s.art), stage = STAGES.findIndex(q => q.elites?.includes(s.id)); return { kind: s.id, mid: s.n, theme: t.id, stage: STAGE.slipstream, region: stage, name: s.name, place: t.name }; }), WHERE = ['Side stage', 'Region'];
+export const MIDDLES = Object.values(MIDS).map(s => { const t = THEMES.find(t => midsOf(t.art).includes(s.id)), stage = STAGES.findIndex(q => q.elites?.includes(s.id)); return { kind: s.id, mid: s.n, theme: t.id, stage: STAGE.slipstream, region: stage, name: s.name, place: t.name }; }), WHERE = ['Side stage', 'Region'];
 
 // Every stage, from its start: the side-scrolling ones, each with its look, and the regions of the map. `kind` is only its name in a plan.
 export const PHASES = [...[...THEMES, DEEP].map(t => ({ kind: 'lane-' + t.id, phase: true, face: t.boss, stage: STAGE.slipstream, theme: t.id, name: t.name, place: FOES[t.boss].boss })), ...STAGES.flatMap((s, stage) => s.lane ? [] : [{ kind: 'region-' + s.id, phase: true, face: [s.boss || []].flat()[0], stage, name: s.name, place: s.room ? 'Secret region' : 'Region' }])];

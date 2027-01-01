@@ -1,5 +1,6 @@
 import { BESTIARY } from './bestiary.js';
 import { MID_FOES } from './midbosses.js';
+import { GLASS_FOES } from './glass.js';
 // How fast they rise, all of it together: a quarter slower since 0.75.0, as the author asked.
 const RATE = .75;
 // Threat: enemies grow stronger with the clock. One level every THREAT seconds.
@@ -32,7 +33,7 @@ export const BLOW = 1.5, CELL = 26, TRAPPED = .5;
 // Sentinel: seconds between hourglasses, until the sand falls, dazed when it breaks, and what it wins over what it had. Heart: what each artery mends in a second.
 export const WEAK = { share: { pillbox: .04, pylon: .04, plate: .035, scrap: .02, tentacle: .04, mirror: .06, hourglass: .045, sphere: .025, artery: .03 }, open: 9, stun: 1.6, shut: 6, gape: 6.5, snap: 1.2, chest: [2, 7, 54, 34], inside: 2, outside: .12, front: .25, back: 1.5, rear: .8, bare: .45, scrap: 10, gain: .035, glass: 11, fall: 8, daze: 4.5, rewind: .03, mend: .0025 };
 export const FOES = {
-  ...BESTIARY, ...MID_FOES,
+  ...BESTIARY, ...GLASS_FOES, ...MID_FOES,
   // Machines: the station and the belt.
   scout: { hp: 7, r: 8, dmg: 7, speed: 46, xp: 1, mind: 'brood' }, wasp: { hp: 15, r: 9, dmg: 9, speed: 72, xp: 2, mind: 'spurt' }, blade: { hp: 11, r: 11, dmg: 10, speed: 104, xp: 1, mind: 'dart', group: 3 },
   ironclad: { hp: 40, r: 14, dmg: 11, speed: 46, xp: 3, mind: 'gunship', gun: { n: 2, fan: .14, v: 104, wait: 2.5, gap: 170 } }, stalker: { hp: 62, r: 13, dmg: 13, speed: 62, xp: 5, mind: 'gunship', gun: { n: 3, fan: .2, v: 122, wait: 2.3, way: 'zig', gap: 150 } },
@@ -74,6 +75,7 @@ export const FOES = {
   gorger: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Gorger', lane: true, parts: [-50, 0, 50], veil: true },
   ventricle: { hp: 6400, at: 0, r: 60, dmg: 20, speed: 0, xp: 0, boss: 'Systole', lane: true, parts: [-120, -60, 0], veil: true },
   blockade: { hp: 7600, at: 0, r: 60, dmg: 20, speed: 0, xp: 0, boss: 'Iron Goliath', lane: true, parts: [-120, -60, 0, 60, 120] }, // in the sky city, until it has a boss of its own
+  reliquary: { hp: 1700, at: 0, r: 90, dmg: 20, speed: 0, xp: 0, boss: 'The Reliquary', lane: true, parts: [-120, -60, 0, 60, 120] }, // of the crystal desert: only that of its crystal; each face has as much again (data/glass.js)
   mandible: { hp: 8600, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Hive Queen', lane: true, parts: [-50, 0, 50], veil: true },
   shellback: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Lurker', lane: true, parts: [-50, 0, 50], veil: true },
   hydros: { hp: 7400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Leviathan', lane: true, parts: [-50, 0, 50], veil: true },

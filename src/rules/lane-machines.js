@@ -14,6 +14,7 @@ import { RIG, pressEdges, stepVines } from './lane-mounts.js';
 import { BUBBLE } from './lane-sea.js';
 import { add, right, left, strikeShip } from './lane.js';
 import { aimAt, fresh, height } from './cannon.js';
+import { shine } from './echoes.js';
 const X0 = LANE_X * TILE, A = AIMER, near = (x, y, p, r) => Math.abs(x - p.x) < r + 13 && Math.abs(y - p.y) < r + 5;
 export const rigOf = g => RIGS[g.lane.theme.art];
 // Puts a cannon on the floor (side 1) or on the ceiling, near `x`.
@@ -24,7 +25,7 @@ const span = (f, k) => { const u = (f.t + f.phase) % k.period; return u < k.warn
 export const MACHINE = {
   // It turns after the ship, draws its line, stops turning, and fires.
   aimer: {
-    think(g, f, dt) { const p = g.player, armed = f.x < right(g) - 6 && f.x > left(g) + 6 && Math.hypot(p.x - f.x, p.y - f.y) < A.reach && (p.y - f.y) * f.side < 34; if (aimAt(g, f, dt, A, rigOf(g), p, armed, ['warn', 'ray'])) strikeShip(g, LANE.hit.strong, 'aimer'); },
+    think(g, f, dt) { const p = g.player, armed = f.x < right(g) - 6 && f.x > left(g) + 6 && Math.hypot(p.x - f.x, p.y - f.y) < A.reach && (p.y - f.y) * f.side < 34; if (aimAt(g, f, dt, A, rigOf(g), p, armed, ['warn', 'ray'])) strikeShip(g, LANE.hit.strong, 'aimer'); f.trace = null; if (f.ray && g.world.lane.mirrors) { const [x, y] = f.ray, way = shine(g, f, dt, x, y, f.a, A.reach, { hot: f.hot, w: A.r, why: 'aimer' }); f.ray[2] = Math.hypot(way[1][0] - x, way[1][1] - y); if (way.length > 2) f.trace = way; } },
     bumps: (f, p) => near(f.x, f.y + f.side * 7, p, 10),
   },
   saw: { think(g, f) { const m = (f.up + f.down) / 2, d = Math.max(20, (f.down - f.up) / 2 - 38), a = f.t * 1.5 + f.phase; f.x = f.x0 + Math.cos(a) * 34; f.y = m + Math.sin(a) * d; }, bumps: (f, p) => near(f.x, f.y, p, 27) },

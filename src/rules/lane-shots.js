@@ -3,6 +3,7 @@ import { CHARGED, LANE } from '../data/index.js';
 import { worth } from './lane.js';
 import { at, lv } from './lane-arsenal.js';
 import { emit, stats, turnTo, mend } from './game.js';
+import { lightPath } from './mirrors.js';
 import { TILE, MID, solidAt } from './world.js';
 export const chargedOf = g => CHARGED[g.ship];
 const CY = MID * TILE, HALF = LANE.half * TILE, mix = ([a, b], c) => a + (b - a) * c * c;
@@ -24,7 +25,7 @@ function send(g, { k, i, n, c, size, dmg }) {
 }
 // How each one moves. False once it is over.
 export function guide(g, q, dt) {
-  const k = q.k; q.t += dt; if (k.grow) q.r += k.grow * dt; if (k.back) q.vx -= k.back * dt; if (k.rush) q.vx = Math.min(1100, q.vx + k.rush * dt); if (k.slow) { const f = Math.exp(-k.slow * dt); q.vx *= f; q.vy *= f; }
+  const k = q.k; q.t += dt; if (k.grow) q.r += k.grow * dt; if (q.echo) return q.t < q.life; /* a crystal has sent it back: from then on, straight */ if (k.back) q.vx -= k.back * dt; if (k.rush) q.vx = Math.min(1100, q.vx + k.rush * dt); if (k.slow) { const f = Math.exp(-k.slow * dt); q.vx *= f; q.vy *= f; }
   if (k.sway) q.vy = Math.cos(q.t * 6.5) * k.sway * q.side; if (k.meet) q.y += (q.y0 - q.y) * Math.min(1, dt * 3.2); if (k.again && (q.beat = (q.beat ?? k.again) - dt) <= 0) { q.beat = k.again; q.hit?.clear(); }
   if (k.home) { const f = prey(g, q); if (f) { const v = Math.hypot(q.vx, q.vy), a = turnTo(Math.atan2(q.vy, q.vx), Math.atan2(f.y - q.y, f.x - q.x), k.home * dt); q.vx = Math.cos(a) * v; q.vy = Math.sin(a) * v; } }
   if (k.drag) for (const f of g.foes) { if (f.gone || f === g.lane.boss || f.way === 'mid' || f.still || ['ground', 'hatch', 'aimer', 'piston', 'saw', 'serpent', 'stalk', 'icicle', 'tooth', 'rig'].includes(f.way)) continue; const dx = q.x - f.x, dy = q.y - f.y, d = Math.hypot(dx, dy) || 1; if (d < 200) { f.x += dx / d * k.drag * dt; f.y += dy / d * k.drag * dt; if (f.y0 != null) f.y0 += dy / d * k.drag * dt; } }
@@ -39,4 +40,6 @@ export function stepCharged(g, dt) {
   for (const o of L.rays) { o.t += dt; if ((o.beat -= dt) > 0) continue; o.beat += BEAT; for (const y of rowsOf(o)) g.shots.push({ id: 'lane', kind: 'charge', wide: true, look: 'none', k: {}, t: 0, life: 9, x: p.x + 26, y: p.y + y, vx: 1500, vy: 0, r: o.w, dmg: o.hit, pierce: 99 }); } if (L.rays.some(o => o.t > o.life)) L.rays = L.rays.filter(o => o.t <= o.life);
 }
 export const rowsOf = o => Array.from({ length: o.n }, (_, i) => (i - (o.n - 1) / 2) * (o.rows || 0) + (o.sweep ? Math.sin(o.t * 9) * o.sweep : 0));
+// The way of one of those rays where there are crystals: a list of points, past each one that it meets.
+export const rayWay = (g, y, through) => { const p = g.player, x = p.x + 26; return lightPath(g.world, x, y, 0, through ? g.lane.x + g.view.w - x : reach(g, y), through).path; };
 export const reach = (g, y, through) => { if (through) return g.lane.x + g.view.w - g.player.x - 26; const p = g.player, end = g.lane.x + g.view.w; let x = p.x + 26; while (x < end && !solidAt(g.world, x, y)) x += 8; return x - p.x - 26; };

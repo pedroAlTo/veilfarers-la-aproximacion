@@ -1,7 +1,9 @@
 // What the ship picks up and fires in the Slipstream: one gun, one kind of missile, and what helps it. Numbers in data/lane-arsenal.js.
-import { LANE, CLASSIC, FOES, FLIERS, GUNS, MISSILES, HELP, LANE_ARMS, BAG, CAPSULE, ROAM, ARM_TOP, LOSS } from '../data/index.js';
+import { LANE, MIRROR, CLASSIC, FOES, FLIERS, GUNS, MISSILES, HELP, LANE_ARMS, BAG, CAPSULE, ROAM, ARM_TOP, LOSS } from '../data/index.js';
 import { LANE_BOSS } from './lane-bosses.js';
-import { ground } from './lane-map.js';
+import { ground, sand } from './lane-map.js';
+import { lightPath } from './mirrors.js';
+import { ringing, sear } from './echoes.js';
 import { worth, lucky, wound, touches, chip, right, CY, HALF } from './lane.js';
 import { TILE, solidAt } from './world.js';
 import { badge, another } from './classic.js';
@@ -57,7 +59,8 @@ export function steady(g, dt, on) {
 }
 // Everything on that row, at once. What is broken with shots, breaks; ground does not stop it. In a boss it looks for a place that can be hurt.
 function lance(g, y, w, dmg) {
-  const x0 = g.player.x + 26, x1 = right(g); for (let x = x0; x < x1; x += TILE) for (const q of [-w * .6, w * .6]) if (solidAt(g.world, x, y + q)) chip(g, x, y + q, dmg);
+  const x0 = g.player.x + 26, L = g.world.lane, light = L.mirrors && lightPath(g.world, x0, y, 0, right(g) - x0, true), x1 = light ? light.path[1][0] : right(g); if (light?.hits.length) { ringing(g, light.hits, true); sear(g, light.path, { w, dmg: dmg * MIRROR.own, share: LANE.hit.normal }); } // a crystal sends it back
+  for (let x = x0; x < x1; x += TILE) for (const q of [-w * .6, w * .6]) if (solidAt(g.world, x, y + q)) chip(g, x, y + q, dmg);
   for (const f of [...g.foes]) { if (f.gone) continue; const d = FOES[f.kind];
     if (f === g.lane.boss) { for (let x = Math.max(x0, f.x - 260); x < Math.min(x1, f.x + 160); x += 8) { const q = { x, y, r: w }; if (touches(g, f, q) && wound(g, f, dmg, q)) { emit(g, 'spark', { x, y }); break; } } continue; }
     if (FLIERS[f.role]?.shaped) { for (let x = x0; x < x1; x += 10) { const q = { x, y, r: w }; if (touches(g, f, q)) { emit(g, wound(g, f, dmg, q) ? 'spark' : 'block', { x, y }); break; } } continue; }
@@ -78,7 +81,7 @@ export function launch(g, dt, open) {
 export function guideMissile(g, q, dt) {
   const L = g.lane; if ((q.life -= dt) <= 0) { if (q.area) explode(g, q); q.gone = true; return false; }
   if (q.way === 'ground') {
-    const old = q.y, x = q.x, floor = x => ground(g.world, x, q.side) - q.side * 7; if (!q.on) { q.vx = q.speed * .5; q.vy = q.side * 230; if ((q.y + q.vy * dt - floor(q.x)) * q.side >= 0) q.on = true; }
+    const old = q.y, x = q.x, floor = x => (g.world.lane.mirrors ? sand(g.world, x, q.side) : ground(g.world, x, q.side)) - q.side * 7; if (!q.on) { q.vx = q.speed * .5; q.vy = q.side * 230; if ((q.y + q.vy * dt - floor(q.x)) * q.side >= 0) q.on = true; }
     if (q.on) { q.vx = q.speed; q.vy = 0; q.y = floor(x + q.vx * dt); } q.a = turnTo(q.a, Math.atan2(q.on ? (q.y - old) / dt : q.vy, q.vx), 9 * dt); return true; }
   if (q.way === 'atomic') { q.vx = q.speed; q.vy = 0; if (q.x - L.x - q.from > MISSILES.atomic.far) { explode(g, q); q.gone = true; return false; } return true; }
   q.speed = Math.min(q.top, q.speed + 480 * dt); if (!q.target || q.target.gone) { let most = 1e9; q.target = null; for (const f of g.foes) { const d = Math.hypot(f.x - q.x, f.y - q.y); if (!f.gone && f.links !== 0 && f.x > q.x - 40 && f.x < right(g) && d < most) { most = d; q.target = f; } } }

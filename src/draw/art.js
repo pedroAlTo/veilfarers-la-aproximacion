@@ -14,7 +14,7 @@ import { createBits } from './bits.js';
 import { FLEET, WIDE } from './ships.js';
 import { backdrops } from './places.js';
 import { dyer } from './dye.js';
-import { BESTIARY, STYLES, STAGE } from '../data/index.js';
+import { BESTIARY, GLASS_FOES, STYLES, STAGE } from '../data/index.js';
 const three = f => ({ a: f('a'), n: f('n'), e: f('e') });
 
 export async function createArt() {
@@ -47,7 +47,7 @@ export async function createArt() {
     if (f.turns) { const [u, v, z] = f.turns, R = Math.round(r.a.width * z), disc = remake(r, R * 2, R * 2, (k, i, w, h) => { k.beginPath(); k.arc(R, R, R, 0, 6.3); k.clip(); k.drawImage(i, R - w * u, R - h * v); }), side = Math.ceil(R * 2 * 1.04); return range(6, q => { const s = spin(disc, -q * 6.2832 / 6); return remake(r, r.a.width, r.a.height, (k, i, w, h, q) => { k.drawImage(i, 0, 0); k.save(); k.globalCompositeOperation = 'destination-out'; k.beginPath(); k.arc(w * u, h * v, R * .97, 0, 6.3); k.fill(); k.restore(); k.drawImage(s[q], w * u - side / 2, h * v - side / 2); }); }); }
     return [r];
   };
-  for (const [id, f] of Object.entries(BESTIARY)) { if (JOINTS[id]) { lively(id, raw['foe_' + f.art], f.size[0]); continue; } let made = null; Object.defineProperty(S, id, { get: () => made ||= pack(beast(f), f.size[0], true), configurable: true }); }
+  for (const [id, f] of Object.entries({ ...BESTIARY, ...GLASS_FOES })) { if (JOINTS[id]) { lively(id, raw['foe_' + f.art], f.size[0]); continue; } let made = null; Object.defineProperty(S, id, { get: () => made ||= pack(beast(f), f.size[0], true), configurable: true }); }
   // `S.wake` is called on the way into a region: it makes the pictures of who lives there, in the colours of the place.
   S.wake = home => { S.wear(STYLES[STAGE[home.id]]); for (const id of [...Object.keys(home.mix || {}), home.rush, ...(home.room || []).map(q => q[3])]) if (id) S[id]; };
   const turning = (r, n = 8) => range(n, u => spin(r, u * 6.2832));
@@ -70,7 +70,7 @@ export async function createArt() {
   for (const id of PROPS) { const w = raw[id].a.width / 2.2 * .96; later(id, () => moving(id, w)); later(id + 's', () => moving(id, w * .56)); later(id + 'h', () => moving(id, w * .8, true)); }
   // The freighter is built with the same metal as the stations: # hull, o window, P cargo panel, - inner wall.
   const HULL = ['.......####.............', '....###oooo###PPPPPPPP##', '#######-oo-###--------##', '..#####oooooo#PPPPPPPP##', '.....#######........###.'], cell = (x, y) => HULL[y]?.[x] || '.', freighter = paint({ code: (x, y) => ({ '#': 1, P: 3 })[cell(x, y)] || 0, back: (x, y) => ({ o: 2, '-': 1 })[cell(x, y)] || 0, mat: () => 0 }, 0, 0, 24, 5); S.prosperity = { w: freighter.w, h: freighter.h, right: [freighter], left: [freighter], hit: [freighter], hitLeft: [freighter] };
-  S.poster = Object.fromEntries(Object.keys(FLEET).map(id => [id, frame(`small-${id}.webp`)])); S.poster.hydros = frame('boss-hydros.webp'); S.portrait = id => `ship-${id}.webp`; // the small picture, and the large one
+  S.poster = Object.fromEntries(Object.keys(FLEET).map(id => [id, frame(`small-${id}.webp`)])); S.poster.hydros = frame('boss-hydros.webp'); S.poster.reliquary = frame('boss-reliquary.webp'); S.portrait = id => `ship-${id}.webp`; // the small picture, and the large one
   // What a region gives its colours to: the drawing is asked for as always, and it comes already dyed (data/style.js).
   let worn = null, made = new Map(), dye = null; S.wear = style => { if (style === worn && !style.fresh) return; style.fresh = false; worn = style; made = new Map(); dye = style.dye ? dyer(style) : null; };
   const dress = (at, id, key, turn) => { const was = Object.getOwnPropertyDescriptor(at, id), plain = was.get || (() => was.value); Object.defineProperty(at, id, { enumerable: true, configurable: true, get() { const p = plain(); if (!dye || !worn[key].includes(id)) return p; const k = key + id; if (!made.has(k)) made.set(k, turn(p)); return made.get(k); } }); };

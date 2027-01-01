@@ -1,11 +1,13 @@
 // The ships of the middle in the game. Their dance and what they throw are the author's (mid-pose.js, mid-acts.js); here they get a place, walls, a ship to hurt and a hull.
 // The author's stage, of 1200 × 560, is laid over what is seen (`air`). In a side-scrolling stage it is the whole screen, with its height fitted between the floor and the ceiling. In a region it is laid again for each attack: the ship of the middle comes to its height, looks at it from either side, and from its warning on that attack does not follow the ship any more.
 // `f.mid`: its state. `clock`: where it is in its turn, from 0 to 6. `pose`: its pieces now. `acts`: what there is of its attack, already in the units of the game. `spent`: what has hit a wall or the ship in this turn. `lit`: its weak point has just been hit.
-import { MID, MIDS, FOES, FAIR, RISE } from '../data/index.js';
+import { MID, MIDS, MIRROR, LANE, FOES, FAIR, RISE } from '../data/index.js';
 import { rig, point, onHull, TURN, WARN, GO } from './mid-pose.js';
 import { events } from './mid-acts.js';
 import { solidAt, boxHits, rayLength } from './world.js';
 import { ground } from './lane-map.js';
+import { inMirror, lightPath } from './mirrors.js';
+import { ringing, sear, burns } from './echoes.js';
 import { tempo } from './tempo.js';
 import { veil } from './shots.js';
 import { emit, hurt, chase, heading, walk } from './game.js';
@@ -21,7 +23,7 @@ export const spotOf = (f, [x, y] = MIDS[f.mid.n].weak) => { const m = f.mid, b =
 export const meetsMid = (f, x, y, r) => !!f.mid && onHull(MIDS[f.mid.n], f.mid.pose, x - f.x, y - f.y, r, f.mid.side);
 // How much of a blow it feels. Its weak point is open only when it has just attacked, and then it lights up when it is hit; the hull feels little.
 export function felt(f, q) {
-  const m = f.mid; if (!m) return 1; if (!(m.pose.U > .4)) return MID.skin; if (!q || q === f || q.r == null && q.x == null) return 1; const [x, y] = spotOf(f); if (abs(q.y - y) > MID.reach && hypot(q.x - x, q.y - y) > MID.reach + 8) return MID.skin; m.lit = .14; return MID.core;
+  const m = f.mid; if (!m) return 1; if (q?.echo) { m.lit = .14; return 1; } if (!(m.pose.U > .4)) return MID.skin; if (!q || q === f || q.r == null && q.x == null) return 1; const [x, y] = spotOf(f); if (abs(q.y - y) > MID.reach && hypot(q.x - x, q.y - y) > MID.reach + 8) return MID.skin; m.lit = .14; return MID.core;
 }
 
 // Whether something of its attack hurts a ship that is there: -1 when it does not, 0 what flies and what grows, 1 rays, blades and pulses.
@@ -32,14 +34,14 @@ export function harm(o, x, y) { if (!(o.hit > .5)) return -1; let X = o.x, Y = o
 function act(g, f, dt, hit) {
   const m = f.mid, A = m.air, was = m.clock, w = g.world, p = g.player, s = MIDS[m.n]; m.clock += dt; if (m.clock >= TURN) { m.clock -= TURN; m.turns++; m.spent.clear(); m.heard.clear(); m.judged.clear(); } const t = m.clock, b = m.pose = pose(m, t), at = (x, y) => place(A, x, y); [f.x, f.y] = at(b.x, b.y); f.x += A.side * m.off; f.dir = -A.side; m.side = A.side;
   if (was < WARN && t >= WARN) emit(g, 'warn'); if (was < GO && t >= GO && s.call === 'lunge') emit(g, 'lunge', { x: f.x, y: f.y }); m.quiet -= dt; m.acts = [];
-  const k = min(A.kx, A.ky), wall = (x, y) => solidAt(w, x, y), ship = !(g.lane?.down > 0) && g.state === 'play';
+  const glass = g.lane && w.lane?.mirrors ? w.lane : null, k = min(A.kx, A.ky), wall = (x, y) => solidAt(w, x, y), ship = !(g.lane?.down > 0) && g.state === 'play';
   // How far a line goes before a wall.
-  const cut = (x, y, u, v) => { const n = max(1, Math.ceil(hypot(u - x, v - y) / 8)); let free = wall(x, y) ? -1 : 0; for (let i = 1; i <= n; i++) { const X = x + (u - x) * i / n, Y = y + (v - y) * i / n; if (wall(X, Y)) { if (free < 0) continue; return [X, Y, true]; } free = i; } return [u, v, false]; };
+  const cut = (x, y, u, v) => { const n = max(1, Math.ceil(hypot(u - x, v - y) / 8)); let free = wall(x, y) ? -1 : 0; for (let i = 1; i <= n; i++) { const X = x + (u - x) * i / n, Y = y + (v - y) * i / n; if (wall(X, Y)) { if (free < 0) continue; return [X, Y, glass && inMirror(glass, X, Y) ? 'glass' : true]; } free = i; } return [u, v, false]; };
   const veiled = dt > 0 && veil(g), out = (id, x, y) => { if (!veiled || m.judged.has(id)) return false; const q = { x, y }, gone = veiled(q); if (q.seen) m.judged.add(id); return gone; };
-  let ray = false; for (const e of events(s, b, t => pose(m, t))) {
+  let ray = false; if (glass && (m.sear = (m.sear || 0) - dt) <= -MIRROR.beat) m.sear = 0; for (const e of events(s, b, t => pose(m, t))) {
     if (e.id && m.spent.has(e.id) || e.of && m.spent.has(e.of)) continue; const [x, y] = at(e.x, e.y), o = { ...e, x, y, side: A.side }; if (e.id && !m.heard.has(e.id) && t >= GO) { m.heard.add(e.id); if (m.quiet <= 0 && s.call !== 'lunge' && s.call !== 'lash') { m.quiet = .3; emit(g, s.call, { x, y }); } }
-    if (e.x2 != null) { [o.x2, o.y2] = at(e.x2, e.y2); if (e.kind === 'guide' || e.kind === 'beam' && !e.thin) [o.x2, o.y2, o.wall] = cut(x, y, o.x2, o.y2); if (e.kind === 'beam' && !e.thin) ray = true; if (e.kind === 'vine' && wall((x + o.x2) / 2, (y + o.y2) / 2)) continue; o.hit *= MID.shot; }
-    else if (e.fly && e.hit > 0 && wall(x, y)) { m.spent.add(e.id); emit(g, 'burst', { x, y, r: 12, look: 'bolt' }); continue; }
+    if (e.x2 != null) { [o.x2, o.y2] = at(e.x2, e.y2); if (e.kind === 'guide' || e.kind === 'beam' && !e.thin) [o.x2, o.y2, o.wall] = cut(x, y, o.x2, o.y2); if (e.kind === 'beam' && !e.thin) ray = true; if (e.kind === 'vine' && wall((x + o.x2) / 2, (y + o.y2) / 2)) continue; o.hit *= MID.shot; if (o.wall === 'glass') mirror(g, f, o, e, dt); }
+    else if (e.fly && e.hit > 0 && wall(x, y)) { m.spent.add(e.id); if (glass && s.call !== 'lunge' && inMirror(glass, x, y)) { back(g, f, x, y); continue; } emit(g, 'burst', { x, y, r: 12, look: 'bolt' }); continue; }
     else if (e.fly && e.hit > 0 && e.id && out(e.id, x, y)) { m.spent.add(e.id); continue; }
     else if (e.r != null && e.w == null) { o.r *= k; o.hit = o.hit > 0 ? o.r : 0; const d = hypot(p.x - x, p.y - y); if (e.kind === 'honey' && ship && dt > 0 && d < o.r + 5) { p.mire = max(p.mire || 0, .12); p.mired = p.mire; }
       // The author's pull: towards the anchor, the more the further it is, up to a point.
@@ -49,6 +51,12 @@ function act(g, f, dt, hit) {
   }
   if (ray && !m.ray) emit(g, 'lash'); m.ray = ray;
 }
+// In the desert. A ray of it that meets a crystal goes on from there, and burns anybody, itself too; what flies comes back as one more shot.
+function mirror(g, f, o, e, dt) {
+  const a = Math.atan2(o.y2 - o.y, o.x2 - o.x), { path, hits } = lightPath(g.world, o.x, o.y, a, hypot(o.x2 - o.x, o.y2 - o.y) + 40); if (!hits.length) return; [o.x2, o.y2] = path[1]; const hot = e.kind === 'beam' && o.hit > .5; if (hot && dt > 0) { ringing(g, hits, true); sear(g, path, { w: o.hit, dmg: f.mid.sear === 0 ? burns(g, MIRROR.ray) : 0, share: LANE.hit.strong, why: f.kind }); }
+  for (let i = 1; i < path.length - 1; i++) f.mid.acts.push({ ...o, id: undefined, hit: hot ? o.hit : 0, echo: true, x: path[i][0], y: path[i][1], x2: path[i + 1][0], y2: path[i + 1][1], wall: i < path.length - 2 });
+}
+function back(g, f, x, y) { const d = hypot(x - f.x, y - f.y) || 1, u = (x - f.x) / d, v = (y - f.y) / d, V = 210; if (g.bullets.length < 60) g.bullets.push({ x: x - u * 16, y: y - v * 16, vx: u * V, vy: v * V, r: 6, look: 'ember', t: 0, from: f.kind, big: true }); }
 // Its hull as circles, for all that looks for it in a region.
 function shell(f) { const m = f.mid, b = m.pose, [w, h] = MIDS[m.n].parts[0], ry = 39 * h / w, far = 42 - ry * .8, out = []; for (const u of far > 4 ? [-far, 0, far] : [0]) { const [x, y] = spotOf(f, [u, 0]); out.push({ x, y, r: ry * b.scale }); } for (const [x, y, r] of b.marks) { const [u, v] = spotOf(f, [x, y]); out.push({ x: u, y: v, r: r * b.scale }); } return out; }
 

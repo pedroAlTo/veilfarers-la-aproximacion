@@ -60,7 +60,7 @@ define(['exports', './lang', './data', './story', './rules', './draw'], (functio
     return { html: () => `<div class="deck">${bar(lang.tr('Hangar'), lang.tr('{n} / {all} ships available', { n: FLEET.filter(log.open).length, all: FLEET.length }), 'home', log.totals.cores)}<div class="split"><div class="grid bays" data-scroll role="group" aria-label="${lang.tr('Ship')}">${FLEET.map(tile).join('')}</div><aside class="glass dossier"${!log.open(ui.shown) && data.SHIPS[ui.shown].secret ? '' : ` data-tier="${data.SHIPS[ui.shown].tier}"`}>${sheet(ui.shown)}</aside></div></div>` };
   }
 
-  const version = "0.75.0";
+  const version = "0.76.0";
 
   // The first screen, over the hangar, and how to play.
   function createTitle(ui) {
@@ -769,7 +769,7 @@ define(['exports', './lang', './data', './story', './rules', './draw'], (functio
 
   // For the author: choose a boss or a stage, the ship, what it carries and how things stand, and go straight there. The rules are in rules/trial.js.
   // The face of each boss: the ship that it gives; those that give none have their own.
-  const FACE = { ...Object.fromEntries(Object.entries(data.PRIZES).map(([ship, kind]) => [kind, ship])), hydros: 'hydros', devourer: 'devourer', ventricle: 'systole', blockade: 'goliath' }, GROUPS = [['Bosses of the regions', r => r.kind && !r.side && !r.holds && r.kind !== 'devourer'], ['Bosses of the side-scrolling stages', r => r.side], ['Others', r => !r.kind || r.holds || r.kind === 'devourer']], wrap = (n, top) => (n + top + 1) % (top + 1), next = (list, now, d) => list[(list.indexOf(now) + d + list.length) % list.length], clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+  const FACE = { ...Object.fromEntries(Object.entries(data.PRIZES).map(([ship, kind]) => [kind, ship])), hydros: 'hydros', reliquary: 'reliquary', devourer: 'devourer', ventricle: 'systole', blockade: 'goliath' }, GROUPS = [['Bosses of the regions', r => r.kind && !r.side && !r.holds && r.kind !== 'devourer'], ['Bosses of the side-scrolling stages', r => r.side], ['Others', r => !r.kind || r.holds || r.kind === 'devourer']], wrap = (n, top) => (n + top + 1) % (top + 1), next = (list, now, d) => list[(list.indexOf(now) + d + list.length) % list.length], clamp = (n, a, b) => Math.min(b, Math.max(a, n));
   const EVOLVED = Object.keys(data.WEAPONS).filter(id => data.WEAPONS[id].evolution);
   const SHELVES = [['weapons', 'Weapons', Object.keys(data.WEAPONS), data.MAX_LEVEL, id => data.WEAPONS[id].name], ['modules', 'Modules', Object.keys(data.MODULES), data.MAX_LEVEL, id => data.MODULES[id].name], ['evolved', 'Evolved', EVOLVED, data.TOP_RANK, id => data.WEAPONS[id].evolution.name, 'evo-'], ['fused', 'Evolutions', Object.keys(data.FUSIONS), data.TOP_RANK, id => data.FUSIONS[id].name], ['amps', 'Amplifiers', Object.keys(data.AMPS), data.AMP_TOP, id => data.AMPS[id].name]], TABS = ['Boss', 'Stages', 'Story', 'Decisions', 'Ship', ...SHELVES.map(s => s[1]), 'Language'], TALE = 2, SHIP = 4, TALK = TABS.length - 1;
   function createDeveloper(ui) {

@@ -4,8 +4,8 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.75.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
-- Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con quince escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), 24 mid-bosses del autor repartidos por fases laterales y regiones (0.64.0), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 96 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), el modo historia completo (ocho capítulos, Hydros Prime y tres finales), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
+- **Versión 0.76.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con dieciséis escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), 24 mid-bosses del autor repartidos por fases laterales y regiones (0.64.0), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 96 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), el modo historia completo (ocho capítulos, Hydros Prime y tres finales), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
 ## Decisiones del autor
@@ -31,7 +31,7 @@ No se cambian sin que lo pida.
 - **Papel antes que pantalla (31-12):** el autor revisa la historia y los jefes impresos, a mano. Las hojas y el guion en PDF se hacen en `docs/imprimir/`. Ver «Para imprimir».
 - **La ciudad del cielo y sus trenes (0.68.0):** los trenes que volaban sin raíl al fondo ahora se pueden chocar, «pero pasarán súper rápido y saldrá un aviso desde el lateral derecho»; los edificios, «el gráfico original, pero al 50 % del tamaño, para dar a la nave maniobra». Ver «El Cénit del autor».
 - **Cañones láser más pequeños, y también en las regiones (0.68.0):** «en la fase de la ciudad, y un poco en general, haz los cañones al 60 % del tamaño actual»; «mete estos cañones láser también en las fases de exploración, a partir de la segunda fase descubierta», allí «a un tamaño bastante más reducido, parecido a los que hay actualmente disparando». Ver «Los cañones láser».
-- **Encargado para más adelante (31-12): el desierto de cristal,** la última fase por rehacer (la de los cristales), con cristales que reflejan los disparos y un jefe de dos rostros. No hacer nada hasta que mande los dibujos; sí contar con ella en el guion. Todo, tal cual lo dijo, en `docs/propuestas/fase-desierto-de-cristal.md`.
+- **El desierto de cristal (0.76.0),** con los dibujos del autor (1-1-2027). Los cristales «reflejan TODOS los ataques, tuyos o enemigos, incluidos los cañones láser, y todo ataque reflejado afecta a todos»; los torpedos estallan contra ellos. Su jefe, el de los dos rostros. **Va a cambiar el dibujo del jefe** (un anillo con los rostros alrededor del cristal): «de momento tengo este con el que trabajar». Ver «El desierto de cristal».
 - **Dos canciones del autor (0.71.0):** desde la 0.74.0, *Louder Than the Dark* instrumental al inicio, y en los créditos finales la cantada con el hermano o *The Harmony in Dissonance* con la hermana. Hechas con el plan Pro de Suno, que da derechos comerciales (lo enseñó el autor el 1-1). Ver «El final de la historia».
 - **Correcciones de su partida (0.75.0, 1-1-2027).** Ver «Lo que corrigió el autor al jugar la historia», con sus palabras:
   - La fuerza de los enemigos sube un 25 % más despacio.
@@ -295,7 +295,7 @@ Dos peticiones del autor en la misma entrega: más pequeños en las fases latera
 | 01 | Drowned Docks / Threshold Station | Kestrel (*Cernícalo*) | Castellan (*Alcaide*) |
 | 02 | The Undermine / Asteroid Belt | Sawset (*Triscador*) | Hawser (*Estacha*) |
 | 03 | The Gullet / Star-Eater y The Maw | Marrowsplitter (*Partemédulas*) | Vesicle (*Vesícula*) |
-| 04 | The Hollow Choir / Veil Storm | Silicate (*Silicato*) | Diapason (*Diapasón*) |
+| 04 | Sea of Glass, The Hollow Choir / Veil Storm | Silicate (*Silicato*) | Diapason (*Diapasón*) |
 | 05 | Glacier Throat / Crystal Hollow | Moraine (*Morrena*) | Rime (*Cencellada*) |
 | 06 | Solar Forge / Precursor Forge | Firebrand (*Tizón*) | Inductor (*Inductor*) |
 | 07 | The Overgrowth / Orbital Garden | Bramblemaw (*Zarzafauce*) | Sepal (*Sépalos*) |
@@ -334,7 +334,7 @@ Solo *The Undermine* (02), *The Gullet* (03) y *The Hollow Choir* (04) seguían 
 |---|---|---|
 | The Undermine | *Solar Forge* (06), fría y en ocre de mina | Espinas de roca, ruedas, sierras, boquillas |
 | The Gullet (hasta la 0.65.0) | *Amber Combs* (09), en carne | Las bocas y los tentáculos de carne de siempre, ruedas |
-| The Hollow Choir | *Glacier Throat* (05), en cristal violeta | Carámbanos de cristal, serpientes, ruedas, sierras |
+| The Hollow Choir | *Glacier Throat* (05), en cristal violeta | Carámbanos de cristal, serpientes, ruedas, sierras. **Hasta la 0.76.0:** desde entonces, el desierto de cristal |
 
 - **Es una decisión mía, y tiene vuelta atrás:** el autor no había mandado dibujos propios para esas tres. Si los manda, sustituyen a estos: **ya ha pasado con *The Gullet* (0.66.0).** Los nombres, los jefes y quién vuela en cada una no cambian. El arte viejo está en git (`dc1127d`).
 - **De lo viejo queda lo que no desentona:** cañón, núcleo, compuerta y sierra de cada una, el ojo de los cañones de la 03, los dientes y los tentáculos de carne.
@@ -379,7 +379,7 @@ Entre dos corrientes hay ahora un tramo en calma; unas se abren por el medio (`g
 
 | Fase | Qué tiene |
 |---|---|
-| Glacier Throat y The Hollow Choir | Neblina y reflejos en el hielo o el cristal |
+| Glacier Throat | Neblina y reflejos en el hielo o el cristal |
 | Solar Forge y The Undermine | Lava que baja por las vetas y manto de polvo; la nave lo levanta al pasar bajo |
 | The Overgrowth | 72 luciérnagas de un píxel que se apartan de la nave; una bandada cada 13–26 s |
 | Hydros Prime y Abyssal Trench | Bancos de peces que esquivan la nave y brillan al girar |
@@ -387,6 +387,34 @@ Entre dos corrientes hay ahora un tramo en calma; unas se abren por el medio (`g
 - **La neblina es un fluido de verdad** (`src/draw/mist.js`): una rejilla de 4 unidades por celda que empujan naves, disparos, enemigos y explosiones, y que se asienta en los huecos del suelo. Unos 1,8 ms por imagen. Colores y espesor en `LOOKS`; lo que tapa por delante de las naves, en `FRONT` (22 %).
 - **Peces, pájaros y luciérnagas:** `src/draw/fauna.js`. **Lava y reflejos:** `src/draw/strip-light.js`.
 - **Solo en las fases laterales.** Las regiones normales de hielo, piedra, bosque y agua siguen como estaban.
+
+## El desierto de cristal (0.76.0)
+
+La última fase lateral que quedaba por rehacer, con el paquete *VeilFarers · Mar de Vidrio* del autor (1-1-2027). Lo que pidió, entero y con sus palabras, en `docs/propuestas/fase-desierto-de-cristal.md`.
+
+**Dos fases con los mismos dibujos** (`src/data/lane.js`):
+- ***Sea of Glass*** («Mar de Vidrio», `id: '04'`): del día a la noche, con el jefe nuevo, *The Reliquary*. Frase mía: «Se fue la marea y se quedó la luz».
+- ***The Hollow Choir*** (`id: 'choir'`): el mismo desierto al revés, de la noche al día, y **conserva a su jefe**, *The Oracle*. Un jefe no sustituye a otro (regla del autor).
+- El Classic tiene ya dieciséis.
+
+**Los cristales reflejan todo lo que es energía,** lo dispare quien lo dispare (`src/rules/mirrors.js`, `echoes.js`; números en `MIRROR`, `src/data/glass.js`):
+- El disparo sale con el ángulo con el que llegó, contra la cara que toca del dibujo del autor. Puede ir de cristal en cristal, hasta nueve veces.
+- **Lo reflejado hiere a todos:** a quien disparó, a la nave, a los enemigos y a los jefes. También los rayos: el láser, el disparo cargado, los poderes de las naves, los cañones, los mid-bosses y el propio jefe.
+- **Por qué, según el autor:** «los cristales hacen resonar la energía en todas las existencias, y cosas que hasta ahora estaban en phase y no eran alcanzables desde esta existencia, de repente podían ser golpeadas por ataques que llegaran desde otros puntos. Esto hace que los enemigos sean susceptibles de recibir sus propios disparos y tú también». **Está aquí y en su documento, no en los textos del juego:** no pidió que se dijera. Por eso lo reflejado no mira el punto débil de los enemigos blindados.
+- **Los torpedos no rebotan,** «solo funciona con energía»: estallan contra el cristal, dos veces, «una normal y otra brillante como detalle». La segunda solo se ve.
+- Decisiones mías: un disparo propio hace el doble tras rebotar; las zonas (explosiones, novas, relámpagos) no se reflejan; tocar un cristal es como tocar el terreno.
+
+**El camino** (`src/rules/glass.js`, `src/data/glass-map.js`, que escribe `scripts/vidrio.py` con el paquete): los doce tramos del autor, barajados, uno sí y otro no en espejo para que la arena siga. Solo hay suelo; el cielo está abierto. Arena y cristales al 60 % del visor, como el suelo de las demás fases; los colosos del fondo, a su tamaño. Ningún cristal pasa de 300 unidades y siempre se puede pasar por encima. Sus tres naves (avispa, lanza y custodio) van con las oleadas de siempre. Dibujo en `src/draw/glass-show.js`, con el destello del cristal tocado.
+
+**El Relicario** (reglas en `src/rules/lane-reliquary.js`, números en `RELIQUARY`), como lo describió:
+1. Entra por la derecha. El rostro que mira a la nave ataca; solo le duele en los ojos, y eso no quita vida: lo que se gasta es el rostro (un 90 % de la vida del jefe, `face`).
+2. **Luz:** rayos por los ojos cada 4,6 s; un haz desde el suelo que peina la fase en 4,6 s y, si tiene a la nave encima 0,26 s, se para y descarga; y bombas al azar por toda la pantalla, avisadas un segundo antes. **Oscuridad:** dos o tres rayos a la vez, un vacío que atrae y daña en el centro, y cuatro patrones de disparos por turno.
+3. Vencido el rostro, el bloque gira, se abre por debajo 5,2 s y deja ver el cristal vivo. **Solo lo hiere lo que otro cristal manda hacia arriba:** el verde que hay debajo, el del visor del autor. Con arma enfocada o láser hay una franja de unas 40 unidades de altura desde la que entra; con la dispersa, varias.
+4. Se cierra, gira y queda el otro rostro, entero. Al perder la mitad de la vida se cierra en el acto y pasa a la segunda fase, más rápida.
+- **El dibujo va aparte** (`src/draw/reliquary-show.js`) porque el autor lo va a cambiar: «no me convence el hueco que se abre, y la rotación igual pienso en otro modo de hacerlo, como un anillo que rodea el cristal con los rostros a los lados y la abertura que se abre más orgánicamente, creo que es más viable que esta versión y visualmente distintivo». Las reglas no dependen de los dibujos, salvo el contorno (`outline`).
+- No da nave: falta que el autor la dibuje. Nadie explica en los textos ni las estatuas ni cómo se vence.
+
+**Comprobado:** en navegador, las dos fases en ocho sitios; cada arma y los misiles contra un cristal; el jefe en todos sus momentos. En `tests/glass.test.js`, el ángulo de salida, quién recibe qué, y el jefe de principio a fin. Batería entera: 74 archivos, 543 pruebas. El juego compilado abre desde el disco hasta la portada sin errores. **Sin comprobar:** su dificultad jugada de verdad y los sonidos de oído (`glint` y `dazzle`, de los que ya había).
 
 ## Lo que corrigió el autor al jugar la historia (0.75.0)
 
@@ -588,7 +616,7 @@ Pedido por el autor el 30-12: que en el modo historia, **cada vez que te matan, 
 
 Pedido por el autor para revisar en papel, de viaje: «quiero tener el borrador completo, y el árbol de decisiones en pdf para poder hacer anotaciones a mano» y «una hoja de contacto con cada jefe con la imagen del jefe, como se ve en la pantalla y un hueco grande donde escribir las mecánicas».
 
-- **`docs/imprimir/pdf/Hojas-de-jefes.pdf`:** 48 páginas A4. Una hoja por cada uno de los 35 jefes: tres capturas de su combate, lo que hace hoy y trece líneas o más para escribir. Al final, los 24 mid-bosses, dos por hoja.
+- **`docs/imprimir/pdf/Hojas-de-jefes.pdf`:** 49 páginas A4. Una hoja por cada uno de los 36 jefes (el Relicario, desde la 0.76.0): tres capturas de su combate, lo que hace hoy y trece líneas o más para escribir. Al final, los 24 mid-bosses, dos por hoja.
 - **Solo dice lo que hay en el juego,** sin propuestas: los jefes los diseña él. Los textos están en `docs/imprimir/jefes.mjs`; si cambia una mecánica, se corrige ahí.
 - **`docs/imprimir/pdf/Guion-completo.pdf`:** 159 páginas A4, con el margen de la derecha ancho y una página de notas al final de cada parte. Sale de los propios guiones de `docs/propuestas/` (`guion.mjs`), así que se rehace solo cuando cambian: `node docs/imprimir/guion.mjs docs/imprimir/pdf/Guion-completo.pdf`. No lleva las frases en vuelo (siguen solo en inglés), las fichas ni las listas de cambios; lo que hace falta para montarlo va en un anexo.
 - **`docs/imprimir/pdf/Arbol-de-decisiones.pdf`:** 22 páginas apaisadas: el mapa de caminos, cada decisión con sus opciones, qué relación mueve y dónde vuelve, y ramas vacías para dibujar otras. Los datos están en `decisiones.mjs` y se escriben a mano: **si cambia una decisión en un guion, se cambia también ahí.** `node docs/imprimir/arbol.mjs docs/imprimir/pdf/Arbol-de-decisiones.pdf`.
@@ -641,7 +669,7 @@ El autor: «no metiste leviatán como boss en dev mode» y «no sustituye al pez
 
 - **Abyssal Trench vuelve como fase propia, la trece,** con *The Lurker*: el arrecife del autor (0.54.0), sin corrientes. *Hydros Prime* se queda con las corrientes y el Leviatán. Comparten piezas (`art: '11'`), así que cada fase tiene ahora un `id` (`'11'` y `'trench'` en `THEMES`); se busca por `id`, no por `art`.
 - **La nave *Abyss* se gana otra vez con The Lurker.** Quien la ganó con el Leviatán (0.55 y 0.56) la conserva (`HEIRS`). El Leviatán da la suya, *Umbra*, desde la 0.59.0.
-- **Modo Classic:** trece fases (quince desde la 0.68.0, con *The Zenith* la cuarta; catorce desde la 0.66.0, con *The Craw* la duodécima, o la siguiente a *The Gullet* si se mata el corazón). *Abyssal Trench* va la sexta, donde estaba hasta la 0.54, y *Hydros Prime* cierra el recorrido: ninguna otra cambia de número ni de dureza. El último escalón de `tough` y `hard` sigue la misma progresión. En la clasificación, `all` dice si se llegó al final; las partidas de cuando eran doce se siguen leyendo bien.
+- **Modo Classic:** trece fases (dieciséis desde la 0.76.0, con *Sea of Glass* la novena; quince desde la 0.68.0, con *The Zenith* la cuarta; catorce desde la 0.66.0, con *The Craw* la duodécima, o la siguiente a *The Gullet* si se mata el corazón). *Abyssal Trench* va la sexta, donde estaba hasta la 0.54, y *Hydros Prime* cierra el recorrido: ninguna otra cambia de número ni de dureza. El último escalón de `tough` y `hard` sigue la misma progresión. En la clasificación, `all` dice si se llegó al final; las partidas de cuando eran doce se siguen leyendo bien.
 - **Pantalla *Developer*:** el Leviatán ya estaba en la lista, pero con la cara del pez abisal y debajo solo «Slipstream». Ahora los jefes van en tres grupos (regiones, laterales, otros), cada lateral dice su fase y el Leviatán tiene su retrato (`boss-hydros.webp`, sus propias piezas montadas por `leviathan-show.js` y reducidas).
 - El texto de llegada de *Abyssal Trench* es nuevo («There is one light down here, and it is moving.»), porque el suyo lo usa Hydros Prime.
 
@@ -1359,7 +1387,8 @@ Datos en `src/data/lane.js` (números, guion, `THEMES`, jefes), siluetas en `lan
 | The Undermine | 02 | La forja en ocre (0.63.0): espinas de roca, ruedas, sierras, boquillas; lava y polvo | The Old Shaft (escupe rocas) |
 | The Gullet | 03 | La *Garganta* del autor (0.66.0, sección propia): órganos que se balancean, isla, bocas de dientes y tentáculos; su torreta tiene un ojo que mira y parpadea | Systole, ante el corazón (abanico de sangre) |
 | The Craw | 03 (`craw`) | Las mismas piezas en otro orden (0.66.0) | The Gorger (aspira) |
-| The Hollow Choir | 04 | El hielo en cristal violeta (0.63.0): carámbanos, serpientes; neblina | The Oracle (espiral de luz) |
+| Sea of Glass | 04 | El desierto de cristal del autor (0.76.0): cristales que devuelven los disparos | The Reliquary (dos rostros y un cristal vivo) |
+| The Hollow Choir | choir | El mismo desierto, de la noche al día (0.76.0; hasta entonces, el hielo en violeta) | The Oracle (espiral de luz) |
 | Glacier Throat | 05 | Falla glacial (0.53.0, sección propia): carámbanos que cuelgan, caen y cierran el paso, sierras | The Glacier Lance (saca torretas) |
 | Solar Forge | 06 | Forja solar (0.53.0, sección propia): boquillas de fuego, espinas y tentáculos de lava, lenguas de fuego | The Crucible (llamaradas) |
 | The Overgrowth | 07 | Jardín orbital (0.54.0, sección propia): bocas, ruedas de espinas, zarzas | The Nightbloom (aspira) |
@@ -1586,7 +1615,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 ## Pendiente
 
 - **Evaluar la 0.75.0 con el autor:** si el 25 % basta para los capítulos 2 a 4; si los objetivos dicen lo justo o de más; las horas a cinco por uno junto al *Prosperity*; lo que tardan los jefes en entrar (`ARRIVE`); los números y el nombre de la evolución del escudo.
-- **Siguiente, la 0.76.0: el desierto de cristal,** con los dibujos que mandó el autor (1-1-2027), y su jefe en las hojas de jefes. Está a medias en otra rama local; no está en `main`.
+- **Evaluar la 0.76.0 con el autor:** el tamaño y la cantidad de cristales (`GLASS`), lo que hace un disparo devuelto (`MIRROR`), el jefe entero (`RELIQUARY`), los nombres y la frase, qué mid-bosses le tocan y qué nave da. **Pendiente de él:** el dibujo nuevo del jefe y en qué capítulo de la historia entra la fase.
 - **Evaluar la 0.68.0 con el autor:** cuántos cañones láser hay en las regiones (`LANCER.many`), su alcance y su golpe; la velocidad y el aviso de los trenes (`TRAIN.v`, `TRAIN.warn`), cuántos vienen, el nombre *The Zenith* y su frase, y el sonido del aviso. **Pendiente de él:** el jefe y los mid-bosses propios de la ciudad.
 - **Evaluar la 0.67.0 con el autor:** el volumen del huevo y del zumbido de la reina, y cuántos núcleos da la historia (los mismos que los otros modos).
 - **Evaluar la 0.66.2 con el autor:** cuánto aguanta el corazón y si la sacudida es la que quería.

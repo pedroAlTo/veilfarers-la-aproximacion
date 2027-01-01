@@ -1,7 +1,7 @@
 // The enemies of each place, drawn by the author (art/bestiario). Three for each one: small, medium and large.
 // `art`: its picture. `size`: width and height in units; its body comes from there. `mind`: how it moves and attacks (rules/bestiary.js).
 // `spot`: only one point of it can be hurt, that turns round its hull (rules/bestiary.js). `most`: how many of them at once. `look`: colour of its shots. `lays`: what it gives birth to.
-const foe = (art, w, h, mind, hp, dmg, speed, xp, more = {}) => {
+export const foe = (art, w, h, mind, hp, dmg, speed, xp, more = {}) => {
   const r = Math.max(7, Math.round(h * .36)), half = w * .43 - r, n = Math.max(1, Math.ceil(half * 2 / (r * 1.7)) + 1);
   return { art, size: [w, h], r, hp, dmg, speed, xp, mind, ...(half > r * .5 ? { parts: Array.from({ length: n }, (_, i) => Math.round(-half + i * half * 2 / (n - 1))) } : {}), ...more };
 };

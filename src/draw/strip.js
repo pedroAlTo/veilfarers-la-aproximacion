@@ -23,6 +23,7 @@ const LOOKS = {
 };
 Object.assign(LOOKS, {
   '13': { fog: rgb('#1d3658'), amb: [.72, .73, .76], keyc: [.92, .92, .9] }, // the sky city has its own drawing (zenith-show.js)
+  '14': { fog: rgb('#6e3a3c'), amb: [.84, .8, .8], keyc: [.86, .8, .74] }, // and so does the crystal desert (glass-show.js)
   '02': { fog: rgb('#1a1626'), amb: [.66, .70, .74], keyc: [.90, .94, .92], motes: { n: 64, tones: ['#e8b06a70', '#c9a06a58'], r: [.8, 2.1], up: -10, side: 10, pace: [.3, .84] } },
   '03': { fog: rgb('#260a10'), amb: [.64, .62, .64], keyc: [.90, .86, .84], motes: { n: 60, tones: ['#ff9a7a48', '#e8d07a5c'], r: [.9, 2.3], up: 12, side: -14, pace: [.25, .76] } },
   '04': { fog: rgb('#1c1040'), amb: [.62, .60, .66], keyc: [.84, .78, .88], motes: { n: 82, tones: ['#f0c8ffa0', '#b48cff94'], r: [1, 2.5], up: 14, side: -9, pace: [.3, .9] } },

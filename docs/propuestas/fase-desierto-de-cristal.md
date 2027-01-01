@@ -1,6 +1,6 @@
-# El desierto de cristal (fase lateral, sin empezar)
+# El desierto de cristal (en el juego desde la 0.76.0)
 
-Encargo del autor del 31-12-2026. **Nada de esto está hecho todavía:** los dibujos los pasará él («te pasaré los assets, pero por ahora tenlo en cuenta»). No empezar la fase ni inventar piezas hasta tenerlos. Sí hay que contar con ella al escribir el guion.
+Encargo del autor del 31-12-2026; los dibujos llegaron el 1-1-2027 (*VeilFarers · Mar de Vidrio*). Cómo quedó hecho, en `HANDOVER.md`, «El desierto de cristal». Aquí se guarda lo que pidió, con sus palabras.
 
 ## Lo que ha dicho, tal cual
 
@@ -10,9 +10,17 @@ Encargo del autor del 31-12-2026. **Nada de esto está hecho todavía:** los dib
 >
 > Cuando haces el suficiente daño al rostro el contenedor rota, se abre la parte baja, entonces es cuando puedes atacar el cristal, y al cabo de un rato se cierra y los rostros giran. (quedando el rostro que antes miraba hacia la derecha mirandote a ti), te pasaré los assets, pero por ahora tenlo en cuenta.
 
-## Ordenado, para cuando toque
+## Lo que dijo al mandar los dibujos (1-1-2027)
 
-**La fase.** Planeta desierto. Cristales dorados, rojos y verdes. Estatuas colosales con figura humana medio enterradas en la arena, a veces junto a los cristales; otras veces, rostros en la pared de un acantilado. Es la última que quedaba por rehacer, la de los cristales: hoy es la 04, *The Hollow Choir*, que es la de hielo recoloreada.
+> lo de los cristales recuerda que reflejan TODOS los ataques, tuyos o enemigos. (incluidos los cañones laser). Y todo ataque reflejado afecta a todos. (esto me imaginé que los cristales hacen resonar la energía en todas las existencias, y cosas que hasta ahora estaban en phase y no eran alcanzables desde esta existencia, de repente podían ser golpeadas por ataques que llegaran desde otros puntos. (solo funciona con energía, los torpedos simplemente explotan contra ellos, la energía de la explosión es reflejada pero no afecta realmente al juego se queda en la explosión y au, mete dos por curiosidad una normal y otra brillante como detalle) . Esto hace que los enemigos sean subceptibles de recibir sus propios disparos y tu también.
+
+> el jefe seguramente le daré algún cambio visual, no me convence el hueco que se abre y la rotación igual pienso en otro modo de acerlo, como un anillo que rodea el cristal con los rostros a los lados y la abertura que se abre mas orgánicamente, creo que es mas viable que esta versión y visualmente distintivo. Pero de momento tengo este con el que trabajar.
+
+**La resonancia** es la razón de que lo reflejado hiera a cualquiera, aunque esté blindado o sea suyo. No se dice en los textos del juego.
+
+## Ordenado
+
+**La fase.** Planeta desierto. Cristales dorados, rojos y verdes. Estatuas colosales con figura humana medio enterradas en la arena, a veces junto a los cristales; otras veces, rostros en la pared de un acantilado. Era la última que quedaba por rehacer.
 
 **Los cristales reflejan los disparos** con el ángulo que toque. El disparo reflejado puede darte a ti o a otros enemigos.
 
@@ -29,7 +37,7 @@ Encargo del autor del 31-12-2026. **Nada de esto está hecho todavía:** los dib
 
 ## Las muestras (31-12)
 
-Diez láminas de ejemplo: «esto es un ejemplo de los assets, te lo daré más organizado, no hagas nada por el momento pero para que veas el 'feeling'». No están en el repositorio ni se usan: hay que esperar al lote bueno. Lo que se ve en ellas:
+Diez láminas de ejemplo: «esto es un ejemplo de los assets, te lo daré más organizado, no hagas nada por el momento pero para que veas el 'feeling'». No están en el repositorio: en el juego está el lote bueno. Lo que se ve en ellas:
 
 - **Cielo:** atardecer naranja y violeta con una luna enorme, mesetas y dunas con ruinas muy al fondo.
 - **Suelo:** tres tiras, de dunas, de dunas con roca y de roca oscura. Con lo alto recortado y la base recta, como las demás fases.

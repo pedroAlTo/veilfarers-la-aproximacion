@@ -42,6 +42,8 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   "rail": [["laser4",0.5,0.6],["boom",0.43,1.46,1.26,0.12]],
   "slash": [[["minimize_003","maximize_003"],0.16,1.2,0,0.1]],
   "reflect": [["glass_001",0.2,1.3,0,0.1]],
+  "glint": [["glass_001",0.13,1.7,0,0.07],["glass_005",0.08,1.35,0,0.07]],
+  "dazzle": [["glass_004",0.26,1.15,0,0.1],["boom",0.2,2.2,0.9,0.1,0.06]],
   "pulsing": [["maximize_008",0.1,1.3]],
   "charged": [["scratch_001",0.2,2.17,0.05]],
   "flare": [["boom",0.26,1.6,0.8,0.1],["thruster",0.2,1.8,0.3]],
@@ -279,12 +281,12 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   // The side-scrolling stages, each one by its boss.
   const CURRENTS = {
     harvester: 'flight-risk', oldshaft: 'assault-and-battery', gorger: 'cybernetic-organism', oracle: 'red-alert', observatory: 'alien-ice', crucible: 'android-army',
-    nightbloom: 'critical-conditions', orrery: 'gridwalker', mandible: 'red-alert', archivist: 'robot-invasion', hydros: 'alien-ice', shellback: 'alien-ice', turbine: 'critical-conditions', ventricle: 'cybernetic-organism', blockade: 'gridwalker',
+    nightbloom: 'critical-conditions', orrery: 'gridwalker', mandible: 'red-alert', archivist: 'robot-invasion', hydros: 'alien-ice', shellback: 'alien-ice', turbine: 'critical-conditions', ventricle: 'cybernetic-organism', blockade: 'gridwalker', reliquary: 'critical-conditions',
   };
   const DUELS = {
     bastion: 'brawler', kryx: 'guerrilla-warfare', quebranta: 'thunderhead', goliath: 'guerrilla-warfare', sistole: 'scourge', titan: 'monster-slayer', kraken: 'high-seas-mutiny', vespera: 'darkest-dawn', sentinel: 'awakening',
     almirante: 'high-seas-mutiny', colossus: 'brawler', boreal: 'thunderhead', quartz: 'awakening', caldera: 'meteor-storm', engine: 'meteor-storm', heart: 'darkest-dawn', dionea: 'scourge', vespa: 'adventurama', fosa: 'monster-slayer', meridiano: 'awakening',
-    harvester: 'guerrilla-warfare', oldshaft: 'brawler', gorger: 'monster-slayer', oracle: 'darkest-dawn', observatory: 'thunderhead', crucible: 'meteor-storm', nightbloom: 'scourge', orrery: 'awakening', mandible: 'adventurama', archivist: 'guerrilla-warfare', hydros: 'high-seas-mutiny', shellback: 'high-seas-mutiny', turbine: 'adventurama', ventricle: 'scourge', blockade: 'guerrilla-warfare',
+    harvester: 'guerrilla-warfare', oldshaft: 'brawler', gorger: 'monster-slayer', oracle: 'darkest-dawn', observatory: 'thunderhead', crucible: 'meteor-storm', nightbloom: 'scourge', orrery: 'awakening', mandible: 'adventurama', archivist: 'guerrilla-warfare', hydros: 'high-seas-mutiny', shellback: 'high-seas-mutiny', turbine: 'adventurama', ventricle: 'scourge', blockade: 'guerrilla-warfare', reliquary: 'darkest-dawn',
   };
   // The last minute before the Devourer, by the seconds left: the music dies away, silence, a clock, and its theme.
   const DREAD = { fade: 60, silence: 50, clock: 30, theme: 10 };
@@ -393,12 +395,12 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
     { id: 'hard', name: 'Hard', text: 'Walls hurt. Enemies hit 50% harder and hold 75% more. The threat rises 50% faster.', foes: 1.5, hold: 1.5, threat: 1.5, walls: true },
     { id: 'extreme', name: 'Extreme', text: 'Walls hurt. Enemies hit twice as hard and hold more than twice as much. The threat rises twice as fast.', foes: 2, hold: 2, threat: 2, walls: true },
   ];
-  // The Classic mode: the fifteen side-scrolling stages in a row, one hit for each ship, and points.
+  // The Classic mode: the sixteen side-scrolling stages in a row, one hit for each ship, and points.
   const CLASSIC = {
     // The way, by the `id` of THEMES. What asks for more hands goes last.
-    order: ['01', '02', '04', '13', '07', '03', 'trench', '08', '09', '06', '05', 'craw', '12', '10', '11'], ships: 3, most: 9,
+    order: ['01', '02', 'choir', '13', '07', '03', 'trench', '08', '04', '09', '06', '05', 'craw', '12', '10', '11'], ships: 3, most: 9,
     // What the ship picks up is kept to the end, so its enemies go on from where those of the stage before were. For each stage, how much they hold where it starts; the next number is where it ends. `hard`: the same for its bosses.
-    tough: [1.4, 3.4, 5.4, 7, 8.3, 9.4, 10.4, 11.3, 12.2, 13, 13.8, 14.6, 15.4, 16.2, 17, 17.8], hard: [1, 1.7, 2.4, 3, 3.5, 3.9, 4.3, 4.6, 4.9, 5.2, 5.5, 5.8, 6.1, 6.4, 6.7], shots: .035, // and what their shots gain in speed with each stage
+    tough: [1.4, 3.4, 5.4, 7, 8.3, 9.4, 10.4, 11.3, 12.2, 13, 13.8, 14.6, 15.4, 16.2, 17, 17.8, 18.6], hard: [1, 1.7, 2.4, 3, 3.5, 3.9, 4.3, 4.6, 4.9, 5.2, 5.5, 5.8, 6.1, 6.4, 6.7, 7], shots: .035, // and what their shots gain in speed with each stage
     coil: .18, // how much sooner the charged shot is full with each capacitor
     // What the badges bring, by turns. A `life` is one more ship here. As nothing is lost on the way, from the second stage on only one of each `spare` is a badge, and the others leave ingots.
     bag: ['gun', 'missile', 'gun', 'option', 'shield', 'gun', 'missile', 'speed', 'gun', 'barrier', 'missile', 'gun', 'life', 'gun', 'missile', 'option', 'gun', 'coil', 'missile', 'gun', 'shield', 'missile'], spare: 2,
@@ -768,9 +770,89 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   // Who they are among the enemies: heavy ones, like the gunships (data/enemies.js). In a region they hold more the further it is, as everybody.
   const MID_FOES = Object.fromEntries(Object.values(MIDS).map(s => [s.id, { name: s.name, hp: 760, r: 22, dmg: 18, speed: 60, xp: 40, elite: true, mid: s.n, veil: [3, 4, 5, 7, 8, 9, 11].includes(+s.art) }]));
   // The two of a place, by the art of its stage (data/lane.js).
-  // The sky city has none of its own yet: two are lent to it, those that look most like its guards.
-  const LENT = { '13': [2, 19] };
+  // The sky city has none of its own yet: two are lent to it, those that look most like its guards. The crystal desert took the place of the stage of the other two, and they stay.
+  const LENT = { '13': [2, 19], '14': [7, 8] };
   const midsOf = art => (LENT[art]?.map(n => MIDS[n]) || Object.values(MIDS).filter(s => s.art === art)).map(s => s.id);
+
+  // The cannons of each place, in pixels. Support: width, height and where its axis is. Barrel: the same, and its mouth. Written by scripts/modules.py.
+  const RIGS = {
+    '01': { base: [416, 217, 210, 72], barrel: [569, 201, 467, 110, 4, 105] },
+    '02': { base: [416, 219, 211, 72], barrel: [565, 198, 468, 107, 5, 102] },
+    '03': { base: [416, 221, 211, 72], barrel: [577, 210, 477, 110, 5, 113] },
+    '04': { base: [421, 218, 211, 71], barrel: [575, 230, 479, 138, 5, 135] },
+    '05': { base: [422, 227, 213, 71], barrel: [576, 235, 477, 118, 5, 121] },
+    '06': { base: [423, 214, 213, 73], barrel: [574, 207, 475, 115, 6, 110] },
+    '07': { base: [411, 225, 210, 75], barrel: [561, 211, 456, 124, 4, 117] },
+    '08': { base: [429, 228, 213, 73], barrel: [555, 188, 455, 104, 5, 98] },
+    '09': { base: [431, 231, 216, 75], barrel: [559, 222, 455, 130, 5, 125] },
+    '10': { base: [429, 226, 216, 75], barrel: [555, 204, 455, 125, 5, 109] },
+    '11': { base: [425, 224, 215, 74], barrel: [556, 211, 458, 122, 4, 114] },
+    '12': { base: [431, 220, 217, 73], barrel: [557, 204, 459, 117, 5, 112] },
+  };
+
+  // The shape of the loose pieces of each place: width and height of the drawing, and 48 × 48 bits. Written by scripts/modules.py.
+  const SHAPES = {
+    '01/rotor': { w: 297, h: 285, bits: 'AAAAAAAAAAAA/wAAAAAD/gAAAAAP+AAAAAB/8AAAAAH/4AAAAAf/wAAAAAf/wmAAAA////AAAh////wABh////4ADh////4ADj////8AHj////+AHz/////gH3/////wH//////4H//////4H//////8H//////+H/////4OH/////8CH/////8AP/////+AP//////AP//////AH//////gH//////gH//////gD//////gB//////gAf/////AQP/////AYP/////AP//////AP/////+AH/////8AD/////8AA////34AAf///j4AAH///D4AAB//+DwAAAfn8DgAAAAH8DgAAAAHwGAAAAAPgEAAAAAeAAAAAAAAAAAA' },
+    '02/rotor': { w: 298, h: 287, bits: 'AAAAAAAAAAAJ/wAAAAA//8AAAAB//AAAAAD/+AAAAAj/4AAAAA3/8YAAAx////4AAx////wABz////gADz////gADz////4AHz////+AH//////AH//////gH//////wH//////4H//////8H//////8H//////8H/////++H/////+Gf/////+Cf//////AP//////gP//////gH//////gH//////gH//////gB//////gAf/////wQf/////wcf////8wP/////8AP/////8AH/////8AD/////8AB/////8AAf////8AAP////kAAB//8fgAAA//4fAAAB//AeAAABgeA8AAAAAcA4AAAAAYBwAAAAAADAAAAAAAAAAA' },
+    '03/rotor': { w: 300, h: 293, bits: 'AAAAAAAAAAAD/gAAAABv/4AAAAD//gAAAAD/+AAAAAX/4AAAAI//wAAAAY//wMAAA4//49wABx////gABz////+ADz/////AHz/////gHz/////wP//////wP//////4P//////4P//////8P//////8P//////+P/////8+P/////4OP/////4GP/////4Cf/////+AH//////AD/////+AP/////8AD/////+AA//////AB//////AAP////8AQH////8AcH////+AP//////AH//////AD/////5AB/////4AA/////wAAP////wAAD//wfgAAAHtg/gAAAGJg/AAAAAYB+AAAAAAB4AAAAAADwAAAAAAHAAAAAAAAAAA' },
+    '04/rotor': { w: 311, h: 296, bits: 'AAAAAAAAAAAB/wAAAAAP/4AAAAB//gAAAAD/+AAAAAT/4AAAAA//4AAAAI//4fgAAQ////AAAx////8ABx////4ADx////4ADx////+ADx/////AH//////gH//////wP//////wP//////4P//////8P//////8P/////48H/////4eH/////4Gf/////+CP//////AH//////gH//////gP/////+wH//////AD//////AAP/////gAP/////gAH/////wIP/////AP//////AH/////+AD/////+AB/////8AAf///j8AAP///j4AABf//D4AAAP3+DwAAAMH8DwAAAAP8DgAAAAfwHAAAAB/AEAAAAD8AAAAAAAAAAAA' },
+    '05/rotor': { w: 290, h: 288, bits: 'AAAAAAAAAAAB+AAAAAAA/wAAAAAAf8AAAAPAf+AAAA/gP/AAAD/4D/gAAH/8D/wAAP/+B/4AA///B/4AB///h/8AD///x/4AH///x/4AH///x/4AP4P/5/4MOID///4MSAB///4OAAD///wOAB////geAH////g+Af////A+B////+B+D////8P+P////8P+f//////+f//////+P//////+P//////8P+P////8P+P////8P4f////kP4f////APw////9APg///wpAPg/5/wAAHA/5/4AAHB/5/+AAHB/4//gQDA/4f//wDA/4P//gBA/8P/+AAA/8H/8AAAf8F/4AAAH+AGQAAAH/AEQAAAC/wAQAAAAD4AAAAAAAAAAA' },
+    '06/rotor': { w: 299, h: 299, bits: 'AAAAAAAAAAAD+AAAAAAA/wAAAAAAf8AAAAcAP+AAAB/wH/AAAH/4H/gAAf/+D/gAA//+D/wAB//+D/wAD///D/wAH///j/4AH///j/4IP///3/wIOB////wMYAP///wMQAH///geAAH///geAD////A+Av////B+B////+H+D//////+H//////+H//////+P//////+P//////+f//////8f//////4f/P////4f+P////wf4f////gfgf//wAAfg///4AAPA///8AAPA/9//AMPB/4//w4GB/4///4GB/4f//wCB/4P//gCB/4P//AAA/4P/+AAA/8H/4AAAf8A/gAAAP+AAAAAAH/AAAAAAB/gAAAAAAfwAAAAAAAAAAA' },
+    '07/rotor': { w: 297, h: 295, bits: 'AAAAAAAAAAAD+AAAAAAA/wAAAAIAf4AAAMMQP+AAAP/wH+AAAP/4D+AAA//+D/wAB///D/wAB///D/wAD///D/gAH///j/gIH///n/wIPG//n/4MMAf///wMQAP///gMQAH///gcAAH///A+AZ///+A+Af///+D+Af///8H+H//////8H//////8D//////8H//////+H//////4f//////4P//////wP/H////4P+H///+YP0P///+AfAP//4EAPAf//8AAOAf//8AAMB/+/+AAMA/8f/gEEAf8f//4EAf8P//wAAf8H//gAA/8D//AAB/8D/8AAAP8DP4AAAH8AEAAAAH+AAAAAAF/AAAAAAAfgAAAAAAH4AAAAAAAAAAA' },
+    '08/prop0': { w: 561, h: 554, bits: 'AAAAAAAAAAABgAAAAAADwAAAAAADwAAAAAAH4AAAAAAH4AAAAAAP8AAAAAAP8AAAAAAf8AAAAAAf+AAAAAAf+AAAAAA/+AAAAAA//AAAAAB//gAAAAB//gAAAAD//gAAAAD//wAAAAD//wAAAAD//wAAAAP//8AAAAP//8AAAAf//8AAAAf//+AAAAf//+AAAAf//+AAAA////AAAA////AAAA////AAAB////gAAB////gAAD////wAAD////wAAH////4AAP////8AAP////8AAf////+AAf////+AAf/////AA//////AA//////AA//////gB//////gD//////wH//////4P//////8P//////8f//////+////////' },
+    '08/prop1': { w: 561, h: 528, bits: 'AAAP4AAAAAA//AAAAAD//wAAAgP//4BAAgf//8BAAw///+BAAw////DAC5////nQDf////nQDf////+wB//////gB//////gD//////wB//////wB//////gB//////gA//////gAf////+AAf/////AAP////8AAP////8AAn////5AAn////5ABn////5gBj////xgBj////xgDh////hwDh////hwDg////BwHgf//+BwHwP//8D4HwH//4D4HwB//gD4H4B//gH4H8B//gPwD8H//wPwD+P//8fwB////+/gB//////gB//////gB//////gB//////gB//////gD//////wP//////8f//////+f//////+////////' },
+    '08/prop2': { w: 568, h: 517, bits: 'AAAAAAAAAAAAAAAAAAAAgAAAAAAAgAAAAAAAAAAAAAAA4AAAAAAH/gAAAAAf44AAAAB/gM4AAAD8gH8AAAPwgH8AAAPggfYAAAfDgxwAAA+MjBgAAB8HmBgAAB4f/AwAAD4c4AwAADw/wAxABnw/4SxABnx/+AxgDn///8xgDn4//8xgDn//+PhwHnv/+LhwHnj/8TzwHnnf//jwHnuH//DwHj8DyHDwHj4BsGDwDx4D4MHwDx4fgcHgD4/+g4PgB5/whgPAB87AjAfAA+A48A+AA/ADgB+AAfwAgH+AAf4AgP8AAf8Bwf8AAf+H8/8AAb/P+/+AA//D4/+AB//////AD//////wH//////wP//////8f//////+////////' },
+    '08/prop3': { w: 577, h: 535, bits: 'AAAAAAAAAAACQAAAAAACQAAAAAAGYAAAAAAGYAAAAAAGYAAAAAAGYAAAAAAGYAAAAAAGYAAAAAAGYAAAAAAecAAAAAAmZAAAAABGYAAAAAAOYgAAAACOcAAAAACOcQAAAACecQAAAAH+fwAAAACeeQAAAACeeQAAAACeeAAAAAAeegAAAAB+fAAAAAA+fAAAAAA+fAAAAAA+fAAAAAA+fAAAAAB+fAAAAAB+fgAAAAB+fgAAAAD+fwAAAAH+fwAAAAH+f4AAAAP+f8AAAAf+f+AAAA/+f/AAAB/+f/AAAB/+f/gAAB/+f/gAAB/+f/gAAB/+f/gAAD/+f/wAAP/+f/4AD//////wH//////4H//////4f//////+////////' },
+    '08/prop4': { w: 589, h: 507, bits: 'AAABgAAAAAABgAAAAAADwAAAAAAH4AAAAAAP8AAAAAAf+AAAAAAf+AAAAAA//AAAAAA//AAAAAA//AAAAAA//AAAAAG//YAAAAe//cAAAA+//eAAAA////AAAB////gAAB////gAAB////gAAB////gAAB////gAAH////wAAP////8AAf////+AA//////AA//////AA//////AA//////AA//////AA//////AA//////AB//////gD//////wH//////4H//////4H//////4H//////4H//////4H//////4H//////4P//////8P//////8P//////8P//////8P//////8P//////8f//////+f//////+////////' },
+    '08/prop5': { w: 579, h: 523, bits: 'AAAAAAAAEAAAAAAACAAAAAAADAAAAAAADgAAAAAADgAAAAAABwAAAAAAB4AAAAAAQ8AAAAAAY+AAAAAAcfAAAAAAOPgAAAAAHn4AAAAAD78AADAAF/+AAPwAH//gAwMAD//4AgEAB//+BDCAA///xHiAAf//+PxADH///vxAB5/////AA/////8AAP////6AAH////6AAAf///8AAAf///4AAD////4AAA////4AAAAf//8AAAB///8AAAD3//+AAAAP//+AAAAb///AAAAD///AAAAH///AAAAH///gAAAP/f/gAAAf/f/gAAA//f/gAAB//f/gAAH//f/gAAf//f/gD//////4H//////4H//////4f//////+////////' },
+    '08/prop6': { w: 552, h: 544, bits: 'AAAAAABAAAAAAADAAAAAAAGAAAAAAAOAAAAAAAeAAAAAAAeAAAAAAA8AAAAAAB8AAAAAAB8AAAAAAD8AAAAAAH4AAAAAAH4AAAAAAP4AAAAAAf4AAAAAAfwAAAAAA/wAAAAAB/wAAAAAB/wAAAAAD/wAAAAAH/gAAAAAH/gAAAAAP/gAAAAAf/gAAAAAf/gAAAAA//wAAAAB//gAAAAD//gAAAAH//gAAAAP//gAAAAf//AAAAAf//AAAAA///AAAAB///AAAAD///AAAAH///AAAAP///AAAAc///AAAA4///AAAAx///AAABz///AAADn///gAAHv///gAAPP///wAAf////+AD//////wH//////4f//////+////////' },
+    '08/rotor': { w: 299, h: 298, bits: 'AAAAAAAAAAAH+AAAAAAB/wAAAAAA/8AAAB/Af+AAAH/wP/AAAf/4P/gAA//+H/gAB//+H/wAD//+D/wAD//+D/wAH///D/wgP///D/wwPAf/n/w4MAH///w4YAD///w8QAB///g8AHj///g+Af///+B+B////8B+D////4D+H////4P+P//////+P//////+f//////+f//////+f//////8f+H////8f8H////4f4H////wfwP//n/gfg///j8APh///gAAPh///wAAPB/4/4AAHB/w/+AYHB/w///4DB/w///wBB/w///gBB/4f//AAB/4P/+AAA/4H/8AAAf8B/wAAAf+AfAAAAP/AAAAAAD/gAAAAAA/4AAAAAAAAAAA' },
+    '09/rotor': { w: 287, h: 291, bits: 'AAAAAAAAAAAfwAAAAAAD/AAAAAAB/gAAAAAAf8AAAAAAP+AAAAPAP+AAAA/8H/gAAD//H/wAAD//D/4AAP//D/4QAf//z/4YA///z/4YB/////4cD/////4cH/////4cHwf///4eOAP///weYAP///w+QA////h+AP////j+Af/////+Af/////+A//////+B//////+D//////+D//////4D//////4B//////wD//////wD//////gD+f///4AD8f//+AAD4f///ACB4f///wMBwf////8Bwf////4Awf/f//gAwf/P//AAQf/H/8AAIH/D/wAAAD/gHAAAAD/gAAAAAB/wAAAAAAf4AAAAAAP+AAAAAAB/wAAAAAAAAAA' },
+    '10/rotor': { w: 306, h: 289, bits: 'AAAAAAAAAAB/4AAAAAH//AAAAAA//gAAAAAP/4AAAAAH/4AAAAAB/4AAAAAA/8AAAH/g/+CAAP/wf/DAAf/4f/DgB//+f/DgD//+f/DwD/////D4H/////D4H////+H4P////+H8P////+P8fg///8f8eAf////8cAf////8YB/////8QH/////8AP/////4A//////wA//////wB//////gB//////gB/////4AB/////gAD////+AGH/////AOD/n////8D+H////8D+H////8D8H////wB8H/3//wB8P/j//wA8P/h//AAcH/h/+AAcH/wf4AAMD/wAAAAEB/4AAAAAA/8AAAAAA//AAAAAAf/4AAAAAD/wAAAAAAAAAA' },
+    '11/rotor': { w: 296, h: 294, bits: 'AAAAAAAAAAAf4AAAAAB//AAAAAH//wAAAAGf/wAAAAMH/4AAAAMB/8AAAAEB/8AAAAAA/8PAADwA/8PwAP/g/8BwA//4/+B4A//4/+B4B////+B8D////+B8H////+D+H////8H+P////8P+P////8/+f//////+eA/////+cAP////+YAf////8YB/////8YH/////4IH/////4AP/////gA/////+AA/////wAA/////gGB/////gGB/////gGB/////8OB/x////+B/h////8B/B////8B/B/5//4A+B/4f/wA+B/4P/gAeA/8D+AAOA/8AAAAOA/+BAAAHAP/BAAADwP/xAAAAAH//AAAAAB/+AAAAAA/4AAAAAAAAAA' },
+    '12/rotor': { w: 296, h: 302, bits: 'AAAAAAAAAAAf+AAAAAB//AAAAAAf/4AAAAAD/8AAAAAB/8AAAAAA/8AAAH/A/+AAAf/g//AAA//4//AwB//8//AwD//+//A4H/////A8P/////A8P/////B8f/////D+eD///+H+YA///8P+QAf//8/+AD/////+AP/////+A//////+B//////8D//////8H//////4P//////gP//////gP//////AP/////wAf/////gAf+f///gGf4f///4Ofwf////+fgf////8fA/////8PA/////4PB//P//wGB//H//wGB//D//gDAf/B/8AAAf/AP4AAAP/AAAAAAP/gAAAAAP/wAAAAAD/4AAAAAAf/gAAAAAP/AAAAAAAAAAA' },
+    '05/colmillo-jefe': { w: 244, h: 672, bits: 'AAAAAAAAAAAEAAAAAAAEAAAAAAAOAAAAAAAOAAAAAAAOAAAAAAAfAAAAAAAfAAAAAAAfAAAAAAA/gAAAAAA/gAAAAAA/wAAAAAB/wAAAAAB/wAAAAAB/4AAAAAD/4AAAAAD/8AAAAAH/8AAAAAH/+AAAAAH/+AAAAAP//AAAAAP//AAAAAf//gAAAAf//gAAAA///wAAAA///wAAAB///4AAAB///8AAAD///8AAAD///+AAAH////AAAH////AAAP////gAAf////wAA/////4AA/////4AB/////8AB/////+AB//////AD//////AD//////gH//////wH//////wP//////4f//////8P//////+B//////gAA/wAAAA' },
+    '06/colmillo-jefe': { w: 508, h: 585, bits: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAwAAAAAADgAAAAAAPgAAAAAAfAAAAAAB+AAAAAAH+AAAAAAf8AAAAAB/8AAAAAD/4AAAAAH/4AAAAAP/4AAAAAf/4AAAAA//4AAAAB//4AAAAD//4AAAAB//8AAAAB//+AAAAB//+AAAAB//+AAADB//8AAACD//8QAAAH//9gAAA////AAAH////AAAH////AAAP////AAAf///+AAA////+AAB////+AAD////8AAD////8AAH////8AAP////8AAP////+AAf/////AAf/////gAf/////4Af//////8f///////f///////f///////////////' },
+    '10/colmillo-jefe': { w: 410, h: 614, bits: 'AAAAAAAAAAAAAAAAAAAB///gAAAD//4AAAAH/+AAAAD//4AAAAH//gAAAAf//AAAAA//4AAAAA//gAAAAD//AAAAAH/+AAAAAP/8AAAAAf/4AAAAA//wAAAAA//wAAAAB//gAAAAD//AAAAAB//AAAAAB/+AAAAAD/+AAAAAD/+AAAAAH/+AAAAAP/+AAAAAP/+AAAAAP/+AAAAAP/+AAAAAP//AAAAAH//AAAAAD//gAAAAB//wAAAAB//4AAAAA//8AAAAA///AAAAAf//wAAAAf//4AAAAD//4AAAAB//8AAAAB///wAAAAf//4AAAAH//+AAAAD//+AAAAB///AAAAB///AAAAAP//AAAAAB/+AAAAAAf8AAAAAAAAAA' },
+    '11/espina': { w: 408, h: 816, bits: 'AAAAAAAAAAAAAGAAAAAAA4AAAAAADwAAAAAAPAAAAAAAeAAAAAAB8AAAAAAD8AAAAAAHwAAAAAAPwAAAAAA/gAAAAAB/AAAAAAD/gAAAAAD/AAAAAAH+AAAAAAP/gAAAAAP+AAAAAAf8AAAAAA//AAAAAA/+AAAAAA/8AAAAAB//AAAAAD/+AAAAAD/8AAAAAB//gAAAAB//AAAAAD//AAAAAB//gAAAAA//gAAAAB//gAAAAD//4AAAAD//4AAAAB//8AAAAAf//AAAAAf//wAAAAf//wAAAA///gAAAB///gAAAAf//4AAAAf//8AAAAf//+AAAA///+AAAA///wAAAAP//gAAAAD//AAAAAA/8AAAAAACAAAAAAAAAAAA' },
+    '12/esquirla': { w: 763, h: 381, bits: 'AAAAAAAAAAAAAAAeAAAAAAA8AAAAAAD4AAAAAADwAAAAAAHwAAAAAAPwAAAAAAPgAAAAAAHgAAAAAAHgAAAAAAP8AAAAABP8AAAAACf4AAAAAH/wAAAAAH/wAAAAAP/gAAAAAP/gAAAAI//AAAAAb//AAAAA///AAAAA///AAAAD///gAAAf///gAAG////gAAP////gAA////9AAD////8AAH////4AA/////4AD/////4AD/////4AH////+QAP////+QAP////+wAAf////AAA////5AAB///+wAAD5//8AAAAB3/8AAAABH/8AAAABD/4AAAACD9wAAAACDIwAAAAAGAwAAAAAEAwAAAAAEAAAAAAAAAAAAAAAAAAAAA' },
+    '12/fragmento': { w: 763, h: 381, bits: 'AAAAAAAAAAMcAAAAAAZ+AAAAAAx8ABwAABz4AHgAAB/8CPAwAD/+GfB4AB//OPh+AB//cP/+AL/5c//8Af/49//8A//z///8H//3///4H//////4P//////4E//////wB//////wB//////wD//////wH//////4P//////4P//////4P//////4H//////4H//7///4D//z///8B//z///8B//z//+EB//z//+AB//j//+AB//3//8AD///3/8AD/9/3/+AH/87///AP/8z//uAP/85/+GAH/M5/+CAD+MY/8CAB+OI/kAAA+GI/AAAAeDI+AAAAOBF4AAAAOABwAAAAGABgAAAAGABAAAAADAAAAAAABAAAAAAAAAAAAAA' },
+    '12/mandibula': { w: 290, h: 869, bits: 'AAAAAAAAAAAAQAAAAAAAwAAAAAABwAAAAAADgAAAAAAHgAAAAAAHgAAAAAAPwAAAAAAP4AAAAAAfwAAAAAAf4AAAAAAf4AAAAAA/wAAAAAA/8AAAAAA/4AAAAAA/4AAAAAA/+AAAAAB/8AAAAAB/8AAAAAB//gAAAAB/+AAAAAB/+AAAAAB//gAAAAD//4AAAAH//wAAAAP//wAAAAP//4AAAAf//4AAAA///4AAAAf//8AAAAP//+AAAAP//+AAAAf//8AAAAf//4AAAA///4AAAA///gAAAAH//AAAAAD//AAAAAB/+AAAAAAf8AAAAAAf4AAAAAAf8AAAAAA/+AAAAAAf8AAAAAA/+AAAAAA/+AAAAAAf8AAAAAAAAAAA' },
+  };
+
+  // The stage of the crystal desert: «Mar de Vidrio», the twelve stretches of the author (glass-map.js) put one after another (rules/glass.js), what is seen behind them (draw/glass-show.js), its crystals (rules/mirrors.js) and its boss (rules/lane-reliquary.js).
+  const VIEW = 544 / 960;
+  const GLASS = {
+    // Its sand and its crystals at 60 % of the size of his viewer, as the floors of all the other stages. What is behind, the colossi, keeps the size of the viewer (`view`): they are far away, and nobody can touch them.
+    k: VIEW * .6, view: VIEW, step: 1920, deep: 960,
+    // Each crystal is now and then larger than that, by one of these; `high`: units, at most. `apart`: units left between one and the next. Near the place of a ship of the middle only those up to `low` units stand. `clear`: units without any at the beginning, and in front of the boss.
+    by: [1, 1.2, 1, 1.42], high: 300, apart: 44, low: 114, clear: [520, 760],
+    hall: { n: 'bisel', x: 32, h: 342, base: 927 }, // the only crystal before the boss, as in his viewer: pixels from the middle of the screen to its left side
+    // The light of each crystal, and its name among those of draw/energy.js.
+    hues: { ambar: 'gold', corona: 'gold', rubi: 'red', ascua: 'red', bisel: 'green', jade: 'green' }, tones: { ambar: '#ffe08c', corona: '#ffb33d', rubi: '#ff3158', ascua: '#ff5d52', bisel: '#8dffbb', jade: '#43ffbd' },
+  };
+  // What a crystal does, as the author laid down: it sends back every attack made of energy, whoever fired it, at the angle at which it came, and what it has sent back hurts anybody: the ship, the one who fired it, or whoever is in the way. What it has gone through resounds in all the planes at once, so that no armour counts against it.
+  // `most`: times that the same one can bounce; `own`: how much more a shot of the ship does after it; `foe`: what one of the enemies does to the others, before what the stage adds; `tail`: units that a ray still goes, at least, after each bounce; `beat`: seconds between two burns of a ray; `lit`: seconds that the crystal shines.
+  // A torpedo blows up against it: one blast of its own and a brighter one, of the colour of the crystal, that hurts nobody.
+  const MIRROR = { most: 9, own: 2, foe: 34, ray: 26, tail: 640, beat: .1, bright: 30 };
+  // Who lives there, drawn by the author. Width and height in units.
+  const GLASS_FOES = {
+    sunwasp: foe('glass-avispa', 40, 25, 'ram', 22, 12, 74, 2), sunlance: foe('glass-lanza', 52, 25, 'charge', 52, 14, 66, 4), warden: foe('glass-custodio', 62, 43, 'fan', 130, 16, 32, 10),
+  };
+  // The boss: a living crystal shut in a casket with a face on each side. All in the pixels of his viewer, from the middle of its upper edge, with the ship on the left; `at`: where that point is, from the middle of the screen and from its top. `come`: seconds that it takes to arrive.
+  // Only what hits the face that looks at the ship, on its eyes (`eyes`: how far to the left, and from where to where), wears it out. Then the casket turns, `turn` seconds, opens underneath, `gate`, and stays open for `open`; only what a crystal has sent up through that slot (`gap`: half of it, `lip`: how deep) reaches the crystal inside (`core`: its middle and its two radii).
+  // `face`: what each face holds, in parts of the whole life. With half of its life gone it shuts at once. `hull`: half of its width, seen from the side and from the front.
+  // Its rules are in rules/lane-reliquary.js and its drawing in draw/reliquary-show.js, apart: the author will change how it looks (a ring with the faces, around the crystal), not what it does.
+  const RELIQUARY = {
+    k: VIEW, at: [300, 43], size: [806, 542], hull: [385, 249], come: 2.6, face: .9, turn: 1.14, gate: .65, open: 5.2, eyes: [210, 124, 332], eye: [-343, 189], gap: 88, lip: 348, core: [0, 444, 34, 65],
+    // From the eyes of both faces, every `every` seconds, in each of its two phases: a line that aims for `warn`, stops aiming `lock` before it fires, and burns for `hot`. `r`: how much of it hurts; `wide`: how thick it is drawn.
+    ray: { every: [4.6, 3.6], warn: 1.05, lock: .4, hot: .5, r: 6, wide: 15 },
+    // The face of the light. From the ground at its feet a beam combs the stage, from one angle to the other and back, in `sweep` seconds; whoever is in it (`half`: radians to each side) for `found` seconds is found: the light stops there, `aim`, and then comes the discharge, `burn` seconds, `r` units to each side. Meanwhile things fall all over the screen: one every `bomb`, announced `fuse` seconds before.
+    light: { from: -425, arc: [3.2, 4.66], sweep: 4.6, half: .07, found: .26, aim: .62, burn: .55, r: 21, wide: 62, rest: 1.4, bomb: [1.1, .8], fuse: 1, blast: 31 },
+    // The face of the dark. A hole that opens somewhere on the screen, grows in `grow` seconds and pulls at the ship for `life`, `pull` units a second at most, up to `reach`; its middle, `r`, hurts. Another one comes after `gap`. Its eyes fire several rays at once, `rays`, `fan` radians apart, and bursts of shots, each time in another pattern.
+    dark: { life: 6.4, gap: 2.1, grow: 1.1, r: 17, see: 46, reach: 430, pull: 92, rays: [2, 3], fan: .3, shots: [2.5, 1.9] },
+  };
+  RIGS['14'] = RIGS['08']; SHAPES['14/rotor'] = SHAPES['08/rotor']; // its cannons, lent by the way of the eclipse: gold, with a sun on them
 
   // How fast they rise, all of it together: a quarter slower since 0.75.0, as the author asked.
   const RATE = .75;
@@ -804,7 +886,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   // Sentinel: seconds between hourglasses, until the sand falls, dazed when it breaks, and what it wins over what it had. Heart: what each artery mends in a second.
   const WEAK = { share: { pillbox: .04, pylon: .04, plate: .035, scrap: .02, tentacle: .04, mirror: .06, hourglass: .045, sphere: .025, artery: .03 }, open: 9, stun: 1.6, shut: 6, gape: 6.5, snap: 1.2, chest: [2, 7, 54, 34], inside: 2, outside: .12, front: .25, back: 1.5, rear: .8, bare: .45, scrap: 10, gain: .035, glass: 11, fall: 8, daze: 4.5, rewind: .03, mend: .0025 };
   const FOES = {
-    ...BESTIARY, ...MID_FOES,
+    ...BESTIARY, ...GLASS_FOES, ...MID_FOES,
     // Machines: the station and the belt.
     scout: { hp: 7, r: 8, dmg: 7, speed: 46, xp: 1, mind: 'brood' }, wasp: { hp: 15, r: 9, dmg: 9, speed: 72, xp: 2, mind: 'spurt' }, blade: { hp: 11, r: 11, dmg: 10, speed: 104, xp: 1, mind: 'dart', group: 3 },
     ironclad: { hp: 40, r: 14, dmg: 11, speed: 46, xp: 3, mind: 'gunship', gun: { n: 2, fan: .14, v: 104, wait: 2.5, gap: 170 } }, stalker: { hp: 62, r: 13, dmg: 13, speed: 62, xp: 5, mind: 'gunship', gun: { n: 3, fan: .2, v: 122, wait: 2.3, way: 'zig', gap: 150 } },
@@ -846,6 +928,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
     gorger: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Gorger', lane: true, parts: [-50, 0, 50], veil: true },
     ventricle: { hp: 6400, at: 0, r: 60, dmg: 20, speed: 0, xp: 0, boss: 'Systole', lane: true, parts: [-120, -60, 0], veil: true },
     blockade: { hp: 7600, at: 0, r: 60, dmg: 20, speed: 0, xp: 0, boss: 'Iron Goliath', lane: true, parts: [-120, -60, 0, 60, 120] }, // in the sky city, until it has a boss of its own
+    reliquary: { hp: 1700, at: 0, r: 90, dmg: 20, speed: 0, xp: 0, boss: 'The Reliquary', lane: true, parts: [-120, -60, 0, 60, 120] }, // of the crystal desert: only that of its crystal; each face has as much again (data/glass.js)
     mandible: { hp: 8600, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Hive Queen', lane: true, parts: [-50, 0, 50], veil: true },
     shellback: { hp: 6400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Lurker', lane: true, parts: [-50, 0, 50], veil: true },
     hydros: { hp: 7400, at: 0, r: 70, dmg: 20, speed: 0, xp: 0, boss: 'The Leviathan', lane: true, parts: [-50, 0, 50], veil: true },
@@ -936,17 +1019,17 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
     hit: { minor: 1 / 4, normal: 1 / 3, strong: 1 / 2 }, pause: 1.2, mend: 120, deeper: .14, // and how much more life its enemies have for each step of the run
     mid: { from: [322, 452], room: [900, 330], keep: [700, 300], slow: .22 }, // where the two of midbosses.js come in, in tiles; how far before and after it the floor and the ceiling are low, and nothing stands; and what is left of the current while one is there
   };
-  // The fifteen places it can go through: one for the whole stage, with its own creatures, its own machines and its own boss.
-  //   `id`: its name in the code, the same as `art` unless two of them share their pieces: the reef has two, with the Leviathan and with the Lurker, and so does the flesh, with Systole and its heart and with the Gorger.
+  // The sixteen places it can go through: one for the whole stage, with its own creatures, its own machines and its own boss.
+  //   `id`: its name in the code, the same as `art` unless two of them share their pieces: the reef has two, with the Leviathan and with the Lurker, and so do the flesh, with Systole and its heart and with the Gorger, and the desert, with the Reliquary and with the Oracle.
   //   `art`: its modules and pieces (art/stages, lane-masks.js, lane-solid.js, lane-rigs.js). `place`: region whose sky and light it uses.
   //   `tusk`: what comes out of its floor and ceiling. `has`: how many of each thing, over MACHINES. `cast`: who plays each part of SCRIPT there.
-  //   `strip`: its floor and its ceiling are one drawing from end to end (strip.js); `flesh`: they are those of the flesh (gullet.js), and with `heart` its last hall has one; `zenith`: they are the buildings of a city (zenith.js), and `trains` cross it; `far`: in which order its three backdrops come; `swarm`: which bee plays each part of SCRIPT; `bales`: its walls are bales of scrap.
+  //   `strip`: its floor and its ceiling are one drawing from end to end (strip.js); `flesh`: they are those of the flesh (gullet.js), and with `heart` its last hall has one; `zenith`: they are the buildings of a city (zenith.js), and `trains` cross it; `glass`: there is only sand, with crystals that send back all light (glass.js), `back`: from the night to the day, and `bare`: none before the boss; `far`: in which order its three backdrops come; `swarm`: which bee plays each part of SCRIPT; `bales`: its walls are bales of scrap.
   //   `open`: it begins in the open air, over an avenue (avenue.js), with these things; `has` is then for what is left, under a roof.
   const THEMES = [
     { art: '01', place: 'threshold', name: 'Drowned Docks', text: 'A shipyard that kept growing after its builders died.', boss: 'harvester', tusk: [], strip: true, bales: true, has: { claws: 7, magnets: 5, walls: 2, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: {} },
     { art: '02', place: 'belt', name: 'The Undermine', text: 'Somebody dug here for too long. The digging goes on.', boss: 'oldshaft', tusk: ['colmillo-jefe'], strip: true, has: { icicles: 14, wheels: 9, saws: 4, jets: 4, walls: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { scout: 'crusher', dart: 'auger', blade: 'crusher', redeye: 'sentry', ironclad: 'quarry' } },
     { art: '03', place: 'eater', name: 'The Gullet', text: 'Everything here is alive, and all of it is hungry.', boss: 'ventricle', tusk: [], strip: true, flesh: true, heart: true, has: { teeth: 5, stalks: 14, saws: 0, serpents: 0, jaws: 0, pistons: 0, walls: 0, presses: 0, isles: 0 }, cast: { mine: 'spike', scout: 'rasp', dart: 'parasite', wasp: 'mosquito', blade: 'bonemaw', redeye: 'iris', disk: 'carapace', ironclad: 'hatchery', barrier: 'bonemaw', flak: 'bioturret', rock: 'spikeball', boulder: 'virus' } },
-    { art: '04', place: 'storm', name: 'The Hollow Choir', text: 'The stones remember a song. Do not listen.', boss: 'oracle', tusk: ['colmillo-jefe'], strip: true, has: { icicles: 12, wheels: 7, serpents: 5, saws: 3, walls: 0, jaws: 0, pistons: 0, presses: 0, isles: 0 }, cast: { mine: 'crystalmine', scout: 'shardling', dart: 'brood', wasp: 'finned', blade: 'fang', redeye: 'umbra', disk: 'iris', ironclad: 'geode', barrier: 'fang', rock: 'spikeball' } },
+    { id: '04', art: '14', place: 'storm', name: 'Sea of Glass', text: 'The tide went out and the light stayed.', boss: 'reliquary', tusk: [], strip: true, glass: true, has: { cores: 5, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0, gates: 0 }, cast: { mine: 'crystalmine', scout: 'sunwasp', dart: 'sunwasp', wasp: 'sunlance', blade: 'sunlance', redeye: 'sunwasp', disk: 'warden', ironclad: 'warden', barrier: 'warden', rock: 'spikeball' } },
     { art: '05', place: 'hollow', name: 'Glacier Throat', text: 'It is not the cold that moves the ice.', boss: 'observatory', tusk: ['colmillo-jefe'], strip: true, has: { icicles: 18, wheels: 12, walls: 0, saws: 4, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { mine: 'crystalmine', scout: 'glider', dart: 'shears', wasp: 'finned', blade: 'shears', redeye: 'glider', ironclad: 'iceberg' } },
     { art: '06', place: 'forge', name: 'Solar Forge', text: 'The star is awake. Fly through its flares, or under them.', boss: 'crucible', tusk: ['colmillo-jefe'], strip: true, has: { jets: 14, icicles: 6, stalks: 7, tongues: 6, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { scout: 'saw', dart: 'lancet', blade: 'lancet', redeye: 'kiln', disk: 'kiln', ironclad: 'smelter' } },
     { art: '07', place: 'garden', name: 'The Overgrowth', text: 'Nobody has pruned it in a thousand years.', boss: 'nightbloom', tusk: [], strip: true, has: { snaps: 11, thorns: 9, vines: 5, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { mine: 'spike', scout: 'briar', dart: 'beetle', wasp: 'mosquito', blade: 'briar', redeye: 'flytrap', disk: 'flytrap', ironclad: 'orchard', barrier: 'flytrap' } },
@@ -957,6 +1040,8 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
     { id: 'trench', art: '11', place: 'reef', name: 'Abyssal Trench', text: 'There is one light down here, and it is moving.', boss: 'shellback', tusk: ['espina'], strip: true, has: { morays: 8, stars: 7, combs: 5, blocks: 4, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { mine: 'spike', scout: 'finned', dart: 'urchin', wasp: 'finned', blade: 'lure', redeye: 'urchin', disk: 'iris', ironclad: 'helix', barrier: 'lure', flak: 'bioturret', rock: 'spikeball', boulder: 'virus' } },
     { art: '12', place: 'graveyard', name: 'Red Wake', text: 'The crew left. The engines did not.', boss: 'turbine', tusk: ['mandibula'], strip: true, has: { arms: 3, orbits: 4, rams: 3, combs: 2, mills: 3, beams: 2, blocks: 3, wrecks: 4, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: { scout: 'mauler', dart: 'hook', blade: 'mauler', redeye: 'sentry', ironclad: 'mutiny' } },
     { id: 'craw', art: '03', place: 'eater', name: 'The Craw', text: 'What the Gullet swallows waits here to be sorted.', boss: 'gorger', tusk: [], strip: true, flesh: true, far: [1, 0, 2], has: { teeth: 5, stalks: 16, saws: 0, serpents: 0, jaws: 0, pistons: 0, walls: 0, presses: 0, isles: 0 }, cast: { mine: 'spike', scout: 'rasp', dart: 'parasite', wasp: 'mosquito', blade: 'bonemaw', redeye: 'iris', disk: 'carapace', ironclad: 'hatchery', barrier: 'bonemaw', flak: 'bioturret', rock: 'spikeball', boulder: 'virus' } },
+    // The same desert the other way round, from the night to the day, with the boss that the place had before.
+    { id: 'choir', art: '14', place: 'storm', name: 'The Hollow Choir', text: 'The stones remember a song. Do not listen.', boss: 'oracle', tusk: [], strip: true, glass: true, back: true, bare: true, has: { cores: 5, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0, gates: 0 }, cast: { mine: 'crystalmine', scout: 'sunwasp', dart: 'shardling', wasp: 'sunlance', blade: 'fang', redeye: 'umbra', disk: 'warden', ironclad: 'geode', barrier: 'warden', rock: 'spikeball' } },
     { art: '13', place: 'threshold', name: 'The Zenith', text: 'The trains run on time. They will not wait for you.', boss: 'blockade', tusk: [], strip: true, zenith: true, has: { trains: 13, beams: 3, cores: 6, walls: 0, saws: 0, jaws: 0, serpents: 0, pistons: 0, presses: 0, isles: 0 }, cast: {} },
   ];
   for (const t of THEMES) t.id ??= t.art;
@@ -1223,36 +1308,6 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
         turbina: { w: 1140, h: 453, out: '/////9TU1NTS0MfEwsHAwL69vLy8vLzCwsLCwcC/vr28uri0qKinpqSjoqKioqKiqqysrKysq6uqqqimpqampqampKOioJ6cm5iYmJiYmJiXlZSShoWEg4KCgIB+fXx7enl5eXh4eHd2dXNwbm5tbW1tcHBvbm5sampoaGZkUE5NTEtKSEdGRENCQkJCQkhISEhHRkRCQD45ODc2NTU1NTQ0MjAaGBYVFBIREA8ODQwLCgoJCAgHBgYFBAQDAwICAgICAQAAAAAAAAAAAAAAAAAAFhYWFhYcHh8gICEgICAfHh4eHh4eJiosLjAxMjIyMjIyNDY4OTo7PT9DRkdISkxOUFJUVlqMqsjIx8bGxsbQ09TV1dXV1dX/////', thin: '8AAAAAAAAAAAAAAAAAAAAgAAAAAMAAAAAAPAAAAAAAAPgAB4' },
       },
     },
-  };
-
-  // The shape of the loose pieces of each place: width and height of the drawing, and 48 × 48 bits. Written by scripts/modules.py.
-  const SHAPES = {
-    '01/rotor': { w: 297, h: 285, bits: 'AAAAAAAAAAAA/wAAAAAD/gAAAAAP+AAAAAB/8AAAAAH/4AAAAAf/wAAAAAf/wmAAAA////AAAh////wABh////4ADh////4ADj////8AHj////+AHz/////gH3/////wH//////4H//////4H//////8H//////+H/////4OH/////8CH/////8AP/////+AP//////AP//////AH//////gH//////gH//////gD//////gB//////gAf/////AQP/////AYP/////AP//////AP/////+AH/////8AD/////8AA////34AAf///j4AAH///D4AAB//+DwAAAfn8DgAAAAH8DgAAAAHwGAAAAAPgEAAAAAeAAAAAAAAAAAA' },
-    '02/rotor': { w: 298, h: 287, bits: 'AAAAAAAAAAAJ/wAAAAA//8AAAAB//AAAAAD/+AAAAAj/4AAAAA3/8YAAAx////4AAx////wABz////gADz////gADz////4AHz////+AH//////AH//////gH//////wH//////4H//////8H//////8H//////8H/////++H/////+Gf/////+Cf//////AP//////gP//////gH//////gH//////gH//////gB//////gAf/////wQf/////wcf////8wP/////8AP/////8AH/////8AD/////8AB/////8AAf////8AAP////kAAB//8fgAAA//4fAAAB//AeAAABgeA8AAAAAcA4AAAAAYBwAAAAAADAAAAAAAAAAA' },
-    '03/rotor': { w: 300, h: 293, bits: 'AAAAAAAAAAAD/gAAAABv/4AAAAD//gAAAAD/+AAAAAX/4AAAAI//wAAAAY//wMAAA4//49wABx////gABz////+ADz/////AHz/////gHz/////wP//////wP//////4P//////4P//////8P//////8P//////+P/////8+P/////4OP/////4GP/////4Cf/////+AH//////AD/////+AP/////8AD/////+AA//////AB//////AAP////8AQH////8AcH////+AP//////AH//////AD/////5AB/////4AA/////wAAP////wAAD//wfgAAAHtg/gAAAGJg/AAAAAYB+AAAAAAB4AAAAAADwAAAAAAHAAAAAAAAAAA' },
-    '04/rotor': { w: 311, h: 296, bits: 'AAAAAAAAAAAB/wAAAAAP/4AAAAB//gAAAAD/+AAAAAT/4AAAAA//4AAAAI//4fgAAQ////AAAx////8ABx////4ADx////4ADx////+ADx/////AH//////gH//////wP//////wP//////4P//////8P//////8P/////48H/////4eH/////4Gf/////+CP//////AH//////gH//////gP/////+wH//////AD//////AAP/////gAP/////gAH/////wIP/////AP//////AH/////+AD/////+AB/////8AAf///j8AAP///j4AABf//D4AAAP3+DwAAAMH8DwAAAAP8DgAAAAfwHAAAAB/AEAAAAD8AAAAAAAAAAAA' },
-    '05/rotor': { w: 290, h: 288, bits: 'AAAAAAAAAAAB+AAAAAAA/wAAAAAAf8AAAAPAf+AAAA/gP/AAAD/4D/gAAH/8D/wAAP/+B/4AA///B/4AB///h/8AD///x/4AH///x/4AH///x/4AP4P/5/4MOID///4MSAB///4OAAD///wOAB////geAH////g+Af////A+B////+B+D////8P+P////8P+f//////+f//////+P//////+P//////8P+P////8P+P////8P4f////kP4f////APw////9APg///wpAPg/5/wAAHA/5/4AAHB/5/+AAHB/4//gQDA/4f//wDA/4P//gBA/8P/+AAA/8H/8AAAf8F/4AAAH+AGQAAAH/AEQAAAC/wAQAAAAD4AAAAAAAAAAA' },
-    '06/rotor': { w: 299, h: 299, bits: 'AAAAAAAAAAAD+AAAAAAA/wAAAAAAf8AAAAcAP+AAAB/wH/AAAH/4H/gAAf/+D/gAA//+D/wAB//+D/wAD///D/wAH///j/4AH///j/4IP///3/wIOB////wMYAP///wMQAH///geAAH///geAD////A+Av////B+B////+H+D//////+H//////+H//////+P//////+P//////+f//////8f//////4f/P////4f+P////wf4f////gfgf//wAAfg///4AAPA///8AAPA/9//AMPB/4//w4GB/4///4GB/4f//wCB/4P//gCB/4P//AAA/4P/+AAA/8H/4AAAf8A/gAAAP+AAAAAAH/AAAAAAB/gAAAAAAfwAAAAAAAAAAA' },
-    '07/rotor': { w: 297, h: 295, bits: 'AAAAAAAAAAAD+AAAAAAA/wAAAAIAf4AAAMMQP+AAAP/wH+AAAP/4D+AAA//+D/wAB///D/wAB///D/wAD///D/gAH///j/gIH///n/wIPG//n/4MMAf///wMQAP///gMQAH///gcAAH///A+AZ///+A+Af///+D+Af///8H+H//////8H//////8D//////8H//////+H//////4f//////4P//////wP/H////4P+H///+YP0P///+AfAP//4EAPAf//8AAOAf//8AAMB/+/+AAMA/8f/gEEAf8f//4EAf8P//wAAf8H//gAA/8D//AAB/8D/8AAAP8DP4AAAH8AEAAAAH+AAAAAAF/AAAAAAAfgAAAAAAH4AAAAAAAAAAA' },
-    '08/prop0': { w: 561, h: 554, bits: 'AAAAAAAAAAABgAAAAAADwAAAAAADwAAAAAAH4AAAAAAH4AAAAAAP8AAAAAAP8AAAAAAf8AAAAAAf+AAAAAAf+AAAAAA/+AAAAAA//AAAAAB//gAAAAB//gAAAAD//gAAAAD//wAAAAD//wAAAAD//wAAAAP//8AAAAP//8AAAAf//8AAAAf//+AAAAf//+AAAAf//+AAAA////AAAA////AAAA////AAAB////gAAB////gAAD////wAAD////wAAH////4AAP////8AAP////8AAf////+AAf////+AAf/////AA//////AA//////AA//////gB//////gD//////wH//////4P//////8P//////8f//////+////////' },
-    '08/prop1': { w: 561, h: 528, bits: 'AAAP4AAAAAA//AAAAAD//wAAAgP//4BAAgf//8BAAw///+BAAw////DAC5////nQDf////nQDf////+wB//////gB//////gD//////wB//////wB//////gB//////gA//////gAf////+AAf/////AAP////8AAP////8AAn////5AAn////5ABn////5gBj////xgBj////xgDh////hwDh////hwDg////BwHgf//+BwHwP//8D4HwH//4D4HwB//gD4H4B//gH4H8B//gPwD8H//wPwD+P//8fwB////+/gB//////gB//////gB//////gB//////gB//////gD//////wP//////8f//////+f//////+////////' },
-    '08/prop2': { w: 568, h: 517, bits: 'AAAAAAAAAAAAAAAAAAAAgAAAAAAAgAAAAAAAAAAAAAAA4AAAAAAH/gAAAAAf44AAAAB/gM4AAAD8gH8AAAPwgH8AAAPggfYAAAfDgxwAAA+MjBgAAB8HmBgAAB4f/AwAAD4c4AwAADw/wAxABnw/4SxABnx/+AxgDn///8xgDn4//8xgDn//+PhwHnv/+LhwHnj/8TzwHnnf//jwHnuH//DwHj8DyHDwHj4BsGDwDx4D4MHwDx4fgcHgD4/+g4PgB5/whgPAB87AjAfAA+A48A+AA/ADgB+AAfwAgH+AAf4AgP8AAf8Bwf8AAf+H8/8AAb/P+/+AA//D4/+AB//////AD//////wH//////wP//////8f//////+////////' },
-    '08/prop3': { w: 577, h: 535, bits: 'AAAAAAAAAAACQAAAAAACQAAAAAAGYAAAAAAGYAAAAAAGYAAAAAAGYAAAAAAGYAAAAAAGYAAAAAAGYAAAAAAecAAAAAAmZAAAAABGYAAAAAAOYgAAAACOcAAAAACOcQAAAACecQAAAAH+fwAAAACeeQAAAACeeQAAAACeeAAAAAAeegAAAAB+fAAAAAA+fAAAAAA+fAAAAAA+fAAAAAA+fAAAAAB+fAAAAAB+fgAAAAB+fgAAAAD+fwAAAAH+fwAAAAH+f4AAAAP+f8AAAAf+f+AAAA/+f/AAAB/+f/AAAB/+f/gAAB/+f/gAAB/+f/gAAB/+f/gAAD/+f/wAAP/+f/4AD//////wH//////4H//////4f//////+////////' },
-    '08/prop4': { w: 589, h: 507, bits: 'AAABgAAAAAABgAAAAAADwAAAAAAH4AAAAAAP8AAAAAAf+AAAAAAf+AAAAAA//AAAAAA//AAAAAA//AAAAAA//AAAAAG//YAAAAe//cAAAA+//eAAAA////AAAB////gAAB////gAAB////gAAB////gAAB////gAAH////wAAP////8AAf////+AA//////AA//////AA//////AA//////AA//////AA//////AA//////AB//////gD//////wH//////4H//////4H//////4H//////4H//////4H//////4H//////4P//////8P//////8P//////8P//////8P//////8P//////8f//////+f//////+////////' },
-    '08/prop5': { w: 579, h: 523, bits: 'AAAAAAAAEAAAAAAACAAAAAAADAAAAAAADgAAAAAADgAAAAAABwAAAAAAB4AAAAAAQ8AAAAAAY+AAAAAAcfAAAAAAOPgAAAAAHn4AAAAAD78AADAAF/+AAPwAH//gAwMAD//4AgEAB//+BDCAA///xHiAAf//+PxADH///vxAB5/////AA/////8AAP////6AAH////6AAAf///8AAAf///4AAD////4AAA////4AAAAf//8AAAB///8AAAD3//+AAAAP//+AAAAb///AAAAD///AAAAH///AAAAH///gAAAP/f/gAAAf/f/gAAA//f/gAAB//f/gAAH//f/gAAf//f/gD//////4H//////4H//////4f//////+////////' },
-    '08/prop6': { w: 552, h: 544, bits: 'AAAAAABAAAAAAADAAAAAAAGAAAAAAAOAAAAAAAeAAAAAAAeAAAAAAA8AAAAAAB8AAAAAAB8AAAAAAD8AAAAAAH4AAAAAAH4AAAAAAP4AAAAAAf4AAAAAAfwAAAAAA/wAAAAAB/wAAAAAB/wAAAAAD/wAAAAAH/gAAAAAH/gAAAAAP/gAAAAAf/gAAAAAf/gAAAAA//wAAAAB//gAAAAD//gAAAAH//gAAAAP//gAAAAf//AAAAAf//AAAAA///AAAAB///AAAAD///AAAAH///AAAAP///AAAAc///AAAA4///AAAAx///AAABz///AAADn///gAAHv///gAAPP///wAAf////+AD//////wH//////4f//////+////////' },
-    '08/rotor': { w: 299, h: 298, bits: 'AAAAAAAAAAAH+AAAAAAB/wAAAAAA/8AAAB/Af+AAAH/wP/AAAf/4P/gAA//+H/gAB//+H/wAD//+D/wAD//+D/wAH///D/wgP///D/wwPAf/n/w4MAH///w4YAD///w8QAB///g8AHj///g+Af///+B+B////8B+D////4D+H////4P+P//////+P//////+f//////+f//////+f//////8f+H////8f8H////4f4H////wfwP//n/gfg///j8APh///gAAPh///wAAPB/4/4AAHB/w/+AYHB/w///4DB/w///wBB/w///gBB/4f//AAB/4P/+AAA/4H/8AAAf8B/wAAAf+AfAAAAP/AAAAAAD/gAAAAAA/4AAAAAAAAAAA' },
-    '09/rotor': { w: 287, h: 291, bits: 'AAAAAAAAAAAfwAAAAAAD/AAAAAAB/gAAAAAAf8AAAAAAP+AAAAPAP+AAAA/8H/gAAD//H/wAAD//D/4AAP//D/4QAf//z/4YA///z/4YB/////4cD/////4cH/////4cHwf///4eOAP///weYAP///w+QA////h+AP////j+Af/////+Af/////+A//////+B//////+D//////+D//////4D//////4B//////wD//////wD//////gD+f///4AD8f//+AAD4f///ACB4f///wMBwf////8Bwf////4Awf/f//gAwf/P//AAQf/H/8AAIH/D/wAAAD/gHAAAAD/gAAAAAB/wAAAAAAf4AAAAAAP+AAAAAAB/wAAAAAAAAAA' },
-    '10/rotor': { w: 306, h: 289, bits: 'AAAAAAAAAAB/4AAAAAH//AAAAAA//gAAAAAP/4AAAAAH/4AAAAAB/4AAAAAA/8AAAH/g/+CAAP/wf/DAAf/4f/DgB//+f/DgD//+f/DwD/////D4H/////D4H////+H4P////+H8P////+P8fg///8f8eAf////8cAf////8YB/////8QH/////8AP/////4A//////wA//////wB//////gB//////gB/////4AB/////gAD////+AGH/////AOD/n////8D+H////8D+H////8D8H////wB8H/3//wB8P/j//wA8P/h//AAcH/h/+AAcH/wf4AAMD/wAAAAEB/4AAAAAA/8AAAAAA//AAAAAAf/4AAAAAD/wAAAAAAAAAA' },
-    '11/rotor': { w: 296, h: 294, bits: 'AAAAAAAAAAAf4AAAAAB//AAAAAH//wAAAAGf/wAAAAMH/4AAAAMB/8AAAAEB/8AAAAAA/8PAADwA/8PwAP/g/8BwA//4/+B4A//4/+B4B////+B8D////+B8H////+D+H////8H+P////8P+P////8/+f//////+eA/////+cAP////+YAf////8YB/////8YH/////4IH/////4AP/////gA/////+AA/////wAA/////gGB/////gGB/////gGB/////8OB/x////+B/h////8B/B////8B/B/5//4A+B/4f/wA+B/4P/gAeA/8D+AAOA/8AAAAOA/+BAAAHAP/BAAADwP/xAAAAAH//AAAAAB/+AAAAAA/4AAAAAAAAAA' },
-    '12/rotor': { w: 296, h: 302, bits: 'AAAAAAAAAAAf+AAAAAB//AAAAAAf/4AAAAAD/8AAAAAB/8AAAAAA/8AAAH/A/+AAAf/g//AAA//4//AwB//8//AwD//+//A4H/////A8P/////A8P/////B8f/////D+eD///+H+YA///8P+QAf//8/+AD/////+AP/////+A//////+B//////8D//////8H//////4P//////gP//////gP//////AP/////wAf/////gAf+f///gGf4f///4Ofwf////+fgf////8fA/////8PA/////4PB//P//wGB//H//wGB//D//gDAf/B/8AAAf/AP4AAAP/AAAAAAP/gAAAAAP/wAAAAAD/4AAAAAAf/gAAAAAP/AAAAAAAAAAA' },
-    '05/colmillo-jefe': { w: 244, h: 672, bits: 'AAAAAAAAAAAEAAAAAAAEAAAAAAAOAAAAAAAOAAAAAAAOAAAAAAAfAAAAAAAfAAAAAAAfAAAAAAA/gAAAAAA/gAAAAAA/wAAAAAB/wAAAAAB/wAAAAAB/4AAAAAD/4AAAAAD/8AAAAAH/8AAAAAH/+AAAAAH/+AAAAAP//AAAAAP//AAAAAf//gAAAAf//gAAAA///wAAAA///wAAAB///4AAAB///8AAAD///8AAAD///+AAAH////AAAH////AAAP////gAAf////wAA/////4AA/////4AB/////8AB/////+AB//////AD//////AD//////gH//////wH//////wP//////4f//////8P//////+B//////gAA/wAAAA' },
-    '06/colmillo-jefe': { w: 508, h: 585, bits: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAwAAAAAADgAAAAAAPgAAAAAAfAAAAAAB+AAAAAAH+AAAAAAf8AAAAAB/8AAAAAD/4AAAAAH/4AAAAAP/4AAAAAf/4AAAAA//4AAAAB//4AAAAD//4AAAAB//8AAAAB//+AAAAB//+AAAAB//+AAADB//8AAACD//8QAAAH//9gAAA////AAAH////AAAH////AAAP////AAAf///+AAA////+AAB////+AAD////8AAD////8AAH////8AAP////8AAP////+AAf/////AAf/////gAf/////4Af//////8f///////f///////f///////////////' },
-    '10/colmillo-jefe': { w: 410, h: 614, bits: 'AAAAAAAAAAAAAAAAAAAB///gAAAD//4AAAAH/+AAAAD//4AAAAH//gAAAAf//AAAAA//4AAAAA//gAAAAD//AAAAAH/+AAAAAP/8AAAAAf/4AAAAA//wAAAAA//wAAAAB//gAAAAD//AAAAAB//AAAAAB/+AAAAAD/+AAAAAD/+AAAAAH/+AAAAAP/+AAAAAP/+AAAAAP/+AAAAAP/+AAAAAP//AAAAAH//AAAAAD//gAAAAB//wAAAAB//4AAAAA//8AAAAA///AAAAAf//wAAAAf//4AAAAD//4AAAAB//8AAAAB///wAAAAf//4AAAAH//+AAAAD//+AAAAB///AAAAB///AAAAAP//AAAAAB/+AAAAAAf8AAAAAAAAAA' },
-    '11/espina': { w: 408, h: 816, bits: 'AAAAAAAAAAAAAGAAAAAAA4AAAAAADwAAAAAAPAAAAAAAeAAAAAAB8AAAAAAD8AAAAAAHwAAAAAAPwAAAAAA/gAAAAAB/AAAAAAD/gAAAAAD/AAAAAAH+AAAAAAP/gAAAAAP+AAAAAAf8AAAAAA//AAAAAA/+AAAAAA/8AAAAAB//AAAAAD/+AAAAAD/8AAAAAB//gAAAAB//AAAAAD//AAAAAB//gAAAAA//gAAAAB//gAAAAD//4AAAAD//4AAAAB//8AAAAAf//AAAAAf//wAAAAf//wAAAA///gAAAB///gAAAAf//4AAAAf//8AAAAf//+AAAA///+AAAA///wAAAAP//gAAAAD//AAAAAA/8AAAAAACAAAAAAAAAAAA' },
-    '12/esquirla': { w: 763, h: 381, bits: 'AAAAAAAAAAAAAAAeAAAAAAA8AAAAAAD4AAAAAADwAAAAAAHwAAAAAAPwAAAAAAPgAAAAAAHgAAAAAAHgAAAAAAP8AAAAABP8AAAAACf4AAAAAH/wAAAAAH/wAAAAAP/gAAAAAP/gAAAAI//AAAAAb//AAAAA///AAAAA///AAAAD///gAAAf///gAAG////gAAP////gAA////9AAD////8AAH////4AA/////4AD/////4AD/////4AH////+QAP////+QAP////+wAAf////AAA////5AAB///+wAAD5//8AAAAB3/8AAAABH/8AAAABD/4AAAACD9wAAAACDIwAAAAAGAwAAAAAEAwAAAAAEAAAAAAAAAAAAAAAAAAAAA' },
-    '12/fragmento': { w: 763, h: 381, bits: 'AAAAAAAAAAMcAAAAAAZ+AAAAAAx8ABwAABz4AHgAAB/8CPAwAD/+GfB4AB//OPh+AB//cP/+AL/5c//8Af/49//8A//z///8H//3///4H//////4P//////4E//////wB//////wB//////wD//////wH//////4P//////4P//////4P//////4H//////4H//7///4D//z///8B//z///8B//z//+EB//z//+AB//j//+AB//3//8AD///3/8AD/9/3/+AH/87///AP/8z//uAP/85/+GAH/M5/+CAD+MY/8CAB+OI/kAAA+GI/AAAAeDI+AAAAOBF4AAAAOABwAAAAGABgAAAAGABAAAAADAAAAAAABAAAAAAAAAAAAAA' },
-    '12/mandibula': { w: 290, h: 869, bits: 'AAAAAAAAAAAAQAAAAAAAwAAAAAABwAAAAAADgAAAAAAHgAAAAAAHgAAAAAAPwAAAAAAP4AAAAAAfwAAAAAAf4AAAAAAf4AAAAAA/wAAAAAA/8AAAAAA/4AAAAAA/4AAAAAA/+AAAAAB/8AAAAAB/8AAAAAB//gAAAAB/+AAAAAB/+AAAAAB//gAAAAD//4AAAAH//wAAAAP//wAAAAP//4AAAAf//4AAAA///4AAAAf//8AAAAP//+AAAAP//+AAAAf//8AAAAf//4AAAA///4AAAA///gAAAAH//AAAAAD//AAAAAB/+AAAAAAf8AAAAAAf4AAAAAAf8AAAAAA/+AAAAAAf8AAAAAA/+AAAAAA/+AAAAAAf8AAAAAAAAAAA' },
   };
 
   // The eight side stages that are one single drawing from end to end, as in the viewers of the author, in their last version: «Desguace orbital» (place 01), with its «Gancho articulado», «Falla Glacial» (05), «Forja solar» (06),
@@ -1651,22 +1706,6 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
     },
   };
 
-  // The cannons of each place, in pixels. Support: width, height and where its axis is. Barrel: the same, and its mouth. Written by scripts/modules.py.
-  const RIGS = {
-    '01': { base: [416, 217, 210, 72], barrel: [569, 201, 467, 110, 4, 105] },
-    '02': { base: [416, 219, 211, 72], barrel: [565, 198, 468, 107, 5, 102] },
-    '03': { base: [416, 221, 211, 72], barrel: [577, 210, 477, 110, 5, 113] },
-    '04': { base: [421, 218, 211, 71], barrel: [575, 230, 479, 138, 5, 135] },
-    '05': { base: [422, 227, 213, 71], barrel: [576, 235, 477, 118, 5, 121] },
-    '06': { base: [423, 214, 213, 73], barrel: [574, 207, 475, 115, 6, 110] },
-    '07': { base: [411, 225, 210, 75], barrel: [561, 211, 456, 124, 4, 117] },
-    '08': { base: [429, 228, 213, 73], barrel: [555, 188, 455, 104, 5, 98] },
-    '09': { base: [431, 231, 216, 75], barrel: [559, 222, 455, 130, 5, 125] },
-    '10': { base: [429, 226, 216, 75], barrel: [555, 204, 455, 125, 5, 109] },
-    '11': { base: [425, 224, 215, 74], barrel: [556, 211, 458, 122, 4, 114] },
-    '12': { base: [431, 220, 217, 73], barrel: [557, 204, 459, 117, 5, 112] },
-  };
-
   // The stage of the sky city: «Cénit», the twelve stretches of the author (zenith-map.js) one after another (rules/zenith.js), what is behind them (draw/zenith-show.js) and the trains that cross the way (rules/lane-trains.js).
   const K = 544 / 1920;
   const CITY = {
@@ -1683,6 +1722,72 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   // `seek`: one of each so many keeps its own line instead of the nearest one to the ship. `quiet`: units after the place of a ship of the middle without any.
   const TRAIN = { warn: 1.35, v: 1750, wide: 2103 * K, high: 104 * K, hull: 11, clear: 36, pairs: .45, apart: [86, 150], seek: 3, quiet: 900 };
   RIGS['13'] = RIGS['01']; SHAPES['13/rotor'] = SHAPES['01/rotor']; // its cannons are those of the docks
+
+  // The stage of the crystal desert as its author left it (scripts/vidrio.py): do not edit. In the pixels of his viewer, 1920 × 960 for each stretch.
+  //   `pieces`: size of each picture. `edges`: the outline of each crystal and of the shell of the boss, in the pixels of its own picture. `ground`: how high the sand is, every 4 pixels, and it begins again with each stretch.
+  //   `sections`: `far` and `middle`, what stands behind (`x`, its middle; `h`, its height; `base`, where its foot is), and `mirrors` (`x`, its left side). `bands`: the strips of the sand, and at what height each one goes.
+  const GLASS_MAP = {
+    pieces: {
+      soberana: {"w":876,"h":868},
+      mano: {"w":641,"h":871},
+      orante: {"w":862,"h":874},
+      caido: {"w":881,"h":832},
+      velo: {"w":684,"h":1023},
+      yelmo: {"w":699,"h":1024},
+      obeliscos: {"w":563,"h":448},
+      arboles: {"w":733,"h":402},
+      arco: {"w":949,"h":385},
+      agujas: {"w":567,"h":416},
+      ambar: {"w":476,"h":1001},
+      corona: {"w":560,"h":482},
+      rubi: {"w":446,"h":1000},
+      ascua: {"w":774,"h":379},
+      jade: {"w":480,"h":982},
+      bisel: {"w":638,"h":513},
+      coraza: {"w":1508,"h":1014},
+      frente: {"w":1153,"h":1234},
+      puerta: {"w":878,"h":1511},
+      vivo: {"w":240,"h":500},
+    },
+    edges: {
+      ambar: [[21,973],[56,670],[84,524],[138,397],[416,39],[473,2],[393,711],[406,725],[388,836],[410,858],[395,970]],
+      corona: [[84,460],[92,421],[117,415],[76,269],[110,202],[166,243],[202,326],[403,45],[529,3],[537,91],[403,357],[477,338],[444,459]],
+      rubi: [[35,967],[52,908],[39,838],[59,791],[83,802],[91,158],[146,2],[373,319],[382,380],[386,714],[410,873],[426,961]],
+      ascua: [[79,351],[141,227],[216,166],[365,110],[394,89],[550,18],[589,5],[772,3],[669,155],[459,276],[366,354]],
+      jade: [[72,949],[68,787],[80,762],[111,774],[8,229],[3,33],[8,1],[77,47],[359,355],[430,634],[448,919]],
+      bisel: [[58,496],[507,61],[636,2],[614,124],[543,217],[544,262],[483,335],[431,434],[395,496]],
+      coraza: [[1,431],[69,346],[69,86],[235,25],[436,27],[439,7],[526,11],[554,44],[716,46],[754,1],[801,45],[957,45],[985,9],[1068,8],[1071,26],[1278,26],[1440,92],[1440,341],[1505,436],[1471,472],[1484,594],[1476,616],[1371,616],[1325,816],[1242,920],[1089,1011],[972,992],[938,847],[938,378],[576,378],[563,845],[537,992],[409,1011],[250,919],[176,825],[144,615],[25,611],[20,550],[34,467]],
+    },
+    bands: {"suelo":{"w":1920,"h":181,"y":789},"cresta":{"w":2890,"h":221,"y":759},"orilla":{"w":1520,"h":202,"y":862}},
+    ground: 'SUpKS0tMTU5PT1BRUlJTVFRVVVVVVlZWVlZWVlZVVVRTUlFQT05NTEpJSEdGRkZISElKS0tMTE1OT1BRUlNUVVdYWVpdX2Zpa25wcXJycnBvbWxra2tra2xtbnBxc3R0dXl/gYKEhYaHh4eHh4iJiouMjY2Njo6NjY2NjYyLi4mGg4J+fXx4X15cW1laWltcXF1eXl9gYGBhYWFhYWBgX15dXFtaWFdWVVRTUlFQT05NTEtLSklISEdHRkVFRERDQ0JCQUFBQEA/Pz8+Pj49PT08PDs7Ojo6Ojk5OTk5OTk5Ojo6Ozs7PDw9PT4/P0BAQUJDQ0RFRkdISElKS0xMTU5PUFFRUlNUVFVVVldXWFhZWVlZWlpaWlpaWllZWFhYV1dWVlVVVVlcXmBiY2NkY2FgYmRlZWZmZ2ZkYV9dXl9gYWJjZGZnaGlqbG1ub3BxcnJzdHR0dHV1dHR0dHNzc3JxcXBvb25tbGxra2pqamppaWlpamttbm5wc3R2foCCg4WGh4iJi42Oj5CSk5OVlpeYmZmampmYlZOQkJGRkpOTlJWXmZqbnJ2en6CioqKjpKWlpaamp6eoqKenp6alo5KQj42GVVZYWVtcXF1fYGBhYWJjY2JgQ0REREVGR0dI',
+    route: ["01","02","03","04","05","06","07","08","09","10","11","12"],
+    sections: {
+      '01': { far: [{"n":"arboles","x":329,"h":240,"base":823}], middle: [{"n":"soberana","x":1282,"h":901,"base":970}],
+        mirrors: [{"n":"ambar","x":694,"h":353,"base":919},{"n":"bisel","x":1150,"h":335,"base":919},{"n":"rubi","x":1664,"h":225,"base":919}] },
+      '02': { far: [{"n":"agujas","x":1400,"h":320,"base":838}], middle: [{"n":"arboles","x":1178,"h":392,"base":902}],
+        mirrors: [{"n":"rubi","x":330,"h":456,"base":919},{"n":"ascua","x":883,"h":330,"base":919},{"n":"jade","x":1533,"h":238,"base":919}] },
+      '03': { far: [{"n":"obeliscos","x":1470,"h":203,"base":820}], middle: [{"n":"mano","x":964,"h":875,"base":963}],
+        mirrors: [{"n":"bisel","x":194,"h":394,"base":919},{"n":"corona","x":1004,"h":319,"base":919},{"n":"ambar","x":1565,"h":519,"base":919}] },
+      '04': { far: [{"n":"arco","x":914,"h":382,"base":852}], middle: [{"n":"caido","x":1410,"h":819,"base":1044}],
+        mirrors: [{"n":"jade","x":420,"h":602,"base":919},{"n":"ascua","x":774,"h":204,"base":919},{"n":"rubi","x":1480,"h":392,"base":919}] },
+      '05': { far: [{"n":"agujas","x":1120,"h":257,"base":817}], middle: [{"n":"obeliscos","x":987,"h":675,"base":899}],
+        mirrors: [{"n":"corona","x":59,"h":320,"base":919},{"n":"rubi","x":673,"h":507,"base":919},{"n":"bisel","x":1190,"h":484,"base":919}] },
+      '06': { far: [{"n":"arboles","x":943,"h":184,"base":800}], middle: [{"n":"velo","x":324,"h":1083,"base":994},{"n":"yelmo","x":1565,"h":1105,"base":1021}],
+        mirrors: [{"n":"ambar","x":183,"h":523,"base":919},{"n":"bisel","x":711,"h":332,"base":919},{"n":"jade","x":1497,"h":460,"base":919}] },
+      '07': { far: [{"n":"arco","x":1309,"h":340,"base":811}], middle: [{"n":"agujas","x":1214,"h":585,"base":969}],
+        mirrors: [{"n":"ascua","x":79,"h":285,"base":919},{"n":"jade","x":812,"h":407,"base":919},{"n":"rubi","x":1219,"h":614,"base":919},{"n":"corona","x":1567,"h":230,"base":919}] },
+      '08': { far: [{"n":"obeliscos","x":921,"h":263,"base":856}], middle: [{"n":"orante","x":1168,"h":1051,"base":1015}],
+        mirrors: [{"n":"rubi","x":186,"h":304,"base":919},{"n":"bisel","x":561,"h":424,"base":919},{"n":"ascua","x":1253,"h":281,"base":919}] },
+      '09': { far: [{"n":"agujas","x":997,"h":217,"base":831}], middle: [{"n":"arco","x":1184,"h":572,"base":927}],
+        mirrors: [{"n":"ambar","x":295,"h":631,"base":919},{"n":"jade","x":787,"h":396,"base":919},{"n":"corona","x":1120,"h":367,"base":919},{"n":"rubi","x":1697,"h":395,"base":919}] },
+      '10': { far: [{"n":"arboles","x":1484,"h":197,"base":844}], middle: [{"n":"mano","x":1114,"h":646,"base":1024}],
+        mirrors: [{"n":"jade","x":70,"h":310,"base":919},{"n":"ascua","x":320,"h":304,"base":919},{"n":"rubi","x":1091,"h":526,"base":919},{"n":"bisel","x":1450,"h":347,"base":919}] },
+      '11': { far: [{"n":"agujas","x":1282,"h":216,"base":822}], middle: [{"n":"obeliscos","x":884,"h":805,"base":970}],
+        mirrors: [{"n":"corona","x":190,"h":448,"base":919},{"n":"jade","x":1011,"h":550,"base":919},{"n":"ambar","x":1382,"h":473,"base":919}] },
+      '12': { far: [{"n":"obeliscos","x":1678,"h":286,"base":822}], middle: [],
+        mirrors: [{"n":"bisel","x":992,"h":342,"base":927}] },
+    },
+  };
 
   // What stands on the ground and moves in the last four side stages of the author: «Jardín orbital», «Archivo criogénico», «Arrecife abisal» and «Pecio partido» (rules/lane-mounts.js, draw/strip-rigs.js).
   // All in the pixels of his viewers (STRIP.k units each) and in seconds, with his cycles. Only its head can be broken, and it holds what FLIERS says; its foot stays there.
@@ -2790,6 +2895,9 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   exports.FOUND_WORDS = FOUND_WORDS;
   exports.FUSIONS = FUSIONS;
   exports.GEAR = GEAR;
+  exports.GLASS = GLASS;
+  exports.GLASS_FOES = GLASS_FOES;
+  exports.GLASS_MAP = GLASS_MAP;
   exports.GLEAM = GLEAM;
   exports.GROWTH = GROWTH;
   exports.GUARDIAN = GUARDIAN;
@@ -2828,6 +2936,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   exports.MAX_LEVEL = MAX_LEVEL;
   exports.MID = MID;
   exports.MIDS = MIDS;
+  exports.MIRROR = MIRROR;
   exports.MISSILES = MISSILES;
   exports.MISSIONS = MISSIONS;
   exports.MIX = MIX;
@@ -2854,6 +2963,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   exports.QUEEN = QUEEN;
   exports.RAISE = RAISE;
   exports.REGION_TIME = REGION_TIME;
+  exports.RELIQUARY = RELIQUARY;
   exports.RICH = RICH;
   exports.RIG = RIG;
   exports.RIGS = RIGS;

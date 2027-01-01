@@ -10,7 +10,7 @@ const enter = (seed, art = '05') => { const g = newGame({ seed, theme: art, ship
 const upTo = (seed, pick = m => m.role === 'icicle' && m.fate === 'fall', art = '05') => { const g = enter(seed, art), m = g.world.machines.find(pick), L = g.lane; g.world.machines = [m]; g.world.jaws = []; g.lane.next = 999; L.x = m.x - 300; g.player.x = m.x - 420; g.player.y = m.y + 200; g.player.inv = 99; step(g, {}); step(g, {}); g.foes = g.foes.filter(f => f.role === 'icicle'); return { g, m, f: g.foes[0] }; };
 test('cuelgan en el hielo y en la lava, muchos, a alturas bien distintas, del techo y con sitio debajo para pasar', () => {
   for (const t of THEMES) assert.equal(!!t.has.icicles, !!ICICLE.skins[t.art]);
-  for (const [art, skin] of Object.entries(ICICLE.skins))
+  for (const [art, skin] of Object.entries(ICICLE.skins).filter(([art]) => THEMES.some(t => t.art === art))) // those of the Veil Storm only hang in its region
   for (let seed = 1; seed < 9; seed++) { const w = enter(seed, art).world, list = w.icicles, long = list.map(o => HANG[skin]['body' + o.shape].long * o.k); assert.ok(list.length >= (skin === 'ice' ? 11 : 8), `${art} ${seed}: ${list.length}`); assert.ok(Math.max(...long) > Math.min(...long) * 1.7, `${art} ${seed}: ${long.map(Math.round)}`); assert.ok(list.filter(o => o.shut).length >= 2, `${art} ${seed}: shut`); assert.equal(new Set(list.map(o => o.shape)).size, 3);
     list.forEach((o, i) => { for (const u of [-70, -35, 0, 35, 70]) assert.ok(surface(w, o.x + u * o.k, -1) >= o.y + long[i] * ICICLE.bury - 1, 'its upper end is behind the rock'); assert.ok(surface(w, o.x, 1) - o.y - long[i] >= (o.shut ? -20 : ICICLE.free - 12), `${art} ${seed} ${i}`); assert.ok(o.k <= .5, 'never enlarged'); }); }
 });

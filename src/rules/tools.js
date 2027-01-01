@@ -1,9 +1,12 @@
 // What the weapons, modules and evolutions of the arsenal are made of: things that last (`g.fx`) and what may happen to an enemy.
 // `k` says what a thing is: a shot, a zone that hurts whoever is inside, a wave that opens, a beam that is only light by now...
-import { FOES, GEAR } from '../data/index.js';
+import { FOES, GEAR, LANE, MIRROR } from '../data/index.js';
 import { emit, strike, near, seen, closest, hitTile, stats, blast, turnTo } from './game.js';
 import { among, shifted } from './crowd.js';
 import { several, rank, amp } from './fusions.js';
+import { worth } from './lane.js';
+import { inMirror, lightPath } from './mirrors.js';
+import { sent, stings, shattered, sear, ringing } from './echoes.js';
 import { solidAt, boxHits, MAP_W, TILE } from './world.js';
 export const gear = (g, id) => GEAR[id].at[g.modules[id] || 0];
 export const strength = g => 1 + g.level * .085;
@@ -44,8 +47,13 @@ export function cast(g, x, y, a, len, breaks = 0) { const c = Math.cos(a), s = M
 export function across(f, x, y, c, s, len, w) { const i = FOES[f.kind], r = i.r + w; for (const p of i.parts || [0]) { const dx = f.x + p * (f.head == null ? f.dir : Math.cos(f.head)) - x, dy = f.y + (f.head == null ? 0 : p * Math.sin(f.head)) - y, d = dx * c + dy * s; if (d > -r * .4 && d < len + r * .4 && Math.abs(dy * c - dx * s) < r) return true; } return false; }
 // Hurts all it crosses and leaves its light for a moment. Returns whom it touched, from near to far.
 export function ray(g, { x, y, a, len, w = 4, dmg, id, tone = 'rift', life = .16, breaks = 0, through = false, quiet = false, first = false, skip, then }) {
-  const c = Math.cos(a), s = Math.sin(a), far = through ? len : cast(g, x, y, a, len, breaks), hit = []; each(g, f => { if (!skip?.has(f) && across(f, x, y, c, s, far, w)) hit.push(f); }); hit.sort((p, q) => (p.x - q.x) * c + (p.y - q.y) * s); if (first) hit.length = Math.min(1, hit.length); const end = first && hit.length ? Math.max(0, (hit[0].x - x) * c + (hit[0].y - y) * s) : far;
+  const c = Math.cos(a), s = Math.sin(a), far = Math.min(through ? len : cast(g, x, y, a, len, breaks), rebound(g, x, y, a, len, w, dmg, tone, life)), hit = []; each(g, f => { if (!skip?.has(f) && across(f, x, y, c, s, far, w)) hit.push(f); }); hit.sort((p, q) => (p.x - q.x) * c + (p.y - q.y) * s); if (first) hit.length = Math.min(1, hit.length); const end = first && hit.length ? Math.max(0, (hit[0].x - x) * c + (hit[0].y - y) * s) : far;
   if (tone) put(g, 'beam', { x, y, a, len: end, w, tone, life }); for (const f of hit) { strike(g, f, dmg, id, quiet); then?.(f); } several(g, hit.length); return Object.assign(hit, { end });
+}
+// In the desert, where a crystal stops a ray of the ship power, or as far as it goes; from there on it burns whoever is in its way, the ship too, and leaves its light.
+export function rebound(g, x, y, a, len, w, dmg, tone, life = .16) {
+  if (!g.lane || !g.world.lane?.mirrors) return len; const { path, hits } = lightPath(g.world, x, y, a, len, true); if (!hits.length) return len; ringing(g, hits, true); sear(g, path, { w, dmg: dmg * worth(g).damage * LANE.aboard.power * MIRROR.own, share: LANE.hit.normal });
+  if (tone) for (let i = 1; i < path.length - 1; i++) { const [p, q] = [path[i], path[i + 1]]; put(g, 'beam', { x: p[0], y: p[1], a: Math.atan2(q[1] - p[1], q[0] - p[0]), len: Math.hypot(q[0] - p[0], q[1] - p[1]), w, tone, life }); } return Math.hypot(path[1][0] - x, path[1][1] - y);
 }
 // Lightning that goes from one enemy to the next.
 export function leap(g, x, y, n, reach, dmg, id, skip = new Set()) { const path = [[x, y]], hit = []; for (let i = 0; i < n; i++) { const f = closest(g, x, y, reach, skip); if (!f) break; skip.add(f); hit.push(f); ({ x, y } = f); path.push([x, y]); } for (const f of hit) strike(g, f, dmg, id, true); if (hit.length) g.lines.push({ path, t: 0, life: .2 }); return hit; }
@@ -61,10 +69,11 @@ export function finish(g, q) { if (q.gone) return; q.gone = true; if (q.blast) b
 function fly(g, q, dt) {
   const p = g.player; q.mind?.(q, dt); if (q.gone) return;
   if (q.turn) { if (!q.prey || q.prey.gone) q.prey = closest(g, q.x, q.y, q.sees || 420, q.skip); if (q.prey) { const v = Math.hypot(q.vx, q.vy), a = turnTo(Math.atan2(q.vy, q.vx), Math.atan2(q.prey.y - q.y, q.prey.x - q.x), q.turn * dt); q.vx = Math.cos(a) * v; q.vy = Math.sin(a) * v; } }
-  const x = q.x, y = q.y; q.x += q.vx * dt; q.y += q.vy * dt;
+  // In the desert the crystals send it back, whatever it goes through; one that bursts does it there (rules/echoes.js).
+  const x = q.x, y = q.y, L = g.lane && g.world.lane; if (L?.mirrors && !q.blast) { if (sent(g, q, dt, 0)) { q.turn = 0; q.mind = q.cage = null; q.hit = new Set(); } if (stings(g, q)) { finish(g, q); return; } } else { q.x += q.vx * dt; q.y += q.vy * dt; const m = L?.mirrors && inMirror(L, q.x, q.y); if (m) { shattered(g, q, m); finish(g, q); return; } }
   // `cage`: it never leaves the screen.
   if (q.cage) { const W = g.view.w - 8, H = g.view.h - 8, dx = q.x - p.x, dy = q.y - p.y; if (Math.abs(dx) > W && Math.sign(q.vx) === Math.sign(dx)) { q.vx *= -1; corner(q, x, y); } if (Math.abs(dy) > H && Math.sign(q.vy) === Math.sign(dy)) { q.vy *= -1; corner(q, x, y); } if (Math.abs(dx) > W + 60 || Math.abs(dy) > H + 60) { q.x = p.x + Math.max(-W, Math.min(W, dx)); q.y = p.y + Math.max(-H, Math.min(H, dy)); q.path = null; } } else if (Math.abs(q.x - p.x) > g.view.w + 60 || Math.abs(q.y - p.y) > g.view.h + (q.high || 60)) { q.gone = true; return; }
-  if (!q.ghost && solidAt(g.world, q.x, q.y)) {
+  if (!q.ghost && solidAt(g.world, q.x, q.y) && !(L?.mirrors && inMirror(L, q.x, q.y))) {
     if (q.wall) { q.wall(q); if (q.gone) return; }
     if (q.bounce-- > 0) { const side = solidAt(g.world, q.x, y), up = solidAt(g.world, x, q.y); if (side || !up) q.vx *= -1; if (up || !side) q.vy *= -1; q.x = x; q.y = y; corner(q, x, y); q.hit.clear(); q.turned?.(q, up && !side); emit(g, 'spark', { x, y, wall: true }); } else { hitTile(g, q.x, q.y, q.dmg); emit(g, 'spark', { x, y, wall: true }); q.x = x; q.y = y; finish(g, q); return; }
   }

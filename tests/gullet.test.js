@@ -99,11 +99,11 @@ test('matar el corazón abre un portal más, donde estaba, que lleva a El Buche;
   // Where the run has no room for one more stage nothing is promised.
   const far = atBoss(); far.route.length = 22; far.route.fill(0, 2); alone({ g: far }); assert.ok(!far.lane.heart && far.portals.length >= 1);
 });
-test('en Classic, matar el corazón adelanta El Buche; perdonarlo sigue el orden; las catorce fases se pasan una vez', () => {
+test('en Classic, matar el corazón adelanta El Buche; perdonarlo sigue el orden; las dieciséis fases se pasan una vez', () => {
   for (const kill of [false, true]) {
     const g = newGame({ seed: 5, classic: true }), at = CLASSIC.order.indexOf('03'); for (let n = 0; n < at; n++) cross(g, { to: STAGE.slipstream }); assert.equal(g.lane.theme.id, '03'); const p = g.player; g.lane.next = SCRIPT.length; g.foes.length = 0; g.lane.x = (LANE_X + LANE.stop) * TILE; p.x = g.lane.x - 330; p.y = g.world.lane.top + 260; run(g, 3.2, {}, g => { g.lane.lives = 3; p.inv = 9; });
     alone({ g }); assert.equal(g.portals.length, 1); g.lane.arms.focus = 12; if (kill) { g.lane.heart.hp = 1; toDeath(g); assert.equal(g.portals.length, 2); } assert.ok(into(g, g.portals.at(-1)), 'se llega volando'); assert.equal(g.lane.theme.id, kill ? 'craw' : 'trench'); assert.equal(g.classic.stage, at + 1); const seen = [...CLASSIC.order.slice(0, at + 1), g.lane.theme.id]; for (let n = at + 2; n < CLASSIC.order.length; n++) { cross(g, { to: STAGE.slipstream }); seen.push(g.lane.theme.id); }
-    assert.equal(new Set(seen).size, THEMES.length); assert.equal(stagesOf(g.classic, 15).length, 15); assert.equal(stagesOf(g.classic, 15)[at + 1], kill ? 'The Craw' : THEMES.find(t => t.id === 'trench').name);
+    assert.equal(new Set(seen).size, THEMES.length); assert.equal(stagesOf(g.classic, 16).length, 16); assert.equal(stagesOf(g.classic, 16)[at + 1], kill ? 'The Craw' : THEMES.find(t => t.id === 'trench').name);
   }
-  assert.equal(CLASSIC.order.indexOf('craw'), 11, 'la siguiente partida empieza con el orden de siempre');
+  assert.equal(CLASSIC.order.indexOf('craw'), 12, 'la siguiente partida empieza con el orden de siempre');
 });

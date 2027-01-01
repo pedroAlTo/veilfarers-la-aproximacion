@@ -24,8 +24,8 @@ test('el camino se puede cruzar de punta a punta, y el guion solo usa enemigos y
   for (const seed of [1, 2, 9]) { assert.ok(crossed(enter({ seed })), String(seed)); } for (const t of THEMES) { const g = enter({ theme: t.id }); assert.equal(g.lane.theme, t); assert.ok(crossed(g), t.art); if (!t.strip) assert.equal(MASKS[t.art].top.length + MASKS[t.art].bottom.length, 24); assert.ok(RIGS[t.art] && SHAPES[t.art + '/rotor']); assert.ok(FOES[t.boss].lane && Object.values(t.cast).every(k => FOES[k])); }
   assert.ok(SCRIPT.every(s => FLIERS[s.who] && (FOES[s.who] || FLIERS[s.who].way === 'mid') && s.at < LANE.stop)); assert.ok(SCRIPT.every((s, i) => !i || STAGES && s.at >= 0)); assert.ok(BAG.every(id => CAPSULE[id] || LANE_ARMS[id])); assert.equal(MAP_W * MAP_H, enter().world.tiles.length);
 });
-test('los quince entornos salen, cada uno con su jefe, y techo y suelo siempre dejan sitio', () => {
-  assert.equal(THEMES.length, 15); assert.equal(new Set(THEMES.map(t => t.boss)).size, 15); const seen = new Set(); for (let s = 1; s < 400; s++) seen.add(themeFor(s, 0).id); assert.equal(seen.size, 15);
+test('los dieciséis entornos salen, cada uno con su jefe, y techo y suelo siempre dejan sitio', () => {
+  assert.equal(THEMES.length, 16); assert.equal(new Set(THEMES.map(t => t.boss)).size, 16); const seen = new Set(); for (let s = 1; s < 400; s++) seen.add(themeFor(s, 0).id); assert.equal(seen.size, 16);
   for (const t of THEMES) { const g = enter({ theme: t.id }), w = g.world, x0 = LANE_X * TILE; w.lane.isles.length = 0; for (const i of w.hp.keys()) if (i % MAP_W >= LANE_X) w.tiles[i] = 0; for (let x = x0; x < x0 + LANE.stop * TILE; x += 20) assert.ok(ground(w, x, 1) - ground(w, x, -1) >= MODULE.room - 10, t.art); }
 });
 test('la torreta apunta, avisa, deja de girar y dispara; con la nave fuera de su línea no la toca', () => {

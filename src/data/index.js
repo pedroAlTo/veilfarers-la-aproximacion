@@ -17,6 +17,8 @@ export * from './scrap-frames.js';
 export * from './gullet.js';
 export * from './zenith-map.js';
 export * from './zenith.js';
+export * from './glass-map.js';
+export * from './glass.js';
 export * from './mounts.js';
 export * from './brambles.js';
 export * from './leviathan.js';

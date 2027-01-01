@@ -20,6 +20,6 @@ export const MIDS = Object.fromEntries(ALL.map((s, i) => { const n = i + 1; retu
 // Who they are among the enemies: heavy ones, like the gunships (data/enemies.js). In a region they hold more the further it is, as everybody.
 export const MID_FOES = Object.fromEntries(Object.values(MIDS).map(s => [s.id, { name: s.name, hp: 760, r: 22, dmg: 18, speed: 60, xp: 40, elite: true, mid: s.n, veil: [3, 4, 5, 7, 8, 9, 11].includes(+s.art) }]));
 // The two of a place, by the art of its stage (data/lane.js).
-// The sky city has none of its own yet: two are lent to it, those that look most like its guards.
-const LENT = { '13': [2, 19] };
+// The sky city has none of its own yet: two are lent to it, those that look most like its guards. The crystal desert took the place of the stage of the other two, and they stay.
+const LENT = { '13': [2, 19], '14': [7, 8] };
 export const midsOf = art => (LENT[art]?.map(n => MIDS[n]) || Object.values(MIDS).filter(s => s.art === art)).map(s => s.id);
