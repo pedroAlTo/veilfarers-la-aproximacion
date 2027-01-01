@@ -5855,13 +5855,15 @@ second: …Never mind.
   const faceFor = (S, a) => typeof a === 'function' ? a(S) : a === 'other' ? other(S.me) : a;
   const paths = S => STEPS.flatMap(q => { const took = q.took(S); return took == null ? [] : [{ id: q.id, chapter: q.chapter, hour: q.hour, title: q.title(S), asked: faceFor(S, q.asked), ways: q.ways(S).map(([v, say]) => ({ say: v === q.rare && v !== took ? null : say, on: v === took })) }]; });
 
-  // Who made what is heard and read in the game. Names are not translated.
-  const MADE = {
-    songs: ['Louder Than the Dark', 'The Harmony in Dissonance'],
-    music: ['Joel Steudler', 'Sci-Fi Action · Epic Adventure'],
-    sounds: ['Kenney', '344 Audio', 'dragon-studio', 'floraphonic', 'freesound_community', 'lumora_studios', 'pwlpl', 'ribhavagrawal', 'soundreality', 'universfield', 'yodguard'],
-    lettering: ['Cinzel', 'Michroma', 'Smooch Sans'],
-  };
+  // Who made the game, for the credits. Names are not translated.
+  // The author's name goes in everything but the music, where each theme goes with whoever wrote it (as the author asked, 1-1-2027). It is written as in the books.
+  const AUTHOR = 'Pedro Almagro Torrecillas';
+  const MUSIC = [
+    [AUTHOR, ['Louder Than the Dark', 'The Harmony in Dissonance']],
+    ['Joel Steudler', ['Adventurama', 'Alien Abduction', 'Alien Ice', 'Android Army', 'Assault and Battery', 'Awakening', 'Brawler', 'Critical Conditions', 'Cybernetic Organism', 'Darkest Dawn', 'Flight Risk', 'Gridwalker', 'Guerrilla Warfare', 'High Seas Mutiny', 'Meteor Storm', 'Monster Slayer', 'Red Alert', 'Robot Invasion', 'Scourge', 'Thunderhead', 'Unimatrix Zero']],
+  ];
+  // Recordings and letters of others that the game uses: a line in small letters, at the end.
+  const SOURCES = ['Kenney', '344 Audio', 'dragon-studio', 'floraphonic', 'freesound_community', 'lumora_studios', 'pwlpl', 'ribhavagrawal', 'soundreality', 'universfield', 'yodguard', 'Cinzel', 'Michroma', 'Smooch Sans'];
 
   // The bench of Tikka: what is said when the ship is lost, and between one region and the next. How a line is written: chapter-one.js.
   // Until she wakes up in chapter two, by the belt, she is asleep in half of a freighter, and she dreams that she works. The ships that are lost go past her bench between one 14:27 and the next,
@@ -6171,6 +6173,7 @@ tikka: Well. Once more.
 
   exports.AMONG = AMONG;
   exports.ANSWERS = ANSWERS;
+  exports.AUTHOR = AUTHOR;
   exports.AWAKE = AWAKE;
   exports.CAST = CAST;
   exports.CHAPTERS = CHAPTERS;
@@ -6186,7 +6189,7 @@ tikka: Well. Once more.
   exports.GESTURES = GESTURES;
   exports.HYDROS = HYDROS;
   exports.JOURNAL = JOURNAL;
-  exports.MADE = MADE;
+  exports.MUSIC = MUSIC;
   exports.NAME_MOST = NAME_MOST;
   exports.OF = OF;
   exports.ONE = ONE;
@@ -6196,6 +6199,7 @@ tikka: Well. Once more.
   exports.SEVEN = SEVEN;
   exports.SHORT = SHORT;
   exports.SIX = SIX;
+  exports.SOURCES = SOURCES;
   exports.STAR = STAR;
   exports.THREE = THREE;
   exports.TWINS = TWINS;

@@ -1,0 +1,9 @@
+/* The opening (src/intro): black from the first moment, over everything. */
+#intro{position:fixed;inset:0;z-index:90;background:#000;text-align:center;text-transform:uppercase;cursor:none;--gold:#ffbf31}#intro[data-at=open]{pointer-events:none}
+#intro>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;will-change:opacity}#intro img{display:block}#intro p{margin:0}
+#intro .studio img{width:auto;height:min(32rem,70vw)}#intro .studio p{margin-top:3.2rem;padding-left:.5em;font:400 1.7rem/1 Michroma,"Smooch Sans",sans-serif;letter-spacing:.5em;color:#fff}
+#intro .game img{width:min(62rem,80vw);translate:1.72%}#intro .game p{margin-top:.6rem;padding-left:.34em;font:600 min(3.3rem,4.3vw)/1 Cinzel,Georgia,serif;letter-spacing:.34em;color:var(--gold)}
+#intro .ask,#intro .wait{position:absolute;left:0;right:0;bottom:12vh;font:400 1.7rem/1 Michroma,"Smooch Sans",sans-serif;letter-spacing:.2em;color:#b4c6d2;opacity:0;visibility:hidden}
+#intro[data-at=ask] .ask{visibility:visible;animation:intro-ask 3.2s .3s ease-in-out infinite}@keyframes intro-ask{50%{opacity:.85}}
+/* Also when the scripts do not come at all. */
+#intro:not([data-at]) .wait,#intro[data-at=load] .wait{visibility:visible;animation:intro-wait .8s 1s ease-in forwards}#intro:not([data-at]) .wait{animation-delay:5s}@keyframes intro-wait{to{opacity:.7}}

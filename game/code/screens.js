@@ -60,7 +60,7 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
     return { html: () => `<div class="deck">${bar(lang.tr('Hangar'), lang.tr('{n} / {all} ships available', { n: FLEET.filter(log.open).length, all: FLEET.length }), 'home', log.totals.cores)}<div class="split"><div class="grid bays" data-scroll role="group" aria-label="${lang.tr('Ship')}">${FLEET.map(tile).join('')}</div><aside class="glass dossier"${!log.open(ui.shown) && data.SHIPS[ui.shown].secret ? '' : ` data-tier="${data.SHIPS[ui.shown].tier}"`}>${sheet(ui.shown)}</aside></div></div>` };
   }
 
-  const version = "0.72.0";
+  const version = "0.73.0";
 
   // The first screen, over the hangar, and how to play.
   function createTitle(ui) {
@@ -786,12 +786,13 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
   // Seconds: how long the credits take (as long as the song), and how long a page stays for each letter, once it is written.
   const AFTER_PACE = { credits: 246, hurry: 9, base: 2.1, letter: .034, wait: 5, fade: .9 };
   const HUSH$1 = { gap: 1.5, cut: 1.3, thud: 1 }, strike = t => t.replace(/~([^~]+)~/g, '$1');
-  const BY = [[() => lang.tr('Songs'), story.MADE.songs], [() => lang.tr('Music'), story.MADE.music], [() => lang.tr('Sounds'), story.MADE.sounds], [() => lang.tr('Lettering'), story.MADE.lettering]];
+  // The author's posts, as the trade names them. The first three are the ones they asked for; the rest, because their name goes in everything.
+  const ROLES = () => [lang.tr('Creative Director'), lang.tr('Game Design Director'), lang.tr('Narrative Director'), lang.tr('Art Director'), lang.tr('Programming'), lang.tr('Sound Design')];
   function createAfter(ui) {
     const con = createConsole(ui); let list = [], at = -1, done = null, t = 0, typed = 0, lines = [], hold = 0, y = 0, rush = 0; const now = () => list[at] || {}, $ = q => document.querySelector('.after ' + q), S = () => ui.g.tale;
     // Whoever has been met in this run, with the two of the ship first.
     const met = () => [...story.TWINS, 'synthetic', ...Object.keys(story.CAST).filter(w => !story.TWINS.includes(w) && !['synthetic', 'devourer'].includes(w) && (S().has(w) || w in S().ties))];
-    const roll = () => `<div class="roll"><img src="${ui.picture('logo.png')}" alt="VeilFarers"><h1>${lang.tr('The Approach')}</h1><h2>${lang.tr('Aboard')}</h2><ul>${met().map(w => `<li><i style="${draw.bust(w, 'complicity')}"></i><b>${draw.nameOf$1({ who: w }, S())}${story.TWINS.includes(w) ? ' Marrow' : ''}</b></li>`).join('')}</ul>${BY.map(([head, names]) => `<h2>${head()}</h2>${names.map(n => `<p>${n}</p>`).join('')}`).join('')}<h2>${lang.tr('Thank you for playing')}</h2></div>`;
+    const block = (head, inside) => `<section><h2>${head}</h2>${inside}</section>`, roll = () => `<div class="roll"><img src="${ui.picture('logo.png')}" alt="VeilFarers"><h1>${lang.tr('The Approach')}</h1>${ROLES().map(r => block(r, `<p>${story.AUTHOR}</p>`)).join('')}${block(lang.tr('Aboard'), `<ul>${met().map(w => `<li><i style="${draw.bust(w, 'complicity')}"></i><b>${draw.nameOf$1({ who: w }, S())}${story.TWINS.includes(w) ? ' Marrow' : ''}</b></li>`).join('')}</ul>`)}${block(lang.tr('Music'), story.MUSIC.map(([who, themes]) => `<div class="themes">${themes.map(n => `<p>${n}</p><p>${who}</p>`).join('')}</div>`).join(''))}<small>${lang.tr('With recordings and typefaces by {list}', { list: story.SOURCES.join(' · ') })}</small>${block(lang.tr('Thank you for playing'), '')}</div>`;
     function set() {
       const q = now(), shots = $('.shots'), leaf = $('.leaf'); if (!shots) return; t = 0; typed = 0; y = 0; rush = 0; $('.console').classList.add('hush'); con.clear();
       if (q.kind === 'page') { const p = q.page; if (!shots.lastChild || shots.dataset.of !== p.place) { shots.dataset.of = p.place; shots.insertAdjacentHTML('beforeend', `<div class="shot">${p.place ? scene(data.STAGE[p.place]) : ''}</div>`); while (shots.children.length > 2) shots.firstChild.remove(); } leaf.className = `leaf${p.who ? ' heart' : ''}${p.eyes ? ' eyes' : ''}`; leaf.innerHTML = `${p.eyes ? `<div class="gaze${p.text === '"Fine?"' ? ' near' : ''}"><i></i><i></i></div>` : ''}<div>${p.who ? `<i class="bust" style="${draw.bust(p.who, p.mood)}"></i>` : ''}<small>${p.year ? lang.tr('Year {n}', { n: p.year }) : '&nbsp;'}</small><p></p></div>`; leaf.text = strike(rules.words(S(), p.text)); spell(leaf.querySelector('p'), leaf.text, 0); return; }

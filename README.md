@@ -89,6 +89,7 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 | `src/draw/` | Dibujo con WebGL2: naves, enemigos, energía, fuego, paredes, luces e iconos |
 | `src/screens/` | Título, taller, colección, mejoras, marcador, avisos, pausa y mando |
 | `src/lang/` | Los idiomas: el motor y una tabla por cada uno. Inglés y español, enteros (el español, borrador por corregir); polaco, alemán, francés y japonés, preparados y vacíos |
+| `src/intro/` | El arranque: negro, *Altor Games Studio presenta*, el logo de VeilFarers y la portada. Los tiempos, en `OPENING` (`opening.js`) |
 | `src/controls/`, `src/sound/`, `src/styles/` | Mando y teclado, sonido, estilos |
 | `src/art/` | Dibujos ya recortados. Los escriben `scripts/cut.py` y, los de la fase lateral, `scripts/modules.py`, y, los jefes por piezas, `scripts/rigs.py`, y los adornos de los muros, `scripts/walls.py`; los cañones láser de las regiones, `scripts/cannons.py`; la miel y las abejas, `scripts/honey.py`; los tentáculos (panal, carne y lava), `scripts/stalk.py`; los carámbanos, `scripts/icicle.py`; la avenida del eclipse y su templo, `scripts/avenue.py`; el hielo, la forja, la colmena y el desguace con su gancho, `scripts/yards.py`; las dos fases que toman el dibujo de otra con otros colores, `scripts/dress.py`; la garganta de carne, `scripts/gullet.py`; la ciudad del cielo, `scripts/cenit.py`; las espinas de lava, `scripts/spine.py`; las naves que alabean, `scripts/wings.py`; los mid-bosses, `scripts/midboss.py`; los retratos del visor, `scripts/comms.py` |
 | `art/` | Láminas, naves, entornos e iconos originales |
@@ -119,5 +120,6 @@ Un objeto nuevo necesita su dibujo en `src/draw/`. Si le falta, la partida sigue
 
 - Los dibujos salen de las láminas aportadas por el autor (carpeta `art/`). Las piezas de la interfaz, también del autor, las prepara `scripts/kit.py`.
 - La Crimson Skarrh es el plano de la nave que usa el VTT.
-- Los mapas se generan por código. Las dos canciones (*Louder Than the Dark*, al inicio, y *The Harmony in Dissonance*, en los créditos) son del autor; el resto de la música, de Joel Steudler (*Sci-Fi Action* y *Epic Adventure*); efectos de Kenney (CC0), 344 Audio y varios sueltos entregados por el autor. Licencias en `docs/licencias/`. Las letras son Cinzel, Michroma y Smooch Sans (licencia OFL).
+- VeilFarers es una creación de Pedro Almagro Torrecillas (Altor Games Studio). Los créditos del juego están en `src/story/credits.js`: un tema nuevo se apunta ahí con su autor.
+- Los mapas se generan por código. Las dos canciones (*Louder Than the Dark*, al inicio, y *The Harmony in Dissonance*, en los créditos) son del autor, hechas con Suno Pro (uso comercial); el resto de la música, de Joel Steudler (*Sci-Fi Action* y *Epic Adventure*); efectos de Kenney (CC0), 344 Audio y varios sueltos entregados por el autor. Licencias en `docs/licencias/`. Las letras son Cinzel, Michroma y Smooch Sans (licencia OFL).
 - Los jefes, las regiones y los diarios son añadidos: *The Derelict's Secret* solo describe el campo de asteroides y el *Prosperity*.

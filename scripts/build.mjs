@@ -12,9 +12,10 @@ const json = { name: 'json', transform: (code, id) => id.endsWith('.json') ? { c
 const home = id => { const p = relative(at('src'), id).split(sep); return id.endsWith('package.json') ? 'screens' : p[0] === 'art' ? 'draw' : p.length > 1 ? p[0] : 'main'; };
 const bundle = await rollup({ input: { main: at('src/main.js') }, plugins: [json], onwarn: w => { if (w.code !== 'CIRCULAR_DEPENDENCY' || new Set(w.ids.map(home)).size > 1) throw new Error(w.message); } }); // files of one folder may call each other
 const { output } = await bundle.generate({ format: 'amd', manualChunks: id => home(id) === 'main' ? undefined : home(id), entryFileNames: '[name].js', chunkFileNames: '[name].js', generatedCode: 'es2015' });
-const order = [], add = c => { for (const d of c.imports) add(output.find(o => o.fileName === d)); if (!order.includes(c)) order.push(c); }; add(output.find(o => o.isEntry));
+const order = [], add = c => { for (const d of c.imports) add(output.find(o => o.fileName === d)); if (!order.includes(c)) order.push(c); }; add(output.find(o => o.name === 'intro')); const first = order.length; add(output.find(o => o.isEntry)); // the opening runs before the drawings are read
 for (const c of order) await put(`code/${c.fileName}`, c.code);
-await put('code/loader.js', `// Joins the scripts of this folder: each one leaves here what the next ones need.
+await put('code/loader.js', `window.ART ??= {}; // the finished game: its files are loose
+// Joins the scripts of this folder: each one leaves here what the next ones need.
 { const done = {}; window.define = (needs, make) => { const out = {}, name = document.currentScript.src.split('/').pop().replace(/\\.js.*$/, ''); done[name] = out; make(...needs.map(n => n === 'exports' ? out : done[n.replace('./', '')])); }; }
 `);
 
@@ -46,8 +47,8 @@ await mkdir(resolve(OUT, 'sonidos'), { recursive: true }); for (const f of await
 
 // ── Page ──
 const swap = (text, from, to) => { if (!text.includes(from)) throw new Error('index.html has no ' + from); return text.replace(from, () => to); }, script = f => `<script defer src="${f}"></script>`;
-let page = await readFile(at('index.html'), 'utf8'); page = swap(page, '<link rel="stylesheet" href="/src/styles/index.css">\n', ''); page = swap(page, '</head>', sheets.map(f => `<link rel="stylesheet" href="styles/${f}">`).join('\n') + '\n</head>'); page = swap(page, '/src/art/interface/logo.png', 'art/interface/logo.png');
-page = swap(page, '<script type="module" src="/src/main.js"></script>', ['sonidos/config.js', 'code/loader.js', ...art, ...order.map(c => `code/${c.fileName}`)].map(script).join('\n')); await put('index.html', page);
+let page = await readFile(at('index.html'), 'utf8'); page = swap(page, '<link rel="stylesheet" href="/src/styles/index.css">\n', ''); page = swap(page, '</head>', sheets.map(f => `<link rel="stylesheet" href="styles/${f}">`).join('\n') + '\n</head>'); page = swap(page, '/src/art/interface/logo.png', 'art/interface/logo.png'); const scripts = order.map(c => `code/${c.fileName}`);
+page = swap(page, '<script type="module" src="/src/main.js"></script>', ['sonidos/config.js', 'code/loader.js', ...scripts.slice(0, first), ...art, ...scripts.slice(first)].map(script).join('\n')); await put('index.html', page);
 await put('README.txt', `VeilFarers: The Approach. Version ${version}
 
 To play, open index.html with Chrome, Edge or Firefox. No internet or installation needed.

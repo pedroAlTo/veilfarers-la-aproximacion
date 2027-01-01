@@ -7,7 +7,7 @@ const NAMES = Object.fromEntries('cube:Cubo|crateface:Caja|coil:Bobina|spiral:Re
 const decorName = k => { const m = k.match(/^p(\d\d)_(\d)/); return m ? MANY[+m[1] - 1][+m[2] - 1] : NAMES[k] || k; }, big = s => s[0].toUpperCase() + s.slice(1), base = k => k.replace(/^(p\d\d_\d)[sh]$/, '$1');
 const BACK = { threshold: '01', belt: '02', eater: '03', maw: '03', storm: '04', hollow: '05', forge: '06', garden: '07', temple: '08', hour: '08', hive: '09', cradle: '09', throat: '03', datavault: '10', vault: '10', reef: '11', graveyard: '12' };
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
-async function open() { const p = await browser.newPage({ viewport: { width: 1920, height: 1080 } }); p.setDefaultTimeout(150000); await p.goto('file://' + ROOT + 'game/index.html'); await p.waitForFunction(() => window.game?.fresh); await p.evaluate(() => { window.requestAnimationFrame = () => 0; }); return p; }
+async function open() { const p = await browser.newPage({ viewport: { width: 1920, height: 1080 } }); p.setDefaultTimeout(150000); await p.goto('file://' + ROOT + 'game/index.html#play'); await p.waitForFunction(() => window.game?.fresh); await p.evaluate(() => { window.requestAnimationFrame = () => 0; }); return p; }
 const back = n => { copyFileSync(`${ROOT}src/art/backdrops/${n}.webp`, `${OUT}img/back-${n}.webp`); return `img/back-${n}.webp`; };
 const stages = D.STAGES.filter(s => !s.lane);
 // Coloca la nave donde haya paredes y hueco a partes parecidas, para que se vea de todo.

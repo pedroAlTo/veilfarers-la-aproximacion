@@ -4,7 +4,7 @@ import { STAGE } from '../data/index.js';
 import { ENDS } from '../story/chapter-ends.js';
 import { JOURNAL, pagesOf } from '../story/after.js';
 import { CAST, TWINS, other } from '../story/cast.js';
-import { MADE } from '../story/credits.js';
+import { AUTHOR, MUSIC, SOURCES } from '../story/credits.js';
 import { reel, words } from '../rules/tale.js';
 import { warm, faceOf, nameOf, bust } from '../draw/comms.js';
 import { scene } from './arrival.js';
@@ -14,12 +14,13 @@ import { tr } from '../lang/index.js';
 // Seconds: how long the credits take (as long as the song), and how long a page stays for each letter, once it is written.
 export const AFTER_PACE = { credits: 246, hurry: 9, page: 34, base: 2.1, letter: .034, wait: 5, fade: .9 };
 const HUSH = { gap: 1.5, cut: 1.3, thud: 1 }, strike = t => t.replace(/~([^~]+)~/g, '$1');
-const BY = [[() => tr('Songs'), MADE.songs], [() => tr('Music'), MADE.music], [() => tr('Sounds'), MADE.sounds], [() => tr('Lettering'), MADE.lettering]];
+// The author's posts, as the trade names them. The first three are the ones they asked for; the rest, because their name goes in everything.
+const ROLES = () => [tr('Creative Director'), tr('Game Design Director'), tr('Narrative Director'), tr('Art Director'), tr('Programming'), tr('Sound Design')];
 export function createAfter(ui) {
   const con = createConsole(ui); let list = [], at = -1, done = null, t = 0, typed = 0, lines = [], hold = 0, y = 0, rush = 0; const now = () => list[at] || {}, $ = q => document.querySelector('.after ' + q), S = () => ui.g.tale;
   // Whoever has been met in this run, with the two of the ship first.
   const met = () => [...TWINS, 'synthetic', ...Object.keys(CAST).filter(w => !TWINS.includes(w) && !['synthetic', 'devourer'].includes(w) && (S().has(w) || w in S().ties))];
-  const roll = () => `<div class="roll"><img src="${ui.picture('logo.png')}" alt="VeilFarers"><h1>${tr('The Approach')}</h1><h2>${tr('Aboard')}</h2><ul>${met().map(w => `<li><i style="${bust(w, 'complicity')}"></i><b>${nameOf({ who: w }, S())}${TWINS.includes(w) ? ' Marrow' : ''}</b></li>`).join('')}</ul>${BY.map(([head, names]) => `<h2>${head()}</h2>${names.map(n => `<p>${n}</p>`).join('')}`).join('')}<h2>${tr('Thank you for playing')}</h2></div>`;
+  const block = (head, inside) => `<section><h2>${head}</h2>${inside}</section>`, roll = () => `<div class="roll"><img src="${ui.picture('logo.png')}" alt="VeilFarers"><h1>${tr('The Approach')}</h1>${ROLES().map(r => block(r, `<p>${AUTHOR}</p>`)).join('')}${block(tr('Aboard'), `<ul>${met().map(w => `<li><i style="${bust(w, 'complicity')}"></i><b>${nameOf({ who: w }, S())}${TWINS.includes(w) ? ' Marrow' : ''}</b></li>`).join('')}</ul>`)}${block(tr('Music'), MUSIC.map(([who, themes]) => `<div class="themes">${themes.map(n => `<p>${n}</p><p>${who}</p>`).join('')}</div>`).join(''))}<small>${tr('With recordings and typefaces by {list}', { list: SOURCES.join(' · ') })}</small>${block(tr('Thank you for playing'), '')}</div>`;
   function set() {
     const q = now(), shots = $('.shots'), leaf = $('.leaf'); if (!shots) return; t = 0; typed = 0; y = 0; rush = 0; $('.console').classList.add('hush'); con.clear();
     if (q.kind === 'page') { const p = q.page; if (!shots.lastChild || shots.dataset.of !== p.place) { shots.dataset.of = p.place; shots.insertAdjacentHTML('beforeend', `<div class="shot">${p.place ? scene(STAGE[p.place]) : ''}</div>`); while (shots.children.length > 2) shots.firstChild.remove(); } leaf.className = `leaf${p.who ? ' heart' : ''}${p.eyes ? ' eyes' : ''}`; leaf.innerHTML = `${p.eyes ? `<div class="gaze${p.text === '"Fine?"' ? ' near' : ''}"><i></i><i></i></div>` : ''}<div>${p.who ? `<i class="bust" style="${bust(p.who, p.mood)}"></i>` : ''}<small>${p.year ? tr('Year {n}', { n: p.year }) : '&nbsp;'}</small><p></p></div>`; leaf.text = strike(words(S(), p.text)); spell(leaf.querySelector('p'), leaf.text, 0); return; }

@@ -3,5 +3,6 @@ Canciones entregadas por el autor (0.71.0, 31-12-2026).
 louder-than-the-dark      Louder Than the Dark, inicio del juego
 harmony-in-dissonance     The Harmony in Dissonance, créditos finales
 
-Los dos archivos llevan la marca «made with suno». Suno concede el uso comercial según el plan con el que se generó cada canción:
-antes de vender el juego, comprobar que se hicieron con un plan de pago activo y guardar el justificante.
+Los dos archivos llevan la marca «made with suno» y son del 31-12-2026.
+El autor las hizo con el plan Pro de Suno, que incluye «Commercial use rights» (lo enseñó el 1-1-2027 con una captura de su suscripción).
+Guardar el recibo del plan de esas fechas: es el justificante si una tienda lo pide.

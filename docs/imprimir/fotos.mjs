@@ -4,7 +4,7 @@ import { createRequire } from 'node:module'; const { chromium } = createRequire(
 const OUT = process.argv[2].replace(/\/?$/, '/'); const [part, of] = process.argv[3].split('/').map(Number), only = process.argv[4]?.split(',');
 const TIMES = (process.argv[5] || '4,8,13,19,26,34').split(',').map(Number), tag = 's', level = +(process.argv[6] || 22);
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: 1600, height: 900 } }); p.on('pageerror', e => console.log('ERR', e.message.slice(0, 200)));
-await p.goto('http://localhost:5199/'); await p.waitForFunction(() => window.game?.fresh, null, { timeout: 60000 }); await p.mouse.click(3, 3);
+await p.goto('http://localhost:5199/#play'); await p.waitForFunction(() => window.game?.fresh, null, { timeout: 60000 }); await p.mouse.click(3, 3);
 const list = await p.evaluate(async () => { const T = await import('/src/rules/trial.js'); window.T = T; window.W = await import('/src/rules/weakness.js'); return T.RIVALS.filter(r => r.kind && !r.holds).concat(T.MIDDLES).map(r => ({ kind: r.kind, side: !!r.theme, mid: !!r.mid })); });
 for (const r of list.filter(r => only ? (only[0] === 'MID' ? r.mid : only.includes(r.kind)) : !r.mid).filter((_, i) => i % of === part)) {
   const t0 = Date.now();

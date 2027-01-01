@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.72.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.73.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con quince escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), 24 mid-bosses del autor repartidos por fases laterales y regiones (0.64.0), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 96 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), el modo historia completo (ocho capítulos, Hydros Prime y tres finales), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -32,7 +32,8 @@ No se cambian sin que lo pida.
 - **La ciudad del cielo y sus trenes (0.68.0):** los trenes que volaban sin raíl al fondo ahora se pueden chocar, «pero pasarán súper rápido y saldrá un aviso desde el lateral derecho»; los edificios, «el gráfico original, pero al 50 % del tamaño, para dar a la nave maniobra». Ver «El Cénit del autor».
 - **Cañones láser más pequeños, y también en las regiones (0.68.0):** «en la fase de la ciudad, y un poco en general, haz los cañones al 60 % del tamaño actual»; «mete estos cañones láser también en las fases de exploración, a partir de la segunda fase descubierta», allí «a un tamaño bastante más reducido, parecido a los que hay actualmente disparando». Ver «Los cañones láser».
 - **Encargado para más adelante (31-12): el desierto de cristal,** la última fase por rehacer (la de los cristales), con cristales que reflejan los disparos y un jefe de dos rostros. No hacer nada hasta que mande los dibujos; sí contar con ella en el guion. Todo, tal cual lo dijo, en `docs/propuestas/fase-desierto-de-cristal.md`.
-- **Dos canciones del autor (0.71.0):** *Louder Than the Dark* al inicio del juego y *The Harmony in Dissonance* en los créditos finales. Para vender el juego tienen que estar hechas con un plan de Suno que permita el uso comercial. Ver «El final de la historia».
+- **Dos canciones del autor (0.71.0):** *Louder Than the Dark* al inicio del juego y *The Harmony in Dissonance* en los créditos finales. Hechas con el plan Pro de Suno, que da derechos comerciales (lo enseñó el autor el 1-1). Ver «El final de la historia».
+- **Arranque y créditos (0.73.0, 1-1-2027):** «al ejecutar el juego, cuando empiece a sonar la música, que aparezca un fondo negro, luego el logo de Altor Games Studio Presenta, luego el logo de VeilFarers The Approach, y luego cargue el juego», con «fade in fade out de al menos 4 s». Y «en créditos, pon mi nombre para todo, excepto para la música, ahí pon cada tema a su autor». Ver «El arranque y los créditos».
 - **Golpear el corazón (0.66.2):** «cada golpe al corazón hace vibrar fuertemente toda la pantalla y escombros de carne y huesos caen del techo». Ver «La Garganta del autor».
 - **La piedra suena a piedra (0.66.2):** «las estalagmitas de piedra tienen el mismo sonido cristalino de las de hielo, tienen que sonar como piedra rompiéndose», con el sonido que mandó el autor. Solo el hielo y el cristal suenan a cristal.
 - **Suelo y techo de las fases laterales, un 40 % más pequeños (0.65.0):** «ahora mismo ocupan mucho; te lo pasé a alta resolución por si queremos usar algo como primer plano». Ver «Suelo y techo más pequeños».
@@ -379,6 +380,21 @@ Entre dos corrientes hay ahora un tramo en calma; unas se abren por el medio (`g
 - **Peces, pájaros y luciérnagas:** `src/draw/fauna.js`. **Lava y reflejos:** `src/draw/strip-light.js`.
 - **Solo en las fases laterales.** Las regiones normales de hielo, piedra, bosque y agua siguen como estaban.
 
+## El arranque y los créditos (0.73.0)
+
+**El arranque** (`src/intro/`): negro, el logo del estudio con *Presenta*, el de VeilFarers con *The Approach* y, al irse, la portada. `opening.js` es el orden y los tiempos (`OPENING`), sin tocar la página; `index.js`, lo que se ve y se pulsa; `src/styles/intro.css`, el aspecto.
+- **Tiempos:** 0,8 s de negro; cada logo entra en 2 s y se va en 2 s (estudio, 5,2 s en total; VeilFarers, 6,2). Van con la canción: VeilFarers entra con el piano (6,0 s) y la portada con la primera estrofa (12,8 s). Si se cambia la canción del menú, conviene volver a casarlos.
+- **Empieza con la música, como pidió.** Los navegadores no dejan sonar nada hasta que se pulsa algo, así que ahí primero sale, sobre negro, *Press any button* (decisión mía). En el programa de Windows arranca solo. Con la música apagada salen los logos sin esperar.
+- **Otra pulsación se lo salta** (tecla, clic, dedo o mando), y va a la portada en cuanto el juego está cargado. Lo que se pulsa durante el arranque no llega al juego.
+- **El juego se carga por detrás.** `scripts/build.mjs` pone esa carpeta y lo que necesita (idiomas, datos y sonido) delante de los dibujos; los fundidos los lleva el navegador por su cuenta y no dan tirones mientras se carga. Si al acabar los logos falta algo, se queda en negro con *Loading…*.
+- **El sonido lo crea el arranque** (`intro.audio`) y el juego lo hereda, así la canción no se corta.
+- **No sale si la dirección lleva `#`** (`#ui`, `#art`, `#play`). Los programas que abren el juego para hacer capturas usan `#play`.
+- **El logo:** `src/art/interface/altor.webp`, recortado del original del autor a su tamaño, centrado por las letras. Ocupa un tercio del alto, y el de VeilFarers algo menos del 40 % del ancho: «el logo hazlo más pequeño, no tiene que ser tan grande» (los dos, para que vayan a juego).
+
+**Los créditos** (`src/story/credits.js`, `src/screens/after.js`): el autor firma como en los libros, *Pedro Almagro Torrecillas*. Pidió salir «como director creativo, director de diseño de jugabilidad, director de storytelling (ajusta los puestos a los estándar de la industria)»: *Creative Director*, *Game Design Director* y *Narrative Director*. Como antes dijo «mi nombre para todo», firma también *Art Director*, *Programming* y *Sound Design* (`ROLES`). En la música, cada tema del juego con su autor: las dos canciones, suyas; los otros 21, de Joel Steudler. Las grabaciones y tipografías ajenas quedan en una línea pequeña al final (`SOURCES`; decisión mía: se quita vaciándola). Duran lo mismo, 246 s. Un tema nuevo tiene que ponerse ahí: lo vigila `tests/opening.test.js`.
+
+**Comprobado** con el juego terminado, abierto con doble clic: con el navegador pidiendo una pulsación y sin pedirla, el salto, los tiempos contra la canción, y los créditos enteros en español. **Sin comprobar:** de oído, en el programa de Windows y con un mando de verdad.
+
 ## El español de la historia, y la pantalla en blanco (0.72.0)
 
 **La historia se lee en español dentro del juego**, con todo lo demás. Los detalles, en «Idiomas». Medido en el navegador con el visor de verdad, a 1280 × 720: caben los 4 428 textos; el único que roza el borde llega igual de lejos en inglés. Las comillas de la ficha de Kai y Juno siguen al idioma (« »).
@@ -405,7 +421,7 @@ Tercera y última entrega de «Vamos a acabar la historia y meterla en el juego�
 - **Después de cualquiera** (`src/screens/after.js`): los años, una página por decisión; los corazones; los créditos con la canción (246 s; pulsar los acelera y Esc los salta); los dos viajeros; la nave del final (*Goshawk*, *Swift*, *Aeon*) y la última tarjeta.
 - **La escena extra de *The Captain's Order*** sale si los diecinueve se han despertado, contando todas las partidas (`woke_*` en los totales, `WOKEN` en `hangar.js`). **Solo para eso se usa:** que quien ya despertó siga despierto al empezar otra vuelta está apuntado y sin hacer.
 - **Dibujo** (`src/draw/tale-lasts.js`): naves y piezas que ya había; lo demás es luz.
-- **Decisiones mías, por mirar:** qué hace cada uno y cada cuánto, quién no contesta, los 5 s de la palanca, la duración de los créditos y sus nombres. **En los créditos no sale el autor, y así se queda:** «Sin nombre por ahora» (preguntado el 31-12). No volver a preguntarlo hasta que se prepare la venta.
+- **Decisiones mías, por mirar:** qué hace cada uno y cada cuánto, quién no contesta, los 5 s de la palanca, la duración de los créditos y sus nombres. El nombre del autor en los créditos, desde la 0.73.0.
 - **Pruebas:** `tests/story-8.test.js` (los tres finales, la lista, las ayudas, la calma, la palanca, las naves y las canciones). En el navegador, los sitios del 8 y de cada final, la llamada, la fila de caras, cinco ayudas y todo lo de después, también con un mando simulado en el juego terminado. **Sin probar:** una partida a mano, el ritmo y las canciones de oído dentro del juego.
 
 ## La historia, capítulos 5, 6 y 7 (0.70.0)

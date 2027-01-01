@@ -24,8 +24,10 @@
 <link rel="stylesheet" href="styles/scenes.css">
 <link rel="stylesheet" href="styles/story.css">
 <link rel="stylesheet" href="styles/tiers.css">
+<link rel="stylesheet" href="styles/intro.css">
 </head>
 <body>
+<div id="intro"><p class="wait">Loading…</p></div>
 <canvas id="stage" aria-label="Game screen"></canvas>
 <div id="hud" hidden>
   <div id="xp"><b></b></div>
@@ -52,6 +54,10 @@
 <main id="menu" class="title"><p style="margin:auto">Loading…</p></main>
 <script defer src="sonidos/config.js"></script>
 <script defer src="code/loader.js"></script>
+<script defer src="code/lang.js"></script>
+<script defer src="code/data.js"></script>
+<script defer src="code/sound.js"></script>
+<script defer src="code/intro.js"></script>
 <script defer src="art/backdrops/01-near.js"></script>
 <script defer src="art/backdrops/01.js"></script>
 <script defer src="art/backdrops/02-near.js"></script>
@@ -202,14 +208,11 @@
 <script defer src="art/icons.js"></script>
 <script defer src="art/badges.js"></script>
 <script defer src="art/sounds.js"></script>
-<script defer src="code/lang.js"></script>
-<script defer src="code/data.js"></script>
 <script defer src="code/story.js"></script>
 <script defer src="code/rules.js"></script>
 <script defer src="code/draw.js"></script>
 <script defer src="code/controls.js"></script>
 <script defer src="code/screens.js"></script>
-<script defer src="code/sound.js"></script>
 <script defer src="code/main.js"></script>
 </body>
 </html>

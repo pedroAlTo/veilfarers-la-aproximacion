@@ -8,7 +8,7 @@ import { resolve } from 'node:path';
 import { parseAst } from 'rollup/parseAst';
 const ROOT = resolve(import.meta.dirname, '..'), at = (...p) => resolve(ROOT, ...p), read = f => readFileSync(at(f), 'utf8');
 registerHooks({ load(url, context, next) { return url.endsWith('.json') ? { format: 'module', shortCircuit: true, source: 'export default ' + readFileSync(new URL(url), 'utf8') } : next(url, context); } });
-const files = dir => readdirSync(at('src', dir)).filter(f => f.endsWith('.js')).map(f => `src/${dir}/${f}`), CODE = ['src/main.js', ...['screens', 'draw', 'controls', 'rules', 'story', 'data'].flatMap(files)];
+const files = dir => readdirSync(at('src', dir)).filter(f => f.endsWith('.js')).map(f => `src/${dir}/${f}`), CODE = ['src/main.js', ...['intro', 'screens', 'draw', 'controls', 'rules', 'story', 'data'].flatMap(files)];
 // Only for the author: what they show stays in English, except what goes through `tr`.
 const OWN = ['src/screens/developer.js', 'src/screens/speed.js', 'src/screens/studio.js', 'src/draw/bench.js', 'src/rules/trial.js'];
 const CALLS = ['tr', 'stat', 'words'], children = n => Object.values(n).flatMap(v => Array.isArray(v) ? v : [v]).filter(v => v && typeof v.type === 'string');
@@ -36,7 +36,7 @@ export async function collect() {
 const TAGS = /<[^>]*>/g, LABELS = /(?:aria-label|title|alt|placeholder)="([^"]*)"/g, WORDY = /[A-Za-z]{2,}/, SENTENCE = /^[A-Z][a-z]+(?:[ ,.'’-]+[A-Za-z0-9\u0001]+)*[.?!…]?$|[a-z]{2,} [a-z]{2,}/;
 const CODEY = /^[\d\s.,-]*(?:px|deg|ms|rad|scale|translate|rotate|rgba?|linear-gradient|blur|brightness|normal|italic)|^[.#[]|[{};=]|\)$|^\w+[-_]\w+|^\d+ \d+px|^(?:M|m)?-?\d/;
 // Not to be translated: keys, what is printed on a gamepad, names of people, and words that are never seen.
-const KEPT = new Set(['Escape', 'Tab', 'Enter', 'Space', 'Arrow', 'View', 'Menu', 'Create', 'Options', 'Gamepad', 'As', 'up up down down left right left right', 'Mk', 'Marrow', 'VeilFarers', 'tree" data-roll']);
+const KEPT = new Set(['Escape', 'Tab', 'Enter', 'Space', 'Arrow', 'View', 'Menu', 'Create', 'Options', 'Gamepad', 'As', 'up up down down left right left right', 'Mk', 'Marrow', 'VeilFarers', 'Altor Games Studio', 'Shift', 'Control', 'Alt', 'Meta', 'tree" data-roll']);
 export function looseIn(source, name = '') {
   const out = [], add = (n, t) => out.push(`${name}:${source.slice(0, n.start).split('\n').length} ${t.replaceAll('\u0001', '…').trim().slice(0, 90)}`);
   const judge = (n, text) => {

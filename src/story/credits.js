@@ -1,7 +1,9 @@
-// Who made what is heard and read in the game. Names are not translated.
-export const MADE = {
-  songs: ['Louder Than the Dark', 'The Harmony in Dissonance'],
-  music: ['Joel Steudler', 'Sci-Fi Action · Epic Adventure'],
-  sounds: ['Kenney', '344 Audio', 'dragon-studio', 'floraphonic', 'freesound_community', 'lumora_studios', 'pwlpl', 'ribhavagrawal', 'soundreality', 'universfield', 'yodguard'],
-  lettering: ['Cinzel', 'Michroma', 'Smooch Sans'],
-};
+// Who made the game, for the credits. Names are not translated.
+// The author's name goes in everything but the music, where each theme goes with whoever wrote it (as the author asked, 1-1-2027). It is written as in the books.
+export const AUTHOR = 'Pedro Almagro Torrecillas';
+export const MUSIC = [
+  [AUTHOR, ['Louder Than the Dark', 'The Harmony in Dissonance']],
+  ['Joel Steudler', ['Adventurama', 'Alien Abduction', 'Alien Ice', 'Android Army', 'Assault and Battery', 'Awakening', 'Brawler', 'Critical Conditions', 'Cybernetic Organism', 'Darkest Dawn', 'Flight Risk', 'Gridwalker', 'Guerrilla Warfare', 'High Seas Mutiny', 'Meteor Storm', 'Monster Slayer', 'Red Alert', 'Robot Invasion', 'Scourge', 'Thunderhead', 'Unimatrix Zero']],
+];
+// Recordings and letters of others that the game uses: a line in small letters, at the end.
+export const SOURCES = ['Kenney', '344 Audio', 'dragon-studio', 'floraphonic', 'freesound_community', 'lumora_studios', 'pwlpl', 'ribhavagrawal', 'soundreality', 'universfield', 'yodguard', 'Cinzel', 'Michroma', 'Smooch Sans'];

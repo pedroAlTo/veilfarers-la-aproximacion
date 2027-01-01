@@ -10,6 +10,8 @@ define(['exports', './data'], (function (exports, data) { 'use strict';
     function put(id, fade, from = 0, v = 0) { const d = { id, el: get(id), v, to: 1, rate: 1 / Math.max(.05, fade), ring: false }; if (d.el.currentTime !== from) d.el.currentTime = from; volume(d); decks.push(d); if (!held) play(d); return d; }
     return {
       get now() { return decks.map(d => ({ id: d.id, v: d.v, to: d.to, ring: d.ring, at: d.el.currentTime })); },
+      // The browser does not let it sound until something is pressed.
+      get refused() { return decks.some(d => d.stuck); },
       start() { on = true; for (const d of decks) if (d.stuck) { d.stuck = false; if (!held) play(d); } }, level(v) { loud = v; decks.forEach(volume); },
       hold(v) { if (v === held) return; held = v; for (const d of decks) if (v) d.el.pause(); else play(d); },
       // Leaves a file ready, so that it starts on time.
