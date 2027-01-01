@@ -1,16 +1,16 @@
 // The connector of the honeycomb stage (and, in other colours, of the flesh and the lava ones), with the author's pieces and in the order of the author's layers, from back to front:
 // the dark back of the spike, the dome, the balls, the first link, the root, each further link over the one before, and the spike. Rules in rules/lane-stalks.js.
 import { STALK, STALK_PIECES as P } from '../data/index.js';
-import { bringAll } from './pictures.js';
+import { lent } from './pictures.js';
 import { joints, limbs } from '../rules/lane-stalks.js';
 const SKINS = { amber: { file: 'giants/stalk', lamp: [1.7, 1, .3], c: ['#ff8a1c', '#ffc04a', '#a85a1e', '#5b3a52'] }, flesh: { file: 'giants/stalk-flesh', lamp: [1.5, .5, .4], c: ['#c81e2e', '#ff7a6a', '#8a1420', '#e8c89a'] }, lava: { file: 'giants/stalk-lava', lamp: [2, .8, .2], c: ['#ff5a0a', '#ffd060', '#3a2a28', '#6a4a40'] } };
 export function createStalkShow({ A, Nn, E, energy, lamp, puff, X, Y }) {
-  let pics = null, asked = '', skin = SKINS.amber; const LAYERS = [[A, 'a'], [Nn, 'n'], [E, 'e']]; const fetch = file => { asked = file; pics = null; bringAll(file).then(p => { if (asked === file) pics = p; }, e => { asked = ''; console.error(e); }); };
+  let pics = null, skin = SKINS.amber; const LAYERS = [[A, 'a'], [Nn, 'n'], [E, 'e']], sets = {};
   // One piece, on the point it turns on. `lit`: how much it shines when something hits it.
   const piece = (id, x, y, a, lit, z = 1) => { const q = P[id]; for (const [c, l] of LAYERS) { c.save(); c.translate(x, y); if (a) c.rotate(a); if (z !== 1) c.scale(z, z); c.drawImage(pics[id][l], -q.at[0], -q.at[1]); if (lit > 0 && l === 'e') { c.globalAlpha = lit; c.globalCompositeOperation = 'lighter'; c.drawImage(pics[id].a, -q.at[0], -q.at[1]); } c.restore(); } };
   return {
     // Brought when the stage begins, so that it is ready before the first one comes.
-    ready(art) { skin = SKINS[STALK.skins[art]] || SKINS.amber; if (asked !== skin.file) fetch(skin.file); return !!pics; },
+    ready(art) { skin = SKINS[STALK.skins[art]] || SKINS.amber; pics = (sets[skin.file] ||= lent(skin.file))(); return !!pics; },
     draw(f, time) {
       if (!pics || !f.bend) return; const all = joints(f), n = f.links, k = f.k, lit = f.flash > 0 ? .6 : 0, at = i => [all[i][0] / k, all[i][1] / k, all[i][2]], grown = i => i === n - 1 ? .35 + .65 * f.fresh : 1, [sx, sy, sa] = at(n);
       for (const [c] of LAYERS) { c.save(); c.imageSmoothingQuality = 'high'; c.translate(X(f.x0), Y(f.y0)); c.scale(-k * (f.face || 1), k * f.side); }

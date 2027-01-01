@@ -1,11 +1,11 @@
 // The inside of the hangar of the Iron Goliath. From back to front: its far wall, the doors, the reactor on its mount; then the ship, the fighters and the shots, drawn by view.js; then its ceiling and its floor.
 // All of it is the author's, put together by scripts/hangar.py; here there is only light.
 import { HANGAR as B, DEN } from '../data/index.js';
-import { bringAll } from './pictures.js';
+import { lent } from './pictures.js';
 import { mirrored } from './belly-show.js';
 const [W, H] = DEN.size, K = .5;
 export function createHangarShow({ A, Nn, E, energy, lamp, puff, X, Y }) {
-  let pics = null, asked = false; const LAYERS = [[A, 'a'], [Nn, 'n'], [E, 'e']], get = () => { if (!asked) { asked = true; bringAll('giants/hangar').then(p => { pics = p; }, e => { console.error(e); asked = false; }); } return pics; };
+  let pics = null; const brings = lent('giants/hangar'), LAYERS = [[A, 'a'], [Nn, 'n'], [E, 'e']], get = () => pics = brings();
   const put = (key, x, y, { a = 0, z = 1, flip = 1, glow = 0 } = {}) => { const q = pics[key], w = q.a.width * K * z, h = q.a.height * K * z; for (const [c, l] of LAYERS) { c.save(); c.translate(x, y); c.rotate(a); c.scale(1, flip); c.imageSmoothingQuality = 'high'; c.drawImage(q[l], -w / 2, -h / 2, w, h); if (glow && l === 'e') { c.globalCompositeOperation = 'lighter'; c.globalAlpha = glow; c.drawImage(q.a, -w / 2, -h / 2, w, h); } c.restore(); } };
   return {
     warm: get, get ready() { return !!get(); },

@@ -1,4 +1,4 @@
-# Veilfarers Survivors: The Approach (0.76)
+# Veilfarers Survivors: The Approach (0.77)
 
 Juego de naves en 2D con exploración y mejoras al estilo de *Vampire Survivors*. Se juega en local. **El juego está en inglés y en español**, con la historia incluida; se cambia en la portada. Está previsto que salga también en polaco, alemán, francés y japonés. Esta documentación, en español.
 
@@ -54,6 +54,7 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 - **Arma propia.** El arma con la que sale cada nave llega al nivel 20. Desde el 10 suma un efecto que depende del arma y del color de la nave, cada vez más fuerte.
 - **Evoluciones.** Dos piezas a nivel 10 (módulos o armas) dan una evolución, que se suma a ellas y llega al nivel 20; desde el 10 sirve para otra. Un arma a nivel 10 evoluciona si llevas su módulo. Hay más armas al superar más de 3, 6 y 10 pantallas sin morir. El campo del Velo debilita los disparos que te dan y, con la armadura, llega a apagarlos.
 - **La nave también crece.** De salida, la corriente vuela a 108 en el mapa y a 116 en la fase lateral. Con cada nivel: +2 de casco y un 1 % de velocidad, ataque y resistencia. En el taller, *Rising Damage*, *Rising Speed* y *Rising Resistance* lo suben al 2 y al 3 % por nivel.
+- **Pantalla llena.** Con muchos disparos tuyos a la vez se dibujan enteros 40 y los demás son puntos de luz que hacen el mismo daño; los cristales de experiencia se juntan en otros más gordos que valen lo mismo. Los disparos enemigos se ven siempre. **F3** enseña a qué velocidad va el juego.
 - **Volver a la pantalla principal.** Todas las pantallas llevan el botón *Main screen*. A mitad de una partida pide confirmación y se conserva lo ganado; la historia queda guardada donde estaba.
 - **Cofre diamante.** Un 0,5 % de los cofres: cinco opciones y el doble de probabilidad de calidad alta.
 - **Taller (*Workshop*).** Los núcleos que sueltan élites, jefes y misiones se cambian por mejoras permanentes.

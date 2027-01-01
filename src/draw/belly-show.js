@@ -1,7 +1,7 @@
 // The inside of The Trench. From back to front: the hollow, what holds the organ and the organ, the glands and their drops; then the ship and its shots, drawn by view.js; then the walls, which hide where everything hangs from.
 // The acid is light and lens, not a picture: it is made in draw/acid.js over the finished scene. The pictures are the author's, at their own size.
 import { BELLY } from '../data/index.js';
-import { bringAll } from './pictures.js';
+import { lent } from './pictures.js';
 import { roofAt, floorAt, acidAt } from '../rules/belly.js';
 const K = BELLY.k, W = BELLY.size[0] * K, H = BELLY.size[1] * K, AT = [50 * K, 15 * K]; // where the hollow goes in the picture (scripts/belly.py)
 export const INSIDE = [W, H, 1 / K];
@@ -9,8 +9,8 @@ export const INSIDE = [W, H, 1 / K];
 export function mirrored(layers, pic, x, y, w, h, wide, tall) { for (const [c, l] of layers) for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const u = x + i * w, v = y + j * h; if (u > wide || v > tall || u + w < 0 || v + h < 0) continue; c.save(); c.translate(i ? 2 * (i > 0 ? x + w : x) : 0, j ? 2 * (j > 0 ? y + h : y) : 0); c.scale(i ? -1 : 1, j ? -1 : 1); c.drawImage(pic[l], x, y, w, h); c.restore(); } }
 export function createBellyShow({ A, Nn, E, energy, line, lamp, puff, X, Y }) {
   // The back wall is painted for the dark: here it has the light of the organ and of the acid.
-  let deep = null, pics = null, asked = false, glass = null; const LAYERS = [[A, 'a'], [Nn, 'n'], [E, 'e']];
-  const get = () => { if (!asked) { asked = true; bringAll('giants/belly').then(p => { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const k = c.getContext('2d'); k.drawImage(p.walls.a, 0, 0, 1024, 512); k.globalCompositeOperation = 'source-in'; k.fillStyle = '#fff'; k.fillRect(0, 0, 1024, 512); k.globalCompositeOperation = 'destination-over'; k.fillStyle = '#000'; k.fillRect(0, 0, 1024, 512); glass = c; deep = document.createElement('canvas'); deep.width = p.cavity.a.width; deep.height = p.cavity.a.height; const d = deep.getContext('2d'); d.drawImage(p.cavity.a, 0, 0); d.globalCompositeOperation = 'color-dodge'; d.fillStyle = '#7a7278'; d.fillRect(0, 0, deep.width, deep.height); d.globalCompositeOperation = 'destination-in'; d.drawImage(p.cavity.a, 0, 0); pics = p; }, e => { console.error(e); asked = false; }); } return pics; };
+  let pics = null; const LAYERS = [[A, 'a'], [Nn, 'n'], [E, 'e']];
+  const brings = lent('giants/belly', p => { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const k = c.getContext('2d'); k.drawImage(p.walls.a, 0, 0, 1024, 512); k.globalCompositeOperation = 'source-in'; k.fillStyle = '#fff'; k.fillRect(0, 0, 1024, 512); k.globalCompositeOperation = 'destination-over'; k.fillStyle = '#000'; k.fillRect(0, 0, 1024, 512); const deep = document.createElement('canvas'); deep.width = p.cavity.a.width; deep.height = p.cavity.a.height; const d = deep.getContext('2d'); d.drawImage(p.cavity.a, 0, 0); d.globalCompositeOperation = 'color-dodge'; d.fillStyle = '#7a7278'; d.fillRect(0, 0, deep.width, deep.height); d.globalCompositeOperation = 'destination-in'; d.drawImage(p.cavity.a, 0, 0); return { ...p, deep, glass: c }; }), get = () => pics = brings();
   // A piece: where its pivot goes, how wide it is, which part of it is the pivot, its turn.
   function put(key, x, y, w, ax, ay, a = 0, { alpha = 1, h, glow = 0, only } = {}) { const q = pics[key], high = h ?? q.a.height * w / q.a.width; for (const [c, l] of LAYERS) { if (only && l !== only) continue; c.save(); c.globalAlpha = alpha; c.translate(x, y); c.rotate(a); c.imageSmoothingQuality = 'high'; c.drawImage(q[l], -w * ax, -high * ay, w, high); if (glow && l === 'e') { c.globalCompositeOperation = 'lighter'; c.globalAlpha = glow; c.drawImage(q.a, -w * ax, -high * ay, w, high); } c.restore(); } }
   // A curtain of acid: first the lines where its rays will be, and then the rays, from wall to wall.
@@ -24,9 +24,9 @@ export function createBellyShow({ A, Nn, E, energy, line, lamp, puff, X, Y }) {
     }
   }
   return {
-    warm: get, get ready() { return !!get(); }, get mask() { return glass; },
+    warm: get, get ready() { return !!get(); }, get mask() { return pics?.glass; },
     back(b, time, moving) {
-      const x = X(b.x), y = Y(b.y), q = pics.cavity; A.fillStyle = '#08030b'; A.fillRect(0, 0, A.canvas.width, A.canvas.height); A.drawImage(deep, x + AT[0], y + AT[1], q.a.width * K, q.a.height * K);
+      const x = X(b.x), y = Y(b.y), q = pics.cavity; A.fillStyle = '#08030b'; A.fillRect(0, 0, A.canvas.width, A.canvas.height); A.drawImage(pics.deep, x + AT[0], y + AT[1], q.a.width * K, q.a.height * K);
       const [ax, ay] = b.at.map(v => v * K), out = b.s === 'spit' ? Math.min(1, b.out / 1.2) : 0, hot = Math.max(0, b.foe.flash) / .08, beat = 1 + .025 * Math.sin(time * 5) + .035 * Math.min(1, hot), far = b.len - out * 52, wane = b.size * beat, slack = wane * (1 + (1 - b.size) * .22), cord = far - 96.3 * slack, wide = 19 * b.size; // empty, it hangs longer than wide
       // Its organ hangs from a cord, and the cord from a support that the wall hides.
       const ox = x + ax + far * Math.sin(b.a), oy = y + ay + far * Math.cos(b.a);
@@ -49,7 +49,7 @@ export function createBellyShow({ A, Nn, E, energy, line, lamp, puff, X, Y }) {
     // What the pass of the acid needs. `X0`, `Y0`: corner of the screen in the world.
     acid(b, X0, Y0, wide, tall) {
       let l = 45, r = 908; const y = b.level, inside = v => roofAt(v) < y && y < floorAt(v); while (l < 900 && !inside(l)) l += 4; while (r > l && !inside(r)) r -= 4;
-      return { mask: glass, view: [X0 - b.x, Y0 - b.y, wide, tall], level: y, t: b.t, span: [l, r], rip: b.ripples.filter(q => q.wet).slice(-10).map(q => [q.x, q.t, 1]), lamp: [b.foe.x - b.x, b.foe.y - b.y, b.s === 'in' ? 1 : .3] };
+      return { mask: pics.glass, view: [X0 - b.x, Y0 - b.y, wide, tall], level: y, t: b.t, span: [l, r], rip: b.ripples.filter(q => q.wet).slice(-10).map(q => [q.x, q.t, 1]), lamp: [b.foe.x - b.x, b.foe.y - b.y, b.s === 'in' ? 1 : .3] };
     },
   };
 }

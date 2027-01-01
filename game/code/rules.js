@@ -3356,7 +3356,7 @@ define(['exports', './data', './story', './lang'], (function (exports, data, sto
     if (f.venom > 0) { const v = g.weapons.venom && g.weapons.venom >= data.MAX_LEVEL; if (v && !g.fused.plague) { const o = closest(g, f.x, f.y, 90, new Set([f])); if (o) poison(g, o, Math.max(1, Math.round(f.venom / 2)), 5, f.toxin); } if ((r = rank(g, 'pandemic')) && count$1(g, q => q.k === 'wave') < 12) wave(g, { id: 'poison', look: 'venom', tone: 'green', x: f.x, y: f.y, reach: r.reach, dmg: r.dmg, life: .4, quiet: true, then: (o, { stacks }) => poison(g, o, stacks, 1e4, 4), stacks: r.stacks }); }
     if (f.burn > 0 && (r = rank(g, 'wildfire')) && count$1(g, q => q.k === 'wave') < 12) { wave(g, { id: 'burn', look: 'fire', tone: 'orange', x: f.x, y: f.y, reach: r.reach, dmg: r.dmg, life: .35, quiet: true, then: o => ignite(g, o, 2, 8) }); k.hot = g.time + 3; k.fed = Math.min(1, k.fed + .04); }
     if (id === 'torpedo' && (r = rank(g, 'reaction')) && g.rng() < r.odds) burst(g, f.x, f.y, r.blast, 60, 'torpedo');
-    if (id === 'dark' && (r = rank(g, 'harvest')) && g.rng() < r.odds) { shard(g, f.x, f.y, info.xp); g.shards.at(-1).dark = true; }
+    if (id === 'dark' && (r = rank(g, 'harvest')) && g.rng() < r.odds) shard(g, f.x, f.y, info.xp, true);
     if (g.weapons.dyingstar && g.evolved.dyingstar && id === 'dyingstar') heal$2(g, .5);
     for (const q of g.fx) if (q.grow && q.look === 'acid' && q.r < 90 && near(f, q.x, q.y, q.r)) { q.r += 5; q.life += .25; break; }
     if (rank(g, 'carnival')) k.whirl = Math.min(1, (k.whirl || 0) + .03); if (g.time < (k.devour || 0)) heal$2(g, .4); else if ((r = rank(g, 'protocol')) && ++k.meals >= r.need) { k.meals = 0; k.devour = g.time + r.life * amp(g, 'duration'); emit(g, 'flare', { x: g.player.x, y: g.player.y }); }
@@ -3389,8 +3389,8 @@ define(['exports', './data', './story', './lang'], (function (exports, data, sto
     if ((r = rank(g, 'supernova')) && k.suns.length) { for (const q of k.suns) q.out = r.back; const x = p.x + p.dir * 120, y = p.y; blast(g, x, y, r.blast, r.dmg, 'suns'); inside$2(g, x, y, r.blast, f => ignite(g, f, 3, 16)); emit(g, 'collapse', { x, y }); }
   }
   kinds.sweep = (g, q, dt) => { if ((q.beat = (q.beat ?? 0) - dt) > 0) return; q.beat = .05; const p = g.player, a = q.t / q.life * TAU$3; for (const b of [a, a + Math.PI]) ray$1(g, { x: p.x, y: p.y, a: b, len: g.view.w * 1.2, w: 14, dmg: q.dmg * .5, id: 'laser', tone: 'gold', life: .1, through: true, quiet: true }); };
-  function onCrystal(g, q) {
-    const p = g.player, k = g.kit, s = stats(g); let r; if (q.dark) openDark(g, p, 1); if ((r = rank(g, 'maelstrom'))) k.swell = Math.min(r.most, (k.swell || 0) + .02);
+  function onCrystal(g, dark) {
+    const p = g.player, k = g.kit, s = stats(g); let r; if (dark) openDark(g, p, 1); if ((r = rank(g, 'maelstrom'))) k.swell = Math.min(r.most, (k.swell || 0) + .02);
     if ((r = rank(g, 'reactor')) && ++k.crystals >= r.need) { k.crystals = 0; heal$2(g, s.hull * r.heal); wave(g, { id: 'pulse', look: 'sound', tone: 'green', reach: Math.hypot(g.view.w, g.view.h), dmg: r.dmg, life: .6, with: p, quiet: true }); }
     if ((r = rank(g, 'voyage')) && g.run > 60) { if (p.charges < s.charges) mendShield(g, r.charge * 4 / s.recharge); else heal$2(g, r.heal); }
   }
@@ -4590,7 +4590,7 @@ define(['exports', './data', './story', './lang'], (function (exports, data, sto
       scent: g.beast && !g.beast.gone ? { hp: g.beast.hp, t: g.beast.t, crack: g.beast.crack, wait: AGAIN } : g.scent,
       place: {
         cells, open: w.doors.filter(d => d.region === leg && (d.open || d.seal)).map(d => d.id), rooms: w.secrets.filter(s => s.region === leg).map(s => [s.rooms.filter(q => q.open).length, s.rooms.map(q => +!!q.sounded)]), whole: [...w.blind.keys()], foes: g.foes.filter(f => f.nth != null && !f.gone).map(f => f.nth),
-        items: [...g.items.filter(o => !own(o) && !o.gone), ...L.items], shards: g.shards.map(q => [round(q.x), round(q.y), round(q.value)]), places: L.places, portals: L.portals, hauler: L.hauler,
+        items: [...g.items.filter(o => !own(o) && !o.gone), ...L.items], shards: g.shards.map(q => [round(q.x), round(q.y), round(q.value), ...q.n > 1 || q.dark ? [q.n || 1, q.dark || 0] : []]), places: L.places, portals: L.portals, hauler: L.hauler,
       },
     });
   }
@@ -4601,7 +4601,7 @@ define(['exports', './data', './story', './lang'], (function (exports, data, sto
     for (let k = 0; k < P.cells.length; k += 2) w.tiles[Math.floor(P.cells[k] / REGION_W) * MAP_W + X0 + P.cells[k] % REGION_W] = P.cells[k + 1];
     for (const d of w.doors) if (d.region === leg && P.open.includes(d.id)) { d.open = false; unlock(w, d); d.u = 1; }
     for (const i of w.hp.keys()) if (w.tiles[i] !== CRACKED && w.tiles[i] !== PANEL) w.hp.delete(i); const whole = new Set(P.whole); for (const i of w.blind.keys()) if (!whole.has(i)) w.blind.delete(i); w.version++;
-    g.secretTotal = q.flown.secretTotal; g.foes = g.foes.filter(f => P.foes.includes(f.nth)); g.items = P.items; g.shards = P.shards.map(([x, y, value]) => ({ x, y, value, t: 2, vx: 0, vy: 0 }));
+    g.secretTotal = q.flown.secretTotal; g.foes = g.foes.filter(f => P.foes.includes(f.nth)); g.items = P.items; g.shards = P.shards.map(([x, y, value, n = 1, dark = 0]) => ({ x, y, value, n, dark, t: 2, vx: 0, vy: 0 }));
     Object.assign(p, { x: q.at.x, y: q.at.y, dir: q.at.dir, hull: Math.min(p.hull, q.at.hull ?? 1e9), charges: Math.min(p.charges, q.at.charges ?? 1e9), inv: 2 }); g.leaf = null;
   }
 
@@ -5472,7 +5472,12 @@ define(['exports', './data', './story', './lang'], (function (exports, data, sto
     if (f.gone) return; if (g.lane) { struck(g, f, amount, id); return; } if (f.kind === 'keeper') { if (g.rng() < .15) emit(g, 'block', { x: f.x, y: f.y }); return; } if (f.shut) { if (g.rng() < .3) emit(g, 'block', { x: f.x, y: f.y }); return; } if (f.asleep) f.asleep = false; if (isRig(f)) { if (g.blow) f.struck = { x: g.blow.x, y: g.blow.y, at: g.blow }; return; } if (data.FOES[f.kind].mid) amount *= felt(f, g.blow); if (f.dull) { amount *= f.dull; if (g.rng() < .3) emit(g, 'block', { x: f.x, y: f.y }); } if (f.shy || f.closed) { if (g.blow) f.struck = true; if (f.closed && g.rng() < .3) emit(g, 'block', { x: f.x, y: f.y }); return; } if (data.FOES[f.kind].spot && !(f.frozen > 0) && !['nova', 'debt', 'dark'].includes(id)) { if (guarded(f, g.blow || g.player)) { if (g.rng() < .25) emit(g, 'block', { x: f.x, y: f.y }); return; } amount *= 2; } const got = data.FOES[f.kind].boss ? soak(g, f) : 1; if (!got) { const q = g.blow || g.player; f.parry = (f.parry || 0) + 1; f.struck = { x: q.x, y: q.y, at: q }; g.rng(); return; } amount *= got * weigh(g, f, id) * sharp(g, f) * aimed$1(g, f) * aimed(g, f) * first(g, f); const s = stats(g), info = data.FOES[f.kind], crit = g.rng() < s.crit, d = amount * s.damage * (g.ship === 'ironbore' && (info.elite || info.boss) || g.ship === 'mantis' && near(f, g.player.x, g.player.y, 130) ? g.ship === 'mantis' ? 1.3 : 1.25 : 1) * (1 + data.POWER * (g.power[id] || 0)) * (crit ? s.critical : 1) * (f.core ? 1.25 : 1) * (f.kind === 'devourer' ? crack(g, f, crit, id) : 1) * (.9 + g.rng() * .2); if (f.debt != null && id !== 'debt') { f.debt += d / s.damage; f.flash = .05; return; } f.hp = info.boss ? Math.max(Math.min(f.hp, floorOf(f)), f.hp - d) : f.hp - d; f.flash = .08; if (crit && g.ship === 'crane') g.hope = Math.min(HOPE_MAX, g.hope + .4); if (g.ship === 'cryos' && !info.lone && g.rng() < .2) f.slow = Math.max(f.slow, .9); if (g.ship === 'leviatan' && f.hp < f.maxHp * .2 && !info.elite && !info.boss && !info.fixed && !info.lone) f.hp = 0;
     if (!quiet || crit) emit(g, 'number', { x: f.x, y: f.y - data.FOES[f.kind].r, value: Math.round(d), crit }); if (crit && id !== 'dark') openDark(g, f); sting$1(g, f, crit); sting(g, f); if (f.hp <= 0) destroy(g, f, id); given(g, f, id, crit, amount);
   }
-  function shard(g, x, y, value) { if (g.shards.length > 420) { g.shards[Math.floor(g.rng() * g.shards.length)].value += value; return; } if (!solidAt(g.world, x, y)) g.shards.push({ x, y, value, t: 0, vx: (g.rng() - .5) * 40, vy: (g.rng() - .5) * 40 }); else g.shards.push({ x, y, value, t: 0, vx: 0, vy: 0, pulled: true }); }
+  // With many crystals about, a new one joins the nearest: a fatter one, that is worth what both were and counts as as many as it holds (`n`). Nothing is lost.
+  const GEMS = { many: 120, near: 90, full: 240 };
+  function shard(g, x, y, value, dark) {
+    if (g.shards.length >= GEMS.many) { let best = null, far = g.shards.length < GEMS.full ? GEMS.near ** 2 : Infinity; for (const q of g.shards) { const d = (q.x - x) ** 2 + (q.y - y) ** 2; if (d < far && !q.pulled && !q.gone) { far = d; best = q; } } if (best) { best.value += value; best.n = (best.n || 1) + 1; if (dark) best.dark = (best.dark || 0) + 1; best.t = Math.min(best.t, 1.2); return; } }
+    const q = { x, y, value, t: 0, vx: 0, vy: 0 }; if (dark) q.dark = 1; if (solidAt(g.world, x, y)) q.pulled = true; else { q.vx = (g.rng() - .5) * 40; q.vy = (g.rng() - .5) * 40; } g.shards.push(q);
+  }
   // A boss in pieces falls when its rule says so.
   const fell = (g, f) => destroy(g, f, 'rig');
   function destroy(g, f, id) {
@@ -5723,7 +5728,7 @@ define(['exports', './data', './story', './lang'], (function (exports, data, sto
     if (s.sweep && (g.sweep -= dt) <= 0) { g.sweep = s.sweep; let n = 0; for (const q of g.shards) if (!q.pulled && Math.abs(q.x - p.x) < g.view.w && Math.abs(q.y - p.y) < g.view.h) { q.pulled = true; n++; } if (n) emit(g, 'sweep', { x: p.x, y: p.y }); }
     for (const q of g.shards) {
       q.t += dt; const dx = p.x - q.x, dy = p.y - q.y, d = Math.hypot(dx, dy) || 1; if (d < s.reach || q.pulled) { q.pulled = true; q.v = Math.min(520, (q.v || 60) + 700 * dt); q.x += dx / d * q.v * dt; q.y += dy / d * q.v * dt; } else if (q.t < 1.2) { q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= .93; q.vy *= .93; } else if (q.t > 60 && d > 700) q.gone = true;
-      if (d < 13) { q.gone = true; g.xp += q.value * s.learn * (g.fever > 0 ? 2 : 1); emit(g, 'xp'); gather$1(g); onCrystal(g, q); while (g.xp >= needFor(g.level)) { g.xp -= needFor(g.level); g.level++; g.pending.push('level'); mend(g, (g.ship === 'seraph' ? 20 : 6)); } }
+      if (d < 13) { q.gone = true; g.xp += q.value * s.learn * (g.fever > 0 ? 2 : 1); emit(g, 'xp'); for (let i = 0; i < (q.n || 1); i++) { gather$1(g); onCrystal(g, i < q.dark); } while (g.xp >= needFor(g.level)) { g.xp -= needFor(g.level); g.level++; g.pending.push('level'); mend(g, (g.ship === 'seraph' ? 20 : 6)); } }
     }
     for (const o of g.items) {
       o.t += dt; const dx = p.x - o.x, dy = p.y - o.y, d = Math.hypot(dx, dy) || 1; if (missionItem(g, o, dt) || doorItem(g, o, dt)) continue; if (o.kind === 'hulk' && !o.heard && o.shown == null && d < 520 && g.stay > 5) { o.heard = true; emit(g, 'signal', { x: o.x, y: o.y }); }

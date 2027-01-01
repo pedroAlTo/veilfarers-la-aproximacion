@@ -5,6 +5,7 @@ import { tall } from '../rules/zenith.js';
 import { nose } from '../rules/lane-trains.js';
 import { LANE_X, TILE, MID } from '../rules/world.js';
 import { canvas, GLOWS } from './pictures.js';
+import { empty, free } from './shelf.js';
 const L0 = LANE_X * TILE, TOP = (MID - LANE.half) * TILE, HIGH = LANE.half * TILE * 2, K = C.k, F = C.far, WIDE = C.step * K, TAU = 6.2832, { sin, cos, min, max, floor, ceil, round, abs } = Math, mod = (v, n) => (v % n + n) % n, sat = v => max(0, min(1, v));
 // The air over each backdrop, from top to bottom, and the haze between the city that is far and the one that is near.
 const AIR = { bahia: ['rgba(7,36,65,.045)', 'rgba(17,44,74,.32)'], transbordo: ['rgba(6,23,48,.58)', 'rgba(7,29,55,.54)'], centro: ['rgba(7,36,65,.045)', 'rgba(26,35,75,.32)'] }, LOW = 'rgba(9,24,52,.56)', HAZE = [[0, 'rgba(6,23,47,.04)'], [.26, 'rgba(18,45,73,.27)'], [.5, 'rgba(13,37,58,.2)'], [1, 'rgba(6,26,52,.6)']], MIST = { bahia: 'rgba(23,58,87,.23)', centro: 'rgba(25,41,75,.22)' };
@@ -96,10 +97,12 @@ export function createZenith({ A, Nn, E, lamp, puff, window: window_, scale }) {
   let deck = null; const D = Z.deck, STEP = D.w * K, RIM = (C.deep - D.y) * K;
   function deckOf(P) { if (deck?.of === P && deck.R === R) return deck; const i = P.bare[D.n], w = round(STEP * R), h = ceil(RIM * R), pic = f => { const c = canvas(w, h), k = c.getContext('2d'), all = () => { k.setTransform(1, 0, 0, 1, 0, 0); k.imageSmoothingQuality = 'high'; k.drawImage(i, 0, 0, w, w * i.height / i.width); }; all(); f?.(k, c, all); return c; }; const a = pic(); return deck = { of: P, R, w: w / R, h: h / R, a, n: pic((k, c) => flat(k, c, '#8080ff')), e: pic((k, c, all) => { glow(k, c, all); k.globalCompositeOperation = 'destination-in'; k.drawImage(a, 0, 0); }) }; }
   return {
+    // The stage is left.
+    rest() { empty(slabs); empty(small); for (const q of [body, deck]) free([q?.a, q?.n, q?.e]); body = deck = from = of = null; },
     // A train that comes in shakes the screen a little.
     event(e) { return e.type === 'train' ? 5 : 0; }, grip() {}, bales() {},
     back(g, P, time) {
-      const { X0, W } = window_(), L = g.world.lane, z = scale(); if (from !== P || R !== z || of !== L) { for (const j of [...slabs.keys()]) drop(j); if (from !== P || R !== z) { for (const c of small.values()) c.width = c.height = 0; small.clear(); } of = L; from = P; R = z; } cam = X0 - L0; wide = W;
+      const { X0, W } = window_(), L = g.world.lane, z = scale(); if (from !== P || R !== z || of !== L) { for (const j of [...slabs.keys()]) drop(j); if (from !== P || R !== z) { empty(small); } of = L; from = P; R = z; } cam = X0 - L0; wide = W;
       enter(A); for (const q of L.zones) if (q.to > cam - 14 && q.from < cam + wide + 14) city(P, q, time); for (const q of L.zones.slice(1)) if (abs(q.from - cam - wide / 2) < wide / 2 + 130) shaft(P, q.from, time); A.restore();
     },
     walls(g, P, time, moving, veil) {

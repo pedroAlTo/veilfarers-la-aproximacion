@@ -4,10 +4,11 @@
 import { LEVIATHAN as V, LEVIATHAN_RIG as R } from '../data/index.js';
 import { poseOf, links, WAY, CURLED } from '../rules/leviathan-pose.js';
 import { bringSheet, canvas } from './pictures.js';
+import { brought } from './shelf.js';
 const { sin, cos, min, max, PI } = Math, ease = u => { u = min(1, max(0, u)); return u * u * (3 - 2 * u); }, ramp = (t, a, b) => ease((t - a) / (b - a)), turn = (x, y, a) => [x * cos(a) - y * sin(a), x * sin(a) + y * cos(a)];
 export function createLeviathanShow({ A, Nn, E, energy, lamp, puff, line, X, Y, window: window_ }) {
-  let art = null, sought = false; const plate = canvas(2, 2), K = plate.getContext('2d'), far = canvas(800, 200), F = far.getContext('2d');
-  const warm = () => { if (sought) return; sought = true; bringSheet('giants/leviathan').then(q => { art = q; }, e => { sought = false; console.error(e); }); };
+  let art = null; const plate = canvas(2, 2), K = plate.getContext('2d'), far = canvas(800, 200), F = far.getContext('2d');
+  const brings = brought(() => bringSheet('giants/leviathan')), warm = () => { art = brings(); };
   // A piece by its pin, which is where the canvas is.
   const stamp = (k, n) => { const [x, y, w, h] = art.at[n], [u, v, z] = R.pins[n]; k.drawImage(art.sheet, x, y, w, h, -u * z, -v * z, w * z, h * z); };
   const put = (k, q, more) => { k.save(); k.translate(q.x, q.y); k.rotate(q.a); k.scale(q.s, q.s); stamp(k, q.id); more?.(); k.restore(); };
@@ -46,7 +47,7 @@ export function createLeviathanShow({ A, Nn, E, energy, lamp, puff, line, X, Y, 
   function shine(P, m) { const u = m.charge; if (u < .002) return; const at = n => { E.globalAlpha = .26; lit(E, n, u, m.wave); E.globalAlpha = .34; halos(n, u, m.wave); }; E.save(); E.globalCompositeOperation = 'lighter'; P.body.forEach((q, i) => { if (m.swim > .3 && CURLED(i)) return; E.save(); E.translate(q.x, q.y); E.rotate(q.a); E.scale(q.s, q.s); at(q.id); E.restore(); }); head(E, P, n => { if (R.spines[n]) at(n); }); E.restore(); }
   return {
     warm, get ready() { return !!art; },
-    get art() { return art; },
+    get art() { warm(); return art; },
     body(g, f, time, moving) {
       warm(); if (!art) return; beat = time; const m = f.m, L = g.lane, { X0, Y0, W, H } = window_();
       // Which row it is going to take: the water boils there at the edge of the screen.

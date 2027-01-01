@@ -49,7 +49,7 @@ export function onFall(g, f, id) {
   if (f.venom > 0) { const v = g.weapons.venom && g.weapons.venom >= MAX_LEVEL; if (v && !g.fused.plague) { const o = closest(g, f.x, f.y, 90, new Set([f])); if (o) poison(g, o, Math.max(1, Math.round(f.venom / 2)), 5, f.toxin); } if ((r = rank(g, 'pandemic')) && count(g, q => q.k === 'wave') < 12) wave(g, { id: 'poison', look: 'venom', tone: 'green', x: f.x, y: f.y, reach: r.reach, dmg: r.dmg, life: .4, quiet: true, then: (o, { stacks }) => poison(g, o, stacks, 1e4, 4), stacks: r.stacks }); }
   if (f.burn > 0 && (r = rank(g, 'wildfire')) && count(g, q => q.k === 'wave') < 12) { wave(g, { id: 'burn', look: 'fire', tone: 'orange', x: f.x, y: f.y, reach: r.reach, dmg: r.dmg, life: .35, quiet: true, then: o => ignite(g, o, 2, 8) }); k.hot = g.time + 3; k.fed = Math.min(1, k.fed + .04); }
   if (id === 'torpedo' && (r = rank(g, 'reaction')) && g.rng() < r.odds) burst(g, f.x, f.y, r.blast, 60, 'torpedo');
-  if (id === 'dark' && (r = rank(g, 'harvest')) && g.rng() < r.odds) { shard(g, f.x, f.y, info.xp); g.shards.at(-1).dark = true; }
+  if (id === 'dark' && (r = rank(g, 'harvest')) && g.rng() < r.odds) shard(g, f.x, f.y, info.xp, true);
   if (g.weapons.dyingstar && g.evolved.dyingstar && id === 'dyingstar') heal(g, .5);
   for (const q of g.fx) if (q.grow && q.look === 'acid' && q.r < 90 && near(f, q.x, q.y, q.r)) { q.r += 5; q.life += .25; break; }
   if (rank(g, 'carnival')) k.whirl = Math.min(1, (k.whirl || 0) + .03); if (g.time < (k.devour || 0)) heal(g, .4); else if ((r = rank(g, 'protocol')) && ++k.meals >= r.need) { k.meals = 0; k.devour = g.time + r.life * amp(g, 'duration'); emit(g, 'flare', { x: g.player.x, y: g.player.y }); }
@@ -82,8 +82,8 @@ export function onPower(g) {
   if ((r = rank(g, 'supernova')) && k.suns.length) { for (const q of k.suns) q.out = r.back; const x = p.x + p.dir * 120, y = p.y; blast(g, x, y, r.blast, r.dmg, 'suns'); inside(g, x, y, r.blast, f => ignite(g, f, 3, 16)); emit(g, 'collapse', { x, y }); }
 }
 kinds.sweep = (g, q, dt) => { if ((q.beat = (q.beat ?? 0) - dt) > 0) return; q.beat = .05; const p = g.player, a = q.t / q.life * TAU; for (const b of [a, a + Math.PI]) ray(g, { x: p.x, y: p.y, a: b, len: g.view.w * 1.2, w: 14, dmg: q.dmg * .5, id: 'laser', tone: 'gold', life: .1, through: true, quiet: true }); };
-export function onCrystal(g, q) {
-  const p = g.player, k = g.kit, s = stats(g); let r; if (q.dark) openDark(g, p, 1); if ((r = rank(g, 'maelstrom'))) k.swell = Math.min(r.most, (k.swell || 0) + .02);
+export function onCrystal(g, dark) {
+  const p = g.player, k = g.kit, s = stats(g); let r; if (dark) openDark(g, p, 1); if ((r = rank(g, 'maelstrom'))) k.swell = Math.min(r.most, (k.swell || 0) + .02);
   if ((r = rank(g, 'reactor')) && ++k.crystals >= r.need) { k.crystals = 0; heal(g, s.hull * r.heal); wave(g, { id: 'pulse', look: 'sound', tone: 'green', reach: Math.hypot(g.view.w, g.view.h), dmg: r.dmg, life: .6, with: p, quiet: true }); }
   if ((r = rank(g, 'voyage')) && g.run > 60) { if (p.charges < s.charges) mendShield(g, r.charge * 4 / s.recharge); else heal(g, r.heal); }
 }

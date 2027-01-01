@@ -1,11 +1,11 @@
 // The icicles of the ice stage and the spines of rock of the lava stage, with the author's pieces: whole, in three states of breaking (the ice, whole with its cracks shining), in pieces that fall, and the loose crystals or stones of his pictures. They are drawn behind the ground, that hides where they begin. Rules in rules/lane-ice.js.
 import { HANG, ICICLE } from '../data/index.js';
 import { cracksOf } from '../rules/lane-ice.js';
-import { bringAll } from './pictures.js';
+import { lent } from './pictures.js';
 // Each one: its pictures, the colours of its dust and its light.
 const LOOKS = { ice: { file: 'giants/icicle', dust: ['#d8f4ff', '#8fd0ff'], light: [.5, .85, 1.15] }, lava: { file: 'giants/spine', dust: ['#ffb04a', '#ff5a1c'], light: [1.3, .55, .2] }, crystal: { file: 'giants/icicle-crystal', dust: ['#f4d8ff', '#c08cff'], light: [.95, .6, 1.25] }, rock: { file: 'giants/spine-rock', dust: ['#ffc46a', '#a8794a'], light: [1.15, .75, .35] } }, names = way => Object.fromEntries(Object.keys(HANG).map(k => [k, Object.keys(HANG[k]).filter(id => id.startsWith(way))])), SHARDS = names('shard'), CHUNKS = names('chunk');
 export function createIceShow({ A, Nn, E, lamp, puff, X, Y }) {
-  let pics = null, asked = '', skin = 'ice', bits = [], was = 0; const LAYERS = [[A, 'a'], [Nn, 'n'], [E, 'e']], one = list => list[Math.floor(Math.random() * list.length)];
+  const sets = {}; let pics = null, asked = '', skin = 'ice', bits = [], was = 0; const LAYERS = [[A, 'a'], [Nn, 'n'], [E, 'e']], one = list => list[Math.floor(Math.random() * list.length)];
   const piece = (id, x, y, k, flip = 1, a = 0, lit = 0, alpha = 1) => { const q = HANG[skin][id]; for (const [c, l] of LAYERS) { c.save(); c.globalAlpha = alpha; c.imageSmoothingQuality = 'high'; c.translate(x, y); if (a) c.rotate(a); c.scale(k * flip, k); c.drawImage(pics[id][l], -q.at[0], -q.at[1]); if (lit && l === 'e') { c.globalAlpha = lit; c.globalCompositeOperation = 'lighter'; c.drawImage(pics[id].a, -q.at[0], -q.at[1]); } c.restore(); } };
   // The clean ice has no drawings of its cracks: they are lines of light along which it will break, one more each time, with a branch up and another one down.
   const veins = (f, n, x, y, time) => {
@@ -17,7 +17,7 @@ export function createIceShow({ A, Nn, E, lamp, puff, X, Y }) {
   // What comes off the rock before it falls: splinters and grains, small. They touch nothing.
   const rubble = f => { const x = f.x0 + (Math.random() - .5) * 190 * f.k; bits.push({ id: one(SHARDS[skin]), x, y: f.out - 4, vx: (Math.random() - .5) * 22, vy: 10 + Math.random() * 30, a: Math.random() * 6.28, w: (Math.random() - .5) * 9, k: .16 + Math.random() * .26, t: 0, life: .7 + Math.random() * .35 }); if (Math.random() < .6) dust(x, f.out, 1, 60 * f.k); };
   return {
-    ready(art) { const want = ICICLE.skins[art]; if (asked !== want) { asked = want; pics = null; bits = []; bringAll(LOOKS[want].file).then(p => { if (asked === want) { skin = want; pics = p; } }, e => { asked = ''; console.error(e); }); } return !!pics; },
+    ready(art) { const want = ICICLE.skins[art]; if (asked !== want) { asked = want; bits = []; } pics = (sets[want] ||= lent(LOOKS[want].file))(); if (pics) skin = want; return !!pics; },
     draw(f, time, moving) {
       if (!pics || !f.s || f.skin !== skin) return; const x = X(f.x0), y = Y(f.y0), shake = f.s === 'shake' ? Math.sin(time * 62) * (.5 + f.wind * 1.6) : 0, lit = f.flash > 0 ? .4 : 0;
       if (f.s === 'apart') for (const b of f.bits) { if (!b.gone) piece(b.id, X(b.x), Y(b.y), f.k, f.flip, b.a, lit); }

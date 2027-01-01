@@ -2,6 +2,7 @@
 import { VERT, LIGHT, BLUR, FINAL, MAX_LIGHTS } from './shaders.js';
 import { ACID, RIPPLES } from './acid.js';
 import { BREATH } from './breath.js';
+const BEHIND = 3; // how many places have their backdrop in the graphics card: the others are sent again when the ship comes back
 export function createGL(canvas) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' }); if (!gl) return null;
   const program = frag => { const p = gl.createProgram(); for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, frag]]) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s); } gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p); const names = {}; return { p, u: n => names[n] ??= gl.getUniformLocation(p, n) }; };
@@ -39,7 +40,7 @@ export function createGL(canvas) {
   const info = gl.getExtension('WEBGL_debug_renderer_info');
   const api = {
     watch: false, get spent() { return spent; }, card: String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)),
-    haze(source) { send(haze, source); }, layer(id, { deep, near }) { const [d, n] = [deep, near].map(i => { const t = texture(true, true); send(t, i); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, i === deep ? gl.MIRRORED_REPEAT : gl.CLAMP_TO_EDGE); return t; }); layers.set(id, { d, n, deep, near }); }, hasLayer: id => layers.has(id),
+    haze(source) { send(haze, source); }, layer(id, { deep, near }) { const [d, n] = [deep, near].map(i => { const t = texture(true, true); send(t, i); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, i === deep ? gl.MIRRORED_REPEAT : gl.CLAMP_TO_EDGE); return t; }), size = i => ({ width: i.width, height: i.height }); layers.set(id, { d, n, deep: size(deep), near: size(near) }); while (layers.size > BEHIND) { const [old, q] = layers.entries().next().value; gl.deleteTexture(q.d); gl.deleteTexture(q.n); layers.delete(old); } }, hasLayer(id) { const q = layers.get(id); if (q) { layers.delete(id); layers.set(id, q); } return !!q; },
     render(pictures, W, H, s) { timed(() => frame(pictures, W, H, s)); },
   };
   function frame(pictures, W, H, s) {

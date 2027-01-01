@@ -58,7 +58,7 @@ export function snap(g) {
     scent: g.beast && !g.beast.gone ? { hp: g.beast.hp, t: g.beast.t, crack: g.beast.crack, wait: AGAIN } : g.scent,
     place: {
       cells, open: w.doors.filter(d => d.region === leg && (d.open || d.seal)).map(d => d.id), rooms: w.secrets.filter(s => s.region === leg).map(s => [s.rooms.filter(q => q.open).length, s.rooms.map(q => +!!q.sounded)]), whole: [...w.blind.keys()], foes: g.foes.filter(f => f.nth != null && !f.gone).map(f => f.nth),
-      items: [...g.items.filter(o => !own(o) && !o.gone), ...L.items], shards: g.shards.map(q => [round(q.x), round(q.y), round(q.value)]), places: L.places, portals: L.portals, hauler: L.hauler,
+      items: [...g.items.filter(o => !own(o) && !o.gone), ...L.items], shards: g.shards.map(q => [round(q.x), round(q.y), round(q.value), ...q.n > 1 || q.dark ? [q.n || 1, q.dark || 0] : []]), places: L.places, portals: L.portals, hauler: L.hauler,
     },
   });
 }
@@ -69,7 +69,7 @@ function rebuild(g, q) {
   for (let k = 0; k < P.cells.length; k += 2) w.tiles[Math.floor(P.cells[k] / REGION_W) * MAP_W + X0 + P.cells[k] % REGION_W] = P.cells[k + 1];
   for (const d of w.doors) if (d.region === leg && P.open.includes(d.id)) { d.open = false; unlock(w, d); d.u = 1; }
   for (const i of w.hp.keys()) if (w.tiles[i] !== CRACKED && w.tiles[i] !== PANEL) w.hp.delete(i); const whole = new Set(P.whole); for (const i of w.blind.keys()) if (!whole.has(i)) w.blind.delete(i); w.version++;
-  g.secretTotal = q.flown.secretTotal; g.foes = g.foes.filter(f => P.foes.includes(f.nth)); g.items = P.items; g.shards = P.shards.map(([x, y, value]) => ({ x, y, value, t: 2, vx: 0, vy: 0 }));
+  g.secretTotal = q.flown.secretTotal; g.foes = g.foes.filter(f => P.foes.includes(f.nth)); g.items = P.items; g.shards = P.shards.map(([x, y, value, n = 1, dark = 0]) => ({ x, y, value, n, dark, t: 2, vx: 0, vy: 0 }));
   Object.assign(p, { x: q.at.x, y: q.at.y, dir: q.at.dir, hull: Math.min(p.hull, q.at.hull ?? 1e9), charges: Math.min(p.charges, q.at.charges ?? 1e9), inv: 2 }); g.leaf = null;
 }
 

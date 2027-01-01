@@ -4,6 +4,7 @@
 import { RELIQUARY as Q, GLASS as G } from '../data/index.js';
 import { eyeOf, coreOf } from '../rules/lane-reliquary.js';
 import { canvas } from './pictures.js';
+import { free } from './shelf.js';
 const S = G.view, W = 806, H = 542, Z = 506, R = 493, TAU = Math.PI * 2, HALF = 253, { sin, cos, min, max, abs, floor, ceil, round, random, atan2, hypot, sqrt, exp, PI } = Math, clamp = v => max(0, min(1, v)), ease = v => clamp(v) ** 2 * (3 - 2 * clamp(v)), mod = (v, m) => (v % m + m) % m;
 const EYE = ['#ffe976', '#a189ff'], HUE = ['gold', 'rift'], FIRE = [[2, 1.5, .6], [1.1, .8, 2]];
 // The sign of each face, on its temple: the sun and the moon.
@@ -64,6 +65,8 @@ export function createReliquaryShow({ A, Nn, E, energy, trace, lamp, puff, X, Y,
   }
   const pose = (f, y = f.top) => { for (const [k] of LAYERS) { k.save(); k.translate(X(f.x), Y(y)); k.scale(S, S); k.imageSmoothingQuality = 'high'; } }, rest = () => { for (const [k] of LAYERS) k.restore(); };
   return {
+    // The stage is left.
+    rest() { free([rig?.faces, rig?.ends, rig?.veil]); rig = null; },
     body(g, P, f, time, moving) {
       if (!P.bare || f.x - W * S > g.lane.x + g.view.w) return; ready(P.bare); pose(f); shine(E, 0, 207, 578, '#ef8136', .1); casket(f, time);
       if (f.mode === 'face') for (const i of [-1, 1]) {

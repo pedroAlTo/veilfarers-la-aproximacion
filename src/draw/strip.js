@@ -6,6 +6,7 @@ import { jetAt } from '../rules/lane-jets.js';
 import { crest } from '../rules/strip.js';
 import { LANE_X, TILE, MID, MAP_W } from '../rules/world.js';
 import { canvas, GLOWS } from './pictures.js';
+import { empty, free } from './shelf.js';
 import { createRigs } from './strip-rigs.js';
 import { createAir } from './strip-air.js';
 import { createLight } from './strip-light.js';
@@ -52,7 +53,7 @@ export function createStrip({ A, Nn, E, lamp, puff, energy, window: window_, sca
   const spot = (p, u, v, side) => { const q = STRIPS[art].parts[p.n], h = p.w * q.h / q.w; return [p.u + p.w * (p.rev ? 1 - u : u), (side ? TALL - p.d : p.d - h) + h * v]; };
   // ── The walls ──
   // A picture that is cut at its sides (JOINT) comes in little by little over the one before it, or its edge would be seen.
-  const soft = new WeakMap(), melted = (i, rev) => { let all = soft.get(i); if (!all) soft.set(i, all = {}); return all[rev] ||= (() => { const c = canvas(i.width, i.height), k = c.getContext('2d'), far = i.width * JOINT.wide, g = rev ? k.createLinearGradient(i.width, 0, i.width - far, 0) : k.createLinearGradient(0, 0, far, 0); for (const [u, a] of [[0, 0], [.25, .16], [.5, .5], [.75, .84], [1, 1]]) g.addColorStop(u, `rgba(0,0,0,${a})`); k.drawImage(i, 0, 0); k.globalCompositeOperation = 'destination-in'; k.fillStyle = g; k.fillRect(0, 0, i.width, i.height); return c; })(); };
+  const soft = new Map(), melted = (i, rev) => { let all = soft.get(i); if (!all) soft.set(i, all = {}); return all[rev] ||= (() => { const c = canvas(i.width, i.height), k = c.getContext('2d'), far = i.width * JOINT.wide, g = rev ? k.createLinearGradient(i.width, 0, i.width - far, 0) : k.createLinearGradient(0, 0, far, 0); for (const [u, a] of [[0, 0], [.25, .16], [.5, .5], [.75, .84], [1, 1]]) g.addColorStop(u, `rgba(0,0,0,${a})`); k.drawImage(i, 0, 0); k.globalCompositeOperation = 'destination-in'; k.fillStyle = g; k.fillRect(0, 0, i.width, i.height); return c; })(); };
   function piece(k, P, p, side) {
     const q = STRIPS[art].parts[p.n], h = p.w * q.h / q.w, y = side ? TALL - p.d : p.d - h, raw = P.bare[p.n], i = JOINT.of.includes(p.n) ? melted(raw, !!p.rev) : raw; if (!p.rev && !p.flip) { k.drawImage(i, p.u, y, p.w, h); return; }
     k.save(); k.translate(p.u + (p.rev ? p.w : 0), y + (p.flip ? h : 0)); k.scale(p.rev ? -1 : 1, p.flip ? -1 : 1); k.drawImage(i, 0, 0, p.w, h); k.restore();
@@ -69,7 +70,7 @@ export function createStrip({ A, Nn, E, lamp, puff, energy, window: window_, sca
     q.a = make((k, put) => put()); q.n = make((k, put) => { put(); k.globalCompositeOperation = 'source-in'; k.fillStyle = '#8080ff'; k.fillRect(0, 0, w, h); }, .5);
     q.e = make((k, put) => { put(); k.globalCompositeOperation = 'multiply'; for (let i = 0; i < 3; i++) put(); k.fillStyle = GLOWS[art]; k.fillRect(0, 0, w, h); k.globalCompositeOperation = 'destination-in'; put(); }, .5); q.raw.width = q.raw.height = 0; q.raw = null;
   }
-  const drop = n => { const q = slabs.get(n); for (const c of [q.raw, q.a, q.n, q.e, q.hot]) if (c) c.width = c.height = 0; slabs.delete(n); };
+  const drop = n => { const q = slabs.get(n); free(q); slabs.delete(n); };
   function walls(P) {
     const { X0, Y0 } = window_(), first = Math.floor(from / SLAB), last = Math.floor((from + span) / SLAB), R = sharp / W, at = v => Math.round(v * R) / R; for (const n of [...slabs.keys()]) if (n < first - 1 || n > last + 1) drop(n);
     let made = 0; for (let n = first; n <= last; n++) { let q = slabs.get(n); if (!q) slabs.set(n, q = begin(P, n)), made++; if (!q.a) finish(q), made++; for (const [k, c] of [[A, q.a], [Nn, q.n], [E, q.e]]) k.drawImage(c, at(q.x * W + L0 - X0), at(TOP - Y0), q.a.width / R, q.a.height / R); }
@@ -126,7 +127,7 @@ export function createStrip({ A, Nn, E, lamp, puff, energy, window: window_, sca
     shine(0 + x, y, r * .42, .23 + .08 * Math.sin(time * 5), c); lamp(o.x, o.y, 90, tone, .6);
   }
   // A piece in the shade of what is too near to have light.
-  let veils = {}; const near = {}, shades = new WeakMap(), shady = (P, n) => { let all = shades.get(P); if (!all) shades.set(P, all = {}); return all[art + n] ||= (() => { const i = P.bare[n], z = Math.min(1, STRIPS[art].parts[n].w / i.width), flat = (tone, a) => { const c = canvas(i.width * z, i.height * z), k = c.getContext('2d'); k.drawImage(i, 0, 0, c.width, c.height); k.globalCompositeOperation = 'source-atop'; k.globalAlpha = a; k.fillStyle = tone; k.fillRect(0, 0, c.width, c.height); return c; }; return { a: flat(D.fill[0], FORE.shade), n: flat('#8080ff', 1) }; })(); };
+  let veils = {}; const near = {}, shades = new Map(), shady = (P, n) => { let all = shades.get(P); if (!all) shades.set(P, all = {}); return all[art + n] ||= (() => { const i = P.bare[n], z = Math.min(1, STRIPS[art].parts[n].w / i.width), flat = (tone, a) => { const c = canvas(i.width * z, i.height * z), k = c.getContext('2d'); k.drawImage(i, 0, 0, c.width, c.height); k.globalCompositeOperation = 'source-atop'; k.globalAlpha = a; k.fillStyle = tone; k.fillRect(0, 0, c.width, c.height); return c; }; return { a: flat(D.fill[0], FORE.shade), n: flat('#8080ff', 1) }; })(); };
   const spray = (x, y, n, v, side = 0, c = '#ffcf6a') => { for (let i = 0; i < n; i++) puff({ look: 'spark', x: x + (Math.random() - .5) * 26, y: y + (Math.random() - .5) * 12, vx: (Math.random() - .5) * v * 2, vy: side ? -side * Math.random() * v : (Math.random() - .5) * v * 2, life: .25 + Math.random() * .35, c: i % 3 ? c : '#fff1c4' }); };
   // What is behind the walls of the forge: its refineries, and the wheels that turn in the rings.
   function forge(P, time) {
@@ -136,6 +137,8 @@ export function createStrip({ A, Nn, E, lamp, puff, energy, window: window_, sca
   const light = createLight({ A, E, shine, lamp }), toWorld = (x, y) => [L0 + x * W, TOP + y * W], sparkle = q => { const [x, y] = q.at ? toWorld(...q.at) : [q.x, q.y]; puff({ ...q, x, y }); };
   const rigs = createRigs({ A, Nn, E, lamp, puff, shine, on, origin: (x, y) => [(x - L0) / K, (y - TOP) / K] }), air = createAir({ A, E, shine, puff: sparkle, spot });
   const api = {
+    // The stage is left.
+    rest() { empty(slabs); empty(soft); empty(shades); air.rest(); api.of = of = null; },
     // What the hooks, the bales and the blocks do, with its sparks. It says how much the screen shakes.
     event(e) {
       if (e.type === 'blockfall') return rigs.fall(e); if (e.type === 'rigfall') return rigs.undone(e); if (e.type === 'sprout') { for (let i = 0; i < 14; i++) puff({ look: 'chip', x: e.x + (Math.random() - .5) * 40, y: e.y - 6, vx: (Math.random() - .5) * 120, vy: -40 - Math.random() * 90, g: 220, life: .7, r: 1 + Math.random() * 2, c: ['#4a3a22', '#6fae2f', '#2f5a2a'][i % 3] }); return 1; } if (e.type === 'clamp') { spray(e.x, e.y, 10, 150); return 2; }

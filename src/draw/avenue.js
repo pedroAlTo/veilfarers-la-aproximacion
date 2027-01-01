@@ -5,6 +5,7 @@ import { AVENUE as V, MODULE, LANE } from '../data/index.js';
 import { LANE_X, TILE, MID } from '../rules/world.js';
 import { down } from '../rules/avenue.js';
 import { canvas } from './pictures.js';
+import { empty, free } from './shelf.js';
 const L0 = LANE_X * TILE, TOP = (MID - LANE.half) * TILE, HIGH = LANE.half * TILE * 4, LOW = V.street, Q = V.size, NEAR = Q * 2, DROP = (HIGH - LOW) * (1 - NEAR), rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 const CODES = [...[0, 1, 2, 3].map(i => 'torre' + i), ...[0, 1, 2, 3].map(i => 'templo' + i), 'distrito0', 'distrito1', 'distrito2', ...[0, 1, 2, 3].map(i => 'ruina' + i), 'hito0', 'hito1', 'hito2'];
 // The shade of each plane, and the air between one and the next.
@@ -61,16 +62,18 @@ export function createAvenue({ A, Nn, E, lamp, window: window_, scale }) {
     return c;
   }
   const api = {
+    // The stage is left.
+    rest() { empty(slabs); empty(shaded); api.of = of = null; },
     // Behind everything. True while the avenue can be seen.
     back(g, P, time) {
-      const { X0, W } = window_(), city = g.world.lane.city, z = scale(); if (of !== city || sharp !== z * Q) { slabs.clear(); of = city; sharp = z * Q; } if (P !== api.of) { shaded.clear(); api.of = P; } cam = (X0 - L0) * 2; wide = W * 2; from = cam / NEAR; span = wide / NEAR; const end = city.end * NEAR, door = end - GATE.wide + GATE.leg;
+      const { X0, W } = window_(), city = g.world.lane.city, z = scale(); if (of !== city || sharp !== z * Q) { empty(slabs); of = city; sharp = z * Q; } if (P !== api.of) { empty(shaded); api.of = P; } cam = (X0 - L0) * 2; wide = W * 2; from = cam / NEAR; span = wide / NEAR; const end = city.end * NEAR, door = end - GATE.wide + GATE.leg;
       enter(A); enter(E); if (cam < door) { A.save(); if (cam + wide > door) { A.beginPath(); A.rect(cam - 20, -20, door - cam + 20, HIGH); A.clip(); } vista(P, city); A.restore(); }
       if (cam + wide > door) { hall(P, city, door, time); if (cam < end + 40) A.drawImage(dim(P, 'portal', 4), end - GATE.wide + 8, 0, GATE.wide, LOW + DROP + 2); } A.restore(); E.restore(); return from < city.end + V.steps;
     },
     // While it is on, nothing is drawn under the line of the ground: it would be seen through the arches.
     cover(g, on) { for (const k of [A, Nn, E]) { if (!on) { k.restore(); continue; } k.save(); const { X0, Y0 } = window_(), x = v => v * Q + L0 - X0, y = v => down(v) + TOP - Y0, end = from + span + 40; k.beginPath(); k.moveTo(x(from - 40), TOP - Y0 - 30); k.lineTo(x(end), TOP - Y0 - 30); if (end > g.world.lane.city.end + V.steps) k.lineTo(x(end), y(HIGH)); for (const [u, v] of g.world.lane.city.line.toReversed()) k.lineTo(x(u), y(v + 5)); k.closePath(); k.clip(); } },
     street(g, P, time) {
-      const { X0, Y0 } = window_(), city = g.world.lane.city, stop = Math.min(from + span, city.end + V.steps + 8); for (const k of slabs.keys()) if ((k + 2) * SLAB.wide < from || k * SLAB.wide > from + span + 2 * SLAB.wide) slabs.delete(k);
+      const { X0, Y0 } = window_(), city = g.world.lane.city, stop = Math.min(from + span, city.end + V.steps + 8); for (const k of slabs.keys()) if ((k + 2) * SLAB.wide < from || k * SLAB.wide > from + span + 2 * SLAB.wide) { free(slabs.get(k)); slabs.delete(k); }
       const R = sharp / Q, at = v => Math.round(v * R) / R; for (let n = Math.max(-1, Math.floor(from / SLAB.wide)); n * SLAB.wide < stop; n++) { let c = slabs.get(n); if (!c) slabs.set(n, c = slab(P, city, n)); A.drawImage(c, at(n * SLAB.wide * Q + L0 - X0), at(down(SLAB.from) + TOP - Y0), c.width / R, c.height / R); }
       { const n = Math.floor((from + span) / SLAB.wide) + 1; if (n * SLAB.wide < city.end + V.steps && !slabs.has(n)) slabs.set(n, slab(P, city, n)); } // the next one, a little before it is needed
       for (const [k, c] of [[Nn, '#8080ff'], [E, '#000000']]) { enter(k, true); trace(k, city.line); k.lineTo(city.end + V.steps, V.floor + 1); k.lineTo(city.end, V.floor + 1); k.lineTo(city.end, HIGH); k.lineTo(-V.before, HIGH); k.closePath(); k.fillStyle = c; k.fill(); if (k === E) { k.globalAlpha = .5 + .06 * Math.sin(time * 1.7); amber(k, city.line, [[5, '#c26a12'], [2, '#ffdf9a']]); k.globalAlpha = 1; } k.restore(); }

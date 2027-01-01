@@ -5,6 +5,7 @@ import { swing, grown, pulse, tall } from '../rules/gullet.js';
 import { LANE_X, TILE, MID } from '../rules/world.js';
 import { ground } from '../rules/lane-map.js';
 import { canvas, GLOWS } from './pictures.js';
+import { empty, free } from './shelf.js';
 const L0 = LANE_X * TILE, TOP = (MID - LANE.half) * TILE, HIGH = LANE.half * TILE * 2, U = F.hall, RAD = Math.PI / 180, TAU = 6.2832, { sin, cos, hypot, atan2, sqrt, min, max, abs, floor } = Math, sat = v => max(0, min(1, v)), ease = u => { u = sat(u); return u * u * (3 - 2 * u); }, mod = (v, n) => (v % n + n) % n;
 // The backdrops: where in the way the second and the third come in, and how long it takes, in parts of the way. Over them, what makes the pieces stand out, down to the dark of the floor.
 const COMES = [[-1, .01], [.207, .16], [.575, .155]], SHADE = [[0, 'rgba(12,1,21,.58)'], [.46, 'rgba(25,1,21,.36)'], [.895, 'rgba(19,1,14,.32)'], [.94, '#2b0310'], [1, '#13050a']];
@@ -77,6 +78,8 @@ export function createGullet({ A, Nn, E, lamp, puff, window: window_, scale }) {
   let keeper = null, own = null; const beating = (o, t) => grown(o, o.heart && ((own || keeper)?.clock) || t);
   const seen = {}, shades = new Map();
   return {
+    // The stage is left.
+    rest() { empty(made); empty(shades); free([sheets?.n, sheets?.e]); sheets = from = of = null; },
     event(e) {
       if (e.type === 'throb') return HEART.shake[0] + (HEART.shake[1] - HEART.shake[0]) * e.k; if (e.type !== 'scrapfall') return 0; const tones = CHIPS[e.kind], n = e.big ? 16 : 3;
       for (let i = 0; i < n; i++) puff({ look: 'chip', x: e.x + any(e.r * 1.6), y: e.y + any(e.r), vx: any(e.big ? 200 : 90), vy: -30 - Math.random() * (e.big ? 130 : 60), g: 330, life: .5 + Math.random() * .5, r: 1 + Math.random() * (e.big ? 2.8 : 1.3), c: tones[i % 3] });
@@ -93,7 +96,7 @@ export function createGullet({ A, Nn, E, lamp, puff, window: window_, scale }) {
       for (const [k] of LAYERS) k.restore();
     },
     back(g, P, time) {
-      const { X0, W } = window_(), L = g.world.lane, z = scale(); if (from !== P || R !== z) { for (const q of made.values()) for (const c of [q.a, q.n, q.e]) c.width = c.height = 0; made.clear(); shades.clear(); from = P; R = z; } if (of !== L) { of = L; for (const k in seen) delete seen[k]; } cam = X0 - L0; wide = W; keeper = L.heart ? g.lane.boss : null; own = L.heart ? g.lane.heart : null; shut = 1 - (L.life ?? 1); const t = L.t || 0;
+      const { X0, W } = window_(), L = g.world.lane, z = scale(); if (from !== P || R !== z) { empty(made); empty(shades); from = P; R = z; } if (of !== L) { of = L; for (const k in seen) delete seen[k]; } cam = X0 - L0; wide = W; keeper = L.heart ? g.lane.boss : null; own = L.heart ? g.lane.heart : null; shut = 1 - (L.life ?? 1); const t = L.t || 0;
       enter(A); A.save(); A.translate(-max(-11, min(11, window_().jolt || 0)), 0); panorama(P, L, time); A.restore(); const list = L.items.filter(o => abs(o.x - cam - wide / 2) < wide / 2 + reach(o) + 60); threads(list, t); const heart = L.heart && !own?.gone && list.find(o => o.heart); if (heart) vessels(P, heart, L.heart.x, t); A.restore();
     },
     walls(g, P, time, moving, veil) {

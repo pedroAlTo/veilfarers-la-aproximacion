@@ -4,13 +4,14 @@ import { MIDS, MID, FOES } from '../data/index.js';
 import { rig } from '../rules/mid-pose.js';
 import { spotOf } from '../rules/midboss.js';
 import { bringAll } from './pictures.js';
+import { free, rack } from './shelf.js';
 const { sin, cos, min, max, hypot, atan2, random, floor } = Math, BEHIND = new Set(['guide', 'link', 'target', 'gravity']), clamp = (v, a, b) => max(a, min(b, v));
 const TINT = { cyan: '#5fdcff', violet: '#b48bff', orange: '#ffa04a', gold: '#ffcf5a', rose: '#ff7ad8', green: '#8dffa0', red: '#ff6a50' };
 // How the tendril of the Bramblemaw is drawn: from its pin to its tip, in parts of its picture.
 const TENDRIL = [.09, .77, .78, .06];
 export function createMidShow({ A, Nn, E, energy, ring, line, block, lamp, puff, X, Y, INK }) {
-  const held = new Map(), LAYERS = [[A, 'a'], [Nn, 'n'], [E, 'e']], loose = [];
-  function get(n) { let s = held.get(n); if (!s) { s = { pics: null }; held.set(n, s); while (held.size > 5) held.delete(held.keys().next().value); bringAll('giants/' + MIDS[n].id.replace('mid', 'mid-')).then(p => { s.pics = p; }, e => { console.error(e); held.delete(n); }); } return s.pics; }
+  const held = rack(5, s => free(s.pics)), LAYERS = [[A, 'a'], [Nn, 'n'], [E, 'e']], loose = [];
+  function get(n) { let s = held.get(n); if (!s) { s = held.set(n, { pics: null }); bringAll('giants/' + MIDS[n].id.replace('mid', 'mid-')).then(p => { if (s.gone) free(p); else s.pics = p; }, e => { console.error(e); held.delete(n); }); } return s.pics; }
   const blink = time => floor(time * 13) % 2 ? '#ff4433' : '#ffa64d';
   function dash(x0, y0, x1, y1, time, c, w, alpha) { const L = hypot(x1 - x0, y1 - y0) || 1, u = (x1 - x0) / L, v = (y1 - y0) / L; E.globalAlpha = alpha; for (let d = time * 90 % 16 - 8; d < L; d += 16) { const a = max(0, d), b = min(L, d + 8); if (b > a) line(E, x0 + u * a, y0 + v * a, x0 + u * b, y0 + v * b, c, w); } E.globalAlpha = 1; }
   // One piece on the three layers. `at`: what places it. `glow`: how lit it is, over its own light.

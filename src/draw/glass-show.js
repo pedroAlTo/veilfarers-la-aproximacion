@@ -3,6 +3,7 @@
 import { GLASS as G, GLASS_MAP as M, LANE } from '../data/index.js';
 import { LANE_X, TILE, MID } from '../rules/world.js';
 import { canvas, GLOWS } from './pictures.js';
+import { empty, free } from './shelf.js';
 const L0 = LANE_X * TILE, TOP = (MID - LANE.half) * TILE, HIGH = LANE.half * TILE * 2, S = G.view, K = G.k, DEEP = G.deep, STEP = G.step, END = STEP * (M.route.length - 1), WIDE = STEP * K, { sin, cos, min, max, floor, ceil, round, abs, random, atan2, hypot } = Math, mod = (v, n) => (v % n + n) % n, sat = v => max(0, min(1, v)), smooth = v => sat(v) ** 2 * (3 - 2 * sat(v));
 // How much slower than the ground each plane goes, and how clear it is.
 const PACE = { far: .23, middle: .54, cresta: .72, orilla: 1.21 }, CLEAR = { far: .64, middle: .91 };
@@ -45,13 +46,15 @@ export function createGlass({ A, Nn, E, energy, lamp, puff, X, Y, window: window
   const gem = (P, m, i) => { let q = gems.get(i); if (!q) { q = three(m.w, m.h, k => { if (m.flip) { k.translate(m.w, 0); k.scale(-1, 1); } k.drawImage(P.bare[m.n], 0, 0, m.w, m.h); }); q.tip = m.poly.reduce((a, b) => b[1] < a[1] ? b : a); gems.set(i, q); } return q; };
   const hear = (x, y, c, n, v) => { for (let i = 0; i < n; i++) { const a = random() * 6.3, q = v * (.3 + random()); puff({ look: 'spark', x, y, vx: cos(a) * q, vy: sin(a) * q, life: .22 + random() * .35, c: i % 3 ? c : '#ffffff' }); } };
   return {
+    // The stage is left.
+    rest() { empty(gems); empty(small); free([sand, shore]); sand = shore = from = of = null; },
     // A crystal that is hit throws sparks of its own colour. A torpedo makes a second burst against it, brighter than its own.
     event(e) {
       const c = G.tones[e.of], hue = G.hues[e.of]; if (e.type === 'glint') { hear(e.x, e.y, c, 7, 150); puff({ look: 'flash', c: hue, x: e.x, y: e.y, r: 15, life: .14, a: random() * 6 }); return 0; }
       for (const [r, life, late] of [[1.7, .42, .05], [1.05, .3, .12]]) puff({ look: 'flash', c: hue, x: e.x, y: e.y, r: e.r * r, life, delay: late, a: random() * 6 }); puff({ look: 'flash', c: 'cyan', x: e.x, y: e.y, r: e.r * 1.2, life: .2, delay: .05, a: 1 }); hear(e.x, e.y, c, 34, 340); return 5;
     }, grip() {}, bales() {},
     back(g, P, time) {
-      const { X0, W } = window_(), L = g.world.lane, z = scale(), back = !!L.theme.back; if (from !== P || R !== z || of !== L) { for (const q of gems.values()) drop([q.a, q.n, q.e]); gems.clear(); if (from !== P || R !== z) { for (const c of small.values()) drop(c); small.clear(); for (const q of [sand, shore].flat()) if (q) drop([q.a, q.n, q.e]); sand = shore = null; } of = L; from = P; R = z; }
+      const { X0, W } = window_(), L = g.world.lane, z = scale(), back = !!L.theme.back; if (from !== P || R !== z || of !== L) { empty(gems); if (from !== P || R !== z) { empty(small); for (const q of [sand, shore].flat()) if (q) drop([q.a, q.n, q.e]); sand = shore = null; } of = L; from = P; R = z; }
       cam = X0 - L0; wide = W; const u = sat(cam / (LANE.stop * TILE - W / 2)), C = u * END, w = W / S; night = smooth(((back ? 1 - u : u) - .391) / .275);
       enter(A); A.translate(cam, 0); A.scale(S, S); sky(P, u, back, w); crowd(P, C, 'far', back, w); air('far', w); crowd(P, C, 'middle', back, w); air('middle', w); band(P, 'cresta', C * PACE.cresta + 326, w); air('cresta', w); haze(C, time, w); A.restore();
     },

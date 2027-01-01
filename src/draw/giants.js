@@ -1,10 +1,11 @@
-// The final bosses. Their pictures are large, so each one is brought when the ship reaches the region where it waits, and only two stay in memory.
+// The final bosses. Their pictures are large, so each one is brought when the ship reaches the region where it waits, and only the last three stay in memory (shelf.js).
 // They are shown at the size of the author's sheets, never enlarged: `w` is their width in units, the same as in scripts/cut.py.
 import { bring, canvas } from './pictures.js';
 import { carve, perform } from './puppet.js';
+import { free, rack } from './shelf.js';
 import { GIANTS, LIMBS } from './limbs.js';
 export function createGiants(raw) {
-  const held = new Map();
+  const held = rack(3, s => free(s.doll));
   // Whole pieces of the author's over one another, each with its own movement: [piece, x, y, how it moves, how dark, upside down, mirrored], from the middle, in pixels.
   const join = (w, h, list) => ({ w, h, ids: new Map(), trunk: null, parts: list.map(([id, x, y, go, dark = 1, over = false, flip = false]) => { const pic = { w: raw[id].a.width, h: raw[id].a.height }; for (const q of ['a', 'n', 'e']) { const c = pic[q] = canvas(pic.w, pic.h), k = c.getContext('2d'); k.translate(pic.w / 2, pic.h / 2); k.scale(flip ? -1 : 1, over ? -1 : 1); if (dark < 1 && q !== 'n') k.filter = `brightness(${dark})`; k.drawImage(raw[id][q], -pic.w / 2, -pic.h / 2); } pic.x = Math.round(w / 2 + x - pic.w / 2); pic.y = Math.round(h / 2 + y - pic.h / 2); return { at: [w / 2 + x, h / 2 + y], go, pic }; }) });
   // Three hulls of the same fleet, moored side by side: the author's sheet has it 428 pixels long, and one alone would be small.
@@ -12,8 +13,8 @@ export function createGiants(raw) {
   const MADE = { goliath: () => fleet('goliath'), goliath2: () => fleet('goliath2'), heart: () => join(594, 480, [['vessel', -205, 10, ['slide', 1.2, 0, 1.1], .8], ['vessel', 205, 10, ['slide', -1.2, 0, 1.1], .8, false, true], ['clutch', 0, 105, null, .8], ['ribheart', 0, 0, ['pulse', .07, 1.1]]]) };
   function get(kind) {
     const G = GIANTS[kind]; if (!G) return null; let s = held.get(kind);
-    if (!s) { s = { ...G, ready: false }; held.set(kind, s); while (held.size > 3) held.delete(held.keys().next().value); (G.made ? Promise.resolve(MADE[G.made]()) : bring('giants/' + G.art).then(r => carve(r, LIMBS[G.art]))).then(p => { s.doll = p; s.k = G.w / p.w; s.h = p.h * s.k; s.ready = true; }, e => { console.error(e); held.delete(kind); }); }
-    else { held.delete(kind); held.set(kind, s); } return s.ready ? s : null;
+    if (!s) { s = held.set(kind, { ...G, ready: false }); (G.made ? Promise.resolve(MADE[G.made]()) : bring('giants/' + G.art).then(r => { const doll = carve(r, LIMBS[G.art]); free(r, doll); return doll; })).then(p => { if (s.gone) { free(p); return; } s.doll = p; s.k = G.w / p.w; s.h = p.h * s.k; s.ready = true; }, e => { console.error(e); held.delete(kind); }); }
+    return s.ready ? s : null;
   }
   return {
     get, has: kind => !!GIANTS[kind],

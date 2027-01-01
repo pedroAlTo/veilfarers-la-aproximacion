@@ -3,10 +3,11 @@
 import { SPINES } from '../data/index.js';
 import { rayLength } from '../rules/world.js';
 import { bringSheet } from './pictures.js';
+import { brought } from './shelf.js';
 // Where each slice starts, out of 320, and when its light comes in the power, in seconds. `STRONG`: how many times it is laid, because on a ship it is so small.
 const FROM = [0, 56, 80, 100, 122, 144, 166, 188, 216, 320], WHEN = [0, .115, .23, .345, .46, .575, .69, .83, .965], { min, max, sin } = Math, STRONG = 3.2, ramp = (t, a, b) => { const u = min(1, max(0, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
 export function createUmbraShow({ E, energy, lamp, puff, X, Y, snap, window: window_ }) {
-  let art = null, sought = false; const lit = new Float32Array(SPINES.n), B = SPINES.breath, warm = () => { if (sought) return; sought = true; bringSheet('giants/umbra-glow').then(q => { art = q; }, () => { sought = false; }); };
+  let art = null; const lit = new Float32Array(SPINES.n), B = SPINES.breath, brings = brought(() => bringSheet('giants/umbra-glow')), warm = () => { art = brings(); };
   // How much each one shines: in the power, one after another; before, those that its kills have lit.
   const want = (g, i, time) => { const s = g.special, L = g.lane; if (s?.id === 'umbra') return ramp(s.t, WHEN[i], WHEN[i] + .124) * (1 - ramp(s.t, B.to - .1 + .016 * i, B.to + .1 + .016 * i)); if (g.sigh) return 1; if (L) return L.rays.some(o => o.breath) ? 1 : L.charge > 0 ? ramp(L.charge, i / 9, (i + 1) / 9) * (.75 + .25 * L.charge) : 0; return i < (g.spines || 0) ? .5 + .08 * sin(time * 3 + i) : 0; };
   // Its breath, now: how strong it is, how wide, and how far it goes: in a side stage, as far as what is solid. Null when there is none.

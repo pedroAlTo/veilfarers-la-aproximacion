@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.76.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.77.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con dieciséis escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), 24 mid-bosses del autor repartidos por fases laterales y regiones (0.64.0), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 96 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), el modo historia completo (ocho capítulos, Hydros Prime y tres finales), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -161,7 +161,7 @@ El autor aprobó la 1, la 13, la 16 y la 28 de `docs/propuestas/mecanicas-de-jef
 
 El autor, con el programa de Windows: «va muy lento», «sale borroso y de repente empieza a ir mal».
 
-- **Memoria.** Cada trozo del mapa creaba cinco imágenes, se guardaban 260 y las sobrantes no se soltaban: el mapa llegaba a 444 MB y el total pasaba de 1 GB y seguía subiendo. Ahora el color se calcula sobre los píxeles (`tune` en `draw/dye.js`), lo vacío no crea imagen (`drawn` en `draw/pixel.js`), solo se guarda lo que está cerca y lo que se tira se libera al momento (`drop` en `draw/view.js`). Los adornos animados de la región que se deja también se sueltan (`S.rest` en `draw/art.js`). El mapa queda en unos 50 MB.
+- **Memoria.** Cada trozo del mapa creaba cinco imágenes, se guardaban 260 y las sobrantes no se soltaban: el mapa llegaba a 444 MB y el total pasaba de 1 GB y seguía subiendo. Ahora el color se calcula sobre los píxeles (`tune` en `draw/dye.js`), lo vacío no crea imagen (`drawn` en `draw/pixel.js`), solo se guarda lo que está cerca y lo que se tira se libera al momento (`drop` en `draw/view.js`). Los adornos animados de la región que se deja también se sueltan (desde la 0.77.0, todo lo que se pide por sitio: `src/draw/shelf.js`). El mapa queda en unos 50 MB.
 - **Lo borroso** era la bajada automática de resolución, que no volvía atrás. Ahora hay cinco pasos (`QUALITY` en `draw/view.js`): primero menos luces, después menos imagen, y **sube sola** cuando hay margen (`screens/speed.js`).
 - **F3** enseña imágenes por segundo, calidad y tarjeta en uso, y avisa si el juego va sin tarjeta gráfica.
 - El programa ya no deja fuera las tarjetas que Chromium tiene en su lista de excluidas (`ignore-gpu-blocklist`).
@@ -387,6 +387,38 @@ Entre dos corrientes hay ahora un tramo en calma; unas se abren por el medio (`g
 - **La neblina es un fluido de verdad** (`src/draw/mist.js`): una rejilla de 4 unidades por celda que empujan naves, disparos, enemigos y explosiones, y que se asienta en los huecos del suelo. Unos 1,8 ms por imagen. Colores y espesor en `LOOKS`; lo que tapa por delante de las naves, en `FRONT` (22 %).
 - **Peces, pájaros y luciérnagas:** `src/draw/fauna.js`. **Lava y reflejos:** `src/draw/strip-light.js`.
 - **Solo en las fases laterales.** Las regiones normales de hielo, piedra, bosque y agua siguen como estaban.
+
+## Memoria y pantalla llena (0.77.0)
+
+El autor, el 1-1-2027, en una partida muy avanzada y con los discos que rebotan: «ahora la grafica falla y el juego se para, creo que hay algo comiendo recursos. Es nivel avanzadisimo». Pidió una lista de cosas que dejar de dibujar y preguntó si era buena idea. Se le propusieron cambios y dijo **«Aplicar todo»**. Su lista:
+
+> si hay mas de X elementos en pantalla, se van desactivando por este orden: los que han salido de pantalla, no se dibujan; los cristales de experiencia se agrupan en un cristal mas gordo; los disparos de enemigos; los disparos propios que tienen permanencia; los enemigos pequeños; el ratio visual de disparo baja, aunque emita un pixel para los disparos perdidos que golpean igual. Nunca: bosses, enemigos especiales, objetos especiales, objetos de mision, paneles, nave principal.
+
+Y sobre los puntos: «nadie se va a dar cuenta que hay menos disparos por que la pantalla está ya muy llena» y «no se sobrecarga tanto la pantalla como para no ver lo que está pasando».
+
+**Lo que se aplicó, con lo acordado**
+- **Nada de esto cambia la dificultad.** Los disparos que son puntos hacen el mismo daño; un cristal gordo vale y cuenta como todos los que lleva.
+- **Los disparos enemigos y los enemigos pequeños no se esconden nunca:** morir por algo que no se ve es injusto. Cuando el equipo va justo pierden la luz que echan alrededor, nada más.
+- **Disparos propios (`src/draw/salvo.js`):** como mucho **40 enteros a la vez** en pantalla (`SALVO.whole`), de ellos 24 de los que se quedan (sierras que rebotan, misiles: `SALVO.lasting`), para que siempre se vean también las armas. Los demás son puntos de su color. Cada uno nace entero o punto y no cambia, así que nada parpadea. El tope es el mismo en todos los equipos. Siempre enteros: torpedos, granadas, los cargados, y los que un cristal del desierto ha devuelto, que dañan a la nave.
+- **Lo que se queda en el campo** (minas, arpones clavados, charcos oscuros): 24 enteros de cada clase (`SALVO.left`). Los charcos que sobran se pintan como una sola sombra.
+- **Cristales de experiencia (`shard` y `GEMS` en `src/rules/game.js`):** desde 120, uno nuevo se junta con el más cercano a menos de 90 unidades; desde 240, con el más cercano esté donde esté. Antes se juntaban desde 420 con uno al azar, que podía perderse. `n` es cuántos lleva y `dark` cuántos eran de los que abren oscuridad: lo que cura o carga por cada cristal recogido cuenta todos. Se dibujan en tres tamaños y se guardan en la historia.
+- **Fuera de pantalla:** ya casi nada se dibujaba; faltaban los disparos propios.
+- **Cuando el equipo no llega** (`view.lean`, `src/screens/speed.js`): tras un segundo por debajo de 40 imágenes se quitan luces y chispas de adorno, antes de bajar la calidad de la imagen, y vuelven tras seis segundos de ir bien.
+
+**La memoria: lo que seguramente tiraba la tarjeta**
+- Las imágenes de cada región, fase y jefe se quedaban guardadas al salir. Aquí, sin tarjeta gráfica: 318 MB al empezar y 758 tras doce regiones, sin bajar nunca; con seis fases laterales, 1.650 MB sumando las imágenes de archivo.
+- **`src/draw/shelf.js`:** lo que solo se ve en algunos sitios se pide, se hace la primera vez y **se devuelve** cuando la nave ha cruzado un sitio entero sin verlo. `shelf` para lo que se pinta, `brought` para lo que viene de un archivo (`lent` en `pictures.js`), `rack` para los jefes (los últimos tres o cinco). Devolver es dejar la imagen en un punto: si algo la dibujase por error, no se ve nada y no se para nada. Las piezas de las que sale todo lo demás (`keep`) no se devuelven nunca.
+- **Un módulo de `src/draw/` que pinte algo solo para un sitio tiene que usar `shelf`, `lent` o un `rest()`** que `view.js` llame al cambiar de sitio. Si lo guarda sin más, la memoria vuelve a crecer.
+- En la tarjeta quedan como mucho tres fondos de sitios (`BEHIND` en `gl.js`).
+- **Ahora:** las mismas doce regiones se mueven entre 318 y 539 MB y vuelven a bajar; las fases laterales, entre 278 y 432.
+
+**Un fallo de dibujo:** la *Stasis Capsule* a nivel 10 pedía un círculo de radio negativo y paraba la imagen en cada golpe recibido. Corregido, y los círculos ya no pueden pararla.
+
+**Medido, aquí, sin tarjeta gráfica y a 1600 × 900** (ms que añade a cada imagen, antes y ahora): 150 discos, de 17,9 a 2,5; 120 charcos oscuros, de 27 a 14; 59 arpones clavados, de 12 a 5; 49 minas, de 6,4 a 3,5; todo lleno a la vez, de 40 a 25. Solo sirve para comparar.
+
+**Comprobado en navegador:** las 49 armas, sus evoluciones y las fusiones una a una, las 96 naves usando su poder, 67 combates (jefes y mid-bosses) y las 34 fases, sin un fallo de dibujo; por dentro de *The Trench* y del *Goliath*, dos veces y pasando por otros sitios en medio; 28 sitios y 36 jefes, con su muerte, sin que se dibuje nada ya devuelto. Pruebas: `tests/salvo.test.js`; 75 archivos y 556 pruebas, sin fallos. El juego terminado, abierto como con doble clic.
+
+**Sin comprobar:** el fallo del autor no se ha podido repetir aquí, que no hay tarjeta gráfica. La memoria es la causa más probable, no segura. Si vuelve a pasar, hace falta saber qué pone **F3** y en qué sitio estaba.
 
 ## El desierto de cristal (0.76.0)
 
@@ -1615,6 +1647,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 ## Pendiente
 
 - **Evaluar la 0.75.0 con el autor:** si el 25 % basta para los capítulos 2 a 4; si los objetivos dicen lo justo o de más; las horas a cinco por uno junto al *Prosperity*; lo que tardan los jefes en entrar (`ARRIVE`); los números y el nombre de la evolución del escudo.
+- **Evaluar la 0.77.0 con el autor:** si la gráfica deja de fallar en partidas muy largas; si 40 disparos enteros son los justos y si los puntos se ven bien (`SALVO`); desde cuántos cristales se juntan (`GEMS`).
 - **Evaluar la 0.76.0 con el autor:** el tamaño y la cantidad de cristales (`GLASS`), lo que hace un disparo devuelto (`MIRROR`), el jefe entero (`RELIQUARY`), los nombres y la frase, qué mid-bosses le tocan y qué nave da. **Pendiente de él:** el dibujo nuevo del jefe y en qué capítulo de la historia entra la fase.
 - **Evaluar la 0.68.0 con el autor:** cuántos cañones láser hay en las regiones (`LANCER.many`), su alcance y su golpe; la velocidad y el aviso de los trenes (`TRAIN.v`, `TRAIN.warn`), cuántos vienen, el nombre *The Zenith* y su frase, y el sonido del aviso. **Pendiente de él:** el jefe y los mid-bosses propios de la ciudad.
 - **Evaluar la 0.67.0 con el autor:** el volumen del huevo y del zumbido de la reina, y cuántos núcleos da la historia (los mismos que los otros modos).

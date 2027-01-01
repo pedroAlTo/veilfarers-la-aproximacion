@@ -4,6 +4,7 @@
 //   `fog`: colour of the air. `neb`: clouds, from dark to bright. `amb` and `key`: the light everywhere and the light from above.
 //   `deep`: light of the backdrop. `near`: how much of the closer layer is lost in the air. `tone`: colour of its walls and how much of it.
 import { STAGES } from '../data/index.js';
+import { shelf } from './shelf.js';
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 const SETS = {
   threshold: { art: '01', rim: '#5fdcff', fog: '#1c3157', neb: ['#070b1e', '#16294f', '#1d5a86'], amb: [.50, .56, .74], key: [.86, .84, .80] },
@@ -26,8 +27,8 @@ const SETS = {
   cradle: { art: '09', rim: '#c65cff', fog: '#30143a', neb: ['#0c0410', '#280e34', '#4e8a22'], amb: [.58, .52, .62], key: [.92, .88, .80], tone: ['#c080f0', .5], wash: ['#7a34a0', .7] },
 };
 export const PLACES = STAGES.map(s => { const { art, rim, fog, neb, amb, key, deep = [1.55, 1.55, 1.6, .95], near = .5, tone, wash } = SETS[s.id] || SETS.threshold; return { art, rim, wash, look: { fog: rgb(fog), neb1: rgb(neb[0]), neb2: rgb(neb[1]), neb3: rgb(neb[2]), amb, keyc: key, deep, near }, tone: tone && { c: rgb(tone[0]), k: tone[1] } }; });
-// The two pictures behind each region, painted in its colour when it borrows them from another one.
+// The two pictures behind each region, painted in its colour when it borrows them from another one: those are painted when they are needed, and not before.
 export function backdrops(load) {
-  return Promise.all(PLACES.map(async p => { const list = await Promise.all([load('backdrops/' + p.art), load(`backdrops/${p.art}-near`)]), [deep, near] = p.wash ? list.map(i => dye(i, p.wash)) : list; return { deep, near }; }));
+  return Promise.all(PLACES.map(async p => { const list = await Promise.all([load('backdrops/' + p.art), load(`backdrops/${p.art}-near`)]), [deep, near] = list.map(i => p.wash ? shelf(() => dye(i, p.wash)) : () => i); return { get deep() { return deep(); }, get near() { return near(); } }; }));
 }
 function dye(i, [c, k]) { const o = document.createElement('canvas'), x = o.getContext('2d'); o.width = i.width; o.height = i.height; x.drawImage(i, 0, 0); x.globalCompositeOperation = 'color'; x.globalAlpha = k; x.fillStyle = c; x.fillRect(0, 0, o.width, o.height); x.globalCompositeOperation = 'destination-in'; x.globalAlpha = 1; x.drawImage(i, 0, 0); return o; }

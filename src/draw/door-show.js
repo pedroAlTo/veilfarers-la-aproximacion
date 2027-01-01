@@ -1,18 +1,17 @@
 // The doors of a region: two columns that come out of the walls and a barrier between them, and what opens them. The rules are in rules/doors.js.
 import { DOORS, DOOR } from '../data/index.js';
 import { TILE, solidAt } from '../rules/world.js';
-import { bring } from './pictures.js';
+import { lent } from './pictures.js';
 const LAMP = { gold: [1.8, 1.2, .35], green: [.5, 1.6, .8], rose: [1.9, .5, .4], cyan: [.4, 1.3, 1.8] };
 export function createDoorShow({ A, Nn, E, S, energy, ring, line, lamp, sprite, puff, X, Y, on, turned }) {
   const W = 46, H = W * 186 / 92; // the column at its own size
   // The room of a boss: the gates of Bastion IX, one from above and one from below. They shut with a blow and slide back into the wall.
   // They go under the ground, as the author asked: `ground` paints it again over them, without the walls behind.
-  let gate = null; const LAYERS = [[A, 'a'], [Nn, 'n'], [E, 'e']], LEAF = 142;
+  const gateOf = lent('giants/gate', p => Object.values(p)[0]), LAYERS = [[A, 'a'], [Nn, 'n'], [E, 'e']], LEAF = 142;
   // Where the wall ends on the side of the room, by the gap, above and below it: the ground is not the same in each region, and nothing of the gates may stick out.
   const face = (w, d) => Math.min(...[-1, 1].flatMap(s => [.5, 1.5, 2.5].map(n => { const y = d.y + s * (d.long / 2 + n * TILE); let x = d.x - TILE / 2; while (x < d.x + TILE && solidAt(w, x, y)) x += TILE; return x - TILE / 2; }))) - 5;
   function gates(w_, d, time, moving, ground) {
-    if (!gate) { gate = {}; bring('giants/gate').then(p => { gate = p; }, e => console.error(e)); }
-    if (!(d.seal || d.gone > 0) || !gate.a || !on(d.x, d.y, d.long)) return; const u = d.seal ? d.shut ** 3 : d.gone ** 2, half = d.long / 2, k = LEAF / gate.a.height, w = gate.a.width * k, cx = face(w_, d) - w / 2, x = X(cx), y = Y(d.y), more = TILE * 3;
+    const gate = gateOf(); if (!(d.seal || d.gone > 0) || !gate || !on(d.x, d.y, d.long)) return; const u = d.seal ? d.shut ** 3 : d.gone ** 2, half = d.long / 2, k = LEAF / gate.a.height, w = gate.a.width * k, cx = face(w_, d) - w / 2, x = X(cx), y = Y(d.y), more = TILE * 3;
     for (const [c, l] of LAYERS) for (const s of [-1, 1]) { c.save(); c.beginPath(); c.rect(x - w / 2 - 4, y - half - more, w + 8, half * 2 + more * 2); c.clip(); c.translate(x, y + s * (1 - u) * (half + TILE)); c.scale(k, -s * k); c.imageSmoothingQuality = 'high'; c.drawImage(gate[l], -gate.a.width / 2, -gate.a.height); c.restore(); }
     ground(Math.floor((cx - w / 2) / TILE) - 1, Math.round((d.y - half - more) / TILE) - 1, Math.ceil(w / TILE) + 3, Math.round((half + more) * 2 / TILE) + 2);
     lamp(d.x, d.y, 210, [.75, .85, .95], .55); if (u === 1) lamp(d.x, d.y, 150, LAMP.cyan, .5 + .2 * Math.sin(time * 3)); else if (moving) for (const s of [-1, 1]) puff({ look: 'smoke', x: cx + (Math.random() - .5) * w, y: d.y + s * (1 - u) * half, r: 5 + Math.random() * 5, life: .5 });

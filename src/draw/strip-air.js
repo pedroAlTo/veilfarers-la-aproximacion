@@ -2,6 +2,7 @@
 import { STRIP as S } from '../data/index.js';
 import { edge } from '../rules/mounting.js';
 import { canvas } from './pictures.js';
+import { free } from './shelf.js';
 const K = S.k, HIGH = S.high, { sin, cos, min, PI } = Math, mod = (v, n) => (v % n + n) % n;
 // The far woods of the garden and the tanks behind the archive: where each one is in its own layer, how large it is and which way it looks; and then all of them again. `pace`: how fast each layer goes, over the walls.
 const WOODS = { pace: .41, every: 7700, list: [[420, 1860, 15, 0], [1990, 2600, 65, 1], [4180, 1710, 37, 0], [5500, 1960, 50, 1]] };
@@ -22,6 +23,7 @@ export function createAir({ A, E, shine, puff, spot }) {
   function steam(x, y, sc, angle, off, time) { const c = cloud(); place(A, x, y, angle, 1, () => { A.scale(sc, sc); A.globalCompositeOperation = 'screen'; for (let i = 0; i < 12; i++) { const f = mod(time * .39 + off + i / 12, 1), amp = cos(5 * f + i * 6.92), z = 54 + f * 160 + amp * 25; A.save(); A.translate(32 * f * sin(6 * f + 2.6 * time + off) + amp * f * 21, -f * 203); A.rotate(amp + f * 2.61); A.globalAlpha = sin(f * PI) ** .8 * (.148 + .053 * sin(i + off)); A.drawImage(c, -z / 2, -z / 2, z, z); A.restore(); } }); }
   function bubbles(x, y, sc, time) { A.save(); for (let n = 0; n < 15; n++) { const p = mod(time * (.19 + n % 7 * .026) + n * .637, 1), u = x + sc * (18 * sin(n * 37) + 13 * cos(n + 8 * p) - 86 * p * p), v = y - p * 321 * sc, r = (1.5 + 3 * (.5 + .5 * sin(1.87 * n))) * sc; A.globalAlpha = (1 - p) * .51; A.strokeStyle = '#7edff5'; A.lineWidth = .85; A.beginPath(); A.arc(u, v, r, 0, 7); A.stroke(); A.strokeStyle = '#edffff'; A.lineWidth = 1.5; A.beginPath(); A.arc(u, v, r, 3.8, 5.1); A.stroke(); } A.restore(); }
   return {
+    rest() { free(made); for (const n of Object.keys(made)) delete made[n]; from = null; },
     // Behind the walls. `cam`, `wide`: what is seen, in pixels of the viewer.
     back(g, P, art, cam, wide, time) {
       if (from !== P) { from = P; for (const n of Object.keys(made)) if (n !== 'cloud') delete made[n]; } const w = g.world, L = w.lane; A.save();

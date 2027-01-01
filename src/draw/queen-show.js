@@ -1,7 +1,7 @@
 // The light of the Hive Queen: the rays of her eyes, her honeycombs open, and the honey: the author's drops, honeycombs and splashes.
 import { HONEY, QUEEN, LANE, GROWTH } from '../data/index.js';
 import { MAP_W, MID, TILE } from '../rules/world.js';
-import { bringAll } from './pictures.js';
+import { lent } from './pictures.js';
 import { tr } from '../lang/index.js';
 const MOST = .42; // units for each pixel of a piece
 export function createQueenShow({ A, Nn, E, energy, line, box, lamp, puff, X, Y }) {
@@ -12,8 +12,8 @@ export function createQueenShow({ A, Nn, E, energy, line, box, lamp, puff, X, Y 
     E.save(); E.translate(x, y); E.rotate(q.a); energy.beam('gold', 0, 0, 1, q.len, 25 + Math.sin(time * 40 + i) * 4, time * 1.6); energy.beam('red', 0, 0, 1, q.len, 13, time * 2.3); E.restore(); energy.burst('orange', x, y, 22 + Math.random() * 4, time * 8, 1); for (let d = 40; d < q.len; d += 120) lamp(q.x + c * d, q.y + s * d, 130, [2.1, .9, .3]);
   }
   // The author's pieces (data/honey-frames.js), never enlarged: brought when the ship meets her.
-  let pics = null, asked = false; const fetch = () => { asked = true; bringAll('giants/honey').then(p => { pics = p; }, e => { asked = false; console.error(e); }); };
-  function piece(id, x, y, kx, a = 0, alpha = 1, ky = kx, flip = 1, lit = false) { const q = pics?.[id], F = HONEY[id]; if (!q || alpha <= .01 || kx <= 0 || ky <= 0) return; for (const [c, l] of [[A, 'a'], [Nn, 'n'], [E, 'e']]) { c.save(); c.globalAlpha = alpha; c.translate(x, y); if (a) c.rotate(a); c.scale(Math.min(MOST, kx) * flip, Math.min(MOST, ky)); c.imageSmoothingQuality = 'high'; c.drawImage(q[l], -F.at[0], -F.at[1]); if (lit && l === 'e') { c.globalAlpha = .7; c.drawImage(q.a, -F.at[0], -F.at[1]); } c.restore(); } }
+  const brings = lent('giants/honey');
+  function piece(id, x, y, kx, a = 0, alpha = 1, ky = kx, flip = 1, lit = false) { const q = brings()?.[id], F = HONEY[id]; if (!q || alpha <= .01 || kx <= 0 || ky <= 0) return; for (const [c, l] of [[A, 'a'], [Nn, 'n'], [E, 'e']]) { c.save(); c.globalAlpha = alpha; c.translate(x, y); if (a) c.rotate(a); c.scale(Math.min(MOST, kx) * flip, Math.min(MOST, ky)); c.imageSmoothingQuality = 'high'; c.drawImage(q[l], -F.at[0], -F.at[1]); if (lit && l === 'e') { c.globalAlpha = .7; c.drawImage(q.a, -F.at[0], -F.at[1]); } c.restore(); } }
   const smooth = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
   function honey(g, f, time, moving) {
     for (const o of f.bits) if (o.t >= 0) piece(o.id, X(o.x), Y(o.y), o.size / 270, o.a);
@@ -38,10 +38,10 @@ export function createQueenShow({ A, Nn, E, energy, line, box, lamp, puff, X, Y 
     const x = come + dir * 62, r = 40 + u * 9 + Math.sin(time * 16) * 3; energy.burst('red', come, y, 60 + u * 90 + Math.sin(time * 26) * 8, time * 4, .2 + u * .25); sign(x, y - 4, r, .95, beat > .72 ? '#ff8a78' : '#ff4a3c');
   }
   return { bee(f, time) { // four pictures of flight, 50 ms each; they look to the left
-    if (!asked) fetch(); const x = X(f.x), y = Y(f.y), k = QUEEN.breeds[f.breed].k, id = f.breed + Math.floor(time * 20 + f.seed * 4) % 4, aim = f.rush > 0 && f.rush < .55, a = Math.max(-.35, Math.min(.35, f.vy / 260)) * f.dir;
+    brings(); const x = X(f.x), y = Y(f.y), k = QUEEN.breeds[f.breed].k, id = f.breed + Math.floor(time * 20 + f.seed * 4) % 4, aim = f.rush > 0 && f.rush < .55, a = Math.max(-.35, Math.min(.35, f.vy / 260)) * f.dir;
     if (aim) energy.burst('orange', x + f.dir * 14, y, 8 + 10 * (1 - f.rush / .55), time * 6, .8); if (f.rush < 0) energy.comet('orange', x, y, f.vx / 330, f.vy / 330, 1.1); piece(id, x + (aim ? Math.sin(time * 70) : 0), y, k, a, 1, k, -f.dir, f.flash > 0);
   }, over(g, f, time, moving) {
-    if (!asked) fetch();
+    brings();
     // The row she is going to take, and the side she comes from.
     if (f.lane) danger(f.lane, time);
     if (f.dash?.s === 'fly' || f.shoot) lamp(f.x, f.y, 260, [2.2, 1.2, .4]);
@@ -49,10 +49,10 @@ export function createQueenShow({ A, Nn, E, energy, line, box, lamp, puff, X, Y 
     for (const q of f.plates || []) if (q.u > 0) { energy.burst('gold', X(q.x), Y(q.y), 10 + q.u * 12, time * 2, .3 + q.u * .5); lamp(q.x, q.y, 70 + q.u * 50, [2, 1.3, .3]); }
     honey(g, f, time, moving);
   }, drops(g, foes, time) { // of the tentacles of the honeycomb stage: the drop that swells at the tip, and those that fly
-    if (!asked) fetch(); for (const [x, y, u] of foes) { piece('esfera', X(x), Y(y), .1 * smooth(u), 0, 1); lamp(x, y, 40 + u * 60, [1.8, 1.1, .25], u); }
+    brings(); for (const [x, y, u] of foes) { piece('esfera', X(x), Y(y), .1 * smooth(u), 0, 1); lamp(x, y, 40 + u * 60, [1.8, 1.1, .25], u); }
     for (const o of (g.lane || g.snares).drops || []) { if (o.hit) { const u = o.t / .45; piece(o.hit === 'ship' ? 'impacto' : 'suelo', X(o.x), Y(o.y), .13 * (.6 + .6 * smooth(u * 3)), 0, 1 - u * u); lamp(o.x, o.y, 80, [1.8, 1.1, .25], 1 - u); continue; } piece('hilo', X(o.x), Y(o.y), o.r / 30, Math.atan2(o.vy, o.vx) - 1.5708, 1, o.r / 30 * (.8 + Math.sin(o.t * 18) * .06)); lamp(o.x, o.y, 90, [1.8, 1.1, .25], .9); }
   }, wall(g) { // the walls of the hive are of her honeycombs, one over another: those that are half broken have a piece less
-    if (!asked) fetch(); const w = g.world, x0 = X(0), wide = A.canvas.width; for (const [i, hp] of w.hp) { const tx = i % MAP_W, ty = Math.floor(i / MAP_W), x = x0 + (tx + 1) * TILE; if (tx & 1 || (ty - MID + LANE.half) & 1 || x < -40 || x > wide + 40) continue; const n = (tx * 7 + ty * 13) % 6; piece(hp < GROWTH.hp ? 'arco' : 'panal', x, Y((ty + 1) * TILE), .235, n * 1.047 + (ty % 5 - 2) * .06); }
+    brings(); const w = g.world, x0 = X(0), wide = A.canvas.width; for (const [i, hp] of w.hp) { const tx = i % MAP_W, ty = Math.floor(i / MAP_W), x = x0 + (tx + 1) * TILE; if (tx & 1 || (ty - MID + LANE.half) & 1 || x < -40 || x > wide + 40) continue; const n = (tx * 7 + ty * 13) % 6; piece(hp < GROWTH.hp ? 'arco' : 'panal', x, Y((ty + 1) * TILE), .235, n * 1.047 + (ty % 5 - 2) * .06); }
   }, coat(g, time) {
     // Covered in honey: over the hull, with what is left of it under the ship.
     const p = g.player; if (!(p.mire > 0)) return; const x = X(p.x), y = Y(p.y), u = time * 2 % 1, all = Math.min(1, p.mire * 4); piece('cubierta', x - 3, y - 6, .19, 0, all, .15 + .018 * Math.sin(time * 8)); piece('perlas', x - 28 - 20 * u, y + 9, .09, 0, 1 - u); lamp(p.x, p.y, 70, [1.6, 1, .2], all * .7); box(E, x - 30, y + 25, 60, 3.4, '#1d1408'); box(E, x - 30, y + 25, 60 * p.mire / p.mired, 3.4, '#ffc24a');

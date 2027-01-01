@@ -5,6 +5,7 @@ import { STRIPS } from '../data/strip-map.js';
 import { GULLET } from '../data/gullet-map.js';
 import { ZENITH } from '../data/zenith-map.js';
 import { GLASS_MAP } from '../data/glass-map.js';
+import { brought, free, keep } from './shelf.js';
 const loose = globalThis.ART; export const load = async name => { const i = new Image(); i.src = loose ? loose[name] : `/src/art/${name}.webp`; await i.decode(); return i; };
 // One that may not be needed: it comes, but it is not opened until it is drawn. There are ninety-two ships.
 const closed = name => new Promise((done, fail) => { const i = new Image(); i.onload = () => done(i); i.onerror = fail; i.src = loose ? loose[name] : `/src/art/${name}.webp`; });
@@ -19,7 +20,7 @@ export const rolls = {};
 // Every drawing as three canvases: `a` colour, `n` direction of the surface, `e` glow.
 export async function loadPieces() {
   const raw = {}, files = Object.keys(where).filter(f => !f.startsWith('giants/')), sheets = await Promise.all(files.map(f => f.startsWith('wings/') ? closed(f) : load(f)));
-  files.forEach((file, i) => { if (file.startsWith('wings/')) rolls[file.slice(6)] = () => Object.values(split(sheets[i], where[file])); else Object.assign(raw, split(sheets[i], where[file])); }); return raw;
+  files.forEach((file, i) => { if (file.startsWith('wings/')) rolls[file.slice(6)] = () => Object.values(split(sheets[i], where[file])); else Object.assign(raw, split(sheets[i], where[file])); }); return keep(raw);
 }
 function split(sheet, list) {
     const raw = {}, H = sheet.height / 3;
@@ -37,6 +38,8 @@ export const bring = async file => Object.values(await bringAll(file))[0];
 // A sheet of only colour, as it is, with where each piece is in it (draw/leviathan-show.js).
 export const bringSheet = async file => { if (loose && !loose[file]) await script(file); const i = await load(file); if (loose) delete loose[file]; return { sheet: i, at: where[file] }; };
 export const bringAll = async file => { if (loose && !loose[file]) await script(file); const i = await load(file); if (loose) delete loose[file]; return split(i, where[file]); };
+// The same, for something that is only in some places: it gives a function that gives its pieces, or null until they are here (shelf.js).
+export const lent = (file, cut) => brought(() => bringAll(file), cut);
 // The glow picture is opaque where the drawing is solid, so a drawing hides the light behind it.
 function solid(e, a) { const k = e.getContext('2d'), d = k.getImageData(0, 0, e.width, e.height), m = a.getContext('2d').getImageData(0, 0, e.width, e.height).data; for (let i = 0; i < m.length; i += 4) d.data[i + 3] = Math.max(m[i + 3], Math.min(255, Math.max(d.data[i], d.data[i + 1], d.data[i + 2]) * 1.4)); k.putImageData(d, 0, 0); return e; }
 // The pieces of a side-scrolling stage weigh a lot, so they come when they are needed and only one place stays. Null until they are ready.
@@ -54,11 +57,11 @@ const FLESH = [...Object.keys(GULLET.pieces), ...GULLET.far, ...new Set(GULLET.a
 const SKY = [...Object.keys(ZENITH.pieces), ...ZENITH.far];
 // The crystal desert (glass-show.js): its sand, its crystals, its colossi, its two skies and the pieces of its boss, only in colour.
 const SANDS = [...Object.keys(GLASS_MAP.pieces), ...Object.keys(GLASS_MAP.bands), 'mar', 'noche'];
-let held = null; export const forget = () => { held = null; }; const PALE = '#c4c2ca';
+let held = null; export const forget = () => { const was = held; held = null; free(was?.list); }; const PALE = '#c4c2ca';
 export function stages(art) {
-  if (held?.art === art) return held.list; const now = held = { art, list: null }, names = art === '03' ? [...FEW, ...EYE] : art === '13' || art === '14' ? FEW : STRIPS[art] ? [...new Set([...FEW, ...OWN[art]])] : NAMES, bare = art === '03' ? FLESH : art === '13' ? SKY : art === '14' ? SANDS : art === '08' ? CITY : STRIPS[art] ? ['cielo', ...Object.keys(STRIPS[art].parts), ...BARE[art] || []] : [], path = n => `stages/${art}/${n}`;
+  if (held?.art === art) return held.list; forget(); if (!art) return null; const now = held = { art, list: null }, names = art === '03' ? [...FEW, ...EYE] : art === '13' || art === '14' ? FEW : STRIPS[art] ? [...new Set([...FEW, ...OWN[art]])] : NAMES, bare = art === '03' ? FLESH : art === '13' ? SKY : art === '14' ? SANDS : art === '08' ? CITY : STRIPS[art] ? ['cielo', ...Object.keys(STRIPS[art].parts), ...BARE[art] || []] : [], path = n => `stages/${art}/${n}`;
   const bring = !loose || loose[path('core')] ? Promise.resolve() : script('stages/' + art);
-  bring.then(() => Promise.all([...names, ...bare].map(n => load(path(n))))).then(list => { if (loose) for (const n of [...names, ...bare]) delete loose[path(n)]; now.list = Object.fromEntries(names.map((n, i) => [n, threefold(list[i], art === '08' && /^(top|bottom|prop|tiles)/.test(n), art, !!STRIPS[art] && !OWN[art].includes(n))])); now.list.bare = Object.fromEntries(bare.map((n, i) => [n, list[names.length + i]])); }, () => { if (held === now) held = null; }); return null;
+  bring.then(() => Promise.all([...names, ...bare].map(n => load(path(n))))).then(list => { if (loose) for (const n of [...names, ...bare]) delete loose[path(n)]; if (held !== now) return; now.list = Object.fromEntries(names.map((n, i) => [n, threefold(list[i], art === '08' && /^(top|bottom|prop|tiles)/.test(n), art, !!STRIPS[art] && !OWN[art].includes(n))])); now.list.bare = Object.fromEntries(bare.map((n, i) => [n, list[names.length + i]])); }, () => { if (held === now) held = null; }); return null;
 }
 // A flat surface, because the drawing already has its light, and the glow of what is brightest in it. Of `pale` marble, only its lamps shine, and it is a little darker, so that it keeps its detail.
 // How much what is brightest shines in the stages of strip.js: with more, their amber would turn red.
