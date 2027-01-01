@@ -1,0 +1,2 @@
+// The shield in short bars, one for each: how long it is against a whole one, and how full. `all`, how many the ship has; `on`, how many are up. Both may have decimals: a ship with a shield and a half has one bar and a shorter one.
+export const barsOf = (all, on) => Array.from({ length: Math.max(1, Math.ceil(all - .05)) }, (_, k) => { const size = Math.max(.05, Math.min(1, all - k)); return { size, full: Math.max(0, Math.min(1, (on - k) / size)) }; });

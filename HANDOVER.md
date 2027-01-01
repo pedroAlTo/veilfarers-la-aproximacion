@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.77.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.78.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con dieciséis escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), 24 mid-bosses del autor repartidos por fases laterales y regiones (0.64.0), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 96 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), el modo historia completo (ocho capítulos, Hydros Prime y tres finales), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -58,6 +58,7 @@ No se cambian sin que lo pida.
 **Cómo se juega**
 - **La dificultad la decide el autor jugando, no el piloto automático:** «ten en cuenta que un piloto automático no es un jugador, y si el juego no tiene dificultad es aburrido». El piloto solo sirve para detectar cosas rotas (misiones que no se pueden terminar, golpes que no se pueden esquivar) y para comparar versiones. Que pierda no es un fallo ni una razón para proponer bajar la dificultad.
 - No hay calor (Heat). Los escudos se tienen que entender a simple vista.
+- **Escudo y vidas en el marcador (0.78.0):** «para los escudos es mejor tantas barras cortas como escudos tenga disponible la nave y se van rellenando, para las vidas es mejor un icono por cada vida que le queda a la nave». Sin textos ni segundos: no volver a ponerlos. Ver «Escudo y vidas».
 - La nave siempre avanza, pero puede dar la vuelta. El mapa se recorre en todas las direcciones, tiene secretos y obstáculos.
 - Cuatro calidades: azul, morado, dorado y diamante, que es rarísimo. El **0,5 %** de los cofres es de diamante: 5 opciones y doble probabilidad de calidad alta.
 - Más enemigos cuanto más avanzas, y más fuertes con el tiempo. La dificultad sigue el arco de *Vampire Survivors* y es alta.
@@ -387,6 +388,18 @@ Entre dos corrientes hay ahora un tramo en calma; unas se abren por el medio (`g
 - **La neblina es un fluido de verdad** (`src/draw/mist.js`): una rejilla de 4 unidades por celda que empujan naves, disparos, enemigos y explosiones, y que se asienta en los huecos del suelo. Unos 1,8 ms por imagen. Colores y espesor en `LOOKS`; lo que tapa por delante de las naves, en `FRONT` (22 %).
 - **Peces, pájaros y luciérnagas:** `src/draw/fauna.js`. **Lava y reflejos:** `src/draw/strip-light.js`.
 - **Solo en las fases laterales.** Las regiones normales de hielo, piedra, bosque y agua siguen como estaban.
+
+## Escudo y vidas (0.78.0)
+
+El autor, el 1-1-2027, con una captura del marcador: «para los escudos es mejor tantas barras cortas como escudos tenga disponible la nave y se van rellenando, para las vidas es mejor un icono por cada vida que le queda a la nave».
+
+- **Escudo:** una barra corta por cada escudo que tiene la nave, todas del mismo largo, así que se cuentan de un vistazo. Se llenan una detrás de otra, y cada una da un destello al llenarse. Con más de cuatro se acortan para caber. Una nave con escudo y medio (las hay de 0,7 a 3, y las mejoras suman decimales) tiene una barra entera y otra más corta.
+- **En las fases laterales** la barra que se está llenando es más oscura: hasta que no está entera no para nada. En las regiones es clara, porque allí un trozo de escudo ya quita daño.
+- **Vidas** (las naves que quedan por perder; la barra roja de vida del casco **no cambia**: «la vida está bien, me refería a las naves que te quedan por destruir»)**:** una nave pequeña por cada una, con el dibujo de la que se lleva (`small-*.webp`, el que ya había en el hangar). Delante del nombre de la fase; en *Classic*, en el sitio de la barra de casco, hasta nueve. La que se pierde parpadea y se encoge. En Hydros Prime siguen al lado las duchas que quedan.
+- **Se han ido** «Aguanta 1 golpe · +1 en 0:33», los puntos del escudo en las regiones y «Quedan 3 naves». Los mismos datos siguen en el texto para lectores de pantalla (`aria-label`).
+- **Dónde está:** `shields` y `ships` en `src/screens/hud.js`, las cuentas en `src/screens/bars.js`, los estilos en `src/styles/hud.css`. Pruebas: `tests/hud.test.js`.
+
+**Comprobado en navegador:** de uno a seis escudos en fases laterales y en regiones, tres, dos y una nave, nueve en *Classic*, una nave que se pierde, la historia en Hydros Prime con su cuenta de duchas, y la ventana estrecha; el juego terminado abierto con doble clic. 76 archivos de pruebas, 560 pruebas. Sin comprobar: una partida a mano.
 
 ## Memoria y pantalla llena (0.77.0)
 
@@ -1324,7 +1337,7 @@ Pedida por el autor punto por punto. Entre paréntesis, dónde se ajusta.
 - **Ritmo (`PACING`):** al principio vienen menos, más despacio y disparan menos; crece con la amenaza hasta la 15.
 - **Reaper a los 18 minutos** en una región (`LATE`), antes 13: con la mitad de velocidad no daba tiempo. Es idea mía. Sigue en 18 con la velocidad de la 0.49.1.
 - **Muros (`WALL` en `data/lane.js`):** en Normal, 0,5 % del casco y empujón hacia atrás; en Hard, 10 %. También en la fase lateral. Sustituye al 5 % de Hard.
-- **Fase lateral:** casco entero al entrar. El **escudo aguanta un golpe de lo que sea y vuelve a los 2 minutos** (el marcador lo dice). Después, cada golpe quita parte del casco: menor 1/4, normal 1/3, fuerte (láseres y jefes) 1/2 (`LANE.hit`). Sin casco se pierde una de las tres naves. Sustituye a «un golpe es una nave» y a la *Force*.
+- **Fase lateral:** casco entero al entrar. El **escudo aguanta un golpe de lo que sea y vuelve a los 2 minutos** (en el marcador se ve llenarse su barra). Después, cada golpe quita parte del casco: menor 1/4, normal 1/3, fuerte (láseres y jefes) 1/2 (`LANE.hit`). Sin casco se pierde una de las tres naves. Sustituye a «un golpe es una nave» y a la *Force*.
 - **La nave entra en la fase lateral con lo suyo:** «cuando entras en la fase lateral mantienes algunas de las mejoras pasivas como daño, escudos, armadura, etc., y el disparo principal y el poder de la nave que llevas». Sustituye a «el arsenal duerme», que ahora solo vale para el resto de armas. Números en `LANE.aboard`; reglas en `worth`, `struck` y `sleep` de `src/rules/lane.js` y en `stepAboard` de `game.js`.
   - *Disparo principal:* el arma de salida de la nave, con su nivel y su evolución, dispara a la vez que el cañón de la fase. Las que giran alrededor (perlas, campo) no paran.
   - *Poder de la nave:* se carga con las bajas y tiene **su propio botón** (X o Mayús; X o RT en el mando; el botón pequeño en pantalla), aparte del disparo cargado. Lo que está anclado al suelo no se deja arrastrar.
@@ -1647,6 +1660,7 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 ## Pendiente
 
 - **Evaluar la 0.75.0 con el autor:** si el 25 % basta para los capítulos 2 a 4; si los objetivos dicen lo justo o de más; las horas a cinco por uno junto al *Prosperity*; lo que tardan los jefes en entrar (`ARRIVE`); los números y el nombre de la evolución del escudo.
+- **Evaluar la 0.78.0 con el autor:** si las barras y las naves se leen bien jugando, y si echa de menos los números del escudo en las regiones.
 - **Evaluar la 0.77.0 con el autor:** si la gráfica deja de fallar en partidas muy largas; si 40 disparos enteros son los justos y si los puntos se ven bien (`SALVO`); desde cuántos cristales se juntan (`GEMS`).
 - **Evaluar la 0.76.0 con el autor:** el tamaño y la cantidad de cristales (`GLASS`), lo que hace un disparo devuelto (`MIRROR`), el jefe entero (`RELIQUARY`), los nombres y la frase, qué mid-bosses le tocan y qué nave da. **Pendiente de él:** el dibujo nuevo del jefe y en qué capítulo de la historia entra la fase.
 - **Evaluar la 0.68.0 con el autor:** cuántos cañones láser hay en las regiones (`LANCER.many`), su alcance y su golpe; la velocidad y el aviso de los trenes (`TRAIN.v`, `TRAIN.warn`), cuántos vienen, el nombre *The Zenith* y su frase, y el sonido del aviso. **Pendiente de él:** el jefe y los mid-bosses propios de la ciudad.

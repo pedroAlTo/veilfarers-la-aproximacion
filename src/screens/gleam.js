@@ -6,7 +6,7 @@ const HUE = { gold: '#ffcf4a', rose: '#ff7fdb', green: '#4dff9a', orange: '#ff9a
 export const glow = t => t < 0 || t > GLEAM.lit ? 0 : t < .07 ? t / .07 : (1 - (t - .07) / (GLEAM.lit - .07)) ** 1.6;
 export function createGleam(ui) {
   const lit = new Map(); let run = null, had = null;
-  const PLACE = { hull: () => [$('hull').parentNode], shield: () => [$('shield')], place: () => [$('place')], money: () => [$('money')], cores: () => ui.g.tale ? [...$('purse').children] : [$('corenum'), $('coin')], tokens: () => [$('corenum'), $('coin')], guns: () => [...$('kit').querySelectorAll('.guns span')] };
+  const PLACE = { hull: () => [$('ships').hidden ? $('hull').parentNode : $('ships')], shield: () => [$('shield')], place: () => [$('place')], money: () => [$('money')], cores: () => ui.g.tale ? [...$('purse').children] : [$('corenum'), $('coin')], tokens: () => [$('corenum'), $('coin')], guns: () => [...$('kit').querySelectorAll('.guns span')] };
   const find = id => id.startsWith('kit:') ? [...$('kit').querySelectorAll('[data-kit]')].filter(e => e.dataset.kit === id.slice(4)) : PLACE[id](), light = (id, tone, late = 0) => { const o = lit.get(id); lit.set(id, { tone, t: o && o.t > 0 && !late ? Math.min(o.t, .07) : -late }); };
   const dark = id => { for (const e of find(id)) { e.classList.remove('lit'); e.style.removeProperty('--lit'); e.style.removeProperty('--hue'); } };
   return {
