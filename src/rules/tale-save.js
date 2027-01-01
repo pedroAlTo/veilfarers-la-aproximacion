@@ -7,6 +7,7 @@ import { newGame, stats, emit } from './game.js';
 import { uncover } from './secrets.js';
 import { wake } from './tale.js';
 import { chapter } from './tale-book.js';
+import { threatOf } from './trial.js';
 import { supply } from './bench.js';
 
 export const SEED = 1427; // the map
@@ -25,7 +26,8 @@ const routeTo = (S, leg) => S.path.slice(0, (leg ?? (S.chapter === 1 ? 0 : 2)) +
 // The region is made with the clock at zero, so what hunts them is counted from the time that they already have.
 export function unpack(save, { perks = {}, reach = 0, bench } = {}) {
   const tale = wake(save.tale), g = newGame({ seed: SEED, route: routeTo(tale, save.leg), theme: themeOf(tale, save.leg), perks, found: ALL, known: { reach }, tale }), p = supply(g, { bench }).player; g.from = g.head = 0;
-  if (save.gear) { Object.assign(g, copy(save.gear)); for (const k of KEEP) if (save[k] != null) g[k] = save[k]; if (!g.slain) g.doom += g.time; const s = stats(g); p.hull = s.hull; p.charges = s.charges; }
+  if (save.gear) { Object.assign(g, copy(save.gear)); for (const k of KEEP) if (save[k] != null) g[k] = save[k]; if (!g.slain) g.doom += g.time; const s = stats(g); p.hull = s.hull; p.charges = s.charges; } if (tale.test) g.safe = !!tale.test.safe;
+  g.threat = Math.max(g.threat, threatOf(g)); // in a side stage nobody counts it again, and its enemies would be those of the first minute
   if (save.place) rebuild(g, copy(save)); if (save.gear) turnLeaf(g, 1); return g;
 }
 export const keep = g => { g.saved = pack(g); emit(g, 'saved'); };

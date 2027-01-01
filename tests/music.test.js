@@ -5,21 +5,21 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { newGame, step, spawn } from '../src/rules/game.js';
 import { score, dread } from '../src/rules/score.js';
-import { STAGES, THEMES, FOES, DEVOURER, STAGE, MENU, CREDITS, INTERLUDE, HUNT, CLOCK, PLACES, CURRENTS, DUELS, ICICLE } from '../src/data/index.js';
+import { STAGES, THEMES, FOES, DEVOURER, STAGE, MENU, CREDITS_KAI, CREDITS_JUNO, INTERLUDE, HUNT, CLOCK, PLACES, CURRENTS, DUELS, ICICLE } from '../src/data/index.js';
 registerHooks({ load: (url, ctx, next) => url.endsWith('.json') ? { format: 'module', source: 'export default ' + readFileSync(new URL(url), 'utf8'), shortCircuit: true } : next(url, ctx) });
 const { createMusic } = await import('../src/sound/music.js'), { FILES, LIST, keyOf, stillHolds } = await import('../src/sound/samples.js'), LOOPS = JSON.parse(readFileSync('src/data/loops.json', 'utf8'));
 const quiet = o => { const g = newGame({ seed: 5, ...o }); g.pending = []; g.spawnWait = g.crateWait = g.eventWait = 1e9; return g; };
 
 test('cada región, cada fase lateral y cada jefe tienen su tema, y todos los archivos existen', () => {
   for (const s of STAGES) if (!s.lane) assert.ok(PLACES[s.id], s.id); for (const t of THEMES) assert.ok(CURRENTS[t.boss], t.boss); for (const k in FOES) if (FOES[k].boss) assert.ok(DUELS[k], k);
-  const used = new Set([MENU, CREDITS, INTERLUDE, HUNT, CLOCK, ...Object.values(PLACES), ...Object.values(CURRENTS), ...Object.values(DUELS)]); for (const id of used) assert.ok(existsSync(`src/sound/music/${id}.mp3`) && LOOPS[id] > 30, id); assert.equal(readdirSync('src/sound/music').length, used.size, 'no sobra ninguno');
+  const used = new Set([MENU, CREDITS_KAI, CREDITS_JUNO, INTERLUDE, HUNT, CLOCK, ...Object.values(PLACES), ...Object.values(CURRENTS), ...Object.values(DUELS)]); for (const id of used) assert.ok(existsSync(`src/sound/music/${id}.mp3`) && LOOPS[id] > 30, id); assert.equal(readdirSync('src/sound/music').length, used.size, 'no sobra ninguno');
   const shelf = readdirSync('art/sonidos').map(f => f.replace('.ogg', '')); assert.ok(FILES.every(f => shelf.includes(f))); assert.ok(Object.values(DUELS).every(id => !Object.values(PLACES).includes(id)));
 });
 test('el último minuto: se apaga, 20 s de silencio, 20 s de reloj y 10 s de su tema', () => {
   const g = quiet(); assert.equal(g.doom, 900); const at = left => { g.time = g.doom - left; g.pending = []; g.state = 'play'; g.player.inv = 9; step(g, {}); return score(g).id; };
   assert.equal(at(61), PLACES.threshold); assert.equal(dread(g), null); assert.equal(at(59.5), null); assert.equal(score(g).fade, 10, 'se apaga en diez segundos'); assert.ok(dread(g) > 59);
   assert.equal(at(49), null); assert.equal(at(30.5), null); assert.equal(at(29.9), CLOCK); assert.equal(at(10.5), CLOCK); assert.equal(at(9.9), HUNT); assert.equal(at(-.1), HUNT); assert.equal(g.beast.kind, 'devourer'); assert.equal(dread(g), null);
-  g.state = 'over'; assert.equal(score(g).id, null); assert.equal(score(g, 'menu').id, MENU); assert.equal(score(g, 'bench').id, INTERLUDE); assert.equal(score(g, 'credits').id, CREDITS); assert.equal(score(g, 'hush').id, null);
+  g.state = 'over'; assert.equal(score(g).id, null); assert.equal(score(g, 'menu').id, MENU); assert.equal(score(g, 'bench').id, INTERLUDE); assert.equal(score(g, 'credits').id, CREDITS_KAI); assert.deepEqual(score(g, { id: 'brawler', fade: .5 }), { id: 'brawler', fade: .5 }, 'lo que pide la sección de música'); assert.equal(score(g, 'hush').id, null);
 });
 test('un jefe despierto cambia el tema; dormido, no', () => {
   const g = quiet(), b = spawn(g, 'bastion', g.player.x + 300, g.player.y, { region: 0 }); b.sleeps = true; assert.equal(score(g).id, PLACES.threshold); b.sleeps = false; assert.equal(score(g).id, DUELS.bastion); b.gone = true; g.foes = []; assert.equal(score(g).id, PLACES.threshold);

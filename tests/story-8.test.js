@@ -10,7 +10,7 @@ import { pagesOf, JOURNAL } from '../src/story/after.js';
 import { createLog, WOKEN } from '../src/rules/hangar.js';
 import { SHIPS } from '../src/data/index.js';
 import { score } from '../src/rules/score.js';
-import { MENU, CREDITS } from '../src/data/music.js';
+import { MENU, CREDITS_KAI, CREDITS_JUNO } from '../src/data/music.js';
 import { flow, TILE } from '../src/rules/world.js';
 import { walk } from './tale-walk.js';
 const start = (me = 'hero', flags = {}, ties = {}, way = 'A') => { const g = skipTo(8, way, me, '', {}, flags); Object.assign(g.tale.ties, ties); return g; }, twin = { hero: 'heroine', heroine: 'hero' };
@@ -40,4 +40,4 @@ test('cada final abre su nave, y quien se despertó queda apuntado de una vuelta
   assert.ok(!log.everybody); log.woke(WOKEN.slice(0, 10)); assert.ok(!log.everybody); log.woke(WOKEN.slice(10)); assert.ok(log.everybody);
 });
 test('el cuaderno de quien se fue a casa tiene páginas para los dos hermanos', () => { for (const who of ['hero', 'heroine']) { assert.ok(JOURNAL[who].length >= 5); for (const p of JOURNAL[who]) assert.ok(p.text); } });
-test('las canciones: una en la portada y otra en los créditos', () => { const now = q => score(null, q).id; assert.equal(now('menu'), MENU); assert.equal(now('credits'), CREDITS); assert.equal(now('hush'), null); assert.notEqual(now('bench'), MENU); });
+test('las canciones: la instrumental en la portada, y en los créditos una con el hermano y otra con la hermana', () => { const now = (q, me) => score(me ? { tale: { me } } : null, q).id; assert.equal(now('menu'), MENU); assert.equal(MENU, 'louder-than-the-dark-instrumental'); assert.equal(now('credits', 'hero'), CREDITS_KAI); assert.equal(CREDITS_KAI, 'louder-than-the-dark'); assert.equal(now('credits', 'heroine'), CREDITS_JUNO); assert.equal(CREDITS_JUNO, 'harmony-in-dissonance'); assert.equal(now('hush'), null); assert.notEqual(now('bench'), MENU); });

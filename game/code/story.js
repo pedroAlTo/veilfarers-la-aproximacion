@@ -5682,6 +5682,136 @@ second: …Never mind.
   // The first thing that Lisa sees and that was not in the storm.
   const STAR = [['lisa-park', 'surprise', 'Has that always been there?'], ['hero', 'neutral', 'The star?'], ['lisa-park', 'surprise', '…There are more?']];
 
+  // Who made the game, for the credits. Names are not translated.
+  // The author's name goes in everything but the music, where each theme goes with whoever wrote it (as the author asked, 1-1-2027). It is written as in the books.
+  const AUTHOR = 'Pedro Almagro Torrecillas';
+  const MUSIC = [
+    [AUTHOR, ['Louder Than the Dark (Instrumental)', 'Louder Than the Dark', 'The Harmony in Dissonance']],
+    ['Joel Steudler', ['Adventurama', 'Alien Abduction', 'Alien Ice', 'Android Army', 'Assault and Battery', 'Awakening', 'Brawler', 'Critical Conditions', 'Cybernetic Organism', 'Darkest Dawn', 'Flight Risk', 'Gridwalker', 'Guerrilla Warfare', 'High Seas Mutiny', 'Meteor Storm', 'Monster Slayer', 'Red Alert', 'Robot Invasion', 'Scourge', 'Thunderhead', 'Unimatrix Zero']],
+  ];
+  // Each theme with the name of its file, for the section where they are listened to again (screens/songs.js).
+  const TRACKS = MUSIC.flatMap(([who, names]) => names.map(name => ({ id: name.toLowerCase().replace(/^the /, '').replace(/[()]/g, '').replace(/ /g, '-'), name, who })));
+  // Recordings and letters of others that the game uses: a line in small letters, at the end.
+  const SOURCES = ['Kenney', '344 Audio', 'dragon-studio', 'floraphonic', 'freesound_community', 'lumora_studios', 'pwlpl', 'ribhavagrawal', 'soundreality', 'universfield', 'yodguard', 'Cinzel', 'Michroma', 'Smooch Sans'];
+
+  // The words of the two songs of the author, as they are sung: from which second to which, and the line. They come with the songs themselves, and the seconds were taken from the recording.
+  // They are not translated, because what is heard is this.
+  const LYRICS = {
+    'louder-than-the-dark': [
+      [12.4, 16.0, "Out past the last porch light,"],
+      [16.7, 19.8, "the map runs out."],
+      [22.1, 24.9, "Good."],
+      [25.0, 27.9, "That's where we start."],
+      [32.9, 36.2, "Dock lights fading, engines warm,"],
+      [36.2, 40.1, "a hold of nerve, a hull of scars."],
+      [40.1, 43.5, "Static where the answers were —"],
+      [43.5, 48.1, "we steer by heartbeat, not by stars."],
+      [48.1, 54.1, "Hands steady. Hearts loud."],
+      [54.7, 57.8, "Visors down."],
+      [61.7, 65.0, "We go louder than the dark,"],
+      [65.0, 68.6, "louder than the sleeping stars!"],
+      [68.6, 71.8, "Fear in the hold, hope at the helm,"],
+      [71.8, 76.0, "full burn, visors down, alive!"],
+      [77.2, 83.4, "Every scar's a story, every story's a spark —"],
+      [83.4, 87.3, "tonight we're louder than the dark!"],
+      [90.8, 94.0, "Something old is listening"],
+      [98.2, 101.3, "Something old is listening"],
+      [106.8, 112.8, "with its ear against the hull."],
+      [113.3, 115.8, "Are we the hunters out here,"],
+      [115.8, 120.2, "or the dinner bell tonight?"],
+      [121.6, 126.1, "Then laugh. Load up."],
+      [126.3, 128.5, "Let it hear us coming."],
+      [128.5, 132.2, "The dark is old. The dark is patient."],
+      [132.2, 136.0, "The dark has never heard a table:"],
+      [136.0, 138.0, "bad jokes, warm soup,"],
+      [138.0, 140.4, "a plate set for the missing,"],
+      [140.4, 143.5, "a light left on in the hall,"],
+      [143.5, 150.1, "hands shaking — so we tell it twice as loud…"],
+      [150.2, 153.7, "So tell it louder."],
+      [154.3, 157.2, "Tell it again—"],
+      [157.8, 161.4, "TELL IT LOUDER!"],
+      [172.7, 174.5, "Tell it louder!"],
+      [174.5, 176.3, "Let it hear us!"],
+      [176.3, 178.2, "Tell it louder!"],
+      [178.2, 180.0, "Let it hear us!"],
+      [180.0, 181.8, "Tell it louder!"],
+      [181.8, 185.2, "Let it hear us!"],
+      [188.3, 193.7, "One seat left by the viewport."],
+      [194.4, 197.7, "The log is open."],
+      [201.0, 204.0, "Write your name."],
+    ],
+    'harmony-in-dissonance': [
+      [11.4, 14.8, "I found a song in the archive,"],
+      [15.8, 18.8, "filed under “other.”"],
+      [22.2, 25.6, "Most things that matter are."],
+      [27.4, 29.3, "Two brothers, one baton,"],
+      [29.3, 32.5, "both reaching for the blame."],
+      [34.6, 37.7, "The audience is snoring,"],
+      [38.1, 41.3, "we play on just the same."],
+      [41.3, 43.1, "Sing it loud, sing it wrong,"],
+      [43.1, 46.5, "sing the harmony of dissonance!"],
+      [48.3, 50.3, "Out of tune, out of time,"],
+      [50.3, 54.8, "the worst damn band the stars have left."],
+      [54.9, 57.9, "No one hired us,"],
+      [57.9, 61.6, "nobody can fire us."],
+      [61.6, 64.6, "The galaxy slept,"],
+      [64.8, 68.1, "we're the song that stayed!"],
+      [71.9, 75.5, "we're the song that stayed!"],
+      [79.8, 82.9, "A metronome woke up one daybreak"],
+      [82.9, 86.4, "with a note no one had planned."],
+      [86.4, 87.6, "“Am I allowed?”"],
+      [87.6, 89.9, "“On this ship, you are.”"],
+      [89.9, 93.8, "And the tin man joined the band."],
+      [93.8, 95.6, "The shadow trades in verses,"],
+      [95.6, 100.4, "one true line for one true line."],
+      [100.4, 103.4, "He never lies, he invoices."],
+      [103.4, 106.9, "His heartbeat keeps the time."],
+      [107.5, 109.3, "Sing it loud, sing it wrong,"],
+      [109.3, 112.7, "sing the harmony of dissonance!"],
+      [114.5, 116.6, "Out of tune, out of time,"],
+      [116.6, 121.0, "the worst damn band the stars have left."],
+      [121.1, 124.2, "No one hired us,"],
+      [124.2, 127.8, "nobody can fire us."],
+      [127.8, 130.8, "The galaxy slept,"],
+      [131.0, 134.3, "we're the song that stayed!"],
+      [139.0, 142.2, "The Kryx plays bass upon the pots,"],
+      [142.2, 146.1, "the setlist's invariably soup."],
+      [146.1, 149.3, "A plate for one who never eats,"],
+      [149.3, 153.0, "you wash it, join the troupe."],
+      [153.0, 156.3, "The Kryllian woos the engine,"],
+      [156.3, 159.8, "one serenade too long."],
+      [159.8, 161.6, "“Still warm, darling,”"],
+      [161.6, 163.9, "and the motor hums"],
+      [163.9, 167.1, "the other half of the song."],
+      [167.1, 170.3, "Something out there hums along"],
+      [170.3, 173.7, "in borrowed notes, off key."],
+      [173.7, 174.7, "Play louder!"],
+      [174.7, 175.4, "Soup first!"],
+      [175.4, 177.1, "Sing it wrong!"],
+      [177.1, 180.5, "Even the dark's good company!"],
+      [180.5, 184.2, "Sing it loud! (Five stars!) Sing it wrong!"],
+      [184.2, 187.3, "Sing the harmony of dissonance!"],
+      [187.7, 189.7, "Out of tune, out of time,"],
+      [189.7, 194.0, "the worst damn band the stars have left."],
+      [194.3, 197.3, "No one hired us! (Still warm!)"],
+      [197.3, 201.0, "Nobody can fire us! (Soup first!)"],
+      [201.0, 203.9, "The galaxy slept,"],
+      [204.1, 207.4, "we're the song that stayed!"],
+      [208.3, 214.5, "Soup first! Still warm!"],
+      [215.0, 217.9, "Sing it wrong!"],
+      [219.4, 221.0, "One missed call,"],
+      [221.0, 222.7, "a purring box."],
+      [222.7, 224.4, "The soup is warm,"],
+      [224.4, 225.9, "the dark can wait."],
+      [225.9, 228.5, "Sing it wrong,"],
+      [228.5, 231.3, "sing it anyway."],
+      [233.6, 236.9, "There was no box for home."],
+      [237.8, 240.7, "I drew one."],
+    ],
+  };
+  // The line of that second and the one before it, if they still belong together.
+  function lineAt(id, t) { const all = LYRICS[id]; if (!all) return null; const i = all.findLastIndex(q => q[0] <= t); if (i < 0 || t > all[i][1]) return null; const was = all[i - 1]; return { i, now: all[i][2], was: was && all[i][0] - was[1] < .6 ? was[2] : '' }; }
+
   // What comes after any of the three endings: the log goes on by itself, a page for each thing that was decided, and then whoever got to the hearts. The Spanish that it comes from: docs/propuestas/guion-finales.md.
   // One page on each line: year | what has to be so (as in script.js) | the region behind it | the words. The year may be empty.
   const pages = (id, text) => {
@@ -5815,7 +5945,7 @@ second: …Never mind.
   const CALL = () => [[true, lang.tr('Picked up')], [false, lang.tr('Let it ring')]], quiet = () => lang.tr('Said nothing');
   const STEPS = [
     { id: 'box', chapter: 1, hour: '14:02', title: () => lang.tr('Who signs'), asked: 'synthetic', took: S => S.flags.box, ways: S => [...[S.me, other(S.me)].map(w => [w, S.names[w] + ' Marrow']), ['captain', quiet()]] },
-    { id: 'hask', chapter: 1, hour: '14:11', title: () => lang.tr('A call from Hask'), asked: 'kryx-holo', took: S => S.flags.hask ? true : S.missed ? false : undefined, ways: CALL },
+    { id: 'hask', chapter: 1, hour: '14:11', title: () => lang.tr('A call from Hask'), asked: 'kryx-holo', took: S => S.flags.hask ?? (S.missed ? false : undefined), ways: CALL },
     { id: 'dock', chapter: 1, hour: '14:19', title: () => lang.tr('Two calls for help'), asked: 'captain-holo', took: S => S.flags.dock, ways: () => [['shuttle', lang.tr('Shuttle Nine')], ['repeater', lang.tr('The repeater')], ['neither', lang.tr('Neither')]], rare: 'neither' },
     { id: 'route', chapter: 1, hour: '14:27', title: () => lang.tr('Two portals'), asked: 'contact-holo', took: S => S.route, ways: () => [['belt', lang.tr('The belt')], ['graveyard', lang.tr('The graveyard')]] },
     { id: 'lamp', chapter: 2, hour: '14:27', title: () => lang.tr('The light'), asked: 'static', took: S => S.flags.lamp, ways: () => [['broken', lang.tr('Broke it')], ['left', lang.tr('Left it on')]] },
@@ -5853,17 +5983,8 @@ second: …Never mind.
     { id: 'door', chapter: 8, hour: '14:26', title: () => lang.tr('Two doors'), asked: 'other', took: S => S.flags.door, ways: () => [['sound', lang.tr('The one that sounds')], ['silent', lang.tr('The one that does not')]] },
   ];
   const faceFor = (S, a) => typeof a === 'function' ? a(S) : a === 'other' ? other(S.me) : a;
-  const paths = S => STEPS.flatMap(q => { const took = q.took(S); return took == null ? [] : [{ id: q.id, chapter: q.chapter, hour: q.hour, title: q.title(S), asked: faceFor(S, q.asked), ways: q.ways(S).map(([v, say]) => ({ say: v === q.rare && v !== took ? null : say, on: v === took })) }]; });
-
-  // Who made the game, for the credits. Names are not translated.
-  // The author's name goes in everything but the music, where each theme goes with whoever wrote it (as the author asked, 1-1-2027). It is written as in the books.
-  const AUTHOR = 'Pedro Almagro Torrecillas';
-  const MUSIC = [
-    [AUTHOR, ['Louder Than the Dark', 'The Harmony in Dissonance']],
-    ['Joel Steudler', ['Adventurama', 'Alien Abduction', 'Alien Ice', 'Android Army', 'Assault and Battery', 'Awakening', 'Brawler', 'Critical Conditions', 'Cybernetic Organism', 'Darkest Dawn', 'Flight Risk', 'Gridwalker', 'Guerrilla Warfare', 'High Seas Mutiny', 'Meteor Storm', 'Monster Slayer', 'Red Alert', 'Robot Invasion', 'Scourge', 'Thunderhead', 'Unimatrix Zero']],
-  ];
-  // Recordings and letters of others that the game uses: a line in small letters, at the end.
-  const SOURCES = ['Kenney', '344 Audio', 'dragon-studio', 'floraphonic', 'freesound_community', 'lumora_studios', 'pwlpl', 'ribhavagrawal', 'soundreality', 'universfield', 'yodguard', 'Cinzel', 'Michroma', 'Smooch Sans'];
+  const choices = S => STEPS.flatMap(q => { const took = q.took(S); return took == null ? [] : [{ ...q, took, title: q.title(S), asked: faceFor(S, q.asked), ways: q.ways(S) }]; });
+  const paths = S => choices(S).map(({ id, chapter, hour, title, asked, took, rare, ways }) => ({ id, chapter, hour, title, asked, ways: ways.map(([v, say]) => ({ say: v === rare && v !== took ? null : say, on: v === took })) }));
 
   // The bench of Tikka: what is said when the ship is lost, and between one region and the next. How a line is written: chapter-one.js.
   // Until she wakes up in chapter two, by the belt, she is asleep in half of a freighter, and she dreams that she works. The ships that are lost go past her bench between one 14:27 and the next,
@@ -6187,6 +6308,7 @@ tikka: Well. Once more.
   exports.FLIGHT = FLIGHT;
   exports.FOUR = FOUR;
   exports.GESTURES = GESTURES;
+  exports.HEARTS = HEARTS;
   exports.HYDROS = HYDROS;
   exports.JOURNAL = JOURNAL;
   exports.MUSIC = MUSIC;
@@ -6202,13 +6324,16 @@ tikka: Well. Once more.
   exports.SOURCES = SOURCES;
   exports.STAR = STAR;
   exports.THREE = THREE;
+  exports.TRACKS = TRACKS;
   exports.TWINS = TWINS;
   exports.TWO = TWO;
   exports.VOICES = VOICES;
   exports.WHO = WHO;
   exports.boxes = boxes;
   exports.chapters = chapters;
+  exports.choices = choices;
   exports.headOf = headOf;
+  exports.lineAt = lineAt;
   exports.other = other;
   exports.ownTalk = ownTalk;
   exports.pagesOf = pagesOf;

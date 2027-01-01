@@ -2,8 +2,8 @@ define(['exports', './sound', './lang', './data'], (function (exports, sound, la
 
   // The opening, as the author asked: black, the studio presents, the name of the game, and then the game. Here is its order; what is seen is in index.js.
   // It starts with the music. A browser gives no sound until something is pressed, so there it first asks for that; the program for Windows starts at once.
-  // Seconds. Each logo: coming in, staying and going away, never less than four in all. With them the name of the game comes with the piano of the song (6.0), and its first verse finds the cover (12.8).
-  const OPENING = { lead: .8, studio: [2, 1.2, 2], game: [2, 2.2, 2], open: 1.5, cut: .35, patience: 4 };
+  // Seconds. Each logo: coming in, staying and going away, never less than four in all. With them the name of the game is whole when the drums of the song come in (8.5), and the cover opens as it grows again (13.0).
+  const OPENING = { lead: 1.3, studio: [2, 1.2, 2], game: [2, 2.2, 2], open: 1.5, cut: .35, patience: 4 };
   const sum = l => l.reduce((a, b) => a + b, 0);
   // When each logo starts, and when there is nothing left.
   const starts = () => { const studio = OPENING.lead, game = studio + sum(OPENING.studio); return { studio, game, end: game + sum(OPENING.game) }; };

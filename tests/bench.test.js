@@ -25,7 +25,7 @@ test('las fichas solo existen en la historia, que da además los núcleos de sie
 });
 test('las dan las misiones, los jefes, las élites y algún enemigo corriente', () => {
   const g = skipTo(2, 'A', 'hero', 'Ada'), was = g.tokens; stepDone(g, 0, 0); assert.equal(g.tokens - was, TOKENS.step); assert.equal(g.cores, CORES.step); const q = skipTo(2, 'A', 'hero', 'Ada'); stepDone(q, 0, 0, 3); assert.equal(q.tokens, TOKENS.mission); assert.ok(TOKENS.mission > TOKENS.step);
-  const fall = (g, n = 3000) => { let k = 0; for (let i = 0; i < n; i++) { const f = spawn(g, 'rasp', g.player.x + 400, g.player.y); if (!f) continue; fell(g, f); g.foes.length = g.shards.length = 0; k += g.items.filter(o => o.kind === 'token').length; g.items.length = 0; } return k; };
+  const fall = (g, n = 3000) => { let k = 0; for (let i = 0; i < n; i++) { const f = spawn(g, 'rasp', g.player.x + 400, g.player.y, { plain: true }); if (!f) continue; fell(g, f); g.foes.length = g.shards.length = 0; k += g.items.filter(o => o.kind === 'token').length; g.items.length = 0; } return k; };
   const n = fall(skipTo(2, 'A', 'hero', 'Ada')); assert.ok(n > 15 && n < 70, `${n} de 3000`); assert.equal(fall(newGame({ seed: 3 })), 0, 'en los otros modos, no'); assert.ok(CORES.boss > CORES.elite);
 });
 test('lo que se gana y lo que se compra dura entre partidas, también al empezar otra historia', () => {

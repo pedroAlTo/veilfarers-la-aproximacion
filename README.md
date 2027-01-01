@@ -1,4 +1,4 @@
-# Veilfarers Survivors: The Approach (0.69)
+# Veilfarers Survivors: The Approach (0.74)
 
 Juego de naves en 2D con exploración y mejoras al estilo de *Vampire Survivors*. Se juega en local. **El juego está en inglés y en español**, con la historia incluida; se cambia en la portada. Está previsto que salga también en polaco, alemán, francés y japonés. Esta documentación, en español.
 
@@ -75,7 +75,9 @@ Si el mando no responde, abre *Gamepad* en el título: dice qué ve el navegador
 - **Hydros Prime.** Un arrecife vivo: morenas, estrellas en su tallo, púas por turnos y muros de coral. **Las corrientes cambian de golpe la velocidad de la nave;** entre unas y otras hay tramos en calma y huecos por los que pasar. Al final espera el Leviatán: muerde, suelta burbujas que paran el tiempo, cruza la sala como una serpiente y escupe un aliento del que solo salva una de esas burbujas.
 - **Abyssal Trench.** El mismo arrecife en calma, sin corrientes. Al fondo hay una sola luz: es el señuelo de *The Lurker*, el pez abisal.
 - **Red Wake.** Dentro de un pecio partido que sigue en marcha: brazos, arietes, sierras que orbitan, cuchillas y muros de casco.
-- **Modo desarrollador.** Botón *Developer* de la portada: eliges jefe (los 34, y el Devorador), mid-boss (los 24, en su fase lateral o en su región) o fase (lateral o normal, pestaña *Stages*, cada una con su captura), nave, armas, mejoras, nivel, minuto y el reloj del Devorador, y empiezas delante de él. Nada de eso cuenta para los récords ni desbloquea naves.
+- **Modo desarrollador.** Botón *Developer* de la portada: eliges jefe (los 34, y el Devorador), mid-boss (los 24, en su fase lateral o en su región) o fase (lateral o normal, pestaña *Stages*, cada una con su captura), nave, armas, mejoras, nivel, minuto y el reloj del Devorador, y empiezas delante de él. Pestañas *Story* y *Decisions*: la historia desde cualquiera de sus regiones o finales, con las decisiones, las relaciones y la amenaza que elijas (la mitad, si no se toca). Nada de eso cuenta para los récords ni desbloquea naves, ni toca tu historia.
+- **Capítulos.** Cada capítulo de la historia aparece en *Story mode* cuando llegas a él, y se puede repetir con lo que habías decidido hasta entonces.
+- **Música.** Los temas que vas oyendo se quedan en la sección *Music* de la portada, para escucharlos cuando quieras. Las dos canciones del autor llevan su letra, también en los créditos: cada hermano tiene la suya.
 - **Segador.** A los 18 minutos en una región aparece el Reaper, que no muere.
 
 ## Carpetas
@@ -121,5 +123,5 @@ Un objeto nuevo necesita su dibujo en `src/draw/`. Si le falta, la partida sigue
 - Los dibujos salen de las láminas aportadas por el autor (carpeta `art/`). Las piezas de la interfaz, también del autor, las prepara `scripts/kit.py`.
 - La Crimson Skarrh es el plano de la nave que usa el VTT.
 - VeilFarers es una creación de Pedro Almagro Torrecillas (Altor Games Studio). Los créditos del juego están en `src/story/credits.js`: un tema nuevo se apunta ahí con su autor.
-- Los mapas se generan por código. Las dos canciones (*Louder Than the Dark*, al inicio, y *The Harmony in Dissonance*, en los créditos) son del autor, hechas con Suno Pro (uso comercial); el resto de la música, de Joel Steudler (*Sci-Fi Action* y *Epic Adventure*); efectos de Kenney (CC0), 344 Audio y varios sueltos entregados por el autor. Licencias en `docs/licencias/`. Las letras son Cinzel, Michroma y Smooch Sans (licencia OFL).
+- Los mapas se generan por código. Las dos canciones (*Louder Than the Dark*, instrumental al inicio y cantada en los créditos con el hermano, y *The Harmony in Dissonance*, en los créditos con la hermana) son del autor, hechas con Suno Pro (uso comercial); el resto de la música, de Joel Steudler (*Sci-Fi Action* y *Epic Adventure*); efectos de Kenney (CC0), 344 Audio y varios sueltos entregados por el autor. Licencias en `docs/licencias/`. Las letras son Cinzel, Michroma y Smooch Sans (licencia OFL).
 - Los jefes, las regiones y los diarios son añadidos: *The Derelict's Secret* solo describe el campo de asteroides y el *Prosperity*.

@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.73.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.74.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con quince escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), 24 mid-bosses del autor repartidos por fases laterales y regiones (0.64.0), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 96 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), el modo historia completo (ocho capítulos, Hydros Prime y tres finales), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -32,7 +32,8 @@ No se cambian sin que lo pida.
 - **La ciudad del cielo y sus trenes (0.68.0):** los trenes que volaban sin raíl al fondo ahora se pueden chocar, «pero pasarán súper rápido y saldrá un aviso desde el lateral derecho»; los edificios, «el gráfico original, pero al 50 % del tamaño, para dar a la nave maniobra». Ver «El Cénit del autor».
 - **Cañones láser más pequeños, y también en las regiones (0.68.0):** «en la fase de la ciudad, y un poco en general, haz los cañones al 60 % del tamaño actual»; «mete estos cañones láser también en las fases de exploración, a partir de la segunda fase descubierta», allí «a un tamaño bastante más reducido, parecido a los que hay actualmente disparando». Ver «Los cañones láser».
 - **Encargado para más adelante (31-12): el desierto de cristal,** la última fase por rehacer (la de los cristales), con cristales que reflejan los disparos y un jefe de dos rostros. No hacer nada hasta que mande los dibujos; sí contar con ella en el guion. Todo, tal cual lo dijo, en `docs/propuestas/fase-desierto-de-cristal.md`.
-- **Dos canciones del autor (0.71.0):** *Louder Than the Dark* al inicio del juego y *The Harmony in Dissonance* en los créditos finales. Hechas con el plan Pro de Suno, que da derechos comerciales (lo enseñó el autor el 1-1). Ver «El final de la historia».
+- **Dos canciones del autor (0.71.0):** desde la 0.74.0, *Louder Than the Dark* instrumental al inicio, y en los créditos finales la cantada con el hermano o *The Harmony in Dissonance* con la hermana. Hechas con el plan Pro de Suno, que da derechos comerciales (lo enseñó el autor el 1-1). Ver «El final de la historia».
+- **Capítulos, música y siluetas (0.74.0, 1-1-2027):** los capítulos se abren al llegar a ellos, con lo decidido; la historia se prueba desde *Developer* (allí, con la mitad de amenaza; en la de verdad «que suba normalmente»); la letra de las canciones, pequeña, abajo a la derecha; una sección con la música descubierta; y siluetas en lugar de «?». Ver «Capítulos que se abren, historia de prueba y sección de música».
 - **Arranque y créditos (0.73.0, 1-1-2027):** «al ejecutar el juego, cuando empiece a sonar la música, que aparezca un fondo negro, luego el logo de Altor Games Studio Presenta, luego el logo de VeilFarers The Approach, y luego cargue el juego», con «fade in fade out de al menos 4 s». Y «en créditos, pon mi nombre para todo, excepto para la música, ahí pon cada tema a su autor». Ver «El arranque y los créditos».
 - **Golpear el corazón (0.66.2):** «cada golpe al corazón hace vibrar fuertemente toda la pantalla y escombros de carne y huesos caen del techo». Ver «La Garganta del autor».
 - **La piedra suena a piedra (0.66.2):** «las estalagmitas de piedra tienen el mismo sonido cristalino de las de hielo, tienen que sonar como piedra rompiéndose», con el sonido que mandó el autor. Solo el hielo y el cristal suenan a cristal.
@@ -380,10 +381,40 @@ Entre dos corrientes hay ahora un tramo en calma; unas se abren por el medio (`g
 - **Peces, pájaros y luciérnagas:** `src/draw/fauna.js`. **Lava y reflejos:** `src/draw/strip-light.js`.
 - **Solo en las fases laterales.** Las regiones normales de hielo, piedra, bosque y agua siguen como estaban.
 
+## Capítulos que se abren, historia de prueba y sección de música (0.74.0)
+
+**Capítulos.** «No se permite ver episodios posteriores si no has completado los anteriores (con tu árbol de decisiones)».
+- En *Story mode* solo salen los capítulos a los que se ha llegado. Cada uno empieza como se llegó a él: con quien lo jugó, su nombre, su nave, sus relaciones y **todo lo que decidió hasta entonces**. Se guardan al empezar cada capítulo en `vf-aprox-chapters` (`reach` en `src/screens/story.js`). Volver a pasar por uno lo sustituye por la partida más reciente.
+- Empezar uno anterior hace que la partida en curso siga desde ahí, como siempre. Los capítulos ya guardados no se pierden.
+- Quien viene de una versión anterior tiene al menos el capítulo en que se quedó. *Reset progress* los borra todos.
+- Han desaparecido los botones por capítulo y camino, que eran para el autor. Lo que hacían está ahora en *Developer*.
+
+**Probar la historia** (*Developer → Story* y *Decisions*). «En modo developer pon un modo para verificar el modo historia».
+- *Story*: los ocho capítulos, Hydros Prime, las regiones intermedias del 6 y el 7 y **los tres finales**, cada uno por su camino. Mandos: a quién llevas, **amenaza** (del 25 al 150 %), cómo te llevas con el otro hermano y con los demás (*As it goes*, lo que trae la historia) y si la nave puede caer.
+- *Decisions*: todas las decisiones anteriores a ese punto, con la cara de quien pregunta. Cada pulsación pasa a la siguiente rama; las cambiadas quedan encendidas. *Decisions as they were* las devuelve a su sitio. La elección de portal que lleva al propio punto de partida no sale: se elige con la región.
+- Una prueba no escribe nada: ni partida, ni capítulos, ni núcleos, fichas, finales o temas (`log.apart`, `S.test`). En la pausa y en el final hay *Repeat test* y *Change test*.
+- Reglas en `src/rules/tale-trial.js`; lo que hay decidido en cada punto, en `PARTS` y `follow` (`tale-book.js`) y `past` (`tale.js`); pantalla en `src/screens/developer-tale.js`; pruebas en `tests/tale-trial.test.js`.
+
+**La amenaza.** «El episodio 8 con amenaza 136 es imposible, rebaja las amenazas a la mitad en todos los episodios para probar» y después «la amenaza es por probarlo, después en el juego que suba normalmente; si veo que está desfasada, la ajustaremos». Por eso **la mitad es solo el valor de partida de esa pantalla** (`TEST().threat`, `clock` en `game.js`); la historia de verdad sube entera. Medido al empezar cada capítulo en una prueba, entera: 6, 12, 18, 33, 44, 69 y 135 (del 2 al 8), y 157 en los finales. Falta que el autor diga cómo la quiere.
+- **Fallo corregido:** quien volvía a una fase lateral de la historia (al caer, al retomarla o al saltar a ella) encontraba enemigos del primer minuto, porque ahí nadie volvía a contar la amenaza. Ahora la trae puesta (`unpack`).
+- **Otro:** una llamada de Hask que se dejó sonar desaparecía del árbol de decisiones al devolvérsela en el capítulo 2.
+
+**Las canciones.** «Para el principio vamos a poner la instrumental; para los créditos saldrá una canción si vas con el hermano (Louder Than the Dark) y The Harmony in Dissonance para ella».
+- `MENU`, `CREDITS_KAI` y `CREDITS_JUNO` en `src/data/music.js`; las tres se cambian en la mesa de sonidos. Los créditos duran lo que cada una: 214 y 246 s (`AFTER_PACE.credits`).
+- **La letra,** «en pequeño en la esquina inferior derecha»: `src/story/lyrics.js`, con el segundo en que empieza y acaba cada verso. Sigue a la grabación, no a un reloj. Venía dentro de los mp3, sin tiempos; los tiempos se sacaron aquí mismo, separando la voz y reconociendo las palabras, sin mandar las canciones a ningún sitio. No se traduce: es lo que se oye. **Comprobado el orden y que cuadra con lo reconocido; no escuchado.** Si algún verso va antes o después, se corrige su número.
+
+**Sección de música.** «Pon una sección de música, donde se van desbloqueando los tracks descubiertos para poder escucharlos».
+- Botón 06 de la portada. Los 24 temas; cada uno se abre al sonar 4 s en una partida (`HEARD` en `src/screens/songs.js`), también en la historia, y dice dónde se oyó por primera vez. Sin descubrir se ve a oscuras su región, o la silueta de su jefe. Mientras suena uno con letra, sale su letra.
+- Quien ya había jugado tiene abiertos los de las regiones vencidas. Dónde suena cada tema, en `src/rules/songs.js`; pruebas en `tests/songs.test.js`.
+
+**Siluetas.** «Para las evoluciones sin desbloquear y armas, haz lo mismo que para las naves: pon la silueta en lugar del ?». En *Upgrades*, también para módulos, amplificadores y taller. Ni el nombre ni lo que hace falta para conseguirla se dicen, como antes.
+
+**Comprobado** en navegador, en inglés y en español: las tres pantallas nuevas, las siluetas, una prueba de cada hermano desde un final hasta los créditos con su canción y su verso, y un capítulo repetido desde *Story mode*. Las 20 entradas de la prueba arrancan; caer en una devuelve a la misma, y al salir todo vuelve a como estaba. Con el juego terminado, el arranque con la instrumental. 520 pruebas en 71 archivos. **Sin comprobar:** el sonido de oído, el equilibrio de cada capítulo jugado entero y el mando físico.
+
 ## El arranque y los créditos (0.73.0)
 
 **El arranque** (`src/intro/`): negro, el logo del estudio con *Presenta*, el de VeilFarers con *The Approach* y, al irse, la portada. `opening.js` es el orden y los tiempos (`OPENING`), sin tocar la página; `index.js`, lo que se ve y se pulsa; `src/styles/intro.css`, el aspecto.
-- **Tiempos:** 0,8 s de negro; cada logo entra en 2 s y se va en 2 s (estudio, 5,2 s en total; VeilFarers, 6,2). Van con la canción: VeilFarers entra con el piano (6,0 s) y la portada con la primera estrofa (12,8 s). Si se cambia la canción del menú, conviene volver a casarlos.
+- **Tiempos:** 1,3 s de negro (0,8 hasta la 0.73.0); cada logo entra en 2 s y se va en 2 s (estudio, 5,2 s en total; VeilFarers, 6,2). Van con la canción: VeilFarers está entero cuando entra la batería de la instrumental (8,5 s) y la portada se abre al volver a crecer (13 s). Si se cambia la canción del menú, conviene volver a casarlos.
 - **Empieza con la música, como pidió.** Los navegadores no dejan sonar nada hasta que se pulsa algo, así que ahí primero sale, sobre negro, *Press any button* (decisión mía). En el programa de Windows arranca solo. Con la música apagada salen los logos sin esperar.
 - **Otra pulsación se lo salta** (tecla, clic, dedo o mando), y va a la portada en cuanto el juego está cargado. Lo que se pulsa durante el arranque no llega al juego.
 - **El juego se carga por detrás.** `scripts/build.mjs` pone esa carpeta y lo que necesita (idiomas, datos y sonido) delante de los dibujos; los fundidos los lleva el navegador por su cuenta y no dan tirones mientras se carga. Si al acabar los logos falta algo, se queda en negro con *Loading…*.
@@ -391,7 +422,7 @@ Entre dos corrientes hay ahora un tramo en calma; unas se abren por el medio (`g
 - **No sale si la dirección lleva `#`** (`#ui`, `#art`, `#play`). Los programas que abren el juego para hacer capturas usan `#play`.
 - **El logo:** `src/art/interface/altor.webp`, recortado del original del autor a su tamaño, centrado por las letras. Ocupa un tercio del alto, y el de VeilFarers algo menos del 40 % del ancho: «el logo hazlo más pequeño, no tiene que ser tan grande» (los dos, para que vayan a juego).
 
-**Los créditos** (`src/story/credits.js`, `src/screens/after.js`): el autor firma como en los libros, *Pedro Almagro Torrecillas*. Pidió salir «como director creativo, director de diseño de jugabilidad, director de storytelling (ajusta los puestos a los estándar de la industria)»: *Creative Director*, *Game Design Director* y *Narrative Director*. Como antes dijo «mi nombre para todo», firma también *Art Director*, *Programming* y *Sound Design* (`ROLES`). En la música, cada tema del juego con su autor: las dos canciones, suyas; los otros 21, de Joel Steudler. Las grabaciones y tipografías ajenas quedan en una línea pequeña al final (`SOURCES`; decisión mía: se quita vaciándola). Duran lo mismo, 246 s. Un tema nuevo tiene que ponerse ahí: lo vigila `tests/opening.test.js`.
+**Los créditos** (`src/story/credits.js`, `src/screens/after.js`): el autor firma como en los libros, *Pedro Almagro Torrecillas*. Pidió salir «como director creativo, director de diseño de jugabilidad, director de storytelling (ajusta los puestos a los estándar de la industria)»: *Creative Director*, *Game Design Director* y *Narrative Director*. Como antes dijo «mi nombre para todo», firma también *Art Director*, *Programming* y *Sound Design* (`ROLES`). En la música, cada tema del juego con su autor: las dos canciones y la instrumental, suyas; los otros 21, de Joel Steudler. Las grabaciones y tipografías ajenas quedan en una línea pequeña al final (`SOURCES`; decisión mía: se quita vaciándola). Duran lo que la canción. Un tema nuevo tiene que ponerse ahí: lo vigila `tests/opening.test.js`.
 
 **Comprobado** con el juego terminado, abierto con doble clic: con el navegador pidiendo una pulsación y sin pedirla, el salto, los tiempos contra la canción, y los créditos enteros en español. **Sin comprobar:** de oído, en el programa de Windows y con un mando de verdad.
 
@@ -411,7 +442,7 @@ Entre dos corrientes hay ahora un tramo en calma; unas se abren por el medio (`g
 
 Tercera y última entrega de «Vamos a acabar la historia y meterla en el juego». **La historia se puede jugar entera, del capítulo 1 a cualquiera de los tres finales.** Su español está dentro del juego desde la 0.72.0.
 
-**Las canciones del autor (31-12):** «Louder than the dark (la que irá al inicio del juego) y The harmony in dissonance créditos finales». Puestas: `MENU` y `CREDITS` en `src/data/music.js`, con el bucle en `src/data/loops.json`. El taller y las pantallas que salen a mitad de partida siguen con *Alien Abduction* (`INTERLUDE`), para que una letra cantada no compita con lo que se lee. Origen y licencia, en `docs/licencias/canciones.txt`.
+**Las canciones del autor (31-12):** «Louder than the dark (la que irá al inicio del juego) y The harmony in dissonance créditos finales». Puestas en `src/data/music.js` (cambiado en la 0.74.0: ver «Capítulos que se abren»), con el bucle en `src/data/loops.json`. El taller y las pantallas que salen a mitad de partida siguen con *Alien Abduction* (`INTERLUDE`), para que una letra cantada no compita con lo que se lee. Origen y licencia, en `docs/licencias/canciones.txt`.
 
 - **Capítulo 8, *14:26*** (`tale-eight.js`), una región, *The Maw*: las voces de toda la red, **la llamada a Hask, que esta vez hace el jugador** (el visor enseña su nombre y espera la tecla), un rato más tranquilo, la lista de la tripulación, el último jefe, el corazón que se para en vez de estallar (`wreck.still`, `f.hushes`) y dos puertas sin cartel: una se oye y la otra calla.
 - **La lista** (`tale-help.js`, `src/screens/roll.js`): una fila de caras que se encienden según contestan. No contesta quien se lleva fatal con el jugador (−3 o menos), ni uno de los que se pelearon si se tapó la verdad en el 6, ni uno de los que durmieron si se les ocultaron los años.
@@ -456,7 +487,7 @@ Petición del autor (31-12): «Vamos a acabar la historia y meterla en el juego�
 - **3A, Amber Hive** (con Hask) o **3B, Crystal Hollow** (con Ivo y Bram). Se despierta a alguien, se decide si se rompe o no el sistema que mantiene a los demás (a disparos, unos segundos) y se cena. La respuesta a *en qué año estamos* se dice o se tapa.
 - **4, Veil Storm, dos veces.** Es el único sitio donde el reloj anda: un día de 06:00 a 00:00 y después el mismo día otra vez, con los mismos enemigos. El segundo se acuerda de lo que hiciste (dónde caíste, contra qué chocaste, qué abriste) y deja en el sitio los restos de tu nave. Se elige entre ir a la segunda flecha dorada (quien llama no puede esperar: el Devorador, 5 min más cerca) o seguir, y enchufar la caja de Lisa en el socket de la *Prosperity* o dejarla.
 - **Hydros Prime.** La fase lateral de las corrientes, con el combustible contado en *duchas*: cada corriente quita una. Hay una baliza de socorro en el suelo del mar; cogerla cuesta duchas. A oscuras, el Leviatán.
-- En *Story mode* hay un botón por capítulo y camino (`LEAVES` en `src/screens/story.js`) **para que el autor pruebe sin jugarlo entero. Hay que quitarlos antes de vender.**
+- Los botones por capítulo y camino de *Story mode*, que eran para el autor, se quitaron en la 0.74.0: se prueba desde *Developer → Story*.
 
 **Dónde está**
 - `src/story/script.js`: **una forma corta de escribir escenas**, parecida a la del papel. `# id stop dim` abre una escena; `kai laughter: Texto.`, una línea; `(kai) mood: …`, solo si esa persona es el otro hermano; `* texto`, una acotación; `[cond] [else] [end]`; `= actos`; `{ >cond mood: Respuesta. | actos` … `}`, una pregunta. Condiciones: `play:kai`, `with:hask`, `A3`, `tie:hask>1`, `flag=valor`, `!x`. Actos: `flag=valor`, `hask+1`, `other-1`, `board:hask`, `leave:hask`.
@@ -965,6 +996,7 @@ El autor: «podemos usar estos elementos en las zonas normales también?», «Po
 - **Arreglo:** `square()` en `src/draw/view.js` fija escala y estado de los tres al empezar cada imagen; con `contextrestored` se repintan los trozos del mapa. No volver a poner nada de esto solo en `resize`.
 
 ## Modo desarrollador y amenaza (0.29.0)
+- **Historia (0.74.0):** pestañas *Story* y *Decisions*. Ver «Capítulos que se abren, historia de prueba y sección de música».
 - **Mid-bosses (0.64.0):** al final de la pestaña *Boss*; *Where* elige fase lateral o región (`MIDDLES`, `plan.where`).
 - **Fases (0.38.3):** pestaña *Stages*, junto a *Boss*: las 13 laterales (cada una con su aspecto) y todas las regiones normales, secretas incluidas, desde su comienzo (`PHASES`). En las laterales, *Begin at* permite empezar al principio, a un cuarto, a la mitad o a tres cuartos (`STARTS`); lo que queda atrás se quita. Se juegan enteras, con su jefe al final, y con las mismas opciones de nave, nivel y equipo.
 - **Dónde:** botón *Developer* de la portada (junto a *Reset progress*; los dos se quitarán antes de vender). Pantalla en `src/screens/developer.js`, reglas en `src/rules/trial.js`, pruebas en `tests/trial.test.js`.

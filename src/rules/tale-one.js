@@ -34,7 +34,7 @@ export const one = {
   back(g, S) { say(g, ONE['back' + (1 + (S.deaths - 1) % 3)]); },
   step(g, S, dt) {
     g.goal = '';
-    if (S.at === 'fly' && due(g, HASK)) { S.at = 'ring'; S.min = S.cap = HOUR - 16; ring(g, 'kryx', yes => { S.at = 'wait'; S.cap = HOUR - 9; if (yes) { S.flags.hask = true; S.met = [...S.met || [], 'kryx']; say(g, ONE.hask); } else S.missed = true; }); }
+    if (S.at === 'fly' && due(g, HASK)) { S.at = 'ring'; S.min = S.cap = HOUR - 16; ring(g, 'kryx', yes => { S.at = 'wait'; S.cap = HOUR - 9; if (yes) { S.flags.hask = true; S.met = [...S.met || [], 'kryx']; say(g, ONE.hask); } else { S.missed = true; S.flags.hask = false; } }); }
     else if (S.at === 'wait' && idle(g) && due(g, OKORO)) { S.at = 'okoro'; S.min = S.cap = HOUR - 8; say(g, ONE.okoro, () => { S.at = 'calls'; S.cap = HOUR - 2; }); }
     const p = !S.key && g.items.find(o => o.kind === 'clearance'); if (p && away(g, p) < DOOR.touch) { S.key = p.gone = true; emit(g, 'pass', { x: p.x, y: p.y }); }
     if (S.calls && !g.places.calls) { g.places.calls = true; calls(g); }

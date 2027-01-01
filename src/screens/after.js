@@ -10,9 +10,10 @@ import { warm, faceOf, nameOf, bust } from '../draw/comms.js';
 import { scene } from './arrival.js';
 import { panel, createConsole, PACE as LETTERS } from './console.js';
 import { spell, plain } from './slant.js';
+import { verse, sing } from './verse.js';
 import { tr } from '../lang/index.js';
-// Seconds: how long the credits take (as long as the song), and how long a page stays for each letter, once it is written.
-export const AFTER_PACE = { credits: 246, hurry: 9, page: 34, base: 2.1, letter: .034, wait: 5, fade: .9 };
+// Seconds: how long the credits take (as long as the song of each one of the two), and how long a page stays for each letter, once it is written.
+export const AFTER_PACE = { credits: { hero: 214, heroine: 246 }, hurry: 9, page: 34, base: 2.1, letter: .034, wait: 5, fade: .9 };
 const HUSH = { gap: 1.5, cut: 1.3, thud: 1 }, strike = t => t.replace(/~([^~]+)~/g, '$1');
 // The author's posts, as the trade names them. The first three are the ones they asked for; the rest, because their name goes in everything.
 const ROLES = () => [tr('Creative Director'), tr('Game Design Director'), tr('Narrative Director'), tr('Art Director'), tr('Programming'), tr('Sound Design')];
@@ -39,14 +40,14 @@ export function createAfter(ui) {
     plan(S_, all) { const pages = pagesOf(S_).map(page => ({ kind: 'page', page })); return [...pages, ...S_.done === 'order' && all ? [{ kind: 'scene', scene: ENDS.extra, place: 'threshold' }] : [], { kind: 'credits' }, { kind: 'far', scene: S_.flags.beacon === 'left' ? ENDS.callin : ENDS.passby }]; },
     journal: S_ => JOURNAL[other(S_.flags.stays)].map(page => ({ kind: 'page', page })),
     open(cards, then) { list = cards; at = -1; done = then; },
-    html: () => `<div class="after replay"><div class="shots"></div><div class="leaf" role="status"></div><button data-go="afternext" class="tile hear" aria-label="${tr('Go on')}"></button>${panel().replace('class="console"', 'class="console hush"')}</div>`,
+    html: () => `<div class="after replay"><div class="shots"></div><div class="leaf" role="status"></div><button data-go="afternext" class="tile hear" aria-label="${tr('Go on')}"></button>${panel().replace('class="console"', 'class="console hush"')}${verse()}</div>`,
     settle() { if (at < 0) next(); else set(); },
     // The letters that were left first, and then what comes after it. In the credits it only makes them go faster for a while.
     next() { const q = now(); if (q.kind === 'credits') { rush = rush > 0 ? 0 : 2.6; return; } if (q.kind === 'page') { const all = plain($('.leaf').text).length; if (typed < all) typed = all; else next(); return; } if (con.line?.text && !con.full) con.finish(); else if (t > .4) line(); }, skip: () => next(),
     frame(dt) {
-      const q = now(); if (!q.kind || !$('.leaf')) return; t += dt;
+      const q = now(); if (!q.kind || !$('.leaf')) return; t += dt; sing($('.verse'), ui.audio.music);
       if (q.kind === 'page') { const leaf = $('.leaf'), all = plain(leaf.text).length, was = typed | 0; if (t > .5) typed += dt * LETTERS * .62; if ((typed | 0) !== was) spell(leaf.querySelector('p'), leaf.text, typed | 0); if (typed > all + LETTERS * .62 * (AFTER_PACE.base + all * AFTER_PACE.letter + (q.page.eyes && q.page.text === '…' ? 2.5 : 0))) next(); return; }
-      if (q.kind === 'credits') { const box = $('.roll'), far = box.offsetHeight + innerHeight; rush = Math.max(0, rush - dt); y += dt * far / AFTER_PACE.credits * (rush ? AFTER_PACE.hurry : 1); box.style.transform = `translate(-50%,${innerHeight - y}px)`; if (y > far) next(); return; }
+      if (q.kind === 'credits') { const box = $('.roll'), far = box.offsetHeight + innerHeight; rush = Math.max(0, rush - dt); y += dt * far / AFTER_PACE.credits[S().me] * (rush ? AFTER_PACE.hurry : 1); box.style.transform = `translate(-50%,${innerHeight - y}px)`; if (y > far) next(); return; }
       con.frame($('.console').parentNode, dt, true); if ((hold -= con.full ? dt : 0) <= 0) line();
     },
   };

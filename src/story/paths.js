@@ -9,7 +9,7 @@ export const headOf = n => [tr('Chapter {n}', { n: CHAPTERS[n][0] }), CHAPTERS[n
 const CALL = () => [[true, tr('Picked up')], [false, tr('Let it ring')]], quiet = () => tr('Said nothing');
 const STEPS = [
   { id: 'box', chapter: 1, hour: '14:02', title: () => tr('Who signs'), asked: 'synthetic', took: S => S.flags.box, ways: S => [...[S.me, other(S.me)].map(w => [w, S.names[w] + ' Marrow']), ['captain', quiet()]] },
-  { id: 'hask', chapter: 1, hour: '14:11', title: () => tr('A call from Hask'), asked: 'kryx-holo', took: S => S.flags.hask ? true : S.missed ? false : undefined, ways: CALL },
+  { id: 'hask', chapter: 1, hour: '14:11', title: () => tr('A call from Hask'), asked: 'kryx-holo', took: S => S.flags.hask ?? (S.missed ? false : undefined), ways: CALL },
   { id: 'dock', chapter: 1, hour: '14:19', title: () => tr('Two calls for help'), asked: 'captain-holo', took: S => S.flags.dock, ways: () => [['shuttle', tr('Shuttle Nine')], ['repeater', tr('The repeater')], ['neither', tr('Neither')]], rare: 'neither' },
   { id: 'route', chapter: 1, hour: '14:27', title: () => tr('Two portals'), asked: 'contact-holo', took: S => S.route, ways: () => [['belt', tr('The belt')], ['graveyard', tr('The graveyard')]] },
   { id: 'lamp', chapter: 2, hour: '14:27', title: () => tr('The light'), asked: 'static', took: S => S.flags.lamp, ways: () => [['broken', tr('Broke it')], ['left', tr('Left it on')]] },
@@ -47,4 +47,5 @@ const STEPS = [
   { id: 'door', chapter: 8, hour: '14:26', title: () => tr('Two doors'), asked: 'other', took: S => S.flags.door, ways: () => [['sound', tr('The one that sounds')], ['silent', tr('The one that does not')]] },
 ];
 const faceFor = (S, a) => typeof a === 'function' ? a(S) : a === 'other' ? other(S.me) : a;
-export const paths = S => STEPS.flatMap(q => { const took = q.took(S); return took == null ? [] : [{ id: q.id, chapter: q.chapter, hour: q.hour, title: q.title(S), asked: faceFor(S, q.asked), ways: q.ways(S).map(([v, say]) => ({ say: v === q.rare && v !== took ? null : say, on: v === took })) }]; });
+export const choices = S => STEPS.flatMap(q => { const took = q.took(S); return took == null ? [] : [{ ...q, took, title: q.title(S), asked: faceFor(S, q.asked), ways: q.ways(S) }]; });
+export const paths = S => choices(S).map(({ id, chapter, hour, title, asked, took, rare, ways }) => ({ id, chapter, hour, title, asked, ways: ways.map(([v, say]) => ({ say: v === rare && v !== took ? null : say, on: v === took })) }));

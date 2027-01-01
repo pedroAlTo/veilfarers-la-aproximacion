@@ -10,6 +10,7 @@ import { five } from './tale-five.js';
 import { six } from './tale-six.js';
 import { seven } from './tale-seven.js';
 import { eight } from './tale-eight.js';
+import { count } from './tale-help.js';
 // A chapter with two regions has two ways, A and B, and `S.ways` says which. 4.5 is Hydros Prime, between the fourth and the fifth.
 // The list is made when it is asked for, because the chapters and the story know each other.
 const book = () => ({ 1: one, 2: two, 3: three, 4: four, 4.5: hydros, 5: five, 6: six, 7: seven, 8: eight });
@@ -28,6 +29,16 @@ export const PAST = {
   7: { path: () => ['eater', 'slipstream:12', 'slipstream:03', 'hour'], done: S => { Object.assign(S.flags, { signature: S.flags.signature || 'shared', fight: 'yield', pods: 'picked', heart: 'left', line7: false }); S.board('captain'); S.rel(other(S.me), 3); if (!S.has('rift-spinner')) S.board('rift-spinner'); else S.board('kryllian'); } },
   8: { path: () => ['maw', 'hour'], done: S => { Object.assign(S.flags, { callback: true, door: 'sound' }); } },
 };
+// A chapter of several regions, begun at one of them, for whoever tries the story out (rules/tale-trial.js): the region, what has still to be decided there, and what has just been. `end`: which ending it is.
+const door = (sound, home) => S => { const stays = sound ? other(S.me) : S.me; Object.assign(S.flags, { door: sound ? 'sound' : 'silent', stays, mine: !sound, followed: S.flags.lamp === 'left' || S.flags.beam === 'on' }); const w = other(S.me); S.ties[w] = home ? Math.max(0, S.ties[w] || 0) : Math.min(-1, S.ties[w] ?? -1); count(S); };
+export const PARTS = {
+  6: { C: { at: 'slipstream:08', open: ['row', 'line6'] } },
+  7: { B: { at: 'slipstream:12', open: ['pods', 'heart', 'line7'] }, R: { at: 'graveyard', open: ['heart', 'line7'], was: S => { S.flags.pods = 'chase'; } }, C: { at: 'slipstream:03', open: ['heart', 'line7'] }, N: { at: 'hour', open: ['line7'] } },
+  8: { H: { at: 'hour', end: 'home', was: door(true, true) }, O: { at: 'hour', end: 'order', was: door(false, true) }, X: { at: 'hour', end: 'box', was: door(true, false) } },
+};
+// What goes with something decided otherwise than in `PAST`. `late`: Red Wake is already behind.
+export function follow(S, late) { const F = S.flags; if (F.hask === false) S.missed = true; if (F.petition === 'stayed') delete F.receipt; if (F.capsule === 'open') S.board('nyx'); if (F.pods !== 'chase') delete F.thirtytwo; else if (late) { F.thirtytwo ??= 'left'; if (F.thirtytwo === 'up') S.board('corsair'); } }
 // Where a chapter starts, by its name.
-export const placeOf = (n, way) => { const [id, theme] = PAST[n].path(way !== 'B')[0].split(':'); return theme ? [...THEMES, DEEP].find(t => t.id === theme).name : STAGES[STAGE[id]].name; };
+export const siteOf = (n, way, zone) => PARTS[n]?.[zone]?.at || PAST[n].path(way !== 'B')[0];
+export const placeOf = (n, way, zone) => { const [id, theme] = siteOf(n, way, zone).split(':'); return theme ? [...THEMES, DEEP].find(t => t.id === theme).name : STAGES[STAGE[id]].name; };
 export const forks = n => PAST[n].path(true)[0] !== PAST[n].path(false)[0];

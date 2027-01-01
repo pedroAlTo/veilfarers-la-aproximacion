@@ -163,7 +163,7 @@ export function reroll(g) { if (g.state !== 'shop' || g.taken || g.chain || g.of
 export function leaveShop(g) { if (!g.taken || g.chain) return; g.offers = null; g.state = 'play'; g.pending.shift(); g.player.inv = Math.max(g.player.inv, .8); }
 
 // ── Damage ─────────────────────────────────────────────────────────────────────────────────
-export const clock = g => { const t = g.time - g.away; return (t * DRAG + SURGE.k * Math.max(0, t - SURGE.from) ** 2) * DARES[g.dare].threat + depth(g) * STRIDE + g.head; }; // `away`: seconds in the Slipstream, which do not count. // A region tried again keeps the strength its enemies had.
+export const clock = g => { const t = g.time - g.away; return ((t * DRAG + SURGE.k * Math.max(0, t - SURGE.from) ** 2) * DARES[g.dare].threat + depth(g) * STRIDE + g.head) * (g.tale?.test?.threat ?? 1); }; // `away`: seconds in the Slipstream, which do not count. `test`: rules/tale-trial.js. // A region tried again keeps the strength its enemies had.
 // How much harder the enemies hit, and how much they hold, for the difficulty of the run. The Classic mode has a ladder of its own.
 export const rough = g => DARES[g.dare].foes, sturdy = g => g.classic ? 1 : DARES[g.dare].hold;
 export function spawn(g, kind, x, y, extra = {}) {

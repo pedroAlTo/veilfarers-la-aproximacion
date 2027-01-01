@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createOpening, OPENING, starts } from '../src/intro/opening.js';
 import { MENU, CLOCK } from '../src/data/music.js';
-import { AUTHOR, MUSIC } from '../src/story/credits.js';
+import { AUTHOR, MUSIC, TRACKS } from '../src/story/credits.js';
 // A player of music that obeys the browser: it does not sound until something is pressed, unless it is `free`.
 function make({ free = false, muted = false, broken = false } = {}) {
   const seen = [], q = { on: false, at: 0, pressed: free, refused: false, asked: null }, audio = { muted, volume: () => 3, start() { q.pressed = true; this.music.start(); }, music: { get now() { return q.on ? [{ id: q.asked, at: q.at }] : []; }, get refused() { return q.refused; }, start() { q.on = true; q.refused = !q.pressed || broken; }, frame(dt, { id }) { q.asked = id; if (q.on && !q.refused) q.at += dt; } } };
@@ -30,6 +30,6 @@ test('el juego terminado lo arranca antes de leer los dibujos, y los logos exist
   const page = read('index.html'); assert.ok(page.indexOf('id="intro"') < page.indexOf('<canvas'), 'negro desde el principio'); assert.match(read('scripts/build.mjs'), /scripts\.slice\(0, first\), \.\.\.art/);
 });
 test('en los créditos, cada tema del juego con su autor', () => {
-  const slug = n => n.toLowerCase().replace(/ /g, '-').replace('the-harmony', 'harmony'), told = MUSIC.flatMap(([who, l]) => { assert.ok(who && l.length); return l.map(slug); }), files = readdirSync(new URL('../src/sound/music', import.meta.url)).map(f => f.replace('.mp3', ''));
-  assert.deepEqual([...told, CLOCK].sort(), files.sort(), 'el reloj es una grabación, no un tema'); assert.ok(MUSIC[0][0] === AUTHOR && MUSIC[0][1].length === 2);
+  assert.ok(MUSIC.every(([who, l]) => who && l.length)); const told = TRACKS.map(q => q.id), files = readdirSync(new URL('../src/sound/music', import.meta.url)).map(f => f.replace('.mp3', ''));
+  assert.deepEqual([...told, CLOCK].sort(), files.sort(), 'el reloj es una grabación, no un tema'); assert.ok(MUSIC[0][0] === AUTHOR && MUSIC[0][1].length === 3);
 });

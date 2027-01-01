@@ -6,9 +6,9 @@ import { TWINS, DEFAULT_NAME, other } from '../story/cast.js';
 import { TILE, MID, REGION_W, END, ROOM } from './world.js';
 import { emit, stats, boss, clamp, bank, mint, home } from './game.js';
 import { enterLane } from './lane.js';
-import { equip, draft, NOTHING, PLAN } from './trial.js';
+import { equip, draft, NOTHING, PLAN, threatOf } from './trial.js';
 import { one } from './tale-one.js';
-import { chapter, last, PAST, forks } from './tale-book.js';
+import { chapter, last, PAST, PARTS, follow, forks } from './tale-book.js';
 import { boxes } from '../story/script.js';
 import { stepChatter } from './chatter.js';
 import { AHEAD } from './tale-seven.js';
@@ -35,11 +35,19 @@ export const newTale = (me, name) => wake({ me, names: { ...DEFAULT_NAME, [me]: 
 // ── From nothing, from what was saved, or straight to a chapter ──
 export const story = (me, name, how) => Object.assign(unpack({ tale: newTale(me, name) }, how), { credits: PURSE });
 // Any chapter without having played those before it: what a ship would carry by then, and what was done, as if nothing had been left undone (`PAST`). Those before it go by the same way, A or B.
-export function skipTo(n, way, me, name, { perks = {}, reach = 0, bench } = {}, more = {}) {
-  const S = newTale(me, name), list = Object.keys(PAST).map(Number).filter(c => c < n).sort((a, b) => a - b), A = way !== 'B'; S.path = ['threshold', 'hour'];
-  for (const c of list) { const q = PAST[c]; S.chapter = c; if (c > 1) { S.ways[c] = forks(c) ? way : 'A'; S.path.push(...q.path(A)); } q.done(S, A); } S.ways[n] = forks(n) ? way : 'A'; S.path.push(PAST[n].path(A)[0]); Object.assign(S.flags, more);
-  if (n === 2 || way) S.route = S.ways[2] === 'B' ? 'graveyard' : 'belt'; Object.assign(S, { chapter: n, at: n === 2 ? 'debt' : '', opening: n > 2, min: HOUR, cap: HOUR }); const far = S.path.length - 3, level = Math.round(16 + far * 6.5), g = unpack({ leg: S.path.length - 1, tale: S }, { perks, reach, bench });
-  equip(g, { ...NOTHING(), ...draft({ ...PLAN(), level, depth: 1 + far }, { seed: SEED, perks }) }); Object.assign(g, { level, time: 420 + far * 400, credits: 60 + far * 30, pending: [] }); g.doom += g.time; g.tier = Math.max(g.tier, 2); const s = stats(g); g.player.hull = s.hull; g.player.charges = s.charges; return g;
+// `way`: that, or the way of each chapter that has two, by its number. `zone`: the region of the chapter (`PARTS`). `more`: what was decided otherwise.
+export function past(n, way, me, name, more = {}, zone = '') {
+  const S = newTale(me, name), at = c => forks(c) ? way?.[c] || (way === 'B' ? 'B' : 'A') : 'A', is = c => at(c) !== 'B', part = PARTS[n]?.[zone]; S.path = ['threshold', 'hour'];
+  for (const c of Object.keys(PAST).map(Number).sort((a, b) => a - b)) { if (c > n || c === n && !part) break; const q = PAST[c]; S.chapter = c; if (c > 1) { S.ways[c] = at(c); if (c < n) S.path.push(...q.path(is(c))); } q.done(S, is(c)); }
+  const list = PAST[n].path(is(n)), i = list.indexOf(part?.at); S.ways[n] = at(n); S.path.push(...!part ? list.slice(0, 1) : i < 0 ? [...list.slice(0, 2), part.at] : list.slice(0, i + 1)); if (part) S.zone = zone;
+  Object.assign(S.flags, more); for (const k of part?.open || []) delete S.flags[k]; follow(S, n > 7 || n === 7 && 'CN'.includes(zone || '-')); part?.was?.(S); S.route = S.ways[2] === 'B' ? 'graveyard' : 'belt'; return Object.assign(S, { chapter: n, at: n === 2 ? 'debt' : '', opening: n > 2 && !part, min: HOUR, cap: HOUR });
+}
+export const skipTo = (n, way, me, name, how, more, zone) => from(past(n, way, me, name, more, zone), how);
+// What a ship would carry by then.
+export const USUAL = S => { const far = S.path.length - 3; return { level: Math.round(16 + far * 6.5), time: 420 + far * 400, credits: 60 + far * 30 }; };
+export function from(S, { perks = {}, reach = 0, bench } = {}) {
+  const far = S.path.length - 3, { level, time, credits } = USUAL(S), g = unpack({ leg: S.path.length - 1, tale: S }, { perks, reach, bench });
+  equip(g, { ...NOTHING(), ...draft({ ...PLAN(), level, depth: 1 + far }, { seed: SEED, perks }) }); Object.assign(g, { level, time, credits, pending: [] }); g.doom += g.time; g.tier = Math.max(g.tier, 2); const s = stats(g); g.player.hull = s.hull; g.player.charges = s.charges; g.threat = threatOf(g); return g;
 }
 // How many minutes behind it comes. Each time that somebody answers it, it is nearer.
 export const lead = S => { const F = S.flags, near = [3, 4, 5, 6].reduce((n, c) => n + (F['line' + c] && F['gap' + c] ? 3 : 0), 0) + (F.line7 && F.gap7 ? 2 : 0); return Math.max(3, (F.echo ? 9 : 15) + (F.dock === 'neither' ? 2.5 : 0) - near + (F.crystal === 'broken' ? 5 : 0) - (F.petition === 'went' ? 5 : 0) + (F.lead || 0)); };

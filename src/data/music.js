@@ -1,7 +1,7 @@
 // Which theme sounds in each place. The files are in src/sound/music; loops.json (scripts/sound.py) says where each one starts again.
 // Sci-Fi Action is for the places and Epic Adventure for the bosses, as the author asked.
-// The game opens with a song of the author's, and the story ends with another one. Between two moments of a run (`INTERLUDE`) the one that sounds has no words: there is something to read there.
-export let MENU = 'louder-than-the-dark', CREDITS = 'harmony-in-dissonance', INTERLUDE = 'alien-abduction', HUNT = 'unimatrix-zero', CLOCK = 'clock';
+// The game opens with a song of the author's, without its words; the story ends with that song, sung, for whoever flew it with the brother, and with another one for whoever did with the sister. Between two moments of a run (`INTERLUDE`) the one that sounds has no words: there is something to read there.
+export let MENU = 'louder-than-the-dark-instrumental', CREDITS_KAI = 'louder-than-the-dark', CREDITS_JUNO = 'harmony-in-dissonance', INTERLUDE = 'alien-abduction', HUNT = 'unimatrix-zero', CLOCK = 'clock';
 export const PLACES = {
   threshold: 'robot-invasion', belt: 'flight-risk', eater: 'cybernetic-organism', storm: 'critical-conditions', graveyard: 'assault-and-battery', hollow: 'alien-ice', forge: 'android-army', maw: 'cybernetic-organism',
   garden: 'flight-risk', hive: 'red-alert', reef: 'alien-ice', temple: 'gridwalker', datavault: 'gridwalker', vault: 'gridwalker', hour: 'alien-ice', cradle: 'cybernetic-organism', throat: 'red-alert',
@@ -19,5 +19,5 @@ export const DUELS = {
 // The last minute before the Devourer, by the seconds left: the music dies away, silence, a clock, and its theme.
 export const DREAD = { fade: 60, silence: 50, clock: 30, theme: 10 };
 // Other themes for some of those places, by `MENU`, `places/belt`…; without them, the ones above.
-const GROUPS = { places: PLACES, currents: CURRENTS, duels: DUELS }, WAS = { MENU, CREDITS, INTERLUDE, HUNT, CLOCK }; for (const g in GROUPS) for (const k in GROUPS[g]) WAS[`${g}/${k}`] = GROUPS[g][k];
-export function retune(more = {}) { const now = { ...WAS, ...more }; MENU = now.MENU; CREDITS = now.CREDITS; INTERLUDE = now.INTERLUDE; HUNT = now.HUNT; CLOCK = now.CLOCK; for (const g in GROUPS) for (const k in GROUPS[g]) GROUPS[g][k] = now[`${g}/${k}`]; }
+const GROUPS = { places: PLACES, currents: CURRENTS, duels: DUELS }, WAS = { MENU, CREDITS_KAI, CREDITS_JUNO, INTERLUDE, HUNT, CLOCK }; for (const g in GROUPS) for (const k in GROUPS[g]) WAS[`${g}/${k}`] = GROUPS[g][k];
+export function retune(more = {}) { const now = { ...WAS, ...more }; MENU = now.MENU; CREDITS_KAI = now.CREDITS_KAI; CREDITS_JUNO = now.CREDITS_JUNO; INTERLUDE = now.INTERLUDE; HUNT = now.HUNT; CLOCK = now.CLOCK; for (const g in GROUPS) for (const k in GROUPS[g]) GROUPS[g][k] = now[`${g}/${k}`]; }

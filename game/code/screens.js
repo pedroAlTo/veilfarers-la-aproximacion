@@ -1,4 +1,4 @@
-define(['exports', './lang', './data', './rules', './draw', './story'], (function (exports, lang, data, rules, draw, story) { 'use strict';
+define(['exports', './lang', './data', './story', './rules', './draw'], (function (exports, lang, data, story, rules, draw) { 'use strict';
 
   // Watches how fast the game runs: it lowers the picture when the machine cannot keep up and brings it back when it can. F3 shows the numbers.
   const SLOW = 1 / 40, FAST = 1 / 52, AWFUL = 1 / 22, PATIENCE = 2.5, CALM = 12, TRIAL = 4, GAIN = .88, TRUCE = 45;
@@ -60,7 +60,7 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
     return { html: () => `<div class="deck">${bar(lang.tr('Hangar'), lang.tr('{n} / {all} ships available', { n: FLEET.filter(log.open).length, all: FLEET.length }), 'home', log.totals.cores)}<div class="split"><div class="grid bays" data-scroll role="group" aria-label="${lang.tr('Ship')}">${FLEET.map(tile).join('')}</div><aside class="glass dossier"${!log.open(ui.shown) && data.SHIPS[ui.shown].secret ? '' : ` data-tier="${data.SHIPS[ui.shown].tier}"`}>${sheet(ui.shown)}</aside></div></div>` };
   }
 
-  const version = "0.73.0";
+  const version = "0.74.0";
 
   // The first screen, over the hangar, and how to play.
   function createTitle(ui) {
@@ -71,7 +71,7 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
       : `<dl><dt>${lang.tr('Move')}</dt><dd>${lang.tr('Arrows or WASD. The ship never stops; press back to turn around')}</dd><dt>${lang.tr('Fire')}</dt><dd>${lang.tr('Automatic')}</dd><dt>${lang.tr('Power')}</dt><dd>${lang.tr('Space or Enter. Hope charges it as you destroy enemies')}</dd><dt>${lang.tr('Slipstream')}</dt><dd>${lang.tr('Space or Enter fires; hold it to charge, let go to shoot. X or Shift: ship power')}</dd><dt>${lang.tr('Camera')}</dt><dd>${lang.tr('Mouse wheel, + or −')}</dd><dt>${lang.tr('Pause and map')}</dt><dd>${lang.tr('P or Esc')}</dd><dt>${lang.tr('Gamepad')}</dt><dd>${pad.live ? lang.tr('Connected') : lang.tr('Plug it in and press a button. If nothing happens, open Gamepad')}</dd></dl>`;
     // The ship over the platform. The delay keeps it going when the page is written again.
     const dock = () => { const front = view.ship === 'vanguard', src = ui.picture(front ? 'hangar-vanguard.webp' : view.S.portrait(view.ship)), late = `style="animation-delay:-${(performance.now() / 1000 % 60).toFixed(2)}s"`; return `<div class="dock${front ? ' front' : ''}" aria-hidden="true"><div><i ${late}></i><img class="mirror" ${late} src="${src}" alt=""><img ${late} src="${src}" alt=""></div></div>`; };
-    const keys = () => [['play', lang.tr('Start game')], ['stories', lang.tr('Story mode')], ['classic', lang.tr('Classic mode')], ['workshop', lang.tr('Workshop')], ['collection', lang.tr('Upgrades')]];
+    const keys = () => [['play', lang.tr('Start game')], ['stories', lang.tr('Story mode')], ['classic', lang.tr('Classic mode')], ['workshop', lang.tr('Workshop')], ['collection', lang.tr('Upgrades')], ['songs', lang.tr('Music')]];
     return {
       padControls,
       html() {
@@ -102,7 +102,7 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
     };
   }
 
-  // Everything that has been carried at least once, over all the runs. What has never been carried stays hidden.
+  // Everything that has been carried at least once, over all the runs. What has never been carried is only a silhouette, like the ships of the hangar: its shape, and not its name nor what it does.
   function createCollection(ui) {
     const { log, icon } = ui; let tab = 0, item = 0;
     function shelves() {
@@ -116,14 +116,45 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
         [lang.tr('Workshop'), lang.tr('Permanent upgrade'), Object.entries(data.PERKS).map(([id, p]) => ({ id, name: p.name, text: p.say, n: log.level(id), max: p.max, set: 'perk-', own: true, how: lang.tr('Buy this upgrade in the workshop.') }))]];
     }
     const grade = q => q.set === 'perk-' ? data.perkGrade(q.id) : data.gradeOf(q.set === 'evo-' ? 'evo_' + q.id : q.id);
-    const tile = (q, i) => q.n ? `<button class="tile find" data-tier="${grade(q)}" data-item="${i}" aria-pressed="${i === item}">${icon(q.id, q.set)}<b>${q.name}</b></button>` : `<button class="tile find hidden" data-item="${i}" aria-pressed="${i === item}" aria-label="${lang.tr('Not found yet')}"><i>?</i><b>${lang.tr('Not found yet')}</b></button>`;
-    const sheet = (q, kind) => `<small>${kind} / ${String(item + 1).padStart(2, '0')}${q.n ? `<b class="rung">${lang.tr('Tier {n}', { n: data.ROMAN[grade(q)] })}</b>` : ''}</small>${scope(q.n ? icon(q.id, q.set) : '<b>?</b>')}<h2>${q.n ? q.name : lang.tr('Not found yet')}</h2><div class="facts"><p>${q.n ? q.text : q.how}</p>${q.n && q.of ? `<p class="recipe">${q.of.map(id => `<span>${icon(id)}${CAT(id).name}</span>`).join('<b>+</b>')}</p>` : ''}${q.n && q.max > 1 ? `${ticks(q.n, q.max)}<small>${lang.tr(q.own ? 'Level {n} / {max}' : 'Best level {n} / {max}', { n: q.n, max: q.max })}</small>` : ''}</div>`;
+    const tile = (q, i) => q.n ? `<button class="tile find" data-tier="${grade(q)}" data-item="${i}" aria-pressed="${i === item}">${icon(q.id, q.set)}<b>${q.name}</b></button>` : `<button class="tile find hidden" data-item="${i}" aria-pressed="${i === item}" aria-label="${lang.tr('Not found yet')}">${icon(q.id, q.set)}<b>${lang.tr('Not found yet')}</b></button>`;
+    const sheet = (q, kind) => `<small>${kind} / ${String(item + 1).padStart(2, '0')}${q.n ? `<b class="rung">${lang.tr('Tier {n}', { n: data.ROMAN[grade(q)] })}</b>` : ''}</small>${scope(icon(q.id, q.set))}<h2>${q.n ? q.name : lang.tr('Not found yet')}</h2><div class="facts"><p>${q.n ? q.text : q.how}</p>${q.n && q.of ? `<p class="recipe">${q.of.map(id => `<span>${icon(id)}${CAT(id).name}</span>`).join('<b>+</b>')}</p>` : ''}${q.n && q.max > 1 ? `${ticks(q.n, q.max)}<small>${lang.tr(q.own ? 'Level {n} / {max}' : 'Best level {n} / {max}', { n: q.n, max: q.max })}</small>` : ''}</div>`;
     return {
       get tab() { return tab; }, set tab(i) { tab = i; item = 0; }, get item() { return item; }, set item(i) { item = i; },
       html() {
         const all = shelves(), have = list => list.filter(q => q.n).length, [, kind, list] = all[tab], sum = f => all.reduce((n, s) => n + f(s[2]), 0);
-        return `<div class="deck">${bar(lang.tr('Upgrades'), lang.tr('{n} / {all} found', { n: sum(have), all: sum(l => l.length) }), 'collectback', log.totals.cores)}<div class="tabs">${all.map(([name,, l], i) => `<button class="tile" data-tab="${i}" aria-pressed="${i === tab}">${name} <small>${have(l)}/${l.length}</small></button>`).join('')}</div><div class="split"><div class="grid finds" data-scroll>${list.map(tile).join('')}</div><aside class="glass"${list[item].n ? ` data-tier="${grade(list[item])}"` : ''}>${sheet(list[item], kind)}</aside></div></div>`;
+        return `<div class="deck">${bar(lang.tr('Upgrades'), lang.tr('{n} / {all} found', { n: sum(have), all: sum(l => l.length) }), 'collectback', log.totals.cores)}<div class="tabs">${all.map(([name,, l], i) => `<button class="tile" data-tab="${i}" aria-pressed="${i === tab}">${name} <small>${have(l)}/${l.length}</small></button>`).join('')}</div><div class="split"><div class="grid finds" data-scroll>${list.map(tile).join('')}</div><aside class="glass${list[item].n ? '' : ' hidden'}"${list[item].n ? ` data-tier="${grade(list[item])}"` : ''}>${sheet(list[item], kind)}</aside></div></div>`;
       },
+    };
+  }
+
+  // The words of a song while it sounds, in small letters, in the corner: the line that is being sung and the one before it. They follow the recording itself, so they are right wherever it is.
+  const verse = () => '<p class="verse" aria-hidden="true"><i></i><b></b></p>';
+  function sing(box, music) {
+    if (!box) return; const d = music.now.find(q => q.to && !q.ring), q = d ? story.lineAt(d.id, d.at) : null, key = q ? `${d.id}/${q.i}` : ''; if ((box.dataset.at || '') === key) return; box.dataset.at = key;
+    box.firstChild.textContent = q?.was || ''; box.lastChild.textContent = q?.now || ''; box.classList.toggle('on', !!q);
+  }
+
+  // The music of the game, to listen to it again. Each theme opens the first time that it is heard in a run; until then only the place where it waits is seen, in the dark.
+  // How long a theme has to sound to be one that has been heard.
+  const HEARD$1 = 4;
+  function createSongs(ui) {
+    const { log } = ui, had = id => log.totals['song_' + id]; let shown = story.TRACKS[0].id, playing = null, last = null, t = 0;
+    const place = id => { const list = rules.placesOf(id); return list[Math.min(list.length, had(id) || 1) - 1]; };
+    const shot = id => { const at = place(id); if (!at) return ''; const [from, file] = rules.faceOfPlace(at), S = ui.view.S; return from === 'ship' ? `<span class="shot ship"><img src="${id === shown ? ui.picture(S.portrait(file)) : S.poster[file]}" alt=""></span>` : `<img class="shot" src="${from === 'previews' ? ui.preview(file) : ui.picture(file)}" alt="">`; };
+    const tile = q => `<button class="tile unit${had(q.id) ? '' : ' shut'}${q.id === playing ? ' sounding' : ''}" data-song="${q.id}" aria-pressed="${q.id === shown}">${shot(q.id)}<span>${had(q.id) ? label(q.name) : `<b>${lang.tr('Not found yet')}</b>`}<small>${had(q.id) ? q.who : lang.tr('Locked§theme')}</small></span></button>`;
+    const sheet = () => {
+      const i = story.TRACKS.findIndex(q => q.id === shown), q = story.TRACKS[i], on = had(shown), at = place(shown);
+      return `<small>${lang.tr('Theme')} / ${String(i + 1).padStart(2, '0')}</small><h2>${on ? q.name : lang.tr('Not found yet')}</h2><div class="${on ? '' : 'shut'}">${shot(shown)}</div><div class="facts"><p>${on ? q.who : lang.tr('It opens the first time that you hear it in a run.')}</p>${on && at ? `<p class="need">${lang.tr('First heard in: {place}', { place: rules.nameOfPlace(at) })}</p>` : ''}${on ? `<p class="played"><i></i><small></small></p>${verse()}` : ''}</div><div class="go"><button data-go="music" class="plain slim">${ui.audio.muted ? lang.tr('Music: off') : ui.audio.volume('music') ? lang.tr('Music: {v}/4', { v: ui.audio.volume('music') }) : lang.tr('Music: off')}</button>${on ? `<button data-go="listen">${playing === shown ? lang.tr('Stop') : lang.tr('Listen')}</button>` : `<button disabled>${lang.tr('Locked§theme')}</button>`}</div>`;
+    };
+    return {
+      get shown() { return shown; }, set shown(id) { shown = id; }, get playing() { return playing; },
+      // What the section wants to hear: the one that has been chosen, or the one of the menus.
+      get sound() { return playing ? { id: playing, fade: .5 } : 'menu'; },
+      turn() { playing = playing === shown || !had(shown) ? null : shown; }, stop() { playing = null; },
+      // `id`: what is sounding; `at`: where. Returns true when it has just been found.
+      hear(dt, id, at) { if (id !== last) { last = id; t = 0; } t += dt; return !!id && t > HEARD$1 && had(id) === 0 && log.heard(id, 1 + Math.max(0, rules.placesOf(id).indexOf(at))); },
+      frame(box) { const p = box.querySelector('.played'); if (!p) return; const d = ui.audio.music.now.find(q => q.id === shown && q.to && !q.ring), all = data.LOOPS[shown]; p.classList.toggle('on', !!d && playing === shown); if (playing !== shown) { p.style.setProperty('--k', 0); p.lastChild.textContent = time(all); } else { const at = Math.min(all, d?.at || 0); p.style.setProperty('--k', at / all); p.lastChild.textContent = `${time(at)} / ${time(all)}`; } sing(playing === shown ? box.querySelector('.verse') : null, ui.audio.music); },
+      html() { return `<div class="deck">${bar(lang.tr('Music'), lang.tr('{n} / {all} found§theme', { n: story.TRACKS.filter(q => had(q.id)).length, all: story.TRACKS.length }), 'home', log.totals.cores)}<div class="split"><div class="grid units scenes regions songs" data-scroll>${story.TRACKS.map(tile).join('')}</div><aside class="glass launch track">${sheet()}</aside></div></div>`; },
     };
   }
 
@@ -272,38 +303,46 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
 
   // The story mode outside the action: who you are and which chapter, its pause, the hour that comes back when the ship is lost, and where it ends for now.
   const about = w => lang.tr(w === 'hero' ? 'Everybody in. Then we go.' : 'Check it again.'), chapter = S => story.headOf(S.chapter).join(' / ');
-  // Straight to any chapter, by either of its two ways: [name of the button, chapter, way]. Like the Developer screen, it is for the author: before the game is sold only those already reached will be here.
-  const LEAVES = story.chapters().slice(1).flatMap(n => (rules.forks(n) ? ['A', 'B'] : ['A']).map(way => [`tale-${n}${way}`, n, way]));
+  // The buttons of the chapters after the first: [name, chapter]. Only those already reached are on the screen, each one as the player arrived at it, with what had been decided until then.
+  const LEAVES = story.chapters().slice(1).map(n => ['tale-' + n, n]);
   const hour = S => `${Math.floor(S.min / 60)}:${String(Math.floor(S.min % 60)).padStart(2, '0')}`;
   const ENDED = { home: () => lang.tr('Home'), order: () => lang.tr("The Captain's Order"), box: () => lang.tr('One Box') };
   function createStory(ui) {
     let me = read('story-who') === 'heroine' ? 'heroine' : 'hero'; const names = () => Object.fromEntries(story.TWINS.map(w => [w, read('name-' + w) || story.DEFAULT_NAME[w]]));
-    const kept = () => { try { const q = JSON.parse(read('story') || 'null'); return q?.tale?.me ? q : null; } catch { return null; } }, how = () => { const B = ui.log.bench; return { perks: B.perks(ui.log.perks), reach: ui.log.totals.reach, bench: { tokens: B.tokens, opened: B.opened, due: B.due } }; };
+    const disk = key => { try { return JSON.parse(read(key) || 'null'); } catch { return null; } }, kept = () => { const q = disk('story'); return q?.tale?.me ? q : null; };
+    // The tests of the author leave nothing on the disk.
+    const store = g => { if (!g.tale.test) save('story', JSON.stringify(g.saved)); };
+    // How each chapter was reached, by its number. Who comes from a version without them has at least the one they are in.
+    const reached = () => { const all = disk('chapters') || {}, q = kept(); if (q && q.tale.chapter > 1) all[q.tale.chapter] ||= { ...q, spot: null, check: null }; return all; };
+    const how = () => { const B = ui.log.bench; return { perks: B.perks(ui.log.perks), reach: ui.log.totals.reach, bench: { tokens: B.tokens, opened: B.opened, due: B.due } }; };
     // Who is on the ship, each one with the face of how you get on.
     const crew = S => `<ul class="crew${S.aboard.length > 9 ? ' many' : ''}">${S.aboard.map(w => `<li><i style="${draw.bust(w)}"></i><b>${S.names[w] || story.CAST[w].name}</b>${w === S.me ? '' : `<em style="${draw.tie(S.ties[w] || 0)}"></em>`}</li>`).join('')}</ul>`;
+    const again = () => ui.trial?.test ? `<button data-go="taletest" class="plain">${lang.tr('Repeat test')}</button><button data-go="dev" class="plain">${lang.tr('Change test')}</button>` : '';
     const back = g => { const t = rules.toll(g); return `<button data-go="rewind" class="plain">${t?.can ? lang.tr('Last checkpoint: {n} {n:credit|credits}', { n: t.cost }) : lang.tr('Start the region again')}</button>`; };
     return {
       get me() { return me; }, get names() { return names(); }, get kept() { return kept(); }, how, choose(who) { me = who; save('story-who', who); },
       // The portraits that a chapter is going to need: in colour those aboard, and those who are not, both ways.
       faces: S => S.chapter > 2 ? [...new Set(['hero', 'heroine', 'contact', 'devourer', ...S.aboard, ...story.SCRIPTS[S.chapter].texts.map(t => story.WHO[t[1]] || t[1])])].filter(w => story.CAST[w]).flatMap(w => S.has(w) ? [w] : story.CAST[w].holo ? [w + '-holo'] : [w, w + '-holo']) : ['hero', 'heroine', 'synthetic', 'contact-holo', 'kryx-holo', ...S.chapter === 1 ? ['synthetic-holo', 'captain-holo'] : ['kryx', 'pilot', 'pilot-holo', 'corsair-holo', 'devourer-holo', ...S.route === 'belt' ? ['kryllian', 'kryllian-holo'] : ['rift-spinner', 'rift-spinner-holo']]],
       // Written every few seconds, on every pause and on the way out: whoever comes back does it to the same point.
-      keep(g) { if (!g.saved) return; const now = rules.snap(g); if (now) g.saved.spot = { ...now, map: ui.view.chart(g.here) }; save('story', JSON.stringify(g.saved)); },
+      keep(g) { if (!g.saved || g.tale.test) return; const now = rules.snap(g); if (now) g.saved.spot = { ...now, map: ui.view.chart(g.here) }; store(g); },
+      // A chapter has just been reached, and nobody has said anything in it yet.
+      reach(g) { if (!g.tale.test) save('chapters', JSON.stringify({ ...reached(), [g.tale.chapter]: rules.pack(g) })); },
       // Whoever leaves before the first words of a chapter finds that chapter waiting, and not the end of the one before.
-      arrived(g) { g.saved = rules.pack(g); save('story', JSON.stringify(g.saved)); },
+      arrived(g) { g.saved = rules.pack(g); store(g); },
       // Nothing of it is left: where it was, who you were and what they are called (the tokens, the bench and the endings are in the totals, rules/hangar.js).
-      wipe() { me = 'hero'; for (const k of ['story', 'story-who', ...story.TWINS.map(w => 'name-' + w)]) save(k, ''); },
-      begin: () => rules.story(me, names()[me], how()), skip: (n, way) => rules.skipTo(n, way, me, names()[me], how()), morrow: g => rules.morrow(g, how()), resume: () => { const q = kept(); return q && rules.goOn(q, how()); },
+      wipe() { me = 'hero'; for (const k of ['story', 'chapters', 'story-who', ...story.TWINS.map(w => 'name-' + w)]) save(k, ''); },
+      begin: () => rules.story(me, names()[me], how()), from: n => { const q = reached()[n]; return q && rules.goOn(rules.copy(q), how()); }, test: plan => rules.startTest(plan, names()[plan.me], how()), morrow: g => rules.morrow(g, how()), resume: () => { const q = kept(); return q && rules.goOn(q, how()); },
       // The same moment again. Only the ones who are awake remember.
-      rewind(g) { const S = g.tale; if (!g.saved) { const q = S.chapter === 1 ? rules.story(S.me, S.names[S.me], how()) : rules.skipTo(S.chapter, S.ways[S.chapter], S.me, S.names[S.me], how()); q.tale.visits = S.visits; return q; } const next = rules.fallBack(g, how()); save('story', JSON.stringify(next.saved)); return next; },
+      rewind(g) { const S = g.tale; if (!g.saved) { const q = S.test ? rules.startTest(S.test, S.names[S.me], how()) : S.chapter === 1 ? rules.story(S.me, S.names[S.me], how()) : rules.skipTo(S.chapter, S.ways[S.chapter], S.me, S.names[S.me], how()); q.tale.visits = S.visits; return q; } const next = rules.fallBack(g, how()); store(next); return next; },
       html() {
-        const q = kept(), n = names(), tile = w => `<button data-who="${w}" class="tile sibling" aria-pressed="${w === me}"><i class="bust ${w}" style="${draw.poster(w)}"></i><span><b>${n[w]}</b><small>Marrow</small></span></button>`;
-        return `<div class="deck">${bar(lang.tr('Story mode'), lang.tr('Who you are, and where it begins'), 'home', ui.log.totals.cores)}<div class="split"><div class="grid pair" role="group" aria-label="${lang.tr('Who you are')}">${story.TWINS.map(tile).join('')}</div><aside class="glass launch"><small>${lang.tr('You are')}</small><h2>${n[me]} Marrow</h2><div class="facts"><p class="told">${lang.tr('“{text}”', { text: about(me) })}</p>${q ? `<p class="need">${lang.tr('Your story: {name}', { name: q.tale.names[q.tale.me] })} · ${chapter(q.tale)}</p>` : ''}</div><div class="go stack">${q ? `<button data-go="tale">${lang.tr('Continue')}</button>` : ''}<button data-go="taleone"${q ? ' class="plain"' : ''}>${lang.tr('Chapter one')}</button></div><div class="leaves" role="group" aria-label="${lang.tr('Chapters')}">${LEAVES.map(([id, n, way]) => `<button data-go="${id}" class="plain"><small>${story.headOf(n)[1]}</small>${rules.placeOf(n, way)}</button>`).join('')}</div></aside></div></div>`;
+        const q = kept(), all = reached(), n = names(), tile = w => `<button data-who="${w}" class="tile sibling" aria-pressed="${w === me}"><i class="bust ${w}" style="${draw.poster(w)}"></i><span><b>${n[w]}</b><small>Marrow</small></span></button>`;
+        return `<div class="deck">${bar(lang.tr('Story mode'), lang.tr('Who you are, and where it begins'), 'home', ui.log.totals.cores)}<div class="split"><div class="grid pair" role="group" aria-label="${lang.tr('Who you are')}">${story.TWINS.map(tile).join('')}</div><aside class="glass launch"><small>${lang.tr('You are')}</small><h2>${n[me]} Marrow</h2><div class="facts"><p class="told">${lang.tr('“{text}”', { text: about(me) })}</p>${q ? `<p class="need">${lang.tr('Your story: {name}', { name: q.tale.names[q.tale.me] })} · ${chapter(q.tale)}</p>` : ''}</div><div class="go stack">${q ? `<button data-go="tale">${lang.tr('Continue')}</button>` : ''}<button data-go="taleone"${q ? ' class="plain"' : ''}>${lang.tr('Chapter one')}</button></div>${LEAVES.some(([, n]) => all[n]) ? `<div class="leaves" role="group" aria-label="${lang.tr('Chapters')}">${LEAVES.filter(([, n]) => all[n]).map(([id, n]) => `<button data-go="${id}" class="plain"><small>${story.headOf(n)[0]}</small>${story.headOf(n)[1]} · ${all[n].tale.names[all[n].tale.me]}</button>`).join('')}</div>` : ''}<p class="need">${lang.tr('Each chapter opens when you finish the one before, with everything you decided until then.')}</p></aside></div></div>`;
       },
-      pause: () => { const g = ui.g, S = g.tale; return `<div class="card wide paused"><div class="top"><h1>${lang.tr('Paused')}</h1><p class="note">${chapter(S)} / ${g.here === 1 ? lang.tr('No signal') : g.lane ? g.lane.theme.name : rules.home(g).name}</p></div><div class="board${g.lane ? ' lane' : ''}"><canvas id="bigmap" aria-label="${lang.tr('Map of the region')}"></canvas><div><div class="top"><p class="note">${g.goal || ' '}</p><p class="sums"><span>${hour(S)}</span></p></div>${crew(S)}<div class="go"><button data-go="talks" class="plain">${lang.tr('Conversations')}</button><button data-go="paths" class="plain">${lang.tr('Decisions')}</button></div></div></div>${ui.upgrades.build()}<div class="go"><button data-go="resume">${lang.tr('Resume')}</button>${back(g)}<button data-go="abortask" class="plain">${lang.tr('Main screen')}</button><button data-go="zoom" class="plain"><span id="zoomname">${ui.zoomName()}</span></button>${ui.extras()}</div></div>`; },
-      abort: () => `<div class="shade"><div class="card"><h1>${lang.tr('Leave the story?')}</h1><p>${lang.tr('It goes on from this very point.')}</p><div class="go"><button data-go="resume">${lang.tr('Keep playing')}</button><button data-go="abort" class="plain">${lang.tr('Leave')}</button></div></div></div>`,
+      pause: () => { const g = ui.g, S = g.tale; return `<div class="card wide paused"><div class="top"><h1>${lang.tr('Paused')}</h1><p class="note">${chapter(S)} / ${g.here === 1 ? lang.tr('No signal') : g.lane ? g.lane.theme.name : rules.home(g).name}</p></div><div class="board${g.lane ? ' lane' : ''}"><canvas id="bigmap" aria-label="${lang.tr('Map of the region')}"></canvas><div><div class="top"><p class="note">${g.goal || ' '}</p><p class="sums"><span>${hour(S)}</span></p></div>${crew(S)}<div class="go"><button data-go="talks" class="plain">${lang.tr('Conversations')}</button><button data-go="paths" class="plain">${lang.tr('Decisions')}</button></div></div></div>${ui.upgrades.build()}<div class="go"><button data-go="resume">${lang.tr('Resume')}</button>${back(g)}${again()}<button data-go="abortask" class="plain">${lang.tr('Main screen')}</button><button data-go="zoom" class="plain"><span id="zoomname">${ui.zoomName()}</span></button>${ui.extras()}</div></div>`; },
+      abort: () => `<div class="shade"><div class="card"><h1>${lang.tr('Leave the story?')}</h1><p>${ui.trial?.test ? lang.tr('This run ends here and you go back to the main screen.') : lang.tr('It goes on from this very point.')}</p><div class="go"><button data-go="resume">${lang.tr('Keep playing')}</button><button data-go="abort" class="plain">${lang.tr('Leave')}</button></div></div></div>`,
       // What it costs, and what there is: under the hour, in ingots.
       clock: () => { if (ui.g.state === 'dawn') return '<div class="rest"><p class="hour">06:00</p></div>'; const t = rules.toll(ui.g); return `<div class="rest"><p class="hour">${ui.g.tale.chapter === 4 && ui.g.tale.pace ? '06:00' : '14:27'}</p>${t ? `<p class="toll${t.can ? '' : ' short'}">${ui.icon('credit')}<b>${t.purse}</b><i>${t.can ? '−' : '/'}</i><b>${t.cost}</b></p>` : ''}</div>`; },
-      told: () => { const g = ui.g; return `<div class="scene"><img src="${draw.frame('paint-expedition.webp')}" alt=""></div><div class="card"><h1>${g.tale.done ? ENDED[g.tale.done]() : lang.tr('To be continued')}</h1>${crew(g.tale)}<ul class="stats"><li><b>${g.tale.done ? hour(g.tale) : '14:27'}</b>${lang.tr('hour')}</li><li><b>${time(g.time)}</b>${lang.tr('flown')}</li><li><b>${g.tale.aboard.length}</b>${lang.tr('aboard')}</li></ul><div class="go"><button data-go="stories">${lang.tr('Story mode')}</button><button data-go="paths" class="plain">${lang.tr('Decisions')}</button><button data-go="home" class="plain">${lang.tr('Main screen')}</button></div></div>`; },
+      told: () => { const g = ui.g; return `<div class="scene"><img src="${draw.frame('paint-expedition.webp')}" alt=""></div><div class="card"><h1>${g.tale.done ? ENDED[g.tale.done]() : lang.tr('To be continued')}</h1>${crew(g.tale)}<ul class="stats"><li><b>${g.tale.done ? hour(g.tale) : '14:27'}</b>${lang.tr('hour')}</li><li><b>${time(g.time)}</b>${lang.tr('flown')}</li><li><b>${g.tale.aboard.length}</b>${lang.tr('aboard')}</li></ul><div class="go">${again() || `<button data-go="stories">${lang.tr('Story mode')}</button>`}<button data-go="paths" class="plain">${lang.tr('Decisions')}</button><button data-go="home" class="plain">${lang.tr('Main screen')}</button></div></div>`; },
     };
   }
 
@@ -694,11 +733,36 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
     document.documentElement.lang = id === 'xx' ? 'en' : id; for (const [e, a, text] of page()) if (a) e.setAttribute(a, lang.tr(text)); else e.textContent = lang.tr(text);
   }
 
+  // For the author: the story, from any of its regions, with other decisions behind it. The rules are in rules/tale-trial.js.
+  // What the regions that are not the first of their chapter are for, in the order of the chapter.
+  const PART = { B: 'The wreck', R: "Corvane's ship", C: 'The Craw', N: 'The night', H: 'Ending: Home', O: "Ending: The Captain's Order", X: 'Ending: One Box' }, step = (list, now, d) => list[Math.min(list.length - 1, Math.max(0, list.indexOf(now) + d))];
+  function createTaleTest(ui, { tile, knob }) {
+    let plan = rules.TEST(); try { plan = { ...plan, ...JSON.parse(read('trial-tale') || '{}') }; } catch { /* a broken plan starts again */ }
+    const all = rules.spots(), name = w => read('name-' + w) || story.DEFAULT_NAME[w], is = q => q.n === plan.n && q.way === plan.way && q.zone === plan.zone; if (!all.some(is)) plan = { ...plan, n: 1, way: 'A', zone: '' };
+    const shot = q => `<img class="shot" src="${ui.preview(rules.siteOf(q.n, q.way, q.zone).replace(/^slipstream:/, 'lane-').replace(/^(?!lane-)/, 'region-'))}" loading="lazy" alt="">`, head = n => `<h3>${story.headOf(n).join(' / ')}</h3>`, part = q => q.zone ? PART[q.zone] || 'Further on' : q.n > 1 && rules.forks(q.n) ? `The way ${q.way}` : 'The whole chapter', bond = n => n == null ? 'As it goes' : n > 0 ? '+' + n : n;
+    const list = () => rules.decided(plan, name(plan.me)), group = (items, of, one) => items.map((q, i) => (i && of(items[i - 1]) === of(q) ? '' : head(of(q))) + one(q)).join('');
+    return {
+      get plan() { return plan; },
+      grid: () => group(all, q => q.n, q => tile(`spot:${q.n}/${q.way}/${q.zone}`, is(q), shot(q), rules.placeOf(q.n, q.way, q.zone), `<small>${part(q)}</small>`)),
+      // Each press, the next branch.
+      steps() { const items = list(); return items.length ? group(items, q => q.chapter, q => { const i = q.ways.findIndex(([v]) => v === q.took); return tile(`pick:${q.id}`, q.id in plan.picks, `<i class="icon face" style="${draw.bust(q.asked)}"></i>`, q.title, `<small>${q.ways[i]?.[1] ?? ''}</small>`, `${i + 1}/${q.ways.length}`); }) : '<h3>Nothing has been decided yet at the beginning</h3>'; },
+      sheet() {
+        const items = list(), twice = story.other(plan.me);
+        return `<small>Story / ${story.headOf(plan.n)[0]}</small><h2>${rules.placeOf(plan.n, plan.way, plan.zone)}</h2><div class="facts"><p>${part(plan)} · Threat <b>${rules.threatThen(plan, name(plan.me))}</b></p><ul class="knobs">${knob('me', 'You are', name(plan.me))}${knob('threat', 'Threat', Math.round(plan.threat * 100) + ' %')}${knob('twin', `With ${name(twice)}`, bond(plan.twin))}${knob('rest', 'With the rest', bond(plan.rest))}${knob('mortal', 'Ship can die', plan.safe ? 'No' : 'Yes')}</ul><p>${items.length} decisions behind it, ${items.filter(q => q.id in plan.picks).length} changed by you. In the story itself the threat is always whole.</p></div><div class="go"><button data-dev="unpick:0" class="plain slim">Decisions as they were</button><button data-go="taletest">Start test</button></div>`;
+      },
+      turn: {
+        spot: v => { const [n, way, zone] = v.split('/'); Object.assign(plan, { n: +n, way, zone }); }, pick: v => rules.decide(plan, v, name(plan.me)), unpick: () => { plan.picks = {}; },
+        me: () => { plan.me = story.other(plan.me); }, threat: v => { plan.threat = step(rules.THREATS, plan.threat, +v); }, twin: v => { plan.twin = step(rules.BONDS, plan.twin, +v); }, rest: v => { plan.rest = step(rules.BONDS, plan.rest, +v); }, mortal: () => { plan.safe = +!plan.safe; },
+      },
+      keep: () => save('trial-tale', JSON.stringify(plan)),
+    };
+  }
+
   // For the author: choose a boss or a stage, the ship, what it carries and how things stand, and go straight there. The rules are in rules/trial.js.
   // The face of each boss: the ship that it gives; those that give none have their own.
   const FACE = { ...Object.fromEntries(Object.entries(data.PRIZES).map(([ship, kind]) => [kind, ship])), hydros: 'hydros', devourer: 'devourer', ventricle: 'systole', blockade: 'goliath' }, GROUPS = [['Bosses of the regions', r => r.kind && !r.side && !r.holds && r.kind !== 'devourer'], ['Bosses of the side-scrolling stages', r => r.side], ['Others', r => !r.kind || r.holds || r.kind === 'devourer']], wrap = (n, top) => (n + top + 1) % (top + 1), next = (list, now, d) => list[(list.indexOf(now) + d + list.length) % list.length], clamp = (n, a, b) => Math.min(b, Math.max(a, n));
   const EVOLVED = Object.keys(data.WEAPONS).filter(id => data.WEAPONS[id].evolution);
-  const SHELVES = [['weapons', 'Weapons', Object.keys(data.WEAPONS), data.MAX_LEVEL, id => data.WEAPONS[id].name], ['modules', 'Modules', Object.keys(data.MODULES), data.MAX_LEVEL, id => data.MODULES[id].name], ['evolved', 'Evolved', EVOLVED, data.TOP_RANK, id => data.WEAPONS[id].evolution.name, 'evo-'], ['fused', 'Evolutions', Object.keys(data.FUSIONS), data.TOP_RANK, id => data.FUSIONS[id].name], ['amps', 'Amplifiers', Object.keys(data.AMPS), data.AMP_TOP, id => data.AMPS[id].name]], TABS = ['Boss', 'Stages', 'Ship', ...SHELVES.map(s => s[1]), 'Language'], TALK = TABS.length - 1;
+  const SHELVES = [['weapons', 'Weapons', Object.keys(data.WEAPONS), data.MAX_LEVEL, id => data.WEAPONS[id].name], ['modules', 'Modules', Object.keys(data.MODULES), data.MAX_LEVEL, id => data.MODULES[id].name], ['evolved', 'Evolved', EVOLVED, data.TOP_RANK, id => data.WEAPONS[id].evolution.name, 'evo-'], ['fused', 'Evolutions', Object.keys(data.FUSIONS), data.TOP_RANK, id => data.FUSIONS[id].name], ['amps', 'Amplifiers', Object.keys(data.AMPS), data.AMP_TOP, id => data.AMPS[id].name]], TABS = ['Boss', 'Stages', 'Story', 'Decisions', 'Ship', ...SHELVES.map(s => s[1]), 'Language'], TALE = 2, SHIP = 4, TALK = TABS.length - 1;
   function createDeveloper(ui) {
     let tab = 0, plan = rules.PLAN(); try { const old = JSON.parse(read('trial') || '{}'); plan = { ...plan, ...old, gear: { ...rules.NOTHING(), ...old.gear } }; } catch { /* a broken plan starts again */ }
     if (!data.SHIPS[plan.ship]) plan.ship = 'vanguard';
@@ -706,13 +770,16 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
     const most = (key, id, top) => key === 'weapons' ? data.topOf(plan.ship, id) : top, shelf = ([key, , list, all, name, set]) => list.map(id => { const top = most(key, id, all), least = key === 'weapons' && data.SHIPS[plan.ship].start[id] || 0, n = Math.max(least, plan.gear[key][id] || 0); return tile(`gear:${key}.${id}`, n > 0, ui.icon(id, set), name(id), top > data.MAX_LEVEL ? '' : ticks(n, top), n ? `${n}/${top}` : ''); }).join('');
     // Every language, also those that are not whole yet: what is missing is seen in English. `Test` is not a language (lang/index.js).
     const tongues = () => [...Object.entries(lang.LANGS), [lang.TRIAL, 'Test']].map(([id, name]) => tile(`lang:${id}`, id === lang.lang(), `<i class="icon" style="display:grid;place-items:center">${id.toUpperCase()}</i>`, name, `<small>${id === 'en' ? 'Original' : id === lang.TRIAL ? 'Longer, marked' : `${lang.size(id)} texts`}</small>`, lang.READY.includes(id) ? 'Ready' : '')).join('');
-    const grid = () => tab === TALK ? tongues() : tab === 0 ? GROUPS.map(([title, of]) => `<h3>${title}</h3>` + rules.RIVALS.filter(of).map(r => tile(`boss:${r.kind}`, r === boss(), poster(FACE[r.kind]), r.name, `<small>${r.place}</small>`)).join('')).join('') + '<h3>Mid-bosses</h3>' + rules.MIDDLES.map(r => tile(`boss:${r.kind}`, r.kind === boss().kind, `<img class="icon" src="${ui.preview(r.kind)}" loading="lazy" alt="">`, r.name, `<small>${r.place}</small>`)).join('') : tab === 1 ? [['Side-scrolling stages', true], ['Regions', false]].map(([title, side]) => `<h3>${title}</h3>` + rules.PHASES.filter(r => !!r.theme === side).map(r => tile(`boss:${r.kind}`, r === boss(), shot(r), r.name, `<small>${r.place}</small>`)).join('')).join('') : tab === 2 ? Object.keys(data.SHIPS).map(id => tile(`ship:${id}`, id === plan.ship, poster(id), data.SHIPS[id].name, `<small>${data.SHIPS[id].role}</small>`)).join('') : shelf(SHELVES[tab - 3]);
+    const grid = () => tab === TALK ? tongues() : tab === 0 ? GROUPS.map(([title, of]) => `<h3>${title}</h3>` + rules.RIVALS.filter(of).map(r => tile(`boss:${r.kind}`, r === boss(), poster(FACE[r.kind]), r.name, `<small>${r.place}</small>`)).join('')).join('') + '<h3>Mid-bosses</h3>' + rules.MIDDLES.map(r => tile(`boss:${r.kind}`, r.kind === boss().kind, `<img class="icon" src="${ui.preview(r.kind)}" loading="lazy" alt="">`, r.name, `<small>${r.place}</small>`)).join('') : tab === 1 ? [['Side-scrolling stages', true], ['Regions', false]].map(([title, side]) => `<h3>${title}</h3>` + rules.PHASES.filter(r => !!r.theme === side).map(r => tile(`boss:${r.kind}`, r === boss(), shot(r), r.name, `<small>${r.place}</small>`)).join('')).join('') : tab === TALE ? tale.grid() : tab === TALE + 1 ? tale.steps() : tab === SHIP ? Object.keys(data.SHIPS).map(id => tile(`ship:${id}`, id === plan.ship, poster(id), data.SHIPS[id].name, `<small>${data.SHIPS[id].role}</small>`)).join('') : shelf(SHELVES[tab - SHIP - 1]);
     const knob = (key, name, value) => `<li><span>${name}</span><button data-dev="${key}:-1" class="plain slim" aria-label="${name}: less">−</button><b>${value}</b><button data-dev="${key}:1" class="plain slim" aria-label="${name}: more">+</button></li>`;
+    const tale = createTaleTest(ui, { tile, knob }), onTale = () => tab === TALE || tab === TALE + 1;
     const sheet = () => {
+      if (onTale()) return tale.sheet();
       const r = boss(), lane = !!r.theme, held = SHELVES.map(([key,, , , , set]) => Object.entries(plan.gear[key]).map(([id, n]) => `<span>${ui.icon(id, set)}${n}</span>`).join('')).join('');
       return `<small>Test / ${r.place}</small><h2>${r.name}</h2>${r.phase ? shot(r) : ''}<div class="facts"><p>${data.SHIPS[plan.ship].name} · Threat <b>${rules.threatAt(plan)}</b></p><ul class="knobs">${knob('dare', 'Difficulty', data.DARES[plan.dare].name)}${r.mid ? knob('where', 'Where', rules.WHERE[plan.where]) : ''}${lane && r.phase ? knob('start', 'Begin at', rules.STARTS[plan.start][0]) : ''}${knob('depth', 'Regions behind', plan.depth)}${knob('minute', 'Clock', time(plan.minute * 60))}${knob('level', 'Ship level', plan.level)}${knob('work', 'Workshop', rules.WORKS[plan.work])}${lane ? knob('gun', 'Gun', data.LANE_ARMS[plan.gun].name) + knob('guns', 'Gun level', plan.guns) + knob('missile', 'Missiles', plan.missile ? data.LANE_ARMS[plan.missile].name : 'None') + (plan.missile ? knob('missiles', 'Missile level', plan.missiles) : '') : r.kind === 'devourer' ? '' : knob('hunt', 'Devourer timer', rules.HUNTS[plan.hunt])}${knob('safe', 'Ship can die', plan.safe ? 'No' : 'Yes')}</ul>${lane ? '<p>In the Slipstream only the gun and the missiles fire; the modules still count.</p>' : ''}<p class="held">${held}</p></div><div class="go"><button data-dev="kit:0" class="plain slim">Random kit, level ${plan.level}</button><button data-dev="clear:0" class="plain slim">Clear kit</button><button data-go="trial">Start test</button></div>`;
     };
     const turn = {
+      ...tale.turn,
       lang: v => { dress(v); save('lang', v); },
       tab: v => { tab = +v; }, boss: v => { plan.boss = v; }, ship: v => { plan.ship = v; }, depth: v => { plan.depth = clamp(plan.depth + +v, 0, 12); }, minute: v => { plan.minute = clamp(plan.minute + v * 3, 0, 120); }, level: v => { const was = plan.level, step = was + +v < 10 || was === 10 && v < 0 ? 1 : 5; plan.level = clamp(was + v * step, 1, 150); },
       dare: v => { plan.dare = wrap(plan.dare + +v, data.DARES.length - 1); }, work: v => { plan.work = wrap(plan.work + +v, 2); }, hunt: v => { plan.hunt = wrap(plan.hunt + +v, 3); }, where: () => { plan.where = +!plan.where; }, start: v => { plan.start = wrap(plan.start + +v, rules.STARTS.length - 1); }, safe: () => { plan.safe = +!plan.safe; }, gun: v => { plan.gun = next(Object.keys(data.GUNS), plan.gun, +v); }, missile: v => { plan.missile = next(['', ...Object.keys(data.MISSILES)], plan.missile, +v); }, guns: v => { plan.guns = clamp(plan.guns + +v, 1, data.ARM_TOP); }, missiles: v => { plan.missiles = clamp(plan.missiles + +v, 1, data.ARM_TOP); },
@@ -721,8 +788,8 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
       kit: () => { plan.gear = rules.draft(plan, { seed: 1 + Math.floor(Math.random() * 1e6), perks: ui.log.perks }); }, clear: () => { plan.gear = rules.NOTHING(); },
     };
     return {
-      get plan() { return plan; }, turn(d) { const at = d.indexOf(':'); turn[d.slice(0, at)](d.slice(at + 1)); save('trial', JSON.stringify(plan)); },
-      html: () => `<div class="deck"><header class="bar-top"><button data-go="home" class="plain slim"><span aria-hidden="true">‹</span> Back</button><h1>Developer</h1><p class="note">Tests do not count for the records</p><i class="ribs"></i></header><div class="tabs">${TABS.map((name, i) => `<button class="tile" data-dev="tab:${i}" aria-pressed="${i === tab}">${name}</button>`).join('')}</div><div class="split"><div class="grid units ${['groups', 'groups scenes'][tab] || ''}" data-scroll>${grid()}</div><aside class="glass trial">${sheet()}</aside></div></div>`,
+      get plan() { return plan; }, get tale() { return tale.plan; }, turn(d) { const at = d.indexOf(':'); turn[d.slice(0, at)](d.slice(at + 1)); save('trial', JSON.stringify(plan)); tale.keep(); },
+      html: () => `<div class="deck"><header class="bar-top"><button data-go="home" class="plain slim"><span aria-hidden="true">‹</span> Back</button><h1>Developer</h1><p class="note">Tests do not count for the records</p><i class="ribs"></i></header><div class="tabs">${TABS.map((name, i) => `<button class="tile" data-dev="tab:${i}" aria-pressed="${i === tab}">${name}</button>`).join('')}</div><div class="split"><div class="grid units ${['groups', 'groups scenes', 'groups scenes', 'groups steps'][tab] || ''}" data-scroll>${grid()}</div><aside class="glass trial">${sheet()}</aside></div></div>`,
     };
   }
 
@@ -783,8 +850,8 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
 
   // What comes after any of the three endings: the years, a page for each thing that was decided; whoever got to the hearts; the credits, with the author's song; and two travellers, when nothing else is expected.
   // It also shows the notebook of whoever went home, in the middle of *One Box*. The words are in story/after.js and story/chapter-ends.js.
-  // Seconds: how long the credits take (as long as the song), and how long a page stays for each letter, once it is written.
-  const AFTER_PACE = { credits: 246, hurry: 9, base: 2.1, letter: .034, wait: 5, fade: .9 };
+  // Seconds: how long the credits take (as long as the song of each one of the two), and how long a page stays for each letter, once it is written.
+  const AFTER_PACE = { credits: { hero: 214, heroine: 246 }, hurry: 9, base: 2.1, letter: .034, wait: 5, fade: .9 };
   const HUSH$1 = { gap: 1.5, cut: 1.3, thud: 1 }, strike = t => t.replace(/~([^~]+)~/g, '$1');
   // The author's posts, as the trade names them. The first three are the ones they asked for; the rest, because their name goes in everything.
   const ROLES = () => [lang.tr('Creative Director'), lang.tr('Game Design Director'), lang.tr('Narrative Director'), lang.tr('Art Director'), lang.tr('Programming'), lang.tr('Sound Design')];
@@ -811,14 +878,14 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
       plan(S_, all) { const pages = story.pagesOf(S_).map(page => ({ kind: 'page', page })); return [...pages, ...S_.done === 'order' && all ? [{ kind: 'scene', scene: story.ENDS.extra, place: 'threshold' }] : [], { kind: 'credits' }, { kind: 'far', scene: S_.flags.beacon === 'left' ? story.ENDS.callin : story.ENDS.passby }]; },
       journal: S_ => story.JOURNAL[story.other(S_.flags.stays)].map(page => ({ kind: 'page', page })),
       open(cards, then) { list = cards; at = -1; done = then; },
-      html: () => `<div class="after replay"><div class="shots"></div><div class="leaf" role="status"></div><button data-go="afternext" class="tile hear" aria-label="${lang.tr('Go on')}"></button>${panel().replace('class="console"', 'class="console hush"')}</div>`,
+      html: () => `<div class="after replay"><div class="shots"></div><div class="leaf" role="status"></div><button data-go="afternext" class="tile hear" aria-label="${lang.tr('Go on')}"></button>${panel().replace('class="console"', 'class="console hush"')}${verse()}</div>`,
       settle() { if (at < 0) next(); else set(); },
       // The letters that were left first, and then what comes after it. In the credits it only makes them go faster for a while.
       next() { const q = now(); if (q.kind === 'credits') { rush = rush > 0 ? 0 : 2.6; return; } if (q.kind === 'page') { const all = plain($('.leaf').text).length; if (typed < all) typed = all; else next(); return; } if (con.line?.text && !con.full) con.finish(); else if (t > .4) line(); }, skip: () => next(),
       frame(dt) {
-        const q = now(); if (!q.kind || !$('.leaf')) return; t += dt;
+        const q = now(); if (!q.kind || !$('.leaf')) return; t += dt; sing($('.verse'), ui.audio.music);
         if (q.kind === 'page') { const leaf = $('.leaf'), all = plain(leaf.text).length, was = typed | 0; if (t > .5) typed += dt * PACE * .62; if ((typed | 0) !== was) spell(leaf.querySelector('p'), leaf.text, typed | 0); if (typed > all + PACE * .62 * (AFTER_PACE.base + all * AFTER_PACE.letter + (q.page.eyes && q.page.text === '…' ? 2.5 : 0))) next(); return; }
-        if (q.kind === 'credits') { const box = $('.roll'), far = box.offsetHeight + innerHeight; rush = Math.max(0, rush - dt); y += dt * far / AFTER_PACE.credits * (rush ? AFTER_PACE.hurry : 1); box.style.transform = `translate(-50%,${innerHeight - y}px)`; if (y > far) next(); return; }
+        if (q.kind === 'credits') { const box = $('.roll'), far = box.offsetHeight + innerHeight; rush = Math.max(0, rush - dt); y += dt * far / AFTER_PACE.credits[S().me] * (rush ? AFTER_PACE.hurry : 1); box.style.transform = `translate(-50%,${innerHeight - y}px)`; if (y > far) next(); return; }
         con.frame($('.console').parentNode, dt, true); if ((hold -= con.full ? dt : 0) <= 0) line();
       },
     };
@@ -1011,6 +1078,7 @@ define(['exports', './lang', './data', './rules', './draw', './story'], (functio
   exports.createResults = createResults;
   exports.createRoll = createRoll;
   exports.createRoulette = createRoulette;
+  exports.createSongs = createSongs;
   exports.createSpeed = createSpeed;
   exports.createStages = createStages;
   exports.createStory = createStory;

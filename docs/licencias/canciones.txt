@@ -1,8 +1,10 @@
-Canciones entregadas por el autor (0.71.0, 31-12-2026).
+Canciones entregadas por el autor (0.71.0, 31-12-2026; la instrumental, 0.74.0, 1-1-2027).
 
-louder-than-the-dark      Louder Than the Dark, inicio del juego
-harmony-in-dissonance     The Harmony in Dissonance, créditos finales
+louder-than-the-dark-instrumental   Louder Than the Dark (Instrumental), inicio del juego y menús
+louder-than-the-dark                Louder Than the Dark, créditos finales con el hermano
+harmony-in-dissonance               The Harmony in Dissonance, créditos finales con la hermana
 
-Los dos archivos llevan la marca «made with suno» y son del 31-12-2026.
+Los tres archivos llevan la marca «made with suno»; los dos cantados son del 31-12-2026 y la instrumental, del 1-1-2027.
+La letra de las dos cantadas venía dentro de los propios archivos; está en src/story/lyrics.js.
 El autor las hizo con el plan Pro de Suno, que incluye «Commercial use rights» (lo enseñó el 1-1-2027 con una captura de su suscripción).
 Guardar el recibo del plan de esas fechas: es el justificante si una tienda lo pide.

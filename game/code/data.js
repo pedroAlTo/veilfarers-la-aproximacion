@@ -18,6 +18,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
    "harmony-in-dissonance": 256.6,
    "high-seas-mutiny": 118.5,
    "louder-than-the-dark": 222.9,
+   "louder-than-the-dark-instrumental": 227.9,
    "meteor-storm": 114.7,
    "monster-slayer": 118.6,
    "red-alert": 116.2,
@@ -268,8 +269,8 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
 
   // Which theme sounds in each place. The files are in src/sound/music; loops.json (scripts/sound.py) says where each one starts again.
   // Sci-Fi Action is for the places and Epic Adventure for the bosses, as the author asked.
-  // The game opens with a song of the author's, and the story ends with another one. Between two moments of a run (`INTERLUDE`) the one that sounds has no words: there is something to read there.
-  exports.MENU = 'louder-than-the-dark'; exports.CREDITS = 'harmony-in-dissonance'; exports.INTERLUDE = 'alien-abduction'; exports.HUNT = 'unimatrix-zero'; exports.CLOCK = 'clock';
+  // The game opens with a song of the author's, without its words; the story ends with that song, sung, for whoever flew it with the brother, and with another one for whoever did with the sister. Between two moments of a run (`INTERLUDE`) the one that sounds has no words: there is something to read there.
+  exports.MENU = 'louder-than-the-dark-instrumental'; exports.CREDITS_KAI = 'louder-than-the-dark'; exports.CREDITS_JUNO = 'harmony-in-dissonance'; exports.INTERLUDE = 'alien-abduction'; exports.HUNT = 'unimatrix-zero'; exports.CLOCK = 'clock';
   const PLACES = {
     threshold: 'robot-invasion', belt: 'flight-risk', eater: 'cybernetic-organism', storm: 'critical-conditions', graveyard: 'assault-and-battery', hollow: 'alien-ice', forge: 'android-army', maw: 'cybernetic-organism',
     garden: 'flight-risk', hive: 'red-alert', reef: 'alien-ice', temple: 'gridwalker', datavault: 'gridwalker', vault: 'gridwalker', hour: 'alien-ice', cradle: 'cybernetic-organism', throat: 'red-alert',
@@ -287,8 +288,8 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   // The last minute before the Devourer, by the seconds left: the music dies away, silence, a clock, and its theme.
   const DREAD = { fade: 60, silence: 50, clock: 30, theme: 10 };
   // Other themes for some of those places, by `MENU`, `places/belt`…; without them, the ones above.
-  const GROUPS = { places: PLACES, currents: CURRENTS, duels: DUELS }, WAS = { MENU: exports.MENU, CREDITS: exports.CREDITS, INTERLUDE: exports.INTERLUDE, HUNT: exports.HUNT, CLOCK: exports.CLOCK }; for (const g in GROUPS) for (const k in GROUPS[g]) WAS[`${g}/${k}`] = GROUPS[g][k];
-  function retune(more = {}) { const now = { ...WAS, ...more }; exports.MENU = now.MENU; exports.CREDITS = now.CREDITS; exports.INTERLUDE = now.INTERLUDE; exports.HUNT = now.HUNT; exports.CLOCK = now.CLOCK; for (const g in GROUPS) for (const k in GROUPS[g]) GROUPS[g][k] = now[`${g}/${k}`]; }
+  const GROUPS = { places: PLACES, currents: CURRENTS, duels: DUELS }, WAS = { MENU: exports.MENU, CREDITS_KAI: exports.CREDITS_KAI, CREDITS_JUNO: exports.CREDITS_JUNO, INTERLUDE: exports.INTERLUDE, HUNT: exports.HUNT, CLOCK: exports.CLOCK }; for (const g in GROUPS) for (const k in GROUPS[g]) WAS[`${g}/${k}`] = GROUPS[g][k];
+  function retune(more = {}) { const now = { ...WAS, ...more }; exports.MENU = now.MENU; exports.CREDITS_KAI = now.CREDITS_KAI; exports.CREDITS_JUNO = now.CREDITS_JUNO; exports.INTERLUDE = now.INTERLUDE; exports.HUNT = now.HUNT; exports.CLOCK = now.CLOCK; for (const g in GROUPS) for (const k in GROUPS[g]) GROUPS[g][k] = now[`${g}/${k}`]; }
 
   // The climb. Every weapon, module and evolution is written with a few steps, and goes up in twice as many levels: the first level is
   // the first step and the last level the last one, so at the top it is worth the same as always and each level on the way gives half as much.

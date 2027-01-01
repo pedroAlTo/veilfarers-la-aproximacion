@@ -10,7 +10,7 @@ const ROOT = resolve(import.meta.dirname, '..'), at = (...p) => resolve(ROOT, ..
 registerHooks({ load(url, context, next) { return url.endsWith('.json') ? { format: 'module', shortCircuit: true, source: 'export default ' + readFileSync(new URL(url), 'utf8') } : next(url, context); } });
 const files = dir => readdirSync(at('src', dir)).filter(f => f.endsWith('.js')).map(f => `src/${dir}/${f}`), CODE = ['src/main.js', ...['intro', 'screens', 'draw', 'controls', 'rules', 'story', 'data'].flatMap(files)];
 // Only for the author: what they show stays in English, except what goes through `tr`.
-const OWN = ['src/screens/developer.js', 'src/screens/speed.js', 'src/screens/studio.js', 'src/draw/bench.js', 'src/rules/trial.js'];
+const OWN = ['src/screens/developer.js', 'src/screens/developer-tale.js', 'src/screens/speed.js', 'src/screens/studio.js', 'src/draw/bench.js', 'src/rules/trial.js'];
 const CALLS = ['tr', 'stat', 'words'], children = n => Object.values(n).flatMap(v => Array.isArray(v) ? v : [v]).filter(v => v && typeof v.type === 'string');
 const isCall = n => n.type === 'CallExpression' && n.callee.type === 'Identifier' && CALLS.includes(n.callee.name);
 // Every text that can come out of the first thing given to `tr`: a text, or one of several.
