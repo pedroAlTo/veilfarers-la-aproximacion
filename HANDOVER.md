@@ -337,7 +337,7 @@ Solo *The Undermine* (02), *The Gullet* (03) y *The Hollow Choir* (04) seguían 
 | The Gullet (hasta la 0.65.0) | *Amber Combs* (09), en carne | Las bocas y los tentáculos de carne de siempre, ruedas |
 | The Hollow Choir | *Glacier Throat* (05), en cristal violeta | Carámbanos de cristal, serpientes, ruedas, sierras. **Hasta la 0.76.0:** desde entonces, el desierto de cristal |
 
-- **Es una decisión mía, y tiene vuelta atrás:** el autor no había mandado dibujos propios para esas tres. Si los manda, sustituyen a estos: **ya ha pasado con *The Gullet* (0.66.0).** Los nombres, los jefes y quién vuela en cada una no cambian. El arte viejo está en git (`dc1127d`).
+- **Es una decisión mía, y tiene vuelta atrás:** el autor no había mandado dibujos propios para esas tres. Si los manda, sustituyen a estos: **ya ha pasado con *The Gullet* (0.66.0).** Los nombres, los jefes y quién vuela en cada una no cambian. El arte viejo está en git (`4f19491`).
 - **De lo viejo queda lo que no desentona:** cañón, núcleo, compuerta y sierra de cada una, el ojo de los cañones de la 03, los dientes y los tentáculos de carne.
 - **The Eclipse Way conserva su segunda mitad con techo** (módulos 08): es del paquete modular del templo, no de los viejos.
 - **Dónde:** `python3 scripts/dress.py [02 04]` lee los de 06 y 05 y escribe `src/art/stages/02|04`, `icicle-crystal.webp` y `spine-rock.webp`. **No pasar `scripts/modules.py` para ellas:** volvería a escribir lo viejo. Sus máscaras y piezas se han quitado de `lane-masks.js` y `lane-solid.js`; quedan las de 01 (el hangar del Goliath) y 08.
@@ -398,7 +398,7 @@ El repositorio es público y la licencia de Pixabay no deja repartir sus sonidos
 - **De dónde salen al construir** (`scripts/shelf.mjs`): de `art/sonidos`, de `art/sonidos-privados` (git no la sube) y, si no está, del último juego construido. Así una copia recién bajada se construye sin ellos. Por eso **no borrar `game/art/sounds.js` a mano**; si falta, se recupera con git. `npm run dev` también los encuentra.
 - **La mesa de sonidos funciona entera:** toma del juego los que no lleva. No ofrece cuatro que el juego no usa (`exp_nieve`, `exp_pixel`, `golpe_bala_metal`, `arma_disparo_scifi`); el autor los tiene y se pueden añadir con «Añadir los tuyos».
 - **Sonidos nuevos:** los que vengan en un `config.js` van a `art/sonidos-privados`, y hay que apuntar su licencia en la lista. `tests/music.test.js` lo comprueba.
-- **El historial de git todavía los contiene** en las versiones anteriores. Borrarlos de ahí obliga a reescribirlo: no hacerlo sin el sí del autor.
+- **Tampoco están en el historial.** El autor lo pidió («borra del historial») y el 1-1-2027 se reescribió entero con `git filter-repo`: se quitaron los 21 de `art/sonidos`, de `src/sound/samples` y de todas las `biblioteca.js`. Autores, fechas y títulos no cambiaron; los identificadores sí, así que **una copia bajada antes de ese día no sirve: hay que bajarla de nuevo, y nunca subir desde ella.** Las versiones antiguas del código no se construyen sin esos sonidos, pero llevan su `game/` terminado.
 
 ## Concurso: Ultimate AI Game Hackathon (en estudio, 1-1-2027)
 
@@ -801,7 +801,7 @@ El autor: «no metiste leviatán como boss en dev mode» y «no sustituye al pez
 
 - `scripts/yards.py`: `python3 -I scripts/yards.py 07=<jardin> 10=<archivo> 11=<arrecife> 12=<pecio>` (22 s). Admite también `01` (desguace), `05`, `06` y `09`; solo reescribe las que se le dan.
 - `src/rules/mounting.js` (dónde va cada cosa), `src/rules/lane-mounts.js` (cómo está en cada momento y qué toca), `src/data/brambles.js` (las ramas de las zarzas del autor), `src/draw/strip-rigs.js` (el dibujo) y `src/draw/strip-air.js` (fondo, luces, vapor y burbujas).
-- Borrados los módulos y piezas de 01, 07, 10, 11 y 12, `root-pairs.js` y `scripts/roots.mjs`. Las máscaras de la 01 se quedan: las usa el hangar del Goliath. **`scripts/hangar.py` lee dibujos que ya no están;** para repetirlo, sacarlos de git (`6071255`).
+- Borrados los módulos y piezas de 01, 07, 10, 11 y 12, `root-pairs.js` y `scripts/roots.mjs`. Las máscaras de la 01 se quedan: las usa el hangar del Goliath. **`scripts/hangar.py` lee dibujos que ya no están;** para repetirlo, sacarlos de git (`d2b7721`).
 - Sonidos nuevos: `rigwarn`, `clamp`, `blockfall` y `sprout`, con grabaciones que ya estaban.
 - Pruebas: `tests/mounts.test.js`.
 
