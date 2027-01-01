@@ -399,6 +399,7 @@ El repositorio es público y la licencia de Pixabay no deja repartir sus sonidos
 - **La mesa de sonidos funciona entera:** toma del juego los que no lleva. No ofrece cuatro que el juego no usa (`exp_nieve`, `exp_pixel`, `golpe_bala_metal`, `arma_disparo_scifi`); el autor los tiene y se pueden añadir con «Añadir los tuyos».
 - **Sonidos nuevos:** los que vengan en un `config.js` van a `art/sonidos-privados`, y hay que apuntar su licencia en la lista. `tests/music.test.js` lo comprueba.
 - **Tampoco están en el historial.** El autor lo pidió («borra del historial») y el 1-1-2027 se reescribió entero con `git filter-repo`: se quitaron los 21 de `art/sonidos`, de `src/sound/samples` y de todas las `biblioteca.js`. Autores, fechas y títulos no cambiaron; los identificadores sí, así que **una copia bajada antes de ese día no sirve: hay que bajarla de nuevo, y nunca subir desde ella.** Las versiones antiguas del código no se construyen sin esos sonidos, pero llevan su `game/` terminado.
+- **Lo que no se puede borrar desde aquí:** GitHub sigue enseñando las versiones de antes a quien tenga su identificador exacto, hasta que limpie por su cuenta (no dice cuándo). Ya no salen en la lista de versiones ni al bajar el repositorio. Para que desaparezcan seguro habría que borrar el repositorio y crearlo de nuevo con este historial; eso solo lo puede hacer el autor.
 
 ## Concurso: Ultimate AI Game Hackathon (en estudio, 1-1-2027)
 
