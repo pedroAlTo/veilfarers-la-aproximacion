@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
+import { shelf } from '../scripts/shelf.mjs';
 import { newGame, step, spawn } from '../src/rules/game.js';
 import { score, dread } from '../src/rules/score.js';
 import { STAGES, THEMES, FOES, DEVOURER, STAGE, MENU, CREDITS_KAI, CREDITS_JUNO, INTERLUDE, HUNT, CLOCK, PLACES, CURRENTS, DUELS, ICICLE } from '../src/data/index.js';
@@ -13,7 +14,7 @@ const quiet = o => { const g = newGame({ seed: 5, ...o }); g.pending = []; g.spa
 test('cada región, cada fase lateral y cada jefe tienen su tema, y todos los archivos existen', () => {
   for (const s of STAGES) if (!s.lane) assert.ok(PLACES[s.id], s.id); for (const t of THEMES) assert.ok(CURRENTS[t.boss], t.boss); for (const k in FOES) if (FOES[k].boss) assert.ok(DUELS[k], k);
   const used = new Set([MENU, CREDITS_KAI, CREDITS_JUNO, INTERLUDE, HUNT, CLOCK, ...Object.values(PLACES), ...Object.values(CURRENTS), ...Object.values(DUELS)]); for (const id of used) assert.ok(existsSync(`src/sound/music/${id}.mp3`) && LOOPS[id] > 30, id); assert.equal(readdirSync('src/sound/music').length, used.size, 'no sobra ninguno');
-  const shelf = readdirSync('art/sonidos').map(f => f.replace('.ogg', '')); assert.ok(FILES.every(f => shelf.includes(f))); assert.ok(Object.values(DUELS).every(id => !Object.values(PLACES).includes(id)));
+  const all = shelf(); assert.ok(FILES.every(f => all.has(f))); assert.ok(Object.values(DUELS).every(id => !Object.values(PLACES).includes(id)));
 });
 test('el último minuto: se apaga, 20 s de silencio, 20 s de reloj y 10 s de su tema', () => {
   const g = quiet(); assert.equal(g.doom, 900); const at = left => { g.time = g.doom - left; g.pending = []; g.state = 'play'; g.player.inv = 9; step(g, {}); return score(g).id; };
@@ -63,4 +64,9 @@ test('la torreta suena a ráfagas, al ritmo al que dispara, y se calla entre ell
 test('la torreta dice a qué ritmo dispara', async () => {
   const { newGame, step } = await import('../src/rules/game.js'), g = newGame({ seed: 3 }); g.pending = []; g.weapons = { turret: 1 }; const at = []; let every = 0; for (let i = 0; i < 90; i++) { step(g, {}); g.player.inv = 9; if (g.state === 'shop') g.state = 'play'; for (const e of g.events) if (e.type === 'rattle') { at.push(i); every = e.every; } }
   assert.ok(at.length > 5); assert.ok(Math.abs((at[3] - at[2]) / 60 - every) < 1e-6, `${at} ${every}`);
+});
+test('lo que no se puede repartir suelto solo está dentro del juego, y la mesa lo toma de ahí', () => {
+  const closed = [...readFileSync('docs/licencias/sonidos-sueltos.txt', 'utf8').matchAll(/^([a-z][a-z_]+) {2,}\S/gm)].map(m => m[1]), loose = readdirSync('art/sonidos').map(f => f.replace('.ogg', '')); assert.ok(closed.length >= 21, 'la lista de la licencia');
+  const box = {}; new Function('window', readFileSync('docs/sonidos/biblioteca.js', 'utf8'))(box); assert.deepEqual(Object.keys(box.LIBRARY).sort(), loose.sort()); for (const f of closed) assert.ok(!loose.includes(f), f); for (const f of FILES) assert.ok(loose.includes(f) || closed.includes(f), `${f}: falta apuntar su licencia`);
+  assert.match(readFileSync('docs/sonidos/index.html', 'utf8'), /\.\.\/art\/sounds\.js/);
 });

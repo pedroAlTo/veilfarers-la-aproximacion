@@ -1,4 +1,6 @@
 // La mesa: oír cada suceso, repetirlo, cambiar sus sonidos y llevarse la lista.
+// Los sonidos que no se pueden repartir sueltos no están en biblioteca.js: se toman del juego.
+for (const [f, data] of Object.entries(window.SOUNDS || {})) LIBRARY[f] ??= data;
 const $ = id => document.getElementById(id), { list: BASE, music: TUNES, songs, titles, lengths } = window.SONIDOS, copy = o => JSON.parse(JSON.stringify(o)), KEY = 'vf-sonidos', KEYM = 'vf-sonidos-musica', KEYB = 'vf-sonidos-base';
 const stored = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } }, keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sin memoria en este navegador */ } };
 // Lo guardado vale mientras el juego siga con el sonido al que sustituía; lo mismo hace src/sound/samples.js. Lo guardado antes de apuntarlo solo cede en RENEWED.

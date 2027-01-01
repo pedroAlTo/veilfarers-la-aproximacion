@@ -4,8 +4,9 @@
 import { rollup } from 'rollup';
 import { readFile, writeFile, mkdir, rm, readdir, copyFile } from 'node:fs/promises';
 import { dirname, relative, resolve, sep } from 'node:path';
+import { shelf } from './shelf.mjs';
 const ROOT = resolve(import.meta.dirname, '..'), OUT = resolve(ROOT, 'game'), at = (...p) => resolve(ROOT, ...p), put = async (file, text) => { const to = resolve(OUT, file); await mkdir(dirname(to), { recursive: true }); await writeFile(to, text); };
-const { version } = JSON.parse(await readFile(at('package.json'), 'utf8')); await rm(OUT, { recursive: true, force: true });
+const { version } = JSON.parse(await readFile(at('package.json'), 'utf8')); const sounds = shelf(); await rm(OUT, { recursive: true, force: true }); // some sounds are only in the game of before
 
 // ── Code ──
 const json = { name: 'json', transform: (code, id) => id.endsWith('.json') ? { code: id.endsWith('package.json') ? `export const version = ${JSON.stringify(version)};` : `export default ${code};`, map: null } : null };
@@ -39,7 +40,7 @@ await mkdir(resolve(OUT, 'art/previews'), { recursive: true }); for (const f of 
 await mkdir(resolve(OUT, 'art/comms'), { recursive: true }); for (const f of await readdir(at('src/art/comms'))) await copyFile(at('src/art/comms', f), resolve(OUT, 'art/comms', f)); // the portraits of the story, asked for when somebody is about to speak
 
 // ── Sound: the effects inside a script, as the drawings; the music as loose files, which a page opened with a double click can play ──
-{ let text = 'window.SOUNDS = {};\n'; const list = JSON.parse(await readFile(at('src/data/sounds.json'), 'utf8')); for (const f of [...new Set(Object.values(list).flatMap(l => l.flatMap(q => q[0])))].sort()) text += `SOUNDS['${f}'] = '${(await readFile(at('art/sonidos', f + '.ogg'))).toString('base64')}';\n`; await put('art/sounds.js', text); art.push('art/sounds.js'); }
+{ let text = 'window.SOUNDS = {};\n'; const list = JSON.parse(await readFile(at('src/data/sounds.json'), 'utf8')); for (const f of [...new Set(Object.values(list).flatMap(l => l.flatMap(q => q[0])))].sort()) { if (!sounds.has(f)) throw new Error(`There is no sound ${f}: bring back game/art/sounds.js with git`); text += `SOUNDS['${f}'] = '${sounds.get(f).toString('base64')}';\n`; } await put('art/sounds.js', text); art.push('art/sounds.js'); }
 await mkdir(resolve(OUT, 'music'), { recursive: true }); for (const f of await readdir(at('src/sound/music'))) await copyFile(at('src/sound/music', f), resolve(OUT, 'music', f));
 
 // ── The page of the sounds, and what the author has chosen in it. It goes away once the sounds are decided: these lines, the folder and `MY_SOUNDS` in src/sound ──

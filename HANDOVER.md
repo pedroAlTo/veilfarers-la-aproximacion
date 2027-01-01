@@ -389,6 +389,28 @@ Entre dos corrientes hay ahora un tramo en calma; unas se abren por el medio (`g
 - **Peces, pájaros y luciérnagas:** `src/draw/fauna.js`. **Lava y reflejos:** `src/draw/strip-light.js`.
 - **Solo en las fases laterales.** Las regiones normales de hielo, piedra, bosque y agua siguen como estaban.
 
+## Sonidos sueltos, fuera del repositorio (1-1-2027)
+
+El repositorio es público y la licencia de Pixabay no deja repartir sus sonidos sueltos. El autor: «sí, sácalos».
+
+- **Fuera:** los 18 de Pixabay y tres más sin licencia guardada (`boom`, `clank`, `over`). La lista, en `docs/licencias/sonidos-sueltos.txt`. Ya no están en `art/sonidos` ni en `biblioteca.js` de la mesa. **No volver a subirlos.**
+- **El juego suena igual:** dentro de `game/art/sounds.js` siguen los que se usan, que es lo que la licencia permite. El archivo es idéntico al de antes.
+- **De dónde salen al construir** (`scripts/shelf.mjs`): de `art/sonidos`, de `art/sonidos-privados` (git no la sube) y, si no está, del último juego construido. Así una copia recién bajada se construye sin ellos. Por eso **no borrar `game/art/sounds.js` a mano**; si falta, se recupera con git. `npm run dev` también los encuentra.
+- **La mesa de sonidos funciona entera:** toma del juego los que no lleva. No ofrece cuatro que el juego no usa (`exp_nieve`, `exp_pixel`, `golpe_bala_metal`, `arma_disparo_scifi`); el autor los tiene y se pueden añadir con «Añadir los tuyos».
+- **Sonidos nuevos:** los que vengan en un `config.js` van a `art/sonidos-privados`, y hay que apuntar su licencia en la lista. `tests/music.test.js` lo comprueba.
+- **El historial de git todavía los contiene** en las versiones anteriores. Borrarlos de ahí obliga a reescribirlo: no hacerlo sin el sí del autor.
+
+## Concurso: Ultimate AI Game Hackathon (en estudio, 1-1-2027)
+
+El autor: «creo que lo voy a presentar aquí». Bases leídas en https://starfieldlabs.ai/ai-hackathons/ultimate-ai-game-hackathon el 1-1-2027.
+
+- **Cierra el 31-1-2027 a las 23:59 (CET).** Mayores de 18, de una a seis personas. El premio es para cada miembro del equipo ganador; hay otro para el mejor uso de ElevenLabs.
+- **Se entrega:** enlace jugable gratis, vídeo de YouTube de hasta 5 minutos, PDF, portada, título (80 letras), resumen (280) y repositorio público con un README que diga cómo se juega y qué hizo cada IA.
+- **Puntúan:** jugabilidad, uso de la IA, ejecución técnica, y arquitectura y código.
+- **«The game must be new»:** hecho desde el 30-11-2026. El repositorio empieza el 23-12-2026. Lo anterior que se reutilice (el mundo de VeilFarers, retratos, portadas) hay que declararlo.
+- **Propuesto al autor, sin confirmar:** presentar la versión HTML y dejar Godot para después. Faltaría el README en inglés, hacer legible el código (una de cada cinco líneas pasa de 200 caracteres), la versión para web y el PDF.
+- **Diseño de sonido:** el autor quiere que alguien del equipo lo haga con ElevenLabs y la mesa de sonidos. Lo primero que conviene sustituir son los sonidos de la lista de arriba.
+
 ## Escudo y vidas (0.78.0)
 
 El autor, el 1-1-2027, con una captura del marcador: «para los escudos es mejor tantas barras cortas como escudos tenga disponible la nave y se van rellenando, para las vidas es mejor un icono por cada vida que le queda a la nave».
@@ -1155,7 +1177,7 @@ El autor: «podemos usar estos elementos en las zonas normales también?», «Po
 - **Cómo va:** el juego lleva la mesa en `sonidos/index.html` (`npm run build` la copia desde `docs/sonidos`). «Guardar en el juego» pide una vez la carpeta y escribe `sonidos/config.js` (`MY_SOUNDS`: lista, temas y, dentro, los sonidos propios y los que el juego no lleva); después guarda sola a cada cambio. Con Firefox u otro navegador que no deje escribir, lo descarga para moverlo a mano.
 - **El juego** lo lee al abrirse y cada vez que vuelve a su ventana (`config`, `reread`, `src/sound/samples.js`; temas con `retune`, `src/data/music.js`), sin reiniciar la partida. Ya no mira lo guardado en el navegador.
 - **Cada cambio apunta a qué sustituía** (`base`): si el juego cambia después ese sonido, manda el juego (`stillHolds`). La mesa comprueba que la carpeta elegida es la de su misma copia.
-- **`config.js` no va en el repositorio ni en el zip:** es del autor. Para dejarlo fijo: `node scripts/sounds.mjs config.js` (mete también sus sonidos en `art/sonidos`).
+- **`config.js` no va en el repositorio ni en el zip:** es del autor. Para dejarlo fijo: `node scripts/sounds.mjs config.js` (mete también sus sonidos en `art/sonidos-privados`, que git no sube).
 - **Para quitarla:** el bloque de `scripts/build.mjs`, `sonidos/config.js` en la página, y `config`, `reread` y `stillHolds` en `src/sound`.
 
 ## Los jefes siguen el nivel de la nave (0.36.2)
@@ -1244,7 +1266,7 @@ El autor: «va terriblemente mal, la cortinilla vuelve a cargar 2 veces».
 - **Nave hospital (*Mercy*):** se abre al reparar 10 000 de casco entre todas las partidas (contador `healed`). Todo lo que repara pasa por `mend` (`rules/game.js`), que solo cuenta lo reparado de verdad. No cuentan el casco que se gana al ampliarlo ni volver con otra vida. **Usar siempre `mend` para curar.**
 - **Pantalla de nave desbloqueada** (`src/screens/unlock.js`): para la partida, enseña la nave y sus características, y sigue con cualquier tecla, clic o botón del mando (con 0,6 s de guarda). Sale también con las naves perdidas, cuando ya se han ido volando. Espera 1,7 s tras un jefe para que se vea caer. Si hay varias, una detrás de otra.
 - En la región 2 y la 15 ya no queda ninguna nave perdida: en su sitio hay núcleos.
-- **Todos los efectos son grabaciones entregadas por el autor.** `src/data/sounds.json` dice qué suena en cada suceso, por capas: archivo o tomas, volumen, tono, corte, variación y espera. Encargos literales: HIT10 subida de nivel, HIT15 fin de partida, STEEL00 monedas. El resto es una propuesta hecha midiendo los archivos, sin oírlos. `art/sonidos/` guarda los 164; al juego solo van los usados.
+- **Todos los efectos son grabaciones entregadas por el autor.** `src/data/sounds.json` dice qué suena en cada suceso, por capas: archivo o tomas, volumen, tono, corte, variación y espera. Encargos literales: HIT10 subida de nivel, HIT15 fin de partida, STEEL00 monedas. El resto es una propuesta hecha midiendo los archivos, sin oírlos. `art/sonidos/` guarda los que se pueden repartir sueltos (ver «Sonidos sueltos, fuera del repositorio»); al juego solo van los usados.
 - **Asignados por el autor (0.27.1), no cambiarlos:** `shot`, `rattle`, `charged`, `crash`, `blast` y `block`. El cañón suena sin espera (la quitó en la 0.27.2). El límite de voces a la vez es 64 (`sound/samples.js`). El volumen y las ráfagas de `rattle` los cambió él en la 0.45.1.
 - **Mesa de sonidos** (`docs/sonidos/index.html`, con doble clic): cada suceso con sus sonidos, selector, deslizadores, repetidor y pestaña de música; guarda sola y copia la lista. Enseña también los sucesos que hoy no suenan. Tras cambiar la lista, ejecutar `node scripts/sounds.mjs`. En el zip va en `sonidos/`, y el juego de esa carpeta usa lo que se esté probando (`vf-sonidos`) al recargar. Quitarlo antes de vender el juego. **Desde la 0.36.3 guarda en un archivo que el juego lee:** ver «La mesa de sonidos escribe en el juego».
 - **Pruebas:** `tests/ships.test.js`, `tests/music.test.js`.

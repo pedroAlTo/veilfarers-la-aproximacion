@@ -4,3 +4,4 @@ __pycache__/
 dist/
 docs/sonidos/config.js
 game/sonidos/config.js
+art/sonidos-privados/
