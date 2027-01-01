@@ -18,6 +18,7 @@ export const PIECES = {
   dawn: 'Amanece: los golpes te curan y arden todos los enemigos a la vista.',
   extinction: 'Un enemigo marcado es el origen: si muere, mueren con él todos los de su especie que se ven.',
   armageddon: 'Cañones gigantes entran por los bordes de la pantalla y disparan con los tuyos.',
+  aegis: 'El campo ya no solo debilita los disparos: muchos se apagan en su borde sin tocar la nave.',
   betweenworlds: 'Tu reflejo vuela al otro lado de la pantalla y repite todo lo que haces.',
 };
 

@@ -1,7 +1,7 @@
 // How each boss fights. What it can do is in rules/acts.js; what protects it, in rules/weakness.js.
 //   `acts`: its attacks and defences in each phase. Between two of them it fires as always. It never repeats one twice in a row.
 //   `wave`: who answers when it calls, how they come, how many and every how many seconds. While it lives nobody else comes.
-//   `sleeps`: it waits, switched off, until the ship comes near. `form`: phase in which it changes its body for its second form.
+//   `sleeps`: it comes in switched off, as far as the middle of its hall, and lights up there. `form`: phase in which it changes its body for its second form.
 export const BOSSES = {
   goliath: { last: 'carpet', acts: [['carpet', 'hangar'], ['overload', 'hangar', 'ram'], ['overload', 'ram', 'carpet', 'hangar']], wave: { who: ['escort'], how: 'stream', n: 4, every: 16.9 }, form: 2, name: 'Goliath Unchained' },
   colossus: { acts: [['ram', 'magnet'], ['ram', 'magnet'], ['ram', 'magnet', 'coil']], wave: { who: ['disk', 'barrier'], how: 'wall', n: 3, every: 18.2 } },
@@ -14,8 +14,11 @@ export const BOSSES = {
 };
 // Hard but fair: the speed of the ship from which the bosses go at their full pace, on the map and in the Slipstream (a middling ship, as it comes: 108 and 116), and the least pace they are held back to. See rules/tempo.js.
 export const FAIR = { map: 100, lane: 110, least: .6 };
+// How they arrive (rules/entrance.js). `time`: seconds, at least; `v`: units a second, for the ones that come from farther. `wide`, `rig`: half of their length, for the ones of one piece and for the modular ones. `out`: how far out of the screen they start. `ahead`: how far in front of the ship they stop. `before`: how far before the middle of the hall, at most. `wall`: how far from its last wall, at least. `chain`: how far Systole reaches from the wall. `least`: the shortest way in.
+// `nose`: how much of that half goes in front, for whoever is in the way; `push`: how fast it is taken out of it. `lane`: seconds, at most, in a side-scrolling stage.
+export const ARRIVE = { time: 2.4, v: 240, wide: 220, rig: 260, out: 30, ahead: 345, before: 160, wall: 240, chain: 200, least: 260, nose: 1.1, push: 460, lane: 7 };
 export const FIGHT = {
-  enter: 1.4, wake: 2.2, morph: 2.8, near: 330, patience: 6, // seconds, and how near the ship wakes the ones that sleep
+  wake: 2.2, morph: 2.8, // seconds
   rest: [7.3, 6.2, 5.2], most: 12, // seconds between two acts in each phase; called enemies alive at the same time
   // What its great blows take of the hull, through the shields; and the part of its life that brings its next attack before its time.
   maul: { ray: .3, rush: .35, lash: .25 }, toll: .16,

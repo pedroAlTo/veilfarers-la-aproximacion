@@ -9,7 +9,7 @@ import { label, ticks, scope } from './common.js';
 import { tr } from '../lang/index.js';
 const grade = id => id in BENCH ? perkGrade(id) : gradeOf(id);
 export function createBenchScreen(ui) {
-  const W = ui.log.bench; let S = null, how = 'lost', then = null, shelf = 0, shown = 'hull', left = [], turn = 0; const con = createConsole(ui);
+  const W = ui.log.bench; let S = null, how = 'lost', then = null, shelf = 0, shown = 'hull', left = [], turn = 0, quiet = 0; const con = createConsole(ui);
   const awake = () => S.has('kryllian'), what = id => PERKS[id] && id in BENCH ? { ...PERKS[id], icon: ui.icon(id, 'perk-') } : { ...WEAPONS[id], icon: ui.icon(id) }, ware = () => W.ware(ui.log.totals.reach), words = t => tr(t, { K: S.names.hero, J: S.names.heroine, W: what(shown).name, me: S.me });
   const coins = n => tr('{n} {n:gate token|gate tokens}', { n }), price = n => `${n}${ui.icon('token')}`;
   // One after another; the last one stays there while the player looks at the shelves.
@@ -38,6 +38,8 @@ export function createBenchScreen(ui) {
       ${panel(`<button data-go="benchnext" class="tile hear" aria-label="${tr('Go on')}"></button>`)}</div><aside class="glass" data-tier="${grade(shown)}">${sheet(shown)}</aside></div></div>`;
     },
     frame(dt) {
+      // While something else has the light, what she says goes on by itself, once there has been time to read it.
+      quiet = left.length && con.full && document.activeElement !== $('hear') ? quiet + dt : 0; if (quiet > 1.1 + (con.line?.text.length || 0) * .045) { quiet = 0; next(); }
       const more = !!left.length, hear = $('hear'); con.frame($('console')?.parentNode, dt, more); if (!hear) return;
       if (hear.hidden === more) { const had = document.activeElement === hear; hear.hidden = !more; if (had) document.querySelector('.bench .units [aria-pressed=true]')?.focus({ preventScroll: true }); }
     },

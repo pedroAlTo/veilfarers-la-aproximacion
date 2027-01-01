@@ -25,15 +25,16 @@ const steps = () => [
   { id: 'boss', run: fight },
   { id: 'after', mute: true, wait: .8, say: () => T.after },
   { id: 'two', mute: true, say: () => T.two },
-  { id: 'dropped', mute: true, run: choice },
+  { id: 'dropped', mute: true, run: Object.assign(choice, { goal: either, own: true }) },
   { id: 'table', mute: true, wait: 1.2, say: () => T.table },
   { id: 'doors', run: doors(() => [[STAGE.datavault, -6, { chap: 5, way: 'A', call: 'archive' }], [STAGE.garden, 7, { chap: 5, way: 'B', call: 'garden' }]], () => T.ahead) },
 ];
 // Down to the light, or out by the gate. The gate only listens: where it leads is said later.
+const either = () => tr('Go down to the light, or leave by the portal');
 function choice(g, S, dt) {
   const L = g.lane, P = g.places, p = g.player; if (S.part === 2) return true;
   if (!P.light) { const x = L.x - 40; P.light = { x, y: ground(g.world, x, 1) - 14, look: 'beacon', t: 0, on: true }; g.portals.push({ to: STAGE.slipstream, x: L.x + g.view.w * .5, y: CY - 96, leg: g.here, t: 0, mute: true }); emit(g, 'open'); }
-  const o = P.light, door = g.portals[0]; g.goal = tr('The light, or the portal'); g.aim = { x: o.x, y: o.y, kind: 'story', other: door }; if (!idle(g)) return false;
+  const o = P.light, door = g.portals[0]; g.goal = either(); g.aim = { x: o.x, y: o.y, kind: 'story', other: door }; if (!idle(g)) return false;
   if (S.part === 1) { g.dark = Math.min(1, (g.dark || 0) + dt * .8); o.sink = (o.sink || 0) + dt; p.y = Math.min(p.y + 20 * dt, o.y - 16); if (o.sink < FUEL.sink) return false; o.on = false; tell(g, S, T.down, 2); return false; }
   const went = away(g, o) < FUEL.near, left = !went && door && Math.hypot(door.x - p.x, door.y - p.y) < FUEL.near; if (!went && !left) return false; const n = went ? 1 : -1; S.flags.beacon = went ? 'picked' : 'left'; S.rel('contact', went ? 2 : -1); S.rel('hero', n); S.rel('heroine', -n); g.portals.length = 0;
   if (went) { pay(g); S.part = 1; } else tell(g, S, T.up, 2); return false;

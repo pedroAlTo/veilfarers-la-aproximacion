@@ -1,16 +1,18 @@
 import { BESTIARY } from './bestiary.js';
 import { MID_FOES } from './midbosses.js';
+// How fast they rise, all of it together: a quarter slower since 0.75.0, as the author asked.
+const RATE = .75;
 // Threat: enemies grow stronger with the clock. One level every THREAT seconds.
-export const THREAT = 45, REGION_TIME = 150; // strength that a region adds, in seconds of this clock
+export const THREAT = 45, REGION_TIME = 150 * RATE; // strength that a region adds, in seconds of this clock
 // The regions are mazes and take longer than that: the clock of the enemies goes this much slower than that of the run.
-export const DRAG = .45, STRIDE = 72; // and what each region crossed adds to it
+export const DRAG = .45 * RATE, STRIDE = 72 * RATE; // and what each region crossed adds to it
 export const LATE = 1080; // Seconds in a region before the Reaper comes for the ship. After the arrow that helps whoever is lost (rules/guide.js), so that it is of use.
 // By second, and by level of threat. A small ship takes two or three blows from the start. From LONG seconds on their life grows in a straight line, and from level HARD their blows grow half as fast.
 const LONG = 620, HARD = 14, life = t => 2.1 + t / 72 + (t / 128) ** 2;
 // While the shield holds, this part of a blow still reaches the hull. Armour never takes off more than `armour` of a blow.
 export const LEAK = .25, PLATED = .65;
 // Late in a run the clock of the enemies runs faster and faster: from second SURGE.from, `k` for each second beyond, squared. A ship that lasts an hour is no longer ahead of them.
-export const SURGE = { from: 900, k: 2.2e-4 };
+export const SURGE = { from: 900, k: 2.2e-4 * RATE };
 const felt = n => n < HARD ? n : HARD + (n - HARD) * .5; // from level HARD each one counts half
 export const RISE = { hp: t => t < LONG ? life(t) : life(LONG) * (1 + (t - LONG) / 260), blow: n => 1 + .056 * felt(n), swift: n => 1 + .014 * felt(n), speed: .018, haste: .035, champion: .018, most: .22, boss: .14 };
 

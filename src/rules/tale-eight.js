@@ -5,7 +5,7 @@ import { other } from '../story/cast.js';
 import { emit, boss } from './game.js';
 import { doorway, away, say } from './tale.js';
 import { idle } from './tale-save.js';
-import { way, hall, fight, backs } from './tale-way.js';
+import { way, hall, fight, backs, onward } from './tale-way.js';
 import { count, stepHelp, rest } from './tale-help.js';
 import { home, order, box } from './tale-ends.js';
 import { tr } from '../lang/index.js';
@@ -23,7 +23,7 @@ const maw = () => [
   // It does not burst: it stops.
   { id: 'still', calm: true, mute: true, wait: 2.6, say: () => [T.still, T.color] },
   { id: 'waiting', calm: true, mute: true, wait: 3, say: S => { S.flags.followed = S.flags.lamp === 'left' || S.flags.beam === 'on'; return [T.waiting, T.last]; } },
-  { id: 'doors', calm: true, mute: true, run: choose },
+  { id: 'doors', calm: true, mute: true, run: Object.assign(choose, { goal: onward }) },
 ];
 // One of them sounds, and the other one does not. Neither has a sign.
 export const CHOOSE = { apart: 7, every: 7.4 };

@@ -69,6 +69,7 @@ window.IDEAS = {
     ['E18', 80, 'Untouchable', 'M11', 'M9', 'Esquivar ya no gasta la racha: la aumenta. Al esquivar dejas una imagen que explota.', '+3 % por esquive|+4 %|+5 %|Explosión el doble de grande|+7 %, sin límite'],
     ['E19', 100, 'Second Wind', 'M10', 'M14', 'Por debajo de un tercio de casco, la reparación se multiplica y conservas el daño extra al curarte.', '×2 de reparación|×2,5|Conserva el daño 5 s|×3|×4 y lo conserva 12 s'],
     ['E20', 153, 'Infinite Magazine', 'M2', 'M20', 'Cada vez que un arma se recarga al instante, dispara un proyectil más durante unos segundos.', '3 s; hasta +2|4 s|Hasta +3|5 s|6 s; hasta +5'],
+    ['E21', 73, 'Aegis of the Veil', 'field', 'armour', 'El campo ya no solo debilita los disparos: muchos mueren en su borde, sin tocar la nave. Del autor.', '40 % de los disparos|50 %|60 %|68 %|76 %, y hasta el 99 % en los rangos altos'],
   ],
   two: [
     ['F1', 172, 'Kaleidoscope', 'E1', 'E20', 'Los láseres rebotan también entre ellos. Donde se cruzan dos nace otro, y la pantalla se llena de dibujos.', 'Hasta 12 láseres|16|+30 % de daño|22|30'],

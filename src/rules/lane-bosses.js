@@ -1,6 +1,6 @@
 // The bosses of the side-scrolling stage. Each one has a single place where it can be hurt.
 //   `make`: what it needs. `meets`: whether a shot touches it. `wound`: false when the blow does nothing. `think`: what it does. `bumps`: whether it touches the ship.
-import { ROWS, HARVESTER, GUARDIAN, FOES } from '../data/index.js';
+import { ARRIVE, ROWS, HARVESTER, GUARDIAN, FOES } from '../data/index.js';
 import { TILE } from './world.js';
 import { ground, openAt, tusk, fang } from './lane-map.js';
 import { place } from './lane-machines.js';
@@ -71,7 +71,7 @@ const guardian = {
   think(g, f, dt) {
     const L = g.lane, home = L.x + g.view.w * M.hold; f.dir = -1; f.seat ??= home; f.x = f.seat - f.lunge + f.sunk * f.sunk * (g.view.w * .5 + f.own.size[0]); seat(g, f, dt); if (f.sweep > 0) f.sweep -= dt;
     if (f.move) { f.open = Math.min(f.open, 0); if ((f.sunk += dt / M.sink) >= 1) { f.sunk = 1; f.move = false; f.side *= -1; f.turn = ((f.turn || 0) + 1) % 3; f.high = M.heights[f.turn]; f.seat = home - 10 - g.rng() * 60; f.wait = 1.4; f.pause = .5; } return; }
-    if (f.sunk > 0) { if ((f.pause = (f.pause || 0) - dt) < 0) { f.sunk = Math.max(0, f.sunk - dt / M.sink); if (!f.sunk) { guard(g, f); } } return; }
+    if (f.sunk > 0) { if ((f.pause = (f.pause || 0) - dt) < 0) { f.sunk = Math.max(0, f.sunk - dt / (f.here ? M.sink : ARRIVE.time)); if (!f.sunk) { guard(g, f); } } return; }
     if (f.open > 0) { if ((f.open -= dt) <= 0) f.open = 0; } else if ((f.open -= dt) < -M.shut) { f.open = M.open; f.wait = Math.min(f.wait, .6); } f.core = f.open > 0;
     if (f.busy > 0) { f.busy -= dt; OWN[f.own.own](g, f, dt); if (f.busy <= 0) { f.lunge = 0; L.wind = 0; } return; } if ((f.wait -= dt) > 0) return;
     const n = f.beat++ % 8, [x, y] = mouth(f), a = Math.atan2(g.player.y - y, g.player.x - x), quick = f.phase > 1 ? .8 : 1;

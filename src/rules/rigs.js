@@ -8,6 +8,7 @@ import { RIG } from '../data/rig-frames.js';
 import { FOES, RISE } from '../data/index.js';
 import { arena, boxHits, slide, MID, TILE } from './world.js';
 import { swallow } from './belly.js';
+import { arriving } from './entrance.js';
 import { go, call, shelter, debris, openGates, covered, dropCover } from './acts.js';
 import { spawn, emit, aim, bullet, clamp, phase, hurt, maul, caught, fell } from './game.js';
 const { sin, cos, PI, atan2, hypot, min, max, abs, sign, floor } = Math, TAU = PI * 2, ease = v => { v = clamp(v, 0, 1); return v * v * (3 - 2 * v); }, polar = (p, l, a) => ({ x: p.x + l * cos(a), y: p.y + l * sin(a) });
@@ -47,9 +48,11 @@ function bench(g, f, dt) {
 // What a weak point has lost since the last time goes to the boss.
 function bleed(f, n) { const now = max(0, n.hp), d = n.seen - now; n.seen = now; if (n.feeds && d > 0) f.hp -= d; }
 const heal = (f, n) => { f.hp = min(f.maxHp, f.hp + f.maxHp * n); }, exposed = (g, f) => emit(g, 'exposed', { kind: f.kind, x: f.x, y: f.y });
+// Its hall. While it is on its way in, the walls do not stop it.
+const room = f => { const a = arena(f.region); return f.enter > 0 ? { ...a, x0: a.x0 - 999, x1: a.x1 + 999 } : a; };
 // It keeps in front of the ship, inside its arena, and turns at once when the ship has passed it.
 function stalk(g, f, b, y = 0, w = 190) {
-  const p = g.player, a = arena(f.region), d = b.d, ahead = (p.x - f.x) * f.dir; if (ahead < -70 && (f.turning = (f.turning || 0) + b.dt) > .45) { f.dir *= -1; f.turning = 0; emit(g, 'jump', { x: f.x, y: f.y }); } else if (ahead > 0) f.turning = 0;
+  const p = g.player, a = room(f), d = b.d, ahead = (p.x - f.x) * f.dir; if (ahead < -70 && (f.turning = (f.turning || 0) + b.dt) > .45) { f.dir *= -1; f.turning = 0; emit(g, 'jump', { x: f.x, y: f.y }); } else if (ahead > 0) f.turning = 0;
   go(f, clamp(p.x - f.dir * d.far, a.x0 + w, a.x1 - w), clamp((d.level ? a.y0 + (a.y1 - a.y0) * d.level : f.y + sign(p.y - f.y - y) * max(0, abs(p.y - f.y - y) - d.loose)) + sin(f.t * 1.3) * 22, a.y0 + 150, a.y1 - 150), d.v * 2, b.dt); f.x = clamp(f.x, a.x0 + w, a.x1 - w);
 }
 
@@ -93,7 +96,7 @@ const THINK = {
   },
   // A refinery inside a rock. It splits in two, and each half in two; the last pieces look for each other and join again.
   quebranta(g, f, m, b) {
-    const { d } = b, a = arena(f.region), R = [80, 62, 40]; m.rocks ??= [{ id: 'r1', k: 0, x: f.x, y: f.y, vx: f.dir * d.speed[0], vy: d.speed[0] * .7, spin: 0 }]; m.turn = (m.turn || 0) + b.dt * .7;
+    const { d } = b, a = room(f), R = [80, 62, 40]; m.rocks ??= [{ id: 'r1', k: 0, x: f.x, y: f.y, vx: f.dir * d.speed[0], vy: d.speed[0] * .7, spin: 0 }]; m.turn = (m.turn || 0) + b.dt * .7;
     const born = []; for (const o of m.rocks) {
       const r = R[o.k]; o.x += o.vx * b.fury * b.dt; o.y += o.vy * b.fury * b.dt; o.spin += b.dt * (.2 + .4 * o.k) * sign(o.vx); if (o.x < a.x0 + r) o.vx = abs(o.vx); if (o.x > a.x1 - r) o.vx = -abs(o.vx); if (o.y < a.y0 + r) o.vy = abs(o.vy); if (o.y > a.y1 - r) o.vy = -abs(o.vy);
       if (abs(o.x - g.player.x) > 560) o.vx = abs(o.vx) * sign(g.player.x - o.x); if (abs(o.y - g.player.y) > 330) o.vy = abs(o.vy) * sign(g.player.y - o.y); // it does not go away from the ship
@@ -148,7 +151,7 @@ const THINK = {
   },
   // A serpent of ice with no wound to open. What hurts it hangs over its back: three icicles, held by a crystal each.
   boreal(g, f, m, b) {
-    const { d } = b, S = RIG.boreal.spine, Z = .9, a = arena(f.region); m.ice ??= [0, 1, 2].map(() => ({ fall: 0, v: 0, cool: 1.2, spent: false })); m.hit = (m.hit ?? 9) + b.dt; m.rush = max(0, (m.rush || 0) - b.dt); f.band = null;
+    const { d } = b, S = RIG.boreal.spine, Z = .9, a = room(f); m.ice ??= [0, 1, 2].map(() => ({ fall: 0, v: 0, cool: 1.2, spent: false })); m.hit = (m.hit ?? 9) + b.dt; m.rush = max(0, (m.rush || 0) - b.dt); f.band = null;
     if (m.lunge == null) stalk(g, f, b, 40, 300); const t = f.t * b.fury, w = TAU * t / S.period, fore = m.lunge > .75 && m.lunge < 1.35 ? ease((m.lunge - .75) / .22) * (1 - ease((m.lunge - 1.05) / .3)) : 0;
     // The curve of the back, and the plates shared out along its length.
     const at = u => { const late = m.hit - abs((m.at ?? .5) - u) * .74, recoil = late < 0 ? 0 : Math.exp(-late * 4) * sin(late * 11) * 44, x0 = -286 + 40 * cos(w) - 230 * fore; return { x: x0 + (258 + 16 * sin(w) - x0) * u, y: S.amplitude * Z * sin(w - u * S.wave) * (.85 + .15 * u) * (1 - fore * (1 - u)) + 13 * cos(w + u * 5) + recoil + (m.aim || 0) * fore * (1 - u), u }; };
@@ -167,7 +170,7 @@ const THINK = {
   },
   // A serpent of slag that hunts the ship round the arena. One vertebra burns; the next one lights when it breaks. It stops to breathe fire.
   caldera(g, f, m, b) {
-    const { d } = b, a = arena(f.region), p = g.player, N = 9, GAP = 58; m.a ??= f.dir > 0 ? 0 : PI; m.left ??= 6; m.trail ??= Array.from({ length: 140 }, (_, i) => ({ x: f.x - cos(m.a) * i * 5, y: f.y - sin(m.a) * i * 5 })); m.wait = (m.wait ?? 4) - b.dt * b.fury; f.band = null;
+    const { d } = b, a = room(f), p = g.player, N = 9, GAP = 58; m.a ??= f.dir > 0 ? 0 : PI; m.left ??= 6; m.trail ??= Array.from({ length: 140 }, (_, i) => ({ x: f.x - cos(m.a) * i * 5, y: f.y - sin(m.a) * i * 5 })); m.wait = (m.wait ?? 4) - b.dt * b.fury; f.band = null;
     const want = atan2(p.y - f.y + 120 * sin(f.t * .8), p.x - f.x), turn = v => { const q = atan2(sin(want - m.a), cos(want - m.a)); m.a += clamp(q, -v * b.dt, v * b.dt); }; let v = d.v * (1 + (6 - m.left) * .07), jaw = .35 + .3 * sin(f.t * 4.2);
     if (m.wait <= 0 && m.fire == null && hypot(p.x - f.x, p.y - f.y) < 430) { m.fire = 0; emit(g, 'warn'); }
     if (m.fire != null) { m.fire += b.dt; jaw = 1; v *= .22; if (m.fire < 1) turn(2.4); else turn(.55); f.flame = { t: m.fire, a: m.a, len: 330, half: .27, on: m.fire > 1.05 }; if (m.fire > 1.05) { const q = atan2(sin(atan2(p.y - f.y, p.x - f.x) - m.a), cos(atan2(p.y - f.y, p.x - f.x) - m.a)), D = hypot(p.x - f.x, p.y - f.y); if (D < 345 && D > 40 && abs(q) < .25) b.bite(); if (!m.roar) { m.roar = true; emit(g, 'ray'); } } if (m.fire > 2.6) { m.fire = null; m.roar = false; f.flame = null; m.wait = d.every; } } else turn(1.5);
@@ -206,7 +209,7 @@ const THINK = {
   },
   // Her workers bring her food from both ends of the arena. Each one that arrives mends her; each one that falls starves her.
   vespa(g, f, m, b) {
-    const { P, d } = b, Z = .78, s = P.thorax.k * .82, a = arena(f.region); m.bees ??= []; m.t = (m.t || 0) + b.dt; f.band = null; m.wait = (m.wait ?? 6) - b.dt * b.fury;
+    const { P, d } = b, Z = .78, s = P.thorax.k * .82, a = room(f); m.bees ??= []; m.t = (m.t || 0) + b.dt; f.band = null; m.wait = (m.wait ?? 6) - b.dt * b.fury;
     if (m.dash == null) { stalk(g, f, b, 90 * sin(f.t * 1.1), 190); if (m.wait <= 0) { m.dash = 0; emit(g, 'warn'); } } else { m.dash += b.dt * b.fury; if (m.dash < .85) { f.y += clamp(g.player.y - f.y, -90 * b.dt, 90 * b.dt); if (sign(g.player.x - f.x) !== f.dir) f.dir *= -1; f.band = { dir: f.dir, u: min(1, m.dash / .85), y: f.y }; } else { if (!m.roar) { m.roar = true; emit(g, 'lash'); } f.x += f.dir * 600 * b.dt; if (m.dash > 1.65 || f.x < a.x0 + 150 || f.x > a.x1 - 150) { m.dash = null; m.roar = false; m.wait = 6.2; f.x = clamp(f.x, a.x0 + 150, a.x1 - 150); } } }
     const rush = m.dash > .85, tilt = .09 * sin(f.t * 2.6), at = q => b.spot('thorax', { x: 0, y: 0 }, s, tilt, P.thorax[q]), hinge = at('wingHinge'), waist = at('waist'), neck = at('neck'); neck.x -= 12;
     b.put('wing', hinge, 188 * Z, -.48 + .38 * sin(f.t * 19), .7); b.put('abdomen', waist, 0, (rush ? -.1 : .32) + .1 * sin(f.t * 2)); b.raw('thorax', { x: 0, y: 0 }, s, tilt); b.put('wing', hinge, 0, .12 + .38 * sin(f.t * 19 + .65)); const { tip } = b.maw(neck, .32, .5 + .5 * sin(5 * f.t), .1); b.body({ x: 0, y: 6 }, 52); b.body({ x: 96, y: 36 }, 52); b.body(tip, 34, rush ? d.maul : 0);
@@ -218,7 +221,7 @@ const THINK = {
   // A fish of the deep. In its first phase its lure opens and everything is dragged into its mouth, shots too.
   // From the second on it lets jellyfish out. The dead ones stay afloat, and when none is left alive it opens its mouth and swallows them to mend. The ship goes with them, whatever it does, and that costs it nothing: the fight goes on inside, since nothing hurts it from outside. Only when its stomach has thrown the ship out is it knocked out, with its light in the open; when it wakes up, all of it again.
   fosa(g, f, m, b) {
-    const { P, d } = b, s = P.skull.k, late = f.phase > 1, was = m.choke || 0, out = (m.choke = max(0, was - b.dt)) > 0, full = (m.full = max(0, (m.full || 0) - b.dt)) > 0, p = g.player, a0 = arena(f.region); m.t = out ? 0 : (m.t ?? 0) + b.dt * b.fury; const u = m.t % d.cycle; m.gasp = max(0, (m.gasp || 0) - b.dt);
+    const { P, d } = b, s = P.skull.k, late = f.phase > 1, was = m.choke || 0, out = (m.choke = max(0, was - b.dt)) > 0, full = (m.full = max(0, (m.full || 0) - b.dt)) > 0, p = g.player, a0 = room(f); m.t = out ? 0 : (m.t ?? 0) + b.dt * b.fury; const u = m.t % d.cycle; m.gasp = max(0, (m.gasp || 0) - b.dt);
     if (!out && !late && u < .5) m.spent = false; if (out) { f.y = clamp(f.y + (14 + 26 * sin(f.t * 1.4)) * b.dt, a0.y0 + 120, a0.y1 - 120); f.x += 5 * sin(f.t * 23) * b.dt * 6; } else stalk(g, f, b, 0, 215);
     const feast = late && !out && m.s === 'feast', want = out ? .5 + .05 * sin(f.t * 3) : feast ? 1 : m.gasp > 0 ? .5 : 0; m.z = (m.z || 0) + clamp(want - (m.z || 0), -2.4 * b.dt, 2.4 * b.dt); const z = late || out ? m.z : m.z = ease((u - .92) / .7) * (1 - ease((u - 3.96) / .68)) * (full ? 0 : 1); m.lid = clamp((m.lid || 0) + (out ? 3 : -3) * b.dt, 0, 1); const lid = late || out ? m.lid : z, tilt = (m.sag = (m.sag || 0) + ((out ? .2 : 0) - (m.sag || 0)) * min(1, b.dt * 4)); f.out = out;
     b.put('tail', { x: 118, y: 0 }, 0, .1 * sin(f.t * 2) * (out ? .4 : 1) - tilt); const { tip, a } = b.maw({ x: 48, y: 0 }, s, z, -tilt), o = b.spot('skull', { x: 48, y: 0 }, s, a, P.skull.bulb), eye = b.spot('skull', { x: 48, y: 0 }, s, a, P.skull.eye); for (const q of [-1, 1]) b.put(q > 0 ? 'shellR' : 'shellL', { x: o.x + q * (24 * sin(lid * 1.14) - .4), y: o.y - 24 * (1 - cos(lid * 1.14)) }, 0, -q * lid * 1.14); b.body({ x: 20, y: 0 }, 72); b.body({ x: 110, y: 0 }, 56);
@@ -278,10 +281,11 @@ function hold(g, f, b, o) {
 
 // ── One step ───────────────────────────────────────────────────────────────────────────────
 export function stepRig(g, f, dt) {
-  f.nodes ||= {}; f.m ||= {}; const d = MODULAR[f.kind]; phase(g, f); if (f.enter > 0) { f.enter -= dt; f.x += f.dir * 80 * dt; }
-  const b = bench(g, f, dt); f.drag = null; THINK[f.kind](g, f, f.m, b); for (const n of Object.values(f.nodes)) if (!n.gone && f.enter > 0) { n.hp = n.maxHp; n.seen = n.hp; }
+  f.nodes ||= {}; f.m ||= {}; const d = MODULAR[f.kind]; phase(g, f); const come = arriving(g, f, dt), whole = f.hp; if (come) { for (const o of f.m.rocks || []) { o.x = f.x; o.y = f.y; } f.m.swap = 0; }
+  const b = bench(g, f, come ? 0 : dt); // on its way its pose is put together, but its clocks do not run
+  f.drag = null; THINK[f.kind](g, f, f.m, b); for (const n of Object.values(f.nodes)) if (!n.gone && come) { n.hp = n.maxHp; n.seen = n.hp; } if (come) f.hp = whole;
   if (f.hp <= f.maxHp * 1e-6) { for (const id of Object.keys(f.nodes)) b.drop(id); f.hp = 0; g.pull = 0; dropCover(g); fell(g, f); return; }
-  if (f.enter > 0) return; for (const h of f.hull) if (h.bite && hypot(h.x - g.player.x, h.y - g.player.y) < h.r + 6) maul(g, h.bite, f.kind);
+  if (come) return; for (const h of f.hull) if (h.bite && hypot(h.x - g.player.x, h.y - g.player.y) < h.r + 6) maul(g, h.bite, f.kind);
   for (const w of f.walls) if (hypot(w.x - g.player.x, w.y - g.player.y) < w.r + 4) { hurt(g, FOES[f.kind].dmg * RISE.blow(g.threat), f.kind); break; }
   if (d.wave && !f.busy && g.spawnWait < 1e6 && (f.call = (f.call ?? 7) - dt) <= 0) { f.call = d.wave.every * (g.foes.some(o => o.called === f.id && !o.gone) ? .6 : 1); call(g, f); }
 }

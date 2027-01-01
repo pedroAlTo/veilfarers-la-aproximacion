@@ -1,6 +1,7 @@
 // What bosses do: their own waves, how they wake, how they change, the breath and its shelters; and the foes with one weak point.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { comeIn } from '../src/rules/entrance.js';
 import { newGame, step, spawn, strike, boss, stats } from '../src/rules/game.js';
 import { BOSSES, FOES, STAGE } from '../src/data/index.js';
 import { ACT_NAMES, begin, covered } from '../src/rules/acts.js';
@@ -17,7 +18,7 @@ test('con un jefe delante solo vienen los que él llama', () => {
 });
 test('todos los ataques empiezan y acaban', () => { for (const [kind, b] of Object.entries(BOSSES)) for (const id of new Set(b.acts.flat())) { const [g, f] = meet(kind); f.enter = 0; f.sleeps = false; run(g, .1); begin(g, f, id); const a = f.act; let t = 0; while (f.act === a && t++ < 20) run(g, 1, () => { f.hp = Math.max(f.hp, f.maxHp * .9); }); assert.ok(t < 20, `${kind} ${id}`); } });
 test('el que duerme no recibe nada hasta que despierta, y el que cambia sale con otra forma', () => {
-  const [g, f] = meet('engine'); f.sleeps = true; f.enter = 0; g.player.x = arena(1).x0 + 10; const was = f.hp; strike(g, f, 100, 'cannon'); assert.equal(f.hp, was); g.player.x = f.x - 200; const seen = new Set(); run(g, 4, () => g.events.forEach(e => seen.add(e.type))); assert.ok(seen.has('activate') && !f.sleeps); f.act = null; f.hp = f.maxHp * .5; run(g, 12, () => g.events.forEach(e => seen.add(e.type))); assert.ok(seen.has('morph') && seen.has('transform')); assert.equal(f.form, 2);
+  const [g, f] = meet('engine'); comeIn(g, f, arena(1)); assert.ok(f.sleeps && f.enter > 0); const was = f.hp; strike(g, f, 100, 'cannon'); assert.equal(f.hp, was); run(g, 1); strike(g, f, 100, 'cannon'); assert.equal(f.hp, was); const seen = new Set(); run(g, 6, () => g.events.forEach(e => seen.add(e.type))); assert.ok(seen.has('activate') && !f.sleeps); f.act = null; f.hp = f.maxHp * .5; run(g, 12, () => g.events.forEach(e => seen.add(e.type))); assert.ok(seen.has('morph') && seen.has('transform')); assert.equal(f.form, 2);
 });
 test('el aliento alcanza toda la sala, menos dentro de un refugio, que antes hay que abrir', () => {
   const blow = hide => { const [g, f] = meet('titan', true); f.enter = 0; run(g, .1); begin(g, f, 'breath'); let hurt = 0, shut = false; for (let i = 0; i < 60 * 10 && f.act?.id === 'breath'; i++) { if (g.cover) { shut ||= g.cover.list.every(s => s.gate.length); if (hide) { const s = g.cover.list[0]; Object.assign(g.player, { x: (s.x0 + s.x1) / 2, y: s.cy }); assert.ok(covered(g)); } } g.pending = []; g.state = 'play'; g.player.inv = f.blast > 0 ? 0 : 1; g.player.hull = 90; g.bullets = []; g.lashes = []; g.foes = [f]; step(g, {}); if (f.blast > 0 && g.events.some(e => e.type === 'hull' || e.type === 'shield')) hurt++; } assert.ok(shut); assert.equal(g.cover, null); return hurt; };

@@ -6,6 +6,7 @@ import { arena, TILE, MAP_W, SOLID, CRACKED, EMPTY, boxHits, clearTile, within }
 import { spawn, emit, aim, bullet, clamp, phase, stats, maul, grade, shard } from './game.js';
 import { partsOf } from './weakness.js';
 import { board, mouthOf } from './hold.js';
+import { arriving } from './entrance.js';
 const who = g => g.mark || g.player, mid = f => { const a = arena(f.region); return [(a.x0 + a.x1) / 2, (a.y0 + a.y1) / 2]; };
 // Towards a point, with weight: it speeds up, drifts and brakes. Returns how far it is.
 export function go(f, x, y, v, dt, grip = 2.6) { const dx = x - f.x, dy = y - f.y, d = Math.hypot(dx, dy) || 1, k = v * Math.min(1, d / 80), q = Math.min(1, dt * grip); f.mx = (f.mx || 0) + (dx / d * k - (f.mx || 0)) * q; f.my = (f.my || 0) + (dy / d * k - (f.my || 0)) * q; f.x += f.mx * dt; f.y += f.my * dt; return d; }
@@ -113,8 +114,7 @@ export function begin(g, f, id) { f.act = { id, t: 0 }; f.last = id; f.parry = 0
 // `think`: how it moves and fires between two acts.
 export function stepBoss(g, f, dt, think) {
   turnDome(g, f, dt); const plan = BOSSES[f.kind]; for (const k of ['ward', 'hid', 'bay', 'rush', 'weary']) f[k] = Math.max(0, (f[k] || 0) - dt); if (!plan) return think();
-  if (f.sleeps) { f.wait = 1; const p = g.player; f.dozed = (f.dozed || 0) + dt; if (!f.waking && (Math.hypot(p.x - f.x, p.y - f.y) < FIGHT.near || f.parry > 0 || f.dozed > FIGHT.patience)) { f.waking = .01; emit(g, 'activate', { kind: f.kind, x: f.x, y: f.y }); } if (f.waking && (f.waking += dt) > FIGHT.wake) { f.sleeps = false; f.waking = 0; ring(g, f, 24, 90, 5); } return; }
-  if (f.enter > 0) { f.enter -= dt; f.x += f.dir * 80 * dt; return; }
+  if (arriving(g, f, dt)) return; if (f.sleeps) { f.wait = 1; if ((f.waking += dt) > FIGHT.wake) { f.sleeps = false; f.waking = 0; ring(g, f, 24, 90, 5); } return; }
   if (f.gape > 0) { f.wait = Math.max(f.wait, .4); return; } // with its ribs open it does nothing else
   const was = f.phase || 1; if (!f.act && phase(g, f) !== was) { endAct(g, f); f.rest = 2.4; if (plan.form === f.phase) { f.morph = FIGHT.morph; emit(g, 'morph', { kind: f.kind, x: f.x, y: f.y }); } else call(g, f, 2); }
   if (f.morph > 0) { const [x, y] = mid(f); go(f, x, y, 130, dt); f.wait = 1; const half = FIGHT.morph / 2, before = f.morph; f.morph -= dt; if (before > half && f.morph <= half) { f.form = 2; emit(g, 'transform', { kind: f.kind, x: f.x, y: f.y }); } if (f.morph <= 0) { ring(g, f, 26, 110, 6); call(g, f); f.rest = 1.6; } return; }

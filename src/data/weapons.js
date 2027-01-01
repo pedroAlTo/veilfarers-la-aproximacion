@@ -34,10 +34,12 @@ const STEPS = {
     levels: [{ count: 1, dmg: 8, cd: .5 }, { count: 2, dmg: 8, cd: .5 }, { count: 2, dmg: 12, cd: .45 }, { count: 3, dmg: 13, cd: .42 }, { count: 4, dmg: 15, cd: .4 }],
     say: ['', '+1 wingman', '+4 damage', '+1 wingman', '+1 wingman, +2 damage'],
     evolution: { name: 'Red Squadron', text: 'Four wingmen that aim on their own and pierce.', count: 4, dmg: 24, cd: .34, pierce: 2, aim: true } },
-  field: { name: 'Veil Field', text: 'Damages whatever comes close.', needs: 'area',
-    levels: [{ radius: 34, dmg: 6, cd: .4 }, { radius: 42, dmg: 7, cd: .4 }, { radius: 44, dmg: 11, cd: .4 }, { radius: 54, dmg: 12, cd: .36 }, { radius: 58, dmg: 17, cd: .34 }],
-    say: ['', 'Wider field', '+4 damage', 'Wider field', '+5 damage'],
-    evolution: { name: 'Veil Tempest', text: 'A huge field that also slows.', radius: 80, dmg: 24, cd: .32, slow: .5 } },
+  // Asked by the author (0.75.0): with each level it hurts more, covers a fifth more of what it covered at first, beats more often and takes more off every shot that hits the ship, up to 70 % (`guard`, in `hurt`).
+  // With the armour it becomes the Aegis of the Veil (data/evolutions.js), that puts shots out at its edge.
+  field: { name: 'Veil Field', text: 'Hurts whatever comes close and weakens the shots that hit you.', needs: 'area',
+    levels: Array.from({ length: 10 }, (_, i) => ({ radius: Math.round(34 * (1 + .2 * i)), dmg: +(6 + 1.6 * i).toFixed(1), cd: +(.4 / (1 + .1 * i)).toFixed(3), guard: +(.07 * (i + 1)).toFixed(2) })),
+    say: Array.from({ length: 10 }, (_, i) => i ? `+20% area, more damage, faster. Shots hurt ${7 * (i + 1)}% less` : ''),
+    evolution: { name: 'Veil Tempest', text: 'A huge field that also slows. Shots hurt 70% less.', radius: 120, dmg: 30, cd: .18, slow: .5, guard: .7 } },
   pearl: { name: 'Pearl', text: 'Circles you, deals damage and stops bullets.', needs: 'shield',
     levels: [{ count: 1, dmg: 14, radius: 36, spin: 3 }, { count: 2, dmg: 14, radius: 36, spin: 3 }, { count: 2, dmg: 22, radius: 40, spin: 3.3 }, { count: 3, dmg: 24, radius: 42, spin: 3.4 }, { count: 4, dmg: 30, radius: 46, spin: 3.6 }],
     say: ['', '+1 pearl', '+8 damage', '+1 pearl', '+1 pearl, +6 damage'],

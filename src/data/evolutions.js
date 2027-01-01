@@ -2,6 +2,7 @@
 // Both parts have to be at the top. `evo_` is a weapon that has already evolved. What each one does is in rules/evolutions.js.
 import { table } from './arsenal.js';
 const e = (code, name, a, b, text, cols, say) => ({ code, name, of: [a, b], text, ranks: table(cols), say: say.split('|') });
+const AEGIS = [40, 50, 60, 68, 76, 83, 89, 94, 97, 99];
 export const EVOLUTIONS = {
   // Two weapons, a weapon and a module, or two modules.
   vulcan: e('T2', 'Vulcan Storm', 'turret', 'haste', 'The turret speeds up while nothing hits you.', { most: [.35, .5, .65, .8, 1] }, 'Up to 35% faster|Up to 50% faster|Up to 65% faster|Up to 80% faster|Up to twice as fast'),
@@ -46,6 +47,8 @@ export const EVOLUTIONS = {
   untouchable: e('E18', 'Untouchable', 'flywheel', 'evasion', 'Dodging no longer ends the streak: it feeds it, and leaves an image that explodes.', { gain: [.03, .04, .05, .05, .07], blast: [50, 50, 50, 100, 100], most: [.3, .4, .5, .5, 9] }, '+3% for each dodge|+4% for each dodge|+5% for each dodge|Blast twice as big|+7%, without a limit'),
   secondwind: e('E19', 'Second Wind', 'adrenal', 'medic', 'Below a third of the hull repairs multiply, and you keep the extra damage while you heal.', { gain: [2, 2.5, 2.5, 3, 4], keep: [0, 0, 5, 5, 12] }, 'Repairs ×2|Repairs ×2.5|Keeps the damage 5 s|Repairs ×3|Repairs ×4, keeps the damage 12 s'),
   magazine: e('E20', 'Infinite Magazine', 'extrabarrel', 'recycler', 'Each time a weapon reloads at once, it fires one more projectile for a few seconds.', { life: [3, 4, 4, 5, 6], most: [2, 2, 3, 3, 5] }, '3 s, up to +2|4 s|Up to +3|5 s|6 s, up to +5'),
+  // Asked by the author (0.75.0): the field no longer only weakens the shots, it denies them, up to 99 in a hundred. Its ten ranks are written one by one (`whole`).
+  aegis: { ...e('E21', 'Aegis of the Veil', 'field', 'armour', 'Shots may die at the edge of the field, without touching the ship.', {}, AEGIS.map(n => `${n}% of the shots die`).join('|')), ranks: AEGIS.map(n => ({ odds: n / 100 })), whole: true },
   // Evolutions of evolutions.
   collapse: e('S1', 'Collapsing Star', 'darkmatter', 'megareload', 'Dark bursts grow with every hit. At the end they collapse and explode.', { grow: [.3, .45, .6, .8, 1.1], dmg: [60, 80, 105, 135, 180] }, '60 damage at the end|80 damage, grows more|105 damage, grows more|135 damage, grows more|180 damage, twice as wide'),
   darkmirror: e('S2', 'Dark Mirror', 'darkmatter', 'reflector', 'Each hit you take opens dark bursts on whoever is nearest.', { shots: [1, 2, 3, 4, 5], gain: [1, 1.15, 1.3, 1.5, 1.8] }, '1 burst|2 bursts|3 bursts|4 bursts|5 bursts'),

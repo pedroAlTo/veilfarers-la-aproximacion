@@ -7,10 +7,11 @@ import { events } from './mid-acts.js';
 import { solidAt, boxHits, rayLength } from './world.js';
 import { ground } from './lane-map.js';
 import { tempo } from './tempo.js';
+import { veil } from './shots.js';
 import { emit, hurt, chase, heading, walk } from './game.js';
 const { min, max, abs, hypot, sign, cos, sin, exp } = Math, clamp = (v, a, b) => max(a, min(b, v)), SETTLED = 5.8; // from then on, and until `rest`, it is only on its way
 export const isMid = f => !!FOES[f.kind].mid;
-const make = f => { const n = FOES[f.kind].mid; return { n, clock: SETTLED, turns: 0, spent: new Set(), acts: [], pose: rig(MIDS[n], SETTLED, MID.size), air: null, side: 1, lit: 0, heard: new Set(), quiet: 0, off: 0 }; };
+const make = f => { const n = FOES[f.kind].mid; return { n, clock: SETTLED, turns: 0, spent: new Set(), acts: [], pose: rig(MIDS[n], SETTLED, MID.size), air: null, side: 1, lit: 0, heard: new Set(), judged: new Set(), quiet: 0, off: 0 }; };
 // A place of the stage in the game, and how the ship is at an instant of its turn, kept off the walls that stand round it.
 const place = (A, x, y) => [A.x + A.side * (x - 600) * A.kx, A.y + (y - 280) * A.ky];
 function pose(m, t) { const A = m.air, b = rig(MIDS[m.n], t, MID.size, A.kx, A.ky); b.big = MID.size / A.ky; b.floor = A.floor; if (A.room) { b.x = clamp(b.x, A.least, A.most); const [a, c] = between(A.room, A.x + A.side * (b.x - 600) * A.kx); b.y = clamp(b.y, 280 + (a - A.y) / A.ky, 280 + (c - A.y) / A.ky); } return b; }
@@ -29,20 +30,22 @@ export function harm(o, x, y) { if (!(o.hit > .5)) return -1; let X = o.x, Y = o
 
 // ── Its turn ───────────────────────────────────────────────────────────────────────────────
 function act(g, f, dt, hit) {
-  const m = f.mid, A = m.air, was = m.clock, w = g.world, p = g.player, s = MIDS[m.n]; m.clock += dt; if (m.clock >= TURN) { m.clock -= TURN; m.turns++; m.spent.clear(); m.heard.clear(); } const t = m.clock, b = m.pose = pose(m, t), at = (x, y) => place(A, x, y); [f.x, f.y] = at(b.x, b.y); f.x += A.side * m.off; f.dir = -A.side; m.side = A.side;
+  const m = f.mid, A = m.air, was = m.clock, w = g.world, p = g.player, s = MIDS[m.n]; m.clock += dt; if (m.clock >= TURN) { m.clock -= TURN; m.turns++; m.spent.clear(); m.heard.clear(); m.judged.clear(); } const t = m.clock, b = m.pose = pose(m, t), at = (x, y) => place(A, x, y); [f.x, f.y] = at(b.x, b.y); f.x += A.side * m.off; f.dir = -A.side; m.side = A.side;
   if (was < WARN && t >= WARN) emit(g, 'warn'); if (was < GO && t >= GO && s.call === 'lunge') emit(g, 'lunge', { x: f.x, y: f.y }); m.quiet -= dt; m.acts = [];
   const k = min(A.kx, A.ky), wall = (x, y) => solidAt(w, x, y), ship = !(g.lane?.down > 0) && g.state === 'play';
   // How far a line goes before a wall.
   const cut = (x, y, u, v) => { const n = max(1, Math.ceil(hypot(u - x, v - y) / 8)); let free = wall(x, y) ? -1 : 0; for (let i = 1; i <= n; i++) { const X = x + (u - x) * i / n, Y = y + (v - y) * i / n; if (wall(X, Y)) { if (free < 0) continue; return [X, Y, true]; } free = i; } return [u, v, false]; };
+  const veiled = dt > 0 && veil(g), out = (id, x, y) => { if (!veiled || m.judged.has(id)) return false; const q = { x, y }, gone = veiled(q); if (q.seen) m.judged.add(id); return gone; };
   let ray = false; for (const e of events(s, b, t => pose(m, t))) {
     if (e.id && m.spent.has(e.id) || e.of && m.spent.has(e.of)) continue; const [x, y] = at(e.x, e.y), o = { ...e, x, y, side: A.side }; if (e.id && !m.heard.has(e.id) && t >= GO) { m.heard.add(e.id); if (m.quiet <= 0 && s.call !== 'lunge' && s.call !== 'lash') { m.quiet = .3; emit(g, s.call, { x, y }); } }
     if (e.x2 != null) { [o.x2, o.y2] = at(e.x2, e.y2); if (e.kind === 'guide' || e.kind === 'beam' && !e.thin) [o.x2, o.y2, o.wall] = cut(x, y, o.x2, o.y2); if (e.kind === 'beam' && !e.thin) ray = true; if (e.kind === 'vine' && wall((x + o.x2) / 2, (y + o.y2) / 2)) continue; o.hit *= MID.shot; }
     else if (e.fly && e.hit > 0 && wall(x, y)) { m.spent.add(e.id); emit(g, 'burst', { x, y, r: 12, look: 'bolt' }); continue; }
+    else if (e.fly && e.hit > 0 && e.id && out(e.id, x, y)) { m.spent.add(e.id); continue; }
     else if (e.r != null && e.w == null) { o.r *= k; o.hit = o.hit > 0 ? o.r : 0; const d = hypot(p.x - x, p.y - y); if (e.kind === 'honey' && ship && dt > 0 && d < o.r + 5) { p.mire = max(p.mire || 0, .12); p.mired = p.mire; }
       // The author's pull: towards the anchor, the more the further it is, up to a point.
       if (e.kind === 'gravity' && ship && dt > 0 && d > 1 && d < o.r * 1.3) { const L = d / k, G = min(145, 2 * L) * (1 - L / (1.3 * e.r)) * MID.pull; p.kx += (x - p.x) / d * G * 7 * dt; p.ky += (y - p.y) / d * G * 7 * dt; } }
     else { o.w *= MID.shot; o.hit *= e.kind === 'edge' ? MID.size : MID.shot; }
-    m.acts.push(o); if (dt > 0 && ship) { const n = harm(o, p.x, p.y); if (n >= 0) hit(n, f.kind); }
+    m.acts.push(o); if (dt > 0 && ship) { const n = harm(o, p.x, p.y); if (n >= 0) hit(n, o.fly ? 'shot:' + f.kind : f.kind); }
   }
   if (ray && !m.ray) emit(g, 'lash'); m.ray = ray;
 }
@@ -66,7 +69,7 @@ export function midMind(g, f, dt, v) {
   const m = f.mid ||= make(f), q = g.mark || g.player, p = g.player, w = g.world; m.lit -= dt; dt *= g.tempo < 1 ? 1 : tempo(v, FAIR.map); const own = dt * MID.pace, hit = (strong, why) => hurt(g, FOES[f.kind].dmg * RISE.blow(g.threat) * MID.share[strong], why);
   if (m.air) { act(g, f, own, hit); f.hull = shell(f); if (m.clock >= SETTLED || m.clock < .2) { m.air = null; m.acts = []; free(w, f); } return; }
   // It only waits here: its clock goes round to the moment before its warning.
-  m.clock += own; if (m.clock >= TURN) { m.clock -= TURN; m.turns++; m.spent.clear(); m.heard.clear(); } if (m.clock < 4 && m.clock > MID.rest) m.clock = MID.rest;
+  m.clock += own; if (m.clock >= TURN) { m.clock -= TURN; m.turns++; m.spent.clear(); m.heard.clear(); m.judged.clear(); } if (m.clock < 4 && m.clock > MID.rest) m.clock = MID.rest;
   const dx = f.x - q.x, side = m.side = sign(dx) || 1, goal = q.x + side * MID.gap, inside = solidAt(w, f.x, f.y), level = inside ? q.y : clamp(q.y, ...band(w, f.x, f.y)), dy = level - f.y;
   heading(g, f); if (!f.clear) chase(g, f, MID.v * 1.1, dt); else walk(g, f, clamp(goal - f.x, -1, 1) * MID.v * dt * (abs(goal - f.x) > 8 ? 1 : 0), clamp(dy / 12, -1, 1) * MID.v * dt); f.dir = -side;
   m.pose = rig(MIDS[m.n], m.clock, MID.size); f.hull = shell(f); const far = abs(f.x - q.x); if (m.clock !== MID.rest || inside || !f.clear || far < MID.near || far > MID.far || abs(dy) > 10 || abs(q.y - f.y) > MID.level + BODY || q !== p) return;

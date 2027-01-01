@@ -5,6 +5,7 @@
 import { MANTIS as M, FIGHT } from '../data/index.js';
 import { arena, solidAt, MID, TILE } from './world.js';
 import { emit, aim, bullet, clamp, phase, maul, turnTo } from './game.js';
+import { arriving } from './entrance.js';
 const PI = Math.PI, HALF = PI / 2, { cos, sin, abs, min, max, hypot } = Math, BODY = [-140, -95, -50, 0, 50, 95, 135], ease = u => u * u * (3 - 2 * u);
 const inward = { top: [0, 1], bottom: [0, -1], left: [1, 0], right: [-1, 0] };
 // How far it reaches towards a wall from its middle, as it is turned.
@@ -33,7 +34,7 @@ function crash(g, f, wall) {
 }
 export function stepMantis(g, f, dt) {
   const m = f.m ||= { s: 'track', t: 0, open: 0, reach: 0, on: 0 }, a = arena(f.region), p = g.mark || g.player; f.head ??= f.dir > 0 ? 0 : PI; phase(g, f);
-  if (f.enter > 0) { f.enter -= dt; f.x += f.dir * 80 * dt; pose(f); return; }
+  if (arriving(g, f, dt)) { f.head = PI; pose(f); return; }
   const want = aim(g, f), follow = v => { f.head = turnTo(f.head, want, v * dt); }, [w, h] = [a.x1 - a.x0, a.y1 - a.y0]; m.t += dt;
   if (m.s === 'back') { // it gets loose and leaves room to turn
     const x = clamp(f.x, a.x0 + min(w / 2, 225), a.x1 - min(w / 2, 225)), y = clamp(f.y, a.y0 + min(h / 2, 225), a.y1 - min(h / 2, 225)), k = 1 - Math.exp(-3 * dt); f.x += (x - f.x) * k; f.y += (y - f.y) * k; follow(M.turn * .6); if (m.t > M.back) to(m, 'track');

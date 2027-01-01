@@ -4,7 +4,7 @@ Para retomar el proyecto desde este repositorio. El `README.md` explica cómo se
 
 ## Estado
 
-- **Versión 0.74.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
+- **Versión 0.75.0**, en `main`. El juego listo para abrir es `game/index.html`; el programa de Windows se hace con `npm run windows`.
 - Once regiones, tres salas secretas, una fase secreta (*The Long Throat*), una fase lateral (*The Slipstream*) con quince escenarios y un jefe en cada uno, más uno secreto y más difícil (*The Under-Gullet*), 24 mid-bosses del autor repartidos por fases laterales y regiones (0.64.0), veinte jefes de región (once del paquete de jefes del autor) y el Devorador, 96 naves (una por cada jefe, una por cada casa, ancestro y facción, y tres por los finales de la historia), el modo historia completo (ocho capítulos, Hydros Prime y tres finales), once misiones, trece sucesos, 49 armas (con su forma evolucionada), 32 módulos, 86 evoluciones, taller y colección.
 - El autor lo ha probado: «habrá que pulirlo, pero es bastante adictivo».
 
@@ -33,6 +33,13 @@ No se cambian sin que lo pida.
 - **Cañones láser más pequeños, y también en las regiones (0.68.0):** «en la fase de la ciudad, y un poco en general, haz los cañones al 60 % del tamaño actual»; «mete estos cañones láser también en las fases de exploración, a partir de la segunda fase descubierta», allí «a un tamaño bastante más reducido, parecido a los que hay actualmente disparando». Ver «Los cañones láser».
 - **Encargado para más adelante (31-12): el desierto de cristal,** la última fase por rehacer (la de los cristales), con cristales que reflejan los disparos y un jefe de dos rostros. No hacer nada hasta que mande los dibujos; sí contar con ella en el guion. Todo, tal cual lo dijo, en `docs/propuestas/fase-desierto-de-cristal.md`.
 - **Dos canciones del autor (0.71.0):** desde la 0.74.0, *Louder Than the Dark* instrumental al inicio, y en los créditos finales la cantada con el hermano o *The Harmony in Dissonance* con la hermana. Hechas con el plan Pro de Suno, que da derechos comerciales (lo enseñó el autor el 1-1). Ver «El final de la historia».
+- **Correcciones de su partida (0.75.0, 1-1-2027).** Ver «Lo que corrigió el autor al jugar la historia», con sus palabras:
+  - La fuerza de los enemigos sube un 25 % más despacio.
+  - La historia dice siempre qué hay que hacer y dónde. Si algo lleva tiempo, «SIEMPRE mídelo por un contador de tiempo y muéstralo visiblemente».
+  - Una conversación empezada se da por terminada: si te matan, no se repite.
+  - En la tienda, el foco se queda en lo que se compra. En la música, pulsar una pista la reproduce; el volumen, aparte.
+  - Los jefes salen del lateral derecho, avanzan hasta su sitio y solo entonces se activan.
+  - El escudo rosa quita daño a los disparos (hasta el 70 %), y su evolución con la armadura los anula (hasta el 99 %).
 - **Capítulos, música y siluetas (0.74.0, 1-1-2027):** los capítulos se abren al llegar a ellos, con lo decidido; la historia se prueba desde *Developer* (allí, con la mitad de amenaza; en la de verdad «que suba normalmente»); la letra de las canciones, pequeña, abajo a la derecha; una sección con la música descubierta; y siluetas en lugar de «?». Ver «Capítulos que se abren, historia de prueba y sección de música».
 - **Arranque y créditos (0.73.0, 1-1-2027):** «al ejecutar el juego, cuando empiece a sonar la música, que aparezca un fondo negro, luego el logo de Altor Games Studio Presenta, luego el logo de VeilFarers The Approach, y luego cargue el juego», con «fade in fade out de al menos 4 s». Y «en créditos, pon mi nombre para todo, excepto para la música, ahí pon cada tema a su autor». Ver «El arranque y los créditos».
 - **Golpear el corazón (0.66.2):** «cada golpe al corazón hace vibrar fuertemente toda la pantalla y escombros de carne y huesos caen del techo». Ver «La Garganta del autor».
@@ -66,7 +73,7 @@ No se cambian sin que lo pida.
 - **Recetas ocultas (0.15.0):** ni las cartas ni la pausa dicen con qué evoluciona una pieza hasta haber hecho esa evolución alguna vez. La primera vez, la animación dice *New evolution discovered*. Sustituye a la pista anterior, que salía al llevar la otra mitad.
 - **Evolucionar consume las dos piezas (0.15.0):** salen de la tira y de la pausa, dejan su hueco y no sirven para otra evolución, pero siguen dando su mejora (`g.spent` y `free/spend/raise` en `src/rules/fusions.js`). Ninguna evolución ocupa hueco, tampoco las armas evolucionadas. Al subir la evolución suben sus dos piezas lo mismo, hasta su tope. Excepción mía: 7 evoluciones llevan la misma pieza por los dos lados, y ahí puede usarse dos veces (`TWICE`). `docs/evoluciones` todavía calcula los huecos con la regla antigua.
 - **Amplificadores (0.15.0):** daño, regeneración, suerte, área, duración y frecuencia. 20 niveles desde la 0.45.0, del 1 al 512 % (antes 10, doblando en cada uno); el número es el total de ese nivel, no se suma a los anteriores. No ocupan hueco (`src/data/amps.js`, `g.amps`). Decisiones mías: el área cuenta como superficie (512 % es unas 2,5 veces más ancho), el de reparación da además 0,2 de casco por segundo, y la rareza da niveles como en lo demás.
-- **Flechas en el borde (0.15.1):** dorada con rombo para un tesoro cercano fuera de la pantalla (cofre, reliquia, joya, escama o nave perdida, también los escondidos), y cian para el objetivo solo tras 5 minutos sin completar nada de él. Antes la del objetivo salía siempre. Reglas en `src/rules/guide.js`, dibujo en `pointer()` de `view.js`. El autor ve bien la dificultad: a partir del tercer escenario cuesta bastante, y es lo esperado. El Reaper pasa de 4:30 a 6:30 por región (`LATE`, 0.15.2, aprobado por el autor) para que la flecha llegue antes que él.
+- **Flechas en el borde (0.15.1):** dorada con rombo para un tesoro cercano fuera de la pantalla (cofre, reliquia, joya, escama o nave perdida, también los escondidos), y cian para el objetivo solo tras 5 minutos sin completar nada de él (**en la historia, siempre desde la 0.75.0**). Antes la del objetivo salía siempre. Reglas en `src/rules/guide.js`, dibujo en `pointer()` de `view.js`. El autor ve bien la dificultad: a partir del tercer escenario cuesta bastante, y es lo esperado. El Reaper pasa de 4:30 a 6:30 por región (`LATE`, 0.15.2, aprobado por el autor) para que la flecha llegue antes que él.
 - **Fase lateral (0.16.0, rehecha en la 0.17.0):** el autor pidió una fase «tradicional, tipo Gradius, R-Type o Nemesis», con menos lluvia de balas y jefe final. Ver «The Slipstream».
 - **NUNCA dibujar sprites (0.17.0):** «no crees elementos gráficos, usa los existentes, no mantienen la misma calidad y rompen la dirección de arte». Todo cuerpo, pieza o decorado sale de las láminas y paquetes del autor (recortado, girado, animado). Efectos especiales, animaciones y partículas sí se pueden hacer por código. Si falta una pieza, pedírsela.
 - **Escenarios laterales homogéneos (0.17.0):** un solo entorno que llena la pantalla de techo a suelo, hechos con los tramos preparados del paquete Fases (desde la 0.18.0, con los módulos del paquete Modulos). Uno es de fuego y llamaradas solares, al estilo *Salamander*.
@@ -380,6 +387,44 @@ Entre dos corrientes hay ahora un tramo en calma; unas se abren por el medio (`g
 - **La neblina es un fluido de verdad** (`src/draw/mist.js`): una rejilla de 4 unidades por celda que empujan naves, disparos, enemigos y explosiones, y que se asienta en los huecos del suelo. Unos 1,8 ms por imagen. Colores y espesor en `LOOKS`; lo que tapa por delante de las naves, en `FRONT` (22 %).
 - **Peces, pájaros y luciérnagas:** `src/draw/fauna.js`. **Lava y reflejos:** `src/draw/strip-light.js`.
 - **Solo en las fases laterales.** Las regiones normales de hielo, piedra, bosque y agua siguen como estaban.
+
+## Lo que corrigió el autor al jugar la historia (0.75.0)
+
+Sale de su mensaje del 1-1-2027, tras jugarla. Las frases entre comillas son suyas.
+
+**La amenaza.** «Los enemigos suben demasiado rápido, habría que reducir la velocidad en la que suben un 25 %, porque algunas fases son especialmente imposibles del modo historia; entre el capítulo 2 y el 4 he tenido que farmear para el taller básico para tener una oportunidad».
+- `RATE = .75` en `src/data/enemies.js` frena todo el reloj de los enemigos: el tiempo en la región, las regiones pasadas, el avance y la aceleración del minuto 15. **En todos los modos** (decisión mía: no dijo que fuera solo en la historia). Hard y Extreme siguen subiendo un 50 y un 100 % más que Normal.
+- Queda, a los 5, 10, 12, 20, 30, 40 y 54 minutos: 4, 6, 7, 11, 18, 28 y 46 en la primera región; con ocho regiones pasadas, 12, 15, 16, 19, 27, 36 y 54.
+
+**Misiones claras.** «Algunas misiones no son nada claras, y es difícil identificar dónde hay que ir. Llega a ser frustrante». «La misión de esperar a medianoche no tengo todavía ni idea de qué había que hacer».
+- **Placa *Objective*,** arriba a la izquierda, solo en la historia: qué hacer, una brújula y los metros que faltan. Cuando se puede elegir, dice las dos salidas («dispara a la luz para apagarla, o aléjate y déjala encendida»). **No dice qué conviene ni qué trae cada una.**
+- **La flecha** sale siempre, desde el principio, y sigue el camino por el que cabe la nave, no la línea recta (`route` en `src/rules/guide.js`, con el mapa de huecos guardado en `g.roads`). Con el sitio a la vista se cuelga encima de él; si hay dos sitios, hay dos flechas doradas. En los otros modos todo sigue como estaba: la del objetivo, a los 5 minutos.
+- Cada paso de la historia lleva su `goal` (`src/rules/tale-*.js`). El que no lo lleva enseña el del siguiente, salvo que tenga `own` (para no adelantar una decisión). `tests/clear.test.js` juega la historia entera y falla si pasan dos segundos sin objetivo.
+
+**El tiempo, a la vista.** «Si es una misión que necesita tiempo SIEMPRE mídelo por un contador de tiempo y muéstralo visiblemente».
+- Contador grande bajo el marcador (`count(g, nombre, segundos, corre)` en `tale-way.js` → `g.count` → `#count`): despertar a los dormidos, seguir disparando a lo que se puede romper, entregar algo, la próxima llamada, cuánto queda para contestar, el repetidor, la lancha, la medianoche, el anochecer, lo que pasa de largo, la palanca… En los cinco últimos segundos se pone dorado.
+- **El día del capítulo 4:** la placa dice «Libre hasta medianoche. Junto al *Prosperity* las horas pasan antes», con el tiempo que queda. Junto a él, las horas van cinco veces más deprisa durante todo el primer día, para no dar vueltas (decisión mía). El segundo día dice que es el mismo otra vez y cuánto falta para que anochezca y alguien pida algo.
+
+**Conversaciones.** «Cuando empiece un diálogo, de cara al save si te matan, el diálogo dalo por finalizado, no hace falta volverlo a poner».
+- `S.begun` apunta las escenas de esta vida, y lo contestado; al caer pasan a `S.over` (`fallBack`, `tale-save.js`). Al volver, `heardBefore` (`tale.js`) las da por dichas: lo que hacían se hace, lo contestado queda contestado, y **solo se vuelve a preguntar lo que quedó sin contestar**. Una escena se reconoce por su primera frase (`tag`).
+- Las frases de volver a empezar sí se dicen siempre (`again`). Salir del juego a mitad de una conversación, sin morir, la empieza otra vez (a propósito: no se ha leído).
+- **«Si se retoma el diálogo al cabo de un momento, el tiempo se activa, pero la nave ya no dispara, a veces se puede mover, otras no».** Eran dos fallos. Entre dos conversaciones la historia callaba las armas: ahora `g.sheathed` (armas guardadas: solo donde no hay a quién disparar y en la oscuridad de las 14:27) va aparte de `g.still` (no viene nadie más). Y el botón de pausa se quedaba con el teclado: ahora lo suelta.
+
+**Tienda y música.** «Cuando selecciones un objeto de la tienda, quédate en ese objeto, no cambies el foco a otra cosa». «Al pulsar sobre una pista cambia el volumen pero no la reproduce. Lo principal es reproducirla; si se quiere cambiar el volumen, que se seleccione manualmente, no al revés».
+- En los dos talleres, tras comprar (o intentarlo) la luz se queda en la ficha: A o Intro vuelve a comprar. Lo que dice Tikka después sigue solo, al ritmo de leerlo, mientras se está en las fichas.
+- En *Music*, pulsar una pista descubierta la reproduce en el acto. Con el mando o el teclado, pulsar la que suena la para; con las flechas solo se mira. *Listen* va antes que el volumen. Si la música está apagada, lo dice.
+
+**Los jefes entran por la derecha.** «Los bosses aparecen de repente y pueden estar donde está la nave; en lugar de spawnear directamente, que salgan del lateral derecho y vayan avanzando hasta su posición de entrada, entonces es cuando se activan».
+- `src/rules/entrance.js`, con sus números en `ARRIVE` (`src/data/bosses.js`). En las regiones, los 20 y los de las salas secretas: empiezan fuera de la pantalla o detrás del último muro de la sala (se dibujan saliendo de detrás de él), avanzan unos 2,4 s y se paran unas 345 unidades por delante de la nave. Hasta entonces ni atacan ni se les hiere, ni hacen daño al tocar: **a quien esté en medio lo apartan** (`push`).
+- Antes salían del lado hacia el que mirara la nave, a veces encima de ella. *Temporal Sentinel* y *Celestial Engine* estaban dormidos en medio de la sala y despertaban al acercarse: ahora **entran apagados, llegan al centro y se encienden allí**. Systole se para donde llegan sus cadenas.
+- En las fases laterales ya venían por la derecha, los guardianes en un segundo: ahora tardan 2,4 s, y ninguno hiere ni es herido hasta que se para con la pantalla (`settling`, `f.here`). Systole en la Garganta sale como en el kit del autor. Sus mecánicas no cambian.
+
+**El escudo rosa (*Veil Field*).** «Es terrible, no sirve para nada. Para mejorarlo, con cada nivel sube: el daño, el área (un 20 %) y la frecuencia del tick de daño, y la reducción de daño de PROYECTILES». Luego preguntó si era mejor reducir o negar, y quedó así: «que en la primera evolución reduzca el daño hasta un 70 %, pero al evolucionarlo es cuando metemos el porcentaje de negar el daño hasta el 99 %», «crea una evolución si es necesario, sería este escudo + armadura».
+- **Veil Field,** por nivel (1 a 10): daño de 6 a 20,4; radio de 34 a 95 (un 20 % del primero cada nivel); un golpe cada 0,4 a 0,21 s; y **los disparos quitan un 7 % menos por nivel, hasta un 70 %** (`guard`). También en lo que atraviesa los escudos. Su evolución de siempre, *Veil Tempest*, sigue aparte y conserva el 70 %.
+- **Evolución nueva, *Aegis of the Veil* («Égida del Velo», nombre mío):** Veil Field + Armour Plating. Cada disparo que llega al borde se juzga una vez y puede morir ahí: 40, 50, 60, 68, 76, 83, 89, 94, 97 y 99 % (`AEGIS` en `src/data/evolutions.js`, `veil` en `src/rules/shots.js`). Lo que pasa, todavía pierde el 70 %. Icono 73 del autor.
+- Rayos, choques y explosiones no son disparos. En las fases laterales no actúa, como el resto del arsenal.
+
+**Comprobado:** en navegador, en español, el objetivo, la flecha y el contador en seis momentos de la historia; pausar y seguir en mitad de las conversaciones largas de los capítulos 3 y 4, con ratón y con teclado; comprar en los dos talleres; la música; y cinco entradas de jefe. En pruebas, la entrada de todos los jefes con la nave en tres sitios. 531 pruebas en 73 archivos. **Sin comprobar:** el equilibrio de la curva nueva y del escudo en partidas largas, y el mando físico.
 
 ## Capítulos que se abren, historia de prueba y sección de música (0.74.0)
 
@@ -793,7 +838,7 @@ Petición del autor: «¿puedes meter cómo se vería el modo historia con los c
 - `src/screens/visor.js`, `diary.js`, `story.js`, `src/styles/story.css`; `src/draw/comms.js` (retrato, estática, señal) y `src/draw/tale-show.js` (naves quietas, dormidos, faro, lancha).
 - **Arte del autor:** `scripts/comms.py` saca de su paquete `src/art/comms/` (23 archivos, 8,3 MB). En la pantalla donde se elige hermano va la ilustración original entera (`hero-full`, `heroine-full`, 1254 px), recortada a la caja y nunca estirada: el autor avisó de que se veía deformada. En `game/art/comms/` van sueltas y se piden cuando alguien va a hablar. **La silueta de estática** es el retrato de balizas, faro y voces sin cara, y la llamada antes de contestar.
 - **Sonidos:** la vibración del autor es la llamada (`ring`) y su estática es el visor que se abre o se corta (`link`, `unlink`, `cut`). El resto usa los de siempre (`pickup`, `visor`, `thud`, `blackout`, `hum`, `open`, `lampout`). Están en la mesa, en «Modo historia».
-- La flecha del objetivo sale a los 35 s en este modo (`GUIDE.story`), no a los 5 minutos.
+- **La flecha del objetivo sale siempre en este modo (0.75.0)** y sigue el camino por el que se puede pasar. Ver «Lo que corrigió el autor al jugar la historia».
 - El modo libre y Classic no cambian: sin `g.tale`, nada de esto corre (lo vigila `tests/story-2.test.js`).
 
 **Reglas que el código cumple y hay que mantener:** nadie habla durante un jefe; ningún texto explica una mecánica ni dice que alguien «recordará» algo; color a bordo y holograma en otra nave; la relación se enseña con cara, sin número; el Devorador solo repite frases ya oídas en esa partida.
@@ -1004,7 +1049,8 @@ El autor: «podemos usar estos elementos en las zonas normales también?», «Po
 - **Devourer timer:** apagado, normal, a un minuto o completo (llega ya). En la pausa de una prueba, *Devourer: now* lo completa en cualquier momento; también *Repeat test* y *Change test*.
 - **No deja rastro:** `log.trial` hace que `add`, `deeds` y `meet` no apunten nada. La configuración se guarda en `vf-aprox-trial`.
 - **Fallo corregido:** en el Slipstream el reloj de los enemigos iba hacia atrás (`g.head -= dt` restaba más de lo que `DRAG` sumaba): cada fase lateral quitaba amenaza. Ahora `g.away` cuenta esos segundos y `clock` los descuenta: se para.
-- **Curva (`SURGE`, `src/data/enemies.js`):** petición del autor (nivel 77 con amenaza 25 a los 54 min). Hasta el minuto 15, igual que antes; desde ahí acelera. Con el ritmo de regiones habitual: 22 a los 24 min, 30 a los 30, 50 a los 42 y unos 72 a los 54. Afecta a vida, golpes y todo lo que depende de `clock`; la vida de los jefes sigue con su mismo tope. La velocidad de las balas (`RISE.swift`) cuenta la mitad desde el nivel 14, para que no se dispare.
+- **Curva, desde la 0.75.0 un 25 % más lenta** (`RATE = .75`, sobre todo lo que sigue). Ver «Lo que corrigió el autor al jugar la historia».
+- **Curva (`SURGE`, `src/data/enemies.js`), antes de ese 25 %:** petición del autor (nivel 77 con amenaza 25 a los 54 min). Hasta el minuto 15, igual que antes; desde ahí acelera. Con el ritmo de regiones habitual: 22 a los 24 min, 30 a los 30, 50 a los 42 y unos 72 a los 54. Afecta a vida, golpes y todo lo que depende de `clock`; la vida de los jefes sigue con su mismo tope. La velocidad de las balas (`RISE.swift`) cuenta la mitad desde el nivel 14, para que no se dispare.
 - **Rendimiento, dato del autor (RTX 3060, minuto 54, pantalla llena):** 31 imágenes/s; reglas 10,4 ms, dibujo 14,4, tarjeta 11,4, y la imagen ya en el nivel de calidad más bajo. El freno es el procesador (reglas y dibujo), así que bajar la resolución apenas ayuda. Tratado en la 0.30.0; falta que el autor lo mida otra vez.
 - **Sin comprobar:** el equilibrio de la nueva curva en partidas largas de verdad.
 
@@ -1539,6 +1585,8 @@ Medido con el piloto automático, Vanguard, eligiendo con cabeza y sin nada del 
 
 ## Pendiente
 
+- **Evaluar la 0.75.0 con el autor:** si el 25 % basta para los capítulos 2 a 4; si los objetivos dicen lo justo o de más; las horas a cinco por uno junto al *Prosperity*; lo que tardan los jefes en entrar (`ARRIVE`); los números y el nombre de la evolución del escudo.
+- **Siguiente, la 0.76.0: el desierto de cristal,** con los dibujos que mandó el autor (1-1-2027), y su jefe en las hojas de jefes. Está a medias en otra rama local; no está en `main`.
 - **Evaluar la 0.68.0 con el autor:** cuántos cañones láser hay en las regiones (`LANCER.many`), su alcance y su golpe; la velocidad y el aviso de los trenes (`TRAIN.v`, `TRAIN.warn`), cuántos vienen, el nombre *The Zenith* y su frase, y el sonido del aviso. **Pendiente de él:** el jefe y los mid-bosses propios de la ciudad.
 - **Evaluar la 0.67.0 con el autor:** el volumen del huevo y del zumbido de la reina, y cuántos núcleos da la historia (los mismos que los otros modos).
 - **Evaluar la 0.66.2 con el autor:** cuánto aguanta el corazón y si la sacudida es la que quería.

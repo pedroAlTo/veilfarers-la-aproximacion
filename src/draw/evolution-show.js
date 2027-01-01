@@ -1,5 +1,5 @@
 // What the evolutions of tiers 2 to 4 add to the ship and to the sky. The rules are in rules/evolutions.js.
-import { stats } from '../rules/game.js';
+import { stats, weaponStats } from '../rules/game.js';
 import { rank } from '../rules/fusions.js';
 import { INK } from './pixel.js';
 const TAU = Math.PI * 2;
@@ -14,6 +14,7 @@ export function createEvolutionShow({ A, Nn, E, S, energy, ring, line, disc, lam
       const p = g.player, k = g.kit, x = X(p.x), y = Y(p.y), t = g.time; if (t < (k.dark || 0)) { flat(A, '#02040c', .62, W, H); flat(E, '#02040c', .5, W, H); } if (t < (k.shade || 0)) { flat(A, '#08040a', .55, W, H); flat(E, '#10060a', .4, W, H); bit(145, 90, W * .82, 62, 0, 1.2); lamp(p.x + W * .32, p.y - H * .4, 260, [1.8, .9, .3]); }
       if (t < (k.dawn || 0)) { flat(E, '#ffb347', .1, W, H); energy.burst('gold', W / 2, H + 30, 330, time * .1, .55); lamp(p.x, p.y + H * .4, 420, [1.9, 1.2, .5]); }
       let r = rank(g, 'frozenhorizon'); if (r) { const R = r.reach * stats(g).area; E.globalAlpha = .12; disc(E, x, y, R, '#7fd8ff'); E.globalAlpha = 1; ring(x, y, R, '#dff6ff', 1.6); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + time * .1; line(E, x + Math.cos(a) * (R - 7), y + Math.sin(a) * (R - 7), x + Math.cos(a) * (R + 5), y + Math.sin(a) * (R + 5), '#9fe8ff', 1.8); } }
+      if (g.weapons.field && rank(g, 'aegis')) { const R = weaponStats(g, 'field').radius * stats(g).area; for (let i = 0; i < 6; i++) { const u = (i / 6 + time * .03) % 1; ring(x, y, R, '#ffd9ff', 2, u, u + .11, 1, .75); ring(x, y, R + 4, '#bd94f5', 1, u + .02, u + .09, 1, .5); } }
       if ((r = rank(g, 'gravitywell'))) { let n = 0; for (const q of g.shards) { if (q.pulled || n > 24) continue; const u = X(q.x), v = Y(q.y); if (u < 0 || v < 0 || u > W || v > H) continue; n++; ring(u, v, 6 + (1 - (time * .8 + q.x) % 1) * 12, '#5fb8ff', 1, 0, 1, 1, .5); } }
     },
     over(g, dt, time, W, H, moving) {

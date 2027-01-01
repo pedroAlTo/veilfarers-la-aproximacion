@@ -63,8 +63,21 @@ export const hang = g => { if (g.talk && !g.talk.stop) end(g, true); };
 // A line in the language of the game, with the names in their place. What is kept (`S.log`, `S.heard`) is the line as it was written, so that it can be read in any language and the Devourer says the very same words.
 // `me` and `box` choose between the forms of a sentence: whether the player is Kai or Juno, and who signed as captain.
 export const words = (S, t) => tr(t, { K: S.names.hero, J: S.names.heroine, ME: S.names[S.me], BEST: tr(S.best || ''), showers: S.fuel ?? 0, OTHER: S.names[other(S.me)], me: S.me, box: S.flags.box, min: lead(S), times: S.deaths + 1 });
+// A talk that has begun is not heard again by whoever is killed: `S.begun` is the ones of this life, with what was answered in each, and `S.over` those of the lives before.
+// The next time it goes by at once, with all that it changes, up to a question that nobody had answered yet. What is said on waking up again (`again`) is always said.
+const opening = list => { for (const l of list) { const q = Array.isArray(l) ? l : l.lines && opening(l.lines); if (q) return q; } return null; };
+export const tag = scene => { const l = !scene.chat && !scene.again && opening(scene.lines); return l ? `${l[0]}:${l[2].slice(0, 60)}:${scene.lines.length}` : ''; };
+function heardBefore(g, T, answers) {
+  const S = g.tale, own = [...answers]; while (T.left.length) {
+    const l = T.left.shift(); if (Array.isArray(l)) { const [w, mood, raw] = l, who = w === 'me' ? S.me : w === 'other' ? other(S.me) : w === 'friend' ? friend(S) : w; jot(g, who, mood, raw, +(who !== 'note' && !S.has(who))); if (mood) S.heard.push([who, mood, raw]); continue; }
+    if (l.when && !l.when(S)) continue; l.act?.(S); if (l.lines) T.left.unshift(...l.lines); if (l.gap) hushed(T, 'gap'); if (l.off) hushed(T, 'cut'); if (l.thud) hushed(T, 'thud'); if (!l.ask && !l.ring) continue;
+    if (!own.length) { T.left.unshift(l.ask ? { ask: l.ask } : { ring: l.ring, mine: l.mine }); return false; } const a = own.shift(); if (l.ring) { S.flags[l.ring] = !!a; continue; }
+    const o = l.ask(S)[a]; if (!o) continue; jot(g, S.me, o.say ? o.mood : 'neutral', o.say || '…', 2); o.act?.(S); T.left.unshift(...(o.lines || []));
+  } while (S.heard.length > 60) S.heard.shift(); return true;
+}
 function begin(g) {
-  const { scene, then } = g.talks.shift(), T = g.talk = { stop: !!scene.stop, dim: !!scene.dim, chat: !!scene.chat, left: [...scene.lines], then, line: null, ask: null, ring: null, t: 0, life: 0 };
+  const { scene, then } = g.talks.shift(), S = g.tale, id = tag(scene), was = id && S.over?.[id], T = g.talk = { stop: !!scene.stop, dim: !!scene.dim, chat: !!scene.chat, left: [...scene.lines], then, line: null, ask: null, ring: null, t: 0, life: 0 };
+  if (id) { T.said = (S.begun ||= {})[id] = was ? [...was] : []; if (was && heardBefore(g, T, was)) { g.talk = null; g.fold = true; g.breath = .05; then?.(); S.wait = Math.min(S.wait, .3); return; } }
   if (T.stop) g.state = 'talk'; emit(g, 'visor', { stop: T.stop, chat: T.chat }); next(g);
 }
 function end(g, cut) {
@@ -98,18 +111,18 @@ export function reel(S, scene) {
 }
 // The run may be waiting for it, so whoever draws it calls this too.
 export function stepTalk(g, dt) {
-  const T = g.talk; if (!T || T.ask) return; if (T.ring) { if (sound(g, T.ring, dt)) { g.tale.flags[T.ring.id] = false; T.ring = null; next(g); } return; }
+  const T = g.talk; if (!T || T.ask) return; if (T.ring) { if (sound(g, T.ring, dt)) { T.said?.push(0); g.tale.flags[T.ring.id] = false; T.ring = null; next(g); } return; }
   T.t += dt; if (T.t > T.life && (!T.line || !T.stop)) next(g);
 }
 // A call: it rings for twenty seconds, and stops. True when nobody has answered. One that the player may make (`mine`) does not ring: it waits as long, and that is all.
 function sound(g, r, dt) { r.t += dt; if (r.t >= RING.life) return true; if (!r.mine && r.t >= r.next) { r.next += RING.every; emit(g, 'ring'); } return false; }
-export function ring(g, who, then) { g.ring = { who, t: 0, next: 0, then }; }
-const pickUp = (g, yes) => { const r = g.ring; g.ring = null; if (yes) emit(g, 'pickup'); else page(g).l.push([r.who, '', '', 1]); r.then(yes); };
+export function ring(g, who, then) { const was = g.tale.over?.['ring:' + who]; if (was) { (g.tale.begun ||= {})['ring:' + who] = was; then(!!was[0]); return; } g.ring = { who, t: 0, next: 0, then }; }
+const pickUp = (g, yes) => { const r = g.ring; g.ring = null; (g.tale.begun ||= {})['ring:' + r.who] = [+yes]; if (yes) emit(g, 'pickup'); else page(g).l.push([r.who, '', '', 1]); r.then(yes); };
 // The button of the visor: it answers, chooses or goes on. True when there was something to do.
 export function press(g, i = 0) {
   const T = g.talk; if (g.ring) { pickUp(g, true); return true; } if (!T) return false;
-  if (T.ring) { emit(g, 'pickup'); g.tale.flags[T.ring.id] = true; T.ring = null; next(g); return true; }
-  if (T.ask) { const o = T.ask[i]; if (!o) return false; if (!o.say) jot(g, g.tale.me, 'neutral', '…', 2); o.act?.(g.tale); T.left.unshift(...(o.say ? [[g.tale.me, o.mood, o.raw, true]] : []), ...(o.lines || [])); next(g); return true; }
+  if (T.ring) { emit(g, 'pickup'); T.said?.push(1); g.tale.flags[T.ring.id] = true; T.ring = null; next(g); return true; }
+  if (T.ask) { const o = T.ask[i]; if (!o) return false; T.said?.push(i); if (!o.say) jot(g, g.tale.me, 'neutral', '…', 2); o.act?.(g.tale); T.left.unshift(...(o.say ? [[g.tale.me, o.mood, o.raw, true]] : []), ...(o.lines || [])); next(g); return true; }
   if (T.line) { next(g); return true; } return false;
 }
 
@@ -122,15 +135,18 @@ export const doorway = (g, to, y, more = {}) => g.portals.push({ to, ...more.cha
 export function stepDone(g, x, y, n = g.beacons[g.here] + 1) { const whole = n > g.beacons[g.here] + 1; mint(g, whole ? TOKENS.mission : TOKENS.step, x, y); bank(g, whole ? CORES.mission : CORES.step, x, y); g.beacons[g.here] = Math.min(3, n); g.credits += 5; g.tale.earned = (g.tale.earned || 0) + 5; emit(g, 'beacon', { x, y, count: n, mission: 'story' }); }
 // A region has just been reached, by a portal of the story (`o`: which chapter it opens, and by which of its two ways), or the run starts there.
 export function land(g, leg, o) {
-  const S = g.tale; Object.assign(g, { talks: [], talk: null, ring: null, breath: .4, hold: true, hush: 1, still: false, aim: null, goal: '', places: {}, slain: true, chat: null, peace: false }); g.round[leg] = 1; g.missions[leg] = null; S.paid = 0; S.path.length = Math.min(S.path.length, leg + (o ? 0 : 1)); if (o) S.path.push(STAGES[o.to].id + (o.theme ? ':' + o.theme : ''));
+  const S = g.tale; Object.assign(g, { talks: [], talk: null, ring: null, breath: .4, hold: true, hush: 1, still: false, sheathed: false, aim: null, goal: '', count: null, places: {}, slain: true, chat: null, peace: false }); g.round[leg] = 1; g.missions[leg] = null; S.paid = 0; S.path.length = Math.min(S.path.length, leg + (o ? 0 : 1)); if (o) S.path.push(STAGES[o.to].id + (o.theme ? ':' + o.theme : ''));
+  if (o) { S.begun = {}; S.over = {}; }
   if (o?.door) { S.flags.door = o.door; S.flags.stays = o.door === 'silent' ? S.me : other(S.me); S.flags.mine = o.door === 'silent'; } if (o?.chap) { S.chapter = o.chap; S.zone = o.zone || ''; if (!o.zone) S.ways[o.chap] = o.way || 'A'; if (o.chap === 2) S.route = STAGES[o.to].id; else { if (o.zone === 'L') S.detour = { at: S.at, lit: g.beacons[leg - 1] }; S.at = o.back ? S.detour.at : ''; S.part = 0; S.opening = !o.zone && !o.back; } } if (home(g, leg).lane) enterLane(g); firstLook(g);
   if (leg === 1) { one.inside(g, S); return; } S.said = false; chapter(S).enter(g, S); if (o?.back) { g.beacons[leg] = S.detour.lit; S.flags.throat = true; S.flags.lead = (S.flags.lead || 0) + AHEAD; g.doom += AHEAD * 60; keep(g); } if (!home(g, leg).lane && !g.peace) setPosts(g);
 }
+// A call lasts what it lasts, and it is seen.
+const calling = g => { const r = g.ring || g.talk?.ring; if (r) g.count = { label: tr('The call ends'), left: Math.max(0, RING.life - r.t), runs: true }; };
 export function stepTale(g, dt) {
   if (g.state !== 'play') return; const S = g.tale;
   if (g.ring && sound(g, g.ring, dt)) pickUp(g, false);
   if (g.talk) { if (g.talk.chat && boss(g)) end(g, true); else stepTalk(g, dt); } else if (g.talks.length && !g.ring && (g.breath -= dt) <= 0) begin(g);
-  if (g.state !== 'play') return; S.min = Math.min(S.cap, S.min + dt * (S.pace || 1 / 11)); S.wait = Math.max(0, S.wait - dt); g.noise = 1; chapter(S).step(g, S, dt); stepPosts(g); turnLeaf(g, dt);
+  if (g.state !== 'play') return; S.min = Math.min(S.cap, S.min + dt * (S.pace || 1 / 11)); S.wait = Math.max(0, S.wait - dt); g.noise = 1; g.count = null; chapter(S).step(g, S, dt); calling(g); stepPosts(g); turnLeaf(g, dt);
   // While somebody speaks, fewer come.
   g.hush = g.still ? 0 : g.talk && !g.talk.chat || g.ring ? .4 : g.noise; if (g.state === 'play') stepChatter(g, dt);
 }

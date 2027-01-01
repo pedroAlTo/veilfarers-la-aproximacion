@@ -26,19 +26,21 @@ export const two = {
     if (S.at === 'fly') { S.wait = 6; return; }
     S.at = 'debt'; say(g, TWO.debt, () => { S.at = 'fly'; S.wait = A ? 2.5 : 9; S.flags.said = false; keep(g); });
   },
-  back(g, S) { const extra = S.aboard.filter(w => 'back' + w in TWO), n = (S.deaths - 1) % (3 + extra.length); say(g, TWO[n < 3 ? 'back' + (n + 1) : 'back' + extra[n - 3]]); },
+  back(g, S) { const extra = S.aboard.filter(w => 'back' + w in TWO), n = (S.deaths - 1) % (3 + extra.length); say(g, { ...TWO[n < 3 ? 'back' + (n + 1) : 'back' + extra[n - 3]], again: true }); },
   step(g, S, dt) {
     const A = S.route === 'belt', { sleepers: q, lamp: L, hulls, launch } = g.places, idle = rested(g), to = (o, goal) => { g.aim = { x: o.x, y: o.y, kind: 'story' }; g.goal = goal; }; g.aim = null; g.goal = ''; L.t += dt;
     if (S.at === 'fly' || S.at === 'waking') {
       if (!S.flags.said && !S.wait && idle) { S.flags.said = true; say(g, A ? TWO.rocks : TWO.corvane); }
       else if (S.flags.said && !S.flags.hulls && idle && hulls.some(h => away(g, h) < 260)) { S.flags.hulls = true; say(g, TWO.hulls); }
-      const d = away(g, q); to(q, tr('Follow the beacon')); if (S.at === 'fly' && d < 400 && idle) { S.at = 'waking'; S.flags.said = true; say(g, TWO.found); }
+      const d = away(g, q); to(q, tr('Find those who sleep: follow the beacon')); if (S.at === 'fly' && d < 400 && idle) { S.at = 'waking'; S.flags.said = true; say(g, TWO.found); }
       // Fourteen takes its time, and the noise brings everyone.
-      if (S.at === 'waking') { q.near = d < WAKING.reach; if (q.near) { q.charge = Math.min(1, q.charge + dt / WAKING.time); g.noise = WAKING.noise; } g.goal = q.charge ? tr('Waking them {n}%', { n: Math.floor(q.charge * 100) }) : tr('Stay close to them'); if (q.charge >= 1 && idle) { q.open = true; q.near = false; stepDone(g, q.x, q.y, 1); S.at = 'awake'; say(g, TWO.awake, () => { S.at = 'day'; S.wait = 6; }); } }
+      if (S.at === 'waking') { q.near = d < WAKING.reach; if (q.near) { q.charge = Math.min(1, q.charge + dt / WAKING.time); g.noise = WAKING.noise; } g.goal = tr('Stay beside them until they wake'); g.count = { label: tr('Waking them'), left: (1 - q.charge) * WAKING.time, runs: q.near }; if (q.charge >= 1 && idle) { q.open = true; q.near = false; stepDone(g, q.x, q.y, 1); S.at = 'awake'; say(g, TWO.awake, () => { S.at = 'day'; S.wait = 6; }); } }
     } else if (S.at === 'day' || S.at === 'crate') {
-      to(L, tr('Follow the light')); if (away(g, L) < BEACON.reach + 160) S.wait = Math.min(S.wait, .3); if (!S.wait && idle) { const day = S.at === 'day'; S.at = 'said'; say(g, day ? TWO.day : TWO.crate, () => { S.at = day ? 'crate' : 'lamp'; S.wait = day ? 9 : 0; }); }
-    } else if (S.at === 'said') to(L, tr('Follow the light')); else if (S.at === 'lamp') this.lamp(g, S, dt, L, idle, to);
+      to(L, tr('Go to the great light of the frozen ships')); if (away(g, L) < BEACON.reach + 160) S.wait = Math.min(S.wait, .3); if (!S.wait && idle) { const day = S.at === 'day'; S.at = 'said'; say(g, day ? TWO.day : TWO.crate, () => { S.at = day ? 'crate' : 'lamp'; S.wait = day ? 9 : 0; }); }
+    } else if (S.at === 'said') to(L, tr('Go to the great light of the frozen ships')); else if (S.at === 'lamp') this.lamp(g, S, dt, L, idle, to);
+    else if (S.at === 'awake' || S.at === 'result') g.goal = S.at === 'awake' ? tr('Go to the great light of the frozen ships') : tr(A ? 'A launch is coming: let it reach you' : 'Somebody is about to call: hold on');
     else if (S.at === 'deal') {
+      g.goal = tr(A ? 'A launch is coming: let it reach you' : 'Somebody is about to call: hold on'); if (S.wait) g.count = { label: tr(A ? 'The launch' : 'Next call'), left: S.wait, runs: true }; else if (launch) to(launch, g.goal);
       if (A && !launch && S.wait < 3) { const p = g.player, [x, y] = edge(g, 'crate') || [p.x + p.dir * g.view.w, p.y]; g.places.launch = { x, y, dir: Math.sign(p.x - x) || 1, t: 0, pod: true }; }
       if (!S.wait && idle && (!launch || away(g, launch) < 170)) { S.at = 'dealing'; say(g, TWO.deal, () => { S.at = 'arena'; g.beacons[2] = 3; emit(g, 'beacon', { x: g.player.x, y: g.player.y, count: 3, mission: 'story' }); if (g.places.launch) Object.assign(g.places.launch, { leaving: true, pod: S.flags.deal === 'silence' }); }); }
     } else if (S.at === 'arena') { g.goal = tr('Go to the end of the region'); if (inside(g) && idle) { S.at = 'before'; say(g, TWO.before, () => { S.at = 'ready'; }); } }
@@ -51,7 +53,8 @@ export const two = {
   },
   // It is decided flying: the ship shoots at it, or goes past.
   lamp(g, S, dt, L, idle, to) {
-    const d = away(g, L), p = g.player; to(L, tr('Follow the light')); if (!S.flags.heardLamp) { if (d < BEACON.reach && idle) { S.flags.heardLamp = true; say(g, TWO.lamp); } return; }
+    const d = away(g, L), p = g.player; to(L, tr('Go to the great light of the frozen ships')); if (!S.flags.heardLamp) { if (d < BEACON.reach && idle) { S.flags.heardLamp = true; say(g, TWO.lamp); } return; }
+    g.goal = tr('Shoot the light to put it out, or fly away and leave it on'); if (L.hurt) g.count = { label: tr('Keep firing'), left: BEACON.need - L.hurt, runs: L.sore > 0 };
     if (d < BEACON.near) L.met = true; L.voice += dt; if (idle && d < BEACON.far && L.voice > 11) { L.voice = 0; say(g, { chat: true, lines: [TWO.lamp.lines[0]] }); }
     const hit = !g.talk && (g.shots.some(q => Math.hypot(q.x - L.x, q.y - L.y) < BEACON.r) || g.beams.some(b => { const dir = p.dir * (b.back || 1), e = (L.x - p.x) * dir; return e > 0 && e < b.len + BEACON.r && Math.abs(L.y - p.y) < BEACON.r + b.width / 2; }));
     if (hit) for (const q of g.shots) if (Math.hypot(q.x - L.x, q.y - L.y) < BEACON.r * .7) { q.gone = true; emit(g, 'spark', { x: q.x, y: q.y }); } if (hit) L.sore = .3; L.sore = Math.max(0, (L.sore || 0) - dt); L.hurt = L.sore ? L.hurt + dt : Math.max(0, L.hurt - dt * .5);

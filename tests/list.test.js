@@ -14,7 +14,7 @@ test('todo lo que hay en el kit está en el juego con el mismo nombre, las misma
   for (const n of m.all()) assert.ok(game.has(n.id), `${n.id} ${n.name} is only in the kit`);
 });
 test('las ideas del kit son posibles: piezas que existen, sin parejas ni nombres repetidos, y caben en la nave', () => {
-  const m = window.createModel(window), all = m.all(), { weapons, modules, one, two, three } = window.IDEAS; assert.deepEqual([weapons, modules, one, two, three].map(l => l.length), [21, 20, 22, 10, 10]);
+  const m = window.createModel(window), all = m.all(), { weapons, modules, one, two, three } = window.IDEAS; assert.deepEqual([weapons, modules, one, two, three].map(l => l.length), [21, 20, 23, 10, 10]);
   assert.equal(new Set(all.map(n => n.name)).size, all.length); assert.equal(new Set(all.map(n => n.id)).size, all.length);
   for (const n of all) { assert.ok(n.icon >= 1 && n.icon <= 200 && n.what && n.ranks.length === 5, n.id); if (!n.of) continue; assert.equal(m.parts(n.id).length, 2, n.id); assert.equal(m.twin(...n.of, n.id), undefined, `${n.id} repeats a pair`); const r = m.room(n.id); assert.ok(r.weapons <= WEAPON_SLOTS && r.modules <= 6, `${n.id} ${JSON.stringify(r)}`); }
   for (const [list, t] of [[one, 1], [two, 2], [three, 3]]) for (const [id] of list) assert.equal(m.tier(id), t, id);

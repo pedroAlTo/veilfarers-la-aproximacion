@@ -47,6 +47,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   "flare": [["boom",0.26,1.6,0.8,0.1],["thruster",0.2,1.8,0.3]],
   "nova": [["boom",0.7,0.8],["thruster",0.4,0.7,1.2],["maximize_005",0.2,0.6]],
   "block": [["close_001",0.09,0.8,0,0.15]],
+  "veiled": [["close_001",0.06,1.5,0,0.2]],
   "shield": [["glass_001",0.3,0.6],["minimize_005",0.2,0.8]],
   "recharge": [["maximize_007",0.16]],
   "hull": [["error_007",0.4,0.7],["error_006",0.3,0.6]],
@@ -291,6 +292,42 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   const GROUPS = { places: PLACES, currents: CURRENTS, duels: DUELS }, WAS = { MENU: exports.MENU, CREDITS_KAI: exports.CREDITS_KAI, CREDITS_JUNO: exports.CREDITS_JUNO, INTERLUDE: exports.INTERLUDE, HUNT: exports.HUNT, CLOCK: exports.CLOCK }; for (const g in GROUPS) for (const k in GROUPS[g]) WAS[`${g}/${k}`] = GROUPS[g][k];
   function retune(more = {}) { const now = { ...WAS, ...more }; exports.MENU = now.MENU; exports.CREDITS_KAI = now.CREDITS_KAI; exports.CREDITS_JUNO = now.CREDITS_JUNO; exports.INTERLUDE = now.INTERLUDE; exports.HUNT = now.HUNT; exports.CLOCK = now.CLOCK; for (const g in GROUPS) for (const k in GROUPS[g]) GROUPS[g][k] = now[`${g}/${k}`]; }
 
+  // The regions, in no order: which ones follow each other is in routes.js. To add one, write it at the end of the list.
+  //   `at`: steps of the run where a portal may lead to it (0 is the first region). Without it, only a secret way does.
+  //   `crowd` and the strength of its boss depend on the step, not on the region (routes.js).
+  //   `mix`: who lives there: [weight, threat from which it appears]. `rush`: who comes in a swarm.
+  //   `guns`: what waits on floors, on ceilings, floating, and what explodes. `beam`: colour of its lasers.
+  //   `stuff`: material (0 steel, 1 rock, 2 rusty wreck, 3 Veil crystal, 4 living flesh, 5 ice, 6 lava rock, 7 moss, 8 marble, 9 hive,
+  //   10 data, 11 reef). `passages`: some of its rocks are winding passages (passages.js). `built`: made of rooms, not of caves.
+  //   `wrecks`: how many of its structures are wrecks. `float`: scenery adrift. `veil`: creatures, not machines.
+  //   `hides`: what one of its secret walls always leads to (burrows.js). `tunnel`: a secret room that is a single long way (throat.js). `late`: seconds until something comes to throw the ship out of a secret room, if it is not the usual.
+  //   `sky`: which of the first four lends its events. `room`: a secret room, with what is in it: [what, columns, rows] from its centre (and who, if it sleeps there).
+  //   How it looks (sky, colours, what is far away) is in src/draw/places.js.
+  const STAGES = [
+    { id: 'threshold', at: [0], name: 'Threshold Station', text: 'The locks are rigged with lasers. Pass when they go dark.', stuff: 0, built: true, sky: 0, float: ['debris'], rush: 'blade', beam: 'red', boss: ['bastion', 'kryx'], elites: ['walker', 'gunner', 'mid01', 'mid02'], guns: ['flak', 'laserturret', 'emp', 'barrel'], mix: { scout: [6, 0], redeye: [1.8, 1], fork: [1.6, 2], rampart: [.7, 4], blade: [1.2, 0], ironclad: [.32, 2], wasp: [1.1, 3], layer: [.36, 3], dart: [.72, 4], disk: [.9, 5], stalker: [.54, 6], barrier: [.45, 7] } },
+    { id: 'belt', at: [1], name: 'Asteroid Belt', text: 'A rock canyon splits the belt in two.', stuff: 1, sky: 1, float: ['rockbig', 'rockmid', 'rockmid'], large: ['dishrock', 'drillrock', 'gemmine'], rush: 'dart', beam: 'gold', boss: ['quebranta', 'goliath'], elites: ['dread', 'walker', 'mid03', 'mid04'], guns: [['rail', 'artillery'], 'laserturret', 'emp', 'barrel'], mix: { scout: [4, 0], crusher: [2.6, 0], auger: [1.6, 0], quarry: [.8, 0], wasp: [1.1, 0], rock: [1.4, 0], dart: [1.1, 0], ironclad: [.54, 0], boulder: [.23, 0], disk: [.72, 0], mechabug: [.99, 4], sentry: [.45, 4], layer: [.27, 4], bomber: [.36, 5], skimmer: [.59, 5], strike: [.59, 7] } },
+    { id: 'eater', at: [2], hides: 'throat', name: 'Inside the Star-Eater', text: 'The walls breathe. The acid rises in bursts.', stuff: 4, sky: 2, wrecks: .42, alive: true, heart: true, veil: true, float: ['cellgold', 'cellviolet', 'bone1', 'bone2', 'bone3', 'isle', 'isle2'], rush: 'parasite', beam: 'acid', boss: ['sistole', 'titan', 'titan', 'kraken'], elites: ['behemoth', 'brooder', 'mid05', 'mid06'], guns: ['cannon', 'bioturret', 'spike', 'sac'], mix: { swarmer: [6, 0], rasp: [3.4, 0], bonemaw: [2, 0], hatchery: [.8, 0], virus: [1.4, 0], parasite: [1.2, 0], finned: [1.1, 5], beetle: [.72, 0], mosquito: [.72, 5], carapace: [.32, 6], reaper: [.54, 6], spikeball: [.27, 0], weaver: [.45, 7], carrier: [.36, 8] } },
+    { id: 'storm', at: [3], name: 'Veil Storm', text: 'The crystal discharges. Something huge moves inside.', stuff: 3, sky: 3, wall: 0, veil: true, float: ['gemrock', 'islemid', 'islebig', 'gemfloat'], large: ['ruinisle'], rush: 'parasite', beam: 'rose', boss: ['vespera', 'sentinel'], elites: ['frigate', 'cruiser', 'leviathan', 'golem', 'mid07', 'mid08'], guns: [['cannon', 'pillarlaser'], 'bioturret', 'crystalmine', 'sac'], mix: { swarmer: [5, 0], shardling: [3, 0], iris: [2, 0], geode: [1, 0], finned: [1.8, 0], brood: [1.4, 0], parasite: [1.1, 0], spinner2: [.9, 0], fang: [.45, 0], xiphos: [.63, 0], reaper: [.63, 0], krill: [.36, 0], weaver: [.45, 9], carrier: [.45, 9], plasma: [.72, 10] } },
+    { id: 'graveyard', at: [1], name: 'Ship Graveyard', text: 'Hundreds of hulls, and something that builds with them.', stuff: 2, sky: 0, wrecks: .78, float: ['debris', 'debris', 'debris', 'rockmid', 'cube'], rush: 'blade', beam: 'gold', boss: ['almirante', 'colossus'], elites: ['walker', 'dread', 'gunner', 'mid23', 'mid24'], guns: [['flak', 'rail'], 'laserturret', 'emp', 'barrel'], mix: { blade: [4, 0], mauler: [3, 0], hook: [2, 0], mutiny: [.8, 0], scout: [1.4, 0], disk: [1.1, 0], mechabug: [1.1, 0], ironclad: [.54, 0], layer: [.41, 0], boulder: [.18, 0], barrier: [.5, 4], stalker: [.59, 4], bomber: [.45, 5], sentry: [.45, 5] } },
+    { id: 'hollow', at: [2], name: 'Crystal Hollow', text: 'The crystal hears you. It answers with light.', stuff: 5, sky: 3, veil: true, float: ['islemid', 'gemfloat', 'gemfloat', 'islebig', 'gemrock'], rush: 'parasite', beam: 'rose', boss: ['boreal', 'quartz'], elites: ['golem', 'leviathan', 'mid09', 'mid10'], guns: [['pillarlaser', 'cannon'], 'bioturret', 'crystalmine', 'sac'], mix: { brood: [5, 0], shears: [3, 0], glider: [2.2, 0], iceberg: [.9, 0], spinner2: [1.2, 0], hunter: [.72, 0], fang: [.63, 0], mosquito: [.63, 5], xiphos: [.54, 5], krill: [.32, 6], beetle: [.54, 0], plasma: [.41, 8], parasite: [1.2, 0] } },
+    { id: 'forge', at: [3], name: 'Precursor Forge', text: 'The machines never stopped. They have orders about you.', stuff: 6, built: true, sky: 1, wrecks: .12, float: ['debris', 'cube', 'debris'], rush: 'dart', beam: 'red', boss: ['caldera', 'engine'], elites: ['walker', 'dread', 'mid11', 'mid12'], guns: [['rail', 'artillery'], 'laserturret', 'emp', 'barrel'], mix: { blade: [4, 0], saw: [3, 0], kiln: [1.4, 0], smelter: [1, 0], disk: [1.5, 0], mechabug: [1.5, 0], wasp: [1.4, 0], stalker: [.63, 0], sentry: [.59, 0], skimmer: [.68, 0], strike: [.63, 0], barrier: [.54, 0], bomber: [.45, 9] } },
+    // The secret region: the way in opens where the Devourer falls. After that, a portal of the depths may lead to it.
+    { id: 'maw', needs: 'devourer', name: 'The Maw', text: 'It ate a whole world once. You are inside what is left.', stuff: 4, sky: 2, wrecks: .3, alive: true, veil: true, float: ['cellviolet', 'bone1', 'bone2', 'bone3', 'isle2'], rush: 'parasite', beam: 'acid', boss: 'heart', elites: ['behemoth', 'brooder', 'leviathan', 'mid05', 'mid06'], guns: ['cannon', 'bioturret', 'spike', 'sac'], mix: { swarmer: [5, 0], rasp: [3, 0], bonemaw: [2.4, 0], hatchery: [1, 0], parasite: [1.4, 0], finned: [1.4, 0], virus: [.9, 0], reaper: [.9, 0], xiphos: [.72, 0], mosquito: [.9, 0], carapace: [.36, 0], weaver: [.54, 0], carrier: [.54, 0], plasma: [.63, 0], spikeball: [.27, 0] } },
+    { id: 'vault', name: 'Precursor Vault', text: 'It is on no chart. Its keepers are asleep.', stuff: 10, built: true, sky: 0, float: ['cube', 'debris'], beam: 'red', elites: ['walker', 'dread'], room: [['relic', 0, 0], ['chest', -4, 0], ['chest', 4, 0], ['guard', -16, -6], ['guard', 18, 6], ['sleeper', -17, 7, 'checksum'], ['sleeper', -12, 9, 'checksum'], ['sleeper', 14, -8, 'vector'], ['sleeper', 22, -5, 'vector'], ['sleeper', 28, 0, 'stack']] },
+    { id: 'hour', name: 'The Frozen Hour', text: 'Everything here has already happened. Take what was left.', stuff: 8, sky: 3, veil: true, float: [], beam: 'rose', elites: ['golem'], room: [['jewel', 0, 0], ['core', -4, 0], ['core', 4, 0], ['guard', 19, 0], ['sleeper', -17, -7, 'horus'], ['sleeper', -17, 7, 'horus'], ['sleeper', 13, -9, 'umbra'], ['sleeper', 13, 9, 'umbra'], ['sleeper', 29, 0, 'ziggurat']] },
+    { id: 'cradle', name: 'The Shed Skin', text: 'Something huge grew here, and left. It will be back.', stuff: 9, sky: 2, alive: true, veil: true, float: ['bone1', 'bone2', 'bone3'], beam: 'acid', elites: ['brooder', 'behemoth'], room: [['scale', 0, 0], ['chest', -4, 0], ['core', 4, 0], ['guard', -16, 6], ['guard', 18, -6]] },
+    // Last in the list so that the numbers of the others, which saved games use, stay the same.
+    { id: 'garden', at: [1], name: 'Orbital Garden', text: 'Nobody has pruned it in four hundred years. It has grown teeth.', stuff: 7, sky: 1, passages: true, float: [], rush: 'parasite', beam: 'acid', boss: ['dionea', 'goliath', 'colossus'], elites: ['behemoth', 'brooder', 'mid13', 'mid14'], guns: ['cannon', 'bioturret', 'spike', 'sac'], mix: { swarmer: [4, 0], briar: [4, 0], flytrap: [2.8, 0], orchard: [1, 0], beetle: [2, 0], finned: [2, 0], mosquito: [1.4, 3] } },
+    { id: 'hive', at: [2], name: 'Amber Hive', text: 'Every cell holds a sleeper. You are making noise.', stuff: 9, sky: 2, passages: true, alive: true, veil: true, float: ['bone3'], rush: 'parasite', beam: 'gold', boss: ['vespa', 'titan', 'kraken'], elites: ['brooder', 'behemoth', 'mid17', 'mid18'], guns: ['cannon', 'bioturret', 'spike', 'sac'], mix: { swarmer: [5, 0], lancet: [3.2, 0], sickle: [2.2, 0], horn: [.9, 0], parasite: [1.4, 0], beetle: [1.1, 0], virus: [.9, 0], brood: [.9, 0], mosquito: [.9, 4], finned: [.72, 5], carapace: [.41, 5], hunter: [.54, 5], spikeball: [.23, 0], reaper: [.5, 6], carrier: [.41, 7], weaver: [.36, 8] } },
+    { id: 'reef', at: [3], name: 'Abyssal Reef', text: 'A sea with no planet around it. Something keeps the lights on.', stuff: 11, sky: 3, passages: true, veil: true, float: ['glowcell'], rush: 'parasite', beam: 'rose', boss: ['fosa', 'kraken', 'sentinel'], elites: ['leviathan', 'behemoth', 'cruiser', 'mid21', 'mid22'], guns: [['cannon', 'pillarlaser'], 'bioturret', 'spike', 'sac'], mix: { finned: [5, 0], urchin: [2.4, 0], lure: [2.2, 0], helix: [1, 0], swarmer: [1.8, 0], krill: [.72, 0], parasite: [1.1, 0], spinner2: [.9, 0], brood: [.9, 0], xiphos: [.72, 0], reaper: [.63, 0], fang: [.45, 0], carapace: [.36, 0], weaver: [.5, 9], carrier: [.45, 9], plasma: [.68, 10] } },
+    { id: 'temple', at: [2], name: 'Eclipse Temple', text: 'They worshipped a sun that is no longer there. It still answers.', stuff: 8, sky: 3, wall: 8, veil: true, float: [], rush: 'parasite', beam: 'gold', boss: ['meridiano', 'quartz', 'sentinel'], elites: ['golem', 'mid15', 'mid16'], guns: ['pillarlaser', 'laserturret', 'crystalmine', 'barrel'], mix: { brood: [5, 0], horus: [3.2, 0], umbra: [1.5, 0], ziggurat: [.7, 0], shardling: [1.8, 0], iris: [1.1, 0], geode: [.4, 5] } },
+    { id: 'datavault', at: [3], name: 'Data Vault', text: 'Everything they knew is stored here. You are being indexed.', stuff: 10, built: true, sky: 0, float: ['cube', 'cube', 'debris'], rush: 'blade', beam: 'rose', boss: ['engine', 'sentinel'], elites: ['walker', 'dread', 'mid19', 'mid20'], guns: [['laserturret', 'rail'], 'laserturret', 'emp', 'barrel'], mix: { blade: [4, 0], checksum: [3.2, 0], vector: [1.4, 0], stack: [.8, 0], disk: [1.6, 0], mechabug: [1.4, 0], wasp: [1.2, 0], stalker: [.68, 0], barrier: [.6, 0], sentry: [.54, 0], skimmer: [.6, 0], strike: [.54, 0] } },
+    // The stage of the old school (lane.js). `lane`: the screen moves on its own. Its map, its enemies and its boss are other than those of a region.
+    { id: 'slipstream', lane: true, name: 'The Slipstream', text: 'The current carries you. Your arsenal sleeps: build another one with badges.', stuff: 1, sky: 1, beam: 'red', boss: 'harvester', mix: Object.fromEntries(['scout', 'dart', 'wasp', 'blade', 'redeye', 'disk', 'ironclad', 'barrier'].map(k => [k, [1, 0]])) },
+    { id: 'throat', name: 'The Long Throat', text: 'It has been holding its breath.', stuff: 4, sky: 2, alive: true, veil: true, float: [], beam: 'acid', elites: [], tunnel: true, late: 150, room: [] },
+  ];
+  const STAGE = Object.fromEntries(STAGES.map((s, i) => [s.id, i]));
+
   // The climb. Every weapon, module and evolution is written with a few steps, and goes up in twice as many levels: the first level is
   // the first step and the last level the last one, so at the top it is worth the same as always and each level on the way gives half as much.
   //   What is counted (shots, jumps, flags) changes when its step is reached; what is measured (damage, reach, seconds) grows with every level.
@@ -345,7 +382,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   // The ranks of an evolution, spread over `top` levels.
   function climbRanks(f, top, words) {
     const old = f.ranks, keys = keysOf(old), ranks = [], say = []; for (let n = 1; n <= top; n++) {
-      const u = stepAt(n, old.length, top), s = Math.floor(u + 1e-9) - 1, r = {}; for (const k of keys) put(r, k, between(k, row(old, k), u)); ranks.push(r); const said = retell(f.say[s], old[s], r); say.push(n > 1 && (say.includes(said) || s >= 5) ? words(ranks[n - 2], r) : said);
+      const u = stepAt(n, old.length, top), s = Math.floor(u + 1e-9) - 1, r = {}; for (const k of keys) put(r, k, between(k, row(old, k), u)); ranks.push(r); const said = retell(f.say[s], old[s], r); say.push(n > 1 && (say.includes(said) || s >= 5 && !f.whole) ? words(ranks[n - 2], r) : said);
     } return { ...f, ranks, say };
   }
 
@@ -459,10 +496,12 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
       levels: [{ count: 1, dmg: 8, cd: .5 }, { count: 2, dmg: 8, cd: .5 }, { count: 2, dmg: 12, cd: .45 }, { count: 3, dmg: 13, cd: .42 }, { count: 4, dmg: 15, cd: .4 }],
       say: ['', '+1 wingman', '+4 damage', '+1 wingman', '+1 wingman, +2 damage'],
       evolution: { name: 'Red Squadron', text: 'Four wingmen that aim on their own and pierce.', count: 4, dmg: 24, cd: .34, pierce: 2, aim: true } },
-    field: { name: 'Veil Field', text: 'Damages whatever comes close.', needs: 'area',
-      levels: [{ radius: 34, dmg: 6, cd: .4 }, { radius: 42, dmg: 7, cd: .4 }, { radius: 44, dmg: 11, cd: .4 }, { radius: 54, dmg: 12, cd: .36 }, { radius: 58, dmg: 17, cd: .34 }],
-      say: ['', 'Wider field', '+4 damage', 'Wider field', '+5 damage'],
-      evolution: { name: 'Veil Tempest', text: 'A huge field that also slows.', radius: 80, dmg: 24, cd: .32, slow: .5 } },
+    // Asked by the author (0.75.0): with each level it hurts more, covers a fifth more of what it covered at first, beats more often and takes more off every shot that hits the ship, up to 70 % (`guard`, in `hurt`).
+    // With the armour it becomes the Aegis of the Veil (data/evolutions.js), that puts shots out at its edge.
+    field: { name: 'Veil Field', text: 'Hurts whatever comes close and weakens the shots that hit you.', needs: 'area',
+      levels: Array.from({ length: 10 }, (_, i) => ({ radius: Math.round(34 * (1 + .2 * i)), dmg: +(6 + 1.6 * i).toFixed(1), cd: +(.4 / (1 + .1 * i)).toFixed(3), guard: +(.07 * (i + 1)).toFixed(2) })),
+      say: Array.from({ length: 10 }, (_, i) => i ? `+20% area, more damage, faster. Shots hurt ${7 * (i + 1)}% less` : ''),
+      evolution: { name: 'Veil Tempest', text: 'A huge field that also slows. Shots hurt 70% less.', radius: 120, dmg: 30, cd: .18, slow: .5, guard: .7 } },
     pearl: { name: 'Pearl', text: 'Circles you, deals damage and stops bullets.', needs: 'shield',
       levels: [{ count: 1, dmg: 14, radius: 36, spin: 3 }, { count: 2, dmg: 14, radius: 36, spin: 3 }, { count: 2, dmg: 22, radius: 40, spin: 3.3 }, { count: 3, dmg: 24, radius: 42, spin: 3.4 }, { count: 4, dmg: 30, radius: 46, spin: 3.6 }],
       say: ['', '+1 pearl', '+8 damage', '+1 pearl', '+1 pearl, +6 damage'],
@@ -523,6 +562,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   // The evolutions that came after the first seven, in their three levels: of two upgrades, of an evolution, and of an evolution of evolutions.
   // Both parts have to be at the top. `evo_` is a weapon that has already evolved. What each one does is in rules/evolutions.js.
   const e = (code, name, a, b, text, cols, say) => ({ code, name, of: [a, b], text, ranks: table(cols), say: say.split('|') });
+  const AEGIS = [40, 50, 60, 68, 76, 83, 89, 94, 97, 99];
   const EVOLUTIONS = {
     // Two weapons, a weapon and a module, or two modules.
     vulcan: e('T2', 'Vulcan Storm', 'turret', 'haste', 'The turret speeds up while nothing hits you.', { most: [.35, .5, .65, .8, 1] }, 'Up to 35% faster|Up to 50% faster|Up to 65% faster|Up to 80% faster|Up to twice as fast'),
@@ -567,6 +607,8 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
     untouchable: e('E18', 'Untouchable', 'flywheel', 'evasion', 'Dodging no longer ends the streak: it feeds it, and leaves an image that explodes.', { gain: [.03, .04, .05, .05, .07], blast: [50, 50, 50, 100, 100], most: [.3, .4, .5, .5, 9] }, '+3% for each dodge|+4% for each dodge|+5% for each dodge|Blast twice as big|+7%, without a limit'),
     secondwind: e('E19', 'Second Wind', 'adrenal', 'medic', 'Below a third of the hull repairs multiply, and you keep the extra damage while you heal.', { gain: [2, 2.5, 2.5, 3, 4], keep: [0, 0, 5, 5, 12] }, 'Repairs ×2|Repairs ×2.5|Keeps the damage 5 s|Repairs ×3|Repairs ×4, keeps the damage 12 s'),
     magazine: e('E20', 'Infinite Magazine', 'extrabarrel', 'recycler', 'Each time a weapon reloads at once, it fires one more projectile for a few seconds.', { life: [3, 4, 4, 5, 6], most: [2, 2, 3, 3, 5] }, '3 s, up to +2|4 s|Up to +3|5 s|6 s, up to +5'),
+    // Asked by the author (0.75.0): the field no longer only weakens the shots, it denies them, up to 99 in a hundred. Its ten ranks are written one by one (`whole`).
+    aegis: { ...e('E21', 'Aegis of the Veil', 'field', 'armour', 'Shots may die at the edge of the field, without touching the ship.', {}, AEGIS.map(n => `${n}% of the shots die`).join('|')), ranks: AEGIS.map(n => ({ odds: n / 100 })), whole: true },
     // Evolutions of evolutions.
     collapse: e('S1', 'Collapsing Star', 'darkmatter', 'megareload', 'Dark bursts grow with every hit. At the end they collapse and explode.', { grow: [.3, .45, .6, .8, 1.1], dmg: [60, 80, 105, 135, 180] }, '60 damage at the end|80 damage, grows more|105 damage, grows more|135 damage, grows more|180 damage, twice as wide'),
     darkmirror: e('S2', 'Dark Mirror', 'darkmatter', 'reflector', 'Each hit you take opens dark bursts on whoever is nearest.', { shots: [1, 2, 3, 4, 5], gain: [1, 1.15, 1.3, 1.5, 1.8] }, '1 burst|2 bursts|3 bursts|4 bursts|5 bursts'),
@@ -730,17 +772,19 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   const LENT = { '13': [2, 19] };
   const midsOf = art => (LENT[art]?.map(n => MIDS[n]) || Object.values(MIDS).filter(s => s.art === art)).map(s => s.id);
 
+  // How fast they rise, all of it together: a quarter slower since 0.75.0, as the author asked.
+  const RATE = .75;
   // Threat: enemies grow stronger with the clock. One level every THREAT seconds.
-  const THREAT = 45, REGION_TIME = 150; // strength that a region adds, in seconds of this clock
+  const THREAT = 45, REGION_TIME = 150 * RATE; // strength that a region adds, in seconds of this clock
   // The regions are mazes and take longer than that: the clock of the enemies goes this much slower than that of the run.
-  const DRAG = .45, STRIDE = 72; // and what each region crossed adds to it
+  const DRAG = .45 * RATE, STRIDE = 72 * RATE; // and what each region crossed adds to it
   const LATE = 1080; // Seconds in a region before the Reaper comes for the ship. After the arrow that helps whoever is lost (rules/guide.js), so that it is of use.
   // By second, and by level of threat. A small ship takes two or three blows from the start. From LONG seconds on their life grows in a straight line, and from level HARD their blows grow half as fast.
   const LONG = 620, HARD = 14, life = t => 2.1 + t / 72 + (t / 128) ** 2;
   // While the shield holds, this part of a blow still reaches the hull. Armour never takes off more than `armour` of a blow.
   const LEAK = .25, PLATED = .65;
   // Late in a run the clock of the enemies runs faster and faster: from second SURGE.from, `k` for each second beyond, squared. A ship that lasts an hour is no longer ahead of them.
-  const SURGE = { from: 900, k: 2.2e-4 };
+  const SURGE = { from: 900, k: 2.2e-4 * RATE };
   const felt = n => n < HARD ? n : HARD + (n - HARD) * .5; // from level HARD each one counts half
   const RISE = { hp: t => t < LONG ? life(t) : life(LONG) * (1 + (t - LONG) / 260), blow: n => 1 + .056 * felt(n), swift: n => 1 + .014 * felt(n), speed: .018, haste: .035, champion: .018, most: .22, boss: .14 };
 
@@ -839,42 +883,6 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
     engine: { hp: 144000, at: 3, r: 88, dmg: 26, speed: 34, xp: 150, boss: 'Celestial Engine', parts: [-50, 10] },
     heart: { hp: 175500, at: 3, r: 84, dmg: 26, speed: 0, xp: 220, boss: 'Heart of the Devourer', parts: [-18, 18], veil: true },
   };
-
-  // The regions, in no order: which ones follow each other is in routes.js. To add one, write it at the end of the list.
-  //   `at`: steps of the run where a portal may lead to it (0 is the first region). Without it, only a secret way does.
-  //   `crowd` and the strength of its boss depend on the step, not on the region (routes.js).
-  //   `mix`: who lives there: [weight, threat from which it appears]. `rush`: who comes in a swarm.
-  //   `guns`: what waits on floors, on ceilings, floating, and what explodes. `beam`: colour of its lasers.
-  //   `stuff`: material (0 steel, 1 rock, 2 rusty wreck, 3 Veil crystal, 4 living flesh, 5 ice, 6 lava rock, 7 moss, 8 marble, 9 hive,
-  //   10 data, 11 reef). `passages`: some of its rocks are winding passages (passages.js). `built`: made of rooms, not of caves.
-  //   `wrecks`: how many of its structures are wrecks. `float`: scenery adrift. `veil`: creatures, not machines.
-  //   `hides`: what one of its secret walls always leads to (burrows.js). `tunnel`: a secret room that is a single long way (throat.js). `late`: seconds until something comes to throw the ship out of a secret room, if it is not the usual.
-  //   `sky`: which of the first four lends its events. `room`: a secret room, with what is in it: [what, columns, rows] from its centre (and who, if it sleeps there).
-  //   How it looks (sky, colours, what is far away) is in src/draw/places.js.
-  const STAGES = [
-    { id: 'threshold', at: [0], name: 'Threshold Station', text: 'The locks are rigged with lasers. Pass when they go dark.', stuff: 0, built: true, sky: 0, float: ['debris'], rush: 'blade', beam: 'red', boss: ['bastion', 'kryx'], elites: ['walker', 'gunner', 'mid01', 'mid02'], guns: ['flak', 'laserturret', 'emp', 'barrel'], mix: { scout: [6, 0], redeye: [1.8, 1], fork: [1.6, 2], rampart: [.7, 4], blade: [1.2, 0], ironclad: [.32, 2], wasp: [1.1, 3], layer: [.36, 3], dart: [.72, 4], disk: [.9, 5], stalker: [.54, 6], barrier: [.45, 7] } },
-    { id: 'belt', at: [1], name: 'Asteroid Belt', text: 'A rock canyon splits the belt in two.', stuff: 1, sky: 1, float: ['rockbig', 'rockmid', 'rockmid'], large: ['dishrock', 'drillrock', 'gemmine'], rush: 'dart', beam: 'gold', boss: ['quebranta', 'goliath'], elites: ['dread', 'walker', 'mid03', 'mid04'], guns: [['rail', 'artillery'], 'laserturret', 'emp', 'barrel'], mix: { scout: [4, 0], crusher: [2.6, 0], auger: [1.6, 0], quarry: [.8, 0], wasp: [1.1, 0], rock: [1.4, 0], dart: [1.1, 0], ironclad: [.54, 0], boulder: [.23, 0], disk: [.72, 0], mechabug: [.99, 4], sentry: [.45, 4], layer: [.27, 4], bomber: [.36, 5], skimmer: [.59, 5], strike: [.59, 7] } },
-    { id: 'eater', at: [2], hides: 'throat', name: 'Inside the Star-Eater', text: 'The walls breathe. The acid rises in bursts.', stuff: 4, sky: 2, wrecks: .42, alive: true, heart: true, veil: true, float: ['cellgold', 'cellviolet', 'bone1', 'bone2', 'bone3', 'isle', 'isle2'], rush: 'parasite', beam: 'acid', boss: ['sistole', 'titan', 'titan', 'kraken'], elites: ['behemoth', 'brooder', 'mid05', 'mid06'], guns: ['cannon', 'bioturret', 'spike', 'sac'], mix: { swarmer: [6, 0], rasp: [3.4, 0], bonemaw: [2, 0], hatchery: [.8, 0], virus: [1.4, 0], parasite: [1.2, 0], finned: [1.1, 5], beetle: [.72, 0], mosquito: [.72, 5], carapace: [.32, 6], reaper: [.54, 6], spikeball: [.27, 0], weaver: [.45, 7], carrier: [.36, 8] } },
-    { id: 'storm', at: [3], name: 'Veil Storm', text: 'The crystal discharges. Something huge moves inside.', stuff: 3, sky: 3, wall: 0, veil: true, float: ['gemrock', 'islemid', 'islebig', 'gemfloat'], large: ['ruinisle'], rush: 'parasite', beam: 'rose', boss: ['vespera', 'sentinel'], elites: ['frigate', 'cruiser', 'leviathan', 'golem', 'mid07', 'mid08'], guns: [['cannon', 'pillarlaser'], 'bioturret', 'crystalmine', 'sac'], mix: { swarmer: [5, 0], shardling: [3, 0], iris: [2, 0], geode: [1, 0], finned: [1.8, 0], brood: [1.4, 0], parasite: [1.1, 0], spinner2: [.9, 0], fang: [.45, 0], xiphos: [.63, 0], reaper: [.63, 0], krill: [.36, 0], weaver: [.45, 9], carrier: [.45, 9], plasma: [.72, 10] } },
-    { id: 'graveyard', at: [1], name: 'Ship Graveyard', text: 'Hundreds of hulls, and something that builds with them.', stuff: 2, sky: 0, wrecks: .78, float: ['debris', 'debris', 'debris', 'rockmid', 'cube'], rush: 'blade', beam: 'gold', boss: ['almirante', 'colossus'], elites: ['walker', 'dread', 'gunner', 'mid23', 'mid24'], guns: [['flak', 'rail'], 'laserturret', 'emp', 'barrel'], mix: { blade: [4, 0], mauler: [3, 0], hook: [2, 0], mutiny: [.8, 0], scout: [1.4, 0], disk: [1.1, 0], mechabug: [1.1, 0], ironclad: [.54, 0], layer: [.41, 0], boulder: [.18, 0], barrier: [.5, 4], stalker: [.59, 4], bomber: [.45, 5], sentry: [.45, 5] } },
-    { id: 'hollow', at: [2], name: 'Crystal Hollow', text: 'The crystal hears you. It answers with light.', stuff: 5, sky: 3, veil: true, float: ['islemid', 'gemfloat', 'gemfloat', 'islebig', 'gemrock'], rush: 'parasite', beam: 'rose', boss: ['boreal', 'quartz'], elites: ['golem', 'leviathan', 'mid09', 'mid10'], guns: [['pillarlaser', 'cannon'], 'bioturret', 'crystalmine', 'sac'], mix: { brood: [5, 0], shears: [3, 0], glider: [2.2, 0], iceberg: [.9, 0], spinner2: [1.2, 0], hunter: [.72, 0], fang: [.63, 0], mosquito: [.63, 5], xiphos: [.54, 5], krill: [.32, 6], beetle: [.54, 0], plasma: [.41, 8], parasite: [1.2, 0] } },
-    { id: 'forge', at: [3], name: 'Precursor Forge', text: 'The machines never stopped. They have orders about you.', stuff: 6, built: true, sky: 1, wrecks: .12, float: ['debris', 'cube', 'debris'], rush: 'dart', beam: 'red', boss: ['caldera', 'engine'], elites: ['walker', 'dread', 'mid11', 'mid12'], guns: [['rail', 'artillery'], 'laserturret', 'emp', 'barrel'], mix: { blade: [4, 0], saw: [3, 0], kiln: [1.4, 0], smelter: [1, 0], disk: [1.5, 0], mechabug: [1.5, 0], wasp: [1.4, 0], stalker: [.63, 0], sentry: [.59, 0], skimmer: [.68, 0], strike: [.63, 0], barrier: [.54, 0], bomber: [.45, 9] } },
-    // The secret region: the way in opens where the Devourer falls. After that, a portal of the depths may lead to it.
-    { id: 'maw', needs: 'devourer', name: 'The Maw', text: 'It ate a whole world once. You are inside what is left.', stuff: 4, sky: 2, wrecks: .3, alive: true, veil: true, float: ['cellviolet', 'bone1', 'bone2', 'bone3', 'isle2'], rush: 'parasite', beam: 'acid', boss: 'heart', elites: ['behemoth', 'brooder', 'leviathan', 'mid05', 'mid06'], guns: ['cannon', 'bioturret', 'spike', 'sac'], mix: { swarmer: [5, 0], rasp: [3, 0], bonemaw: [2.4, 0], hatchery: [1, 0], parasite: [1.4, 0], finned: [1.4, 0], virus: [.9, 0], reaper: [.9, 0], xiphos: [.72, 0], mosquito: [.9, 0], carapace: [.36, 0], weaver: [.54, 0], carrier: [.54, 0], plasma: [.63, 0], spikeball: [.27, 0] } },
-    { id: 'vault', name: 'Precursor Vault', text: 'It is on no chart. Its keepers are asleep.', stuff: 10, built: true, sky: 0, float: ['cube', 'debris'], beam: 'red', elites: ['walker', 'dread'], room: [['relic', 0, 0], ['chest', -4, 0], ['chest', 4, 0], ['guard', -16, -6], ['guard', 18, 6], ['sleeper', -17, 7, 'checksum'], ['sleeper', -12, 9, 'checksum'], ['sleeper', 14, -8, 'vector'], ['sleeper', 22, -5, 'vector'], ['sleeper', 28, 0, 'stack']] },
-    { id: 'hour', name: 'The Frozen Hour', text: 'Everything here has already happened. Take what was left.', stuff: 8, sky: 3, veil: true, float: [], beam: 'rose', elites: ['golem'], room: [['jewel', 0, 0], ['core', -4, 0], ['core', 4, 0], ['guard', 19, 0], ['sleeper', -17, -7, 'horus'], ['sleeper', -17, 7, 'horus'], ['sleeper', 13, -9, 'umbra'], ['sleeper', 13, 9, 'umbra'], ['sleeper', 29, 0, 'ziggurat']] },
-    { id: 'cradle', name: 'The Shed Skin', text: 'Something huge grew here, and left. It will be back.', stuff: 9, sky: 2, alive: true, veil: true, float: ['bone1', 'bone2', 'bone3'], beam: 'acid', elites: ['brooder', 'behemoth'], room: [['scale', 0, 0], ['chest', -4, 0], ['core', 4, 0], ['guard', -16, 6], ['guard', 18, -6]] },
-    // Last in the list so that the numbers of the others, which saved games use, stay the same.
-    { id: 'garden', at: [1], name: 'Orbital Garden', text: 'Nobody has pruned it in four hundred years. It has grown teeth.', stuff: 7, sky: 1, passages: true, float: [], rush: 'parasite', beam: 'acid', boss: ['dionea', 'goliath', 'colossus'], elites: ['behemoth', 'brooder', 'mid13', 'mid14'], guns: ['cannon', 'bioturret', 'spike', 'sac'], mix: { swarmer: [4, 0], briar: [4, 0], flytrap: [2.8, 0], orchard: [1, 0], beetle: [2, 0], finned: [2, 0], mosquito: [1.4, 3] } },
-    { id: 'hive', at: [2], name: 'Amber Hive', text: 'Every cell holds a sleeper. You are making noise.', stuff: 9, sky: 2, passages: true, alive: true, veil: true, float: ['bone3'], rush: 'parasite', beam: 'gold', boss: ['vespa', 'titan', 'kraken'], elites: ['brooder', 'behemoth', 'mid17', 'mid18'], guns: ['cannon', 'bioturret', 'spike', 'sac'], mix: { swarmer: [5, 0], lancet: [3.2, 0], sickle: [2.2, 0], horn: [.9, 0], parasite: [1.4, 0], beetle: [1.1, 0], virus: [.9, 0], brood: [.9, 0], mosquito: [.9, 4], finned: [.72, 5], carapace: [.41, 5], hunter: [.54, 5], spikeball: [.23, 0], reaper: [.5, 6], carrier: [.41, 7], weaver: [.36, 8] } },
-    { id: 'reef', at: [3], name: 'Abyssal Reef', text: 'A sea with no planet around it. Something keeps the lights on.', stuff: 11, sky: 3, passages: true, veil: true, float: ['glowcell'], rush: 'parasite', beam: 'rose', boss: ['fosa', 'kraken', 'sentinel'], elites: ['leviathan', 'behemoth', 'cruiser', 'mid21', 'mid22'], guns: [['cannon', 'pillarlaser'], 'bioturret', 'spike', 'sac'], mix: { finned: [5, 0], urchin: [2.4, 0], lure: [2.2, 0], helix: [1, 0], swarmer: [1.8, 0], krill: [.72, 0], parasite: [1.1, 0], spinner2: [.9, 0], brood: [.9, 0], xiphos: [.72, 0], reaper: [.63, 0], fang: [.45, 0], carapace: [.36, 0], weaver: [.5, 9], carrier: [.45, 9], plasma: [.68, 10] } },
-    { id: 'temple', at: [2], name: 'Eclipse Temple', text: 'They worshipped a sun that is no longer there. It still answers.', stuff: 8, sky: 3, wall: 8, veil: true, float: [], rush: 'parasite', beam: 'gold', boss: ['meridiano', 'quartz', 'sentinel'], elites: ['golem', 'mid15', 'mid16'], guns: ['pillarlaser', 'laserturret', 'crystalmine', 'barrel'], mix: { brood: [5, 0], horus: [3.2, 0], umbra: [1.5, 0], ziggurat: [.7, 0], shardling: [1.8, 0], iris: [1.1, 0], geode: [.4, 5] } },
-    { id: 'datavault', at: [3], name: 'Data Vault', text: 'Everything they knew is stored here. You are being indexed.', stuff: 10, built: true, sky: 0, float: ['cube', 'cube', 'debris'], rush: 'blade', beam: 'rose', boss: ['engine', 'sentinel'], elites: ['walker', 'dread', 'mid19', 'mid20'], guns: [['laserturret', 'rail'], 'laserturret', 'emp', 'barrel'], mix: { blade: [4, 0], checksum: [3.2, 0], vector: [1.4, 0], stack: [.8, 0], disk: [1.6, 0], mechabug: [1.4, 0], wasp: [1.2, 0], stalker: [.68, 0], barrier: [.6, 0], sentry: [.54, 0], skimmer: [.6, 0], strike: [.54, 0] } },
-    // The stage of the old school (lane.js). `lane`: the screen moves on its own. Its map, its enemies and its boss are other than those of a region.
-    { id: 'slipstream', lane: true, name: 'The Slipstream', text: 'The current carries you. Your arsenal sleeps: build another one with badges.', stuff: 1, sky: 1, beam: 'red', boss: 'harvester', mix: Object.fromEntries(['scout', 'dart', 'wasp', 'blade', 'redeye', 'disk', 'ironclad', 'barrier'].map(k => [k, [1, 0]])) },
-    { id: 'throat', name: 'The Long Throat', text: 'It has been holding its breath.', stuff: 4, sky: 2, alive: true, veil: true, float: [], beam: 'acid', elites: [], tunnel: true, late: 150, room: [] },
-  ];
-  const STAGE = Object.fromEntries(STAGES.map((s, i) => [s.id, i]));
 
   // The art direction, in numbers: what each region looks like. The reasons are in docs/direccion-arte/DIRECCION.md, and
   // docs/direccion-arte/index.html changes these values over the game itself. One line for each region.
@@ -2217,7 +2225,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   // How each boss fights. What it can do is in rules/acts.js; what protects it, in rules/weakness.js.
   //   `acts`: its attacks and defences in each phase. Between two of them it fires as always. It never repeats one twice in a row.
   //   `wave`: who answers when it calls, how they come, how many and every how many seconds. While it lives nobody else comes.
-  //   `sleeps`: it waits, switched off, until the ship comes near. `form`: phase in which it changes its body for its second form.
+  //   `sleeps`: it comes in switched off, as far as the middle of its hall, and lights up there. `form`: phase in which it changes its body for its second form.
   const BOSSES = {
     goliath: { last: 'carpet', acts: [['carpet', 'hangar'], ['overload', 'hangar', 'ram'], ['overload', 'ram', 'carpet', 'hangar']], wave: { who: ['escort'], how: 'stream', n: 4, every: 16.9 }, form: 2, name: 'Goliath Unchained' },
     colossus: { acts: [['ram', 'magnet'], ['ram', 'magnet'], ['ram', 'magnet', 'coil']], wave: { who: ['disk', 'barrier'], how: 'wall', n: 3, every: 18.2 } },
@@ -2230,8 +2238,11 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   };
   // Hard but fair: the speed of the ship from which the bosses go at their full pace, on the map and in the Slipstream (a middling ship, as it comes: 108 and 116), and the least pace they are held back to. See rules/tempo.js.
   const FAIR = { map: 100, lane: 110, least: .6 };
+  // How they arrive (rules/entrance.js). `time`: seconds, at least; `v`: units a second, for the ones that come from farther. `wide`, `rig`: half of their length, for the ones of one piece and for the modular ones. `out`: how far out of the screen they start. `ahead`: how far in front of the ship they stop. `before`: how far before the middle of the hall, at most. `wall`: how far from its last wall, at least. `chain`: how far Systole reaches from the wall. `least`: the shortest way in.
+  // `nose`: how much of that half goes in front, for whoever is in the way; `push`: how fast it is taken out of it. `lane`: seconds, at most, in a side-scrolling stage.
+  const ARRIVE = { time: 2.4, v: 240, wide: 220, rig: 260, out: 30, ahead: 345, before: 160, wall: 240, chain: 200, least: 260, nose: 1.1, push: 460, lane: 7 };
   const FIGHT = {
-    enter: 1.4, wake: 2.2, morph: 2.8, near: 330, patience: 6, // seconds, and how near the ship wakes the ones that sleep
+    wake: 2.2, morph: 2.8, // seconds
     rest: [7.3, 6.2, 5.2], most: 12, // seconds between two acts in each phase; called enemies alive at the same time
     // What its great blows take of the hull, through the shields; and the part of its life that brings its next attack before its time.
     maul: { ray: .3, rush: .35}, toll: .16,
@@ -2731,6 +2742,7 @@ define(['exports', './lang'], (function (exports, lang) { 'use strict';
   exports.ARMS_COST = ARMS_COST;
   exports.ARM_TOP = ARM_TOP;
   exports.ARRIVAL = ARRIVAL;
+  exports.ARRIVE = ARRIVE;
   exports.AVENUE = AVENUE;
   exports.BAG = BAG;
   exports.BEFORE = BEFORE;

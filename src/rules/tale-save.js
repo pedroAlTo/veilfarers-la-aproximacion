@@ -16,7 +16,7 @@ export const TOLL = n => 2 ** n;
 const ALL = Object.keys(SHIPS), AGAIN = 6; // seconds before what follows them is on them again
 const GEAR = ['weapons', 'modules', 'evolved', 'fused', 'amps', 'power', 'spent', 'pending'], KEEP = ['level', 'xp', 'credits', 'cores', 'tier', 'time', 'away', 'kills', 'free', 'hope', 'secrets'];
 const FLOWN = ['rerolls', 'extras', 'steps', 'healed', 'dust', 'grit', 'secretTotal', 'revived', 'doom', 'woken', 'slain', 'crateWait', 'eventWait', 'pass', 'stay', 'over', 'fever', 'auto'];
-const TOLD = ['beacons', 'bossOf', 'missions', 'hold', 'want', 'still'], OWN = new Set(['mast', 'clearance']); // what goes with the story, and not with the ship
+const TOLD = ['beacons', 'bossOf', 'missions', 'hold', 'want', 'still', 'sheathed'], OWN = new Set(['mast', 'clearance']); // what goes with the story, and not with the ship
 export const copy = o => JSON.parse(JSON.stringify(o)), some = (g, list) => Object.fromEntries(list.map(k => [k, g[k]]));
 
 // ── The way in ──
@@ -79,9 +79,9 @@ export function toll(g) { const c = g.saved?.check; if (!c || c.leg !== g.here) 
 // It is 14:27 again. Only those who are awake remember, and one of them says so.
 export function again(save, how) { save.tale.deaths++; const g = unpack(save, how); if (g.here !== 1) chapter(g.tale).back(g, g.tale); return g; }
 export function fallBack(g, how) {
-  const q = g.saved, t = toll(g), S = g.tale, P = S.past, p = g.player; q.spot = null; let next; if (P && S.flags.day !== 2) (P.falls ||= []).push([Math.round(p.x), Math.round(p.y)]); // the first of two equal days: somebody will remember it
-  if (t?.can) { const c = q.check; c.credits = t.purse - t.cost; c.at.hull = c.at.charges = null; Object.assign(c.tale, { paid: (S.paid || 0) + 1, deaths: S.deaths + 1, visits: S.visits, past: P }); next = again(copy({ ...c, tale: { ...c.tale, deaths: S.deaths } }), how); }
-  else { q.check = null; q.credits = Math.max(q.credits, g.credits); q.tale.deaths = S.deaths + 1; q.tale.visits = S.visits; q.tale.past = P; next = again(copy({ ...q, tale: { ...q.tale, deaths: S.deaths } }), how); }
+  const q = g.saved, t = toll(g), S = g.tale, P = S.past, p = g.player; q.spot = null; let next; const over = { ...S.over, ...S.begun }; /* what has begun to be said is not said again */ if (P && S.flags.day !== 2) (P.falls ||= []).push([Math.round(p.x), Math.round(p.y)]); // the first of two equal days: somebody will remember it
+  if (t?.can) { const c = q.check; c.credits = t.purse - t.cost; c.at.hull = c.at.charges = null; Object.assign(c.tale, { paid: (S.paid || 0) + 1, deaths: S.deaths + 1, visits: S.visits, past: P, over }); next = again(copy({ ...c, tale: { ...c.tale, deaths: S.deaths } }), how); }
+  else { q.check = null; q.credits = Math.max(q.credits, g.credits); q.tale.deaths = S.deaths + 1; q.tale.visits = S.visits; q.tale.past = P; q.tale.over = over; next = again(copy({ ...q, tale: { ...q.tale, deaths: S.deaths } }), how); }
   q.leg ??= next.here; next.saved = q; return next;
 }
 // Whoever left comes back to the same point.

@@ -1,6 +1,7 @@
 // The shots that turn, wait or open on their way, of the common enemies, in the side stages and in the maps. Their numbers are in data/shots.js.
 import { SHOT } from '../data/index.js';
-import { emit } from './game.js';
+import { emit, stats, weaponStats } from './game.js';
+import { rank } from './fusions.js';
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), turn = (b, a, v = Math.hypot(b.vx, b.vy)) => { b.vx = Math.cos(a) * v; b.vy = Math.sin(a) * v; };
 // Gives a shot its way. With too many already after the ship, it goes straight.
 export function ways(g, b, way) {
@@ -18,3 +19,8 @@ export function steer(g, b, at, dt) {
 // What goes after the ship can be shot down.
 export function intercept(g) { for (const b of g.bullets) if (b.way === 'seek' && !b.gone) { const q = g.shots.find(q => !q.gone && Math.abs(q.x - b.x) < b.r + 9 + (q.wide ? q.r : 0) && Math.abs(q.y - b.y) < b.r + 7 + (q.wide ? q.r : 0)); if (q) { fizzle(g, b); if (!q.wide && !(q.pierce > 0) && !q.boom) q.gone = true; } } }
 export function fizzle(g, b) { b.gone = true; if (b.way === 'seek') emit(g, 'blast', { x: b.x, y: b.y, r: 15, small: true }); }
+// The Aegis of the Veil puts out what comes into the field, not always: each shot is judged once, at its edge. Gives who judges them, or nothing without it.
+export function veil(g) {
+  const k = !g.lane && g.weapons.field && rank(g, 'aegis'); if (!k) return null; const p = g.player, r = weaponStats(g, 'field').radius * stats(g).area;
+  return b => { if (b.seen || (b.x - p.x) ** 2 + (b.y - p.y) ** 2 > r * r) return false; b.seen = true; if (g.rng() >= k.odds) return false; emit(g, 'veiled', { x: b.x, y: b.y }); return true; };
+}

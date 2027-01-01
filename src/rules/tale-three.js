@@ -8,8 +8,8 @@ const steps = A => [
   { id: 'look', wait: 5, say: () => A ? T.hive : T.hollow },
   { id: 'waking', at: A ? [62, 122] : [66, 40], look: A ? 'wax' : 'ice', piece: A ? 'p09_3' : 'p05_1', run: wake(() => A ? T.foundA : T.foundB, () => A ? T.awakeA : T.awakeB), step: 1 },
   { id: 'system', wait: 6, at: A ? [124, 48] : [122, 116], room: [96, 62], look: A ? 'cells' : 'voices', piece: A ? 'p09_1' : 'p04_3', step: 2, run: mark(A
-    ? { flag: 'hive', first: () => T.sysA, broken: () => T.brokeA, left: () => T.leftA, rel: { valerius: 1, hero: 1, bloomstrider: -1, heroine: -1 }, goal: () => tr('Follow the warmth') }
-    : { flag: 'crystal', first: () => T.sysB, broken: () => T.brokeB, left: () => T.leftB, rel: { joric: 1, heroine: 1, celestiari: -1, hero: -1 }, goal: () => tr('Follow the voices'), chant: () => T.hollow.lines[0] }) },
+    ? { flag: 'hive', first: () => T.sysA, broken: () => T.brokeA, left: () => T.leftA, rel: { valerius: 1, hero: 1, bloomstrider: -1, heroine: -1 }, goal: () => tr('Follow the warmth to the heart of the hive'), pick: () => tr('Shoot the heart to break it, or fly away and leave it') }
+    : { flag: 'crystal', first: () => T.sysB, broken: () => T.brokeB, left: () => T.leftB, rel: { joric: 1, heroine: 1, celestiari: -1, hero: -1 }, goal: () => tr('Follow the voices to the crystal'), pick: () => tr('Shoot the crystal to break it, or fly away and leave it'), chant: () => T.hollow.lines[0] }) },
   { id: 'name', wait: 7, calm: true, say: () => A ? T.nameA : T.nameB },
   { id: 'truth', wait: 4, calm: true, mute: true, say: () => [T.truth, T.log], then: open },
   { id: 'hall', mute: true, run: hall(() => A ? T.beforeA : T.beforeB) },

@@ -52,6 +52,6 @@ export function climbGear(m) {
 // The ranks of an evolution, spread over `top` levels.
 export function climbRanks(f, top, words) {
   const old = f.ranks, keys = keysOf(old), ranks = [], say = []; for (let n = 1; n <= top; n++) {
-    const u = stepAt(n, old.length, top), s = Math.floor(u + 1e-9) - 1, r = {}; for (const k of keys) put(r, k, between(k, row(old, k), u)); ranks.push(r); const said = retell(f.say[s], old[s], r); say.push(n > 1 && (say.includes(said) || s >= 5) ? words(ranks[n - 2], r) : said);
+    const u = stepAt(n, old.length, top), s = Math.floor(u + 1e-9) - 1, r = {}; for (const k of keys) put(r, k, between(k, row(old, k), u)); ranks.push(r); const said = retell(f.say[s], old[s], r); say.push(n > 1 && (say.includes(said) || s >= 5 && !f.whole) ? words(ranks[n - 2], r) : said);
   } return { ...f, ranks, say };
 }
