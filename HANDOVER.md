@@ -405,7 +405,7 @@ Tercera y última entrega de «Vamos a acabar la historia y meterla en el juego�
 - **Después de cualquiera** (`src/screens/after.js`): los años, una página por decisión; los corazones; los créditos con la canción (246 s; pulsar los acelera y Esc los salta); los dos viajeros; la nave del final (*Goshawk*, *Swift*, *Aeon*) y la última tarjeta.
 - **La escena extra de *The Captain's Order*** sale si los diecinueve se han despertado, contando todas las partidas (`woke_*` en los totales, `WOKEN` en `hangar.js`). **Solo para eso se usa:** que quien ya despertó siga despierto al empezar otra vuelta está apuntado y sin hacer.
 - **Dibujo** (`src/draw/tale-lasts.js`): naves y piezas que ya había; lo demás es luz.
-- **Decisiones mías, por mirar:** qué hace cada uno y cada cuánto, quién no contesta, los 5 s de la palanca, la duración de los créditos y sus nombres. **En los créditos no sale el autor:** hay que preguntarle con qué nombre quiere aparecer.
+- **Decisiones mías, por mirar:** qué hace cada uno y cada cuánto, quién no contesta, los 5 s de la palanca, la duración de los créditos y sus nombres. **En los créditos no sale el autor, y así se queda:** «Sin nombre por ahora» (preguntado el 31-12). No volver a preguntarlo hasta que se prepare la venta.
 - **Pruebas:** `tests/story-8.test.js` (los tres finales, la lista, las ayudas, la calma, la palanca, las naves y las canciones). En el navegador, los sitios del 8 y de cada final, la llamada, la fila de caras, cinco ayudas y todo lo de después, también con un mando simulado en el juego terminado. **Sin probar:** una partida a mano, el ritmo y las canciones de oído dentro del juego.
 
 ## La historia, capítulos 5, 6 y 7 (0.70.0)
